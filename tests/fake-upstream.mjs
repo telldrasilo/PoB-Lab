@@ -15,6 +15,7 @@ createInterface({input:process.stdin}).on('line', line=>{
       if(!readdirSync(process.env.POB_DIRECTORY).includes(args.build_name))return write({jsonrpc:'2.0',id:m.id,result:{isError:true,content:[{type:'text',text:'not found'}]}});
       const xml=readFileSync(p,'utf8');return write({jsonrpc:'2.0',id:m.id,result:{content:[{type:'text',text:xml}]}});
     }
+    if(tool==='lua_get_capabilities')return write({jsonrpc:'2.0',id:m.id,result:{content:[{type:'text',text:process.env.LUA_INIT||'NOT_SET'}]}});
     if(tool==='lua_get_stats')return write({jsonrpc:'2.0',id:m.id,result:{content:[{type:'text',text:JSON.stringify(state)}]}});
     if(tool==='set_character_level')state.level=args.level;
     if(tool==='toggle_flask')state.flasks[args.flask_number]=args.active;
