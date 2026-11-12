@@ -12,3 +12,6 @@
 Do not confuse passing isolated tests with a Windows installation. GitHub changes do not deploy the local server. No Graphite/WoW Site or tunnel modifications are authorized by a GitHub commit.
 
 2026-11-12: real Windows headless smoke passed (`HEADLESS_CORE_STATS_AND_TREE_PASSED`). Next: use `scripts/capture-parity.ps1` to select one genuine XML, produce a local metrics/configuration baseline, then manually compare matching GUI scenarios. Do not enable POBLAB_APPROVED_ENGINE until numerical parity is established. Upstream item-text negative case remains separately tracked in issue #13.
+
+
+2026-11-12 controlled experiments: operator-local `capture-parity.ps1 -BuildPath ... -Experiments` adds a reproducible baseline control and isolated one-parameter runs (character level -1; shock effect -10 only with explicitly active shock). Every run uses a new headless process on a private XML copy and validates SHA-256. **Only passing local runs** unlock further *engineering evaluation*, not authorization of the ChatGPT exposed mutation tool. GUI variant parity, item modifications (#13), PoE 3.30 and tunnel/plugin security gates stay open.
