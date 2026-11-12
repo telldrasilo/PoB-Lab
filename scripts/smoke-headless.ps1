@@ -68,6 +68,14 @@ $env:POE_TRADE_ENABLED = 'false'
 $env:POB_TIMEOUT_MS = '90000'
 $env:POB_DEBUG = 'false'
 $env:POB_REPO_ROOT = $upstream
+# The pinned stock PoB uses a SimpleGraphic "#@" first-line marker in a
+# handful of Lua files. Standard LuaJIT does not parse it. LUA_INIT loads
+# our narrow, read-only compatibility loader before upstream's bridge.
+$compatLoader = Join-Path $project 'scripts\lua\headless-compat.lua'
+if (-not (Test-Path -LiteralPath $compatLoader -PathType Leaf)) {
+  throw "Missing headless compatibility loader: $compatLoader"
+}
+$env:LUA_INIT = '@' + $compatLoader
 # Upstream tests/smoke/bridge.mjs spawns "luajit" by command name,
 # ignoring POB_CMD. Add the project-local LuaJIT directory only in this
 # child shell's PATH, never to the machine-wide PATH.
@@ -76,6 +84,12 @@ $env:Path = "$luaBin;$runtime;$env:Path"
 & node.exe (Join-Path $project 'scripts\check-luajit-on-path.mjs')
 if ($LASTEXITCODE -ne 0) {
   throw 'LOCAL_LUAJIT_SPAWN_FAILED; engine not approved'
+}
+# Verify the shim end-to-end on tiny synthetic entrypoints before trying
+# the real engine. This test never reads or patches PoB source files.
+& node.exe (Join-Path $project 'scripts\test-headless-header.mjs')
+if ($LASTEXITCODE -ne 0) {
+  throw 'POB_HEADER_COMPAT_FAILED; engine not approved'
 }
 Remove-Item Env:\POB_ARGS -ErrorAction SilentlyContinue
 Remove-Item Env:\POE_SESSION_ID -ErrorAction SilentlyContinue
