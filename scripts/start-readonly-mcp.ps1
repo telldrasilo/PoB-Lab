@@ -47,9 +47,9 @@ if(-not (Test-Path -LiteralPath $secretPath)){
   $aclPhase='identity'
   try{
     $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
-    # Reuse the existing file descriptor to preserve its owner/group.
+    # Windows PowerShell 5.1 may lack Microsoft.PowerShell.Security Get-Acl.\n    # Use native .NET Framework file ACL methods; preserve owner and group.
     $aclPhase='read'
-    $acl=Get-Acl -LiteralPath $secretPath -ErrorAction Stop
+    $acl=[System.IO.File]::GetAccessControl($secretPath)
     $aclPhase='protect'
     $acl.SetAccessRuleProtection($true,$false)
     $aclPhase='rule'
@@ -59,7 +59,7 @@ if(-not (Test-Path -LiteralPath $secretPath)){
     $aclPhase='apply-rule'
     $acl.AddAccessRule($rule)
     $aclPhase='save'
-    Set-Acl -LiteralPath $secretPath -AclObject $acl -ErrorAction Stop
+    [System.IO.File]::SetAccessControl($secretPath,$acl)
   }catch{
     $kind=$_.Exception.GetBaseException().GetType().Name
     $hresult=$_.Exception.GetBaseException().HResult
@@ -68,7 +68,7 @@ if(-not (Test-Path -LiteralPath $secretPath)){
     throw "Cannot restrict local MCP token file permissions ($aclPhase/$kind/$hresult/$errorId); startup stopped"
   }
 }
-$acl=Get-Acl -LiteralPath $secretPath -ErrorAction Stop
+$acl=[System.IO.File]::GetAccessControl($secretPath)
 if(-not $acl.AreAccessRulesProtected){throw 'MCP secret ACL allows inherited permissions; startup stopped'}
 $currentUserSid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $ownerSid=$acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
