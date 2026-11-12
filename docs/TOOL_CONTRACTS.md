@@ -1,14 +1,13 @@
-# ChatGPT-facing MCP contract (v0.1)
+# Private read-only ChatGPT MCP contract (v0.2)
 
-All tools are called through authenticated JSON-RPC POST /mcp. No arbitrary upstream tool router.
+Authenticated JSON-RPC POST /mcp; existing Graphite stdio tunnel bridge forwards to loopback bearer-protected endpoint.
 
-| Name | Arguments | What it returns |
+| Exposed tool | Arguments | Response |
 | --- | --- | --- |
-| pob_status | {} | Gateway status, NOT engine/GUI parity |
-| pob_list_builds | {} | Whitelisted XML filenames |
-| pob_inspect_build | {build_name: "Example.xml"} | XML summary and optional live PoB stats |
-| pob_simulate | {build_name: "Example.xml", changes: [...]} | Baseline and candidate outputs from same ephemeral process, engine gate required |
+| pob_status | {} | Gateway readiness and limitations; not PoE version approval |
+| pob_list_builds | {} | Whitelisted saved XML basenames only, no paths |
+| pob_inspect_build | {build_name: "1.xml"} | Pinned headless stats, skill groups, numeric node IDs, gear names (no raw mods), selected scenario |
 
-Allowed change entries (up to eight): flask {type:"flask",slot:1..5,active:boolean}; level {type:"level",level:1..100}; passive spec {type:"spec",index:1..30}; item set {type:"item_set",index:1..30}; config {type:"config",key:"enemyIsBoss",value:"None|Boss|Pinnacle|Uber"}; or allowlisted boolean combat flags in src/guards.mjs.
+**Not exposed:** pob_simulate, Lua, arbitrary upstream tools, raw XML/items, external URLs, writes. Invalid tools return UNKNOWN_TOOL. The manual local gem experiments are not authorization for remote mutation.
 
-Output is raw upstream MCP tool result; do not infer total-totem DPS, guaranteed 50% shock or max-hit from EHP. Comparing different combat scenarios is not an item improvement. No changes are persisted to original PoB files.
+Methods: initialize, notifications/initialized, ping, tools/list, tools/call. The actual ChatGPT tunnel/plugin interoperability must be tested before claiming completion.
