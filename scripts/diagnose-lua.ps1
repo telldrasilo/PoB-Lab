@@ -68,10 +68,18 @@ if (-not $cliPath) {
 }
 Write-Host "Candidate CLI: $cliPath"
 
-$temp = Join-Path ([System.IO.Path]::GetTempPath()) ('poblab-lua-bytecode-' + [guid]::NewGuid().ToString('N') + '.bin')
+# Parsing with loadfile does not require jit.bcsave (the source of the
+# prior '-b ... unknown luaJIT command' error). It does NOT run Main.lua.
+$temp = Join-Path ([System.IO.Path]::GetTempPath()) (
+  'poblab-lua-preflight-' + [guid]::NewGuid().ToString('N') + '.lua'
+)
+Set-Content -LiteralPath $temp -Encoding ASCII -Value @'
+local chunk, err = loadfile(arg[1])
+if not chunk then error(err) end
+'@
 $p = New-Object System.Diagnostics.ProcessStartInfo
 $p.FileName = $cliPath
-$p.Arguments = '-b "' + $mainLua + '" "' + $temp + '"'
+$p.Arguments = '"' + $temp + '" "' + $mainLua + '"'
 $p.UseShellExecute = $false
 $p.CreateNoWindow = $true
 $p.RedirectStandardOutput = $true
@@ -85,9 +93,9 @@ try {
   }
   $stderr = $child.StandardError.ReadToEnd()
   $stdout = $child.StandardOutput.ReadToEnd()
-  if ($child.ExitCode -eq 0 -and (Test-Path -LiteralPath $temp -PathType Leaf)) {
+  if ($child.ExitCode -eq 0) {
     Write-Host 'RESULT: LUA_SYNTAX_COMPATIBLE'
-    Write-Host 'Syntax compilation passed. Engine initialization and PoB GUI parity are STILL UNVERIFIED.'
+    Write-Host 'Syntax parsing passed. Engine initialization and PoB GUI parity are STILL UNVERIFIED.'
   } else {
     Write-Host 'RESULT: LUA_SYNTAX_INCOMPATIBLE'
     $details = ($stderr + ' ' + $stdout).Trim()
