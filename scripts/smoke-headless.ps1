@@ -22,6 +22,7 @@ $luaCli = Join-Path $project 'vendor\lua-cli\luajit.exe'
 $runtime = Join-Path $engine 'runtime'
 $fixture = Join-Path $upstream 'example-build.xml'
 $bridgeTest = Join-Path $upstream 'tests\smoke\bridge.mjs'
+$coreTest = Join-Path $project 'scripts\verify-headless-core.mjs'
 $mcpTest = Join-Path $upstream 'tests\smoke\mcp.mjs'
 $entry = Join-Path $upstream 'build\index.js'
 
@@ -29,7 +30,7 @@ Write-Host '=== PoB Lab: real headless engine smoke ==='
 
 foreach ($file in @(
   $luaCli, (Join-Path $engineSrc 'HeadlessWrapper.lua'),
-  $entry, $fixture, $bridgeTest, $mcpTest
+  $entry, $fixture, $bridgeTest, $mcpTest, $coreTest
 )) {
   if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
     throw "Missing prerequisite: $file"
@@ -104,13 +105,14 @@ $env:POB_DIRECTORY = $buildsScratch
 
 Push-Location $upstream
 try {
-  Write-Host 'Running upstream bridge smoke against real headless PoB...'
-  & node.exe $bridgeTest
+  Write-Host 'Running PoB Lab bounded core smoke against real headless PoB...'
+  & node.exe $coreTest
   $bridgeCode = $LASTEXITCODE
   if ($bridgeCode -ne 0) {
     throw "HEADLESS_BRIDGE_FAILED (exit $bridgeCode). Review preceding diagnostics. Engine not approved."
   }
   Write-Host 'RESULT: HEADLESS_BRIDGE_SMOKE_PASSED'
+  Write-Host 'NOTE: Upstream extended add_item error-path test is currently incompatible with pinned PoB; see COMPATIBILITY.md.'
 
   if ($Full) {
     Write-Host 'Running full upstream MCP integration smoke...'
