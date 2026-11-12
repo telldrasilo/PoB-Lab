@@ -1,1 +1,15 @@
-{"note":"2026-11-12 3.29-targeted preparatory pins; local GUI parity not tested","pob_mcp":{"url":"https://github.com/ianderse/pob-mcp.git","commit":"67c3404fc6062bcfe3f690073ec25fd0daa454de"},"pob_engine":{"url":"https://github.com/PathOfBuildingCommunity/PathOfBuilding.git","commit":"a69391d6daaaea1aaf8054668a094aad88dd7eaa"}}
+{
+  "note": "2026-11-12 pinned sources; official LuaJIT v2.1 source supports compound assignments. Headless PoB and 3.30 parity unverified.",
+  "pob_mcp": {
+    "url": "https://github.com/ianderse/pob-mcp.git",
+    "commit": "67c3404fc6062bcfe3f690073ec25fd0daa454de"
+  },
+  "pob_engine": {
+    "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding.git",
+    "commit": "a69391d6daaaea1aaf8054668a094aad88dd7eaa"
+  },
+  "luajit": {
+    "url": "https://github.com/LuaJIT/LuaJIT.git",
+    "commit": "63c8f1a9b479ba5518cf6a170ff7729178bc3cfd"
+  }
+}
