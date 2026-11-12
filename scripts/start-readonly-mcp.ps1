@@ -46,7 +46,10 @@ if(-not (Test-Path -LiteralPath $secretPath)){
   [IO.File]::WriteAllText($secretPath,"Bearer $token",[Text.Encoding]::ASCII)
   try{
     $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
-    $acl=New-Object Security.AccessControl.FileSecurity
+    # Modify the file's *existing* security descriptor. Constructing an
+    # empty FileSecurity descriptor loses owner/group metadata, which
+    # Windows PowerShell 5.1 rejects when Set-Acl persists the ACL.
+    $acl=Get-Acl -LiteralPath $secretPath -ErrorAction Stop
     $acl.SetAccessRuleProtection($true,$false)
     $rule=[Security.AccessControl.FileSystemAccessRule]::new(
       $sid,[Security.AccessControl.FileSystemRights]::FullControl,
@@ -54,12 +57,30 @@ if(-not (Test-Path -LiteralPath $secretPath)){
     $acl.AddAccessRule($rule)
     Set-Acl -LiteralPath $secretPath -AclObject $acl -ErrorAction Stop
   }catch{
+    $kind=$_.Exception.GetBaseException().GetType().Name
+    $hresult=$_.Exception.GetBaseException().HResult
     Remove-Item -LiteralPath $secretPath -Force -ErrorAction SilentlyContinue
-    throw 'Cannot restrict local MCP token file permissions; startup stopped'
+    throw "Cannot restrict local MCP token file permissions ($kind/$hresult); startup stopped"
   }
 }
-$acl=Get-Acl -LiteralPath $secretPath
+$acl=Get-Acl -LiteralPath $secretPath -ErrorAction Stop
 if(-not $acl.AreAccessRulesProtected){throw 'MCP secret ACL allows inherited permissions; startup stopped'}
+$currentUserSid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$ownerSid=$acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
+if($ownerSid -ne $currentUserSid){throw 'MCP secret file must be owned by current user'}
+$rules=$acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])
+$ownerCanRead=$false
+foreach($rule in $rules){
+  if($rule.AccessControlType -eq [Security.AccessControl.AccessControlType]::Allow){
+    if($rule.IdentityReference.Value -ne $currentUserSid){
+      throw 'MCP secret file grants access to another principal'
+    }
+    if(($rule.FileSystemRights -band [Security.AccessControl.FileSystemRights]::ReadData) -ne 0){
+      $ownerCanRead=$true
+    }
+  }
+}
+if(-not $ownerCanRead){throw 'MCP secret ACL does not grant current user read access'}
 $header=[IO.File]::ReadAllText($secretPath,[Text.Encoding]::ASCII).Trim()
 if($header -notmatch '^Bearer [A-Za-z0-9_-]{32,}$'){throw 'Invalid local MCP authorization token format'}
 $env:POBLAB_API_TOKEN=$header.Substring(7)
