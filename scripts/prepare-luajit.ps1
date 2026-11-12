@@ -60,9 +60,23 @@ function Assert-LuaSyntax {
       # user-wide Lua installations. The previous LUA_PATH is restored below.
       $env:LUA_PATH = (Join-Path $moduleRoot '?.lua') + ';' +
         (Join-Path $moduleRoot '?\init.lua') + ';;'
-      & $Exe -e 'require("jit.bcsave"); require("jit.dump")'
-      if ($LASTEXITCODE -ne 0) {
-        throw 'LuaJIT cannot load the packaged jit.* modules'
+      # Windows PowerShell 5.1 strips embedded double quotes in native -e
+      # arguments. The resulting Lua "require(jit.bcsave)" sends nil rather
+      # than a string. Execute a temporary Lua file instead of inline -e.
+      $moduleProbe = Join-Path ([System.IO.Path]::GetTempPath()) (
+        'poblab-lua-modules-' + [guid]::NewGuid().ToString('N') + '.lua'
+      )
+      try {
+        Set-Content -LiteralPath $moduleProbe -Encoding ASCII -Value @'
+assert(require("jit.bcsave"))
+assert(require("jit.dump"))
+'@
+        & $Exe $moduleProbe
+        if ($LASTEXITCODE -ne 0) {
+          throw 'LuaJIT cannot load the packaged jit.* modules'
+        }
+      } finally {
+        Remove-Item -LiteralPath $moduleProbe -Force -ErrorAction SilentlyContinue
       }
     }
     if (-not $SkipPoBCheck) {

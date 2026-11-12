@@ -43,8 +43,12 @@ jobs:
           # Tiny synthetic Main.lua reproduces the user's compound syntax, not PoB calculations.
           New-Item -ItemType Directory -Force -Path ./vendor/PathOfBuilding/src/Modules | Out-Null
           Set-Content -Path ./vendor/PathOfBuilding/src/Modules/Main.lua -Encoding ASCII -Value 'local n=1; n+=2; assert(n==3)'
-          ./scripts/prepare-luajit.ps1
-          ./scripts/prepare-luajit.ps1
+          # Reproduce the owner's actual Windows PowerShell 5.1 invocation,
+          # not the PowerShell 7 native-argument quoting used by "shell: pwsh".
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\prepare-luajit.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Windows PowerShell 5.1 initial build failed" }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\prepare-luajit.ps1
+          if ($LASTEXITCODE -ne 0) { throw "Windows PowerShell 5.1 repeated build failed" }
           # diagnose-lua.ps1 additionally verifies a real pinned PoB Git checkout;
           # full probe is run on the owner's Windows machine.
 
