@@ -16,15 +16,18 @@ param(
   [string]$BuildPath = '',
   [string]$SearchRoot = '',
   [switch]$Experiments,
-  [switch]$Inventory
+  [switch]$Inventory,
+  [switch]$GemTrials
 )
 
 $ErrorActionPreference = 'Stop'
-if ($Experiments -and $Inventory) { throw 'Choose either -Experiments or -Inventory, not both' }
+if (([int][bool]$Experiments + [int][bool]$Inventory + [int][bool]$GemTrials) -gt 1) {
+  throw 'Choose exactly one optional mode: -Experiments, -Inventory, or -GemTrials'
+}
 $project = Split-Path -Parent $PSScriptRoot
 
-if (($Experiments -or $Inventory) -and [string]::IsNullOrWhiteSpace($BuildPath)) {
-  throw '-Experiments and -Inventory require an explicit -BuildPath; no user build is chosen automatically'
+if (($Experiments -or $Inventory -or $GemTrials) -and [string]::IsNullOrWhiteSpace($BuildPath)) {
+  throw 'Optional experiment/inventory modes require an explicit -BuildPath; no build is selected automatically'
 }
 
 if ([string]::IsNullOrWhiteSpace($BuildPath)) {
@@ -80,7 +83,7 @@ $upstream = Join-Path $vendor 'pob-mcp'
 $luaCli = Join-Path $vendor 'lua-cli\luajit.exe'
 $engineSrc = Join-Path $engine 'src'
 $compat = Join-Path $project 'scripts\lua\headless-compat.lua'
-$script = Join-Path $project $(if ($Experiments) {'scripts\run-experiments.mjs'} elseif ($Inventory) {'scripts\inspect-inventory.mjs'} else {'scripts\capture-parity.mjs'})
+$script = Join-Path $project $(if ($Experiments) {'scripts\run-experiments.mjs'} elseif ($Inventory) {'scripts\inspect-inventory.mjs'} elseif ($GemTrials) {'scripts\measure-gem-trials.mjs'} else {'scripts\capture-parity.mjs'})
 $lock = Get-Content -LiteralPath (Join-Path $project 'docs\UPSTREAM_LOCK.json') -Encoding UTF8 -Raw | ConvertFrom-Json
 
 foreach ($needed in @($luaCli,$compat,$script,
@@ -103,10 +106,10 @@ if ($luaStamp -ne $lock.luajit.commit) { throw 'Unpinned LuaJIT CLI: stop' }
 $scratch = Join-Path ([System.IO.Path]::GetTempPath()) (
   'poblab-real-parity-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch -Force | Out-Null
-$parityRoot = Join-Path $project $(if ($Experiments) {'workspace\experiments'} elseif ($Inventory) {'workspace\inventory'} else {'workspace\parity'})
+$parityRoot = Join-Path $project $(if ($Experiments) {'workspace\experiments'} elseif ($Inventory) {'workspace\inventory'} elseif ($GemTrials) {'workspace\gem-trials'} else {'workspace\parity'})
 New-Item -ItemType Directory -Path $parityRoot -Force | Out-Null
 $output = Join-Path $parityRoot (
-  $(if ($Experiments) {'experiments-'} elseif ($Inventory) {'inventory-'} else {'baseline-'}) + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') +
+  $(if ($Experiments) {'experiments-'} elseif ($Inventory) {'inventory-'} elseif ($GemTrials) {'gem-trials-'} else {'baseline-'}) + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') +
   '-' + [guid]::NewGuid().ToString('N').Substring(0,8) + '.json')
 
 $env:POB_PATH = $engineSrc
@@ -122,9 +125,9 @@ Remove-Item Env:\POB_ARGS -ErrorAction SilentlyContinue
 Remove-Item Env:\POE_SESSION_ID -ErrorAction SilentlyContinue
 
 try {
-  Write-Host $(if ($Experiments) {'=== Isolated PoB one-variable experiments ==='} elseif ($Inventory) {'=== Structured read-only PoB build audit ==='} else {'=== Read-only PoB real-build baseline ==='})
+  Write-Host $(if ($Experiments) {'=== Isolated PoB one-variable experiments ==='} elseif ($Inventory) {'=== Structured read-only PoB build audit ==='} elseif ($GemTrials) {'=== Independent gem-level and quality measurements ==='} else {'=== Read-only PoB real-build baseline ==='})
   Write-Host "Build selected: $($fileInfo.Name)"
-  Write-Host $(if ($Experiments) {'Testing independent disposable build copies using pinned PoB...'} elseif ($Inventory) {'Reading tree, gems, equipped slots and candidate evidence using pinned PoB...'} else {'Calculating headless statistics using pinned PoB...'})
+  Write-Host $(if ($Experiments) {'Testing independent disposable build copies using pinned PoB...'} elseif ($Inventory) {'Reading tree, gems, equipped slots and candidate evidence using pinned PoB...'} elseif ($GemTrials) {'Measuring observed gem hypotheses in new headless sessions; no user XML will be saved...'} else {'Calculating headless statistics using pinned PoB...'})
   Push-Location $upstream
   try {
     & node.exe $script $source $output
@@ -135,4 +138,4 @@ try {
 }
 
 Write-Host 'This report is local-only (workspace/ is ignored by Git).'
-Write-Host $(if ($Experiments) {'Experiments are technical tests, not build recommendations. GUI parity for variants remains unverified.'} elseif ($Inventory) {'Inventory candidates are hypotheses only. Do not share private report (it includes item raw mod text).'} else {'GUI parity is still unverified. Match the same saved XML, skill/part, spec, item set and enemy configuration in desktop Path of Building.'})
+Write-Host $(if ($Experiments) {'Experiments are technical tests, not build recommendations. GUI parity for variants remains unverified.'} elseif ($Inventory) {'Inventory candidates are hypotheses only. Do not share private report (it includes item raw mod text).'} elseif ($GemTrials) {'Gem trial deltas are technical only: CWDT/trigger-link functionality and upgrade feasibility require separate checks.'} else {'GUI parity is still unverified. Match the same saved XML, skill/part, spec, item set and enemy configuration in desktop Path of Building.'})
