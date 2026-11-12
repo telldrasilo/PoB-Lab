@@ -44,7 +44,12 @@ const post=async(body,auth=true,extra={})=>{
     body:JSON.stringify(body)});
   return {status:r.status,body:r.status===202?null:await r.json()};
 };
-const rpc=(id,method,params)=>({jsonrpc:'2.0',id,method,params});
+// Exercise the actual connector-style MCP request metadata on every tool call.
+const rpc=(id,method,params)=>({
+  jsonrpc:'2.0',id,method,
+  params:method==='tools/call'
+    ?{...params,_meta:{progressToken:'probe-'+id}}:params
+});
 try{
   const health=await fetch(endpoint.replace('/mcp','/health'));
   assert.equal(health.status,200,'Local health endpoint unreachable');
