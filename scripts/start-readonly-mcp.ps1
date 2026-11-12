@@ -47,7 +47,8 @@ if(-not (Test-Path -LiteralPath $secretPath)){
   $aclPhase='identity'
   try{
     $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
-    # Windows PowerShell 5.1 may lack Microsoft.PowerShell.Security Get-Acl.\n    # Use native .NET Framework file ACL methods; preserve owner and group.
+    # Windows PowerShell 5.1 can fail to autoload Microsoft.PowerShell.Security.
+    # Use native .NET Framework file ACL methods; preserve owner and group.
     $aclPhase='read'
     $acl=[System.IO.File]::GetAccessControl($secretPath)
     $aclPhase='protect'
