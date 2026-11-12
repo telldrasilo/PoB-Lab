@@ -1,4 +1,6 @@
-import {readdir, lstat, realpath, copyFile, mkdtemp, rm} from 'node:fs/promises';
+import {readdir, lstat, realpath, copyFile, readFile, mkdtemp, rm} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {inspectPinnedXml} from './read-engine.mjs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -10,7 +12,8 @@ import {UpstreamClient} from './upstream.mjs';
 
 export class Lab {
   constructor(config) { this.config=config;this.busy=false; }
-  status() { return {service:'pob-lab',status:'gateway_ready',engine:'unverified',engine_profile:this.config.approvedEngine || 'none',lua_enabled:this.config.luaEnabled,can_simulate:Boolean(this.config.luaEnabled && this.config.approvedEngine),warning:'A configured engine is NOT proof of PoB GUI parity'}; }
+  status() { if(this.config.readOnlyBridge) return {service:'pob-lab',status:'gateway_ready',engine:'pinned_headless_readonly',can_simulate:false,lua_enabled:true,security:'loopback_bearer_and_secure_tunnel',limitations:'GUI skill-part parity, PoE 3.30 and item mutations are not verified'};
+  return {service:'pob-lab',status:'gateway_ready',engine:'unverified',engine_profile:this.config.approvedEngine || 'none',lua_enabled:this.config.luaEnabled,can_simulate:Boolean(this.config.luaEnabled && this.config.approvedEngine),warning:'A configured engine is NOT proof of PoB GUI parity'}; }
   async list() {
     const entries=await readdir(this.config.buildsDir,{withFileTypes:true});
     return (await Promise.all(entries.filter(x=>x.isFile() && x.name.toLowerCase().endsWith('.xml')).slice(0,150).map(async x=>{try{return safeBuildName(x.name);}catch{return null;}}))).filter(Boolean).sort();
@@ -32,7 +35,33 @@ export class Lab {
       await client.connect();return await fn(client);
     } finally {if(client)await client.close();if(dir)await rm(dir,{recursive:true,force:true});this.busy=false;}
   }
+  async withRealHeadlessRead(name) {
+    if(this.busy)throw new Error('ENGINE_BUSY');
+    this.busy=true;
+    let dir;
+    try{
+      const file=await this.source(name);
+      const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+      const original=await readFile(file);
+      const expected=digest(original);
+      dir=await mkdtemp(path.join(tmpdir(),'pob-lab-mcp-read-'));
+      const copy=path.join(dir,'source.xml');
+      await copyFile(file,copy);
+      const copied=await readFile(copy);
+      if(digest(copied)!==expected)throw new Error('ISOLATION_COPY_MISMATCH');
+      const snapshot=await inspectPinnedXml({
+        xml:copied.toString('utf8'),sourceName:name,config:this.config,scratchDir:dir
+      });
+      if(digest(await readFile(file))!==expected)throw new Error('SOURCE_CHANGED_DURING_INSPECTION');
+      if(digest(await readFile(copy))!==expected)throw new Error('TEMP_COPY_CHANGED_DURING_INSPECTION');
+      return {...snapshot,source_file_unchanged:true};
+    }finally{
+      if(dir)await rm(dir,{recursive:true,force:true});
+      this.busy=false;
+    }
+  }
   async inspect(name) {
+    if(this.config.readOnlyBridge)return this.withRealHeadlessRead(name);
     return this.withIsolatedBuild(name, async client => {
       const xml=await client.tool('analyze_build',{build_name:name});
       if(!this.config.luaEnabled) return {source:'xml_only',build_name:name,result:xml,warning:'XML stats may be cached; not a recalculation'};
