@@ -47,21 +47,22 @@ local function load_compatible(path)
   if source then
     -- Prefixing "--" comments out the magic header without deleting the line;
     -- traceback line numbers and every subsequent source byte are unchanged.
-    return loadstring("--" .. source, "@" .. path), true
+    local chunk, err = loadstring("--" .. source, "@" .. path)
+    return chunk, true, err
   end
-  return nil, false
+  return nil, false, nil
 end
 
 function loadfile(path, ...)
-  local fn, handled = load_compatible(path)
-  if handled then return fn end
+  local fn, handled, err = load_compatible(path)
+  if handled then return fn, err end
   return native_loadfile(path, ...)
 end
 
 function dofile(path, ...)
-  local fn, handled = load_compatible(path)
+  local fn, handled, err = load_compatible(path)
   if handled then
-    assert(fn)
+    if not fn then error(err, 2) end
     return fn()
   end
   return native_dofile(path, ...)
