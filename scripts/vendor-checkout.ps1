@@ -9,7 +9,7 @@ function Ensure-PinnedCheckout {
   )
 
   if (-not (Test-Path -LiteralPath $Directory)) {
-    & git clone $Remote $Directory
+    & git clone $Remote $Directory | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Clone failed: $Directory" }
   }
 
@@ -32,7 +32,7 @@ function Ensure-PinnedCheckout {
   # which Git reports as staged deletions. This is NOT a local modification.
   # Restore only this exact state. Never reset a populated worktree.
   if ($index.Count -eq 0 -and $nonGitFiles.Count -eq 0) {
-    & git -C $Directory restore --source=HEAD --staged --worktree -- ':/'
+    & git -C $Directory restore --source=HEAD --staged --worktree -- ':/' | Out-Null
     if ($LASTEXITCODE -ne 0) {
       throw "Cannot restore incomplete clone: $Directory"
     }
@@ -44,9 +44,9 @@ function Ensure-PinnedCheckout {
     throw "Local upstream changes detected: $Directory; refusing checkout"
   }
 
-  & git -C $Directory fetch origin $Commit
+  & git -C $Directory fetch origin $Commit | Out-Null
   if ($LASTEXITCODE -ne 0) { throw "Git fetch failed: $Directory" }
-  & git -C $Directory switch --detach $Commit
+  & git -C $Directory switch --detach $Commit | Out-Null
   if ($LASTEXITCODE -ne 0) { throw "Git checkout failed: $Directory" }
 
   return $Directory
