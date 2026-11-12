@@ -1,6 +1,6 @@
 # PoB Lab — лаборатория билдов Path of Exile 1
 
-**Статус 12.11.2026:** пользовательский Windows и GitHub Actions успешно выполнили ограниченный **реальный headless PoB smoke** (загрузка тестового XML, численные показатели, изменение и восстановление дерева). Непроверены: совпадение с GUI на реальном билде, транспорт через туннель и ChatGPT-плагин. PoE 3.30 запускается 13 ноября; совместимость с ним не утверждается.
+**Статус 12.11.2026:** настоящий PoB и GUI-паритет основных показателей проверены на Hierophant 97, локальные эксперименты и инвентаризация прошли. Готовится приватный read-only MCP по **уже установленному Graphite tunnel-client**. Удалённый вызов из ChatGPT и PoE 3.30 пока не проверены.
 
 **Цель:** задания из ChatGPT → сохранённый Path of Building → эксперименты с временной копией → расчёты настоящим движком PoB → сравнение вариантов.
 
@@ -143,6 +143,49 @@ The CLI prints `GEM_TRIAL_RESULT` per candidate and a final `GEM_TRIAL_SUMMARY`,
 
 The real Windows engine CI creates an entirely synthetic Arc fixture from the pinned public sample and verifies at least one genuine local gem mutation; no user saved XML is used by CI. ChatGPT gateway mutation approval, plugin/tunnel, and PoE 3.30 compatibility remain separate gates.
 
+## Подключение через существующую инфраструктуру Graphite (read-only)
+
+Не создаём новый tunnel-client или новый мост. Переиспользуются подтверждённые локальные файлы:
+- `D:\Graphite\tunnel-client\tunnel-client.exe`
+- `D:\Graphite\plot-architect\site\scripts\mcp-local-stdio.mjs`
+- существующая схема `CONTROL_PLANE_API_KEY` с разрешениями Tunnels: Read, Use.
+
+**Важно:** PoB требует отдельный tunnel ID, чтобы не переназначить работающие туннели Graphite/WoW. Его получают тем же штатным способом, что раньше; это не новый программный механизм. Не используйте Graphite/WoW ID в PoB.
+
+### PowerShell №1: запустить локальный PoB MCP
+
+```powershell
+cd D:\PoB-Lab-Git
+git pull --ff-only
+if ($LASTEXITCODE -ne 0) { throw 'Ошибка Git' }
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-readonly-mcp.ps1 -BuildsDir 'C:\Users\user\Documents\Path of Building\Builds'
+```
+
+Сервер на `127.0.0.1:8765/mcp`, секрет создаётся локально в игнорируемом Git каталоге `workspace/secrets` с ACL текущего пользователя. Он публикует только `pob_status`, `pob_list_builds`, `pob_inspect_build`; изменения и выгрузка сырого XML запрещены.
+
+### PowerShell №2: проверить локальный MCP до запуска туннеля
+
+```powershell
+cd D:\PoB-Lab-Git
+node.exe .\scripts\verify-readonly-mcp.mjs --live
+if ($LASTEXITCODE -ne 0) { throw 'Локальный MCP не прошёл проверку' }
+```
+
+Проверяются Bearer-авторизация, запрещённые вызовы, входные данные и настоящий расчёт на копии сохранённого XML. Ничего не меняет в GUI PoB.
+
+### PowerShell №2: запуск знакомого Graphite tunnel-client
+
+Загрузите `CONTROL_PLANE_API_KEY` в **окружение этого терминала** ровно так, как это уже делается для Graphite; секрет никогда не выводить, не сохранять в GitHub и не передавать в чат.
+
+```powershell
+cd D:\PoB-Lab-Git
+$env:POBLAB_TUNNEL_ID = 'tunnel_<отдельный ID для PoB>'
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-graphite-tunnel.ps1
+```
+
+Скрипт вызывает только уже установленный `tunnel-client.exe run --control-plane.tunnel-id ... --mcp.command ...` и запускает **неизменённый** Graphite `mcp-local-stdio.mjs`. Его дочерний процесс временно получает `GRAPHITE_LOCAL_MCP_URL=http://127.0.0.1:8765/mcp` и отдельный токен PoB. Работающий Graphite не затрагивается.
+
+Настоящая доступность через ChatGPT и привязка приватного плагина будут проверены отдельно; локальный успех не означает, что туннель уже подключён.
 ## Основные документы
 
 - [Архитектура](docs/ARCHITECTURE.md)
