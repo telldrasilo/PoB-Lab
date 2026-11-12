@@ -37,7 +37,14 @@ jobs:
           $errorsFound = $null
           [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path ./scripts/prepare-luajit.ps1), [ref]$tokens, [ref]$errorsFound) | Out-Null
           if ($errorsFound.Count -gt 0) { throw ($errorsFound | Out-String) }
-      - name: Build pinned LuaJIT CLI and validate compound assignment
+      - name: Build pinned LuaJIT CLI; exercise complete PoB syntax gate and rerun
         shell: pwsh
-        run: ./scripts/prepare-luajit.ps1 -SkipPoBCheck
+        run: |
+          # Tiny synthetic Main.lua reproduces the user's compound syntax, not PoB calculations.
+          New-Item -ItemType Directory -Force -Path ./vendor/PathOfBuilding/src/Modules | Out-Null
+          Set-Content -Path ./vendor/PathOfBuilding/src/Modules/Main.lua -Encoding ASCII -Value 'local n=1; n+=2; assert(n==3)'
+          ./scripts/prepare-luajit.ps1
+          ./scripts/prepare-luajit.ps1
+          # diagnose-lua.ps1 additionally verifies a real pinned PoB Git checkout;
+          # full probe is run on the owner's Windows machine.
 

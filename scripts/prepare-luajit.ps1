@@ -35,23 +35,72 @@ if (-not $SkipPoBCheck -and -not (Test-Path -LiteralPath $mainLua -PathType Leaf
 }
 
 function Assert-LuaSyntax {
-  param([string]$Exe)
-  if (-not (Test-Path -LiteralPath $Exe -PathType Leaf)) { throw "LuaJIT CLI not found: $Exe" }
-  & $Exe -e 'local n=1; n+=2; assert(n==3)'
-  if ($LASTEXITCODE -ne 0) { throw 'LuaJIT does not support compound assignment correctly' }
-  if (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $Exe) 'lua\jit\dump.lua')) {
-    & $Exe -e 'require("jit.dump")'
-    if ($LASTEXITCODE -ne 0) { throw 'LuaJIT cannot load its bundled Lua modules' }
+  param([string]$Exe, [switch]$RequireModules)
+
+  if (-not (Test-Path -LiteralPath $Exe -PathType Leaf)) {
+    throw "LuaJIT CLI not found: $Exe"
   }
-  if (-not $SkipPoBCheck) {
-    $bytecode = Join-Path ([System.IO.Path]::GetTempPath()) ("poblab-main-" + [guid]::NewGuid().ToString('N') + ".bc")
-    try {
-      & $Exe -b $mainLua $bytecode
-      if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $bytecode -PathType Leaf)) {
-        throw 'LuaJIT cannot compile pinned PoB Modules/Main.lua'
+  & $Exe -e 'local n=1; n+=2; assert(n==3)'
+  if ($LASTEXITCODE -ne 0) {
+    throw 'LuaJIT does not support compound assignment correctly'
+  }
+
+  # -b is implemented by jit.bcsave, which is a Lua module rather than part
+  # of the executable. The build-tree CLI has no installed modules yet.
+  $moduleRoot = Join-Path (Split-Path -Parent $Exe) 'lua'
+  $hasModules = Test-Path -LiteralPath (Join-Path $moduleRoot 'jit\bcsave.lua') -PathType Leaf
+  if ($RequireModules -and -not $hasModules) {
+    throw 'LuaJIT package is missing lua\jit\bcsave.lua'
+  }
+
+  $oldLuaPath = [Environment]::GetEnvironmentVariable('LUA_PATH','Process')
+  try {
+    if ($hasModules) {
+      # Explicit module discovery independent of shell working directory or
+      # user-wide Lua installations. The previous LUA_PATH is restored below.
+      $env:LUA_PATH = (Join-Path $moduleRoot '?.lua') + ';' +
+        (Join-Path $moduleRoot '?\init.lua') + ';;'
+      & $Exe -e 'require("jit.bcsave"); require("jit.dump")'
+      if ($LASTEXITCODE -ne 0) {
+        throw 'LuaJIT cannot load the packaged jit.* modules'
       }
-    } finally {
-      Remove-Item -LiteralPath $bytecode -Force -ErrorAction SilentlyContinue
+    }
+    if (-not $SkipPoBCheck) {
+      # Compile only, do not execute a potentially complex PoB module.
+      # loadfile is available without jit.bcsave, so this also works before
+      # the modules have been packaged.
+      $checkScript = Join-Path ([System.IO.Path]::GetTempPath()) (
+        'poblab-lua-syntax-' + [guid]::NewGuid().ToString('N') + '.lua'
+      )
+      $bytecode = Join-Path ([System.IO.Path]::GetTempPath()) (
+        'poblab-main-' + [guid]::NewGuid().ToString('N') + '.bc'
+      )
+      try {
+        Set-Content -LiteralPath $checkScript -Encoding ASCII -Value @'
+local chunk, err = loadfile(arg[1])
+if not chunk then error(err) end
+'@
+        & $Exe $checkScript $mainLua
+        if ($LASTEXITCODE -ne 0) {
+          throw 'LuaJIT cannot parse pinned PoB Modules/Main.lua'
+        }
+        if ($hasModules) {
+          # The installed CLI should also support bytecode generation.
+          & $Exe -b $mainLua $bytecode
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $bytecode -PathType Leaf)) {
+            throw 'LuaJIT bytecode export failed with packaged jit.bcsave'
+          }
+        }
+      } finally {
+        Remove-Item -LiteralPath $checkScript -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $bytecode -Force -ErrorAction SilentlyContinue
+      }
+    }
+  } finally {
+    if ($null -eq $oldLuaPath) {
+      Remove-Item Env:\LUA_PATH -ErrorAction SilentlyContinue
+    } else {
+      $env:LUA_PATH = $oldLuaPath
     }
   }
 }
@@ -64,7 +113,7 @@ if (Test-Path -LiteralPath $runtimeDir) {
   }
   $stamp = (Get-Content -LiteralPath $stampFile -Raw -Encoding ASCII).Trim()
   if ($stamp -ne $lock.luajit.commit) { throw 'Installed LuaJIT revision differs; refusing overwrite' }
-  Assert-LuaSyntax -Exe $installedCli
+  Assert-LuaSyntax -Exe $installedCli -RequireModules
   Write-Host "RESULT: LUAJIT_CLI_READY"
   Write-Host "POB_CMD=$installedCli"
   Write-Host 'Existing pinned CLI was verified; engine initialization and GUI parity still unverified.'
@@ -117,7 +166,7 @@ try {
   New-Item -Path (Join-Path $staging 'lua') -ItemType Directory -Force | Out-Null
   Copy-Item -LiteralPath (Join-Path $temp 'src\jit') -Destination (Join-Path $staging 'lua\jit') -Recurse
   Set-Content -LiteralPath (Join-Path $staging 'source-commit.txt') -Value $actualSha -Encoding ASCII
-  Assert-LuaSyntax -Exe (Join-Path $staging 'luajit.exe')
+  Assert-LuaSyntax -Exe (Join-Path $staging 'luajit.exe') -RequireModules
 
   Move-Item -LiteralPath $staging -Destination $runtimeDir
   Write-Host 'RESULT: LUAJIT_CLI_READY'
