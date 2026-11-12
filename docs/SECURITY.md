@@ -20,3 +20,10 @@
 
 
 - **Gem measurement tool:** operator-local explicit `-GemTrials` runs against a copy of one explicitly supplied regular XML, with a fresh PoB process for each bounded level/quality variant. The original XML and temporary copy hashes must be unchanged. The main skill-group selection and every *other* gem's index/name/level/quality are verified after each edit. The report is limited to observed gem names, levels, calculated scalar deltas and safety warnings under ignored `workspace/gem-trials/`. It does not write gear or raw XML and never turns on the MCP mutation gate.
+
+## Graphite tunnel reuse / read-only gate
+
+- Existing official Graphite tunnel-client and existing Graphite stdio MCP HTTP bridge only; no Graphite modification, no conflict with active Graphite/WoW tunnel IDs.
+- PoB bearer token random, stored in gitignored workspace/secrets under protected Windows ACL; control-plane API key remains in operator terminal environment, never argv, GitHub or responses.
+- Local loopback gateway publishes only status/list/inspect, rejects unknown tools, unsafe origins, paths and oversized inputs. No raw XML, item modifier strings, arbitrary configurations or simulations.
+- No ChatGPT connection claim until both local read-only real-engine smoke and private tunnel/connector call succeed. PoE 3.30 not verified.
