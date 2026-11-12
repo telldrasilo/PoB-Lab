@@ -45,6 +45,6 @@ jobs:
           Set-Content -Path ./vendor/PathOfBuilding/src/Modules/Main.lua -Encoding ASCII -Value 'local n=1; n+=2; assert(n==3)'
           ./scripts/prepare-luajit.ps1
           ./scripts/prepare-luajit.ps1
-          # Verify our installed CLI is also accepted by read-only diagnostic.
-          ./scripts/diagnose-lua.ps1 -LuaExe (Resolve-Path ./vendor/lua-cli/luajit.exe)
+          # diagnose-lua.ps1 additionally verifies a real pinned PoB Git checkout;
+          # full probe is run on the owner's Windows machine.
 
