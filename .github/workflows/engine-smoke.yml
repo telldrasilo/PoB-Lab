@@ -17,6 +17,7 @@ on:
       - 'src/server.mjs'
       - 'scripts/verify-readonly-mcp.mjs'
       - 'scripts/start-readonly-mcp.ps1'
+      - 'scripts/start-graphite-tunnel.ps1'
       - '.github/workflows/engine-smoke.yml'
   workflow_dispatch:
 
