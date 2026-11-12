@@ -13,3 +13,11 @@ Pinned stock PoB's `src/HeadlessWrapper.lua` begins with `#@`, and `src/Launch.l
 PoB Lab supplies `scripts/lua/headless-compat.lua` through process-scoped `LUA_INIT=@<absolute-path>`. It intercepts `loadfile` and `dofile` for a tightly allowlisted set of official PoB script names and converts **only a recognized first-line header** to a Lua comment in memory. The original files are never edited; all other scripts use native Lua functions. A synthetic Windows CI test proves the loader works with the pinned LuaJIT, but real PoB start/stats still require the owner's local smoke.
 
 This shim is a temporary compatibility layer, not a general PoB source preprocessor. Reassess it when the pinned engine changes (especially for PoE 3.30). Remove the shim if no longer necessary; fail closed for unexpected markers.
+
+## Real frozen engine regression (GitHub Actions)
+
+The 2026-11-12 Windows integration run using PoB `a69391d`, pob-mcp `67c3404` and LuaJIT `63c8f1a` successfully started the real bridge after the `#@` shim. The upstream extended `tests/smoke/bridge.mjs` then failed at a *negative item-insertion assertion* on line 147: the pinned PoB rejected the malformed test item text before reaching the intentionally invalid equipment slot. This is a real compatibility limitation for `add_item`/item-text parsing, not evidence that the PoB calculation engine failed to launch.
+
+Our acceptance smoke now uses the narrower `scripts/verify-headless-core.mjs`, which explicitly checks: real build import, numerically computed Life and Arc DPS, skill selection, passive tree mutation and restoration, and unchanged fixture SHA-256. Do not mark the entire upstream suite or item modification as passed. Revisit item-text compatibility before exposing item optimization through ChatGPT.
+
+The dedicated `.github/workflows/engine-smoke.yml` runs these checks on a Windows runner for changes to bridge-critical files, using the same pinned upstream commits. GUI/headless numerical parity against desktop PoB remains a separate gate.
