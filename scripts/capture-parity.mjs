@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {lstat,readFile,writeFile,mkdir} from 'node:fs/promises';
 import {basename,dirname,join,resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL,fileURLToPath} from 'node:url';
 
 const [selectedPath,outputPath] = process.argv.slice(2);
 if (!selectedPath || !outputPath) {
@@ -23,7 +23,6 @@ assert.match(sourceBuffer.toString('utf8',0,512),/<PathOfBuilding(?:\s|>)/,'Not 
 const sha256 = (value)=>createHash('sha256').update(value).digest('hex');
 const originalSha = sha256(sourceBuffer);
 
-const project = resolve(new URL('..',import.meta.url).pathname); // provenance only; no output paths exposed
 const pobDir = process.env.POB_PATH;
 const pobCmd = process.env.POB_CMD;
 const upstream = process.env.POBLAB_UPSTREAM_ROOT;
@@ -111,7 +110,7 @@ if(newSha!==originalSha) throw new Error('SOURCE_CHANGED_DURING_INSPECTION; no r
 report.source.original_unchanged=true;
 
 // Force local output to the repo's ignored workspace. Never persist source XML.
-const workspaceRoot=resolve(new URL('../workspace/parity/',import.meta.url).pathname);
+const workspaceRoot=resolve(fileURLToPath(new URL('../workspace/parity/',import.meta.url)));
 if(dirname(destination)!==workspaceRoot) throw new Error('OUTPUT_MUST_BE_PROJECT_WORKSPACE_PARITY');
 await mkdir(workspaceRoot,{recursive:true});
 await writeFile(destination,JSON.stringify(report,null,2)+'\n',{encoding:'utf8',flag:'wx'});
