@@ -41,6 +41,8 @@ if ($LuaExe) {
 } elseif ($env:POB_CMD) {
   $candidates.Add($env:POB_CMD)
 } else {
+  $localCLI = Join-Path $project 'vendor\lua-cli\luajit.exe'
+  if (Test-Path -LiteralPath $localCLI -PathType Leaf) { $candidates.Add($localCLI) }
   foreach ($commandName in @('luajit.exe','luajit','lua.exe')) {
     $found = Get-Command $commandName -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($found -and $found.Source) { $candidates.Add($found.Source) }
