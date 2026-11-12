@@ -68,7 +68,15 @@ $env:POE_TRADE_ENABLED = 'false'
 $env:POB_TIMEOUT_MS = '90000'
 $env:POB_DEBUG = 'false'
 $env:POB_REPO_ROOT = $upstream
-$env:Path = "$runtime;$env:Path"
+# Upstream tests/smoke/bridge.mjs spawns "luajit" by command name,
+# ignoring POB_CMD. Add the project-local LuaJIT directory only in this
+# child shell's PATH, never to the machine-wide PATH.
+$luaBin = Split-Path -Parent $luaCli
+$env:Path = "$luaBin;$runtime;$env:Path"
+& node.exe (Join-Path $project 'scripts\check-luajit-on-path.mjs')
+if ($LASTEXITCODE -ne 0) {
+  throw 'LOCAL_LUAJIT_SPAWN_FAILED; engine not approved'
+}
 Remove-Item Env:\POB_ARGS -ErrorAction SilentlyContinue
 Remove-Item Env:\POE_SESSION_ID -ErrorAction SilentlyContinue
 

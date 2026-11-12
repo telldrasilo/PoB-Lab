@@ -49,6 +49,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Windows PowerShell 5.1 initial build failed" }
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\prepare-luajit.ps1
           if ($LASTEXITCODE -ne 0) { throw "Windows PowerShell 5.1 repeated build failed" }
+          # Upstream bridge smoke starts "luajit" by name and ignores POB_CMD.
+          # Verify executable lookup without changing the runner's system PATH.
+          $env:POB_CMD = (Resolve-Path ./vendor/lua-cli/luajit.exe).Path
+          $env:Path = (Resolve-Path ./vendor/lua-cli).Path + ';' + $env:Path
+          node.exe ./scripts/check-luajit-on-path.mjs
+          if ($LASTEXITCODE -ne 0) { throw "LuaJIT subprocess lookup failed" }
           # diagnose-lua.ps1 additionally verifies a real pinned PoB Git checkout;
           # full probe is run on the owner's Windows machine.
 
