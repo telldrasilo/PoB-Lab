@@ -53,7 +53,7 @@ if(-not (Test-Path -LiteralPath $secretPath)){
     $aclPhase='protect'
     $acl.SetAccessRuleProtection($true,$false)
     $aclPhase='rule'
-    $rule=New-Object System.Security.AccessControl.FileSystemAccessRule(
+    $rule=[Security.AccessControl.FileSystemAccessRule]::new(
       $sid,[Security.AccessControl.FileSystemRights]::FullControl,
       [Security.AccessControl.AccessControlType]::Allow)
     $aclPhase='apply-rule'
