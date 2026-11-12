@@ -6,6 +6,7 @@ on:
       - 'scripts/lua/**'
       - 'scripts/smoke-headless.ps1'
       - 'scripts/test-headless-header.mjs'
+      - 'scripts/capture-parity.*'
       - 'src/lab.mjs'
       - '.github/workflows/engine-smoke.yml'
   workflow_dispatch:
@@ -38,3 +39,16 @@ jobs:
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-headless.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Real PoB bridge smoke failed' }
+      - name: Capture read-only parity baseline from upstream test XML
+        shell: pwsh
+        run: |
+          $fixture = (Resolve-Path .\vendor\pob-mcp\example-build.xml).Path
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-parity.ps1 -BuildPath $fixture
+          if ($LASTEXITCODE -ne 0) { throw 'Headless real-build parity snapshot failed' }
+          $reports = @(Get-ChildItem .\workspace\parity\baseline-*.json)
+          if ($reports.Count -ne 1) { throw 'Expected exactly one local-only baseline report' }
+          $report = Get-Content -Raw $reports[0].FullName | ConvertFrom-Json
+          if ($report.source.original_unchanged -ne $true) { throw 'Source XML invariant failed' }
+          if ($report.parity.gui_verified -ne $false) { throw 'GUI parity must remain unverified' }
+          if (-not $report.pins.pob -or $report.stats.Life -le 0) { throw 'Missing pinned baseline metrics' }
+          Write-Host 'RESULT: READ_ONLY_PARITY_CAPTURE_CI_PASSED'

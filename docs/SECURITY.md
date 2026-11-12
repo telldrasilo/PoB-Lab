@@ -7,4 +7,6 @@
 - Restrict public tools to explicit schemas. Maximum eight changes per simulation, single engine job, 45-second upstream call timeout, 64KB HTTP body limit. No arbitrary Lua, JS, filesystem paths or shell from ChatGPT.
 - Disable upstream Trade API and never pass PoE account cookies. Redact internal path/error detail from public errors.
 - Record PoB version, upstream revision, active spec and config. Never assert same-version GUI parity without actual confirmation.
-- Unverified: Windows tunnel identity, plugin interoperability, actual Lua engine. These are rollout gates, not passed tests.
+- Verified: real pinned LuaJIT/PoB calculation and scratch tree restore on user's Windows (synthetic XML, 2026-11-12). Unverified: actual user's saved build against GUI, tunnel identity, plugin interoperability, PoE 3.30.
+
+- `scripts/capture-parity.ps1` only opens explicitly named XML files. A no-argument call lists candidates' names/locations, without parsing contents. It uses a private temporary POB_DIRECTORY and verifies SHA-256 before/after. JSON report is generated solely in ignored `workspace/parity/` and intentionally excludes full XML, equipment text, saved-build path, user/account identifiers and credentials. Never copy local reports to public CI or GitHub; share only a chosen summary when debugging.
