@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {lstat,readFile,mkdir,writeFile} from 'node:fs/promises';
 import {dirname,extname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {buildGemMeasurementCandidates} from './lib/audit-candidates.mjs';
 
 const [sourceArg,reportArg]=process.argv.slice(2);
 if(!sourceArg||!reportArg) throw new Error('Usage: inspect-inventory.mjs <local source.xml> <local workspace/inventory/inventory-*.json>');
@@ -60,39 +61,7 @@ try{
   const active=groups.find(g=>Number(g.index)===Number(skills.mainSocketGroup));
   const enabledGroups=groups.filter(g=>g.enabled!==false);
   const gemCount=groups.reduce((n,g)=>n+(g.gems?.length||0),0);
-  const candidates=[];
-  const emit=(g,gem,kind,proposal)=>{
-    const evidence={groupIndex:g.index,gemIndex:gem.index,
-      gemName:gem.name,from:kind==='level'?gem.level:gem.quality,
-      to:proposal,activeMainGroup:g.index===skills.mainSocketGroup,
-      qualityId:gem.qualityId??null};
-    candidates.push({
-      id:'gem_'+kind+'_'+g.index+'_'+gem.index,
-      type:'ONE_GEM_PARAMETER_MEASUREMENT',parameter:kind,
-      evidence,priority:g.index===skills.mainSocketGroup?'main_group':'other_group',
-      status:'PROPOSED_NOT_EXECUTED',
-      warning:'Gem name and displayed level/quality only. This is not a predicted DPS improvement, availability or cost estimate.'
-    });
-  };
-  // Preserve the exact gem and socket indices given by the frozen bridge.
-  // Generic supported bounds only, NOT an assertion of an obtainable upgrade.
-  // Avoid altering inactive sockets and overlevelled/exceptional gems.
-  for(const g of enabledGroups){
-    for(const gem of g.gems||[]){
-      if(gem.enabled===false || typeof gem.name!=='string'||!gem.name)continue;
-      if(Number.isInteger(gem.level)&&gem.level>=1&&gem.level<20)
-        emit(g,gem,'level',gem.level+1);
-      if(Number.isInteger(gem.quality)&&gem.quality>=0&&gem.quality<20)
-        emit(g,gem,'quality',gem.quality+1);
-    }
-  }
-  // Main group first. In-group order deterministic, never fabricated ranking
-  // by damage since none of these candidate permutations have been measured.
-  candidates.sort((a,b)=>
-    Number(b.evidence.activeMainGroup)-Number(a.evidence.activeMainGroup) ||
-    a.evidence.groupIndex-b.evidence.groupIndex ||
-    a.evidence.gemIndex-b.evidence.gemIndex ||
-    a.parameter.localeCompare(b.parameter));
+  const candidates=buildGemMeasurementCandidates(skills);
   const finite=value=>{
     if(value===null||value===undefined||value==='')return null;
     const v=Number(value);return Number.isFinite(v)?v:null;
