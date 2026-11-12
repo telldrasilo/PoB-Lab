@@ -67,16 +67,22 @@ export function createHandler({lab,token,allowedOrigin=''}) {
       if(msg.method==='ping')return ok({});
       if(msg.method==='tools/list')return ok({tools});
       if(msg.method!=='tools/call')return err(-32601,'METHOD_NOT_FOUND');
-      if(!noExtra(msg.params,['name','arguments'])||
-        typeof msg.params.name!=='string'||!isObject(msg.params.arguments??{}))
-        return err(-32602,'INVALID_TOOL_PARAMETERS');
+      // MCP clients may attach protocol-level _meta (e.g. progressToken)
+      // to tools/call params. It is NOT a tool argument and is ignored.
+      // Keep the tool input strict, including no arbitrary tool names/paths.
+      if(!noExtra(msg.params,['name','arguments','_meta'])||
+        typeof msg.params.name!=='string'||
+        !isObject(msg.params.arguments??{})||
+        (msg.params._meta!==undefined&&
+          msg.params._meta!==null&&!isObject(msg.params._meta)))
+        return err(-32602,'INVALID_TOOL_PARAMETERS_ENVELOPE');
       const {name}=msg.params, args=msg.params.arguments??{};
       if(!tools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
       if(name==='pob_status'||name==='pob_list_builds'){
-        if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS');
+        if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else{
         if(!noExtra(args,['build_name'])||typeof args.build_name!=='string')
-          return err(-32602,'INVALID_TOOL_PARAMETERS');
+          return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
         try{safeBuildName(args.build_name);}
         catch{return err(-32602,'INVALID_BUILD_NAME');}
       }
