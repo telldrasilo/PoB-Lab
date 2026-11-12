@@ -1,0 +1,89 @@
+<#
+.SYNOPSIS
+  Start the owner's private loopback MCP server in strictly READ-ONLY mode.
+.DESCRIPTION
+  Checks pinned revisions. Generates a local owner-only secret on first run.
+  Never prints it, never changes machine PATH, PoB source or existing tunnels.
+  Runs in the foreground. Stop with Ctrl+C. Does NOT start a tunnel.
+.EXAMPLE
+  powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-readonly-mcp.ps1
+#>
+[CmdletBinding()]
+param([string]$BuildsDir = '',[int]$Port = 8765)
+$ErrorActionPreference = 'Stop'
+$project=Split-Path -Parent $PSScriptRoot
+if($Port -lt 1024 -or $Port -gt 65535){throw 'Invalid local-only port'}
+if(-not $BuildsDir){
+  $BuildsDir=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Path of Building\Builds'
+}
+$BuildsDir=(Resolve-Path -LiteralPath $BuildsDir -ErrorAction Stop).ProviderPath
+if(-not (Test-Path -LiteralPath $BuildsDir -PathType Container)){throw 'Builds directory not found'}
+$engine=Join-Path $project 'vendor\PathOfBuilding'
+$upstream=Join-Path $project 'vendor\pob-mcp'
+$luaCli=Join-Path $project 'vendor\lua-cli\luajit.exe'
+$compat=Join-Path $project 'scripts\lua\headless-compat.lua'
+$lock=Get-Content -LiteralPath (Join-Path $project 'docs\UPSTREAM_LOCK.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+foreach($file in @($luaCli,$compat,(Join-Path $engine 'src\HeadlessWrapper.lua'),
+  (Join-Path $upstream 'build\pobLuaBridge.js'),
+  (Join-Path $upstream 'lua\vanilla_stdio_bridge.lua'),
+  (Join-Path $project 'src\read-engine.mjs'))){
+  if(-not (Test-Path -LiteralPath $file -PathType Leaf)){throw "Pinned local component missing: $file"}
+}
+$shaEngine=(& git -C $engine rev-parse HEAD).Trim()
+if($LASTEXITCODE -ne 0 -or $shaEngine -ne $lock.pob_engine.commit){throw 'Unexpected PoB engine commit'}
+$shaUpstream=(& git -C $upstream rev-parse HEAD).Trim()
+if($LASTEXITCODE -ne 0 -or $shaUpstream -ne $lock.pob_mcp.commit){throw 'Unexpected pob-mcp commit'}
+$stamp=Get-Content -LiteralPath (Join-Path $project 'vendor\lua-cli\source-commit.txt') -Raw
+if($stamp.Trim() -ne $lock.luajit.commit){throw 'Unexpected LuaJIT commit'}
+$secretDir=Join-Path $project 'workspace\secrets'
+New-Item -ItemType Directory -Path $secretDir -Force | Out-Null
+$secretPath=Join-Path $secretDir 'mcp-authorization.txt'
+if(-not (Test-Path -LiteralPath $secretPath)){
+  $bytes=New-Object byte[] 48
+  $rng=[Security.Cryptography.RandomNumberGenerator]::Create()
+  try{$rng.GetBytes($bytes)}finally{$rng.Dispose()}
+  $token=[Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+','-').Replace('/','_')
+  [IO.File]::WriteAllText($secretPath,"Bearer $token",[Text.Encoding]::ASCII)
+  try{
+    $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+    $acl=New-Object Security.AccessControl.FileSecurity
+    $acl.SetAccessRuleProtection($true,$false)
+    $rule=New-Object Security.AccessControl.FileSystemAccessRule(
+      $sid,[Security.AccessControl.FileSystemRights]::FullControl,
+      [Security.AccessControl.AccessControlType]::Allow)
+    $acl.AddAccessRule($rule)
+    Set-Acl -LiteralPath $secretPath -AclObject $acl -ErrorAction Stop
+  }catch{
+    Remove-Item -LiteralPath $secretPath -Force -ErrorAction SilentlyContinue
+    throw 'Cannot restrict local MCP token file permissions; startup stopped'
+  }
+}
+$acl=Get-Acl -LiteralPath $secretPath
+if(-not $acl.AreAccessRulesProtected){throw 'MCP secret ACL allows inherited permissions; startup stopped'}
+$header=[IO.File]::ReadAllText($secretPath,[Text.Encoding]::ASCII).Trim()
+if($header -notmatch '^Bearer [A-Za-z0-9_-]{32,}$'){throw 'Invalid local MCP authorization token format'}
+$env:POBLAB_API_TOKEN=$header.Substring(7)
+$env:POBLAB_READONLY_MODE='true'
+$env:POBLAB_BUILDS_DIR=$BuildsDir
+$env:POBLAB_UPSTREAM_ROOT=$upstream
+$env:POB_PATH=Join-Path $engine 'src'
+$env:POB_CMD=$luaCli
+$env:POBLAB_COMPAT_LOADER=$compat
+$env:POB_LUA_ENABLED='true'
+$env:POE_TRADE_ENABLED='false'
+$env:POB_DIRECTORY=Join-Path $project 'workspace\scratch'
+New-Item -ItemType Directory -Force -Path $env:POB_DIRECTORY | Out-Null
+$env:POBLAB_APPROVED_ENGINE=''
+$env:POBLAB_ALLOWED_ORIGIN='https://chatgpt.com'
+$env:POBLAB_PORT=[string]$Port
+$env:Path="$(Split-Path -Parent $luaCli);$(Join-Path $engine 'runtime');$env:Path"
+Remove-Item Env:\POE_SESSION_ID -ErrorAction SilentlyContinue
+Remove-Item Env:\POB_ARGS -ErrorAction SilentlyContinue
+Write-Host '=== PoB Lab secure read-only MCP ==='
+Write-Host "Loopback endpoint: http://127.0.0.1:$Port/mcp"
+Write-Host 'MCP tools: pob_status, pob_list_builds, pob_inspect_build'
+Write-Host 'Simulations, item mutations and raw XML export are DISABLED.'
+Write-Host 'Authentication secret remains local in workspace\secrets (ignored by Git).'
+Write-Host 'This is NOT a public tunnel. Keep this window open; stop with Ctrl+C.'
+& node.exe (Join-Path $project 'src\server.mjs')
+if($LASTEXITCODE -ne 0){throw "Read-only MCP process exited with code $LASTEXITCODE"}
