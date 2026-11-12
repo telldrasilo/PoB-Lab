@@ -110,7 +110,8 @@ try {
   New-Item -Path $staging -ItemType Directory -Force | Out-Null
   Copy-Item -LiteralPath $buildCli -Destination (Join-Path $staging 'luajit.exe')
   Copy-Item -LiteralPath (Join-Path $temp 'src\lua51.dll') -Destination (Join-Path $staging 'lua51.dll')
-  Copy-Item -LiteralPath (Join-Path $temp 'src\jit') -Destination (Join-Path $staging 'jit') -Recurse
+  New-Item -Path (Join-Path $staging 'lua') -ItemType Directory -Force | Out-Null
+  Copy-Item -LiteralPath (Join-Path $temp 'src\jit') -Destination (Join-Path $staging 'lua\jit') -Recurse
   Set-Content -LiteralPath (Join-Path $staging 'source-commit.txt') -Value $actualSha -Encoding ASCII
   Assert-LuaSyntax -Exe (Join-Path $staging 'luajit.exe')
 
