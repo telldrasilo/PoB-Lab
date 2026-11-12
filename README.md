@@ -32,6 +32,20 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\diagnose
 
 Возможные результаты: `NO_LUA_CLI_FOUND` (отсутствует командный интерпретатор), `LUA_SYNTAX_INCOMPATIBLE` (например, обычный LuaJIT не понимает составные операторы), `LUA_SYNTAX_COMPATIBLE` (компиляция прошла; расчёты и совпадение с GUI **не доказаны**). Не подменяйте CLI библиотекой `lua51.dll` из Windows runtime.
 
+## Windows: собираем совместимый LuaJIT CLI (официальный исходник)
+
+После успешного `prepare-upstream.ps1`:
+
+```powershell
+cd D:\PoB-Lab-Git
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\prepare-luajit.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\diagnose-lua.ps1
+```
+
+`prepare-luajit.ps1` использует **только закреплённый официальный LuaJIT v2.1** из [LuaJIT/LuaJIT](https://github.com/LuaJIT/LuaJIT); собирает локальный Windows CLI через Visual Studio C++/MSVC, автоматически находит VSDevCmd при необходимости, проверяет `+=` и компиляцию `Modules/Main.lua`. Готовый `vendor\lua-cli\luajit.exe` остаётся рядом с проектом; `PATH`, установленные PoB/Graphite/WoW и туннели не меняются. Повторный запуск проверяет существующий результат; неизвестные файлы никогда не перезаписываются.
+
+Сборка **не означает**, что расчёты GUI и headless совпадают. Только после отдельного `lua_start`/GUI parity smoke разрешается выставлять `POBLAB_APPROVED_ENGINE`; для PoE 3.30 проверку повторяем.
+
 ## Основные документы
 
 - [Архитектура](docs/ARCHITECTURE.md)
