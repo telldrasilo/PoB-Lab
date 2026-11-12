@@ -149,3 +149,35 @@ jobs:
           node.exe .\scripts\verify-readonly-mcp.mjs --ci
           if ($LASTEXITCODE -ne 0) { throw 'Secure read-only MCP integration test failed' }
           Write-Host 'RESULT: READONLY_MCP_WINDOWS_REAL_ENGINE_PASSED'
+      - name: Start real PowerShell 5.1 read-only MCP and verify local API
+        shell: pwsh
+        run: |
+          # Owner launcher tested against synthetic fixture only.
+          # No control-plane key, no Graphite tunnel, no user XML involved.
+          $port = 18765
+          $builds = (Resolve-Path .\vendor\pob-mcp).Path
+          if ($builds -match '\s') { throw 'Unexpected CI path whitespace' }
+          $errFile = Join-Path $env:RUNNER_TEMP 'pob-readonly-launch-error.log'
+          $outFile = Join-Path $env:RUNNER_TEMP 'pob-readonly-launch-out.log'
+          $arguments = '-NoProfile -ExecutionPolicy Bypass -File .\scripts\start-readonly-mcp.ps1 -BuildsDir ' + $builds + ' -Port ' + $port
+          $serverProcess = Start-Process powershell.exe -ArgumentList $arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+          try {
+            $ready = $false
+            for ($n=0; $n -lt 80; $n++) {
+              if ($serverProcess.HasExited) { throw 'PowerShell 5.1 MCP launcher exited prematurely' }
+              try {
+                $health = Invoke-RestMethod "http://127.0.0.1:$port/health" -TimeoutSec 2 -ErrorAction Stop
+                if ($health.tool_mode -eq 'read_only') { $ready = $true; break }
+              } catch { }
+              Start-Sleep -Milliseconds 250
+            }
+            if (-not $ready) { throw 'PowerShell 5.1 local MCP did not become ready' }
+            $env:POBLAB_PORT = [string]$port
+            node.exe .\scripts\verify-readonly-mcp.mjs --live
+            if ($LASTEXITCODE -ne 0) { throw 'Read-only launcher real-engine smoke failed' }
+            Write-Host 'RESULT: POWERSHELL51_READONLY_LAUNCHER_PASSED'
+          } finally {
+            if ($serverProcess -and -not $serverProcess.HasExited) {
+              & taskkill.exe /T /F /PID $serverProcess.Id | Out-Null
+            }
+          }
