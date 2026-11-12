@@ -1,0 +1,113 @@
+// Narrow, real-headless, READ-ONLY PoB inspector for the private MCP gateway.
+// Deliberately does not export XML, raw item lines, item IDs, locations,
+// account identifiers, arbitrary configs or mutation methods to ChatGPT.
+// Uses the same frozen PoBLuaApiClient that passed the owner's GUI parity test.
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const numericFields=[
+  'TotalDPS','CombinedDPS','FullDPS','AverageDamage','Speed',
+  'Life','EnergyShield','Mana','ManaUnreserved','TotalEHP',
+  'Armour','Evasion','FireResist','ColdResist','LightningResist','ChaosResist',
+  'BlockChance','SpellBlockChance','SpellSuppressionChance',
+  'PhysicalMaximumHitTaken','FireMaximumHitTaken','ColdMaximumHitTaken',
+  'LightningMaximumHitTaken','ChaosMaximumHitTaken',
+];
+const scenarioKeys=[
+  'enemyIsBoss','enemyLevel','conditionEnemyShocked','conditionShockEffect',
+  'usePowerCharges','useFrenzyCharges','useEnduranceCharges',
+  'buffOnslaught','buffUnholyMight','buffFortification',
+  'conditionFullLife','conditionLeeching','conditionEnemyUnnerved',
+  'buffAdrenaline','configLevelMode'
+];
+const finite=value=>{
+  if(value===null||value===undefined||value==='')return null;
+  const n=Number(value);
+  return Number.isFinite(n)?n:null;
+};
+const present=value=>(typeof value==='string' && value.length<=120)
+  || typeof value==='boolean' || (typeof value==='number'&&Number.isFinite(value));
+
+export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
+  if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw new Error('INVALID_POB_XML');
+  const {PoBLuaApiClient}=await import(pathToFileURL(
+    join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
+  const client=new PoBLuaApiClient({
+    cwd:config.pobPath,
+    cmd:config.pobCmd,
+    args:[join(config.upstreamRoot,'lua','vanilla_stdio_bridge.lua')],
+    env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',
+      POB_DIRECTORY:scratchDir,LUA_INIT:'@'+config.compatLoader},
+    timeoutMs:90000
+  });
+  try{
+    await client.start();
+    await client.loadBuildXml(xml,'PoB Lab MCP read-only copy');
+    const info=await client.getBuildInfo();
+    const raw=await client.getStats(numericFields);
+    const tree=await client.getTree();
+    const skills=await client.getSkills();
+    const items=await client.getItems();
+    const configValues=await client.getConfig();
+    const specs=await client.listSpecs();
+    const itemSets=await client.listItemSets();
+    if(!info?.className||!Array.isArray(tree?.nodes)||!Array.isArray(skills?.groups)||
+       !Array.isArray(items)||finite(raw?.Life)===null){
+      throw new Error('INCOMPLETE_HEADLESS_BUILD');
+    }
+    const active=skills.groups.find(g=>g.index===skills.mainSocketGroup);
+    const stats=Object.fromEntries(numericFields.map(key=>[key,finite(raw?.[key])]));
+    const scenario=Object.fromEntries(
+      scenarioKeys.filter(key=>present(configValues?.[key]))
+        .map(key=>[key,configValues[key]]));
+    const slots=items.filter(item=>item.shown!==false&&Number(item.id)>0);
+    const equipment=slots.slice(0,36).map(item=>({
+      slot:String(item.slot||'').slice(0,80),
+      name:String(item.name||item.baseName||'').slice(0,160),
+      baseName:String(item.baseName||'').slice(0,120),
+      rarity:String(item.rarity||'').slice(0,32),
+      active:typeof item.active==='boolean'?item.active:null
+    }));
+    const groups=skills.groups.slice(0,32).map(g=>({
+      index:g.index,
+      slot:typeof g.slot==='string'?g.slot.slice(0,80):null,
+      enabled:g.enabled!==false,
+      isMain:g.index===skills.mainSocketGroup,
+      skillNames:(g.skills||[]).slice(0,12).map(x=>String(x).slice(0,120)),
+      gems:(g.gems||[]).slice(0,12).map(gem=>({
+        index:gem.index,
+        name:String(gem.name||'').slice(0,100),
+        level:finite(gem.level),
+        quality:finite(gem.quality),
+        enabled:gem.enabled!==false
+      }))
+    }));
+    return {
+      source:'real_pinned_headless',
+      file:sourceName, // basename only, supplied via allowlisted user selection
+      status:'MEASURED_READ_ONLY',
+      build:{className:info.className,ascendancy:info.ascendClassName??null,
+        level:info.level??null,treeVersion:info.treeVersion??null},
+      stats,
+      tree:{allocatedNodeCount:tree.nodes.length,
+        allocatedNodeIds:tree.nodes.slice(0,200),
+        ascendancyPointsUsed:tree.ascendancyPointsUsed??null},
+      skillSelection:{mainSocketGroup:skills.mainSocketGroup??null,
+        mainSkillNames:active?.skills??[],
+        calcsSkillNumber:skills.calcsSkillNumber??null},
+      socketGroups:groups,
+      equipment:{equippedVisibleSlots:slots.length,items:equipment,
+        note:'Item modifier text/gear raw data is intentionally excluded'},
+      activeSpec:specs?.specs?.find(x=>x.active)?.title??null,
+      activeItemSet:itemSets?.itemSets?.find(x=>x.active)?.title??null,
+      scenario,
+      limitations:{
+        full_gui_parity:'Topline DPS/Life/Mana/EHP approximately matched owner GUI on 2026-11-12; not every skill part',
+        poe_330:'UNVERIFIED',item_mutations:'DISABLED',source_xml_saved:'NO',
+        maximum_hit:'Missing numeric maximum-hit fields are null, NOT inferred from EHP.'
+      }
+    };
+  }finally{
+    await client.stop();
+  }
+}
