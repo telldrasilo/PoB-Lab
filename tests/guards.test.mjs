@@ -20,7 +20,9 @@ test('HTTP MCP requires token and offers bounded tool list',async()=>{
     const body=JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'});
     const fail=await fetch(url,{method:'POST',body});assert.equal(fail.status,401);
     const res=await fetch(url,{method:'POST',headers:{Authorization:'Bearer abcdefghijklmnopqrstuvwx'},body});assert.equal(res.status,200);
-    const data=await res.json();assert.equal(data.result.tools.length,4);
+    const data=await res.json();assert.equal(data.result.tools.length,3);
+    assert.deepEqual(data.result.tools.map(t=>t.name),['pob_status','pob_list_builds','pob_inspect_build']);
+    assert.ok(data.result.tools.every(t=>t.annotations.readOnlyHint===true));
     assert.ok(!data.result.tools.some(t=>t.name==='lua_set_tree'));
   }finally{server.close();}
 });
