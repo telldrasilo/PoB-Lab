@@ -164,7 +164,14 @@ jobs:
           try {
             $ready = $false
             for ($n=0; $n -lt 80; $n++) {
-              if ($serverProcess.HasExited) { throw 'PowerShell 5.1 MCP launcher exited prematurely' }
+              if ($serverProcess.HasExited) {
+                $stderrText = Get-Content -LiteralPath $errFile -Raw -ErrorAction SilentlyContinue
+                $stdoutText = Get-Content -LiteralPath $outFile -Raw -ErrorAction SilentlyContinue
+                # Guard against accidental exposure of local secrets in error output.
+                $sanitized = ($stderrText + "`n" + $stdoutText) -replace 'sk-\\S+', '[REDACTED]' -replace 'Bearer\\s+\\S+', 'Bearer [REDACTED]'
+                Write-Host ('LAUNCHER_DIAGNOSTIC: ' + $sanitized.Substring(0,[Math]::Min($sanitized.Length,4000)))
+                throw 'PowerShell 5.1 MCP launcher exited prematurely'
+              }
               try {
                 $health = Invoke-RestMethod "http://127.0.0.1:$port/health" -TimeoutSec 2 -ErrorAction Stop
                 if ($health.tool_mode -eq 'read_only') { $ready = $true; break }
