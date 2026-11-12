@@ -10,6 +10,8 @@ test('real stdio transport on isolated XML leaves source unchanged', async()=>{
     const lab=new Lab({buildsDir:root,upstreamEntry:fileURLToPath(new URL('./fake-upstream.mjs',import.meta.url)),luaEnabled:true,approvedEngine:'synthetic-test-only'});
     assert.deepEqual(await lab.list(),['Early.xml']);
     const inspected=await lab.inspect('Early.xml');assert.equal(inspected.source,'pob_lua');
+    assert.match(inspected.capabilities.content[0].text,/^@.*headless-compat\.lua$/);
+
     const result=await lab.simulate('Early.xml',[{type:'level',level:93},{type:'flask',slot:2,active:true}]);
     const original=await readFile(file,'utf8');assert.equal(original,'<PathOfBuilding>original</PathOfBuilding>');
     assert.match(JSON.stringify(result.baseline),/90/);assert.match(JSON.stringify(result.candidate),/93/);

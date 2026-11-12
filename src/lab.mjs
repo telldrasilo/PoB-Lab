@@ -1,6 +1,10 @@
 import {readdir, lstat, realpath, copyFile, mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+// Preload only inside upstream's Lua subprocess, never into Windows globally.
+const HEADLESS_COMPAT_LOADER = fileURLToPath(new URL('../scripts/lua/headless-compat.lua', import.meta.url));
 import {safeBuildName,validateChanges} from './guards.mjs';
 import {UpstreamClient} from './upstream.mjs';
 
@@ -24,7 +28,7 @@ export class Lab {
       const file=await this.source(name);
       dir=await mkdtemp(path.join(tmpdir(),'pob-lab-'));
       await copyFile(file,path.join(dir,safeBuildName(name)));
-      client=new UpstreamClient({entry:this.config.upstreamEntry,timeoutMs:45000,env:{POB_DIRECTORY:dir,POB_LUA_ENABLED:this.config.luaEnabled?'true':'false',POE_TRADE_ENABLED:'false', ...(this.config.pobPath?{POB_PATH:this.config.pobPath}:{}),...(this.config.pobCmd?{POB_CMD:this.config.pobCmd}:{})}});
+      client=new UpstreamClient({entry:this.config.upstreamEntry,timeoutMs:45000,env:{POB_DIRECTORY:dir,POB_LUA_ENABLED:this.config.luaEnabled?'true':'false',POE_TRADE_ENABLED:'false',...(this.config.luaEnabled?{LUA_INIT:'@'+HEADLESS_COMPAT_LOADER}:{}), ...(this.config.pobPath?{POB_PATH:this.config.pobPath}:{}),...(this.config.pobCmd?{POB_CMD:this.config.pobCmd}:{})}});
       await client.connect();return await fn(client);
     } finally {if(client)await client.close();if(dir)await rm(dir,{recursive:true,force:true});this.busy=false;}
   }

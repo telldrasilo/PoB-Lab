@@ -55,6 +55,9 @@ jobs:
           $env:Path = (Resolve-Path ./vendor/lua-cli).Path + ';' + $env:Path
           node.exe ./scripts/check-luajit-on-path.mjs
           if ($LASTEXITCODE -ne 0) { throw "LuaJIT subprocess lookup failed" }
+          # Execute actual pinned LuaJIT against a synthetic #@ wrapper + Launch.lua.
+          node.exe ./scripts/test-headless-header.mjs
+          if ($LASTEXITCODE -ne 0) { throw "PoB #@ compatibility loader failed" }
           # diagnose-lua.ps1 additionally verifies a real pinned PoB Git checkout;
           # full probe is run on the owner's Windows machine.
 

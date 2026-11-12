@@ -1,0 +1,40 @@
+name: Real headless PoB (Windows)
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/lua/**'
+      - 'scripts/smoke-headless.ps1'
+      - 'scripts/test-headless-header.mjs'
+      - 'src/lab.mjs'
+      - '.github/workflows/engine-smoke.yml'
+  workflow_dispatch:
+
+jobs:
+  headless-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify isolated gateway tests
+        run: npm.cmd run check
+      - name: Prepare pinned PoB and pob-mcp
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-upstream.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Upstream preparation failed' }
+      - name: Build pinned LuaJIT on Windows (PowerShell 5.1)
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-luajit.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'LuaJIT build/PoB syntax check failed' }
+      - name: Run real upstream bridge smoke on frozen PoB
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-headless.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Real PoB bridge smoke failed' }
