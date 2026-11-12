@@ -13,3 +13,7 @@
 
 
 - **Local experiment harness (manual CLI only):** `capture-parity.ps1 -Experiments` performs single-parameter trials on a private OS temp copy of one explicitly selected regular XML, checks source SHA-256 before/after and scratch SHA, runs each mutation in a fresh headless process, verifies state readback, disables Trade/API cookies and stores only scalar metrics/metadata in gitignored `workspace/experiments/`. This does NOT modify the gateway's mutation-approval gate, or persist candidate XML files. Never attach user reports/gear/paths to GitHub.
+
+
+- **Detailed structured audit:** `capture-parity.ps1 -Inventory` never edits or exports the user's build, and never calls Lua mutation methods. Its full report includes local equipment raw mod lines and must remain in ignored `workspace/inventory/`. The CLI emits only a limited count-based summary and supported gem measurement hypotheses; do not attach raw user item data to public PRs/issues. Source bytes are SHA-256 checked at the end; no report is written if the saved file changes.
+- Audit proposals have no authorized effect: `PROPOSED_NOT_EXECUTED` is **not** PoB compatibility, feasibility, price, or DPS evidence. No change to the gateway's `POBLAB_APPROVED_ENGINE` gate.
