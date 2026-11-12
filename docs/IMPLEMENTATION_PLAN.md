@@ -18,3 +18,6 @@ Do not confuse passing isolated tests with a Windows installation. GitHub change
 
 
 2026-11-12 structural audit implementation: use frozen `getSkills`, `getItems`, `getTree`, `getMasteryOptions`, spec/item-set enumeration and configuration to produce a local JSON inventory. Generate an explicit list of low-risk *measurement hypotheses* only where source gem level/quality bounds permit testing, not speculative gear improvements. Next milestone after owner's local audit: build candidates from real character state and validate one variable on a disposable clone. No claim of 3.30 parity.
+
+
+2026-11-12: owner local structured audit of Hierophant 97 succeeded: 130 nodes, 7 masteries, 6 groups / 24 gems, five evidence-only **secondary-group** gem level hypotheses (Cooldown Recovery 3→4, Faster Attacks 19→20, CWDT 6→7, Enfeeble 9→10, Punishment 9→10). No main-skill gem candidates were emitted. Added operator-local `-GemTrials` mode for independent measured trials with readback of exact changed gem and unchanged other gems/source XML; **do not treat a trigger-linked gem adjustment as usable until trigger level constraints and real combat uptime are checked**. Full numerical/skill-part and 3.30 parity remain a separate gate; item mutation #13 remains blocked.

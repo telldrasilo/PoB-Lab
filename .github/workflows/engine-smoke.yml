@@ -8,6 +8,8 @@ on:
       - 'scripts/test-headless-header.mjs'
       - 'scripts/capture-parity.*'
       - 'scripts/run-experiments.mjs'
+      - 'scripts/measure-gem-trials.mjs'
+      - 'scripts/create-gem-trial-fixture.mjs'
       - 'scripts/inspect-inventory.mjs'
       - 'scripts/lib/audit-candidates.mjs'
       - 'src/lab.mjs'
@@ -98,3 +100,34 @@ jobs:
           }
           if ($audit.counts.allocatedTreeNodes -le 0) { throw 'Missing frozen passive tree' }
           Write-Host 'RESULT: STRUCTURED_BUILD_AUDIT_CI_PASSED'
+      - name: Verify isolated gem mutation against actual headless PoB
+        shell: pwsh
+        run: |
+          # Generate synthetic XML from pinned upstream fixture, never user data.
+          $env:POB_PATH = (Resolve-Path .\vendor\PathOfBuilding\src).Path
+          $env:POB_CMD = (Resolve-Path .\vendor\lua-cli\luajit.exe).Path
+          $env:POBLAB_UPSTREAM_ROOT = (Resolve-Path .\vendor\pob-mcp).Path
+          $env:POE_TRADE_ENABLED = 'false'
+          $env:LUA_INIT = '@' + (Resolve-Path .\scripts\lua\headless-compat.lua).Path
+          $env:Path = (Resolve-Path .\vendor\lua-cli).Path + ';' +
+            (Resolve-Path .\vendor\PathOfBuilding\runtime).Path + ';' + $env:Path
+          node.exe ./scripts/create-gem-trial-fixture.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to generate pinned synthetic gem fixture' }
+          $fixture = (Resolve-Path .\workspace\test-fixtures\gem-trial-fixture.xml).Path
+          $before = (Get-FileHash -Algorithm SHA256 $fixture).Hash
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-parity.ps1 -BuildPath $fixture -GemTrials
+          if ($LASTEXITCODE -ne 0) { throw 'Real isolated gem trials failed' }
+          if ((Get-FileHash -Algorithm SHA256 $fixture).Hash -ne $before) { throw 'Gem trial rewrote fixture' }
+          $reports = @(Get-ChildItem .\workspace\gem-trials\gem-trials-*.json)
+          if ($reports.Count -ne 1) { throw 'Expected exactly one local-only gem report' }
+          $report = Get-Content -Raw $reports[0].FullName | ConvertFrom-Json
+          if ($report.source.source_unchanged -ne $true -or $report.source.scratch_copy_unchanged -ne $true) {
+            throw 'Gem experiment source immutability invariant failed'
+          }
+          if ($report.validation.control_is_deterministic -ne $true) { throw 'Gem baseline is not deterministic' }
+          if ($report.validation.measured_count -lt 1) { throw 'No real gem mutation completed on synthetic PoB' }
+          if (@($report.trials | Where-Object {$_.status -eq 'MEASURED_NOT_RECOMMENDED'}).Count -lt 1) {
+            throw 'Measured trials are incorrectly classified'
+          }
+          if ($report.caveats.skill_part_gui_parity -ne 'NOT_TESTED') { throw 'Incorrect GUI parity claim' }
+          Write-Host 'RESULT: GEM_TRIAL_MUTATION_WINDOWS_CI_PASSED'

@@ -125,6 +125,24 @@ Gem +1 level/quality candidates are generated only from currently enabled groups
 
 Our future selection rule: review the real candidate list, test **one variable at a time on an independent private XML copy**, compare DPS, EHP and separate max-hit/survivability measures where available, and keep candidates that meet the user's chosen priorities. No MCP mutation approval, public tunnel, external account access or PoE 3.30 claim is introduced by this audit.
 
+## Windows: измеряем настоящие кандидаты по камням без изменения оригинала
+
+После успешной локальной `-Inventory` проверки доступно отдельное явное действие:
+
+```powershell
+cd D:\PoB-Lab-Git
+git pull --ff-only
+if ($LASTEXITCODE -ne 0) { throw "Git update failed" }
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\capture-parity.ps1 -BuildPath 'C:\Users\user\Documents\Path of Building\Builds\1.xml' -GemTrials
+if ($LASTEXITCODE -ne 0) { throw "Gem measurements failed" }
+```
+
+The tool **re-derives** a hard-capped list (at most 8) from the exact saved XML using frozen `getSkills`. It runs a deterministic, fresh-process control and then **one source-observed gem level/quality adjustment per new PoB LuaJIT process**. Each mutation must pass exact gem-index/name/level readback and verify no other gem or main socket-group selection was altered; failed candidates are reported as `REJECTED_OR_UNVERIFIED`. Remaining candidates can still be measured. The original and temporary copied XML hashes are checked unchanged.
+
+The CLI prints `GEM_TRIAL_RESULT` per candidate and a final `GEM_TRIAL_SUMMARY`, with status `ISOLATED_GEM_TRIALS_COMPLETED` and `SOURCE_XML_UNCHANGED: true`. Full numerical results stay in ignored `workspace/gem-trials/`, not uploaded to GitHub. No gear changes are attempted. **A changed DPS is not proof that a gem is obtainable, that a support trigger still activates its linked skill, or that a different Skill Part behaves identically.** Cast when Damage Taken / Enfeeble / Punishment linked groups require separate level-requirement and trigger compatibility checks. Candidates in a disabled group are excluded.
+
+The real Windows engine CI creates an entirely synthetic Arc fixture from the pinned public sample and verifies at least one genuine local gem mutation; no user saved XML is used by CI. ChatGPT gateway mutation approval, plugin/tunnel, and PoE 3.30 compatibility remain separate gates.
+
 ## Основные документы
 
 - [Архитектура](docs/ARCHITECTURE.md)

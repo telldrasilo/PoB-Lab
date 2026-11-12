@@ -17,3 +17,6 @@
 
 - **Detailed structured audit:** `capture-parity.ps1 -Inventory` never edits or exports the user's build, and never calls Lua mutation methods. Its full report includes local equipment raw mod lines and must remain in ignored `workspace/inventory/`. The CLI emits only a limited count-based summary and supported gem measurement hypotheses; do not attach raw user item data to public PRs/issues. Source bytes are SHA-256 checked at the end; no report is written if the saved file changes.
 - Audit proposals have no authorized effect: `PROPOSED_NOT_EXECUTED` is **not** PoB compatibility, feasibility, price, or DPS evidence. No change to the gateway's `POBLAB_APPROVED_ENGINE` gate.
+
+
+- **Gem measurement tool:** operator-local explicit `-GemTrials` runs against a copy of one explicitly supplied regular XML, with a fresh PoB process for each bounded level/quality variant. The original XML and temporary copy hashes must be unchanged. The main skill-group selection and every *other* gem's index/name/level/quality are verified after each edit. The report is limited to observed gem names, levels, calculated scalar deltas and safety warnings under ignored `workspace/gem-trials/`. It does not write gear or raw XML and never turns on the MCP mutation gate.
