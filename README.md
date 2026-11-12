@@ -21,6 +21,17 @@ ChatGPT private plugin → существующий аутентифициров
 
 Ни один шаг на твоём Windows я пока не выполнял; коммит в GitHub сам не обновляет локальный сервер.
 
+## Windows: диагностика Lua (после успешной сборки)
+
+```powershell
+cd D:\PoB-Lab-Git
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\diagnose-lua.ps1
+```
+
+Диагностика **только читает** закреплённый PoB и проверяет компиляцию `Modules/Main.lua` найденным CLI; не скачивает исполняемые файлы, не меняет исходники и не устанавливает `POBLAB_APPROVED_ENGINE`. Если CLI установлен вне `PATH`, можно явно передать `-LuaExe 'C:\полный\путь\к\luajit.exe'`.
+
+Возможные результаты: `NO_LUA_CLI_FOUND` (отсутствует командный интерпретатор), `LUA_SYNTAX_INCOMPATIBLE` (например, обычный LuaJIT не понимает составные операторы), `LUA_SYNTAX_COMPATIBLE` (компиляция прошла; расчёты и совпадение с GUI **не доказаны**). Не подменяйте CLI библиотекой `lua51.dll` из Windows runtime.
+
 ## Основные документы
 
 - [Архитектура](docs/ARCHITECTURE.md)
