@@ -9,3 +9,8 @@ ChatGPT private plugin → existing authenticated tunnel → local PoB Lab gatew
 **Tool scope:** pob_status, pob_list_builds, pob_inspect_build, pob_simulate (bounded changes to flask, level, tree spec, item set and selected config inputs). Results are raw upstream data and provenance, not a polished optimizer or a verified DPS claim. GUI parity, Windows runtime, and tunnel compatibility have not been tested here.
 
 Future: explicit saving of workspace variants, normalized metrics, batch/pareto experiments, scenario snapshots. No new Site required.
+
+## Graphite-compatible private tunnel
+
+Reuse the owner's installed D:\Graphite\tunnel-client\tunnel-client.exe and unmodified D:\Graphite\plot-architect\site\scripts\mcp-local-stdio.mjs. Graphite uses `tunnel-client run --control-plane.tunnel-id <PoB-specific ID> --mcp.command 'node .../mcp-local-stdio.mjs'`. The supervised stdio child forwards authenticated JSON-RPC via HTTP to 127.0.0.1:8765/mcp using its own local PoB token. Do not reuse active Graphite or WoW tunnel IDs. No custom tunnel protocol, additional client binary, Graphite source edit or new Site.
+Only status/list/inspect exposed, using pinned PoB headless bridge and cloned XML. Private ChatGPT connector and actual remote call remain unverified until live acceptance.
