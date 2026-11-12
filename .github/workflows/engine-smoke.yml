@@ -8,6 +8,8 @@ on:
       - 'scripts/test-headless-header.mjs'
       - 'scripts/capture-parity.*'
       - 'scripts/run-experiments.mjs'
+      - 'scripts/inspect-inventory.mjs'
+      - 'scripts/lib/audit-candidates.mjs'
       - 'src/lab.mjs'
       - '.github/workflows/engine-smoke.yml'
   workflow_dispatch:
@@ -76,3 +78,23 @@ jobs:
           }
           if ($report.safety.gui_parity_for_variants -ne 'UNVERIFIED') { throw 'Unproven GUI parity asserted' }
           Write-Host 'RESULT: ISOLATED_EXPERIMENTS_CI_PASSED'
+      - name: Audit exact pinned XML into local-only inventory report
+        shell: pwsh
+        run: |
+          $fixture = (Resolve-Path .\vendor\pob-mcp\example-build.xml).Path
+          $before = (Get-FileHash -Algorithm SHA256 $fixture).Hash
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-parity.ps1 -BuildPath $fixture -Inventory
+          if ($LASTEXITCODE -ne 0) { throw 'Real PoB inventory failed' }
+          $after = (Get-FileHash -Algorithm SHA256 $fixture).Hash
+          if ($after -ne $before) { throw 'Inventory changed original XML' }
+          $reports = @(Get-ChildItem .\workspace\inventory\inventory-*.json)
+          if ($reports.Count -ne 1) { throw 'Expected precisely one local-only inventory report' }
+          $audit = Get-Content -Raw $reports[0].FullName | ConvertFrom-Json
+          if ($audit.source.original_unchanged -ne $true) { throw 'Report has no immutable source proof' }
+          if ($audit.status -ne 'READ_ONLY_OBSERVED__CANDIDATES_UNMEASURED') { throw 'Report claims a calculated upgrade' }
+          if ($audit.build.className -ne 'Ranger') { throw 'Expected known frozen XML class' }
+          if ($null -eq $audit.skills.groups -or $null -eq $audit.equipment.slots) {
+            throw 'Missing structured skills/equipment'
+          }
+          if ($audit.counts.allocatedTreeNodes -le 0) { throw 'Missing frozen passive tree' }
+          Write-Host 'RESULT: STRUCTURED_BUILD_AUDIT_CI_PASSED'
