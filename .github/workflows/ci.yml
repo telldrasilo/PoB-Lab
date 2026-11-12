@@ -20,3 +20,6 @@ jobs:
         with:
           node-version: '22'
       - run: npm run check
+      - name: Vendor checkout recovery regression
+        shell: pwsh
+        run: ./scripts/test-vendor-checkout.ps1
