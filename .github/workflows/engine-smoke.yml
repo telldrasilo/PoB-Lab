@@ -13,6 +13,10 @@ on:
       - 'scripts/inspect-inventory.mjs'
       - 'scripts/lib/audit-candidates.mjs'
       - 'src/lab.mjs'
+      - 'src/read-engine.mjs'
+      - 'src/server.mjs'
+      - 'scripts/verify-readonly-mcp.mjs'
+      - 'scripts/start-readonly-mcp.ps1'
       - '.github/workflows/engine-smoke.yml'
   workflow_dispatch:
 
@@ -131,3 +135,16 @@ jobs:
           }
           if ($report.caveats.skill_part_gui_parity -ne 'NOT_TESTED') { throw 'Incorrect GUI parity claim' }
           Write-Host 'RESULT: GEM_TRIAL_MUTATION_WINDOWS_CI_PASSED'
+      - name: Verify local-only authenticated MCP against real pinned PoB
+        shell: pwsh
+        run: |
+          $env:POB_PATH = (Resolve-Path .\vendor\PathOfBuilding\src).Path
+          $env:POB_CMD = (Resolve-Path .\vendor\lua-cli\luajit.exe).Path
+          $env:POBLAB_UPSTREAM_ROOT = (Resolve-Path .\vendor\pob-mcp).Path
+          $env:POBLAB_COMPAT_LOADER = (Resolve-Path .\scripts\lua\headless-compat.lua).Path
+          $env:POE_TRADE_ENABLED = 'false'
+          $env:Path = (Resolve-Path .\vendor\lua-cli).Path + ';' +
+            (Resolve-Path .\vendor\PathOfBuilding\runtime).Path + ';' + $env:Path
+          node.exe .\scripts\verify-readonly-mcp.mjs --ci
+          if ($LASTEXITCODE -ne 0) { throw 'Secure read-only MCP integration test failed' }
+          Write-Host 'RESULT: READONLY_MCP_WINDOWS_REAL_ENGINE_PASSED'
