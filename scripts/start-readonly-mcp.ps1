@@ -48,7 +48,7 @@ if(-not (Test-Path -LiteralPath $secretPath)){
     $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
     $acl=New-Object Security.AccessControl.FileSecurity
     $acl.SetAccessRuleProtection($true,$false)
-    $rule=New-Object Security.AccessControl.FileSystemAccessRule(
+    $rule=[Security.AccessControl.FileSystemAccessRule]::new(
       $sid,[Security.AccessControl.FileSystemRights]::FullControl,
       [Security.AccessControl.AccessControlType]::Allow)
     $acl.AddAccessRule($rule)
