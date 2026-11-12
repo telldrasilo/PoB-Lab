@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+vendor/
+workspace/
+builds/
+*.log
+*.xml
+*.pob
+.DS_Store

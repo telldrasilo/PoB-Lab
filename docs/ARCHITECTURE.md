@@ -1,0 +1,11 @@
+# Architecture — 2026-11-12
+
+ChatGPT private plugin → existing authenticated tunnel → local PoB Lab gateway on 127.0.0.1:8765 → new temporary build directory + short-lived MCP stdio client → ianderse/pob-mcp → Path of Building Community Fork headless engine + compatible Lua CLI.
+
+**Trust boundaries:** Gateway requires its own long random bearer token in addition to tunnel authorization; rejects unknown Origin headers; accepts only explicit tool schemas. It never exposes arbitrary upstream operations. The original Builds folder is only used to copy a regular XML file into an OS temporary directory. Each operation initializes a fresh upstream process with POB_DIRECTORY redirected to that directory, serializes engine requests and removes the scratch directory afterward.
+
+**Implementation:** Pure Node 22 JSON-RPC Streamable HTTP-style MVP (POST /mcp, stateless JSON responses), stdio JSON-line MCP client. This transport must be acceptance-tested with the actual ChatGPT plugin before release. Source engines remain external, version-pinned Git checkouts; no modifications to upstream. Offline Trade API disabled.
+
+**Tool scope:** pob_status, pob_list_builds, pob_inspect_build, pob_simulate (bounded changes to flask, level, tree spec, item set and selected config inputs). Results are raw upstream data and provenance, not a polished optimizer or a verified DPS claim. GUI parity, Windows runtime, and tunnel compatibility have not been tested here.
+
+Future: explicit saving of workspace variants, normalized metrics, batch/pareto experiments, scenario snapshots. No new Site required.
