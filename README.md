@@ -107,6 +107,24 @@ Before variants, a second fresh session must reproduce the initial baseline. Eve
 
 These experiments validate reproducible calculations, **not the desirability** of lowering character level or weakening shock. The GUI parity of each variant, 3.30 compatibility, item replacement (issue #13) and ChatGPT plugin interoperability remain unverified. No server/tunnel, GitHub upload of the XML, or `POBLAB_APPROVED_ENGINE` activation is involved.
 
+## Windows: structured audit of your own build (read-only)
+
+After the successful pinned headless and one-variable experiments, the next stage gathers the **actual** gem groups, equipped slots, passive node IDs/masteries, specs, item sets and combat configuration. Only the explicitly selected save is read:
+
+```powershell
+cd D:\PoB-Lab-Git
+git pull --ff-only
+if ($LASTEXITCODE -ne 0) { throw 'Git update failed' }
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\capture-parity.ps1 -BuildPath 'C:\Users\user\Documents\Path of Building\Builds\1.xml' -Inventory
+if ($LASTEXITCODE -ne 0) { throw 'Structured inventory failed' }
+```
+
+The **whole detailed JSON** is written under gitignored `workspace/inventory/inventory-*.json` and contains names, item *raw* mod lines, socket groups, tree nodes and configuration. **Do not upload the whole JSON to GitHub or share it indiscriminately.** The console prints only `BUILD_AUDIT_SUMMARY` with counts, headline stats, selected skill and up to six locally observed **gem measurement hypotheses**, plus `STRUCTURED_BUILD_AUDIT_PASSED` and `SOURCE_XML_UNCHANGED: true`.
+
+Gem +1 level/quality candidates are generated only from currently enabled groups/gems with simple numeric bounds. These are **research candidates**, not recommendations, purchase availability, expected DPS gains or eligibility assertions. They are not automatically executed. For the tree, allocated IDs and mastery options are captured but neither connectivity nor node names are invented; proper pathing must be measured later. Item replacement remains disabled due to [upstream item-text problem](https://github.com/telldrasilo/PoB-Lab/issues/13).
+
+Our future selection rule: review the real candidate list, test **one variable at a time on an independent private XML copy**, compare DPS, EHP and separate max-hit/survivability measures where available, and keep candidates that meet the user's chosen priorities. No MCP mutation approval, public tunnel, external account access or PoE 3.30 claim is introduced by this audit.
+
 ## Основные документы
 
 - [Архитектура](docs/ARCHITECTURE.md)
