@@ -8,6 +8,7 @@ import {readFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 
 const upstream = process.cwd(); // smoke-headless.ps1 explicitly enters pob-mcp
 const sourceDir = process.env.POB_PATH;
@@ -19,7 +20,7 @@ if (process.env.POE_TRADE_ENABLED !== 'false') {
   throw new Error('Trade access must be disabled for a headless smoke');
 }
 const {PoBLuaApiClient} = await import(
-  new URL('file:///' + resolve(upstream,'build/pobLuaBridge.js').replace(/\\/g,'/')).href
+  pathToFileURL(resolve(upstream,'build/pobLuaBridge.js')).href
 );
 const bridge = resolve(upstream,'lua/vanilla_stdio_bridge.lua');
 const fixture = resolve(upstream,'example-build.xml');
