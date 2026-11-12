@@ -168,7 +168,7 @@ jobs:
                 $stderrText = Get-Content -LiteralPath $errFile -Raw -ErrorAction SilentlyContinue
                 $stdoutText = Get-Content -LiteralPath $outFile -Raw -ErrorAction SilentlyContinue
                 # Guard against accidental exposure of local secrets in error output.
-                $sanitized = ($stderrText + "`n" + $stdoutText) -replace 'sk-\\S+', '[REDACTED]' -replace 'Bearer\\s+\\S+', 'Bearer [REDACTED]'
+                $sanitized = ($stderrText + "`n" + $stdoutText) -replace 'sk-\S+', '[REDACTED]' -replace 'Bearer\s+\S+', 'Bearer [REDACTED]'
                 Write-Host ('LAUNCHER_DIAGNOSTIC: ' + $sanitized.Substring(0,[Math]::Min($sanitized.Length,4000)))
                 throw 'PowerShell 5.1 MCP launcher exited prematurely'
               }
