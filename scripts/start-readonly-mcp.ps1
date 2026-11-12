@@ -44,23 +44,28 @@ if(-not (Test-Path -LiteralPath $secretPath)){
   try{$rng.GetBytes($bytes)}finally{$rng.Dispose()}
   $token=[Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+','-').Replace('/','_')
   [IO.File]::WriteAllText($secretPath,"Bearer $token",[Text.Encoding]::ASCII)
+  $aclPhase='identity'
   try{
     $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
-    # Modify the file's *existing* security descriptor. Constructing an
-    # empty FileSecurity descriptor loses owner/group metadata, which
-    # Windows PowerShell 5.1 rejects when Set-Acl persists the ACL.
+    # Reuse the existing file descriptor to preserve its owner/group.
+    $aclPhase='read'
     $acl=Get-Acl -LiteralPath $secretPath -ErrorAction Stop
+    $aclPhase='protect'
     $acl.SetAccessRuleProtection($true,$false)
-    $rule=[Security.AccessControl.FileSystemAccessRule]::new(
+    $aclPhase='rule'
+    $rule=New-Object System.Security.AccessControl.FileSystemAccessRule(
       $sid,[Security.AccessControl.FileSystemRights]::FullControl,
       [Security.AccessControl.AccessControlType]::Allow)
+    $aclPhase='apply-rule'
     $acl.AddAccessRule($rule)
+    $aclPhase='save'
     Set-Acl -LiteralPath $secretPath -AclObject $acl -ErrorAction Stop
   }catch{
     $kind=$_.Exception.GetBaseException().GetType().Name
     $hresult=$_.Exception.GetBaseException().HResult
+    $errorId=$_.FullyQualifiedErrorId
     Remove-Item -LiteralPath $secretPath -Force -ErrorAction SilentlyContinue
-    throw "Cannot restrict local MCP token file permissions ($kind/$hresult); startup stopped"
+    throw "Cannot restrict local MCP token file permissions ($aclPhase/$kind/$hresult/$errorId); startup stopped"
   }
 }
 $acl=Get-Acl -LiteralPath $secretPath -ErrorAction Stop
