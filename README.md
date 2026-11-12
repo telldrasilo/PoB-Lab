@@ -46,6 +46,20 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\diagnose
 
 Сборка **не означает**, что расчёты GUI и headless совпадают. Только после отдельного `lua_start`/GUI parity smoke разрешается выставлять `POBLAB_APPROVED_ENGINE`; для PoE 3.30 проверку повторяем.
 
+## Windows: проверяем живой headless-движок (без пользовательских билдов)
+
+После успешных `LUAJIT_CLI_READY` и `LUA_SYNTAX_COMPATIBLE`:
+
+```powershell
+cd D:\PoB-Lab-Git
+git pull --ff-only
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\smoke-headless.ps1
+```
+
+Скрипт использует **закреплённые** PoB, `pob-mcp` и LuaJIT, запускает официальный тест `tests/smoke/bridge.mjs` из `pob-mcp`, выполняет headless-загрузку *тестового XML* и несколько повторяемых расчётов и проверок дерева. Тестовый XML берётся только из `vendor/pob-mcp`; каталог пользовательских билдов не читается и не изменяется. Торговые запросы отключены; сервер и туннель не запускаются.
+
+Успех: `RESULT: HEADLESS_BRIDGE_SMOKE_PASSED`. Для второго теста полного MCP-контракта можно позднее указать `-Full`. **Даже успех обоих тестов не доказывает совпадение чисел с GUI**; необходимо сравнить конкретный билд при идентичной конфигурации. Значение `POBLAB_APPROVED_ENGINE` пока оставляем пустым.
+
 ## Основные документы
 
 - [Архитектура](docs/ARCHITECTURE.md)
