@@ -86,6 +86,27 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\capture-
 
 Снимок — только headless baseline; `POBLAB_APPROVED_ENGINE` не устанавливается автоматически. Если GUI и headless отличаются, исследуем конкретную конфигурацию вместо подгонки цифр.
 
+## Windows: controlled experiments on a disposable copy (NOT ChatGPT/MCP yet)
+
+After the real GUI/headless headline check, run two **operator-local**, strictly single-parameter tests on the selected saved XML, without editing the saved build:
+
+```powershell
+cd D:\PoB-Lab-Git
+git pull --ff-only
+if ($LASTEXITCODE -ne 0) { throw 'Git update failed' }
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\capture-parity.ps1 -BuildPath 'C:\Users\user\Documents\Path of Building\Builds\1.xml' -Experiments
+if ($LASTEXITCODE -ne 0) { throw 'Local experiments failed' }
+```
+
+The existing `capture-parity.ps1` entrypoint remains unchanged by default; only `-Experiments` enables this new workflow. The script checks the exact pinned PoB/LuaJIT/pob-mcp revisions, copies the selected XML to a private OS temporary directory, and runs every trial inside a **separate short-lived headless Lua process**:
+
+- **Level minus one:** e.g. 97→96. This is a controlled technical perturbation, not a recommended respec.
+- **Configured Shock effect minus 10 points:** e.g. 50→40, **only if** the selected saved configuration explicitly contains `conditionEnemyShocked=true` and a numeric `conditionShockEffect >= 10`. Otherwise this test reports `SKIPPED_SAVED_CONFIG_NOT_EXPLICIT`; it never guesses or switches on a buff.
+
+Before variants, a second fresh session must reproduce the initial baseline. Every applied change is confirmed by querying PoB state. The result prints per-experiment DPS/EHP deltas and writes a **local-only** JSON file to `workspace/experiments/`, which is ignored by Git. Missing stats are **null**, not zero, and a zero numerical delta is reported honestly. The source file SHA-256 must match both the scratch copy and its end-of-test state, or no report is produced.
+
+These experiments validate reproducible calculations, **not the desirability** of lowering character level or weakening shock. The GUI parity of each variant, 3.30 compatibility, item replacement (issue #13) and ChatGPT plugin interoperability remain unverified. No server/tunnel, GitHub upload of the XML, or `POBLAB_APPROVED_ENGINE` activation is involved.
+
 ## Основные документы
 
 - [Архитектура](docs/ARCHITECTURE.md)

@@ -7,6 +7,7 @@ on:
       - 'scripts/smoke-headless.ps1'
       - 'scripts/test-headless-header.mjs'
       - 'scripts/capture-parity.*'
+      - 'scripts/run-experiments.mjs'
       - 'src/lab.mjs'
       - '.github/workflows/engine-smoke.yml'
   workflow_dispatch:
@@ -52,3 +53,26 @@ jobs:
           if ($report.parity.gui_verified -ne $false) { throw 'GUI parity must remain unverified' }
           if (-not $report.pins.pob -or $report.stats.Life -le 0) { throw 'Missing pinned baseline metrics' }
           Write-Host 'RESULT: READ_ONLY_PARITY_CAPTURE_CI_PASSED'
+      - name: Execute isolated experiments on frozen fixture; source unchanged
+        shell: pwsh
+        run: |
+          $fixture = (Resolve-Path .\vendor\pob-mcp\example-build.xml).Path
+          $before = (Get-FileHash -Algorithm SHA256 $fixture).Hash
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\capture-parity.ps1 -BuildPath $fixture -Experiments
+          if ($LASTEXITCODE -ne 0) { throw 'Isolated PoB experiments failed' }
+          $after = (Get-FileHash -Algorithm SHA256 $fixture).Hash
+          if ($after -ne $before) { throw 'Experiment modified the frozen fixture' }
+          $reports = @(Get-ChildItem .\workspace\experiments\experiments-*.json)
+          if ($reports.Count -ne 1) { throw 'Expected one ignored local-only experiment report' }
+          $report = Get-Content -Raw $reports[0].FullName | ConvertFrom-Json
+          if ($report.source.original_unchanged -ne $true -or $report.source.scratch_copy_unchanged -ne $true) {
+            throw 'Experiment source immutability failed'
+          }
+          if ($report.control.repeat_baseline_deterministic -ne $true) { throw 'Control is not deterministic' }
+          $level = @($report.experiments | Where-Object {$_.id -eq 'one_level_less'})[0]
+          if ($level.status -ne 'CALCULATED_ON_PRIVATE_COPY' -or
+              $level.verified_applied_value -ne $level.original - 1) {
+            throw 'Level perturbation not verified as applied'
+          }
+          if ($report.safety.gui_parity_for_variants -ne 'UNVERIFIED') { throw 'Unproven GUI parity asserted' }
+          Write-Host 'RESULT: ISOLATED_EXPERIMENTS_CI_PASSED'

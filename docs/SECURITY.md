@@ -10,3 +10,6 @@
 - Verified: real pinned LuaJIT/PoB calculation and scratch tree restore on user's Windows (synthetic XML, 2026-11-12). Unverified: actual user's saved build against GUI, tunnel identity, plugin interoperability, PoE 3.30.
 
 - `scripts/capture-parity.ps1` only opens explicitly named XML files. A no-argument call lists candidates' names/locations, without parsing contents. It uses a private temporary POB_DIRECTORY and verifies SHA-256 before/after. JSON report is generated solely in ignored `workspace/parity/` and intentionally excludes full XML, equipment text, saved-build path, user/account identifiers and credentials. Never copy local reports to public CI or GitHub; share only a chosen summary when debugging.
+
+
+- **Local experiment harness (manual CLI only):** `capture-parity.ps1 -Experiments` performs single-parameter trials on a private OS temp copy of one explicitly selected regular XML, checks source SHA-256 before/after and scratch SHA, runs each mutation in a fresh headless process, verifies state readback, disables Trade/API cookies and stores only scalar metrics/metadata in gitignored `workspace/experiments/`. This does NOT modify the gateway's mutation-approval gate, or persist candidate XML files. Never attach user reports/gear/paths to GitHub.
