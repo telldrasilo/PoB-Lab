@@ -67,8 +67,12 @@ Remove-Item Env:\TUNNEL_CLIENT_CONFIG -ErrorAction SilentlyContinue
 Remove-Item Env:\MCP_SERVER_URL -ErrorAction SilentlyContinue
 Remove-Item Env:\MCP_COMMAND -ErrorAction SilentlyContinue
 $bridge=[IO.Path]::GetFullPath($BridgeScript).Replace('\','/')
-if($bridge -match '["'']'){throw 'Unsupported Graphite bridge path'}
-$mcpCommand='node "' + $bridge + '"'
+if($bridge -match '\s' -or $bridge.Contains('"') -or $bridge.Contains("'")){
+  throw 'Unsupported Graphite bridge path; must not contain whitespace or quotes'
+}
+# On Windows PowerShell 5.1, nested quotation inside one native argv argument
+# may be stripped. The existing known Graphite path has no whitespace.
+$mcpCommand='node ' + $bridge
 Write-Host '=== PoB Lab via EXISTING Graphite tunnel-client ==='
 Write-Host 'Reusing installed tunnel client and unmodified Graphite MCP bridge.'
 Write-Host 'Target: authenticated 127.0.0.1 MCP (read-only, 3 tools).'
