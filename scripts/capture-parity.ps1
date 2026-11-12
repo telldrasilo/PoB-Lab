@@ -15,14 +15,16 @@
 param(
   [string]$BuildPath = '',
   [string]$SearchRoot = '',
-  [switch]$Experiments
+  [switch]$Experiments,
+  [switch]$Inventory
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Experiments -and $Inventory) { throw 'Choose either -Experiments or -Inventory, not both' }
 $project = Split-Path -Parent $PSScriptRoot
 
-if ($Experiments -and [string]::IsNullOrWhiteSpace($BuildPath)) {
-  throw '-Experiments requires an explicit -BuildPath; no user build is chosen automatically'
+if (($Experiments -or $Inventory) -and [string]::IsNullOrWhiteSpace($BuildPath)) {
+  throw '-Experiments and -Inventory require an explicit -BuildPath; no user build is chosen automatically'
 }
 
 if ([string]::IsNullOrWhiteSpace($BuildPath)) {
@@ -78,7 +80,7 @@ $upstream = Join-Path $vendor 'pob-mcp'
 $luaCli = Join-Path $vendor 'lua-cli\luajit.exe'
 $engineSrc = Join-Path $engine 'src'
 $compat = Join-Path $project 'scripts\lua\headless-compat.lua'
-$script = Join-Path $project $(if ($Experiments) {'scripts\run-experiments.mjs'} else {'scripts\capture-parity.mjs'})
+$script = Join-Path $project $(if ($Experiments) {'scripts\run-experiments.mjs'} elseif ($Inventory) {'scripts\inspect-inventory.mjs'} else {'scripts\capture-parity.mjs'})
 $lock = Get-Content -LiteralPath (Join-Path $project 'docs\UPSTREAM_LOCK.json') -Encoding UTF8 -Raw | ConvertFrom-Json
 
 foreach ($needed in @($luaCli,$compat,$script,
@@ -101,10 +103,10 @@ if ($luaStamp -ne $lock.luajit.commit) { throw 'Unpinned LuaJIT CLI: stop' }
 $scratch = Join-Path ([System.IO.Path]::GetTempPath()) (
   'poblab-real-parity-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch -Force | Out-Null
-$parityRoot = Join-Path $project $(if ($Experiments) {'workspace\experiments'} else {'workspace\parity'})
+$parityRoot = Join-Path $project $(if ($Experiments) {'workspace\experiments'} elseif ($Inventory) {'workspace\inventory'} else {'workspace\parity'})
 New-Item -ItemType Directory -Path $parityRoot -Force | Out-Null
 $output = Join-Path $parityRoot (
-  $(if ($Experiments) {'experiments-'} else {'baseline-'}) + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') +
+  $(if ($Experiments) {'experiments-'} elseif ($Inventory) {'inventory-'} else {'baseline-'}) + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') +
   '-' + [guid]::NewGuid().ToString('N').Substring(0,8) + '.json')
 
 $env:POB_PATH = $engineSrc
@@ -120,9 +122,9 @@ Remove-Item Env:\POB_ARGS -ErrorAction SilentlyContinue
 Remove-Item Env:\POE_SESSION_ID -ErrorAction SilentlyContinue
 
 try {
-  Write-Host $(if ($Experiments) {'=== Isolated PoB one-variable experiments ==='} else {'=== Read-only PoB real-build baseline ==='})
+  Write-Host $(if ($Experiments) {'=== Isolated PoB one-variable experiments ==='} elseif ($Inventory) {'=== Structured read-only PoB build audit ==='} else {'=== Read-only PoB real-build baseline ==='})
   Write-Host "Build selected: $($fileInfo.Name)"
-  Write-Host $(if ($Experiments) {'Testing independent disposable build copies using pinned PoB...'} else {'Calculating headless statistics using pinned PoB...'})
+  Write-Host $(if ($Experiments) {'Testing independent disposable build copies using pinned PoB...'} elseif ($Inventory) {'Reading tree, gems, equipped slots and candidate evidence using pinned PoB...'} else {'Calculating headless statistics using pinned PoB...'})
   Push-Location $upstream
   try {
     & node.exe $script $source $output
@@ -133,4 +135,4 @@ try {
 }
 
 Write-Host 'This report is local-only (workspace/ is ignored by Git).'
-Write-Host $(if ($Experiments) {'Experiments are technical tests, not build recommendations. GUI parity for variants remains unverified.'} else {'GUI parity is still unverified. Match the same saved XML, skill/part, spec, item set and enemy configuration in desktop Path of Building.'})
+Write-Host $(if ($Experiments) {'Experiments are technical tests, not build recommendations. GUI parity for variants remains unverified.'} elseif ($Inventory) {'Inventory candidates are hypotheses only. Do not share private report (it includes item raw mod text).'} else {'GUI parity is still unverified. Match the same saved XML, skill/part, spec, item set and enemy configuration in desktop Path of Building.'})

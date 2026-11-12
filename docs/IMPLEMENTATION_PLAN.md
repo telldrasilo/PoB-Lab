@@ -15,3 +15,6 @@ Do not confuse passing isolated tests with a Windows installation. GitHub change
 
 
 2026-11-12 controlled experiments: operator-local `capture-parity.ps1 -BuildPath ... -Experiments` adds a reproducible baseline control and isolated one-parameter runs (character level -1; shock effect -10 only with explicitly active shock). Every run uses a new headless process on a private XML copy and validates SHA-256. **Only passing local runs** unlock further *engineering evaluation*, not authorization of the ChatGPT exposed mutation tool. GUI variant parity, item modifications (#13), PoE 3.30 and tunnel/plugin security gates stay open.
+
+
+2026-11-12 structural audit implementation: use frozen `getSkills`, `getItems`, `getTree`, `getMasteryOptions`, spec/item-set enumeration and configuration to produce a local JSON inventory. Generate an explicit list of low-risk *measurement hypotheses* only where source gem level/quality bounds permit testing, not speculative gear improvements. Next milestone after owner's local audit: build candidates from real character state and validate one variable on a disposable clone. No claim of 3.30 parity.
