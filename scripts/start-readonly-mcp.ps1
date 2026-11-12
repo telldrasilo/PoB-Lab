@@ -73,7 +73,18 @@ $acl=[System.IO.File]::GetAccessControl($secretPath)
 if(-not $acl.AreAccessRulesProtected){throw 'MCP secret ACL allows inherited permissions; startup stopped'}
 $currentUserSid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $ownerSid=$acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
-if($ownerSid -ne $currentUserSid){throw 'MCP secret file must be owned by current user'}
+# When a Windows process is elevated, new files may be owned by the
+# BUILTIN\Administrators group instead of the individual account.
+# This is acceptable only for an elevated administrator, and never
+# relaxes the following strict per-ACE read-access audit.
+$adminSid='S-1-5-32-544'
+$currentPrincipal=[Security.Principal.WindowsPrincipal]::new(
+  [Security.Principal.WindowsIdentity]::GetCurrent())
+$adminOwnedAndElevated=($ownerSid -eq $adminSid) -and
+  $currentPrincipal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if($ownerSid -ne $currentUserSid -and -not $adminOwnedAndElevated){
+  throw 'MCP secret must be owned by current user or elevated Administrators'
+}
 $rules=$acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])
 $ownerCanRead=$false
 foreach($rule in $rules){
