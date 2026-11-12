@@ -39,6 +39,10 @@ function Assert-LuaSyntax {
   if (-not (Test-Path -LiteralPath $Exe -PathType Leaf)) { throw "LuaJIT CLI not found: $Exe" }
   & $Exe -e 'local n=1; n+=2; assert(n==3)'
   if ($LASTEXITCODE -ne 0) { throw 'LuaJIT does not support compound assignment correctly' }
+  if (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $Exe) 'lua\jit\dump.lua')) {
+    & $Exe -e 'require("jit.dump")'
+    if ($LASTEXITCODE -ne 0) { throw 'LuaJIT cannot load its bundled Lua modules' }
+  }
   if (-not $SkipPoBCheck) {
     $bytecode = Join-Path ([System.IO.Path]::GetTempPath()) ("poblab-main-" + [guid]::NewGuid().ToString('N') + ".bc")
     try {
