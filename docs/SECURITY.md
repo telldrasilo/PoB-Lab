@@ -26,4 +26,5 @@
 - Existing official Graphite tunnel-client and existing Graphite stdio MCP HTTP bridge only; no Graphite modification, no conflict with active Graphite/WoW tunnel IDs.
 - PoB bearer token random, stored in gitignored workspace/secrets under protected Windows ACL; control-plane API key remains in operator terminal environment, never argv, GitHub or responses.
 - Local loopback gateway publishes only status/list/inspect, rejects unknown tools, unsafe origins, paths and oversized inputs. No raw XML, item modifier strings, arbitrary configurations or simulations.
+- Gateway item-affix projection scans only a bounded prefix of `item.raw` locally and emits at most 16 positive numeric values per item under static, exact-match stat identifiers; all original text and unknown affixes are discarded. This is incomplete observed item evidence, not full item stats or an optimizer.
 - No ChatGPT connection claim until both local read-only real-engine smoke and private tunnel/connector call succeed. PoE 3.30 not verified.
