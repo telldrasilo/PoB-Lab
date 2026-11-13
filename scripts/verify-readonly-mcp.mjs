@@ -114,6 +114,11 @@ try{
   assert.ok(!JSON.stringify(response.diagnostics).includes('"raw"'));
   assert.equal(response.limitations.item_mutations,'DISABLED');
   if(ci){
+    // The pinned public fixture contains '+100 to maximum Life' on armour.
+    // Verify the actual headless getItems().raw shape reaches our projection.
+    const observed=response.equipment.items.flatMap(item=>item.modSignals);
+    assert.ok(observed.some(signal=>signal.stat==='flatLife'&&signal.value===100),
+      'Pinned fixture item-affix projection did not extract its known life line');
     const inputAfter=createHash('sha256').update(await readFile(
       join(process.env.POBLAB_UPSTREAM_ROOT,target))).digest('hex');
     assert.equal(inputAfter,inputBefore,'Pinned fixture was changed');
