@@ -5,11 +5,13 @@
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const numericFields=[
-  'TotalDPS','CombinedDPS','FullDPS','AverageDamage','Speed',
-  'Life','EnergyShield','Mana','ManaUnreserved','TotalEHP',
-  'Armour','Evasion','FireResist','ColdResist','LightningResist','ChaosResist',
+export const numericFields=[
+  'TotalDPS','CombinedDPS','FullDPS','AverageDamage','Speed','CritChance','CritMultiplier',
+  'Life','EnergyShield','Mana','ManaUnreserved','Ward','TotalEHP',
+  'Armour','Evasion','PhysicalDamageReduction',
+  'FireResist','ColdResist','LightningResist','ChaosResist',
   'BlockChance','SpellBlockChance','SpellSuppressionChance',
+  'LifeRegen','ManaRegen','EffectiveMovementSpeedMod',
   'PhysicalMaximumHitTaken','FireMaximumHitTaken','ColdMaximumHitTaken',
   'LightningMaximumHitTaken','ChaosMaximumHitTaken',
 ];
@@ -27,6 +29,27 @@ const finite=value=>{
 };
 const present=value=>(typeof value==='string' && value.length<=120)
   || typeof value==='boolean' || (typeof value==='number'&&Number.isFinite(value));
+
+// Only bounded counts and whitelisted scalar metrics may cross the tunnel.
+// The upstream item.raw and mastery descriptions remain local.
+export function projectReadOnlyDiagnostics({stats,items,skills,masteries}){
+  const groups=skills.groups;
+  const visible=items.filter(item=>item.shown!==false);
+  const empty=visible.filter(item=>!(Number(item.id)>0));
+  const gems=groups.flatMap(group=>Array.isArray(group.gems)?group.gems:[]);
+  return {
+    missingStats:Object.keys(stats).filter(key=>stats[key]===null),
+    skillGroups:groups.length,
+    enabledSkillGroups:groups.filter(group=>group.enabled!==false).length,
+    gems:gems.length,
+    enabledGems:gems.filter(gem=>gem.enabled!==false).length,
+    masteryEntries:Array.isArray(masteries?.masteries)?masteries.masteries.length:null,
+    visibleSlots:visible.length,
+    emptyVisibleSlotNames:empty.slice(0,36).map(item=>
+      String(item.slot||'').slice(0,80)),
+    hiddenSlotCount:items.length-visible.length
+  };
+}
 
 export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
   if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw new Error('INVALID_POB_XML');
@@ -51,6 +74,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
     const configValues=await client.getConfig();
     const specs=await client.listSpecs();
     const itemSets=await client.listItemSets();
+    const masteries=await client.getMasteryOptions();
     if(!info?.className||!Array.isArray(tree?.nodes)||!Array.isArray(skills?.groups)||
        !Array.isArray(items)||finite(raw?.Life)===null){
       throw new Error('INCOMPLETE_HEADLESS_BUILD');
@@ -66,6 +90,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
       name:String(item.name||item.baseName||'').slice(0,160),
       baseName:String(item.baseName||'').slice(0,120),
       rarity:String(item.rarity||'').slice(0,32),
+      type:typeof item.type==='string'?item.type.slice(0,80):null,
       active:typeof item.active==='boolean'?item.active:null
     }));
     const groups=skills.groups.slice(0,32).map(g=>({
@@ -94,8 +119,11 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
         ascendancyPointsUsed:tree.ascendancyPointsUsed??null},
       skillSelection:{mainSocketGroup:skills.mainSocketGroup??null,
         mainSkillNames:active?.skills??[],
-        calcsSkillNumber:skills.calcsSkillNumber??null},
+        calcsSkillNumber:skills.calcsSkillNumber??null,
+        selectedGroupLabel:typeof active?.label==='string'?active.label.slice(0,120):null,
+        mainActiveSkillIndex:active?.mainActiveSkill??null},
       socketGroups:groups,
+      diagnostics:projectReadOnlyDiagnostics({stats,items,skills,masteries}),
       equipment:{equippedVisibleSlots:slots.length,items:equipment,
         note:'Item modifier text/gear raw data is intentionally excluded'},
       activeSpec:specs?.specs?.find(x=>x.active)?.title??null,
@@ -104,7 +132,8 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
       limitations:{
         full_gui_parity:'Topline DPS/Life/Mana/EHP approximately matched owner GUI on 2026-11-12; not every skill part',
         poe_330:'UNVERIFIED',item_mutations:'DISABLED',source_xml_saved:'NO',
-        maximum_hit:'Missing numeric maximum-hit fields are null, NOT inferred from EHP.'
+        maximum_hit:'Missing numeric maximum-hit fields are null, NOT inferred from EHP.',
+        mastery_effect_text:'NOT_EXPOSED',item_modifier_text:'NOT_EXPOSED'
       }
     };
   }finally{
