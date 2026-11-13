@@ -101,7 +101,14 @@ try{
   assert.ok(response.build.className);
   assert.ok(Number(response.stats.Life)>0);
   assert.ok(Array.isArray(response.socketGroups)&&Array.isArray(response.equipment.items));
+  assert.ok(Object.hasOwn(response.stats,'CritChance'));
+  assert.ok(Object.hasOwn(response.stats,'LifeRegen'));
+  assert.ok(Array.isArray(response.diagnostics.missingStats));
+  assert.ok(Number.isInteger(response.diagnostics.skillGroups));
+  assert.ok(response.diagnostics.masteryEntries===null||
+    Number.isInteger(response.diagnostics.masteryEntries));
   assert.ok(!JSON.stringify(response.equipment).includes('"raw"'));
+  assert.ok(!JSON.stringify(response.diagnostics).includes('"raw"'));
   assert.equal(response.limitations.item_mutations,'DISABLED');
   if(ci){
     const inputAfter=createHash('sha256').update(await readFile(
