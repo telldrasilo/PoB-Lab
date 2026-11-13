@@ -5,8 +5,11 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
 import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {extractEquipmentSignals} from '../src/item-signals.mjs';
 import {fileURLToPath} from 'node:url';
 import {createHandler,configFromEnv} from '../src/server.mjs';
 import {Lab} from '../src/lab.mjs';
@@ -107,6 +110,9 @@ try{
   assert.ok(Number.isInteger(response.diagnostics.skillGroups));
   assert.ok(response.diagnostics.masteryEntries===null||
     Number.isInteger(response.diagnostics.masteryEntries));
+  assert.ok(response.equipment.items.every(item=>Array.isArray(item.modSignals)&&
+    item.modSignals.length<=16&&item.modSignals.every(signal=>
+      /^[A-Za-z]+$/.test(signal.stat)&&Number.isInteger(signal.value)&&signal.value>0)));
   assert.ok(!JSON.stringify(response.equipment).includes('"raw"'));
   assert.ok(!JSON.stringify(response.diagnostics).includes('"raw"'));
   assert.equal(response.limitations.item_mutations,'DISABLED');
@@ -114,6 +120,39 @@ try{
     const inputAfter=createHash('sha256').update(await readFile(
       join(process.env.POBLAB_UPSTREAM_ROOT,target))).digest('hex');
     assert.equal(inputAfter,inputBefore,'Pinned fixture was changed');
+  }
+  if(ci){
+    // The minimal example-build.xml does not equip its sample Item text in PoB.
+    // Use a second, real stock PoB XML with equipped items to test the frozen
+    // getItems().raw contract; never log any raw text or write the fixture.
+    const source=join(process.env.POBLAB_UPSTREAM_ROOT,'tests','fixtures','occ-vortex.xml');
+    const original=await readFile(source);
+    const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+    const before=digest(original);
+    const scratch=await mkdtemp(join(tmpdir(),'pob-affix-public-ci-'));
+    const {PoBLuaApiClient}=await import(pathToFileURL(
+      join(process.env.POBLAB_UPSTREAM_ROOT,'build','pobLuaBridge.js')).href);
+    const client=new PoBLuaApiClient({
+      cwd:process.env.POB_PATH,cmd:process.env.POB_CMD,
+      args:[join(process.env.POBLAB_UPSTREAM_ROOT,'lua','vanilla_stdio_bridge.lua')],
+      env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:scratch,
+        LUA_INIT:'@'+process.env.POBLAB_COMPAT_LOADER},
+      timeoutMs:90000
+    });
+    try{
+      await client.start();
+      await client.loadBuildXml(original.toString('utf8'),'PoB Lab public affix regression');
+      const equipped=await client.getItems();
+      assert.ok(equipped.some(item=>
+        extractEquipmentSignals(item.raw).some(signal=>signal.stat==='flatLife')),
+        'Pinned real headless bridge did not return an equipped numeric life affix');
+      assert.equal(digest(await readFile(source)),before,
+        'Public item-affix fixture was modified');
+    }finally{
+      await client.stop();
+      await rm(scratch,{recursive:true,force:true});
+    }
+    console.log('PUBLIC_EQUIPMENT_AFFIX_BRIDGE_PASSED');
   }
   console.log('READONLY_MCP_SNAPSHOT: '+JSON.stringify({
     className:response.build.className,ascendancy:response.build.ascendancy,

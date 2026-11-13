@@ -4,6 +4,7 @@
 // Uses the same frozen PoBLuaApiClient that passed the owner's GUI parity test.
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {extractEquipmentSignals} from './item-signals.mjs';
 
 export const numericFields=[
   'TotalDPS','CombinedDPS','FullDPS','AverageDamage','Speed','CritChance','CritMultiplier',
@@ -91,6 +92,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
       baseName:String(item.baseName||'').slice(0,120),
       rarity:String(item.rarity||'').slice(0,32),
       type:typeof item.type==='string'?item.type.slice(0,80):null,
+      modSignals:extractEquipmentSignals(item.raw),
       active:typeof item.active==='boolean'?item.active:null
     }));
     const groups=skills.groups.slice(0,32).map(g=>({
@@ -125,7 +127,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
       socketGroups:groups,
       diagnostics:projectReadOnlyDiagnostics({stats,items,skills,masteries}),
       equipment:{equippedVisibleSlots:slots.length,items:equipment,
-        note:'Item modifier text/gear raw data is intentionally excluded'},
+        note:'Raw modifier text is excluded. modSignals are only partial, exact whitelisted numeric matches (not complete item stats).'},
       activeSpec:specs?.specs?.find(x=>x.active)?.title??null,
       activeItemSet:itemSets?.itemSets?.find(x=>x.active)?.title??null,
       scenario,
