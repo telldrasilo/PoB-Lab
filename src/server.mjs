@@ -14,7 +14,7 @@ export const tools=[
   {name:'pob_list_builds',description:'List names of available saved Path of Building XML files in the owner-approved directory, not full paths.',
     annotations:{readOnlyHint:true,destructiveHint:false},
     inputSchema:{type:'object',properties:{},additionalProperties:false}},
-  {name:'pob_inspect_build',description:'Read and calculate a saved PoB XML build with the pinned real headless PoB engine. Returns bounded skills, equipment names without raw mods, passive node IDs, combat scenario and numerical stats; does not change or save the source.',
+  {name:'pob_inspect_build',description:'Read and calculate a saved PoB XML build with the pinned real headless PoB engine. Returns bounded skills, safe equipment attributes (no raw mods), passive node IDs and mastery counts, combat scenario, expanded numerical stats and missing-field diagnostics; does not change or save the source.',
     annotations:{readOnlyHint:true,destructiveHint:false},
     inputSchema:{type:'object',properties:{build_name:{type:'string',minLength:5,maxLength:124}},
       required:['build_name'],additionalProperties:false}}

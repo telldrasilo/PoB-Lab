@@ -9,6 +9,8 @@
 | 4 — 3.30 | Update source and Lua, rerun full regression matrix | No regression, parity or security failures |
 | 5 — optimization | Normalized stats, batches, explicit exported variants | Reproducible frozen-scenario Pareto evaluation |
 
+2026-11-13 proposed follow-up: extend the existing read-only `pob_inspect_build` snapshot with numeric crit/regeneration/movement/mitigation fields already used by the parity CLI, plus bounded gem/mastery/slot counts and explicit null/missing fields. Keep raw equipment modifiers and mastery effect text local; no new MCP tool or simulation permission. Windows real-engine CI and owner's running server refresh are separate acceptance gates.
+
 Do not confuse passing isolated tests with a Windows installation. GitHub changes do not deploy the local server. No Graphite/WoW Site or tunnel modifications are authorized by a GitHub commit.
 
 2026-11-12: real Windows headless smoke passed (`HEADLESS_CORE_STATS_AND_TREE_PASSED`). Next: use `scripts/capture-parity.ps1` to select one genuine XML, produce a local metrics/configuration baseline, then manually compare matching GUI scenarios. Do not enable POBLAB_APPROVED_ENGINE until numerical parity is established. Upstream item-text negative case remains separately tracked in issue #13.
