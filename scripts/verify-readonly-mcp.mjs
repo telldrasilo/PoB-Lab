@@ -107,6 +107,9 @@ try{
   assert.ok(Number.isInteger(response.diagnostics.skillGroups));
   assert.ok(response.diagnostics.masteryEntries===null||
     Number.isInteger(response.diagnostics.masteryEntries));
+  assert.ok(response.equipment.items.every(item=>Array.isArray(item.modSignals)&&
+    item.modSignals.length<=16&&item.modSignals.every(signal=>
+      /^[A-Za-z]+$/.test(signal.stat)&&Number.isInteger(signal.value)&&signal.value>0)));
   assert.ok(!JSON.stringify(response.equipment).includes('"raw"'));
   assert.ok(!JSON.stringify(response.diagnostics).includes('"raw"'));
   assert.equal(response.limitations.item_mutations,'DISABLED');
