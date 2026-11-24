@@ -183,7 +183,8 @@ export async function runExperiment(client,xml,changes,{captureXml=false}={}){
        restored.tree.ascendClassId!==after.tree.ascendClassId||
        restored.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId)fail();
     if(treeDiff(after.tree,restored.tree).added.length||treeDiff(after.tree,restored.tree).removed.length)fail();
-    if(JSON.stringify(masterySelections(after.tree))!==JSON.stringify(masterySelections(restored.tree)))fail();
+    const masteryKey=t=>Object.entries(masterySelections(t)).sort(([a],[b])=>Number(a)-Number(b)).map(([id,effect])=>id+':'+effect).join('|');
+    if(masteryKey(after.tree)!==masteryKey(restored.tree))fail();
     const itemKey=i=>[i.slot,i.name,i.baseName,i.active,i.savedActive].join('|');
     if(after.items.map(itemKey).sort().join('\\n')!==restored.items.map(itemKey).sort().join('\\n'))fail();
     for(const key of ['Life','Mana','EnergyShield','TotalDPS','CombinedDPS','TotalEHP']){
