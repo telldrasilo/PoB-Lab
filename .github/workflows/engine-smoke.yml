@@ -30,6 +30,7 @@ jobs:
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-upstream.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Upstream preparation failed' }
       - name: Build pinned LuaJIT on Windows (PowerShell 5.1)
+        id: build_luajit
         shell: pwsh
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-luajit.ps1
@@ -50,6 +51,18 @@ jobs:
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-headless.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Real PoB bridge smoke failed' }
+      - name: Verify two real allocated masteries on current tree
+        if: ${{ !cancelled() && steps.build_luajit.conclusion == 'success' }}
+        shell: pwsh
+        run: |
+          $env:POB_PATH = (Resolve-Path .\vendor\PathOfBuilding\src).Path
+          $env:POB_CMD = (Resolve-Path .\vendor\lua-cli\luajit.exe).Path
+          $env:POBLAB_UPSTREAM_ROOT = (Resolve-Path .\vendor\pob-mcp).Path
+          $env:POE_TRADE_ENABLED = 'false'
+          $env:LUA_INIT = '@' + (Resolve-Path .\scripts\lua\headless-compat.lua).Path
+          $env:Path = (Resolve-Path .\vendor\lua-cli).Path + ';' + (Resolve-Path .\vendor\PathOfBuilding\runtime).Path + ';' + $env:Path
+          node.exe .\scripts\verify-current-masteries.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Current tree mastery smoke failed' }
       - name: Capture read-only parity baseline from upstream test XML
         shell: pwsh
         run: |
