@@ -55,8 +55,8 @@ export async function runExperiment(client,xml,changes){
   const operations=validateExperiment(changes);
   await client.loadBuildXml(xml,'PoB Lab isolated experiment');
   const before=await snapshot(client);
-  const selectedSpecs=await client.listSpecs();
-  const selectedSets=await client.listItemSets();
+  const selectedSpecs=operations.some(op=>op.type==='select_spec')?await client.listSpecs():null;
+  const selectedSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
   for(const op of operations){
     if(op.type==='select_spec'&&!selectedSpecs.specs?.some(s=>s.index===op.index))throw Error('SPEC_NOT_FOUND');
     if(op.type==='select_item_set'&&!selectedSets.itemSets?.some(s=>s.id===op.id))throw Error('ITEM_SET_NOT_FOUND');
