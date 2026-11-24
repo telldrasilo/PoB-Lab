@@ -200,6 +200,28 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
   if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw Error('INVALID_POB_XML');
   const {PoBLuaApiClient}=await import(pathToFileURL(join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
   const client=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[await prepareAdapter(config.upstreamRoot,scratchDir)],env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:scratchDir,LUA_INIT:'@'+config.compatLoader},timeoutMs:90000});
-  try{await client.start();return await runExperiment(client,xml,changes,{captureXml});}
+  let result;
+  try{await client.start();result=await runExperiment(client,xml,changes,{captureXml});}
   finally{await client.stop();}
+  if(!captureXml)return result;
+  // A second fresh PoB process must reproduce the serialized candidate,
+  // independent of the state of the mutation process.
+  const verifier=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[await prepareAdapter(config.upstreamRoot,scratchDir)],env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:scratchDir,LUA_INIT:'@'+config.compatLoader},timeoutMs:90000});
+  try{
+    await verifier.start();
+    await verifier.loadBuildXml(result._internal_export_xml,'PoB Lab independent export verification');
+    const actual=await snapshot(verifier);
+    const expected=result.candidate;
+    for(const key of ['Life','Mana','EnergyShield','TotalDPS','CombinedDPS','TotalEHP']){
+      const x=expected[key],y=actual.stats[key];
+      if(x===null&&y===null)continue;
+      if(x===null||y===null||Math.abs(x-y)>Math.max(0.01,Math.abs(x)*0.000001))throw Error('EXPORT_INDEPENDENT_REIMPORT_MISMATCH');
+    }
+    const nodes=new Set(actual.tree.nodes.map(Number));
+    if(result.tree_diff.added.some(n=>!nodes.has(n))||result.tree_diff.removed.some(n=>nodes.has(n)))throw Error('EXPORT_INDEPENDENT_REIMPORT_MISMATCH');
+    const masteryKey=m=>Object.entries(m).sort(([a],[b])=>Number(a)-Number(b)).map(([id,effect])=>id+':'+effect).join('|');
+    if(masteryKey(result.masteries_after)!==masteryKey(masterySelections(actual.tree)))throw Error('EXPORT_INDEPENDENT_REIMPORT_MISMATCH');
+    result.export_verification={...result.export_verification,status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS'};
+    return result;
+  }finally{await verifier.stop();}
 }

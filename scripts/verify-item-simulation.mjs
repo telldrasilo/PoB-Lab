@@ -97,7 +97,7 @@ try {
 
  assert.equal(digest(await readFile(fixture)),digest(bytes));
  const exported=await simulatePinnedXml({xml:bytes.toString('utf8'),config,scratchDir:dir,changes:[{type:'set_level',level:50}],captureXml:true});
- assert.equal(exported.export_verification.status,'REIMPORT_VERIFIED_HEADLESS');
+ assert.equal(exported.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
  assert.ok(exported._internal_export_xml.includes('<PathOfBuilding'));
  assert.equal(exported.evidence[0].level,50);
  console.log('REAL_EXPORT_REIMPORT_VERIFIED');
