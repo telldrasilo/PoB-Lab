@@ -12,7 +12,8 @@ param(
   [string]$TunnelId = $env:POBLAB_TUNNEL_ID,
   [string]$ClientExe = 'D:\Graphite\tunnel-client\tunnel-client.exe',
   [string]$BridgeScript = 'D:\Graphite\plot-architect\site\scripts\mcp-local-stdio.mjs',
-  [int]$Port = 8765
+  [int]$Port = 8765,
+  [switch]$EnableExperiments
 )
 $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
@@ -50,8 +51,10 @@ $payload='{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 try {
   $result=Invoke-RestMethod -Uri $url -Method Post -ContentType 'application/json' -Headers @{Authorization=$tokenLine} -Body $payload -TimeoutSec 10 -ErrorAction Stop
   $names=@($result.result.tools | ForEach-Object {$_.name})
-  if(($names -join ',') -ne 'pob_status,pob_list_builds,pob_inspect_build'){
-    throw 'PoB MCP not strictly read-only'
+  $expected='pob_status,pob_list_builds,pob_inspect_build'
+  if($EnableExperiments){$expected+=',pob_simulate'}
+  if(($names -join ',') -ne $expected){
+    throw 'PoB MCP tool allowlist mismatch'
   }
 }catch{
   throw 'PoB loopback MCP preflight failed; confirm read-only server is running'
@@ -75,7 +78,7 @@ if($bridge -match '\s' -or $bridge.Contains('"') -or $bridge.Contains("'")){
 $mcpCommand='node ' + $bridge
 Write-Host '=== PoB Lab via EXISTING Graphite tunnel-client ==='
 Write-Host 'Reusing installed tunnel client and unmodified Graphite MCP bridge.'
-Write-Host 'Target: authenticated 127.0.0.1 MCP (read-only, 3 tools).'
+Write-Host ('Target: authenticated 127.0.0.1 MCP (' + $expected + ').')
 Write-Host 'Existing Graphite/WoW tunnels are not modified.'
 Write-Host 'No tokens or control-plane credentials will be printed.'
 Write-Host 'Keep both windows open; Ctrl+C stops only this tunnel.'

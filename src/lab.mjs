@@ -1,6 +1,7 @@
 import {readdir, lstat, realpath, copyFile, readFile, mkdtemp, rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {inspectPinnedXml} from './read-engine.mjs';
+import {simulatePinnedXml,validateExperiment} from './simulation.mjs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -12,7 +13,7 @@ import {UpstreamClient} from './upstream.mjs';
 
 export class Lab {
   constructor(config) { this.config=config;this.busy=false; }
-  status() { if(this.config.readOnlyBridge) return {service:'pob-lab',status:'gateway_ready',engine:'pinned_headless_readonly',can_simulate:false,lua_enabled:true,security:'loopback_bearer_and_secure_tunnel',limitations:'GUI skill-part parity, PoE 3.30 and item mutations are not verified'};
+  status() { if(this.config.readOnlyBridge) return {service:'pob-lab',status:'gateway_ready',engine:'pinned_headless_readonly',can_simulate:this.config.experimentsEnabled===true,lua_enabled:true,security:'loopback_bearer_and_secure_tunnel',limitations:'GUI skill-part and 3.30 numerical parity are not verified; experiments only on isolated copies'};
   return {service:'pob-lab',status:'gateway_ready',engine:'unverified',engine_profile:this.config.approvedEngine || 'none',lua_enabled:this.config.luaEnabled,can_simulate:Boolean(this.config.luaEnabled && this.config.approvedEngine),warning:'A configured engine is NOT proof of PoB GUI parity'}; }
   async list() {
     const entries=await readdir(this.config.buildsDir,{withFileTypes:true});
@@ -35,7 +36,7 @@ export class Lab {
       await client.connect();return await fn(client);
     } finally {if(client)await client.close();if(dir)await rm(dir,{recursive:true,force:true});this.busy=false;}
   }
-  async withRealHeadlessRead(name) {
+  async withRealHeadlessRead(name,operation=inspectPinnedXml) {
     if(this.busy)throw new Error('ENGINE_BUSY');
     this.busy=true;
     let dir;
@@ -49,7 +50,7 @@ export class Lab {
       await copyFile(file,copy);
       const copied=await readFile(copy);
       if(digest(copied)!==expected)throw new Error('ISOLATION_COPY_MISMATCH');
-      const snapshot=await inspectPinnedXml({
+      const snapshot=await operation({
         xml:copied.toString('utf8'),sourceName:name,config:this.config,scratchDir:dir
       });
       if(digest(await readFile(file))!==expected)throw new Error('SOURCE_CHANGED_DURING_INSPECTION');
@@ -59,6 +60,11 @@ export class Lab {
       if(dir)await rm(dir,{recursive:true,force:true});
       this.busy=false;
     }
+  }
+  async simulateCandidate(name,changes) {
+    if(this.config.experimentsEnabled!==true)throw Error('EXPERIMENTS_DISABLED');
+    validateExperiment(changes);
+    return this.withRealHeadlessRead(name,args=>simulatePinnedXml({...args,changes}));
   }
   async inspect(name) {
     if(this.config.readOnlyBridge)return this.withRealHeadlessRead(name);

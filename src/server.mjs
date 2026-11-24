@@ -19,11 +19,13 @@ export const tools=[
     inputSchema:{type:'object',properties:{build_name:{type:'string',minLength:5,maxLength:124}},
       required:['build_name'],additionalProperties:false}}
 ];
+const experimentTool={name:'pob_simulate',description:'Compare a saved build with 1-8 bounded item, tree, flask, level or config changes in an isolated copy. Never save or export a build. Return engine stats, deltas, requirement checks and readback evidence.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{build_name:{type:'string',minLength:5,maxLength:124},changes:{type:'array',minItems:1,maxItems:8,items:{oneOf:[{type:'object',properties:{type:{const:'equip_item'},slot:{type:'string'},item_text:{type:'string',maxLength:12000}},required:['type','slot','item_text'],additionalProperties:false},{type:'object',properties:{type:{const:'set_level'},level:{type:'integer',minimum:1,maximum:100}},required:['type','level'],additionalProperties:false},{type:'object',properties:{type:{const:'set_flask_active'},index:{type:'integer',minimum:1,maximum:5},active:{type:'boolean'}},required:['type','index','active'],additionalProperties:false},{type:'object',properties:{type:{const:'set_config'},key:{type:'string'},value:{type:'boolean'}},required:['type','key','value'],additionalProperties:false},{type:'object',properties:{type:{const:'update_tree_delta'},addNodes:{type:'array',items:{type:'integer'},maxItems:40},removeNodes:{type:'array',items:{type:'integer'},maxItems:40}},required:['type','addNodes','removeNodes'],additionalProperties:false}]}}},required:['build_name','changes'],additionalProperties:false}};
 const methodNames=new Set(['initialize','notifications/initialized','ping','tools/list','tools/call']);
 const isObject=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
 const noExtra=(obj,keys)=>isObject(obj)&&Object.keys(obj).every(k=>keys.includes(k));
 
-export function createHandler({lab,token,allowedOrigin=''}) {
+export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false}) {
+  const activeTools=experimentsEnabled?[...tools,experimentTool]:tools;
   return async(req,res)=>{
     const send=(status,body,headers={})=>{
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8',
@@ -32,7 +34,7 @@ export function createHandler({lab,token,allowedOrigin=''}) {
     };
     try{
       if(req.method==='GET'&&req.url==='/health')
-        return send(200,{status:'alive',engine:'not_probed',tool_mode:'read_only'});
+        return send(200,{status:'alive',engine:'not_probed',tool_mode:experimentsEnabled?'isolated_experiments':'read_only'});
       if(req.url!=='/mcp')return send(404,{error:'NOT_FOUND'});
       if(req.method!=='POST')return send(405,{error:'METHOD_NOT_ALLOWED'},{Allow:'POST'});
       if(!authorized(req.headers.authorization,token))return send(401,{error:'UNAUTHORIZED'});
@@ -65,7 +67,7 @@ export function createHandler({lab,token,allowedOrigin=''}) {
         return ok({protocolVersion:'2025-03-26',capabilities:{tools:{}},
           serverInfo:{name:'pob-lab-readonly',version:'0.2.0'}});
       if(msg.method==='ping')return ok({});
-      if(msg.method==='tools/list')return ok({tools});
+      if(msg.method==='tools/list')return ok({tools:activeTools});
       if(msg.method!=='tools/call')return err(-32601,'METHOD_NOT_FOUND');
       // MCP clients may attach protocol-level _meta (e.g. progressToken)
       // to tools/call params. It is NOT a tool argument and is ignored.
@@ -77,11 +79,11 @@ export function createHandler({lab,token,allowedOrigin=''}) {
           msg.params._meta!==null&&!isObject(msg.params._meta)))
         return err(-32602,'INVALID_TOOL_PARAMETERS_ENVELOPE');
       const {name}=msg.params, args=msg.params.arguments??{};
-      if(!tools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
+      if(!activeTools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
       if(name==='pob_status'||name==='pob_list_builds'){
         if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else{
-        if(!noExtra(args,['build_name'])||typeof args.build_name!=='string')
+        if(!noExtra(args,name==='pob_simulate'?['build_name','changes']:['build_name'])||typeof args.build_name!=='string'||(name==='pob_simulate'&&!Array.isArray(args.changes)))
           return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
         try{safeBuildName(args.build_name);}
         catch{return err(-32602,'INVALID_BUILD_NAME');}
@@ -90,6 +92,7 @@ export function createHandler({lab,token,allowedOrigin=''}) {
         let result;
         if(name==='pob_status')result=lab.status();
         else if(name==='pob_list_builds')result={builds:await lab.list()};
+        else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
         else result=await lab.inspect(args.build_name);
         // MCP text content does not include internal paths/secrets/raw item mod
         // text from PoB; inspectPinnedXml already restricts returned fields.
@@ -118,7 +121,7 @@ export function configFromEnv(env=process.env){
     upstreamRoot:env.POBLAB_UPSTREAM_ROOT,
     pobPath:env.POB_PATH,pobCmd:env.POB_CMD,
     compatLoader:env.POBLAB_COMPAT_LOADER,
-    luaEnabled:true,approvedEngine:'',readOnlyBridge:true
+    luaEnabled:true,approvedEngine:'',readOnlyBridge:true,experimentsEnabled:env.POBLAB_ENABLE_EXPERIMENTS==='true'
   };
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
@@ -127,9 +130,9 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
   const server=http.createServer(createHandler({
-    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||''
+    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled
   }));
   server.listen(port,'127.0.0.1',()=>{
-    console.log('PoB Lab secure READ-ONLY MCP on 127.0.0.1:'+port+'; no simulation tools exposed');
+    console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
   });
 }

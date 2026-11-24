@@ -112,7 +112,9 @@ try {
     throw "HEADLESS_BRIDGE_FAILED (exit $bridgeCode). Review preceding diagnostics. Engine not approved."
   }
   Write-Host 'RESULT: HEADLESS_BRIDGE_SMOKE_PASSED'
-  Write-Host 'NOTE: Upstream extended add_item error-path test is currently incompatible with pinned PoB; see COMPATIBILITY.md.'
+  Write-Host 'Running targeted item and batch simulation acceptance against real PoB...'
+  & node.exe (Join-Path $project 'scripts\verify-item-simulation.mjs')
+  if ($LASTEXITCODE -ne 0) { throw 'ITEM_SIMULATION_ACCEPTANCE_FAILED; do not enable experiments' }
 
   if ($Full) {
     Write-Host 'Running full upstream MCP integration smoke...'

@@ -1,0 +1,90 @@
+// Bounded, in-memory experiments on a private XML copy. No save/export or arbitrary RPC.
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {numericFields} from './read-engine.mjs';
+
+const slots = new Set(['Weapon 1','Weapon 2','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Belt','Flask 1','Flask 2','Flask 3','Flask 4','Flask 5']);
+const flags = new Set(['usePowerCharges','useFrenzyCharges','useEnduranceCharges','buffOnslaught','buffFortification','conditionLeeching','conditionFullLife']);
+const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const exact=(x,keys)=>obj(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+const validText=x=>typeof x==='string'&&x.length>=10&&x.length<=12000&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(x)&&/(?:^|\n)Rarity:\s/i.test(x);
+export function validateExperiment(changes) {
+  if(!Array.isArray(changes)||changes.length<1||changes.length>8)throw Error('INVALID_CHANGE_COUNT');
+  const seen=new Set();
+  return changes.map(x=>{
+    let key,op;
+    if(!obj(x))throw Error('CHANGE_NOT_ALLOWED');
+    if(x.type==='equip_item'&&exact(x,['type','slot','item_text'])&&slots.has(x.slot)&&validText(x.item_text)){
+      key='item:'+x.slot;op={type:'equip_item',slot:x.slot,item_text:x.item_text};
+    }else if(x.type==='set_level'&&exact(x,['type','level'])&&integer(x.level,1,100)){
+      key='level';op={type:'set_level',level:x.level};
+    }else if(x.type==='set_flask_active'&&exact(x,['type','index','active'])&&integer(x.index,1,5)&&typeof x.active==='boolean'){
+      key='flask:'+x.index;op={type:'set_flask_active',index:x.index,active:x.active};
+    }else if(x.type==='set_config'&&exact(x,['type','key','value'])&&flags.has(x.key)&&typeof x.value==='boolean'){
+      key='config:'+x.key;op={type:'set_config',config:{[x.key]:x.value}};
+    }else if(x.type==='update_tree_delta'&&exact(x,['type','addNodes','removeNodes'])&&[x.addNodes,x.removeNodes].every(a=>Array.isArray(a)&&a.length<=40&&a.every(n=>integer(n,1,65535))&&new Set(a).size===a.length)&&x.addNodes.length+x.removeNodes.length>0&&!x.addNodes.some(n=>x.removeNodes.includes(n))){
+      key='tree';op={type:'update_tree_delta',addNodes:x.addNodes,removeNodes:x.removeNodes};
+    }else throw Error('CHANGE_NOT_ALLOWED');
+    if(seen.has(key))throw Error('DUPLICATE_CHANGE_TARGET');
+    seen.add(key);return op;
+  });
+}
+const fields=[...numericFields,'Str','Dex','Int','ReqStr','ReqDex','ReqInt'];
+function projected(raw) {
+  if(!raw||typeof raw.Life!=='number'||!Number.isFinite(raw.Life)||raw.Life<=0)throw Error('INVALID_SIMULATION_STATS');
+  return Object.fromEntries(fields.map(k=>[k,typeof raw[k]==='number'&&Number.isFinite(raw[k])?raw[k]:null]));
+}
+const delta=(base,next)=>Object.fromEntries(fields.map(k=>[k,base[k]===null||next[k]===null?null:next[k]-base[k]]));
+const snapshot=async c=>({info:await c.getBuildInfo(),stats:projected(await c.getStats(fields)),items:await c.getItems(),tree:await c.getTree(),config:await c.getConfig()});
+const short=x=>String(x??'').slice(0,160);
+const requirements=s=>Object.fromEntries(['Str','Dex','Int'].map(k=>[k,s[k]===null||s['Req'+k]===null?null:s[k]>=s['Req'+k]]));
+export async function runExperiment(client,xml,changes){
+  const operations=validateExperiment(changes);
+  await client.loadBuildXml(xml,'PoB Lab isolated experiment');
+  const before=await snapshot(client);
+  const parsedItems=new Map();
+  for(const op of operations.filter(x=>x.type==='equip_item')){
+    const parsed=await client.parseItem(op.item_text);
+    if(!parsed?.base||!Array.isArray(parsed.unparsed))throw Error('ITEM_PARSE_INCOMPLETE');
+    if(parsed.unparsed.length)return {status:'REJECTED_UNPARSED_ITEM',slot:op.slot,unparsed:parsed.unparsed.slice(0,40).map(short)};
+    parsedItems.set(op.slot,parsed);
+  }
+  const result=await client.batchModify(operations);
+  if(result?.applied!==operations.length)throw Error('INCOMPLETE_BATCH');
+  const after=await snapshot(client);
+  // Read back every applied operation, not merely the batch success flag.
+  const evidence=operations.map(op=>{
+    if(op.type==='equip_item'){
+      const item=after.items.find(i=>i.slot===op.slot&&Number(i.id)>0);
+      const parsed=parsedItems.get(op.slot);
+      if(!item||item.baseName!==parsed.base||(parsed.name&&parsed.name!==item.name))throw Error('ITEM_READBACK_MISMATCH');
+      return {type:op.type,slot:op.slot,name:short(item.name),base:short(item.baseName)};
+    }
+    if(op.type==='set_level'){
+      if(after.info.level!==op.level)throw Error('LEVEL_READBACK_MISMATCH');
+      return {type:op.type,level:after.info.level};
+    }
+    if(op.type==='set_flask_active'){
+      const flask=after.items.find(i=>i.slot==='Flask '+op.index);
+      if(flask?.active!==op.active)throw Error('FLASK_READBACK_MISMATCH');
+      return {type:op.type,index:op.index,active:flask.active};
+    }
+    if(op.type==='set_config'){
+      const [k,v]=Object.entries(op.config)[0];
+      if(after.config[k]!==v)throw Error('CONFIG_READBACK_MISMATCH');
+      return {type:op.type,key:k,value:v};
+    }
+    const nodes=new Set(after.tree.nodes.map(Number));
+    if(op.addNodes.some(n=>!nodes.has(n))||op.removeNodes.some(n=>nodes.has(n)))throw Error('TREE_READBACK_MISMATCH');
+    return {type:op.type,added:op.addNodes,removed:op.removeNodes};
+  });
+  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:delta(before.stats,after.stats),requirements_met:requirements(after.stats),evidence,tree_version:after.info.treeVersion??null,gui_parity:'UNVERIFIED',source_saved:false};
+}
+export async function simulatePinnedXml({xml,config,scratchDir,changes}){
+  if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw Error('INVALID_POB_XML');
+  const {PoBLuaApiClient}=await import(pathToFileURL(join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
+  const client=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[join(config.upstreamRoot,'lua','vanilla_stdio_bridge.lua')],env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:scratchDir,LUA_INIT:'@'+config.compatLoader},timeoutMs:90000});
+  try{await client.start();return await runExperiment(client,xml,changes);}
+  finally{await client.stop();}
+}
