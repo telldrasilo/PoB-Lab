@@ -33,3 +33,23 @@ export function validateChanges(changes) {
     throw new Error('CHANGE_NOT_ALLOWED');
   });
 }
+
+
+// Preflight only: the engine still validates XML syntax/semantics. Accept only
+// plain, bounded UTF-8 PoB XML; never allow DTD/entity declarations or XInclude.
+export const MAX_XML_BYTES=5*1024*1024;
+export function assertPobXml(xml,errorCode='INVALID_POB_XML'){
+  if(typeof xml!=='string'||Buffer.byteLength(xml,'utf8')>MAX_XML_BYTES||
+     /[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/u.test(xml)||
+     /<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)||
+     /http:\/\/www\.w3\.org\/2001\/XInclude/i.test(xml)||
+     !/^\uFEFF?\s*(?:<\?xml\s+[^?]*\?>\s*)?<PathOfBuilding(?:\s|\/?>)/u.test(xml)||
+     !/(?:<\/PathOfBuilding\s*>|<PathOfBuilding\s*\/>)\s*$/u.test(xml))
+    throw Error(errorCode);
+  const decl=xml.match(/^\uFEFF?\s*<\?xml\s+([^?]*)\?>/u);
+  if(decl){
+    const encoding=decl[1].match(/\bencoding\s*=\s*(['"])(.*?)\1/i);
+    if(encoding&&!/^utf-8$/i.test(encoding[2]))throw Error(errorCode);
+  }
+  return xml;
+}
