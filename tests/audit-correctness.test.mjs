@@ -4,7 +4,8 @@ import {adaptOps} from '../src/adapter.mjs';
 import {dpsDetails,treeDiff} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
-import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
+import {mkdtemp,writeFile,readFile,rm,link} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 test('adapter patch exact and fails closed',()=>{
@@ -32,6 +33,40 @@ test('source hash enforced even when calculation fails',async()=>{
   await assert.rejects(()=>lab.withRealHeadlessRead('Missing.xml'),/BUILD_NOT_FOUND/);
   await assert.rejects(()=>lab.withRealHeadlessRead('Test.xml',async()=>{throw Error('SYNTHETIC_FAILURE')}),/SYNTHETIC_FAILURE/);
   assert.equal(await readFile(file,'utf8'),'<PathOfBuilding/>');
+  assert.equal(lab.busy,false);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('XML preflight rejects DTD, entities, non-UTF8, bogus root and oversized input',()=>{
+ const normal='<?xml version="1.0" encoding="UTF-8"?>\n<PathOfBuilding><Build /></PathOfBuilding>';
+ assert.equal(assertPobXml(normal),normal);
+ assert.equal(assertPobXml('\uFEFF'+normal),'\uFEFF'+normal);
+ assert.doesNotThrow(()=>assertPobXml('<PathOfBuilding/>'));
+ for(const xml of [
+   '<!DOCTYPE PathOfBuilding [<!ENTITY x SYSTEM "file:///synthetic.txt">]><PathOfBuilding>&x;</PathOfBuilding>',
+   '<PathOfBuilding><!ENTITY x "y"></PathOfBuilding>',
+   '<?xml version="1.0" encoding="UTF-16"?><PathOfBuilding/>',
+   '<PathOfBuilding><xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="synthetic.txt"/></PathOfBuilding>',
+   '<other><PathOfBuilding/></other>','<PathOfBuildingFake/>',
+   '<PathOfBuilding>\u0000</PathOfBuilding>','<PathOfBuilding>\ufffd</PathOfBuilding>',
+   '<PathOfBuilding>'+ 'a'.repeat(MAX_XML_BYTES)+'</PathOfBuilding>',
+   '<PathOfBuilding>'
+ ])assert.throws(()=>assertPobXml(xml),/^Error: INVALID_POB_XML$/);
+ assert.throws(()=>assertPobXml('<bad/>','EXPORTED_XML_INVALID'),/EXPORTED_XML_INVALID/);
+});
+test('Lab blocks dangerous XML and hardlinks before invoking engine',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-xml-guard-'));
+ try{
+  const lab=new Lab({buildsDir:root});let called=0;
+  const op=async()=>{called++;return {};};
+  await writeFile(join(root,'Bad.xml'),'<!DOCTYPE PathOfBuilding><PathOfBuilding/>');
+  await assert.rejects(()=>lab.withRealHeadlessRead('Bad.xml',op),/INVALID_POB_XML/);
+  await writeFile(join(root,'InvalidUtf8.xml'),Buffer.concat([Buffer.from('<PathOfBuilding>'),Buffer.from([0xff]),Buffer.from('</PathOfBuilding>')]));
+  await assert.rejects(()=>lab.withRealHeadlessRead('InvalidUtf8.xml',op),/INVALID_POB_XML/);
+  const good=join(root,'Good.xml');await writeFile(good,'<PathOfBuilding/>');
+  await link(good,join(root,'Alias.xml'));
+  await assert.rejects(()=>lab.withRealHeadlessRead('Good.xml',op),/BUILD_NOT_ALLOWED/);
+  assert.equal(called,0);
   assert.equal(lab.busy,false);
  }finally{await rm(root,{recursive:true,force:true});}
 });
