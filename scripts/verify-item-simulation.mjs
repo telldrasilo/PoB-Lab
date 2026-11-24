@@ -57,6 +57,9 @@ try {
  assert.equal(typeof inspection.ascendancies.secondary.selected,'boolean');
  assert.equal(typeof inspection.ascendancies.secondary.name,'string');
  assert.ok(Number.isInteger(inspection.ascendancies.secondary.id));
+ assert.ok(Array.isArray(inspection.ascendancies.available));
+ assert.ok(inspection.ascendancies.available.every(a=>Number.isInteger(a.id)&&typeof a.name==='string'));
+ assert.ok(inspection.ascendancies.available.length>0,'3.30 PoB must expose Bloodline catalog');
  console.log('REAL_SECONDARY_ASCENDANCY: '+JSON.stringify(inspection.ascendancies));
  console.log('REAL_RESEARCH_QUERY_PASSED');
  const weights=await inspectPinnedXml({xml:bytes.toString('utf8'),sourceName:'public-fixture.xml',config,scratchDir:dir,query:{stat_weights:{probes:['life-flat','inc-spell']}}});

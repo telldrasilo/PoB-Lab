@@ -7,5 +7,6 @@ test('secondary ascendancy metadata patch is exact and fail-closed',()=>{
  const s=adaptOps(base+source);
  assert.match(s,/secondaryAscendClassName = tostring\(spec.curSecondaryAscendClassName/);
  assert.match(s,/primaryAscendClassName = tostring\(spec.curAscendClassName/);
+ assert.match(s,/availableSecondaryAscendancies =/);
  assert.throws(()=>adaptOps(base),/UPSTREAM_ADAPTER_PATCH_MISMATCH/);
 });
