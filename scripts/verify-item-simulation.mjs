@@ -96,5 +96,10 @@ try {
  console.log('REAL_STAT_WEIGHTS: '+JSON.stringify({slot:w.slot,life:life.percent_change.Life}));
 
  assert.equal(digest(await readFile(fixture)),digest(bytes));
+ const exported=await simulatePinnedXml({xml:bytes.toString('utf8'),config,scratchDir:dir,changes:[{type:'set_level',level:50}],captureXml:true});
+ assert.equal(exported.export_verification.status,'REIMPORT_VERIFIED_HEADLESS');
+ assert.ok(exported._internal_export_xml.includes('<PathOfBuilding'));
+ assert.equal(exported.evidence[0].level,50);
+ console.log('REAL_EXPORT_REIMPORT_VERIFIED');
  console.log('RESULT: REAL_ITEM_BATCH_SIMULATION_PASSED');
 } finally {await rm(dir,{recursive:true,force:true});}

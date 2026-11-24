@@ -173,7 +173,27 @@ export async function runExperiment(client,xml,changes,{captureXml=false}={}){
   }).map(i=>String(i.slot).slice(0,80));
   const exportedXml=captureXml?await client.exportBuildXml():null;
   if(captureXml&&(typeof exportedXml!=='string'||!exportedXml.includes('<PathOfBuilding')||Buffer.byteLength(exportedXml,'utf8')>5*1024*1024))throw Error('EXPORTED_XML_INVALID');
-  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,ascendancies:{primary:{id:after.tree.ascendClassId??null,name:after.tree.primaryAscendClassName??null},secondary:{id:after.tree.secondaryAscendClassId??null,name:after.tree.secondaryAscendClassName??null,selected:Number(after.tree.secondaryAscendClassId)>0}},tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false,...(captureXml?{_internal_export_xml:exportedXml}:{})};
+  let exportVerification=null;
+  if(captureXml){
+    // Reimport into the same disposable process; the original source is never loaded from disk.
+    await client.loadBuildXml(exportedXml,'PoB Lab candidate reimport verification');
+    const restored=await snapshot(client);
+    const fail=()=>{throw Error('EXPORT_REIMPORT_MISMATCH');};
+    if(restored.tree.classId!==after.tree.classId||
+       restored.tree.ascendClassId!==after.tree.ascendClassId||
+       restored.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId)fail();
+    if(treeDiff(after.tree,restored.tree).added.length||treeDiff(after.tree,restored.tree).removed.length)fail();
+    if(JSON.stringify(masterySelections(after.tree))!==JSON.stringify(masterySelections(restored.tree)))fail();
+    const itemKey=i=>[i.slot,i.name,i.baseName,i.active,i.savedActive].join('|');
+    if(after.items.map(itemKey).sort().join('\\n')!==restored.items.map(itemKey).sort().join('\\n'))fail();
+    for(const key of ['Life','Mana','EnergyShield','TotalDPS','CombinedDPS','TotalEHP']){
+      const x=after.stats[key],y=restored.stats[key];
+      if(x===null&&y===null)continue;
+      if(x===null||y===null||Math.abs(x-y)>Math.max(0.01,Math.abs(x)*0.000001))fail();
+    }
+    exportVerification={status:'REIMPORT_VERIFIED_HEADLESS',checked:['class','ascendancies','allocated_nodes','masteries','equipped_items','flask_flags','Life','Mana','EnergyShield','TotalDPS','CombinedDPS','TotalEHP'],gui_parity:'UNVERIFIED'};
+  }
+  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,ascendancies:{primary:{id:after.tree.ascendClassId??null,name:after.tree.primaryAscendClassName??null},secondary:{id:after.tree.secondaryAscendClassId??null,name:after.tree.secondaryAscendClassName??null,selected:Number(after.tree.secondaryAscendClassId)>0}},tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false,...(captureXml?{_internal_export_xml:exportedXml,export_verification:exportVerification}:{})};
 }
 export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXml=false}){
   if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw Error('INVALID_POB_XML');
