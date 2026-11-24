@@ -1,4 +1,6 @@
-import {readdir, lstat, realpath, copyFile, readFile, mkdtemp, rm} from 'node:fs/promises';
+import {readdir, lstat, realpath, open, writeFile, mkdtemp, rm} from 'node:fs/promises';
+import {constants} from 'node:fs';
+import {TextDecoder} from 'node:util';
 import {createHash} from 'node:crypto';
 import {inspectPinnedXml} from './read-engine.mjs';
 import {simulatePinnedXml,validateExperiment} from './simulation.mjs';
@@ -8,8 +10,37 @@ import {fileURLToPath} from 'node:url';
 
 // Preload only inside upstream's Lua subprocess, never into Windows globally.
 const HEADLESS_COMPAT_LOADER = fileURLToPath(new URL('../scripts/lua/headless-compat.lua', import.meta.url));
-import {safeBuildName,validateChanges} from './guards.mjs';
+import {safeBuildName,validateChanges,assertPobXml,MAX_XML_BYTES} from './guards.mjs';
 import {UpstreamClient} from './upstream.mjs';
+
+// Read through one handle, bounded even if the file grows after lstat.
+// Compare pathname and opened-file identity before and after reading. On
+// Windows this is defense in depth, not a guarantee against hostile reparse races.
+const sameFile=(a,b)=>a.dev===b.dev&&a.ino===b.ino&&a.size===b.size&&a.mtimeMs===b.mtimeMs&&a.ctimeMs===b.ctimeMs;
+const allowedFile=s=>s.isFile()&&!s.isSymbolicLink()&&s.nlink===1&&s.size<=MAX_XML_BYTES;
+async function readBoundedXml(file){
+ const before=await lstat(file);
+ if(!allowedFile(before)||await realpath(file)!==file)throw Error('BUILD_NOT_ALLOWED');
+ const handle=await open(file,constants.O_RDONLY|(process.platform==='win32'?0:(constants.O_NOFOLLOW??0)));
+ try{
+  const opened=await handle.stat();
+  if(!allowedFile(opened)||!sameFile(before,opened)||await realpath(file)!==file)throw Error('BUILD_CHANGED_DURING_READ');
+  const buf=Buffer.alloc(Math.min(opened.size+1,MAX_XML_BYTES+1));
+  let total=0;
+  while(total<buf.length){
+   const {bytesRead}=await handle.read(buf,total,buf.length-total,null);
+   if(!bytesRead)break;
+   total+=bytesRead;
+  }
+  const after=await handle.stat(),named=await lstat(file);
+  if(total!==opened.size||!allowedFile(after)||!allowedFile(named)||!sameFile(opened,after)||!sameFile(after,named)||await realpath(file)!==file)throw Error('BUILD_CHANGED_DURING_READ');
+  const bytes=buf.subarray(0,total);
+  let xml;
+  try{xml=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw Error('INVALID_POB_XML');}
+  assertPobXml(xml);
+  return bytes;
+ }finally{await handle.close();}
+}
 
 export class Lab {
   constructor(config) { this.config=config;this.busy=false; }
@@ -21,7 +52,7 @@ export class Lab {
   }
   async source(name) {
     const valid=safeBuildName(name), root=await realpath(this.config.buildsDir), file=path.join(root,valid);
-    const stat=await lstat(file).catch(e=>{if(e.code==='ENOENT')throw Error('BUILD_NOT_FOUND');throw e;}); if(!stat.isFile() || stat.isSymbolicLink() || stat.size>5*1024*1024) throw new Error('BUILD_NOT_ALLOWED');
+    const stat=await lstat(file).catch(e=>{if(e.code==='ENOENT')throw Error('BUILD_NOT_FOUND');throw e;}); if(!stat.isFile() || stat.isSymbolicLink() || stat.nlink!==1 || stat.size>MAX_XML_BYTES) throw new Error('BUILD_NOT_ALLOWED');
     if(path.dirname(await realpath(file))!==root) throw new Error('BUILD_OUTSIDE_ROOT');
     return file;
   }
@@ -31,7 +62,8 @@ export class Lab {
     try {
       const file=await this.source(name);
       dir=await mkdtemp(path.join(tmpdir(),'pob-lab-'));
-      await copyFile(file,path.join(dir,safeBuildName(name)));
+      const original=await readBoundedXml(file);
+      await writeFile(path.join(dir,safeBuildName(name)),original,{flag:'wx',mode:0o600});
       client=new UpstreamClient({entry:this.config.upstreamEntry,timeoutMs:45000,env:{POB_DIRECTORY:dir,POB_LUA_ENABLED:this.config.luaEnabled?'true':'false',POE_TRADE_ENABLED:'false',...(this.config.luaEnabled?{LUA_INIT:'@'+HEADLESS_COMPAT_LOADER}:{}), ...(this.config.pobPath?{POB_PATH:this.config.pobPath}:{}),...(this.config.pobCmd?{POB_CMD:this.config.pobCmd}:{})}});
       await client.connect();return await fn(client);
     } finally {if(client)await client.close();if(dir)await rm(dir,{recursive:true,force:true});this.busy=false;}
@@ -43,18 +75,18 @@ export class Lab {
     try{
       const file=await this.source(name);
       const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
-      const original=await readFile(file);
+      const original=await readBoundedXml(file);
       const expected=digest(original);
       dir=await mkdtemp(path.join(tmpdir(),'pob-lab-mcp-read-'));
       const copy=path.join(dir,'source.xml');
-      await copyFile(file,copy);
-      const copied=await readFile(copy);
+      await writeFile(copy,original,{flag:'wx',mode:0o600});
+      const copied=await readBoundedXml(copy);
       if(digest(copied)!==expected)throw new Error('ISOLATION_COPY_MISMATCH');
       let snapshot;
       try{snapshot=await operation({xml:copied.toString('utf8'),sourceName:name,config:this.config,scratchDir:dir});}
       finally{
-        if(digest(await readFile(file))!==expected)throw new Error('SOURCE_CHANGED_DURING_INSPECTION');
-        if(digest(await readFile(copy))!==expected)throw new Error('TEMP_COPY_CHANGED_DURING_INSPECTION');
+        if(digest(await readBoundedXml(file))!==expected)throw new Error('SOURCE_CHANGED_DURING_INSPECTION');
+        if(digest(await readBoundedXml(copy))!==expected)throw new Error('TEMP_COPY_CHANGED_DURING_INSPECTION');
       }
       return {...snapshot,source_file_unchanged:true};
     }finally{
