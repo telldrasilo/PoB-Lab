@@ -178,19 +178,19 @@ export async function runExperiment(client,xml,changes,{captureXml=false}={}){
     // Reimport into the same disposable process; the original source is never loaded from disk.
     await client.loadBuildXml(exportedXml,'PoB Lab candidate reimport verification');
     const restored=await snapshot(client);
-    const fail=()=>{throw Error('EXPORT_REIMPORT_MISMATCH');};
+    const fail=field=>{throw Error('EXPORT_REIMPORT_MISMATCH:'+field);};
     if(restored.tree.classId!==after.tree.classId||
        restored.tree.ascendClassId!==after.tree.ascendClassId||
-       restored.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId)fail();
-    if(treeDiff(after.tree,restored.tree).added.length||treeDiff(after.tree,restored.tree).removed.length)fail();
+       restored.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId)fail('ascendancy');
+    if(treeDiff(after.tree,restored.tree).added.length||treeDiff(after.tree,restored.tree).removed.length)fail('tree');
     const masteryKey=t=>Object.entries(masterySelections(t)).sort(([a],[b])=>Number(a)-Number(b)).map(([id,effect])=>id+':'+effect).join('|');
-    if(masteryKey(after.tree)!==masteryKey(restored.tree))fail();
+    if(masteryKey(after.tree)!==masteryKey(restored.tree))fail('mastery');
     const itemKey=i=>[i.slot,i.name,i.baseName,i.active,i.savedActive].join('|');
-    if(after.items.map(itemKey).sort().join('\\n')!==restored.items.map(itemKey).sort().join('\\n'))fail();
+    if(after.items.map(itemKey).sort().join('\\n')!==restored.items.map(itemKey).sort().join('\\n'))fail('items');
     for(const key of ['Life','Mana','EnergyShield','TotalDPS','CombinedDPS','TotalEHP']){
       const x=after.stats[key],y=restored.stats[key];
       if(x===null&&y===null)continue;
-      if(x===null||y===null||Math.abs(x-y)>Math.max(0.01,Math.abs(x)*0.000001))fail();
+      if(x===null||y===null||Math.abs(x-y)>Math.max(0.01,Math.abs(x)*0.000001))fail('stat:'+key);
     }
     exportVerification={status:'REIMPORT_VERIFIED_HEADLESS',checked:['class','ascendancies','allocated_nodes','masteries','equipped_items','flask_flags','Life','Mana','EnergyShield','TotalDPS','CombinedDPS','TotalEHP'],gui_parity:'UNVERIFIED'};
   }
