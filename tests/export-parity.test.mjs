@@ -25,3 +25,18 @@ test('skill mismatch reports structural field only, never private values or unkn
  b.skills.groups[0]['secret-custom-key']='secret-custom-value';
  assert.throws(()=>assertReimportParity(a,b),e=>e.message==='EXPORT_REIMPORT_MISMATCH:skills:groups:0:field#1:value');
 });
+
+test('only absent versus false Full DPS inclusion is a semantic no-op',()=>{
+ const a=sample(),b=sample();
+ a.skills.groups=[{index:1,gems:[]}];
+ b.skills.groups=[{index:1,gems:[],includeInFullDPS:false}];
+ assert.doesNotThrow(()=>assertReimportParity(a,b));
+ assert.doesNotThrow(()=>assertReimportParity(b,a));
+ for(const bad of [true,null,'false',0]){
+   b.skills.groups[0].includeInFullDPS=bad;
+   assert.throws(()=>assertReimportParity(a,b),/skills:groups:0:includeInFullDPS:value/);
+ }
+ b.skills.groups[0].includeInFullDPS=false;
+ b.skills.groups[0].enabled=false;
+ assert.throws(()=>assertReimportParity(a,b),/skills:groups:0:enabled:value/);
+});
