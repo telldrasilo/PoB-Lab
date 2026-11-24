@@ -64,3 +64,8 @@ A skip because the fixture lacks a mastery/Bloodline is **not** positive coverag
 3. Commit focused changes to a draft branch; add/adjust tests, push and inspect CI. If CI still running, work on an independent task rather than idle.
 4. Record exact commit, evidence (UNIT/WIN/REIMPORT/GUI/LIVE), outstanding blocker. Do not mark a task done without its acceptance.
 5. Avoid repetitive status-only work. Never merge draft PRs, deploy, edit owner builds, expose credentials or private gear, enable network trade, or bypass safety checks.
+
+## Evidence log — 2026-11-24
+- HEAD 750c1df: UNIT success; WIN failure (run 45455313024), exact error EXPORT_REIMPORT_MISMATCH:items. Export remains blocked.
+- Pinned upstream M.import_from_node_list explicitly merges existing mastery selections; add explicit full-map preservation guard and unit negative test. Positive engine fixture still required.
+- Next candidate: compare same and independent reimport snapshots through one fail-closed comparator with full tree, specs, item sets, skills, config, level and numeric stats; diagnose item mismatch by index/field without raw gear. WIN pending; do not mark P0 complete.

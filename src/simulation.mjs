@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {numericFields} from './read-engine.mjs';
 import {prepareAdapter} from './adapter.mjs';
 import {scenarioOf,treeDiff,masterySelections,dpsDetails} from './measurement.mjs';
+import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
 
 const slots = new Set(['Weapon 1','Weapon 2','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Belt','Flask 1','Flask 2','Flask 3','Flask 4','Flask 5']);
 const flags = new Set(['usePowerCharges','useFrenzyCharges','useEnduranceCharges','buffOnslaught','buffFortification','conditionLeeching','conditionFullLife','conditionEnemyShocked','conditionEnemyUnnerved','buffUnholyMight','buffAdrenaline']);
@@ -96,9 +97,11 @@ export async function runExperiment(client,xml,changes,{captureXml=false}={}){
         else if(type==='set_gem_quality')await client.setGemQuality(params);
         else if(type==='set_mastery_effect'){
           const beforeMastery=await client.getTree();
-          const updated=await client.updateTreeDelta({masteryEffects:{[params.nodeId]:params.effectId}});
+          const expectedMasteries={...masterySelections(beforeMastery),[params.nodeId]:params.effectId};
+          const updated=await client.updateTreeDelta({masteryEffects:expectedMasteries});
           if(updated?.droppedNodes?.length)throw Error('MASTERY_DROPPED_NODES');
           if(treeDiff(beforeMastery,updated.tree).added.length||treeDiff(beforeMastery,updated.tree).removed.length)throw Error('MASTERY_CHANGED_TREE_NODES');
+          assertMasterySelections(expectedMasteries,updated.tree);
         }
         else if(type==='select_spec')await client.selectSpec(params.index);
         else await client.selectItemSet(params.id);
@@ -171,6 +174,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false}={}){
     const old=before.items.find(o=>o.slot===i.slot);
     return (old?.id??0)!==(i.id??0)||(old?.active??false)!==(i.active??false)||old?.raw!==i.raw;
   }).map(i=>String(i.slot).slice(0,80));
+  const exportExpected=captureXml?await reimportSnapshot(client,after):null;
   const exportedXml=captureXml?await client.exportBuildXml():null;
   if(captureXml&&(typeof exportedXml!=='string'||!exportedXml.includes('<PathOfBuilding')||Buffer.byteLength(exportedXml,'utf8')>5*1024*1024))throw Error('EXPORTED_XML_INVALID');
   let exportVerification=null;
@@ -178,23 +182,10 @@ export async function runExperiment(client,xml,changes,{captureXml=false}={}){
     // Reimport into the same disposable process; the original source is never loaded from disk.
     await client.loadBuildXml(exportedXml,'PoB Lab candidate reimport verification');
     const restored=await snapshot(client);
-    const fail=field=>{throw Error('EXPORT_REIMPORT_MISMATCH:'+field);};
-    if(restored.tree.classId!==after.tree.classId||
-       restored.tree.ascendClassId!==after.tree.ascendClassId||
-       restored.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId)fail('ascendancy');
-    if(treeDiff(after.tree,restored.tree).added.length||treeDiff(after.tree,restored.tree).removed.length)fail('tree');
-    const masteryKey=t=>Object.entries(masterySelections(t)).sort(([a],[b])=>Number(a)-Number(b)).map(([id,effect])=>id+':'+effect).join('|');
-    if(masteryKey(after.tree)!==masteryKey(restored.tree))fail('mastery');
-    const itemKey=i=>[i.slot,i.name,i.baseName,i.active,i.savedActive].join('|');
-    if(after.items.map(itemKey).sort().join('\\n')!==restored.items.map(itemKey).sort().join('\\n'))fail('items');
-    for(const key of ['Life','Mana','EnergyShield','TotalDPS','CombinedDPS','TotalEHP']){
-      const x=after.stats[key],y=restored.stats[key];
-      if(x===null&&y===null)continue;
-      if(x===null||y===null||Math.abs(x-y)>Math.max(0.01,Math.abs(x)*0.000001))fail('stat:'+key);
-    }
-    exportVerification={status:'REIMPORT_VERIFIED_HEADLESS',checked:['class','ascendancies','allocated_nodes','masteries','equipped_items','flask_flags','Life','Mana','EnergyShield','TotalDPS','CombinedDPS','TotalEHP'],gui_parity:'UNVERIFIED'};
+    assertReimportParity(exportExpected,await reimportSnapshot(client,restored));
+    exportVerification={status:'REIMPORT_VERIFIED_HEADLESS',checked:['level','class','ascendancies','allocated_nodes','masteries','equipped_items','flask_flags','active_spec','active_item_set','skills','scenario','numeric_stats'],gui_parity:'UNVERIFIED'};
   }
-  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,ascendancies:{primary:{id:after.tree.ascendClassId??null,name:after.tree.primaryAscendClassName??null},secondary:{id:after.tree.secondaryAscendClassId??null,name:after.tree.secondaryAscendClassName??null,selected:Number(after.tree.secondaryAscendClassId)>0}},tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false,...(captureXml?{_internal_export_xml:exportedXml,export_verification:exportVerification}:{})};
+  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,ascendancies:{primary:{id:after.tree.ascendClassId??null,name:after.tree.primaryAscendClassName??null},secondary:{id:after.tree.secondaryAscendClassId??null,name:after.tree.secondaryAscendClassName??null,selected:Number(after.tree.secondaryAscendClassId)>0}},tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false,...(captureXml?{_internal_export_xml:exportedXml,_internal_export_expected:exportExpected,export_verification:exportVerification}:{})};
 }
 export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXml=false}){
   if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw Error('INVALID_POB_XML');
@@ -203,7 +194,7 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
   let result;
   try{await client.start();result=await runExperiment(client,xml,changes,{captureXml});}
   finally{await client.stop();}
-  if(!captureXml)return result;
+  if(!captureXml||result.status!=='MEASURED_PRIVATE_COPY')return result;
   // A second fresh PoB process must reproduce the serialized candidate,
   // independent of the state of the mutation process.
   const verifier=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[await prepareAdapter(config.upstreamRoot,scratchDir)],env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:scratchDir,LUA_INIT:'@'+config.compatLoader},timeoutMs:90000});
@@ -211,16 +202,8 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
     await verifier.start();
     await verifier.loadBuildXml(result._internal_export_xml,'PoB Lab independent export verification');
     const actual=await snapshot(verifier);
-    const expected=result.candidate;
-    for(const key of ['Life','Mana','EnergyShield','TotalDPS','CombinedDPS','TotalEHP']){
-      const x=expected[key],y=actual.stats[key];
-      if(x===null&&y===null)continue;
-      if(x===null||y===null||Math.abs(x-y)>Math.max(0.01,Math.abs(x)*0.000001))throw Error('EXPORT_INDEPENDENT_REIMPORT_MISMATCH');
-    }
-    const nodes=new Set(actual.tree.nodes.map(Number));
-    if(result.tree_diff.added.some(n=>!nodes.has(n))||result.tree_diff.removed.some(n=>nodes.has(n)))throw Error('EXPORT_INDEPENDENT_REIMPORT_MISMATCH');
-    const masteryKey=m=>Object.entries(m).sort(([a],[b])=>Number(a)-Number(b)).map(([id,effect])=>id+':'+effect).join('|');
-    if(masteryKey(result.masteries_after)!==masteryKey(masterySelections(actual.tree)))throw Error('EXPORT_INDEPENDENT_REIMPORT_MISMATCH');
+    assertReimportParity(result._internal_export_expected,await reimportSnapshot(verifier,actual));
+    delete result._internal_export_expected;
     result.export_verification={...result.export_verification,status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS'};
     return result;
   }finally{await verifier.stop();}
