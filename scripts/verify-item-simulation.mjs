@@ -33,9 +33,11 @@ try {
  assert.ok(on.candidate.Armour>off.candidate.Armour,'Granite activation must change actual Armour');
  assert.equal(on.evidence[1].savedActive,true);
  assert.equal(on.evidence[1].active,true);
- const quick=['Rarity: NORMAL','Quicksilver Flask','Item Level: 84','Implicits: 0'].join('\n');
- const qoff=await call([{type:'equip_item',slot:'Flask 2',item_text:quick},{type:'set_flask_active',index:2,active:false}]);
- const qon=await call([{type:'equip_item',slot:'Flask 2',item_text:quick},{type:'set_flask_active',index:2,active:true}]);
+ // Public fixture already has an active Quicksilver in slot 4. Two copies of
+ // the same utility flask do not stack. Toggle the existing one instead.
+ const qoff=await call([{type:'set_flask_active',index:4,active:false}]);
+ const qon=await call([{type:'set_flask_active',index:4,active:true}]);
+ console.log('FLASK_PROBE: '+JSON.stringify({armour:[off.candidate.Armour,on.candidate.Armour],movement:[qoff.candidate.EffectiveMovementSpeedMod,qon.candidate.EffectiveMovementSpeedMod]}));
  assert.ok(qon.candidate.EffectiveMovementSpeedMod>qoff.candidate.EffectiveMovementSpeedMod,'Quicksilver activation must change movement speed');
  assert.deepEqual(on.baseline,off.baseline);
  console.log('REAL_FLASK_DELTA: '+JSON.stringify({armour:[off.candidate.Armour,on.candidate.Armour],movement:[qoff.candidate.EffectiveMovementSpeedMod,qon.candidate.EffectiveMovementSpeedMod]}));
