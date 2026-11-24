@@ -35,6 +35,8 @@ export function validateExperiment(changes) {
       key='spec';op={...x};
     }else if(x.type==='select_item_set'&&exact(x,['type','id'])&&integer(x.id,1,30)){
       key='item-set';op={...x};
+    }else if(x.type==='set_mastery_effect'&&exact(x,['type','nodeId','effectId'])&&integer(x.nodeId,1,65535)&&integer(x.effectId,1,1000000)){
+      key='mastery:'+x.nodeId;op={...x};
     }else if(x.type==='update_tree_delta'&&exact(x,['type','addNodes','removeNodes'])&&[x.addNodes,x.removeNodes].every(a=>Array.isArray(a)&&a.length<=40&&a.every(n=>integer(n,1,65535))&&new Set(a).size===a.length)&&x.addNodes.length+x.removeNodes.length>0&&!x.addNodes.some(n=>x.removeNodes.includes(n))){
       key='tree';op={type:'update_tree_delta',addNodes:x.addNodes,removeNodes:x.removeNodes};
     }else throw Error('CHANGE_NOT_ALLOWED');
@@ -61,6 +63,14 @@ export async function runExperiment(client,xml,changes){
     if(op.type==='select_spec'&&!selectedSpecs.specs?.some(s=>s.index===op.index))throw Error('SPEC_NOT_FOUND');
     if(op.type==='select_item_set'&&!selectedSets.itemSets?.some(s=>s.id===op.id))throw Error('ITEM_SET_NOT_FOUND');
   }
+  const masteryOps=operations.filter(op=>op.type==='set_mastery_effect');
+  if(masteryOps.length){
+    const options=await client.getMasteryOptions();
+    for(const op of masteryOps){
+      const node=options.masteries?.find(m=>Number(m.nodeId)===op.nodeId);
+      if(!node||!node.availableEffects?.some(e=>Number(e.effectId)===op.effectId))throw Error('MASTERY_EFFECT_NOT_AVAILABLE');
+    }
+  }
   const parsedItems=new Map();
   for(const op of operations.filter(x=>x.type==='equip_item')){
     const parsed=await client.parseItem(op.item_text);
@@ -75,11 +85,17 @@ export async function runExperiment(client,xml,changes){
     let applied=0,pending=[];
     const flush=async()=>{if(pending.length){const r=await client.batchModify(pending);if(r?.applied!==pending.length)throw Error('INCOMPLETE_BATCH');applied+=r.applied;pending=[];}};
     for(const op of operations){
-      if(['set_gem_level','set_gem_quality','select_spec','select_item_set'].includes(op.type)){
+      if(['set_gem_level','set_gem_quality','select_spec','select_item_set','set_mastery_effect'].includes(op.type)){
         await flush();
         const {type,...params}=op;
         if(type==='set_gem_level')await client.setGemLevel(params);
         else if(type==='set_gem_quality')await client.setGemQuality(params);
+        else if(type==='set_mastery_effect'){
+          const beforeMastery=await client.getTree();
+          const updated=await client.updateTreeDelta({masteryEffects:{[params.nodeId]:params.effectId}});
+          if(updated?.droppedNodes?.length)throw Error('MASTERY_DROPPED_NODES');
+          if(treeDiff(beforeMastery,updated.tree).added.length||treeDiff(beforeMastery,updated.tree).removed.length)throw Error('MASTERY_CHANGED_TREE_NODES');
+        }
         else if(type==='select_spec')await client.selectSpec(params.index);
         else await client.selectItemSet(params.id);
         applied++;
@@ -120,6 +136,11 @@ export async function runExperiment(client,xml,changes){
       const [k,v]=Object.entries(op.config)[0];
       if(after.config[k]!==v)throw Error('CONFIG_READBACK_MISMATCH');
       return {type:op.type,key:k,value:v};
+    }
+    if(op.type==='set_mastery_effect'){
+      const actual=after.tree.masteryEffects?.[String(op.nodeId)];
+      if(Number(actual)!==op.effectId)throw Error('MASTERY_READBACK_MISMATCH');
+      return {type:op.type,nodeId:op.nodeId,effectId:op.effectId,previousEffectId:before.tree.masteryEffects?.[String(op.nodeId)]??null};
     }
     if(op.type==='select_spec'){
       if(!readbackSpecs.specs?.some(s=>s.index===op.index&&s.active===true))throw Error('SPEC_READBACK_MISMATCH');
