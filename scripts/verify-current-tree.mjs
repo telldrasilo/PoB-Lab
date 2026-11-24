@@ -24,14 +24,21 @@ try{
  assert.ok(Array.isArray(choices)&&choices.length>0,'Current tree must expose positive Bloodline catalog');
  const choice=choices.find(x=>Number.isInteger(x.id)&&x.id>0&&typeof x.name==='string'&&x.name.length>0);
  assert.ok(choice,'No valid secondary ascendancy in actual catalog');
+ assert.ok(Number.isInteger(choice.startNodeId)&&choice.startNodeId>0,'Bloodline must expose a real start node');
+ assert.ok(!before.nodes.includes(choice.startNodeId),'Start must not already be allocated');
  const changed=await client.updateTreeDelta({secondaryAscendClassId:choice.id});
  assert.equal(changed.tree.classId,before.classId);
  assert.equal(changed.tree.ascendClassId,before.ascendClassId);
  assert.equal(changed.tree.secondaryAscendClassId,choice.id);
  assert.equal(changed.tree.secondaryAscendClassName,choice.name);
+ assert.deepEqual([...changed.tree.nodes].sort((a,b)=>a-b),[...before.nodes,choice.startNodeId].sort((a,b)=>a-b));
+ assert.deepEqual(changed.tree.masteryEffects,before.masteryEffects);
+ const repeated=await client.updateTreeDelta({secondaryAscendClassId:choice.id});
+ assert.deepEqual(repeated.tree.nodes,changed.tree.nodes);
  const restored=await client.updateTreeDelta({secondaryAscendClassId:0});
  assert.equal(restored.tree.secondaryAscendClassId,0);
  assert.equal(restored.tree.ascendClassId,before.ascendClassId);
+ assert.deepEqual(restored.tree.masteryEffects,before.masteryEffects);
  assert.deepEqual([...restored.tree.nodes].sort((a,b)=>a-b),[...before.nodes].sort((a,b)=>a-b));
  console.log('REAL_CURRENT_TREE_BLOODLINE_SELECTION_PASSED:'+choices.length);
 }finally{try{if(client)await client.stop();}finally{await rm(scratch,{recursive:true,force:true});}}
