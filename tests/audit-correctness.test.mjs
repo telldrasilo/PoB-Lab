@@ -8,7 +8,7 @@ import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 test('adapter patch exact and fails closed',()=>{
- const s='  build.itemsTab.activeItemSet[slotName].active = active\n      entry.active = set[slotName].active and true or false';
+ const s='  build.itemsTab.activeItemSet[slotName].active = active\n      entry.active = set[slotName].active and true or false\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,';
  const result=adaptOps(s);
  assert.match(result,/slot.active = active/);
  assert.match(result,/entry.savedActive/);
