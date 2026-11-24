@@ -15,6 +15,10 @@ const validText=x=>typeof x==='string'&&x.length>=10&&Buffer.byteLength(x,'utf8'
 export function validateExperiment(changes) {
   if(!Array.isArray(changes)||changes.length<1||changes.length>8)throw Error('INVALID_CHANGE_COUNT');
   if(Buffer.byteLength(JSON.stringify(changes),'utf8')>60000)throw Error('CHANGE_PAYLOAD_TOO_LARGE');
+  // Mastery options depend on the selected spec and allocated tree.
+  // Reject ambiguous multi-operation ordering until each stage can be revalidated.
+  if(changes.some(x=>x?.type==='set_mastery_effect')&&changes.some(x=>['select_spec','update_tree_delta'].includes(x?.type)))
+    throw Error('MASTERY_WITH_TREE_CHANGE_NOT_ALLOWED');
   const seen=new Set();
   return changes.map(x=>{
     let key,op;
