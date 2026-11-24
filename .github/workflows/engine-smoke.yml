@@ -20,6 +20,7 @@ on:
       - 'src/stat-weights.mjs'
       - 'tests/stat-weights.test.mjs'
       - 'tests/bloodline.test.mjs'
+      - 'tests/configuration-switches.test.mjs'
       - 'tests/research.test.mjs'
       - 'tests/audit-correctness.test.mjs'
       - 'scripts/verify-item-simulation.mjs'

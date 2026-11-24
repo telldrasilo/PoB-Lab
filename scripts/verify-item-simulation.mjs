@@ -48,6 +48,18 @@ try {
  assert.equal(gem.evidence[0].level,1);
  assert.equal(gem.evidence[1].quality,10);
  console.log('REAL_CONFIG_GEM_READBACK_PASSED');
+ const first=await inspectPinnedXml({xml:bytes.toString('utf8'),sourceName:'public-fixture.xml',config,scratchDir:dir});
+ const activeSpec=first.specs.find(s=>s.active);
+ const activeSet=first.itemSets.find(s=>s.active);
+ if(activeSpec){
+   const sameSpec=await call([{type:'select_spec',index:activeSpec.index}]);
+   assert.equal(sameSpec.evidence[0].index,activeSpec.index);
+ }
+ if(activeSet){
+   const sameSet=await call([{type:'select_item_set',id:activeSet.id}]);
+   assert.equal(sameSet.evidence[0].id,activeSet.id);
+ }
+ console.log('REAL_SPEC_ITEM_SET_SWITCH_PASSED');
  const inspection=await inspectPinnedXml({xml:bytes.toString('utf8'),sourceName:'public-fixture.xml',config,scratchDir:dir,query:{stat_fields:['Life','ThisStatDoesNotExist'],node_search:{keyword:'life',limit:10},ailments:true,timeless_jewels:true}});
  assert.equal(inspection.research.stats.Life,inspection.stats.Life);
  assert.equal(inspection.research.stats.ThisStatDoesNotExist,null);

@@ -31,6 +31,10 @@ export function validateExperiment(changes) {
       key='gem-level:'+x.groupIndex+':'+x.gemIndex;op={...x};
     }else if(x.type==='set_gem_quality'&&exact(x,['type','groupIndex','gemIndex','quality'])&&integer(x.groupIndex,1,32)&&integer(x.gemIndex,1,12)&&integer(x.quality,0,23)){
       key='gem-quality:'+x.groupIndex+':'+x.gemIndex;op={...x};
+    }else if(x.type==='select_spec'&&exact(x,['type','index'])&&integer(x.index,1,30)){
+      key='spec';op={...x};
+    }else if(x.type==='select_item_set'&&exact(x,['type','id'])&&integer(x.id,1,30)){
+      key='item-set';op={...x};
     }else if(x.type==='update_tree_delta'&&exact(x,['type','addNodes','removeNodes'])&&[x.addNodes,x.removeNodes].every(a=>Array.isArray(a)&&a.length<=40&&a.every(n=>integer(n,1,65535))&&new Set(a).size===a.length)&&x.addNodes.length+x.removeNodes.length>0&&!x.addNodes.some(n=>x.removeNodes.includes(n))){
       key='tree';op={type:'update_tree_delta',addNodes:x.addNodes,removeNodes:x.removeNodes};
     }else throw Error('CHANGE_NOT_ALLOWED');
@@ -51,6 +55,12 @@ export async function runExperiment(client,xml,changes){
   const operations=validateExperiment(changes);
   await client.loadBuildXml(xml,'PoB Lab isolated experiment');
   const before=await snapshot(client);
+  const selectedSpecs=await client.listSpecs();
+  const selectedSets=await client.listItemSets();
+  for(const op of operations){
+    if(op.type==='select_spec'&&!selectedSpecs.specs?.some(s=>s.index===op.index))throw Error('SPEC_NOT_FOUND');
+    if(op.type==='select_item_set'&&!selectedSets.itemSets?.some(s=>s.id===op.id))throw Error('ITEM_SET_NOT_FOUND');
+  }
   const parsedItems=new Map();
   for(const op of operations.filter(x=>x.type==='equip_item')){
     const parsed=await client.parseItem(op.item_text);
@@ -65,10 +75,13 @@ export async function runExperiment(client,xml,changes){
     let applied=0,pending=[];
     const flush=async()=>{if(pending.length){const r=await client.batchModify(pending);if(r?.applied!==pending.length)throw Error('INCOMPLETE_BATCH');applied+=r.applied;pending=[];}};
     for(const op of operations){
-      if(op.type==='set_gem_level'||op.type==='set_gem_quality'){
+      if(['set_gem_level','set_gem_quality','select_spec','select_item_set'].includes(op.type)){
         await flush();
         const {type,...params}=op;
-        if(type==='set_gem_level')await client.setGemLevel(params);else await client.setGemQuality(params);
+        if(type==='set_gem_level')await client.setGemLevel(params);
+        else if(type==='set_gem_quality')await client.setGemQuality(params);
+        else if(type==='select_spec')await client.selectSpec(params.index);
+        else await client.selectItemSet(params.id);
         applied++;
       }else pending.push(op);
     }
@@ -82,7 +95,7 @@ export async function runExperiment(client,xml,changes){
   }
   if(result?.applied!==operations.length)throw Error('INCOMPLETE_BATCH');
   const after=await snapshot(client);
-  if(before.tree.classId!==after.tree.classId||before.tree.ascendClassId!==after.tree.ascendClassId||before.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId)
+  if(!operations.some(op=>op.type==='select_spec')&&(before.tree.classId!==after.tree.classId||before.tree.ascendClassId!==after.tree.ascendClassId||before.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId))
     throw Error('UNREQUESTED_ASCENDANCY_CHANGE');
   // Read back every applied operation, not merely the batch success flag.
   const evidence=operations.map(op=>{
@@ -105,6 +118,16 @@ export async function runExperiment(client,xml,changes){
       const [k,v]=Object.entries(op.config)[0];
       if(after.config[k]!==v)throw Error('CONFIG_READBACK_MISMATCH');
       return {type:op.type,key:k,value:v};
+    }
+    if(op.type==='select_spec'){
+      const current=await client.listSpecs();
+      if(!current.specs?.some(s=>s.index===op.index&&s.active===true))throw Error('SPEC_READBACK_MISMATCH');
+      return {type:op.type,index:op.index};
+    }
+    if(op.type==='select_item_set'){
+      const current=await client.listItemSets();
+      if(!current.itemSets?.some(s=>s.id===op.id&&s.active===true))throw Error('ITEM_SET_READBACK_MISMATCH');
+      return {type:op.type,id:op.id};
     }
     if(op.type==='set_gem_level'||op.type==='set_gem_quality'){
       const gem=after.skills.groups.find(g=>g.index===op.groupIndex)?.gems?.find(g=>g.index===op.gemIndex);
