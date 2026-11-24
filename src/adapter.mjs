@@ -16,12 +16,27 @@ const newRead=`      entry.active = slotCtrl.active and true or false
       entry.savedActive = set[slotName].active and true or false`;
 const treeMarker='    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,';
 const treeExtra=treeMarker+'\n    secondaryAscendClassName = tostring(spec.curSecondaryAscendClassName or "None"),\n    primaryAscendClassName = tostring(spec.curAscendClassName or "None"),\n    availableSecondaryAscendancies = (function() local choices = {} for id, asc in pairs((spec.tree and spec.tree.alternate_ascendancies) or {}) do if type(id) == "number" and type(asc) == "table" and type(asc.name) == "string" then table.insert(choices, { id = id, name = asc.name, startNodeId = asc.startNodeId }) end end table.sort(choices, function(a,b) return a.id < b.id end) return choices end)(),';
+const deltaMarker='  local classId = params.classId or current.classId or 0';
+const deltaReplacement=`  -- The previous secondary start is included in get_tree(). ImportFromNodeList
+  -- selects the new ascendancy, then re-allocates every supplied hash, so remove
+  -- only the old engine-declared start when changing the secondary selection.
+  local requestedSecondary = tonumber(params.secondaryAscendClassId)
+  if requestedSecondary and requestedSecondary ~= current.secondaryAscendClassId then
+    local catalog = build.spec.tree and build.spec.tree.alternate_ascendancies
+    local previous = catalog and catalog[current.secondaryAscendClassId]
+    if previous and previous.startNodeId then
+      for i = #nodes, 1, -1 do
+        if nodes[i] == previous.startNodeId then table.remove(nodes, i) end
+      end
+    end
+  end
+`+deltaMarker;
 function exactOnce(s,old,next){
   if(s.split(old).length!==2)throw Error('UPSTREAM_ADAPTER_PATCH_MISMATCH');
   return s.replace(old,next);
 }
 export function adaptOps(source){
-  return exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra);
+  return exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement);
 }
 export async function prepareAdapter(upstreamRoot,scratchDir){
   const source=join(upstreamRoot,'lua'),dest=join(scratchDir,'pob-lab-adapter');
