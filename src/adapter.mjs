@@ -14,12 +14,14 @@ const replacement=old+`  -- PoB 2.68.1 calculations read the live slot, not the 
 const oldRead='      entry.active = set[slotName].active and true or false';
 const newRead=`      entry.active = slotCtrl.active and true or false
       entry.savedActive = set[slotName].active and true or false`;
+const treeMarker='    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,';
+const treeExtra=treeMarker+'\n    secondaryAscendClassName = tostring(spec.curSecondaryAscendClassName or "None"),\n    primaryAscendClassName = tostring(spec.curAscendClassName or "None"),';
 function exactOnce(s,old,next){
   if(s.split(old).length!==2)throw Error('UPSTREAM_ADAPTER_PATCH_MISMATCH');
   return s.replace(old,next);
 }
 export function adaptOps(source){
-  return exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead);
+  return exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra);
 }
 export async function prepareAdapter(upstreamRoot,scratchDir){
   const source=join(upstreamRoot,'lua'),dest=join(scratchDir,'pob-lab-adapter');

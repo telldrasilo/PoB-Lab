@@ -82,6 +82,8 @@ export async function runExperiment(client,xml,changes){
   }
   if(result?.applied!==operations.length)throw Error('INCOMPLETE_BATCH');
   const after=await snapshot(client);
+  if(before.tree.classId!==after.tree.classId||before.tree.ascendClassId!==after.tree.ascendClassId||before.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId)
+    throw Error('UNREQUESTED_ASCENDANCY_CHANGE');
   // Read back every applied operation, not merely the batch success flag.
   const evidence=operations.map(op=>{
     if(op.type==='equip_item'){
@@ -121,7 +123,7 @@ export async function runExperiment(client,xml,changes){
     const old=before.items.find(o=>o.slot===i.slot);
     return (old?.id??0)!==(i.id??0)||(old?.active??false)!==(i.active??false)||old?.raw!==i.raw;
   }).map(i=>String(i.slot).slice(0,80));
-  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false};
+  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,ascendancies:{primary:{id:after.tree.ascendClassId??null,name:after.tree.primaryAscendClassName??null},secondary:{id:after.tree.secondaryAscendClassId??null,name:after.tree.secondaryAscendClassName??null,selected:Number(after.tree.secondaryAscendClassId)>0}},tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false};
 }
 export async function simulatePinnedXml({xml,config,scratchDir,changes}){
   if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw Error('INVALID_POB_XML');

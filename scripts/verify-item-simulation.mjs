@@ -54,6 +54,10 @@ try {
  assert.ok(inspection.research.nodes.length>0&&inspection.research.nodes.length<=10);
  assert.ok(Array.isArray(inspection.research.ailments));
  assert.equal(typeof inspection.research.timeless.zlib,'boolean');
+ assert.equal(typeof inspection.ascendancies.secondary.selected,'boolean');
+ assert.equal(typeof inspection.ascendancies.secondary.name,'string');
+ assert.ok(Number.isInteger(inspection.ascendancies.secondary.id));
+ console.log('REAL_SECONDARY_ASCENDANCY: '+JSON.stringify(inspection.ascendancies));
  console.log('REAL_RESEARCH_QUERY_PASSED');
  const weights=await inspectPinnedXml({xml:bytes.toString('utf8'),sourceName:'public-fixture.xml',config,scratchDir:dir,query:{stat_weights:{probes:['life-flat','inc-spell']}}});
  const w=weights.research.stat_weights;

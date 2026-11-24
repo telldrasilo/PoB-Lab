@@ -19,6 +19,7 @@ on:
       - 'src/research.mjs'
       - 'src/stat-weights.mjs'
       - 'tests/stat-weights.test.mjs'
+      - 'tests/bloodline.test.mjs'
       - 'tests/research.test.mjs'
       - 'tests/audit-correctness.test.mjs'
       - 'scripts/verify-item-simulation.mjs'
