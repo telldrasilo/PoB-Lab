@@ -1,0 +1,66 @@
+# PoB Lab 3.30 — autonomous delivery roadmap (2026-11-24)
+
+## Objective and operating contract
+Ship a useful **private** PoE build laboratory: real pinned PoB calculations, bounded scenario experiments, survivability-first optimization, reproducible candidate variants, safe XML export, and eventual owner-local ChatGPT plugin use. Keep source Builds XML immutable. Draft branches only; no merge into main, no deployment, no new credentials or trade enablement without explicit authorization. An hourly run is time-boxed; it must make multiple concrete steps and resume from this document next hour.
+
+## Evidence classes (never conflate)
+- UNIT: Node 22 tests pass.
+- WIN: frozen PoB/LuaJIT/pob-mcp headless on Windows passes real fixture and operation readback.
+- REIMPORT: candidate XML loads in **independent fresh** engine and preserves tree/masteries/spec/item set/gems/config/equipment/scalar metrics.
+- GUI: owner desktop PoB agrees for matching skill part, enemy, config, tree, item set, flasks, version.
+- LIVE: deployed private ChatGPT plugin/tunnel actually invokes the current tool contract on the owner's Windows PC.
+A skip because the fixture lacks a mastery/Bloodline is **not** positive coverage.
+
+## Current inventory
+- Existing draft PR stack: #22 item/batch engine → #24 correctness → #25 bounded research → #26 stat weights → #27 Bloodline diagnostics → #28 spec/item-set selection → #29 mastery effect → #30 internal XML capture/reimport.
+- Four project tools (not 114 upstream passthrough): pob_status, pob_list_builds, pob_inspect_build, pob_simulate. Existing deployment may lag draft branch; do not claim current functionality is deployed.
+- Upstream pinned ianderse/pob-mcp advertises 114 tool schemas: build analysis, file watching, comparison, tree path/connectivity, spec/item sets, anoints, timeless, gem/socket group management, optimization, defensive analysis, validation, crafting affix lookup, export/snapshots, market/trade, and league planning. Evaluate each by actual behavior and risk, not description. Keep trade off by default.
+- Confirmed WIN on #28; #29 older commit WIN; #30 XML reimport fails with EXPORT_REIMPORT_MISMATCH, diagnostics added in 9033c89. Unit success does not clear #30.
+
+## P0 — make the foundation correct (first available runs)
+- [ ] Inspect latest #30 Windows logs and identify field-specific EXPORT_REIMPORT_MISMATCH; add safe bounded numeric/identity diagnostics; fix serialization, reimport, or expectations **without relaxing a genuine invariant**. Verify positive WIN.
+- [ ] Test independent fresh-engine reimport with explicit fixture: class, primary/secondary ascendancy, allocated nodes, masteries, active spec/item set, equipped items/flasks, gem groups, scenario, numeric stats. Include intentionally corrupted XML and mismatched states; fail closed.
+- [ ] Replace fixture-only mastery skip with a real allocated mastery fixture, validate effect ID selection and preservation of *other* mastery selections; check Lua updateTreeDelta semantics.
+- [ ] Bloodline: inspect pinned engine data and 3.30 version, obtain legitimate Bloodline fixture, distinguish fixture lacking a Bloodline from engine lacking support, validate primary/secondary ascendancy and tree transitions; never invent an ascendancy.
+- [ ] CI: ensure both workflows run on relevant file changes; Node --check all changed modules; deterministic unit + Windows smoke; failure diagnostics redacted; pin verification.
+- [ ] Security review: XML entity/size/decompression handling, symlink/reparse/hardlink and TOCTOU on Windows, path traversal, origin/token, JSON schema, concurrency, timeouts, upstream stdout/stderr leakage, temp cleanup, secrets, no trade.
+
+## P1 — safe usable variant artifacts
+- [ ] Design *separate* ignored output workspace, generated filename and exclusive create (wx), no arbitrary destination or overwrites, safe ACL, bounded retention, atomic close and SHA-256.
+- [ ] Export only after independent reimport verification; return sanitized variant ID, checksum, summary, provenance, and explicit GUI-parity status; never return raw XML through chat by default.
+- [ ] Add safe list/inspect/export retrieval contract (if actually needed), tests for collisions, concurrency, permission failure, bad XML, storage full, cancellation, rollback, source SHA invariance.
+- [ ] Reproducible experiment manifest: pinned engine SHA, source digest, active spec/item set, config, skill part, enemy, changes, observed before/after and warning flags.
+- [ ] Regression across legacy fixtures, 3.30 representative character, multi-spec/item-set, masteries, Bloodline, item replacements, gem changes.
+- [ ] Update README, contracts, compatibility and architecture from stale read-only prose; separate code in draft from live deployment.
+
+## P2 — build optimizer focused on survivability
+- [ ] Defensive model with avoidance (block/spell block, evasion, suppression), mitigation (armour, resistances, max res, PDR, damage conversion), recovery (regen, leech, recoup, ES recharge), resource sustain (mana/ES), ailment/curse/stun protection, flask uptime assumptions.
+- [ ] Display **maximum hit** by physical/fire/cold/lightning/chaos when engine exposes it, otherwise null; do not treat EHP as max-hit or model conditional buffs as permanent.
+- [ ] Scenario matrix: mapping vs pinnacle/uber, flasks on/off, charges, buffs, shock, enemy level, boss mode, realistic guard uptime. Compare damage and survival under identical scenarios.
+- [ ] Candidate generation: passive path connectivity and points budget, mastery options, anoints, jewels/clusters, timeless effects, gem quality/levels/links, equipment slot replacements, ascendancy/Bloodline only if validated.
+- [ ] Bounded batches with immutable baseline and independent candidates; avoid combinatorial explosion, deterministic ranking, cache by build digest+engine+scenario+changes.
+- [ ] Pareto frontier (DPS, EHP, max hit, sustain, requirements, points, estimated cost), explicit weights and constraints, explanation of trade-offs. No opaque single score.
+- [ ] Progression planner for Ksarsanlan Storm Burst of Repulsion Totems Hierophant: low-cost defensive repairs, next 5/10 passive points, intermediate gear, expensive endgame options. Use *actual* owner's current XML only when accessible; never upload private XML to public CI.
+
+## P3 — upstream feature gap assessment and staged integrations
+- [ ] Read actual 114 upstream tool schemas, classify as A safe-read, B isolated-mutation, C persistence, D external trade/network; inventory required parameters, test fixtures, side effects, unsupported fields.
+- [ ] High-value A: compare builds/trees, path to nodes/connectivity, get_nearby_nodes, analyze_defenses, validate_build, check_boss_readiness, anoint ranking, timeless/ailment and cluster reports, crafting affix/tier data.
+- [ ] High-value B: create new build, socket groups and gem combinations, selected skill/part, mastery experiments, tree optimization, budget progression, config presets in scratch only.
+- [ ] C: snapshots and exports only via PoB Lab's generated-ID isolated workspace, never upstream arbitrary path.
+- [ ] D: optional PoE market and poe.ninja prices after separate authorization, data freshness, regional league/currency, API/rate/privacy review; distinguish listings from executable upgrades.
+- [ ] Add only bounded domain-specific project tools or queries, not 114 raw upstream endpoints; MCP schema versioning and backward compatibility.
+- [ ] Test useful features by actual numerical delta and legality/requirements, not merely a method returning data.
+
+## P4 — release readiness
+- [ ] CI matrix: Node unit, real frozen Windows, negative-security, export/reimport, long-running reliability; independent reviewer audit.
+- [ ] GUI 3.30 parity on owner's representative saved build: same PoB revision, enemy, active skill part, config, spec, items and flasks. Record mismatches and explicitly unsupported fields.
+- [ ] Local private tunnel/plugin smoke with current schema and deployed revision; no inference from GitHub Actions. Preserve rollback and old read-only mode.
+- [ ] Operator setup/upgrade script, diagnostics, version/health endpoint, safe backup, troubleshooting, performance budget and release notes.
+- [ ] Owner-facing scenario report: baseline, candidates, confidence/evidence, Pareto table, concrete changes, optional verified export ID.
+
+## Autonomous run protocol
+1. Read this roadmap, active PR stack, latest CI runs and errors; update factual status.
+2. Prioritize P0 failure, then P1, P2, P3, P4; complete **multiple dependent changes per run** while time permits.
+3. Commit focused changes to a draft branch; add/adjust tests, push and inspect CI. If CI still running, work on an independent task rather than idle.
+4. Record exact commit, evidence (UNIT/WIN/REIMPORT/GUI/LIVE), outstanding blocker. Do not mark a task done without its acceptance.
+5. Avoid repetitive status-only work. Never merge draft PRs, deploy, edit owner builds, expose credentials or private gear, enable network trade, or bypass safety checks.
