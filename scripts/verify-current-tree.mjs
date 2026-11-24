@@ -35,6 +35,14 @@ try{
  assert.deepEqual(changed.tree.masteryEffects,before.masteryEffects);
  const repeated=await client.updateTreeDelta({secondaryAscendClassId:choice.id});
  assert.deepEqual(repeated.tree.nodes,changed.tree.nodes);
+ const alternate=choices.find(x=>x.id!==choice.id&&Number.isInteger(x.startNodeId)&&x.startNodeId>0&&x.startNodeId!==choice.startNodeId);
+ assert.ok(alternate,'Must test transition between two real Bloodlines');
+ const switched=await client.updateTreeDelta({secondaryAscendClassId:alternate.id});
+ assert.equal(switched.tree.secondaryAscendClassId,alternate.id);
+ assert.equal(switched.tree.secondaryAscendClassName,alternate.name);
+ assert.equal(switched.tree.ascendClassId,before.ascendClassId);
+ assert.deepEqual(switched.tree.masteryEffects,before.masteryEffects);
+ assert.deepEqual([...switched.tree.nodes].sort((a,b)=>a-b),[...before.nodes,alternate.startNodeId].sort((a,b)=>a-b));
  const restored=await client.updateTreeDelta({secondaryAscendClassId:0});
  assert.equal(restored.tree.secondaryAscendClassId,0);
  assert.equal(restored.tree.ascendClassId,before.ascendClassId);
