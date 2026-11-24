@@ -3,6 +3,27 @@ import {masterySelections} from './measurement.mjs';
 const sortedObject=o=>Object.fromEntries(Object.entries(o??{}).sort(([a],[b])=>a.localeCompare(b)));
 const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?sortedObject(v):v);
 const fail=field=>{throw Error('EXPORT_REIMPORT_MISMATCH:'+field);};
+// Only known schema keys and bounded structural indices are logged, never values.
+const skillKeys=new Set(['mainSocketGroup','calcsSkillNumber','groups','index','label','slot','enabled','includeInFullDPS','mainActiveSkill','skills','gems','name','level','quality','qualityId','isSupport']);
+function skillMismatch(a,b,path='skills',depth=0){
+ if(stable(a)===stable(b))return null;
+ if(depth>=8)return path+':depth';
+ if(Array.isArray(a)&&Array.isArray(b)){
+  if(a.length!==b.length)return path+':count';
+  for(let i=0;i<a.length;i++){
+   const d=skillMismatch(a[i],b[i],path+':'+i,depth+1);
+   if(d)return d;
+  }
+ }else if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){
+  const keys=[...new Set([...Object.keys(a),...Object.keys(b)])].sort();
+  for(let i=0;i<keys.length;i++){
+   const k=keys[i],p=path+':'+(skillKeys.has(k)?k:'field#'+i);
+   const d=skillMismatch(a[k],b[k],p,depth+1);
+   if(d)return d;
+  }
+ }
+ return path+':value';
+}
 export function assertMasterySelections(expected,tree){
  if(stable(expected)!==stable(masterySelections(tree)))throw Error('MASTERY_UNREQUESTED_SELECTION_CHANGE');
 }
@@ -12,7 +33,8 @@ export async function reimportSnapshot(client,s){
 }
 export function assertReimportParity(a,b){
  if(!a||!b)fail('snapshot');
- for(const k of ['level','tree','specs','sets','skills','config'])if(stable(a[k])!==stable(b[k]))fail(k);
+ for(const k of ['level','tree','specs','sets','config'])if(stable(a[k])!==stable(b[k]))fail(k);
+ const skillDiff=skillMismatch(a.skills,b.skills);if(skillDiff)fail(skillDiff);
  // Log only structural field/index, never item names, raw modifiers or paths.
  if(a.items.length!==b.items.length)fail('items:count:'+a.items.length+':'+b.items.length);
  for(let i=0;i<a.items.length;i++){
