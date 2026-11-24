@@ -135,7 +135,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
         mainActiveSkillIndex:active?.mainActiveSkill??null},
       socketGroups:groups,
       dps:dpsDetails(skills,full),
-      research:await research(client,full,query),
+      research:await research(client,full,query,config.upstreamRoot),
       availableStats:Object.keys(full??{}).filter(k=>!k.startsWith('_')&&typeof full[k]==='number'&&Number.isFinite(full[k])).sort().slice(0,1000),
       masteryOptions:array(masteries?.masteries).slice(0,30).map(m=>({nodeId:m.nodeId,nodeName:String(m.nodeName??'').slice(0,120),allocatedEffect:m.allocatedEffect??null,availableEffects:array(m.availableEffects).slice(0,20).map(e=>({effectId:e.effectId,stat:String(e.stat??'').slice(0,250)}))})),
       diagnostics:projectReadOnlyDiagnostics({stats,items,skills,masteries}),

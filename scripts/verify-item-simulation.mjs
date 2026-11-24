@@ -55,6 +55,15 @@ try {
  assert.ok(Array.isArray(inspection.research.ailments));
  assert.equal(typeof inspection.research.timeless.zlib,'boolean');
  console.log('REAL_RESEARCH_QUERY_PASSED');
+ const weights=await inspectPinnedXml({xml:bytes.toString('utf8'),sourceName:'public-fixture.xml',config,scratchDir:dir,query:{stat_weights:{probes:['life-flat','inc-spell']}}});
+ const w=weights.research.stat_weights;
+ assert.equal(w.status,'MEASURED');
+ assert.equal(w.probes.length,2);
+ const life=w.probes.find(p=>p.id==='life-flat');
+ assert.equal(life.status,'MEASURED');
+ assert.ok(life.percent_change.Life>0);
+ console.log('REAL_STAT_WEIGHTS: '+JSON.stringify({slot:w.slot,life:life.percent_change.Life}));
+
  assert.equal(digest(await readFile(fixture)),digest(bytes));
  console.log('RESULT: REAL_ITEM_BATCH_SIMULATION_PASSED');
 } finally {await rm(dir,{recursive:true,force:true});}
