@@ -61,7 +61,7 @@ export class Lab {
     let dir,client;
     try {
       const file=await this.source(name);
-      dir=await mkdtemp(path.join(tmpdir(),'pob-lab-'));
+      dir=await mkdtemp(path.join(await realpath(tmpdir()),'pob-lab-'));
       const original=await readBoundedXml(file);
       await writeFile(path.join(dir,safeBuildName(name)),original,{flag:'wx',mode:0o600});
       client=new UpstreamClient({entry:this.config.upstreamEntry,timeoutMs:45000,env:{POB_DIRECTORY:dir,POB_LUA_ENABLED:this.config.luaEnabled?'true':'false',POE_TRADE_ENABLED:'false',...(this.config.luaEnabled?{LUA_INIT:'@'+HEADLESS_COMPAT_LOADER}:{}), ...(this.config.pobPath?{POB_PATH:this.config.pobPath}:{}),...(this.config.pobCmd?{POB_CMD:this.config.pobCmd}:{})}});
@@ -77,7 +77,10 @@ export class Lab {
       const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
       const original=await readBoundedXml(file);
       const expected=digest(original);
-      dir=await mkdtemp(path.join(tmpdir(),'pob-lab-mcp-read-'));
+      dir=await mkdtemp(path.join(await realpath(tmpdir()),'pob-lab-mcp-read-'));
+      // Windows TEMP can be an 8.3 alias or differ in canonical casing.
+      // Canonicalize the newly created directory, not the untrusted file.
+      dir=await realpath(dir);
       const copy=path.join(dir,'source.xml');
       await writeFile(copy,original,{flag:'wx',mode:0o600});
       const copied=await readBoundedXml(copy);
