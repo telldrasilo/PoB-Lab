@@ -40,3 +40,9 @@ test('only absent versus false Full DPS inclusion is a semantic no-op',()=>{
  b.skills.groups[0].enabled=false;
  assert.throws(()=>assertReimportParity(a,b),/skills:groups:0:enabled:value/);
 });
+
+test('default active skill index is equivalent only to absent index',()=>{
+ const a=sample(),b=sample();a.skills.groups=[{index:1}];b.skills.groups=[{index:1,mainActiveSkill:1}];
+ assert.doesNotThrow(()=>assertReimportParity(a,b));assert.doesNotThrow(()=>assertReimportParity(b,a));
+ for(const v of [2,0,null,'1',false]){b.skills.groups[0].mainActiveSkill=v;assert.throws(()=>assertReimportParity(a,b),/mainActiveSkill:value/);}
+});
