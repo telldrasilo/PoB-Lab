@@ -60,6 +60,17 @@ try {
    assert.equal(sameSet.evidence[0].id,activeSet.id);
  }
  console.log('REAL_SPEC_ITEM_SET_SWITCH_PASSED');
+ // Use only an effect offered by the live pinned PoB engine.
+ const allocatedMastery=first.masteryOptions.find(m=>Number.isInteger(m.nodeId)&&m.availableEffects.some(e=>Number.isInteger(e.effectId)&&e.effectId>0));
+ if(allocatedMastery){
+   const choice=allocatedMastery.availableEffects.find(e=>Number.isInteger(e.effectId)&&e.effectId>0);
+   const mastery=await call([{type:'set_mastery_effect',nodeId:allocatedMastery.nodeId,effectId:choice.effectId}]);
+   assert.equal(mastery.evidence[0].effectId,choice.effectId);
+   assert.deepEqual(mastery.tree_diff.added,[]);
+   assert.deepEqual(mastery.tree_diff.removed,[]);
+   console.log('REAL_MASTERY_EFFECT_READBACK_PASSED');
+ }else console.log('REAL_MASTERY_EFFECT_NO_ALLOCATED_FIXTURE_MASTERY');
+
  const inspection=await inspectPinnedXml({xml:bytes.toString('utf8'),sourceName:'public-fixture.xml',config,scratchDir:dir,query:{stat_fields:['Life','ThisStatDoesNotExist'],node_search:{keyword:'life',limit:10},ailments:true,timeless_jewels:true}});
  assert.equal(inspection.research.stats.Life,inspection.stats.Life);
  assert.equal(inspection.research.stats.ThisStatDoesNotExist,null);
