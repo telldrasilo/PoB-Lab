@@ -98,6 +98,8 @@ export async function runExperiment(client,xml,changes){
   if(!operations.some(op=>op.type==='select_spec')&&(before.tree.classId!==after.tree.classId||before.tree.ascendClassId!==after.tree.ascendClassId||before.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId))
     throw Error('UNREQUESTED_ASCENDANCY_CHANGE');
   // Read back every applied operation, not merely the batch success flag.
+  const readbackSpecs=operations.some(op=>op.type==='select_spec')?await client.listSpecs():null;
+  const readbackSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
   const evidence=operations.map(op=>{
     if(op.type==='equip_item'){
       const item=after.items.find(i=>i.slot===op.slot&&Number(i.id)>0);
@@ -120,13 +122,11 @@ export async function runExperiment(client,xml,changes){
       return {type:op.type,key:k,value:v};
     }
     if(op.type==='select_spec'){
-      const current=await client.listSpecs();
-      if(!current.specs?.some(s=>s.index===op.index&&s.active===true))throw Error('SPEC_READBACK_MISMATCH');
+      if(!readbackSpecs.specs?.some(s=>s.index===op.index&&s.active===true))throw Error('SPEC_READBACK_MISMATCH');
       return {type:op.type,index:op.index};
     }
     if(op.type==='select_item_set'){
-      const current=await client.listItemSets();
-      if(!current.itemSets?.some(s=>s.id===op.id&&s.active===true))throw Error('ITEM_SET_READBACK_MISMATCH');
+      if(!readbackSets.itemSets?.some(s=>s.id===op.id&&s.active===true))throw Error('ITEM_SET_READBACK_MISMATCH');
       return {type:op.type,id:op.id};
     }
     if(op.type==='set_gem_level'||op.type==='set_gem_quality'){
