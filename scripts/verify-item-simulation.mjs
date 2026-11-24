@@ -27,6 +27,18 @@ try {
  const invalid=await call([{type:'equip_item',slot:'Body Armour',item_text:item+'\nUtterly Made Up Modifier of Doom'}]);
  assert.equal(invalid.status,'REJECTED_UNPARSED_ITEM');
  assert.ok(invalid.unparsed.some(s=>s.includes('Utterly Made Up')));
+ const granite=['Rarity: NORMAL','Granite Flask','Item Level: 84','Implicits: 0'].join('\n');
+ const off=await call([{type:'equip_item',slot:'Flask 2',item_text:granite},{type:'set_flask_active',index:2,active:false}]);
+ const on=await call([{type:'equip_item',slot:'Flask 2',item_text:granite},{type:'set_flask_active',index:2,active:true}]);
+ assert.ok(on.candidate.Armour>off.candidate.Armour,'Granite activation must change actual Armour');
+ assert.equal(on.evidence[1].savedActive,true);
+ assert.equal(on.evidence[1].active,true);
+ const quick=['Rarity: NORMAL','Quicksilver Flask','Item Level: 84','Implicits: 0'].join('\n');
+ const qoff=await call([{type:'equip_item',slot:'Flask 2',item_text:quick},{type:'set_flask_active',index:2,active:false}]);
+ const qon=await call([{type:'equip_item',slot:'Flask 2',item_text:quick},{type:'set_flask_active',index:2,active:true}]);
+ assert.ok(qon.candidate.EffectiveMovementSpeedMod>qoff.candidate.EffectiveMovementSpeedMod,'Quicksilver activation must change movement speed');
+ assert.deepEqual(on.baseline,off.baseline);
+ console.log('REAL_FLASK_DELTA: '+JSON.stringify({armour:[off.candidate.Armour,on.candidate.Armour],movement:[qoff.candidate.EffectiveMovementSpeedMod,qon.candidate.EffectiveMovementSpeedMod]}));
  assert.equal(digest(await readFile(fixture)),digest(bytes));
  console.log('RESULT: REAL_ITEM_BATCH_SIMULATION_PASSED');
 } finally {await rm(dir,{recursive:true,force:true});}

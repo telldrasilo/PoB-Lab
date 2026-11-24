@@ -13,7 +13,7 @@ import {UpstreamClient} from './upstream.mjs';
 
 export class Lab {
   constructor(config) { this.config=config;this.busy=false; }
-  status() { if(this.config.readOnlyBridge) return {service:'pob-lab',status:'gateway_ready',engine:'pinned_headless_readonly',can_simulate:this.config.experimentsEnabled===true,lua_enabled:true,security:'loopback_bearer_and_secure_tunnel',limitations:'GUI skill-part and 3.30 numerical parity are not verified; experiments only on isolated copies'};
+  status() { if(this.config.readOnlyBridge) return {service:'pob-lab',status:'gateway_ready',engine:'pinned_headless_readonly',can_simulate:this.config.experimentsEnabled===true,adapter_revision:'330-audit-1',lua_enabled:true,security:'loopback_bearer_and_secure_tunnel',limitations:'GUI skill-part and 3.30 numerical parity are not verified; experiments only on isolated copies'};
   return {service:'pob-lab',status:'gateway_ready',engine:'unverified',engine_profile:this.config.approvedEngine || 'none',lua_enabled:this.config.luaEnabled,can_simulate:Boolean(this.config.luaEnabled && this.config.approvedEngine),warning:'A configured engine is NOT proof of PoB GUI parity'}; }
   async list() {
     const entries=await readdir(this.config.buildsDir,{withFileTypes:true});
@@ -21,7 +21,7 @@ export class Lab {
   }
   async source(name) {
     const valid=safeBuildName(name), root=await realpath(this.config.buildsDir), file=path.join(root,valid);
-    const stat=await lstat(file); if(!stat.isFile() || stat.isSymbolicLink() || stat.size>5*1024*1024) throw new Error('BUILD_NOT_ALLOWED');
+    const stat=await lstat(file).catch(e=>{if(e.code==='ENOENT')throw Error('BUILD_NOT_FOUND');throw e;}); if(!stat.isFile() || stat.isSymbolicLink() || stat.size>5*1024*1024) throw new Error('BUILD_NOT_ALLOWED');
     if(path.dirname(await realpath(file))!==root) throw new Error('BUILD_OUTSIDE_ROOT');
     return file;
   }
@@ -50,15 +50,15 @@ export class Lab {
       await copyFile(file,copy);
       const copied=await readFile(copy);
       if(digest(copied)!==expected)throw new Error('ISOLATION_COPY_MISMATCH');
-      const snapshot=await operation({
-        xml:copied.toString('utf8'),sourceName:name,config:this.config,scratchDir:dir
-      });
-      if(digest(await readFile(file))!==expected)throw new Error('SOURCE_CHANGED_DURING_INSPECTION');
-      if(digest(await readFile(copy))!==expected)throw new Error('TEMP_COPY_CHANGED_DURING_INSPECTION');
+      let snapshot;
+      try{snapshot=await operation({xml:copied.toString('utf8'),sourceName:name,config:this.config,scratchDir:dir});}
+      finally{
+        if(digest(await readFile(file))!==expected)throw new Error('SOURCE_CHANGED_DURING_INSPECTION');
+        if(digest(await readFile(copy))!==expected)throw new Error('TEMP_COPY_CHANGED_DURING_INSPECTION');
+      }
       return {...snapshot,source_file_unchanged:true};
     }finally{
-      if(dir)await rm(dir,{recursive:true,force:true});
-      this.busy=false;
+      try{if(dir)await rm(dir,{recursive:true,force:true});}finally{this.busy=false;}
     }
   }
   async simulateCandidate(name,changes) {

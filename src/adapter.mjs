@@ -1,0 +1,31 @@
+// Exact, fail-closed compatibility adaptation of the pinned upstream bridge.
+// Only the temporary copy is modified; no vendor checkout or original XML writes.
+import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
+import {join} from 'node:path';
+const old='  build.itemsTab.activeItemSet[slotName].active = active\n';
+const replacement=old+`  -- PoB 2.68.1 calculations read the live slot, not the saved set.
+  local slot = build.itemsTab.slots[slotName]
+  if not slot or not slot.selItemId or slot.selItemId == 0 then return nil, 'flask slot empty' end
+  slot.active = active
+  if slot.controls and slot.controls.activate then
+    slot.controls.activate.state = active
+  end
+`;
+const oldRead='      entry.active = set[slotName].active and true or false';
+const newRead=`      entry.active = slotCtrl.active and true or false
+      entry.savedActive = set[slotName].active and true or false`;
+function exactOnce(s,old,next){
+  if(s.split(old).length!==2)throw Error('UPSTREAM_ADAPTER_PATCH_MISMATCH');
+  return s.replace(old,next);
+}
+export function adaptOps(source){
+  return exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead);
+}
+export async function prepareAdapter(upstreamRoot,scratchDir){
+  const source=join(upstreamRoot,'lua'),dest=join(scratchDir,'pob-lab-adapter');
+  await mkdir(dest,{recursive:true});
+  for(const name of ['pob_compat.lua','vanilla_stdio_bridge.lua'])await copyFile(join(source,name),join(dest,name));
+  const ops=await readFile(join(source,'pob_ops.lua'),'utf8');
+  await writeFile(join(dest,'pob_ops.lua'),adaptOps(ops),'utf8');
+  return join(dest,'vanilla_stdio_bridge.lua');
+}

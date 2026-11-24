@@ -5,6 +5,8 @@
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {extractEquipmentSignals} from './item-signals.mjs';
+import {prepareAdapter} from './adapter.mjs';
+import {scenarioOf,dpsDetails,masterySelections} from './measurement.mjs';
 
 export const numericFields=[
   'TotalDPS','CombinedDPS','FullDPS','AverageDamage','Speed','CritChance','CritMultiplier',
@@ -12,7 +14,7 @@ export const numericFields=[
   'Armour','Evasion','PhysicalDamageReduction',
   'FireResist','ColdResist','LightningResist','ChaosResist',
   'BlockChance','SpellBlockChance','SpellSuppressionChance',
-  'LifeRegen','ManaRegen','EffectiveMovementSpeedMod',
+  'LifeRegen','ManaRegen','EnergyShieldRegen','LifeLeechGainRate','ManaLeechGainRate','EnergyShieldLeechGainRate','EnergyShieldRecoveryRateMod','LifeRecoveryRateMod','ManaRecoveryRateMod','EffectiveMovementSpeedMod','FullDotDPS','ActiveTotemLimit','TotemLife','PowerCharges','FrenzyCharges','EnduranceCharges','PowerChargesMax','FrenzyChargesMax','EnduranceChargesMax','Str','Dex','Int','ReqStr','ReqDex','ReqInt',
   'PhysicalMaximumHitTaken','FireMaximumHitTaken','ColdMaximumHitTaken',
   'LightningMaximumHitTaken','ChaosMaximumHitTaken',
 ];
@@ -59,16 +61,17 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
   const client=new PoBLuaApiClient({
     cwd:config.pobPath,
     cmd:config.pobCmd,
-    args:[join(config.upstreamRoot,'lua','vanilla_stdio_bridge.lua')],
+    args:[await prepareAdapter(config.upstreamRoot,scratchDir)],
     env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',
       POB_DIRECTORY:scratchDir,LUA_INIT:'@'+config.compatLoader},
     timeoutMs:90000
   });
   try{
     await client.start();
-    await client.loadBuildXml(xml,'PoB Lab MCP read-only copy');
+    const load=await client.loadBuildXml(xml,'PoB Lab MCP read-only copy');
     const info=await client.getBuildInfo();
     const raw=await client.getStats(numericFields);
+    const full=await client.exportFullStats();
     const tree=await client.getTree();
     const skills=await client.getSkills();
     const items=await client.getItems();
@@ -82,9 +85,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
     }
     const active=skills.groups.find(g=>g.index===skills.mainSocketGroup);
     const stats=Object.fromEntries(numericFields.map(key=>[key,finite(raw?.[key])]));
-    const scenario=Object.fromEntries(
-      scenarioKeys.filter(key=>present(configValues?.[key]))
-        .map(key=>[key,configValues[key]]));
+    const scenario=scenarioOf(configValues);
     const slots=items.filter(item=>item.shown!==false&&Number(item.id)>0);
     const equipment=slots.slice(0,36).map(item=>({
       slot:String(item.slot||'').slice(0,80),
@@ -93,13 +94,16 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
       rarity:String(item.rarity||'').slice(0,32),
       type:typeof item.type==='string'?item.type.slice(0,80):null,
       modSignals:extractEquipmentSignals(item.raw),
-      active:typeof item.active==='boolean'?item.active:null
+      active:/^Flask \d+$/.test(item.slot)&&typeof item.active==='boolean'?item.active:null,
+      savedActive:/^Flask \d+$/.test(item.slot)&&typeof item.savedActive==='boolean'?item.savedActive:null
     }));
     const groups=skills.groups.slice(0,32).map(g=>({
       index:g.index,
       slot:typeof g.slot==='string'?g.slot.slice(0,80):null,
       enabled:g.enabled!==false,
       isMain:g.index===skills.mainSocketGroup,
+      includeInFullDPS:g.includeInFullDPS===true,
+      mainActiveSkill:g.mainActiveSkill??null,
       skillNames:(g.skills||[]).slice(0,12).map(x=>String(x).slice(0,120)),
       gems:(g.gems||[]).slice(0,12).map(gem=>({
         index:gem.index,
@@ -114,10 +118,12 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
       file:sourceName, // basename only, supplied via allowlisted user selection
       status:'MEASURED_READ_ONLY',
       build:{className:info.className,ascendancy:info.ascendClassName??null,
-        level:info.level??null,treeVersion:info.treeVersion??null},
+        level:info.level??null,treeVersion:tree.treeVersion??null,targetVersion:info.treeVersion??null,convertedOnLoad:load?.converted===true},
       stats,
       tree:{allocatedNodeCount:tree.nodes.length,
-        allocatedNodeIds:tree.nodes.slice(0,200),
+        allocatedNodeIds:tree.nodes.slice(0,500),
+        allocatedNodeIdsTruncated:tree.nodes.length>500,
+        masterySelections:masterySelections(tree),
         ascendancyPointsUsed:tree.ascendancyPointsUsed??null},
       skillSelection:{mainSocketGroup:skills.mainSocketGroup??null,
         mainSkillNames:active?.skills??[],
@@ -125,17 +131,22 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
         selectedGroupLabel:typeof active?.label==='string'?active.label.slice(0,120):null,
         mainActiveSkillIndex:active?.mainActiveSkill??null},
       socketGroups:groups,
+      dps:dpsDetails(skills,full),
+      availableStats:Object.keys(full??{}).filter(k=>!k.startsWith('_')&&typeof full[k]==='number'&&Number.isFinite(full[k])).sort().slice(0,1000),
+      masteryOptions:(masteries?.masteries??[]).slice(0,30).map(m=>({nodeId:m.nodeId,nodeName:String(m.nodeName??'').slice(0,120),allocatedEffect:m.allocatedEffect??null,availableEffects:(m.availableEffects??[]).slice(0,20).map(e=>({effectId:e.effectId,stat:String(e.stat??'').slice(0,250)}))})),
       diagnostics:projectReadOnlyDiagnostics({stats,items,skills,masteries}),
       equipment:{equippedVisibleSlots:slots.length,items:equipment,
         note:'Raw modifier text is excluded. modSignals are only partial, exact whitelisted numeric matches (not complete item stats).'},
+      specs:(specs?.specs??[]).slice(0,30).map(s=>({index:s.index,title:String(s.title??'').slice(0,120),active:s.active===true,treeVersion:s.treeVersion??null,nodeCount:s.nodeCount??null})),
+      itemSets:(itemSets?.itemSets??[]).slice(0,30).map(s=>({id:s.id,title:String(s.title??'').slice(0,120),active:s.active===true,useSecondWeaponSet:s.useSecondWeaponSet===true})),
       activeSpec:specs?.specs?.find(x=>x.active)?.title??null,
       activeItemSet:itemSets?.itemSets?.find(x=>x.active)?.title??null,
       scenario,
       limitations:{
         full_gui_parity:'Topline DPS/Life/Mana/EHP approximately matched owner GUI on 2026-11-12; not every skill part',
-        poe_330:'UNVERIFIED',item_mutations:'DISABLED',source_xml_saved:'NO',
+        poe_330:'GUI_PARITY_UNVERIFIED',item_mutations:config.experimentsEnabled?'ISOLATED_EXPERIMENTS_ONLY':'DISABLED',source_xml_saved:'NO',
         maximum_hit:'Missing numeric maximum-hit fields are null, NOT inferred from EHP.',
-        mastery_effect_text:'NOT_EXPOSED',item_modifier_text:'NOT_EXPOSED'
+        mastery_effect_text:'BOUNDED_ENGINE_DATA',item_modifier_text:'NOT_EXPOSED'
       }
     };
   }finally{

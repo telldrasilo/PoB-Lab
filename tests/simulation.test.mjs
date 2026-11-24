@@ -12,7 +12,7 @@ test('strict allowlist',()=>{
 });
 test('default Lab denies experiments',async()=>{await assert.rejects(()=>new Lab({}).simulateCandidate('Test.xml',[equip]),/EXPERIMENTS_DISABLED/);});
 test('unparsed item cannot reach batch',async()=>{
- const c={loadBuildXml:async()=>{},getBuildInfo:async()=>({}),getStats:async()=>({Life:100}),getItems:async()=>[],getTree:async()=>({nodes:[]}),getConfig:async()=>({}),parseItem:async()=>({base:'Quilted Jacket',unparsed:['unknown']}),batchModify:async()=>assert.fail('batch called')};
+ const c={loadBuildXml:async()=>{},getBuildInfo:async()=>({}),getStats:async()=>({Life:100}),getItems:async()=>[],getTree:async()=>({nodes:[]}),getConfig:async()=>({}),getSkills:async()=>({groups:[]}),exportFullStats:async()=>({}),parseItem:async()=>({base:'Quilted Jacket',unparsed:['unknown']}),batchModify:async()=>assert.fail('batch called')};
  assert.equal((await runExperiment(c,'xml',[equip])).status,'REJECTED_UNPARSED_ITEM');
 });
 test('gateway exposes candidate tool only on explicit opt-in',async()=>{

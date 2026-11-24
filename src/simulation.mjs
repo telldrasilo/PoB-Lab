@@ -2,15 +2,18 @@
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {numericFields} from './read-engine.mjs';
+import {prepareAdapter} from './adapter.mjs';
+import {scenarioOf,treeDiff,masterySelections,dpsDetails} from './measurement.mjs';
 
 const slots = new Set(['Weapon 1','Weapon 2','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Belt','Flask 1','Flask 2','Flask 3','Flask 4','Flask 5']);
 const flags = new Set(['usePowerCharges','useFrenzyCharges','useEnduranceCharges','buffOnslaught','buffFortification','conditionLeeching','conditionFullLife']);
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x,keys)=>obj(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
-const validText=x=>typeof x==='string'&&x.length>=10&&x.length<=12000&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(x)&&/(?:^|\n)Rarity:\s/i.test(x);
+const validText=x=>typeof x==='string'&&x.length>=10&&Buffer.byteLength(x,'utf8')<=10240&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(x)&&/(?:^|\n)Rarity:\s/i.test(x);
 export function validateExperiment(changes) {
   if(!Array.isArray(changes)||changes.length<1||changes.length>8)throw Error('INVALID_CHANGE_COUNT');
+  if(Buffer.byteLength(JSON.stringify(changes),'utf8')>60000)throw Error('CHANGE_PAYLOAD_TOO_LARGE');
   const seen=new Set();
   return changes.map(x=>{
     let key,op;
@@ -30,13 +33,13 @@ export function validateExperiment(changes) {
     seen.add(key);return op;
   });
 }
-const fields=[...numericFields,'Str','Dex','Int','ReqStr','ReqDex','ReqInt'];
+const fields=[...new Set(numericFields)];
 function projected(raw) {
   if(!raw||typeof raw.Life!=='number'||!Number.isFinite(raw.Life)||raw.Life<=0)throw Error('INVALID_SIMULATION_STATS');
   return Object.fromEntries(fields.map(k=>[k,typeof raw[k]==='number'&&Number.isFinite(raw[k])?raw[k]:null]));
 }
 const delta=(base,next)=>Object.fromEntries(fields.map(k=>[k,base[k]===null||next[k]===null?null:next[k]-base[k]]));
-const snapshot=async c=>({info:await c.getBuildInfo(),stats:projected(await c.getStats(fields)),items:await c.getItems(),tree:await c.getTree(),config:await c.getConfig()});
+const snapshot=async c=>({info:await c.getBuildInfo(),stats:projected(await c.getStats(fields)),items:await c.getItems(),tree:await c.getTree(),config:await c.getConfig(),skills:await c.getSkills(),full:await c.exportFullStats()});
 const short=x=>String(x??'').slice(0,160);
 const requirements=s=>Object.fromEntries(['Str','Dex','Int'].map(k=>[k,s[k]===null||s['Req'+k]===null?null:s[k]>=s['Req'+k]]));
 export async function runExperiment(client,xml,changes){
@@ -50,7 +53,14 @@ export async function runExperiment(client,xml,changes){
     if(parsed.unparsed.length)return {status:'REJECTED_UNPARSED_ITEM',slot:op.slot,unparsed:parsed.unparsed.slice(0,40).map(short)};
     parsedItems.set(op.slot,parsed);
   }
-  const result=await client.batchModify(operations);
+  let result;
+  try{result=await client.batchModify(operations);}catch(e){
+    const message=String(e?.message??'');
+    if(/nodes could not be allocated/i.test(message))throw Error('TREE_NODES_INVALID_OR_DISCONNECTED');
+    if(/config rejected/i.test(message))throw Error('ENGINE_CONFIG_REJECTED');
+    if(/flask slot empty/i.test(message))throw Error('FLASK_SLOT_EMPTY');
+    throw Error('ENGINE_BATCH_FAILED');
+  }
   if(result?.applied!==operations.length)throw Error('INCOMPLETE_BATCH');
   const after=await snapshot(client);
   // Read back every applied operation, not merely the batch success flag.
@@ -67,8 +77,8 @@ export async function runExperiment(client,xml,changes){
     }
     if(op.type==='set_flask_active'){
       const flask=after.items.find(i=>i.slot==='Flask '+op.index);
-      if(flask?.active!==op.active)throw Error('FLASK_READBACK_MISMATCH');
-      return {type:op.type,index:op.index,active:flask.active};
+      if(flask?.active!==op.active||flask?.savedActive!==op.active)throw Error('FLASK_READBACK_MISMATCH');
+      return {type:op.type,index:op.index,active:flask.active,savedActive:flask.savedActive};
     }
     if(op.type==='set_config'){
       const [k,v]=Object.entries(op.config)[0];
@@ -77,14 +87,21 @@ export async function runExperiment(client,xml,changes){
     }
     const nodes=new Set(after.tree.nodes.map(Number));
     if(op.addNodes.some(n=>!nodes.has(n))||op.removeNodes.some(n=>nodes.has(n)))throw Error('TREE_READBACK_MISMATCH');
-    return {type:op.type,added:op.addNodes,removed:op.removeNodes};
+    const diff=treeDiff(before.tree,after.tree);
+    return {type:op.type,added:diff.added,removed:diff.removed,unexpectedAdded:diff.added.filter(n=>!op.addNodes.includes(n)),unexpectedRemoved:diff.removed.filter(n=>!op.removeNodes.includes(n))};
   });
-  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:delta(before.stats,after.stats),requirements_met:requirements(after.stats),evidence,tree_version:after.info.treeVersion??null,gui_parity:'UNVERIFIED',source_saved:false};
+  const changesInTree=treeDiff(before.tree,after.tree);
+  const changedStats=delta(before.stats,after.stats);
+  const changedSlots=after.items.filter(i=>{
+    const old=before.items.find(o=>o.slot===i.slot);
+    return (old?.id??0)!==(i.id??0)||(old?.active??false)!==(i.active??false)||old?.raw!==i.raw;
+  }).map(i=>String(i.slot).slice(0,80));
+  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false};
 }
 export async function simulatePinnedXml({xml,config,scratchDir,changes}){
   if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw Error('INVALID_POB_XML');
   const {PoBLuaApiClient}=await import(pathToFileURL(join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
-  const client=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[join(config.upstreamRoot,'lua','vanilla_stdio_bridge.lua')],env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:scratchDir,LUA_INIT:'@'+config.compatLoader},timeoutMs:90000});
+  const client=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[await prepareAdapter(config.upstreamRoot,scratchDir)],env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:scratchDir,LUA_INIT:'@'+config.compatLoader},timeoutMs:90000});
   try{await client.start();return await runExperiment(client,xml,changes);}
   finally{await client.stop();}
 }
