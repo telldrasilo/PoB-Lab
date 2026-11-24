@@ -3,6 +3,7 @@
 // account identifiers, arbitrary configs or mutation methods to ChatGPT.
 // Uses the same frozen PoBLuaApiClient that passed the owner's GUI parity test.
 import {join} from 'node:path';
+import {assertPobXml} from './guards.mjs';
 import {pathToFileURL} from 'node:url';
 import {extractEquipmentSignals} from './item-signals.mjs';
 import {prepareAdapter} from './adapter.mjs';
@@ -58,7 +59,7 @@ export function projectReadOnlyDiagnostics({stats,items,skills,masteries}){
 
 export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={}}){
   validateQuery(query);
-  if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw new Error('INVALID_POB_XML');
+  assertPobXml(xml);
   const {PoBLuaApiClient}=await import(pathToFileURL(
     join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
   const client=new PoBLuaApiClient({
