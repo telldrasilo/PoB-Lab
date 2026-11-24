@@ -10,6 +10,8 @@ const skillKeys=new Set(['mainSocketGroup','calcsSkillNumber','groups','index','
 // Restrict equivalence to this single group flag; other fields remain strict.
 function skillMismatch(a,b,path='skills',depth=0){
  if(/^skills:groups:\d+:includeInFullDPS$/.test(path)&&((a===undefined&&b===false)||(a===false&&b===undefined)))return null;
+ // SkillsTab loads an absent mainActiveSkill as index 1, the default skill.
+ if(/^skills:groups:\d+:mainActiveSkill$/.test(path)&&((a===undefined&&b===1)||(a===1&&b===undefined)))return null;
  if(stable(a)===stable(b))return null;
  if(depth>=8)return path+':depth';
  if(Array.isArray(a)&&Array.isArray(b)){
