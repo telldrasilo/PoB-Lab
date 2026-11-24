@@ -82,7 +82,7 @@ try {
  assert.ok(Number.isInteger(inspection.ascendancies.secondary.id));
  assert.ok(Array.isArray(inspection.ascendancies.available));
  assert.ok(inspection.ascendancies.available.every(a=>Number.isInteger(a.id)&&typeof a.name==='string'));
- if(inspection.ascendancies.available.length===0)console.log('BLOODLINE_CATALOG_UNAVAILABLE_PINNED_ENGINE');
+ if(inspection.ascendancies.available.length===0)console.log('BLOODLINE_CATALOG_UNAVAILABLE_FOR_LOADED_TREE');
  else console.log('BLOODLINE_CATALOG_AVAILABLE: '+inspection.ascendancies.available.length);
  console.log('REAL_SECONDARY_ASCENDANCY: '+JSON.stringify(inspection.ascendancies));
  console.log('REAL_RESEARCH_QUERY_PASSED');
