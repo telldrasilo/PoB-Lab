@@ -26,6 +26,7 @@ const scenarioKeys=[
   'conditionFullLife','conditionLeeching','conditionEnemyUnnerved',
   'buffAdrenaline','configLevelMode'
 ];
+const array=value=>Array.isArray(value)?value:[];
 const finite=value=>{
   if(value===null||value===undefined||value==='')return null;
   const n=Number(value);
@@ -136,14 +137,14 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
       dps:dpsDetails(skills,full),
       research:await research(client,full,query),
       availableStats:Object.keys(full??{}).filter(k=>!k.startsWith('_')&&typeof full[k]==='number'&&Number.isFinite(full[k])).sort().slice(0,1000),
-      masteryOptions:(masteries?.masteries??[]).slice(0,30).map(m=>({nodeId:m.nodeId,nodeName:String(m.nodeName??'').slice(0,120),allocatedEffect:m.allocatedEffect??null,availableEffects:(m.availableEffects??[]).slice(0,20).map(e=>({effectId:e.effectId,stat:String(e.stat??'').slice(0,250)}))})),
+      masteryOptions:array(masteries?.masteries).slice(0,30).map(m=>({nodeId:m.nodeId,nodeName:String(m.nodeName??'').slice(0,120),allocatedEffect:m.allocatedEffect??null,availableEffects:array(m.availableEffects).slice(0,20).map(e=>({effectId:e.effectId,stat:String(e.stat??'').slice(0,250)}))})),
       diagnostics:projectReadOnlyDiagnostics({stats,items,skills,masteries}),
       equipment:{equippedVisibleSlots:slots.length,items:equipment,
         note:'Raw modifier text is excluded. modSignals are only partial, exact whitelisted numeric matches (not complete item stats).'},
-      specs:(specs?.specs??[]).slice(0,30).map(s=>({index:s.index,title:String(s.title??'').slice(0,120),active:s.active===true,treeVersion:s.treeVersion??null,nodeCount:s.nodeCount??null})),
-      itemSets:(itemSets?.itemSets??[]).slice(0,30).map(s=>({id:s.id,title:String(s.title??'').slice(0,120),active:s.active===true,useSecondWeaponSet:s.useSecondWeaponSet===true})),
-      activeSpec:specs?.specs?.find(x=>x.active)?.title??null,
-      activeItemSet:itemSets?.itemSets?.find(x=>x.active)?.title??null,
+      specs:array(specs?.specs).slice(0,30).map(s=>({index:s.index,title:String(s.title??'').slice(0,120),active:s.active===true,treeVersion:s.treeVersion??null,nodeCount:s.nodeCount??null})),
+      itemSets:array(itemSets?.itemSets).slice(0,30).map(s=>({id:s.id,title:String(s.title??'').slice(0,120),active:s.active===true,useSecondWeaponSet:s.useSecondWeaponSet===true})),
+      activeSpec:array(specs?.specs).find(x=>x.active)?.title??null,
+      activeItemSet:array(itemSets?.itemSets).find(x=>x.active)?.title??null,
       scenario,
       limitations:{
         full_gui_parity:'Topline DPS/Life/Mana/EHP approximately matched owner GUI on 2026-11-12; not every skill part',

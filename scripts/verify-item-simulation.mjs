@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {simulatePinnedXml} from '../src/simulation.mjs';
+import {inspectPinnedXml} from '../src/read-engine.mjs';
 const upstreamRoot=process.cwd();
 const fixture=resolve('tests/fixtures/occ-vortex.xml');
 const bytes=await readFile(fixture);
@@ -45,6 +46,13 @@ try {
  assert.equal(gem.evidence[0].level,1);
  assert.equal(gem.evidence[1].quality,10);
  console.log('REAL_CONFIG_GEM_READBACK_PASSED');
+ const inspection=await inspectPinnedXml({xml:bytes.toString('utf8'),sourceName:'public-fixture.xml',config,scratchDir:dir,query:{stat_fields:['Life','ThisStatDoesNotExist'],node_search:{keyword:'life',limit:10},ailments:true,timeless_jewels:true}});
+ assert.equal(inspection.research.stats.Life,inspection.stats.Life);
+ assert.equal(inspection.research.stats.ThisStatDoesNotExist,null);
+ assert.ok(inspection.research.nodes.length>0&&inspection.research.nodes.length<=10);
+ assert.ok(Array.isArray(inspection.research.ailments));
+ assert.equal(typeof inspection.research.timeless.zlib,'boolean');
+ console.log('REAL_RESEARCH_QUERY_PASSED');
  assert.equal(digest(await readFile(fixture)),digest(bytes));
  console.log('RESULT: REAL_ITEM_BATCH_SIMULATION_PASSED');
 } finally {await rm(dir,{recursive:true,force:true});}
