@@ -18,7 +18,9 @@ try {
  assert.equal(result.status,'MEASURED_PRIVATE_COPY');
  assert.ok(result.candidate.Life>result.baseline.Life,'Life must increase');
  assert.ok(result.candidate.TotalEHP>result.baseline.TotalEHP,'EHP must increase');
- assert.equal(result.evidence[0].name,'Smoke Jacket');
+ assert.equal(result.evidence[0].name,'Smoke Jacket, Quilted Jacket');
+ assert.equal(result.evidence[0].base,'Quilted Jacket');
+ console.log('REAL_ITEM_DELTA: '+JSON.stringify({life:[result.baseline.Life,result.candidate.Life],ehp:[result.baseline.TotalEHP,result.candidate.TotalEHP]}));
  const multi=await call([{type:'equip_item',slot:'Body Armour',item_text:item},{type:'set_level',level:50}]);
  assert.equal(multi.evidence.length,2);
  assert.equal(multi.evidence[1].level,50);
