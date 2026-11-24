@@ -1,5 +1,6 @@
 // Bounded, in-memory experiments on a private XML copy. No save/export or arbitrary RPC.
 import {join} from 'node:path';
+import {assertPobXml} from './guards.mjs';
 import {pathToFileURL} from 'node:url';
 import {numericFields} from './read-engine.mjs';
 import {prepareAdapter} from './adapter.mjs';
@@ -176,7 +177,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false}={}){
   }).map(i=>String(i.slot).slice(0,80));
   const exportExpected=captureXml?await reimportSnapshot(client,after):null;
   const exportedXml=captureXml?await client.exportBuildXml():null;
-  if(captureXml&&(typeof exportedXml!=='string'||!exportedXml.includes('<PathOfBuilding')||Buffer.byteLength(exportedXml,'utf8')>5*1024*1024))throw Error('EXPORTED_XML_INVALID');
+  if(captureXml)assertPobXml(exportedXml,'EXPORTED_XML_INVALID');
   let exportVerification=null;
   if(captureXml){
     // Reimport into the same disposable process; the original source is never loaded from disk.
@@ -188,7 +189,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false}={}){
   return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,ascendancies:{primary:{id:after.tree.ascendClassId??null,name:after.tree.primaryAscendClassName??null},secondary:{id:after.tree.secondaryAscendClassId??null,name:after.tree.secondaryAscendClassName??null,selected:Number(after.tree.secondaryAscendClassId)>0}},tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false,...(captureXml?{_internal_export_xml:exportedXml,_internal_export_expected:exportExpected,export_verification:exportVerification}:{})};
 }
 export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXml=false}){
-  if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw Error('INVALID_POB_XML');
+  assertPobXml(xml);
   const {PoBLuaApiClient}=await import(pathToFileURL(join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
   const client=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[await prepareAdapter(config.upstreamRoot,scratchDir)],env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:scratchDir,LUA_INIT:'@'+config.compatLoader},timeoutMs:90000});
   let result;
