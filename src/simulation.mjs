@@ -6,7 +6,8 @@ import {prepareAdapter} from './adapter.mjs';
 import {scenarioOf,treeDiff,masterySelections,dpsDetails} from './measurement.mjs';
 
 const slots = new Set(['Weapon 1','Weapon 2','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Belt','Flask 1','Flask 2','Flask 3','Flask 4','Flask 5']);
-const flags = new Set(['usePowerCharges','useFrenzyCharges','useEnduranceCharges','buffOnslaught','buffFortification','conditionLeeching','conditionFullLife']);
+const flags = new Set(['usePowerCharges','useFrenzyCharges','useEnduranceCharges','buffOnslaught','buffFortification','conditionLeeching','conditionFullLife','conditionEnemyShocked','conditionEnemyUnnerved','buffUnholyMight','buffAdrenaline']);
+const validConfig=(key,value)=>flags.has(key)&&typeof value==='boolean'||key==='enemyIsBoss'&&['None','Boss','Pinnacle','Uber'].includes(value)||key==='conditionShockEffect'&&integer(value,0,100);
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x,keys)=>obj(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const integer=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
@@ -24,8 +25,12 @@ export function validateExperiment(changes) {
       key='level';op={type:'set_level',level:x.level};
     }else if(x.type==='set_flask_active'&&exact(x,['type','index','active'])&&integer(x.index,1,5)&&typeof x.active==='boolean'){
       key='flask:'+x.index;op={type:'set_flask_active',index:x.index,active:x.active};
-    }else if(x.type==='set_config'&&exact(x,['type','key','value'])&&flags.has(x.key)&&typeof x.value==='boolean'){
+    }else if(x.type==='set_config'&&exact(x,['type','key','value'])&&validConfig(x.key,x.value)){
       key='config:'+x.key;op={type:'set_config',config:{[x.key]:x.value}};
+    }else if(x.type==='set_gem_level'&&exact(x,['type','groupIndex','gemIndex','level'])&&integer(x.groupIndex,1,32)&&integer(x.gemIndex,1,12)&&integer(x.level,1,40)){
+      key='gem-level:'+x.groupIndex+':'+x.gemIndex;op={...x};
+    }else if(x.type==='set_gem_quality'&&exact(x,['type','groupIndex','gemIndex','quality'])&&integer(x.groupIndex,1,32)&&integer(x.gemIndex,1,12)&&integer(x.quality,0,23)){
+      key='gem-quality:'+x.groupIndex+':'+x.gemIndex;op={...x};
     }else if(x.type==='update_tree_delta'&&exact(x,['type','addNodes','removeNodes'])&&[x.addNodes,x.removeNodes].every(a=>Array.isArray(a)&&a.length<=40&&a.every(n=>integer(n,1,65535))&&new Set(a).size===a.length)&&x.addNodes.length+x.removeNodes.length>0&&!x.addNodes.some(n=>x.removeNodes.includes(n))){
       key='tree';op={type:'update_tree_delta',addNodes:x.addNodes,removeNodes:x.removeNodes};
     }else throw Error('CHANGE_NOT_ALLOWED');
@@ -54,7 +59,21 @@ export async function runExperiment(client,xml,changes){
     parsedItems.set(op.slot,parsed);
   }
   let result;
-  try{result=await client.batchModify(operations);}catch(e){
+  try{
+    // The upstream batch contract does not include gem mutations. Preserve request order
+    // and never return a partially applied candidate: this entire process is disposable.
+    let applied=0,pending=[];
+    const flush=async()=>{if(pending.length){const r=await client.batchModify(pending);if(r?.applied!==pending.length)throw Error('INCOMPLETE_BATCH');applied+=r.applied;pending=[];}};
+    for(const op of operations){
+      if(op.type==='set_gem_level'||op.type==='set_gem_quality'){
+        await flush();
+        const {type,...params}=op;
+        if(type==='set_gem_level')await client.setGemLevel(params);else await client.setGemQuality(params);
+        applied++;
+      }else pending.push(op);
+    }
+    await flush();result={applied};
+  }catch(e){
     const message=String(e?.message??'');
     if(/nodes could not be allocated/i.test(message))throw Error('TREE_NODES_INVALID_OR_DISCONNECTED');
     if(/config rejected/i.test(message))throw Error('ENGINE_CONFIG_REJECTED');
@@ -84,6 +103,12 @@ export async function runExperiment(client,xml,changes){
       const [k,v]=Object.entries(op.config)[0];
       if(after.config[k]!==v)throw Error('CONFIG_READBACK_MISMATCH');
       return {type:op.type,key:k,value:v};
+    }
+    if(op.type==='set_gem_level'||op.type==='set_gem_quality'){
+      const gem=after.skills.groups.find(g=>g.index===op.groupIndex)?.gems?.find(g=>g.index===op.gemIndex);
+      const field=op.type==='set_gem_level'?'level':'quality';
+      if(gem?.[field]!==op[field])throw Error('GEM_READBACK_MISMATCH');
+      return {type:op.type,groupIndex:op.groupIndex,gemIndex:op.gemIndex,name:short(gem.name),[field]:gem[field]};
     }
     const nodes=new Set(after.tree.nodes.map(Number));
     if(op.addNodes.some(n=>!nodes.has(n))||op.removeNodes.some(n=>nodes.has(n)))throw Error('TREE_READBACK_MISMATCH');

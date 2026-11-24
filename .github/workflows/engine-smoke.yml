@@ -16,6 +16,8 @@ on:
       - 'src/simulation.mjs'
       - 'src/adapter.mjs'
       - 'src/measurement.mjs'
+      - 'src/research.mjs'
+      - 'tests/research.test.mjs'
       - 'tests/audit-correctness.test.mjs'
       - 'scripts/verify-item-simulation.mjs'
       - 'tests/simulation.test.mjs'

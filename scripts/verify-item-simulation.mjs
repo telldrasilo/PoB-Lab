@@ -39,6 +39,12 @@ try {
  assert.ok(qon.candidate.EffectiveMovementSpeedMod>qoff.candidate.EffectiveMovementSpeedMod,'Quicksilver activation must change movement speed');
  assert.deepEqual(on.baseline,off.baseline);
  console.log('REAL_FLASK_DELTA: '+JSON.stringify({armour:[off.candidate.Armour,on.candidate.Armour],movement:[qoff.candidate.EffectiveMovementSpeedMod,qon.candidate.EffectiveMovementSpeedMod]}));
+ const boss=await call([{type:'set_config',key:'enemyIsBoss',value:'Uber'}]);
+ assert.equal(boss.scenario_after.enemyIsBoss,'Uber');
+ const gem=await call([{type:'set_gem_level',groupIndex:1,gemIndex:1,level:1},{type:'set_gem_quality',groupIndex:1,gemIndex:1,quality:10}]);
+ assert.equal(gem.evidence[0].level,1);
+ assert.equal(gem.evidence[1].quality,10);
+ console.log('REAL_CONFIG_GEM_READBACK_PASSED');
  assert.equal(digest(await readFile(fixture)),digest(bytes));
  console.log('RESULT: REAL_ITEM_BATCH_SIMULATION_PASSED');
 } finally {await rm(dir,{recursive:true,force:true});}

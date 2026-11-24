@@ -66,8 +66,8 @@ export class Lab {
     validateExperiment(changes);
     return this.withRealHeadlessRead(name,args=>simulatePinnedXml({...args,changes}));
   }
-  async inspect(name) {
-    if(this.config.readOnlyBridge)return this.withRealHeadlessRead(name);
+  async inspect(name,query={}) {
+    if(this.config.readOnlyBridge)return this.withRealHeadlessRead(name,args=>inspectPinnedXml({...args,query}));
     return this.withIsolatedBuild(name, async client => {
       const xml=await client.tool('analyze_build',{build_name:name});
       if(!this.config.luaEnabled) return {source:'xml_only',build_name:name,result:xml,warning:'XML stats may be cached; not a recalculation'};

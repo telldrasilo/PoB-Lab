@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {extractEquipmentSignals} from './item-signals.mjs';
 import {prepareAdapter} from './adapter.mjs';
+import {validateQuery,research} from './research.mjs';
 import {scenarioOf,dpsDetails,masterySelections} from './measurement.mjs';
 
 export const numericFields=[
@@ -54,7 +55,8 @@ export function projectReadOnlyDiagnostics({stats,items,skills,masteries}){
   };
 }
 
-export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
+export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={}}){
+  validateQuery(query);
   if(typeof xml!=='string'||!xml.includes('<PathOfBuilding'))throw new Error('INVALID_POB_XML');
   const {PoBLuaApiClient}=await import(pathToFileURL(
     join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
@@ -132,6 +134,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir}){
         mainActiveSkillIndex:active?.mainActiveSkill??null},
       socketGroups:groups,
       dps:dpsDetails(skills,full),
+      research:await research(client,full,query),
       availableStats:Object.keys(full??{}).filter(k=>!k.startsWith('_')&&typeof full[k]==='number'&&Number.isFinite(full[k])).sort().slice(0,1000),
       masteryOptions:(masteries?.masteries??[]).slice(0,30).map(m=>({nodeId:m.nodeId,nodeName:String(m.nodeName??'').slice(0,120),allocatedEffect:m.allocatedEffect??null,availableEffects:(m.availableEffects??[]).slice(0,20).map(e=>({effectId:e.effectId,stat:String(e.stat??'').slice(0,250)}))})),
       diagnostics:projectReadOnlyDiagnostics({stats,items,skills,masteries}),

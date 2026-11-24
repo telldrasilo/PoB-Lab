@@ -5,6 +5,7 @@ import http from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {Lab} from './lab.mjs';
+import {querySchema,validateQuery} from './research.mjs';
 import {authorized,safeBuildName} from './guards.mjs';
 
 export const tools=[
@@ -16,10 +17,10 @@ export const tools=[
     inputSchema:{type:'object',properties:{},additionalProperties:false}},
   {name:'pob_inspect_build',description:'Read and calculate a saved PoB XML build with the pinned real headless PoB engine. Returns bounded skills, safe equipment attributes and partial whitelisted numeric affix signals (no raw mods), passive node IDs and mastery counts, combat scenario, expanded numerical stats and missing-field diagnostics; does not change or save the source.',
     annotations:{readOnlyHint:true,destructiveHint:false},
-    inputSchema:{type:'object',properties:{build_name:{type:'string',minLength:5,maxLength:124}},
+    inputSchema:{type:'object',properties:{build_name:{type:'string',minLength:5,maxLength:124},query:querySchema},
       required:['build_name'],additionalProperties:false}}
 ];
-const experimentTool={name:'pob_simulate',description:'Compare a saved build with 1-8 bounded item, tree, flask, level or config changes in an isolated copy. Never save or export a build. Return engine stats, deltas, requirement checks and readback evidence.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{build_name:{type:'string',minLength:5,maxLength:124},changes:{type:'array',minItems:1,maxItems:8,items:{oneOf:[{type:'object',properties:{type:{const:'equip_item'},slot:{type:'string'},item_text:{type:'string',maxLength:10240,description:'Max 10240 UTF-8 bytes; all changes together max 60000 bytes of JSON'}},required:['type','slot','item_text'],additionalProperties:false},{type:'object',properties:{type:{const:'set_level'},level:{type:'integer',minimum:1,maximum:100}},required:['type','level'],additionalProperties:false},{type:'object',properties:{type:{const:'set_flask_active'},index:{type:'integer',minimum:1,maximum:5},active:{type:'boolean'}},required:['type','index','active'],additionalProperties:false},{type:'object',properties:{type:{const:'set_config'},key:{type:'string'},value:{type:'boolean'}},required:['type','key','value'],additionalProperties:false},{type:'object',properties:{type:{const:'update_tree_delta'},addNodes:{type:'array',items:{type:'integer'},maxItems:40},removeNodes:{type:'array',items:{type:'integer'},maxItems:40}},required:['type','addNodes','removeNodes'],additionalProperties:false}]}}},required:['build_name','changes'],additionalProperties:false}};
+const experimentTool={name:'pob_simulate',description:'Compare a saved build with 1-8 bounded item, tree, flask, level or config changes in an isolated copy. Never save or export a build. Return engine stats, deltas, requirement checks and readback evidence.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{build_name:{type:'string',minLength:5,maxLength:124},changes:{type:'array',minItems:1,maxItems:8,items:{oneOf:[{type:'object',properties:{type:{const:'equip_item'},slot:{type:'string'},item_text:{type:'string',maxLength:10240,description:'Max 10240 UTF-8 bytes; all changes together max 60000 bytes of JSON'}},required:['type','slot','item_text'],additionalProperties:false},{type:'object',properties:{type:{const:'set_level'},level:{type:'integer',minimum:1,maximum:100}},required:['type','level'],additionalProperties:false},{type:'object',properties:{type:{const:'set_flask_active'},index:{type:'integer',minimum:1,maximum:5},active:{type:'boolean'}},required:['type','index','active'],additionalProperties:false},{type:'object',properties:{type:{const:'set_config'},key:{type:'string'},value:{anyOf:[{type:'boolean'},{enum:['None','Boss','Pinnacle','Uber']},{type:'integer',minimum:0,maximum:100}]}},required:['type','key','value'],additionalProperties:false},{type:'object',properties:{type:{const:'set_gem_level'},groupIndex:{type:'integer',minimum:1,maximum:32},gemIndex:{type:'integer',minimum:1,maximum:12},level:{type:'integer',minimum:1,maximum:40}},required:['type','groupIndex','gemIndex','level'],additionalProperties:false},{type:'object',properties:{type:{const:'set_gem_quality'},groupIndex:{type:'integer',minimum:1,maximum:32},gemIndex:{type:'integer',minimum:1,maximum:12},quality:{type:'integer',minimum:0,maximum:23}},required:['type','groupIndex','gemIndex','quality'],additionalProperties:false},{type:'object',properties:{type:{const:'update_tree_delta'},addNodes:{type:'array',items:{type:'integer'},maxItems:40},removeNodes:{type:'array',items:{type:'integer'},maxItems:40}},required:['type','addNodes','removeNodes'],additionalProperties:false}]}}},required:['build_name','changes'],additionalProperties:false}};
 const methodNames=new Set(['initialize','notifications/initialized','ping','tools/list','tools/call']);
 const isObject=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
 const noExtra=(obj,keys)=>isObject(obj)&&Object.keys(obj).every(k=>keys.includes(k));
@@ -83,7 +84,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       if(name==='pob_status'||name==='pob_list_builds'){
         if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else{
-        if(!noExtra(args,name==='pob_simulate'?['build_name','changes']:['build_name'])||typeof args.build_name!=='string'||(name==='pob_simulate'&&!Array.isArray(args.changes)))
+        if(!noExtra(args,name==='pob_simulate'?['build_name','changes']:['build_name','query'])||typeof args.build_name!=='string'||(name==='pob_simulate'&&!Array.isArray(args.changes)))
           return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
         try{safeBuildName(args.build_name);}
         catch{return err(-32602,'INVALID_BUILD_NAME');}
@@ -93,7 +94,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         if(name==='pob_status')result=lab.status();
         else if(name==='pob_list_builds')result={builds:await lab.list()};
         else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
-        else result=await lab.inspect(args.build_name);
+        else {validateQuery(args.query);result=await lab.inspect(args.build_name,args.query);}
         // MCP text content does not include internal paths/secrets/raw item mod
         // text from PoB; inspectPinnedXml already restricts returned fields.
         return ok({content:[{type:'text',text:JSON.stringify(result)}]});
