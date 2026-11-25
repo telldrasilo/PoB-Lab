@@ -13,7 +13,7 @@ const HEADLESS_COMPAT_LOADER = fileURLToPath(new URL('../scripts/lua/headless-co
 import {safeBuildName,validateChanges,assertPobXml,MAX_XML_BYTES} from './guards.mjs';
 import {UpstreamClient} from './upstream.mjs';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace} from './variant-store.mjs';
-import {inspectVerifiedVariant} from './variant-inspect.mjs';
+import {inspectVerifiedVariant,listStoredVariants} from './variant-inspect.mjs';
 
 // Read through one handle, bounded even if the file grows after lstat.
 // Compare pathname and opened-file identity before and after reading. On
@@ -126,6 +126,12 @@ export class Lab {
       throw Error('PRIVATE_VARIANTS_DISABLED');
     await assertSeparateVariantWorkspace(this.config.buildsDir);
     return inspectVerifiedVariant(id);
+  }
+  async listStoredCandidates(limit=20) {
+    if(this.config.experimentsEnabled!==true||this.config.privateVariantsEnabled!==true)
+      throw Error('PRIVATE_VARIANTS_DISABLED');
+    await assertSeparateVariantWorkspace(this.config.buildsDir);
+    return listStoredVariants({limit});
   }
   async inspect(name,query={}) {
     if(this.config.readOnlyBridge)return this.withRealHeadlessRead(name,args=>inspectPinnedXml({...args,query}));
