@@ -1,8 +1,8 @@
 // Private verified-variant artifacts. No public MCP tool or caller-provided path.
 // The owner Builds directory is never a storage destination.
 import {randomBytes, createHash} from 'node:crypto';
-import {mkdir, lstat, realpath, readdir, open, readFile, unlink} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
+import {mkdir, lstat, readdir, open, readFile, unlink} from 'node:fs/promises';
+import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assertPobXml, MAX_XML_BYTES} from './guards.mjs';
 
@@ -15,8 +15,16 @@ const fail=code=>{throw Error(code);};
 const ordinaryDirectory=async location=>{
   const info=await lstat(location);
   if(!info.isDirectory()||info.isSymbolicLink())fail('VARIANT_WORKSPACE_UNSAFE');
-  // Refuse directory links/junctions, not just leaf symlinks.
-  if((await realpath(location))!==resolve(location))fail('VARIANT_WORKSPACE_UNSAFE');
+  // Inspect every existing ancestor for symlinks/junctions. Windows realpath
+  // may canonicalize casing or 8.3 aliases, so string equality is not proof.
+  let part=resolve(location);
+  while(true){
+    const st=await lstat(part);
+    if(st.isSymbolicLink())fail('VARIANT_WORKSPACE_UNSAFE');
+    const parent=dirname(part);
+    if(parent===part)break;
+    part=parent;
+  }
 };
 async function folder(root){
   // root is a trusted, application-controlled setting, never an MCP argument.
