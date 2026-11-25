@@ -12,7 +12,7 @@ import {fileURLToPath} from 'node:url';
 const HEADLESS_COMPAT_LOADER = fileURLToPath(new URL('../scripts/lua/headless-compat.lua', import.meta.url));
 import {safeBuildName,validateChanges,assertPobXml,MAX_XML_BYTES} from './guards.mjs';
 import {UpstreamClient} from './upstream.mjs';
-import {saveVerifiedVariant} from './variant-store.mjs';
+import {saveVerifiedVariant,assertSeparateVariantWorkspace} from './variant-store.mjs';
 
 // Read through one handle, bounded even if the file grows after lstat.
 // Compare pathname and opened-file identity before and after reading. On
@@ -108,12 +108,14 @@ export class Lab {
     if(this.config.experimentsEnabled!==true||this.config.privateVariantsEnabled!==true)
       throw Error('PRIVATE_VARIANTS_DISABLED');
     validateExperiment(changes);
+    await assertSeparateVariantWorkspace(this.config.buildsDir);
     const result=await this.withRealHeadlessRead(name,async args=>{
       const verified=await simulatePinnedXml({...args,changes,captureXml:true});
       return {...verified,_internal_source_sha256:args.sourceSha256};
     });
     const lock=JSON.parse(await readFile(new URL('../docs/UPSTREAM_LOCK.json',import.meta.url),'utf8'));
     const enginePins={pob_engine:lock?.pob_engine?.commit,pob_mcp:lock?.pob_mcp?.commit,luajit:lock?.luajit?.commit};
+    await assertSeparateVariantWorkspace(this.config.buildsDir);
     return await saveVerifiedVariant({verified:result,sourceSha256:result._internal_source_sha256,changes,enginePins});
   }
   async inspect(name,query={}) {
