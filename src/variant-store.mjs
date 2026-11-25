@@ -59,6 +59,7 @@ export async function saveVerifiedVariant({verified,sourceSha256,changes,engineP
      verified?.export_verification?.status!=='REIMPORT_VERIFIED_INDEPENDENT_HEADLESS'||
      verified?.export_verification?.gui_parity!=='UNVERIFIED'||
      verified?.source_file_unchanged!==true||
+     !verified?._internal_variant_context||
      typeof verified?._internal_export_xml!=='string')fail('VARIANT_NOT_VERIFIED');
   if(!VALID_SHA.test(sourceSha256??'')||!Array.isArray(changes)||changes.length<1||changes.length>8)fail('VARIANT_INVALID_PROVENANCE');
   for(const k of ['pob_engine','pob_mcp','luajit'])if(!VALID_COMMIT_SHA.test(enginePins?.[k]??''))fail('VARIANT_UNPINNED_ENGINE');
@@ -78,6 +79,11 @@ export async function saveVerifiedVariant({verified,sourceSha256,changes,engineP
     evidence:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED',
     tree_version:verified.tree_version??null,
     scenario:verified.scenario_after??null,
+    selection:Object.fromEntries(
+      ['active_spec_index','active_item_set_id','main_socket_group','main_active_skill',
+       'skill_part','class_id','ascendancy_id','secondary_ascendancy_id']
+       .map(k=>[k,Number.isInteger(verified._internal_variant_context[k])&&
+          verified._internal_variant_context[k]>=0?verified._internal_variant_context[k]:null])),
     changes:changeDigest(changes),
     stats:{life:verified.candidate?.Life??null,dps:verified.candidate?.TotalDPS??null,ehp:verified.candidate?.TotalEHP??null},
   };
