@@ -13,6 +13,15 @@ const VALID_COMMIT_SHA=/^[a-f0-9]{40}$/;
 const MAX_VARIANTS=50;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const fail=code=>{throw Error(code);};
+const abortIfRequested=signal=>{if(signal?.aborted)fail('VARIANT_CANCELLED');};
+export function normalizeVariantStorageError(e){
+  if(typeof e?.message==='string'&&/^VARIANT_[A-Z_]+$/.test(e.message))return e;
+  if(e?.code==='ENOSPC'||e?.code==='EDQUOT')return Error('VARIANT_STORAGE_FULL');
+  if(e?.code==='EACCES'||e?.code==='EPERM')return Error('VARIANT_ACCESS_DENIED');
+  if(e?.code==='ABORT_ERR'||e?.name==='AbortError')return Error('VARIANT_CANCELLED');
+  return Error('VARIANT_IO_ERROR');
+}
+
 const ordinaryDirectory=async location=>{
   const info=await lstat(location);
   if(!info.isDirectory()||info.isSymbolicLink())fail('VARIANT_WORKSPACE_UNSAFE');
@@ -75,12 +84,15 @@ async function folder(root){
   await ordinaryDirectory(variants);
   return variants;
 }
-async function writeExclusive(file,content){
+async function writeExclusive(file,content,signal){
+  abortIfRequested(signal);
   const handle=await open(file,'wx+',0o600);
   let completed=false;
   try{
-    await handle.writeFile(content);
+    await handle.writeFile(content,{signal});
+    abortIfRequested(signal);
     await handle.sync();
+    abortIfRequested(signal);
     const before=await handle.stat();
     if(!before.isFile()||before.nlink!==1||before.size!==content.length)fail('VARIANT_WRITE_MISMATCH');
     const data=Buffer.alloc(content.length+1);
@@ -96,6 +108,7 @@ async function writeExclusive(file,content){
        before.dev!==after.dev||before.ino!==after.ino||after.dev!==named.dev||after.ino!==named.ino||
        before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs||
        after.mtimeMs!==named.mtimeMs||after.ctimeMs!==named.ctimeMs)fail('VARIANT_WRITE_MISMATCH');
+    abortIfRequested(signal);
     await handle.close();completed=true;
   }finally{
     if(!completed){
@@ -126,7 +139,13 @@ function changeDigest(changes){
     return Object.fromEntries(fields.filter(k=>Object.hasOwn(op,k)).map(k=>[k,op[k]]));
   });
 }
-export async function saveVerifiedVariant({verified,sourceSha256,changes,enginePins,workspaceDir=DEFAULT_VARIANT_WORKSPACE,idFactory=()=>randomBytes(16).toString('hex')}){
+export async function saveVerifiedVariant(args){
+  try{return await persistVerifiedVariant(args);}
+  catch(e){throw normalizeVariantStorageError(e);}
+}
+async function persistVerifiedVariant({verified,sourceSha256,changes,enginePins,workspaceDir=DEFAULT_VARIANT_WORKSPACE,idFactory=()=>randomBytes(16).toString('hex'),signal}){
+  if(signal!==undefined&&signal!==null&&!(signal instanceof AbortSignal))fail('VARIANT_INVALID_SIGNAL');
+  abortIfRequested(signal);
   // Invoked only from the private Lab path after an independent, fresh-engine verification.
   if(verified?.status!=='MEASURED_PRIVATE_COPY'||
      verified?.export_verification?.status!=='REIMPORT_VERIFIED_INDEPENDENT_HEADLESS'||
@@ -151,13 +170,15 @@ export async function saveVerifiedVariant({verified,sourceSha256,changes,engineP
     throw e;
   }
   try{
-    return await persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes});
+    abortIfRequested(signal);
+    return await persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes,signal});
   }finally{
     // Non-recursive removal; a corrupted or replaced lock must fail closed.
     await rmdir(lock);
   }
 }
-async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes}){
+async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes,signal}){
+  abortIfRequested(signal);
   const existing=await readdir(directory);
   if(existing.filter(n=>/^variant-[a-f0-9]{32}\.xml$/.test(n)).length>=MAX_VARIANTS)fail('VARIANT_CAPACITY_REACHED');
   const stem='variant-'+id;
@@ -185,9 +206,11 @@ async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,veri
   let xmlCreated=false,metadataCreated=false;
   try{
     await ordinaryDirectory(directory);
-    await writeExclusive(xmlFile,bytes);xmlCreated=true;
+    await writeExclusive(xmlFile,bytes,signal);xmlCreated=true;
+    abortIfRequested(signal);
     await ordinaryDirectory(directory);
-    await writeExclusive(metaFile,Buffer.from(JSON.stringify(metadata)+'\n','utf8'));metadataCreated=true;
+    await writeExclusive(metaFile,Buffer.from(JSON.stringify(metadata)+'\n','utf8'),signal);metadataCreated=true;
+    abortIfRequested(signal);
     return {status:'PRIVATE_VARIANT_STORED',id,sha256:metadata.xml_sha256,bytes:bytes.length,
       verification:metadata.evidence,gui_parity:'UNVERIFIED',
       source_sha256:sourceSha256,engine_pins:{...enginePins},summary:metadata.stats};
