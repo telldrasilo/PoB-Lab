@@ -142,6 +142,12 @@ try {
  assert.equal(inspected.sha256,stored.sha256);
  assert.equal(inspected.stats.life,stored.summary.life);
  assert.ok(!Object.hasOwn(inspected,'xml')&&!Object.hasOwn(inspected,'path'));
+ const listed=await lab.listStoredCandidates(5);
+ assert.equal(listed.status,'PRIVATE_VARIANT_LIST');
+ assert.ok(listed.variants.some(v=>v.id===stored.id));
+ assert.equal(listed.variants.find(v=>v.id===stored.id).sha256,stored.sha256);
+ assert.ok(!Object.hasOwn(listed,'xml')&&!Object.hasOwn(listed,'path'));
+ console.log('REAL_PRIVATE_VARIANT_LIST_PASSED');
  console.log('REAL_PRIVATE_VARIANT_CHECKSUM_INSPECTION_PASSED');
  console.log('REAL_PRIVATE_VERIFIED_VARIANT_WRITE_PASSED');
  // Corrupt/untrusted XML must fail closed without invoking the pinned engine.
