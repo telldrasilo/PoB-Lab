@@ -13,6 +13,7 @@ const HEADLESS_COMPAT_LOADER = fileURLToPath(new URL('../scripts/lua/headless-co
 import {safeBuildName,validateChanges,assertPobXml,MAX_XML_BYTES} from './guards.mjs';
 import {UpstreamClient} from './upstream.mjs';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace} from './variant-store.mjs';
+import {inspectVerifiedVariant} from './variant-inspect.mjs';
 
 // Read through one handle, bounded even if the file grows after lstat.
 // Compare pathname and opened-file identity before and after reading. On
@@ -117,6 +118,14 @@ export class Lab {
     const enginePins={pob_engine:lock?.pob_engine?.commit,pob_mcp:lock?.pob_mcp?.commit,luajit:lock?.luajit?.commit};
     await assertSeparateVariantWorkspace(this.config.buildsDir);
     return await saveVerifiedVariant({verified:result,sourceSha256:result._internal_source_sha256,changes,enginePins});
+  }
+  // Trusted internal retrieval only: verify checksum before returning a
+  // sanitized manifest summary. No public MCP export/list/read operation.
+  async inspectStoredCandidate(id) {
+    if(this.config.experimentsEnabled!==true||this.config.privateVariantsEnabled!==true)
+      throw Error('PRIVATE_VARIANTS_DISABLED');
+    await assertSeparateVariantWorkspace(this.config.buildsDir);
+    return inspectVerifiedVariant(id);
   }
   async inspect(name,query={}) {
     if(this.config.readOnlyBridge)return this.withRealHeadlessRead(name,args=>inspectPinnedXml({...args,query}));
