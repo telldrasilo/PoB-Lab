@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,readFile,readdir,writeFile,mkdir,symlink,stat} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {saveVerifiedVariant} from '../src/variant-store.mjs';
+import {Lab} from '../src/lab.mjs';
+
+const enginePins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,'a'.repeat(64)]));
+const sourceSha256='b'.repeat(64),id='c'.repeat(32);
+const verified=()=>({status:'MEASURED_PRIVATE_COPY',export_verification:{status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED'},source_file_unchanged:true,_internal_export_xml:'<PathOfBuilding><Build /></PathOfBuilding>',tree_version:'3_30',candidate:{Life:4000,TotalDPS:1e6}});
+const changes=[{type:'equip_item',slot:'Belt',item_text:'SECRET-SYNTHETIC-ITEM'}, {type:'set_level',level:90}];
+async function run(root,extra={}){return saveVerifiedVariant({verified:verified(),sourceSha256,enginePins,changes,workspaceDir:root,idFactory:()=>id,...extra});}
+
+test('verified private candidate saved exclusively with digest and redacted metadata',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-'));
+ try{
+   const a=await run(root);assert.equal(a.status,'PRIVATE_VARIANT_STORED');assert.equal(a.id,id);
+   assert.ok(!JSON.stringify(a).includes('PathOfBuilding'));
+   const dest=join(root,'variants');const names=await readdir(dest);
+   assert.deepEqual(names.sort(),['variant-'+id+'.json','variant-'+id+'.xml']);
+   const raw=await readFile(join(dest,'variant-'+id+'.xml'));
+   const metadata=JSON.parse(await readFile(join(dest,'variant-'+id+'.json'),'utf8'));
+   assert.equal(raw.toString(),verified()._internal_export_xml);
+   assert.equal(a.sha256,metadata.xml_sha256);
+   assert.equal(metadata.source_sha256,sourceSha256);
+   assert.equal(metadata.evidence,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+   assert.equal(metadata.changes[0].item_sha256.length,64);
+   assert.ok(!JSON.stringify(metadata).includes('SECRET-SYNTHETIC-ITEM'));
+   assert.ok((await stat(join(dest,'variant-'+id+'.xml'))).isFile());
+   await assert.rejects(run(root),/VARIANT_COLLISION/);
+   assert.equal((await readFile(join(dest,'variant-'+id+'.xml'))).toString(),raw.toString());
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('unverified, malformed XML and bad provenance do not create files',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-bad-'));
+ try{
+   for(const bad of [{status:'FAKE'}, {...verified(),export_verification:{status:'REIMPORT_VERIFIED_HEADLESS',gui_parity:'UNVERIFIED'}}, {...verified(),source_file_unchanged:false}]){
+     await assert.rejects(run(root,{verified:bad}),/VARIANT_NOT_VERIFIED/);
+   }
+   await assert.rejects(run(root,{sourceSha256:'invalid'}),/VARIANT_INVALID_PROVENANCE/);
+   await assert.rejects(run(root,{enginePins:{...enginePins,luajit:'invalid'}}),/VARIANT_UNPINNED_ENGINE/);
+   await assert.rejects(run(root,{verified:{...verified(),_internal_export_xml:'<!DOCTYPE foo><PathOfBuilding />'}}),/VARIANT_XML_INVALID/);
+   assert.deepEqual(await readdir(root),[]);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('refuse linked workspace and existing manifest; no overwrites or orphan files',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-links-'));
+ try{
+   const redirect=join(root,'redirect');await mkdir(redirect);
+   const linked=join(root,'linked');await symlink(redirect,linked,'dir');
+   await assert.rejects(run(linked),/VARIANT_WORKSPACE_UNSAFE/);
+   const dest=join(root,'variants');await mkdir(dest);
+   const manifest=join(dest,'variant-'+id+'.json');await writeFile(manifest,'EXISTING');
+   await assert.rejects(run(root),/VARIANT_COLLISION/);
+   assert.equal(await readFile(manifest,'utf8'),'EXISTING');
+   assert.deepEqual((await readdir(dest)).sort(),['variant-'+id+'.json']);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('private persistence requires both feature gates and has no new MCP method',async()=>{
+ const lab=new Lab({experimentsEnabled:true,privateVariantsEnabled:false});
+ await assert.rejects(lab.saveCandidateVariant('Test.xml',[{type:'set_level',level:90}]),/PRIVATE_VARIANTS_DISABLED/);
+ const {tools}=await import('../src/server.mjs');
+ assert.equal(tools.some(x=>/variant|export|save/.test(x.name)),false);
+});
