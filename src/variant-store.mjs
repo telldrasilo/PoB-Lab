@@ -104,6 +104,20 @@ async function writeExclusive(file,content){
     }
   }
 }
+const scalar=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
+const safeMetrics=stats=>({
+  life:scalar(stats?.Life),dps:scalar(stats?.TotalDPS),ehp:scalar(stats?.TotalEHP)
+});
+const safeScenario=input=>{
+  const known=['enemyIsBoss','enemyLevel','usePowerCharges','useFrenzyCharges',
+    'useEnduranceCharges','conditionEnemyShocked','conditionShockEffect',
+    'buffOnslaught','buffFortification','conditionFullLife'];
+  return Object.fromEntries(known.filter(k=>{
+    const v=input?.[k];
+    return typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||
+      k==='enemyIsBoss'&&['None','Boss','Pinnacle','Uber'].includes(v);
+  }).map(k=>[k,input[k]]));
+};
 function changeDigest(changes){
   return changes.map(op=>{
     if(op.type==='equip_item')return {type:op.type,slot:op.slot,item_sha256:sha256(Buffer.from(op.item_text,'utf8'))};
@@ -153,14 +167,20 @@ async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,veri
     engine_pins:{...enginePins},
     evidence:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED',
     tree_version:verified.tree_version??null,
-    scenario:verified.scenario_after??null,
+    scenario:safeScenario(verified.scenario_after),
+    scenario_before:safeScenario(verified.scenario_before),
+    scenario_after:safeScenario(verified.scenario_after),
     selection:Object.fromEntries(
       ['active_spec_index','active_item_set_id','main_socket_group','main_active_skill',
        'skill_part','class_id','ascendancy_id','secondary_ascendancy_id']
        .map(k=>[k,Number.isInteger(verified._internal_variant_context[k])&&
           verified._internal_variant_context[k]>=0?verified._internal_variant_context[k]:null])),
     changes:changeDigest(changes),
-    stats:{life:verified.candidate?.Life??null,dps:verified.candidate?.TotalDPS??null,ehp:verified.candidate?.TotalEHP??null},
+    stats:safeMetrics(verified.candidate),
+    baseline_stats:safeMetrics(verified.baseline),
+    candidate_stats:safeMetrics(verified.candidate),
+    observed_numeric_change:verified.observed_numeric_change===true,
+    warnings:['GUI_PARITY_UNVERIFIED'],
   };
   let xmlCreated=false,metadataCreated=false;
   try{
@@ -169,7 +189,8 @@ async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,veri
     await ordinaryDirectory(directory);
     await writeExclusive(metaFile,Buffer.from(JSON.stringify(metadata)+'\n','utf8'));metadataCreated=true;
     return {status:'PRIVATE_VARIANT_STORED',id,sha256:metadata.xml_sha256,bytes:bytes.length,
-      verification:metadata.evidence,gui_parity:'UNVERIFIED'};
+      verification:metadata.evidence,gui_parity:'UNVERIFIED',
+      source_sha256:sourceSha256,engine_pins:{...enginePins},summary:metadata.stats};
   }catch(e){
     // Do not leave half-created variants; never unlink an existing collision.
     if(metadataCreated)await unlink(metaFile).catch(()=>{});
