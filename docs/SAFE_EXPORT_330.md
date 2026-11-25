@@ -20,12 +20,18 @@ Tests include refusal of unverified results, invalid XML, path-like IDs, symlink
 
 `src/variant-inspect.mjs` exposes an internal-only opaque-ID inspector. `Lab.inspectStoredCandidate` requires the same two trusted feature flags as saving and rechecks separation from the original Builds directory. It never creates directories. It checks the absence of a writer lock, opens metadata and XML via bounded read-only handles, rejects symlinks/hardlinks and file identity changes, verifies both SHA-256 and metadata provenance shape, and returns **allowlisted numeric metadata and checksums only**. It does not return XML, source names, raw item properties or paths. Its `PRIVATE_VARIANT_CHECKSUM_VERIFIED` status attests current stored-byte integrity, **not** a new independent PoB process or owner GUI parity. Internal `listStoredVariants`/`Lab.listStoredCandidates(limit)` additionally enumerate at most 50 opaque IDs, reject incomplete XML/manifest pairs, and verify selected summaries sequentially with an explicit 1–50 bound; the public MCP schema remains unchanged. Manual edits to both manifest and XML are not cryptographically authenticated; keep the workspace restricted.
 
+## Cancellation and operational errors
+
+The internal `saveCandidateVariant(name, changes, {signal})` accepts an optional `AbortSignal`. Cancellation is checked before the experiment, after the independent engine verification and at storage-stage boundaries; the storage writer also forwards the signal to the file-handle write and rolls back newly created files. **It does not interrupt the running PoB subprocess**, so a cancellation during calculation only takes effect after that subprocess finishes. No public MCP cancellation contract is enabled.
+
+For storage, `VARIANT_CANCELLED`, `VARIANT_STORAGE_FULL` (ENOSPC/EDQUOT), `VARIANT_ACCESS_DENIED` (EACCES/EPERM) and `VARIANT_IO_ERROR` are sanitized internal outcomes rather than exceptions echoing private filesystem paths. Unit tests check aborted-before-write behavior, synthetic error mappings and collision rollback; they do **not** establish real Windows ACL, physical disk-full or mid-write crash acceptance.
+
 ## Pending work
 
 - Positive real Windows CI on the **current** P1 inspection changes; baseline cd9e9b4 completed successfully, but later commits add an additional internal readback and an overlap guard.
 - True filesystem/ACL/reparse/TOCTOU adversarial test on the owner Windows system. Node's path-component check cannot close all races; `0600`/`0700` depend on platform and umask.
 - Cooperative multi-process capacity: the exclusive lock covers capacity check and both writes. This is not a hard quota against unrelated programs modifying the directory. A crash may leave an incomplete pair or stale `.write-lock`; stop all writers and inspect artifacts manually before removing an empty stale lock. Do not automatically remove another process's lock. ACL, crash recovery and Windows hostile reparse races still need acceptance.
-- Explicit retention/recovery workflow, storage-full and permission-denied injection, cancellation/recovery and operator UX. Sanitized internal list/inspect now exists but is **not** a public MCP API; tests must pass on their current SHA before acceptance.
+- Explicit retention/recovery workflow, real storage-full and permission-denied fault injection, in-flight cancellation/crash recovery and operator UX. Sanitized internal list/inspect now exists but is **not** a public MCP API; tests must pass on their current SHA before acceptance.
 - GUI 3.30 parity and LIVE plugin deployment remain **unverified**. No merge or deployment is authorized.
 
 Pinned upstream versions remain unchanged. Keep raw gear, private paths, secrets and the Trade API out of CI and public responses.
