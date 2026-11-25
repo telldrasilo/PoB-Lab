@@ -47,6 +47,7 @@ jobs:
           node.exe .\scripts\verify-current-tree.mjs
           if ($LASTEXITCODE -ne 0) { throw 'Current tree Bloodline smoke failed' }
       - name: Run real upstream bridge smoke on frozen PoB
+        if: ${{ !cancelled() && steps.build_luajit.conclusion == 'success' }}
         shell: pwsh
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-headless.ps1
