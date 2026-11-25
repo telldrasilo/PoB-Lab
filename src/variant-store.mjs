@@ -1,7 +1,7 @@
 // Private verified-variant artifacts. No public MCP tool or caller-provided path.
 // The owner Builds directory is never a storage destination.
 import {randomBytes, createHash} from 'node:crypto';
-import {mkdir, lstat, realpath, readdir, open, unlink} from 'node:fs/promises';
+import {mkdir, rmdir, lstat, realpath, readdir, open, unlink} from 'node:fs/promises';
 import {join, resolve, dirname, basename, relative, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assertPobXml, MAX_XML_BYTES} from './guards.mjs';
@@ -120,6 +120,22 @@ export async function saveVerifiedVariant({verified,sourceSha256,changes,engineP
   const id=idFactory();
   if(typeof id!=='string'||!VALID_ID.test(id))fail('VARIANT_INVALID_ID');
   const root=resolve(workspaceDir),directory=await folder(root);
+  // Cooperative cross-process lock: bound the quota check plus both writes.
+  // Do not spin, wait indefinitely, or remove a lock left by another process.
+  const lock=join(directory,'.write-lock');
+  await ordinaryDirectory(directory);
+  try{await mkdir(lock,{mode:0o700});}catch(e){
+    if(e?.code==='EEXIST')fail('VARIANT_STORE_BUSY');
+    throw e;
+  }
+  try{
+    return await persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes});
+  }finally{
+    // Non-recursive removal; a corrupted or replaced lock must fail closed.
+    await rmdir(lock);
+  }
+}
+async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes}){
   const existing=await readdir(directory);
   if(existing.filter(n=>/^variant-[a-f0-9]{32}\.xml$/.test(n)).length>=MAX_VARIANTS)fail('VARIANT_CAPACITY_REACHED');
   const stem='variant-'+id;
