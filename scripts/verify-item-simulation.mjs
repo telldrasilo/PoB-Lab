@@ -133,6 +133,16 @@ try {
  assert.equal(manifest.xml_sha256,stored.sha256);
  assert.equal(manifest.engine_pins.pob_engine.length,40);
  assert.equal(manifest.gui_parity,'UNVERIFIED');
+ assert.equal(stored.summary.life,manifest.candidate_stats.life);
+ assert.equal(stored.source_sha256,manifest.source_sha256);
+ assert.equal(manifest.baseline_stats.life,exported.baseline.Life);
+ assert.equal(manifest.candidate_stats.life,exported.candidate.Life);
+ const inspected=await lab.inspectStoredCandidate(stored.id);
+ assert.equal(inspected.status,'PRIVATE_VARIANT_CHECKSUM_VERIFIED');
+ assert.equal(inspected.sha256,stored.sha256);
+ assert.equal(inspected.stats.life,stored.summary.life);
+ assert.ok(!Object.hasOwn(inspected,'xml')&&!Object.hasOwn(inspected,'path'));
+ console.log('REAL_PRIVATE_VARIANT_CHECKSUM_INSPECTION_PASSED');
  console.log('REAL_PRIVATE_VERIFIED_VARIANT_WRITE_PASSED');
  // Corrupt/untrusted XML must fail closed without invoking the pinned engine.
  for(const corrupt of ['<PathOfBuilding>', '<!DOCTYPE PathOfBuilding><PathOfBuilding/>', '<PathOfBuilding>\u0000</PathOfBuilding>']){
