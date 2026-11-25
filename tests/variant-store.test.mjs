@@ -66,3 +66,31 @@ test('private persistence requires both feature gates and has no new MCP method'
  const {tools}=await import('../src/server.mjs');
  assert.equal(tools.some(x=>/variant|export|save/.test(x.name)),false);
 });
+
+test('exclusive creation prevents concurrent writes of the same generated id',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-race-'));
+ try{
+   const results=await Promise.allSettled([run(root),run(root)]);
+   assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+   assert.equal(results.filter(r=>r.status==='rejected'&&r.reason?.message==='VARIANT_COLLISION').length,1);
+   assert.deepEqual((await readdir(join(root,'variants'))).sort(),['variant-'+id+'.json','variant-'+id+'.xml']);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+test('variant ids are generated-only, fixed-length lowercase hex',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-id-'));
+ try{
+   for(const bad of ['../../Builds/original.xml','F'.repeat(32),'0'.repeat(31),'0'.repeat(33)]){
+     await assert.rejects(run(root,{idFactory:()=>bad}),/VARIANT_INVALID_ID/);
+   }
+   assert.deepEqual(await readdir(root),[]);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+test('storage cap refuses additional variants without deleting existing artifacts',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-cap-'));
+ try{
+   const folder=join(root,'variants');await mkdir(folder);
+   for(let i=0;i<50;i++)await writeFile(join(folder,'variant-'+i.toString(16).padStart(32,'0')+'.xml'),'PREEXISTING',{flag:'wx'});
+   await assert.rejects(run(root),/VARIANT_CAPACITY_REACHED/);
+   assert.equal((await readdir(folder)).length,50);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
