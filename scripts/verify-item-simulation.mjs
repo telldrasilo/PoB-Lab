@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {simulatePinnedXml} from '../src/simulation.mjs';
 import {inspectPinnedXml} from '../src/read-engine.mjs';
 import {Lab} from '../src/lab.mjs';
+import {DEFAULT_VARIANT_WORKSPACE} from '../src/variant-store.mjs';
 const upstreamRoot=process.cwd();
 const fixture=resolve('tests/fixtures/occ-vortex.xml');
 const bytes=await readFile(fixture);
@@ -125,6 +126,19 @@ try {
  assert.equal(stored.gui_parity,'UNVERIFIED');
  assert.ok(!Object.hasOwn(stored,'xml')&&!Object.hasOwn(stored,'path'));
  assert.equal(digest(await readFile(isolatedSource)),digest(bytes));
+ const persisted=await readFile(join(DEFAULT_VARIANT_WORKSPACE,'variants','variant-'+stored.id+'.xml'));
+ assert.equal(digest(persisted),stored.sha256,'On-disk variant must exactly match returned SHA-256');
+ const manifest=JSON.parse(await readFile(join(DEFAULT_VARIANT_WORKSPACE,'variants','variant-'+stored.id+'.json'),'utf8'));
+ assert.equal(manifest.source_sha256,digest(bytes));
+ assert.equal(manifest.xml_sha256,stored.sha256);
+ assert.equal(manifest.engine_pins.pob_engine.length,40);
+ assert.equal(manifest.gui_parity,'UNVERIFIED');
  console.log('REAL_PRIVATE_VERIFIED_VARIANT_WRITE_PASSED');
+ // Corrupt/untrusted XML must fail closed without invoking the pinned engine.
+ for(const corrupt of ['<PathOfBuilding>', '<!DOCTYPE PathOfBuilding><PathOfBuilding/>', '<PathOfBuilding>\\u0000</PathOfBuilding>']){
+   await assert.rejects(()=>simulatePinnedXml({xml:corrupt,config,scratchDir:dir,changes:[{type:'set_level',level:50}],captureXml:true}),/INVALID_POB_XML/);
+ }
+ assert.equal(digest(await readFile(isolatedSource)),digest(bytes));
+ console.log('REAL_BAD_XML_FAIL_CLOSED_PASSED');
  console.log('RESULT: REAL_ITEM_BATCH_SIMULATION_PASSED');
 } finally {await rm(dir,{recursive:true,force:true});}
