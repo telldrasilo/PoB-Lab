@@ -1,4 +1,4 @@
-import {readdir, lstat, realpath, open, writeFile, mkdtemp, rm} from 'node:fs/promises';
+import {readdir, lstat, realpath, open, writeFile, readFile, mkdtemp, rm} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {TextDecoder} from 'node:util';
 import {createHash} from 'node:crypto';
@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 const HEADLESS_COMPAT_LOADER = fileURLToPath(new URL('../scripts/lua/headless-compat.lua', import.meta.url));
 import {safeBuildName,validateChanges,assertPobXml,MAX_XML_BYTES} from './guards.mjs';
 import {UpstreamClient} from './upstream.mjs';
+import {saveVerifiedVariant} from './variant-store.mjs';
 
 // Read through one handle, bounded even if the file grows after lstat.
 // Compare pathname and opened-file identity before and after reading. On
@@ -86,7 +87,7 @@ export class Lab {
       const copied=await readBoundedXml(copy);
       if(digest(copied)!==expected)throw new Error('ISOLATION_COPY_MISMATCH');
       let snapshot;
-      try{snapshot=await operation({xml:copied.toString('utf8'),sourceName:name,config:this.config,scratchDir:dir});}
+      try{snapshot=await operation({xml:copied.toString('utf8'),sourceName:name,config:this.config,scratchDir:dir,sourceSha256:expected});}
       finally{
         if(digest(await readBoundedXml(file))!==expected)throw new Error('SOURCE_CHANGED_DURING_INSPECTION');
         if(digest(await readBoundedXml(copy))!==expected)throw new Error('TEMP_COPY_CHANGED_DURING_INSPECTION');
@@ -100,6 +101,20 @@ export class Lab {
     if(this.config.experimentsEnabled!==true)throw Error('EXPERIMENTS_DISABLED');
     validateExperiment(changes);
     return this.withRealHeadlessRead(name,args=>simulatePinnedXml({...args,changes}));
+  }
+  // Owner-local internal operation, intentionally absent from the public MCP catalog.
+  // Do not write until fresh-engine parity and source immutability both succeed.
+  async saveCandidateVariant(name,changes) {
+    if(this.config.experimentsEnabled!==true||this.config.privateVariantsEnabled!==true)
+      throw Error('PRIVATE_VARIANTS_DISABLED');
+    validateExperiment(changes);
+    const result=await this.withRealHeadlessRead(name,async args=>{
+      const verified=await simulatePinnedXml({...args,changes,captureXml:true});
+      return {...verified,_internal_source_sha256:args.sourceSha256};
+    });
+    const lock=JSON.parse(await readFile(new URL('../docs/UPSTREAM_LOCK.json',import.meta.url),'utf8'));
+    const enginePins={pob_engine:lock?.pob_engine?.commit,pob_mcp:lock?.pob_mcp?.commit,luajit:lock?.luajit?.commit};
+    return await saveVerifiedVariant({verified:result,sourceSha256:result._internal_source_sha256,changes,enginePins});
   }
   async inspect(name,query={}) {
     if(this.config.readOnlyBridge)return this.withRealHeadlessRead(name,args=>inspectPinnedXml({...args,query}));
