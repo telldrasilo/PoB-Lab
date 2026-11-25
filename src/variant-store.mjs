@@ -9,6 +9,7 @@ import {assertPobXml, MAX_XML_BYTES} from './guards.mjs';
 export const DEFAULT_VARIANT_WORKSPACE=fileURLToPath(new URL('../workspace/',import.meta.url));
 const VALID_ID=/^[a-f0-9]{32}$/;
 const VALID_SHA=/^[a-f0-9]{64}$/;
+const VALID_COMMIT_SHA=/^[a-f0-9]{40}$/;
 const MAX_VARIANTS=50;
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const fail=code=>{throw Error(code);};
@@ -60,7 +61,7 @@ export async function saveVerifiedVariant({verified,sourceSha256,changes,engineP
      verified?.source_file_unchanged!==true||
      typeof verified?._internal_export_xml!=='string')fail('VARIANT_NOT_VERIFIED');
   if(!VALID_SHA.test(sourceSha256??'')||!Array.isArray(changes)||changes.length<1||changes.length>8)fail('VARIANT_INVALID_PROVENANCE');
-  for(const k of ['pob_engine','pob_mcp','luajit'])if(!VALID_SHA.test(enginePins?.[k]??''))fail('VARIANT_UNPINNED_ENGINE');
+  for(const k of ['pob_engine','pob_mcp','luajit'])if(!VALID_COMMIT_SHA.test(enginePins?.[k]??''))fail('VARIANT_UNPINNED_ENGINE');
   const xml=assertPobXml(verified._internal_export_xml,'VARIANT_XML_INVALID');
   const bytes=Buffer.from(xml,'utf8');
   if(bytes.length===0||bytes.length>MAX_XML_BYTES)fail('VARIANT_XML_INVALID');
