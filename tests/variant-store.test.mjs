@@ -66,6 +66,7 @@ test('refuse linked workspace and existing manifest; no overwrites or orphan fil
 test('private persistence requires both feature gates and has no new MCP method',async()=>{
  const lab=new Lab({experimentsEnabled:true,privateVariantsEnabled:false});
  await assert.rejects(lab.saveCandidateVariant('Test.xml',[{type:'set_level',level:90}]),/PRIVATE_VARIANTS_DISABLED/);
+ await assert.rejects(lab.inspectStoredCandidate('a'.repeat(32)),/PRIVATE_VARIANTS_DISABLED/);
  const {tools}=await import('../src/server.mjs');
  assert.equal(tools.some(x=>/variant|export|save/.test(x.name)),false);
 });
