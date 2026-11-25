@@ -101,5 +101,14 @@ try {
  assert.ok(exported._internal_export_xml.includes('<PathOfBuilding'));
  assert.equal(exported.evidence[0].level,50);
  console.log('REAL_EXPORT_REIMPORT_VERIFIED');
+ // Exercise real activation flags in both directions through independent XML reload.
+ for(const active of [false,true]){
+   const roundtrip=await simulatePinnedXml({xml:bytes.toString('utf8'),config,scratchDir:dir,changes:[{type:'set_flask_active',index:4,active}],captureXml:true});
+   assert.equal(roundtrip.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+   assert.equal(roundtrip.evidence[0].active,active);
+   assert.equal(roundtrip.evidence[0].savedActive,active);
+   assert.equal(roundtrip.candidate.EffectiveMovementSpeedMod,(active?qon:qoff).candidate.EffectiveMovementSpeedMod);
+ }
+ console.log('REAL_FLASK_EXPORT_BOTH_STATES_VERIFIED');
  console.log('RESULT: REAL_ITEM_BATCH_SIMULATION_PASSED');
 } finally {await rm(dir,{recursive:true,force:true});}
