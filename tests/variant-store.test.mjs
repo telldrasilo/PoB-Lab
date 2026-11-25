@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,rm,readFile,readdir,writeFile,mkdir,symlink,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {saveVerifiedVariant,assertSeparateVariantWorkspace} from '../src/variant-store.mjs';
+import {saveVerifiedVariant,assertSeparateVariantWorkspace,normalizeVariantStorageError} from '../src/variant-store.mjs';
 import {Lab} from '../src/lab.mjs';
 
 const enginePins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,'a'.repeat(40)]));
@@ -151,5 +151,36 @@ test('cooperating writers cannot race beyond quota; stale lock fails closed',asy
    await mkdir(join(dir,'.write-lock'));
    await assert.rejects(run(root,{idFactory:()=> 'e'.repeat(32)}),/VARIANT_STORE_BUSY/);
    assert.ok((await readdir(dir)).includes('.write-lock'));
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('storage cancellation before writing leaves no files; filesystem errors are sanitized',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-abort-'));
+ try{
+  const abort=new AbortController();abort.abort('PRIVATE-SENSITIVE-ABORT-REASON');
+  await assert.rejects(run(root,{signal:abort.signal}),e=>e.message==='VARIANT_CANCELLED');
+  assert.deepEqual(await readdir(root),[]);
+  await assert.rejects(run(root,{signal:{aborted:false}}),/VARIANT_INVALID_SIGNAL/);
+  assert.deepEqual(await readdir(root),[]);
+  assert.equal(normalizeVariantStorageError({code:'ENOSPC',message:'untrusted private path'}).message,'VARIANT_STORAGE_FULL');
+  assert.equal(normalizeVariantStorageError({code:'EDQUOT',message:'untrusted private path'}).message,'VARIANT_STORAGE_FULL');
+  assert.equal(normalizeVariantStorageError({code:'EACCES',message:'untrusted private path'}).message,'VARIANT_ACCESS_DENIED');
+  assert.equal(normalizeVariantStorageError({code:'EPERM',message:'untrusted private path'}).message,'VARIANT_ACCESS_DENIED');
+  assert.equal(normalizeVariantStorageError({code:'EIO',message:'untrusted private path'}).message,'VARIANT_IO_ERROR');
+  assert.equal(normalizeVariantStorageError(new Error('VARIANT_COLLISION')).message,'VARIANT_COLLISION');
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('non-directory workspace and manifest collision cannot overwrite any existing file',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-io-'));
+ try{
+  const notDir=join(root,'regular-file');await writeFile(notDir,'DO NOT CHANGE');
+  await assert.rejects(run(notDir),/VARIANT_IO_ERROR|VARIANT_WORKSPACE_UNSAFE/);
+  assert.equal(await readFile(notDir,'utf8'),'DO NOT CHANGE');
+  const variants=join(root,'variants');await mkdir(variants);
+  const existing=join(variants,'variant-'+id+'.json');await writeFile(existing,'DO NOT CHANGE');
+  await assert.rejects(run(root),/VARIANT_COLLISION/);
+  assert.equal(await readFile(existing,'utf8'),'DO NOT CHANGE');
+  assert.deepEqual(await readdir(variants),['variant-'+id+'.json']);
  }finally{await rm(root,{recursive:true,force:true});}
 });
