@@ -70,7 +70,7 @@ export async function inspectVerifiedVariant(id,{workspaceDir=DEFAULT_VARIANT_WO
   assertPobXml(decoded,'VARIANT_XML_INVALID');
   // Whitelist the response: do not echo arbitrary untrusted manifest fields.
   return {
-    status:'PRIVATE_VARIANT_VERIFIED',id,sha256:digest,bytes:xml.length,
+    status:'PRIVATE_VARIANT_CHECKSUM_VERIFIED',id,sha256:digest,bytes:xml.length,
     source_sha256:meta.source_sha256,
     engine_pins:Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,meta.engine_pins[k]])),
     verification:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED',
