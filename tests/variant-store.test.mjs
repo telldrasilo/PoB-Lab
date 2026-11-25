@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {saveVerifiedVariant} from '../src/variant-store.mjs';
 import {Lab} from '../src/lab.mjs';
 
-const enginePins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,'a'.repeat(64)]));
+const enginePins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,'a'.repeat(40)]));
 const sourceSha256='b'.repeat(64),id='c'.repeat(32);
 const verified=()=>({status:'MEASURED_PRIVATE_COPY',export_verification:{status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED'},source_file_unchanged:true,_internal_export_xml:'<PathOfBuilding><Build /></PathOfBuilding>',tree_version:'3_30',candidate:{Life:4000,TotalDPS:1e6}});
 const changes=[{type:'equip_item',slot:'Belt',item_text:'SECRET-SYNTHETIC-ITEM'}, {type:'set_level',level:90}];
