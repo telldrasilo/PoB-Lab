@@ -27,7 +27,7 @@ test('readback verifies XML digest and returns only allowlisted metadata',async(
  const root=await mkdtemp(join(tmpdir(),'variant-lookup-'));
  try{
   const saved=await create(root),result=await inspectVerifiedVariant(id,{workspaceDir:root});
-  assert.equal(result.status,'PRIVATE_VARIANT_VERIFIED');
+  assert.equal(result.status,'PRIVATE_VARIANT_CHECKSUM_VERIFIED');
   assert.equal(result.sha256,saved.sha256);
   assert.equal(result.bytes,Buffer.byteLength(xml));
   assert.equal(result.stats.life,4999);
