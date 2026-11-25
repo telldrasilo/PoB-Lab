@@ -11,13 +11,17 @@ const replacement=old+`  -- PoB 2.68.1 calculations read the live slot, not the 
     slot.controls.activate.state = active
   end
 `;
-const oldRead='      entry.active = set[slotName].active and true or false';
-const newRead=`      -- ItemSet Load assigns false to every ordinary slot, even those without
-      -- an activation control. Only activation-capable slots have live flags.
-      if slotCtrl.controls and slotCtrl.controls.activate then
-        entry.active = slotCtrl.active and true or false
-        entry.savedActive = set[slotName].active and true or false
-      end`;
+const oldRead=`    if set and set[slotName] and set[slotName].active ~= nil then
+      entry.active = set[slotName].active and true or false
+    end`;
+const newRead=`    -- Empty slots have no item whose activation can affect calculations.
+    -- NewBuild can leave their saved flags nil; ItemSet Load sets them false.
+    -- For occupied activation-capable slots report BOTH flags regardless
+    -- of whether the saved flag was absent or explicitly false.
+    if selId > 0 and slotCtrl.controls and slotCtrl.controls.activate then
+      entry.active = slotCtrl.active and true or false
+      entry.savedActive = set and set[slotName] and set[slotName].active and true or false
+    end`;
 const treeMarker='    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,';
 const treeExtra=treeMarker+'\n    secondaryAscendClassName = tostring(spec.curSecondaryAscendClassName or "None"),\n    primaryAscendClassName = tostring(spec.curAscendClassName or "None"),\n    availableSecondaryAscendancies = (function() local choices = {} for id, asc in pairs((spec.tree and spec.tree.alternate_ascendancies) or {}) do if type(id) == "number" and type(asc) == "table" and type(asc.name) == "string" then table.insert(choices, { id = id, name = asc.name, startNodeId = asc.startNodeId }) end end table.sort(choices, function(a,b) return a.id < b.id end) return choices end)(),';
 const deltaMarker='  local classId = params.classId or current.classId or 0';
