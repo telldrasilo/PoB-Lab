@@ -1,11 +1,12 @@
 // Real integration with upstream synthetic geared fixture. No personal builds.
 import assert from 'node:assert/strict';
-import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {simulatePinnedXml} from '../src/simulation.mjs';
 import {inspectPinnedXml} from '../src/read-engine.mjs';
+import {Lab} from '../src/lab.mjs';
 const upstreamRoot=process.cwd();
 const fixture=resolve('tests/fixtures/occ-vortex.xml');
 const bytes=await readFile(fixture);
@@ -110,5 +111,20 @@ try {
    assert.equal(roundtrip.candidate.EffectiveMovementSpeedMod,(active?qon:qoff).candidate.EffectiveMovementSpeedMod);
  }
  console.log('REAL_FLASK_EXPORT_BOTH_STATES_VERIFIED');
+ // Private-only P1 acceptance: a real independently verified candidate is
+ // written outside Builds, with no raw XML or filesystem path in the result.
+ const isolatedBuilds=join(dir,'private-fixture-builds');
+ await mkdir(isolatedBuilds);
+ const isolatedSource=join(isolatedBuilds,'Synthetic.xml');
+ await writeFile(isolatedSource,bytes,{flag:'wx'});
+ const lab=new Lab({...config,buildsDir:isolatedBuilds,experimentsEnabled:true,privateVariantsEnabled:true,readOnlyBridge:true});
+ const stored=await lab.saveCandidateVariant('Synthetic.xml',[{type:'set_level',level:50}]);
+ assert.equal(stored.status,'PRIVATE_VARIANT_STORED');
+ assert.equal(stored.verification,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ assert.match(stored.sha256,/^[a-f0-9]{64}$/);
+ assert.equal(stored.gui_parity,'UNVERIFIED');
+ assert.ok(!Object.hasOwn(stored,'xml')&&!Object.hasOwn(stored,'path'));
+ assert.equal(digest(await readFile(isolatedSource)),digest(bytes));
+ console.log('REAL_PRIVATE_VERIFIED_VARIANT_WRITE_PASSED');
  console.log('RESULT: REAL_ITEM_BATCH_SIMULATION_PASSED');
 } finally {await rm(dir,{recursive:true,force:true});}
