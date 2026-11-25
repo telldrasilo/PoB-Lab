@@ -1,8 +1,8 @@
 // Private verified-variant artifacts. No public MCP tool or caller-provided path.
 // The owner Builds directory is never a storage destination.
 import {randomBytes, createHash} from 'node:crypto';
-import {mkdir, lstat, readdir, open, readFile, unlink} from 'node:fs/promises';
-import {join, resolve, dirname} from 'node:path';
+import {mkdir, lstat, realpath, readdir, open, unlink} from 'node:fs/promises';
+import {join, resolve, dirname, basename, relative, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assertPobXml, MAX_XML_BYTES} from './guards.mjs';
 
@@ -27,22 +27,73 @@ const ordinaryDirectory=async location=>{
     part=parent;
   }
 };
+// Resolve a not-yet-created path via its nearest existing parent; refuse
+// every existing linked component BEFORE creating anything beneath it.
+async function canonicalFutureDirectory(location){
+  let cursor=resolve(location);
+  const tail=[];
+  while(true){
+    try{await lstat(cursor);break;}catch(e){
+      if(e.code!=='ENOENT')throw e;
+      const parent=dirname(cursor);
+      if(parent===cursor)throw e;
+      tail.unshift(basename(cursor));cursor=parent;
+    }
+  }
+  await ordinaryDirectory(cursor);
+  return join(await realpath(cursor),...tail);
+}
+const contains=(parent,child)=>{
+  const r=relative(parent,child);
+  return r===''||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+(process.platform==='win32'?'\\':'/')));
+};
+export async function assertSeparateVariantWorkspace(buildsDir,workspaceDir=DEFAULT_VARIANT_WORKSPACE){
+  const builds=await realpath(buildsDir);
+  const workspace=await canonicalFutureDirectory(workspaceDir);
+  const variants=await canonicalFutureDirectory(join(workspaceDir,'variants'));
+  // Never write anywhere in Builds, even with a trusted misconfiguration.
+  if(contains(builds,workspace)||contains(builds,variants)||contains(variants,builds))
+    fail('VARIANT_BUILDS_OVERLAP');
+}
 async function folder(root){
-  // root is a trusted, application-controlled setting, never an MCP argument.
+  // Verify existing ancestors before mkdir: recursive mkdir would otherwise
+  // follow a linked parent and leave directories in an unrelated location.
+  await canonicalFutureDirectory(root);
   await mkdir(root,{recursive:true,mode:0o700});
   await ordinaryDirectory(root);
   const variants=join(root,'variants');
+  await canonicalFutureDirectory(variants);
   await mkdir(variants,{mode:0o700}).catch(e=>{if(e.code!=='EEXIST')throw e;});
   await ordinaryDirectory(variants);
   return variants;
 }
 async function writeExclusive(file,content){
-  const handle=await open(file,'wx',0o600);
+  const handle=await open(file,'wx+',0o600);
   let completed=false;
-  try{await handle.writeFile(content);await handle.sync();completed=true;}
-  finally{
-    await handle.close();
-    if(!completed)await unlink(file).catch(()=>{});
+  try{
+    await handle.writeFile(content);
+    await handle.sync();
+    const before=await handle.stat();
+    if(!before.isFile()||before.nlink!==1||before.size!==content.length)fail('VARIANT_WRITE_MISMATCH');
+    const data=Buffer.alloc(content.length+1);
+    let offset=0;
+    while(offset<data.length){
+      const {bytesRead}=await handle.read(data,offset,data.length-offset,offset);
+      if(!bytesRead)break;
+      offset+=bytesRead;
+    }
+    const after=await handle.stat(),named=await lstat(file);
+    if(offset!==content.length||!data.subarray(0,offset).equals(content)||
+       !named.isFile()||named.isSymbolicLink()||named.nlink!==1||named.size!==before.size||
+       before.dev!==after.dev||before.ino!==after.ino||after.dev!==named.dev||after.ino!==named.ino||
+       before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs||
+       after.mtimeMs!==named.mtimeMs||after.ctimeMs!==named.ctimeMs)fail('VARIANT_WRITE_MISMATCH');
+    await handle.close();completed=true;
+  }finally{
+    if(!completed){
+      await handle.close().catch(()=>{});
+      await unlink(file).catch(()=>{});
+    }
   }
 }
 function changeDigest(changes){
@@ -91,9 +142,6 @@ export async function saveVerifiedVariant({verified,sourceSha256,changes,engineP
   try{
     await ordinaryDirectory(directory);
     await writeExclusive(xmlFile,bytes);xmlCreated=true;
-    const info=await lstat(xmlFile);
-    if(!info.isFile()||info.isSymbolicLink()||info.nlink!==1||info.size!==bytes.length||
-       sha256(await readFile(xmlFile))!==metadata.xml_sha256)fail('VARIANT_WRITE_MISMATCH');
     await ordinaryDirectory(directory);
     await writeExclusive(metaFile,Buffer.from(JSON.stringify(metadata)+'\n','utf8'));metadataCreated=true;
     return {status:'PRIVATE_VARIANT_STORED',id,sha256:metadata.xml_sha256,bytes:bytes.length,
