@@ -61,4 +61,10 @@ try{
  assertPobXml(result._internal_export_xml);
  console.log('REAL_CURRENT_TREE_TWO_MASTERY_MUTATION_PASSED');
  console.log('REAL_CURRENT_TREE_TWO_MASTERY_REIMPORT_PASSED');
+ // This malformed nesting passes the deliberately lightweight preflight.
+ // A real fresh pinned parser must reject it, not silently load a default build.
+ const malformed='<PathOfBuilding><Build></PathOfBuilding>';
+ assert.equal(assertPobXml(malformed),malformed);
+ await assert.rejects(()=>simulatePinnedXml({xml:malformed,config,scratchDir:normal,captureXml:true,changes:[{type:'set_level',level:90}]}));
+ console.log('REAL_MALFORMED_XML_ENGINE_REJECTED');
 }finally{try{if(client)await client.stop();}finally{await rm(root,{recursive:true,force:true});}}
