@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,rm,readFile,readdir,writeFile,mkdir,symlink,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {saveVerifiedVariant} from '../src/variant-store.mjs';
+import {saveVerifiedVariant,assertSeparateVariantWorkspace} from '../src/variant-store.mjs';
 import {Lab} from '../src/lab.mjs';
 
 const enginePins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,'a'.repeat(40)]));
@@ -95,5 +95,30 @@ test('storage cap refuses additional variants without deleting existing artifact
    for(let i=0;i<50;i++)await writeFile(join(folder,'variant-'+i.toString(16).padStart(32,'0')+'.xml'),'PREEXISTING',{flag:'wx'});
    await assert.rejects(run(root),/VARIANT_CAPACITY_REACHED/);
    assert.equal((await readdir(folder)).length,50);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('a linked ancestor is rejected before creating any directories through it',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-ancestor-'));
+ try{
+   const target=join(root,'target');await mkdir(target);
+   const alias=join(root,'alias');await symlink(target,alias,'dir');
+   await assert.rejects(run(join(alias,'nested','workspace')),/VARIANT_WORKSPACE_UNSAFE/);
+   assert.deepEqual(await readdir(target),[]);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+test('workspace cannot overlap Builds even if configured by trusted local code',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-separation-'));
+ try{
+   const builds=join(root,'Builds');await mkdir(builds);
+   await writeFile(join(builds,'Source.xml'),'<PathOfBuilding/>',{flag:'wx'});
+   await assert.rejects(assertSeparateVariantWorkspace(builds,builds),/VARIANT_BUILDS_OVERLAP/);
+   await assert.rejects(assertSeparateVariantWorkspace(builds,join(builds,'missing','workspace')),/VARIANT_BUILDS_OVERLAP/);
+   await assert.doesNotReject(assertSeparateVariantWorkspace(builds,join(root,'workspace')));
+   const nested=join(root,'workspace','variants','Builds');
+   await mkdir(nested,{recursive:true});
+   await assert.rejects(assertSeparateVariantWorkspace(nested,join(root,'workspace')),/VARIANT_BUILDS_OVERLAP/);
+   assert.deepEqual(await readdir(builds),['Source.xml']);
+   assert.equal(await readFile(join(builds,'Source.xml'),'utf8'),'<PathOfBuilding/>');
  }finally{await rm(root,{recursive:true,force:true});}
 });
