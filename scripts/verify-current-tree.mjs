@@ -67,6 +67,15 @@ try{
    await verifier.start();
    await verifier.loadBuildXml(xml,'Synthetic 3.30 Bloodline paid node parity');
    assertReimportParity(expected,await reimportSnapshot(verifier,await snapshot(verifier)));
+   // A structurally valid but different build must not be accepted as parity.
+   const differentLevel=expected.level===90?89:90;
+   await verifier.setLevel(differentLevel);
+   const mismatched=await reimportSnapshot(verifier,await snapshot(verifier));
+   assert.equal(mismatched.level,differentLevel);
+   assert.throws(()=>assertReimportParity(expected,mismatched),/^Error: EXPORT_REIMPORT_MISMATCH:level$/);
+   await verifier.loadBuildXml(xml,'Synthetic Bloodline restored after negative comparison');
+   assertReimportParity(expected,await reimportSnapshot(verifier,await snapshot(verifier)));
+   console.log('REAL_REIMPORT_DIVERGENT_STATE_REJECTED');
  }finally{await verifier.stop();}
  const withoutPaid=await client.updateTreeDelta({removeNodes:[paid.nodeId]});
  assert.deepEqual(withoutPaid.tree.nodes,changed.tree.nodes);
