@@ -4,7 +4,7 @@ import {mkdtemp,rm,readFile,writeFile,readdir,mkdir,unlink,symlink,link} from 'n
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {saveVerifiedVariant} from '../src/variant-store.mjs';
-import {inspectVerifiedVariant} from '../src/variant-inspect.mjs';
+import {inspectVerifiedVariant,listStoredVariants} from '../src/variant-inspect.mjs';
 
 const id='a'.repeat(32), sha='b'.repeat(64),pin='c'.repeat(40);
 const xml='<PathOfBuilding><Build /></PathOfBuilding>';
@@ -95,5 +95,31 @@ test('read-only retrieval refuses linked ancestor and does not traverse it',asyn
   const alias=join(root,'alias');await symlink(target,alias,'dir');
   await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:alias}),/VARIANT_WORKSPACE_UNSAFE/);
   assert.ok((await readdir(join(target,'variants'))).includes('variant-'+id+'.xml'));
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('private list returns bounded checksum-checked summaries and rejects orphan pairs',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-list-'));
+ try{
+  for(const bad of [0,51,1.5,'20',null])
+   await assert.rejects(listStoredVariants({workspaceDir:root,limit:bad}),/VARIANT_INVALID_LIMIT/);
+  await create(root);
+  const listed=await listStoredVariants({workspaceDir:root,limit:1});
+  assert.equal(listed.status,'PRIVATE_VARIANT_LIST');
+  assert.equal(listed.count,1);
+  assert.deepEqual(listed.variants.map(v=>v.id),[id]);
+  assert.equal(listed.variants[0].status,'PRIVATE_VARIANT_CHECKSUM_VERIFIED');
+  assert.ok(!JSON.stringify(listed).includes(xml));
+  await writeFile(join(root,'variants','variant-'+ 'd'.repeat(32) +'.xml'),xml);
+  await assert.rejects(listStoredVariants({workspaceDir:root}),/VARIANT_INCOMPLETE/);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('private listing refuses tampered XML even though metadata exists',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-list-tamper-'));
+ try{
+  await create(root);
+  await writeFile(file(root,'xml'),xml.replace('Build','Builx'));
+  await assert.rejects(listStoredVariants({workspaceDir:root}),/VARIANT_CHECKSUM_MISMATCH/);
  }finally{await rm(root,{recursive:true,force:true});}
 });
