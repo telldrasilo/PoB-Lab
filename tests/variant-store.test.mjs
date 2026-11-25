@@ -25,6 +25,13 @@ test('verified private candidate saved exclusively with digest and redacted meta
    assert.equal(a.sha256,metadata.xml_sha256);
    assert.equal(metadata.source_sha256,sourceSha256);
    assert.equal(metadata.evidence,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+   assert.equal(a.summary.life,4000);
+   assert.equal(a.source_sha256,sourceSha256);
+   assert.equal(a.engine_pins.pob_engine,enginePins.pob_engine);
+   assert.equal(metadata.candidate_stats.life,4000);
+   assert.equal(metadata.baseline_stats.life,null);
+   assert.deepEqual(metadata.warnings,['GUI_PARITY_UNVERIFIED']);
+   assert.ok(!JSON.stringify(metadata).includes('SECRET-SYNTHETIC-ITEM'));
    assert.equal(metadata.selection.active_spec_index,1);
    assert.equal(metadata.selection.active_item_set_id,2);
    assert.equal(metadata.selection.main_socket_group,3);
