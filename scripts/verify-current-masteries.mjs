@@ -51,11 +51,14 @@ try{
  const xml=assertPobXml(await client.exportBuildXml());
  await client.stop();client=null;
  // No probe patch is present in this new process or the normal adapter.
- const result=await simulatePinnedXml({xml,config,scratchDir:normal,changes:[{type:'set_mastery_effect',nodeId:first.nodeId,effectId:newEffect}]});
+ const result=await simulatePinnedXml({xml,config,scratchDir:normal,captureXml:true,changes:[{type:'set_mastery_effect',nodeId:first.nodeId,effectId:newEffect}]});
  assert.equal(result.status,'MEASURED_PRIVATE_COPY');
  assert.deepEqual(result.masteries_before,expected);
  assert.deepEqual(result.masteries_after,{...expected,[first.nodeId]:newEffect});
  assert.deepEqual(result.tree_diff,{added:[],removed:[]});
  assert.equal(result.evidence[0].effectId,newEffect);
+ assert.equal(result.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ assertPobXml(result._internal_export_xml);
  console.log('REAL_CURRENT_TREE_TWO_MASTERY_MUTATION_PASSED');
+ console.log('REAL_CURRENT_TREE_TWO_MASTERY_REIMPORT_PASSED');
 }finally{try{if(client)await client.stop();}finally{await rm(root,{recursive:true,force:true});}}
