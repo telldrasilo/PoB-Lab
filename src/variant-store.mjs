@@ -52,7 +52,7 @@ export async function assertSeparateVariantWorkspace(buildsDir,workspaceDir=DEFA
   const workspace=await canonicalFutureDirectory(workspaceDir);
   const variants=await canonicalFutureDirectory(join(workspaceDir,'variants'));
   // Never write anywhere in Builds, even with a trusted misconfiguration.
-  if(contains(builds,workspace)||contains(builds,variants)||contains(variants,builds))
+  if(contains(builds,workspace)||contains(workspace,builds)||contains(builds,variants)||contains(variants,builds))
     fail('VARIANT_BUILDS_OVERLAP');
 }
 async function folder(root){
