@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
 test('secondary ascendancy metadata patch is exact and fail-closed',()=>{
  const source='    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0';
- const base='  build.itemsTab.activeItemSet[slotName].active = active\n      entry.active = set[slotName].active and true or false\n';
+ const base='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n';
  const s=adaptOps(base+source);
  assert.match(s,/secondaryAscendClassName = tostring\(spec.curSecondaryAscendClassName/);
  assert.match(s,/primaryAscendClassName = tostring\(spec.curAscendClassName/);
