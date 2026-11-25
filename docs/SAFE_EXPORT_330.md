@@ -14,11 +14,15 @@ Output is confined by the production caller to `workspace/variants/`, which is g
 
 The JSON manifest records the source and XML SHA-256 digests, 40-character pinned PoB/LuaJIT/upstream commit SHAs, relevant scenario, tree version, operation types/parameters and a bounded numeric summary. Raw item text is replaced by a digest. It omits source paths, user build names and raw XML. The result returned to the internal caller is limited to opaque variant ID, size, checksum and verification status; `gui_parity` remains `UNVERIFIED`.
 
-Tests include refusal of unverified results, invalid XML, path-like IDs, symlinks, existing names, manifest collision cleanup, concurrent collision and the capacity limit. The Windows real-headless smoke exercises the private save against a **synthetic fixture** and reads back the stored checksum, pins and unchanged original. Do not count these tests as successful until the relevant CI run is green.
+Tests include refusal of unverified results, invalid XML, path-like IDs, symlinks, existing names, manifest collision cleanup, concurrent collision and the capacity limit. The Windows real-headless smoke exercises the private save against a **synthetic fixture** and reads back the stored checksum, pins and unchanged original. **WIN run 45625856394 (HEAD cd9e9b4) passed**, as did UNIT run 45625856424 on Linux and Windows; that same WIN log positively confirms allocated paid Bloodline node independent reimport and malformed XML rejection. Later changes must be verified on their own revisions.
+
+## Internal read-only inspection (draft, not MCP)
+
+`src/variant-inspect.mjs` exposes an internal-only opaque-ID inspector. `Lab.inspectStoredCandidate` requires the same two trusted feature flags as saving and rechecks separation from the original Builds directory. It never creates directories. It checks the absence of a writer lock, opens metadata and XML via bounded read-only handles, rejects symlinks/hardlinks and file identity changes, verifies both SHA-256 and metadata provenance shape, and returns **allowlisted numeric metadata and checksums only**. It does not return XML, source names, raw item properties or paths. Its `PRIVATE_VARIANT_CHECKSUM_VERIFIED` status attests current stored-byte integrity, **not** a new independent PoB process or owner GUI parity. Manual edits to both manifest and XML are not cryptographically authenticated; keep the workspace restricted.
 
 ## Pending work
 
-- Positive real Windows CI on the latest P1 commit, including the stored file SHA check.
+- Positive real Windows CI on the **current** P1 inspection changes; baseline cd9e9b4 completed successfully, but later commits add an additional internal readback and an overlap guard.
 - True filesystem/ACL/reparse/TOCTOU adversarial test on the owner Windows system. Node's path-component check cannot close all races; `0600`/`0700` depend on platform and umask.
 - Cooperative multi-process capacity: the exclusive lock covers capacity check and both writes. This is not a hard quota against unrelated programs modifying the directory. A crash may leave an incomplete pair or stale `.write-lock`; stop all writers and inspect artifacts manually before removing an empty stale lock. Do not automatically remove another process's lock. ACL, crash recovery and Windows hostile reparse races still need acceptance.
 - Explicit retention/recovery workflow, storage-full and permission-denied injection, cancellation/recovery, optional sanitized listing contract and operator UX.
