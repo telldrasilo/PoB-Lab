@@ -8,7 +8,7 @@ import {Lab} from '../src/lab.mjs';
 
 const enginePins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,'a'.repeat(40)]));
 const sourceSha256='b'.repeat(64),id='c'.repeat(32);
-const verified=()=>({status:'MEASURED_PRIVATE_COPY',export_verification:{status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED'},source_file_unchanged:true,_internal_export_xml:'<PathOfBuilding><Build /></PathOfBuilding>',tree_version:'3_30',candidate:{Life:4000,TotalDPS:1e6}});
+const verified=()=>({status:'MEASURED_PRIVATE_COPY',export_verification:{status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED'},source_file_unchanged:true,_internal_export_xml:'<PathOfBuilding><Build /></PathOfBuilding>',tree_version:'3_30',_internal_variant_context:{active_spec_index:1,active_item_set_id:2,main_socket_group:3,main_active_skill:1,class_id:3,ascendancy_id:1,secondary_ascendancy_id:0},candidate:{Life:4000,TotalDPS:1e6}});
 const changes=[{type:'equip_item',slot:'Belt',item_text:'SECRET-SYNTHETIC-ITEM'}, {type:'set_level',level:90}];
 async function run(root,extra={}){return saveVerifiedVariant({verified:verified(),sourceSha256,enginePins,changes,workspaceDir:root,idFactory:()=>id,...extra});}
 
@@ -25,6 +25,9 @@ test('verified private candidate saved exclusively with digest and redacted meta
    assert.equal(a.sha256,metadata.xml_sha256);
    assert.equal(metadata.source_sha256,sourceSha256);
    assert.equal(metadata.evidence,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+   assert.equal(metadata.selection.active_spec_index,1);
+   assert.equal(metadata.selection.active_item_set_id,2);
+   assert.equal(metadata.selection.main_socket_group,3);
    assert.equal(metadata.changes[0].item_sha256.length,64);
    assert.ok(!JSON.stringify(metadata).includes('SECRET-SYNTHETIC-ITEM'));
    assert.ok((await stat(join(dest,'variant-'+id+'.xml'))).isFile());
