@@ -135,7 +135,7 @@ try {
  assert.equal(manifest.gui_parity,'UNVERIFIED');
  console.log('REAL_PRIVATE_VERIFIED_VARIANT_WRITE_PASSED');
  // Corrupt/untrusted XML must fail closed without invoking the pinned engine.
- for(const corrupt of ['<PathOfBuilding>', '<!DOCTYPE PathOfBuilding><PathOfBuilding/>', '<PathOfBuilding>\\u0000</PathOfBuilding>']){
+ for(const corrupt of ['<PathOfBuilding>', '<!DOCTYPE PathOfBuilding><PathOfBuilding/>', '<PathOfBuilding>\u0000</PathOfBuilding>']){
    await assert.rejects(()=>simulatePinnedXml({xml:corrupt,config,scratchDir:dir,changes:[{type:'set_level',level:50}],captureXml:true}),/INVALID_POB_XML/);
  }
  assert.equal(digest(await readFile(isolatedSource)),digest(bytes));
