@@ -120,7 +120,8 @@ test('workspace cannot overlap Builds even if configured by trusted local code',
    const buildInsideWorkspace=join(root,'workspace','Builds');
    await mkdir(buildInsideWorkspace,{recursive:true});
    await assert.rejects(assertSeparateVariantWorkspace(buildInsideWorkspace,join(root,'workspace')),/VARIANT_BUILDS_OVERLAP/);
-   await assert.rejects(assertSeparateVariantWorkspace(buildInsideWorkspace,join(root,'workspace','variants')),/VARIANT_BUILDS_OVERLAP/);
+   // The sibling variant directory is separate from Builds and is permitted.
+   await assert.doesNotReject(assertSeparateVariantWorkspace(buildInsideWorkspace,join(root,'workspace','variants')));
    const nested=join(root,'workspace','variants','Builds');
    await mkdir(nested,{recursive:true});
    await assert.rejects(assertSeparateVariantWorkspace(nested,join(root,'workspace')),/VARIANT_BUILDS_OVERLAP/);
