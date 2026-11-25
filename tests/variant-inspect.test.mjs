@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm,readFile,writeFile,readdir,mkdir,unlink,symlink,link} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {saveVerifiedVariant} from '../src/variant-store.mjs';
+import {inspectVerifiedVariant} from '../src/variant-inspect.mjs';
+
+const id='a'.repeat(32), sha='b'.repeat(64),pin='c'.repeat(40);
+const xml='<PathOfBuilding><Build /></PathOfBuilding>';
+const verified=()=>({
+ status:'MEASURED_PRIVATE_COPY',source_file_unchanged:true,
+ export_verification:{status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED'},
+ _internal_export_xml:xml,_internal_variant_context:{
+ active_spec_index:1,active_item_set_id:2,main_socket_group:3,main_active_skill:1,
+ class_id:3,ascendancy_id:1,secondary_ascendancy_id:0},
+ candidate:{Life:4999,TotalDPS:1e7,TotalEHP:33000},
+});
+async function create(root){
+ return saveVerifiedVariant({workspaceDir:root,idFactory:()=>id,verified:verified(),
+  sourceSha256:sha,enginePins:{pob_engine:pin,pob_mcp:pin,luajit:pin},
+  changes:[{type:'equip_item',slot:'Helmet',item_text:'SECRET-SYNTHETIC-GEAR'}]});
+}
+const file=(root,ext)=>join(root,'variants','variant-'+id+'.'+ext);
+
+test('readback verifies XML digest and returns only allowlisted metadata',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-lookup-'));
+ try{
+  const saved=await create(root),result=await inspectVerifiedVariant(id,{workspaceDir:root});
+  assert.equal(result.status,'PRIVATE_VARIANT_VERIFIED');
+  assert.equal(result.sha256,saved.sha256);
+  assert.equal(result.bytes,Buffer.byteLength(xml));
+  assert.equal(result.stats.life,4999);
+  assert.equal(result.selection.active_item_set_id,2);
+  assert.equal(result.change_count,1);
+  assert.equal(result.gui_parity,'UNVERIFIED');
+  assert.equal(result.engine_pins.pob_engine,pin);
+  const serialized=JSON.stringify(result);
+  for(const secret of ['PathOfBuilding','SECRET-SYNTHETIC-GEAR','variants/','variant-'+id+'.xml'])
+   assert.ok(!serialized.includes(secret),'No raw XML, item text or file paths in result');
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('bad ids, missing variants and incomplete pairs fail closed',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-missing-'));
+ try{
+  for(const bad of ['../Builds','A'.repeat(32),'a'.repeat(31),'a'.repeat(33),'a.xml',null])
+   await assert.rejects(inspectVerifiedVariant(bad,{workspaceDir:root}),/VARIANT_INVALID_ID/);
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}));
+  assert.deepEqual(await readdir(root),[],'Read-only inspect must not create workspace');
+  await create(root);
+  await unlink(file(root,'json'));
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_INCOMPLETE/);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('XML tamper, metadata tamper and oversized metadata are rejected',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-tamper-'));
+ try{
+  await create(root);
+  await writeFile(file(root,'xml'),xml.replace('Build','Builx'),'utf8');
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_CHECKSUM_MISMATCH/);
+  await writeFile(file(root,'xml'),xml,'utf8');
+  let meta=JSON.parse(await readFile(file(root,'json'),'utf8'));
+  meta.source_sha256='INVALID';await writeFile(file(root,'json'),JSON.stringify(meta));
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_BAD_METADATA/);
+  await writeFile(file(root,'json'),'{not-json');
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_BAD_METADATA/);
+  await writeFile(file(root,'json'),'x'.repeat(16385));
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_FILE_UNSAFE/);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('XML symlink/hardlink and active/stale writer lock rejected without modification',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-linked-'));
+ try{
+  await create(root);
+  const dest=file(root,'xml'),alias=join(root,'alias.xml');
+  await link(dest,alias);
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_FILE_UNSAFE/);
+  await unlink(alias);
+  await unlink(dest);await symlink(join(root,'untrusted.xml'),dest,'file');
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_FILE_UNSAFE/);
+  await unlink(dest);await writeFile(dest,xml,'utf8');
+  const lock=join(root,'variants','.write-lock');await mkdir(lock);
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_STORE_BUSY/);
+  assert.ok((await readdir(join(root,'variants'))).includes('.write-lock'));
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('read-only retrieval refuses linked ancestor and does not traverse it',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-lookup-links-'));
+ try{
+  const target=join(root,'target');await create(target);
+  const alias=join(root,'alias');await symlink(target,alias,'dir');
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:alias}),/VARIANT_WORKSPACE_UNSAFE/);
+  assert.ok((await readdir(join(target,'variants'))).includes('variant-'+id+'.xml'));
+ }finally{await rm(root,{recursive:true,force:true});}
+});
