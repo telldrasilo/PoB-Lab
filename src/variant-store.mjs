@@ -55,6 +55,14 @@ export async function assertSeparateVariantWorkspace(buildsDir,workspaceDir=DEFA
   if(contains(builds,workspace)||contains(workspace,builds)||contains(builds,variants)||contains(variants,builds))
     fail('VARIANT_BUILDS_OVERLAP');
 }
+// Read-only inspection must never create a workspace or follow linked parents.
+export async function existingVariantDirectory(workspaceDir=DEFAULT_VARIANT_WORKSPACE){
+  const root=resolve(workspaceDir);
+  await ordinaryDirectory(root);
+  const variants=join(root,'variants');
+  await ordinaryDirectory(variants);
+  return variants;
+}
 async function folder(root){
   // Verify existing ancestors before mkdir: recursive mkdir would otherwise
   // follow a linked parent and leave directories in an unrelated location.
