@@ -204,6 +204,21 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
     await verifier.loadBuildXml(result._internal_export_xml,'PoB Lab independent export verification');
     const actual=await snapshot(verifier);
     assertReimportParity(result._internal_export_expected,await reimportSnapshot(verifier,actual));
+    // Internal-only numerical IDs for a reproducible private variant manifest.
+    // No spec/set titles, item text or raw XML are copied into metadata.
+    const expected=result._internal_export_expected;
+    const selectedSpec=expected.specs?.specs?.find(s=>s.active===true);
+    const selectedSet=expected.sets?.itemSets?.find(s=>s.active===true);
+    result._internal_variant_context={
+      active_spec_index:Number.isInteger(selectedSpec?.index)?selectedSpec.index:null,
+      active_item_set_id:Number.isInteger(selectedSet?.id)?selectedSet.id:null,
+      main_socket_group:Number.isInteger(expected.skills?.mainSocketGroup)?expected.skills.mainSocketGroup:null,
+      main_active_skill:Number.isInteger(expected.skills?.groups?.find(g=>g.index===expected.skills?.mainSocketGroup)?.mainActiveSkill)?expected.skills.groups.find(g=>g.index===expected.skills.mainSocketGroup).mainActiveSkill:null,
+      skill_part:null,
+      class_id:expected.tree?.classId??null,
+      ascendancy_id:expected.tree?.ascendClassId??null,
+      secondary_ascendancy_id:expected.tree?.secondaryAscendClassId??null,
+    };
     delete result._internal_export_expected;
     result.export_verification={...result.export_verification,status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS'};
     return result;
