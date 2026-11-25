@@ -1,7 +1,7 @@
 // Internal read-only verification for previously saved private XML variants.
 // Never return XML, raw item strings or filesystem paths to callers.
 import {createHash} from 'node:crypto';
-import {lstat,open} from 'node:fs/promises';
+import {lstat,open,readdir} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {join} from 'node:path';
 import {TextDecoder} from 'node:util';
@@ -81,4 +81,20 @@ export async function inspectVerifiedVariant(id,{workspaceDir=DEFAULT_VARIANT_WO
     stats:{life:finiteOrNull(meta.stats.life),dps:finiteOrNull(meta.stats.dps),ehp:finiteOrNull(meta.stats.ehp)},
     change_count:Array.isArray(meta.changes)?meta.changes.length:null,
   };
+}
+
+export async function listStoredVariants({workspaceDir=DEFAULT_VARIANT_WORKSPACE,limit=20}={}){
+  if(!Number.isInteger(limit)||limit<1||limit>50)fail('VARIANT_INVALID_LIMIT');
+  const dir=await existingVariantDirectory(workspaceDir);
+  try{await lstat(join(dir,'.write-lock'));fail('VARIANT_STORE_BUSY');}
+  catch(e){if(e?.code!=='ENOENT')throw e;}
+  const entries=await readdir(dir);
+  const xmlIds=new Set(entries.filter(n=>/^variant-[a-f0-9]{32}\.xml$/.test(n)).map(n=>n.slice(8,40)));
+  const metaIds=new Set(entries.filter(n=>/^variant-[a-f0-9]{32}\.json$/.test(n)).map(n=>n.slice(8,40)));
+  if(xmlIds.size>50||metaIds.size>50)fail('VARIANT_CAPACITY_BREACH');
+  if(xmlIds.size!==metaIds.size||[...xmlIds].some(id=>!metaIds.has(id)))fail('VARIANT_INCOMPLETE');
+  const ids=[...xmlIds].sort().slice(0,limit);
+  const variants=[];
+  for(const id of ids)variants.push(await inspectVerifiedVariant(id,{workspaceDir}));
+  return {status:'PRIVATE_VARIANT_LIST',count:xmlIds.size,limit,variants};
 }
