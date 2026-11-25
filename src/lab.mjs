@@ -105,10 +105,11 @@ export class Lab {
   }
   // Owner-local internal operation, intentionally absent from the public MCP catalog.
   // Do not write until fresh-engine parity and source immutability both succeed.
-  async saveCandidateVariant(name,changes) {
+  async saveCandidateVariant(name,changes,{signal}={}) {
     if(this.config.experimentsEnabled!==true||this.config.privateVariantsEnabled!==true)
       throw Error('PRIVATE_VARIANTS_DISABLED');
     validateExperiment(changes);
+    if(signal?.aborted)throw Error('VARIANT_CANCELLED');
     await assertSeparateVariantWorkspace(this.config.buildsDir);
     const result=await this.withRealHeadlessRead(name,async args=>{
       const verified=await simulatePinnedXml({...args,changes,captureXml:true});
@@ -116,8 +117,9 @@ export class Lab {
     });
     const lock=JSON.parse(await readFile(new URL('../docs/UPSTREAM_LOCK.json',import.meta.url),'utf8'));
     const enginePins={pob_engine:lock?.pob_engine?.commit,pob_mcp:lock?.pob_mcp?.commit,luajit:lock?.luajit?.commit};
+    if(signal?.aborted)throw Error('VARIANT_CANCELLED');
     await assertSeparateVariantWorkspace(this.config.buildsDir);
-    return await saveVerifiedVariant({verified:result,sourceSha256:result._internal_source_sha256,changes,enginePins});
+    return await saveVerifiedVariant({verified:result,sourceSha256:result._internal_source_sha256,changes,enginePins,signal});
   }
   // Trusted internal retrieval only: verify checksum before returning a
   // sanitized manifest summary. No public MCP export/list/read operation.
