@@ -75,7 +75,8 @@ test('exclusive creation prevents concurrent writes of the same generated id',as
  try{
    const results=await Promise.allSettled([run(root),run(root)]);
    assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
-   assert.equal(results.filter(r=>r.status==='rejected'&&r.reason?.message==='VARIANT_COLLISION').length,1);
+   assert.equal(results.filter(r=>r.status==='rejected'&&['VARIANT_COLLISION','VARIANT_STORE_BUSY'].includes(r.reason?.message)).length,1);
+   await assert.rejects(run(root),/VARIANT_COLLISION/);
    assert.deepEqual((await readdir(join(root,'variants'))).sort(),['variant-'+id+'.json','variant-'+id+'.xml']);
  }finally{await rm(root,{recursive:true,force:true});}
 });
@@ -120,5 +121,21 @@ test('workspace cannot overlap Builds even if configured by trusted local code',
    await assert.rejects(assertSeparateVariantWorkspace(nested,join(root,'workspace')),/VARIANT_BUILDS_OVERLAP/);
    assert.deepEqual(await readdir(builds),['Source.xml']);
    assert.equal(await readFile(join(builds,'Source.xml'),'utf8'),'<PathOfBuilding/>');
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('cooperating writers cannot race beyond quota; stale lock fails closed',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-quota-race-'));
+ try{
+   const dir=join(root,'variants');await mkdir(dir);
+   for(let i=0;i<49;i++)await writeFile(join(dir,'variant-'+i.toString(16).padStart(32,'0')+'.xml'),'PREEXISTING',{flag:'wx'});
+   const attempts=await Promise.allSettled([run(root),run(root,{idFactory:()=> 'd'.repeat(32)})]);
+   assert.equal(attempts.filter(r=>r.status==='fulfilled').length,1);
+   assert.equal(attempts.filter(r=>r.status==='rejected'&&['VARIANT_STORE_BUSY','VARIANT_CAPACITY_REACHED'].includes(r.reason?.message)).length,1);
+   assert.equal((await readdir(dir)).filter(x=>x.endsWith('.xml')).length,50);
+   assert.ok(!(await readdir(dir)).includes('.write-lock'));
+   await mkdir(join(dir,'.write-lock'));
+   await assert.rejects(run(root,{idFactory:()=> 'e'.repeat(32)}),/VARIANT_STORE_BUSY/);
+   assert.ok((await readdir(dir)).includes('.write-lock'));
  }finally{await rm(root,{recursive:true,force:true});}
 });
