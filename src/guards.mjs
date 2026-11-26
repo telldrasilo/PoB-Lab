@@ -8,6 +8,9 @@ export function safeBuildName(value) {
   if (typeof value !== 'string' || !BUILD.test(value) || value === '.' || value === '..' || basename(value) !== value || value.includes('..')) {
     throw new Error('INVALID_BUILD_NAME');
   }
+  // Win32 device aliases are reserved even when followed by an extension.
+  const stem=value.split('.')[0].trim();
+  if(/^(?:CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])$/i.test(stem))throw Error('INVALID_BUILD_NAME');
   return value;
 }
 

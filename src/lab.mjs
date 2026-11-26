@@ -1,4 +1,4 @@
-import {readdir, lstat, realpath, open, writeFile, readFile, mkdtemp, rm} from 'node:fs/promises';
+import {lstat, realpath, open, writeFile, readFile, mkdtemp, rm} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {TextDecoder} from 'node:util';
 import {createHash} from 'node:crypto';
@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 const HEADLESS_COMPAT_LOADER = fileURLToPath(new URL('../scripts/lua/headless-compat.lua', import.meta.url));
 import {safeBuildName,validateChanges,assertPobXml,MAX_XML_BYTES} from './guards.mjs';
 import {UpstreamClient} from './upstream.mjs';
+import {listBuildNames} from './build-catalog.mjs';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace} from './variant-store.mjs';
 import {inspectVerifiedVariant,listStoredVariants} from './variant-inspect.mjs';
 
@@ -49,8 +50,7 @@ export class Lab {
   status() { if(this.config.readOnlyBridge) return {service:'pob-lab',status:'gateway_ready',engine:'pinned_headless_readonly',can_simulate:this.config.experimentsEnabled===true,adapter_revision:'330-audit-1',lua_enabled:true,security:'loopback_bearer_and_secure_tunnel',limitations:'GUI skill-part and 3.30 numerical parity are not verified; experiments only on isolated copies'};
   return {service:'pob-lab',status:'gateway_ready',engine:'unverified',engine_profile:this.config.approvedEngine || 'none',lua_enabled:this.config.luaEnabled,can_simulate:Boolean(this.config.luaEnabled && this.config.approvedEngine),warning:'A configured engine is NOT proof of PoB GUI parity'}; }
   async list() {
-    const entries=await readdir(this.config.buildsDir,{withFileTypes:true});
-    return (await Promise.all(entries.filter(x=>x.isFile() && x.name.toLowerCase().endsWith('.xml')).slice(0,150).map(async x=>{try{return safeBuildName(x.name);}catch{return null;}}))).filter(Boolean).sort();
+    return listBuildNames(this.config.buildsDir);
   }
   async source(name) {
     const valid=safeBuildName(name), root=await realpath(this.config.buildsDir), file=path.join(root,valid);
