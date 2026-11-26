@@ -84,11 +84,25 @@ async function folder(root){
   await ordinaryDirectory(variants);
   return variants;
 }
+// Rollback only a file whose identity was captured from our exclusive handle.
+// This reduces accidental deletion on path replacement, but is not an atomic
+// unlink-by-handle primitive against a hostile process on Windows.
+async function removeOwnedFile(file,identity){
+  try{
+    const named=await lstat(file).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
+    if(!named)return;
+    if(!identity||!named.isFile()||named.isSymbolicLink()||named.nlink!==1||
+       named.dev!==identity.dev||named.ino!==identity.ino)fail('VARIANT_ROLLBACK_FAILED');
+    await unlink(file);
+  }catch{fail('VARIANT_ROLLBACK_FAILED');}
+}
 async function writeExclusive(file,content,signal){
   abortIfRequested(signal);
   const handle=await open(file,'wx+',0o600);
-  let completed=false;
+  let identity;
   try{
+    identity=await handle.stat();
+    if(!identity.isFile()||identity.nlink!==1)fail('VARIANT_WRITE_MISMATCH');
     await handle.writeFile(content,{signal});
     abortIfRequested(signal);
     await handle.sync();
@@ -109,12 +123,12 @@ async function writeExclusive(file,content,signal){
        before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs||
        after.mtimeMs!==named.mtimeMs||after.ctimeMs!==named.ctimeMs)fail('VARIANT_WRITE_MISMATCH');
     abortIfRequested(signal);
-    await handle.close();completed=true;
-  }finally{
-    if(!completed){
-      await handle.close().catch(()=>{});
-      await unlink(file).catch(()=>{});
-    }
+    await handle.close();
+    return identity;
+  }catch(e){
+    await handle.close().catch(()=>{});
+    await removeOwnedFile(file,identity);
+    throw e;
   }
 }
 const scalar=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
@@ -169,12 +183,19 @@ async function persistVerifiedVariant({verified,sourceSha256,changes,enginePins,
     if(e?.code==='EEXIST')fail('VARIANT_STORE_BUSY');
     throw e;
   }
+  let quarantine=false;
   try{
     abortIfRequested(signal);
     return await persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes,signal});
+  }catch(e){
+    quarantine=e?.message==='VARIANT_ROLLBACK_FAILED';
+    throw e;
   }finally{
-    // Non-recursive removal; a corrupted or replaced lock must fail closed.
-    await rmdir(lock);
+    // Keep the store blocked after uncertain cleanup; manual recovery only.
+    // Non-recursive removal; never remove a nonempty lock.
+    if(!quarantine){
+      try{await rmdir(lock);}catch{fail('VARIANT_LOCK_RELEASE_FAILED');}
+    }
   }
 }
 async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes,signal}){
@@ -203,21 +224,24 @@ async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,veri
     observed_numeric_change:verified.observed_numeric_change===true,
     warnings:['GUI_PARITY_UNVERIFIED'],
   };
-  let xmlCreated=false,metadataCreated=false;
+  let xmlIdentity,metadataIdentity;
   try{
     await ordinaryDirectory(directory);
-    await writeExclusive(xmlFile,bytes,signal);xmlCreated=true;
+    xmlIdentity=await writeExclusive(xmlFile,bytes,signal);
     abortIfRequested(signal);
     await ordinaryDirectory(directory);
-    await writeExclusive(metaFile,Buffer.from(JSON.stringify(metadata)+'\n','utf8'),signal);metadataCreated=true;
+    metadataIdentity=await writeExclusive(metaFile,Buffer.from(JSON.stringify(metadata)+'\n','utf8'),signal);
     abortIfRequested(signal);
     return {status:'PRIVATE_VARIANT_STORED',id,sha256:metadata.xml_sha256,bytes:bytes.length,
       verification:metadata.evidence,gui_parity:'UNVERIFIED',
       source_sha256:sourceSha256,engine_pins:{...enginePins},summary:metadata.stats};
   }catch(e){
-    // Do not leave half-created variants; never unlink an existing collision.
-    if(metadataCreated)await unlink(metaFile).catch(()=>{});
-    if(xmlCreated)await unlink(xmlFile).catch(()=>{});
+    // Attempt both cleanups even when one fails. Never unlink a collision.
+    let rollbackFailed=e?.message==='VARIANT_ROLLBACK_FAILED';
+    for(const [file,identity] of [[metaFile,metadataIdentity],[xmlFile,xmlIdentity]]){
+      if(identity)try{await removeOwnedFile(file,identity);}catch{rollbackFailed=true;}
+    }
+    if(rollbackFailed)fail('VARIANT_ROLLBACK_FAILED');
     if(e?.code==='EEXIST')fail('VARIANT_COLLISION');
     throw e;
   }

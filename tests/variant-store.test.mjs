@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,readFile,readdir,writeFile,mkdir,symlink,stat} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,readdir,writeFile,mkdir,symlink,stat,open} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace,normalizeVariantStorageError} from '../src/variant-store.mjs';
@@ -182,5 +182,57 @@ test('non-directory workspace and manifest collision cannot overwrite any existi
   await assert.rejects(run(root),/VARIANT_COLLISION/);
   assert.equal(await readFile(existing,'utf8'),'DO NOT CHANGE');
   assert.deepEqual(await readdir(variants),['variant-'+id+'.json']);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('partial writes on XML or manifest fail closed and roll back actual files',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-partial-'));
+ try{
+  const previous=await run(root,{idFactory:()=> 'd'.repeat(32)});
+  const dir=join(root,'variants'),names=(await readdir(dir)).sort();
+  const originalBytes=await Promise.all(names.map(n=>readFile(join(dir,n))));
+  const probe=await open(join(root,'probe'),'wx+');
+  const proto=Object.getPrototypeOf(probe),original=proto.writeFile;
+  await probe.close();
+  for(const [stage,code,expected] of [[1,'ENOSPC','VARIANT_STORAGE_FULL'],[2,'EDQUOT','VARIANT_STORAGE_FULL'],[2,'EACCES','VARIANT_ACCESS_DENIED'],[1,'EPERM','VARIANT_ACCESS_DENIED'],[2,'ABORT_ERR','VARIANT_CANCELLED']]){
+   const controller=new AbortController();
+   let calls=0;
+   const mock=t.mock.method(proto,'writeFile',async function(data,options){
+    if(++calls!==stage)return original.call(this,data,options);
+    // Real partial bytes in the exclusive output file, followed by a synthetic
+    // filesystem failure or abort. No actual disk filling or ACL changes.
+    await this.write(Buffer.from(data).subarray(0,8),0,8,0);
+    if(code==='ABORT_ERR')controller.abort('PRIVATE-REASON');
+    throw Object.assign(new Error('PRIVATE-PATH'),{code});
+   });
+   try{
+    await assert.rejects(run(root,{signal:controller.signal}),e=>e.message===expected);
+    assert.equal(calls,stage);
+   }finally{mock.mock.restore();}
+   assert.deepEqual((await readdir(dir)).sort(),names);
+   assert.deepEqual(await Promise.all(names.map(n=>readFile(join(dir,n)))),originalBytes);
+   assert.equal(previous.status,'PRIVATE_VARIANT_STORED');
+  }
+  // Writer lock released after successful rollback, so a retry can succeed.
+  assert.equal((await run(root)).status,'PRIVATE_VARIANT_STORED');
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('uncertain rollback retains the writer lock for manual recovery',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-quarantine-'));
+ try{
+  const probe=await open(join(root,'probe'),'wx+');
+  const proto=Object.getPrototypeOf(probe);
+  await probe.close();
+  const mock=t.mock.method(proto,'stat',async function(){
+   throw Object.assign(new Error('PRIVATE-PATH'),{code:'EIO'});
+  });
+  try{
+   await assert.rejects(run(root),e=>e.message==='VARIANT_ROLLBACK_FAILED');
+  }finally{mock.mock.restore();}
+  const dir=join(root,'variants');
+  assert.deepEqual((await readdir(dir)).sort(),['.write-lock','variant-'+id+'.xml']);
+  await assert.rejects(run(root,{idFactory:()=> 'e'.repeat(32)}),/VARIANT_STORE_BUSY/);
+  assert.ok((await readdir(dir)).includes('.write-lock'));
  }finally{await rm(root,{recursive:true,force:true});}
 });
