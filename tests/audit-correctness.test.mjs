@@ -9,13 +9,14 @@ import {mkdtemp,writeFile,readFile,rm,link} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 test('adapter patch exact and fails closed',()=>{
- const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)';
+ const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)\n        entry.raw = it.raw';
  const result=adaptOps(s);
  assert.match(result,/slot.active = active/);
  assert.match(result,/entry.savedActive/);
  assert.match(result,/effectiveMainSkill/);
  assert.match(result,/slotName = change.slot, noAutoEquip = true/);
  assert.match(result,/IsItemValidForSlot\(item, params.slotName\)/);
+ assert.match(result,/entry.canonicalRaw = it:BuildRaw\(\)/);
  assert.match(result,/env.player.mainSkill/);
  assert.match(result,/part = finite\(s.skillPart\)/);
  assert.match(result,/if selId > 0 and slotCtrl\.controls and slotCtrl\.controls\.activate then/);
@@ -90,11 +91,12 @@ test('tree transitions reject silently dropped or added nodes and changed retain
  assert.deepEqual(assertRequestedTreeDelta(b,b,{addNodes:[1],removeNodes:[999]}),{added:[],removed:[]});
 });
 test('unrelated equipment comparison detects auto-equip, removal, raw and activation drift',()=>{
- const ring={slot:'Ring 1',id:1,raw:'PRIVATE-MOD'},flask={slot:'Flask 1',id:2,active:true,savedActive:true};
+ const ring={slot:'Ring 1',id:1,raw:'imported',canonicalRaw:'PRIVATE-MOD'},flask={slot:'Flask 1',id:2,canonicalRaw:'flask',active:true,savedActive:true};
  const prior=[ring,flask,{slot:'Ring 2',id:0}];
- const target={slot:'Ring 2',id:3,raw:'replacement'};
- assert.doesNotThrow(()=>assertUnrelatedEquipmentUnchanged(prior,[target,ring,flask],'Ring 2'));
- for(const next of [[target,flask],[target,{...ring,raw:'changed'},flask],[target,ring,{...flask,savedActive:false}],[target,ring,flask,{slot:'Ring 3',id:3}]]){
+ const target={slot:'Ring 2',id:3,canonicalRaw:'replacement'};
+ assert.doesNotThrow(()=>assertUnrelatedEquipmentUnchanged(prior,[target,{...ring,raw:'normalized'},flask],'Ring 2'));
+ assert.throws(()=>assertUnrelatedEquipmentUnchanged(prior,[target,{...ring,canonicalRaw:undefined},flask],'Ring 2'),/ITEM_READBACK_MISMATCH/);
+ for(const next of [[target,flask],[target,{...ring,canonicalRaw:'changed'},flask],[target,ring,{...flask,savedActive:false}],[target,ring,flask,{slot:'Ring 3',id:3,canonicalRaw:'replacement'}]]){
   assert.throws(()=>assertUnrelatedEquipmentUnchanged(prior,next,'Ring 2'),e=>e.message==='ITEM_UNREQUESTED_SLOT_CHANGE');
  }
 });

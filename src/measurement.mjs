@@ -38,7 +38,8 @@ export function assertUnrelatedEquipmentUnchanged(before,after,target){
   const out=new Map();
   for(const i of items){
    if(typeof i?.slot!=='string'||out.has(i.slot))throw Error('ITEM_READBACK_MISMATCH');
-   out.set(i.slot,Number(i.id)>0?[i.id,i.name,i.baseName,i.raw,i.active,i.savedActive]:null);
+   if(Number(i.id)>0&&typeof i.canonicalRaw!=='string')throw Error('ITEM_READBACK_MISMATCH');
+   out.set(i.slot,Number(i.id)>0?[i.id,i.name,i.baseName,i.canonicalRaw,i.active,i.savedActive]:null);
   }
   return out;
  };

@@ -10,6 +10,8 @@ import {pinnedBridgeEnvironment} from '../src/child-env.mjs';
 import {simulatePinnedXml} from '../src/simulation.mjs';
 import {inspectPinnedXml,numericFields} from '../src/read-engine.mjs';
 import {assertComparableBaseline} from '../src/baseline-context.mjs';
+import {PinnedTransport} from '../src/pinned-transport.mjs';
+import {assertUnrelatedEquipmentUnchanged} from '../src/measurement.mjs';
 import {Lab} from '../src/lab.mjs';
 import {DEFAULT_VARIANT_WORKSPACE} from '../src/variant-store.mjs';
 const upstreamRoot=process.cwd();
@@ -21,6 +23,22 @@ const config={upstreamRoot,pobPath:process.env.POB_PATH,pobCmd:process.env.POB_C
 const item=['Rarity: RARE','Smoke Jacket','Quilted Jacket','Item Level: 84','Quality: 20','LevelReq: 72','Implicits: 0','+500 to maximum Life','+50% to Cold Resistance','+50% to Lightning Resistance'].join('\n');
 const call=changes=>simulatePinnedXml({xml:bytes.toString('utf8'),config,scratchDir:dir,changes});
 try {
+ // Prove the suspected cause with a real no-op serialization before any edit.
+ // Only synthetic public fixture; no raw item text or private data in logs.
+ const probeDir=await mkdtemp(join(dir,'save-normalization-'));
+ const probe=new PinnedTransport({config,adapterPath:await prepareAdapter(upstreamRoot,probeDir),scratchDir:probeDir});
+ try{
+  await probe.start();await probe.loadBuildXml(bytes.toString('utf8'),'Public serialization fixture');
+  const beforeStats=await probe.getStats(numericFields),beforeItems=await probe.getItems();
+  await probe.exportBuildXml();
+  const afterStats=await probe.getStats(numericFields),afterItems=await probe.getItems();
+  const rawDrift=beforeItems.filter(a=>Number(a.id)>0&&afterItems.some(b=>b.slot===a.slot&&b.id===a.id&&b.raw!==a.raw)).length;
+  console.log('REAL_SAVE_RAW_REPRESENTATION_DRIFT_COUNT:'+rawDrift);
+  assert.ok(rawDrift>0,'Expected actual imported raw serialization drift');
+  assertUnrelatedEquipmentUnchanged(beforeItems,afterItems,null);
+  assertComparableBaseline(beforeStats,afterStats,numericFields);
+  console.log('REAL_SAVE_CANONICAL_EQUIPMENT_AND_NUMERIC_PARITY_PASSED');
+ }finally{await probe.stop();}
  const result=await call([{type:'equip_item',slot:'Body Armour',item_text:item}]);
  assert.equal(result.status,'MEASURED_PRIVATE_COPY');
  assert.ok(result.candidate.Life>result.baseline.Life,'Life must increase');
@@ -29,7 +47,7 @@ try {
  assert.equal(result.evidence[0].base,'Quilted Jacket');
  console.log('REAL_ITEM_DELTA: '+JSON.stringify({life:[result.baseline.Life,result.candidate.Life],ehp:[result.baseline.TotalEHP,result.candidate.TotalEHP]}));
  // Empty Ring 1 in the synthetic fixture, then replace Ring 2 only.
- const emptyRing=bytes.toString('utf8').replace(/(<Slot name="Ring 1" itemId=")\d+("\/>)/,(_m,a,b)=>a+'0'+b);
+ const emptyRing=bytes.toString('utf8').replace(/(<Slot name="Ring 1" itemId=")\d+("\/>)/g,(_m,a,b)=>a+'0'+b);
  assert.notEqual(emptyRing,bytes.toString('utf8'));
  const ring=['Rarity: RARE','Smoke Ring','Ruby Ring','Item Level: 84','Implicits: 0','+50 to maximum Life'].join('\n');
  const ringTrial=await simulatePinnedXml({xml:emptyRing,config,scratchDir:dir,changes:[{type:'equip_item',slot:'Ring 2',item_text:ring}]});

@@ -67,9 +67,14 @@ const checkedAddItem=`  -- Explicit bounded batch target, never auto-equip elsew
     end
   end
 `+addItemMarker;
+// Pinned ItemsTab:Save calls BuildAndParseRaw on every item during the
+// upstream rollback snapshot. Compare the same engine serialization on both
+// sides, not stale imported raw text. BuildRaw itself only builds local lines.
+const rawItemMarker='        entry.raw = it.raw';
 export function adaptOps(source){
   const adapted=exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement),skillMarker,skillExtra);
-  return exactOnce(exactOnce(adapted,batchEquipMarker,batchEquipMarker.replace('slotName = change.slot','slotName = change.slot, noAutoEquip = true')),addItemMarker,checkedAddItem);
+  const checked=exactOnce(exactOnce(adapted,batchEquipMarker,batchEquipMarker.replace('slotName = change.slot','slotName = change.slot, noAutoEquip = true')),addItemMarker,checkedAddItem);
+  return exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()');
 }
 // The pinned Lua protocol is sequential but has no reply identifier. Add an
 // opaque per-request echo only to our disposable adapter. Test-only upstream

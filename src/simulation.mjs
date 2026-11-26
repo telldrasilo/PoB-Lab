@@ -187,7 +187,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
   const changedStats=delta(before.stats,after.stats);
   const changedSlots=after.items.filter(i=>{
     const old=before.items.find(o=>o.slot===i.slot);
-    return (old?.id??0)!==(i.id??0)||(old?.active??false)!==(i.active??false)||old?.raw!==i.raw;
+    return (old?.id??0)!==(i.id??0)||(old?.active??false)!==(i.active??false)||old?.canonicalRaw!==i.canonicalRaw;
   }).map(i=>String(i.slot).slice(0,80));
   const exportExpected=captureXml?await reimportSnapshot(client,after):null;
   const exportedXml=captureXml?await client.exportBuildXml():null;
