@@ -2,7 +2,7 @@
 import {assertPobXml} from './guards.mjs';
 import {PinnedTransport} from './pinned-transport.mjs';
 import {numericFields} from './read-engine.mjs';
-import {baselineContext,measurementRuntime,projectBaselineStats} from './baseline-context.mjs';
+import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 import {prepareAdapter} from './adapter.mjs';
 import {scenarioOf,treeDiff,masterySelections,dpsDetails} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
@@ -201,11 +201,12 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
   let result;
   try{await client.start();result=await runExperiment(client,xml,changes,{captureXml,includeBaselineContext:true});result.measurement_runtime=runtime;}
   finally{await client.stop();}
+  assertMeasurementRuntimeStable(runtime,await measurementRuntime(config,adapterPath));
   if(!captureXml||result.status!=='MEASURED_PRIVATE_COPY')return result;
   // A second fresh PoB process must reproduce the serialized candidate,
   // independent of the state of the mutation process.
   const verifierAdapter=await prepareAdapter(config.upstreamRoot,scratchDir);
-  if(digestObject(await measurementRuntime(config,verifierAdapter))!==digestObject(runtime))throw Error('MEASUREMENT_RUNTIME_CHANGED');
+  assertMeasurementRuntimeStable(runtime,await measurementRuntime(config,verifierAdapter));
   const verifier=new PinnedTransport({config,adapterPath:verifierAdapter,scratchDir});
   try{
     await verifier.start();
@@ -227,10 +228,10 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
       ascendancy_id:expected.tree?.ascendClassId??null,
       secondary_ascendancy_id:expected.tree?.secondaryAscendClassId??null,
     };
-    if(digestObject(await measurementRuntime(config,verifierAdapter))!==digestObject(runtime))throw Error('MEASUREMENT_RUNTIME_CHANGED');
     result._internal_changes_sha256=changesDigest;
     delete result._internal_export_expected;
     result.export_verification={...result.export_verification,status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS'};
-    return result;
   }finally{await verifier.stop();}
+  assertMeasurementRuntimeStable(runtime,await measurementRuntime(config,verifierAdapter));
+  return result;
 }

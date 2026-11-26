@@ -8,7 +8,7 @@ import {extractEquipmentSignals} from './item-signals.mjs';
 import {prepareAdapter} from './adapter.mjs';
 import {validateQuery,research} from './research.mjs';
 import {scenarioOf,dpsDetails,masterySelections} from './measurement.mjs';
-import {baselineContext,measurementRuntime,projectBaselineStats} from './baseline-context.mjs';
+import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 
 export const numericFields=[
   'TotalDPS','CombinedDPS','FullDPS','AverageDamage','Speed','CritChance','CritMultiplier',
@@ -63,6 +63,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
   const adapterPath=await prepareAdapter(config.upstreamRoot,scratchDir);
   const runtime=await measurementRuntime(config,adapterPath);
   const client=new PinnedTransport({config,adapterPath,scratchDir});
+  let result;
   try{
     await client.start();
     const load=await client.loadBuildXml(xml,'PoB Lab MCP read-only copy');
@@ -111,7 +112,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
         enabled:gem.enabled!==false
       }))
     }));
-    return {
+    result = {
       source:'real_pinned_headless',
       file:sourceName, // basename only, supplied via allowlisted user selection
       status:'MEASURED_READ_ONLY',
@@ -154,4 +155,6 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
   }finally{
     await client.stop();
   }
+  assertMeasurementRuntimeStable(runtime,await measurementRuntime(config,adapterPath));
+  return result;
 }

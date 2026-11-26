@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {baselineContext,projectBaselineStats,assertComparableBaseline,sha256} from '../src/baseline-context.mjs';
+import {baselineContext,projectBaselineStats,assertComparableBaseline,sha256,measurementRuntime,assertMeasurementRuntimeStable} from '../src/baseline-context.mjs';
 import {Lab} from '../src/lab.mjs';
-import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const state=()=>({info:{level:90},tree:{treeVersion:'3_30',nodes:[1,2]},skills:{mainSocketGroup:1,groups:[{index:1,mainActiveSkill:2,label:'private skill'}]},items:[{slot:'Flask 1',id:3,active:false,savedActive:false,raw:'private raw'}],config:{enemyLevel:84,customMods:'private config'},specs:{specs:[{index:2,active:true,title:'private spec'}]},sets:{itemSets:[{id:3,active:true}]}});
@@ -64,4 +64,26 @@ test('actual engine selection metadata and quarantine on uncertain close',async(
   await assert.rejects(()=>lab.withRealHeadlessRead('Synthetic.xml',async()=>assert.fail('engine reopened')),/ENGINE_QUARANTINED/);
   assert.equal(await readFile(file,'utf8'),'<PathOfBuilding/>');
  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+
+test('measurement fingerprint detects actual executable and adapter changes without paths',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-runtime-fingerprint-'));
+ try{
+  const services=join(root,'build','services');await mkdir(services,{recursive:true});
+  const adapterPath=join(root,'adapter.lua'),compatLoader=join(root,'loader.lua'),pobCmd=join(root,'engine.bin');
+  for(const file of [adapterPath,compatLoader,pobCmd,join(root,'pob_ops.lua'),join(root,'pob_compat.lua'),join(services,'statWeights.js')])await writeFile(file,'synthetic');
+  const config={upstreamRoot:root,compatLoader,pobCmd};
+  const a=await measurementRuntime(config,adapterPath);
+  assertMeasurementRuntimeStable(a,await measurementRuntime(config,adapterPath));
+  assert.ok(!JSON.stringify(a).includes(root));
+  await writeFile(pobCmd,'modified binary');
+  const b=await measurementRuntime(config,adapterPath);
+  assert.throws(()=>assertMeasurementRuntimeStable(a,b),/MEASUREMENT_RUNTIME_CHANGED/);
+  await writeFile(adapterPath,'modified adapter');
+  assert.throws(()=>assertMeasurementRuntimeStable(b,{...b,bridge_adapter_sha256:'0'.repeat(64)}),/MEASUREMENT_RUNTIME_CHANGED/);
+  assert.notEqual((await measurementRuntime(config,adapterPath)).bridge_adapter_sha256,b.bridge_adapter_sha256);
+  await writeFile(pobCmd,'');
+  await assert.rejects(measurementRuntime(config,adapterPath),/MEASUREMENT_RUNTIME_INVALID/);
+ }finally{await rm(root,{recursive:true,force:true});}
 });

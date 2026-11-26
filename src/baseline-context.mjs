@@ -1,6 +1,6 @@
 // Comparable, bounded metadata; never return raw config, item text or paths.
 import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {readFile,open} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 export const sha256=value=>createHash('sha256').update(value).digest('hex');
 const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);
@@ -35,15 +35,37 @@ export function baselineContext({info,tree,skills,items,config,specs,sets}){
   selection_sha256:sha256(stable({skills:skills??null,tree:tree??null,specs:specs??null,sets:sets??null,items:arr(items).slice().sort((a,b)=>String(a.slot)<String(b.slot)?-1:String(a.slot)>String(b.slot)?1:0)}))};
  return context;
 }
+// Hash the configured executable with a bounded handle read. This is not
+// proof of the loaded native libraries or the complete engine source tree.
+async function executableDigest(file){
+ const handle=await open(file,'r');
+ try{
+  const before=await handle.stat();
+  if(!before.isFile()||before.size<1||before.size>32*1024*1024)throw Error('MEASUREMENT_RUNTIME_INVALID');
+  const hash=createHash('sha256'),buf=Buffer.alloc(64*1024);
+  let offset=0;
+  while(offset<before.size){
+   const {bytesRead}=await handle.read(buf,0,Math.min(buf.length,before.size-offset),offset);
+   if(!bytesRead)throw Error('MEASUREMENT_RUNTIME_CHANGED');
+   hash.update(buf.subarray(0,bytesRead));offset+=bytesRead;
+  }
+  const after=await handle.stat();
+  if(before.dev!==after.dev||before.ino!==after.ino||before.size!==after.size||before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs)throw Error('MEASUREMENT_RUNTIME_CHANGED');
+  return hash.digest('hex');
+ }finally{await handle.close();}
+}
+export function assertMeasurementRuntimeStable(before,after){
+ if(stable(before)!==stable(after))throw Error('MEASUREMENT_RUNTIME_CHANGED');
+}
 // Configured source pins are NOT runtime attestation. Hash actual selected
 // bridge/adapter/loader bytes and gateway modules; no filesystem path escapes.
 export async function measurementRuntime(config,adapterPath){
  const lock=JSON.parse(await readFile(new URL('../docs/UPSTREAM_LOCK.json',import.meta.url),'utf8'));
  const pins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,/^[a-f0-9]{40}$/.test(lock[k]?.commit??'')?lock[k].commit:null]));
- const modules=['baseline-context.mjs','variant-provenance.mjs','pinned-transport.mjs','lab.mjs','read-engine.mjs','simulation.mjs','measurement.mjs','adapter.mjs','child-env.mjs','export-parity.mjs','research.mjs','stat-weights.mjs','guards.mjs','xml-budget.mjs'];
+ const modules=['baseline-context.mjs','variant-provenance.mjs','pinned-transport.mjs','lab.mjs','read-engine.mjs','simulation.mjs','measurement.mjs','adapter.mjs','child-env.mjs','export-parity.mjs','research.mjs','stat-weights.mjs','guards.mjs','xml-budget.mjs','item-signals.mjs'];
  const gateway=await Promise.all(modules.map(async name=>[name,sha256(await readFile(new URL(name,import.meta.url)))]));
  const bridge=await Promise.all([join(config.upstreamRoot,'build','services','statWeights.js'),adapterPath,join(dirname(adapterPath),'pob_ops.lua'),join(dirname(adapterPath),'pob_compat.lua'),config.compatLoader].map(async file=>sha256(await readFile(file))));
- return {declared_pins:pins,gateway_measurement_sha256:sha256(stable(gateway)),bridge_adapter_sha256:sha256(stable(bridge)),node:process.version,platform:process.platform,attestation:'DECLARED_PINS_AND_SELECTED_FILE_DIGESTS_NOT_FULL_RUNTIME_ATTESTATION'};
+ return {declared_pins:pins,gateway_measurement_sha256:sha256(stable(gateway)),bridge_adapter_sha256:sha256(stable([...bridge,await executableDigest(config.pobCmd)])),node:process.version,platform:process.platform,attestation:'DECLARED_PINS_AND_SELECTED_FILE_DIGESTS_NOT_FULL_RUNTIME_ATTESTATION'};
 }
 export function assertComparableBaseline(a,b,fields){
  for(const k of fields){
