@@ -9,7 +9,7 @@ import {prepareAdapter} from '../src/adapter.mjs';
 import {pinnedBridgeEnvironment} from '../src/child-env.mjs';
 import {simulatePinnedXml} from '../src/simulation.mjs';
 import {inspectPinnedXml,numericFields} from '../src/read-engine.mjs';
-import {assertComparableBaseline} from '../src/baseline-context.mjs';
+import {assertComparableBaseline,projectBaselineStats} from '../src/baseline-context.mjs';
 import {PinnedTransport} from '../src/pinned-transport.mjs';
 import {assertUnrelatedEquipmentUnchanged} from '../src/measurement.mjs';
 import {Lab} from '../src/lab.mjs';
@@ -36,7 +36,7 @@ try {
   console.log('REAL_SAVE_RAW_REPRESENTATION_DRIFT_COUNT:'+rawDrift);
   assert.ok(rawDrift>0,'Expected actual imported raw serialization drift');
   assertUnrelatedEquipmentUnchanged(beforeItems,afterItems,null);
-  assertComparableBaseline(beforeStats,afterStats,numericFields);
+  assertComparableBaseline(projectBaselineStats(beforeStats,numericFields),projectBaselineStats(afterStats,numericFields),numericFields);
   console.log('REAL_SAVE_CANONICAL_EQUIPMENT_AND_NUMERIC_PARITY_PASSED');
  }finally{await probe.stop();}
  const result=await call([{type:'equip_item',slot:'Body Armour',item_text:item}]);
