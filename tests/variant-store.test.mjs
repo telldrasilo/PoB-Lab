@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,readFile,readdir,writeFile,mkdir,symlink,stat,open} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,readdir,writeFile,mkdir,symlink,stat,open,rmdir} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {inspectVerifiedVariant,listStoredVariants} from '../src/variant-inspect.mjs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace,normalizeVariantStorageError} from '../src/variant-store.mjs';
@@ -255,4 +258,72 @@ test('reject inconsistent measured provenance before creating any workspace file
   await assert.rejects(run(root,{changes:[{type:'set_level',level:90,secret:'private'}]}),/VARIANT_INVALID_PROVENANCE/);
   assert.deepEqual(await readdir(root),[]);
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('actual child termination during XML and manifest writes leaves store quarantined', {timeout:30000}, async()=>{
+ for(const stage of [1,2]){
+  const root=await mkdtemp(join(tmpdir(),'pob-store-crash-'));
+  let child,closed;
+  try{
+   const oldId='d'.repeat(32),previous=await run(root,{idFactory:()=>oldId});
+   const dir=join(root,'variants'),oldNames=(await readdir(dir)).sort();
+   const oldBytes=await Promise.all(oldNames.map(n=>readFile(join(dir,n))));
+   // Child executes the actual production writer. Inject a deterministic
+   // pause after real partial bytes, then kill the process from the parent.
+   // No OS crash, disk filling, real player builds or production hook.
+   const code=`
+import {open} from 'node:fs/promises';
+import {saveVerifiedVariant} from ${JSON.stringify(new URL('../src/variant-store.mjs',import.meta.url).href)};
+const args=JSON.parse(process.argv[1]),stage=Number(process.argv[2]);
+const h=await open(process.argv[3],'wx+'),proto=Object.getPrototypeOf(h);
+await h.close();
+const original=proto.writeFile;
+let calls=0;
+proto.writeFile=async function(data,options){
+ if(++calls!==stage)return original.call(this,data,options);
+ await this.write(Buffer.from(data).subarray(0,8),0,8,0);
+ await this.sync();
+ process.stdout.write('PARTIAL_READY\\n');
+ await new Promise(()=>setInterval(()=>{},1000));
+};
+await saveVerifiedVariant({...args,idFactory:()=>${JSON.stringify(id)}});
+process.exitCode=9;
+`;
+   const args={verified:verified(),sourceSha256,enginePins,changes,workspaceDir:root};
+   child=spawn(process.execPath,['--input-type=module','-e',code,JSON.stringify(args),String(stage),join(root,'probe')],{stdio:['ignore','pipe','pipe'],windowsHide:true});
+   closed=once(child,'close');
+   // Avoid a dangling rejected promise if spawn fails before ready.
+   closed.catch(()=>{});
+   let timer;
+   try{
+    await Promise.race([new Promise((resolve,reject)=>{
+     let output='';
+     child.stdout.on('data',data=>{output+=data.toString();if(output.includes('PARTIAL_READY'))resolve();});
+     child.once('error',reject);
+     child.once('close',()=>reject(Error('child exited before partial write')));
+     child.stderr.resume();
+    }),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('child did not reach partial write')),8000);})]);
+   }finally{clearTimeout(timer);}
+   assert.ok(child.kill('SIGKILL'));
+   const [exitCode,signal]=await closed;
+   assert.ok(signal==='SIGKILL'||exitCode!==0,'child cannot report a successful write');
+   const names=(await readdir(dir)).sort();
+   assert.ok(names.includes('.write-lock'));
+   assert.ok(names.includes('variant-'+id+'.xml'));
+   assert.equal(names.includes('variant-'+id+'.json'),stage===2);
+   await assert.rejects(run(root,{idFactory:()=> 'e'.repeat(32)}),/VARIANT_STORE_BUSY/);
+   await assert.rejects(inspectVerifiedVariant(oldId,{workspaceDir:root}),/VARIANT_STORE_BUSY/);
+   await assert.rejects(listStoredVariants({workspaceDir:root}),/VARIANT_STORE_BUSY/);
+   assert.deepEqual(await Promise.all(oldNames.map(n=>readFile(join(dir,n)))),oldBytes);
+   // Simulated offline operator action: child demonstrably stopped. Removing
+   // just its empty lock must not turn the partial pair into a valid variant.
+   await rmdir(join(dir,'.write-lock'));
+   await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),stage===1?/VARIANT_INCOMPLETE/:/VARIANT_BAD_METADATA/);
+   assert.equal((await inspectVerifiedVariant(oldId,{workspaceDir:root})).sha256,previous.sha256);
+  }finally{
+   if(child&&child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');
+   if(closed)await closed.catch(()=>{});
+   await rm(root,{recursive:true,force:true});
+  }
+ }
 });
