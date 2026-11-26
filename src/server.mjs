@@ -25,10 +25,21 @@ const methodNames=new Set(['initialize','notifications/initialized','ping','tool
 const isObject=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
 const noExtra=(obj,keys)=>isObject(obj)&&Object.keys(obj).every(k=>keys.includes(k));
 
-export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false}) {
+export const MAX_RPC_BYTES=65536;
+export const MAX_ACTIVE_RPC=8;
+export const RPC_BODY_DEADLINE_MS=15000;
+
+export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
+  maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
+  if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
+     !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
+    throw Error('INVALID_RPC_LIMITS');
   const activeTools=experimentsEnabled?[...tools,experimentTool]:tools;
+  let activeRpc=0;
   return async(req,res)=>{
+    let admitted=false;
     const send=(status,body,headers={})=>{
+      if(res.destroyed||res.writableEnded)return;
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8',
         'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});
       res.end(body===null?'':JSON.stringify(body));
@@ -43,13 +54,25 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       // If present, it must equal the explicitly configured origin.
       if(req.headers.origin && req.headers.origin!==allowedOrigin)
         return send(403,{error:'ORIGIN_NOT_ALLOWED'});
+      // Bound the number of accepted bodies and in-flight operations together.
+      // A disconnected client does not release admission until its work ends.
+      if(activeRpc>=maxActiveRpc)return send(503,{error:'RPC_BUSY'},{Connection:'close'});
+      activeRpc++;admitted=true;
+      if(Number(req.headers['content-length'])>MAX_RPC_BYTES)
+        return send(413,{error:'BODY_TOO_LARGE'},{Connection:'close'});
       let bytes=0;
       const chunks=[];
-      for await(const chunk of req){
-        bytes+=chunk.length;
-        if(bytes>65536)return send(413,{error:'BODY_TOO_LARGE'});
-        chunks.push(chunk);
-      }
+      // Absolute body deadline, not a resettable inactivity timeout. Close a
+      // stalled connection rather than leaving a request/engine slot occupied.
+      const bodyTimer=setTimeout(()=>req.destroy(),bodyDeadlineMs);
+      try{
+        for await(const chunk of req.iterator({destroyOnReturn:false})){
+          bytes+=chunk.length;
+          if(bytes>MAX_RPC_BYTES)return send(413,{error:'BODY_TOO_LARGE'},{Connection:'close'});
+          chunks.push(chunk);
+        }
+      }finally{clearTimeout(bodyTimer);}
+      if(!req.complete||req.aborted||res.destroyed)return;
       let msg;
       try{msg=decodeRpcBody(Buffer.concat(chunks));}
       catch{return send(400,{error:'INVALID_JSON'});}
@@ -104,9 +127,10 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         return ok({isError:true,content:[{type:'text',text:safe}]});
       }
     }catch{
+      if(res.destroyed||req.aborted)return;
       if(!res.headersSent)return send(500,{error:'SERVER_ERROR'});
       res.end();
-    }
+    }finally{if(admitted)activeRpc--;}
   };
 }
 export function configFromEnv(env=process.env){
@@ -130,7 +154,10 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const port=Number(process.env.POBLAB_PORT||8765);
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
-  const server=http.createServer(createHandler({
+  // Bound incomplete headers and bodies at the actual loopback server too.
+  // requestTimeout covers reception, not the duration of a PoB calculation.
+  const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
+    connectionsCheckingInterval:1000},createHandler({
     lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled
   }));
   server.listen(port,'127.0.0.1',()=>{

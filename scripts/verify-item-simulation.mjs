@@ -214,7 +214,13 @@ try {
  const isolatedSource=join(isolatedBuilds,'Synthetic.xml');
  await writeFile(isolatedSource,bytes,{flag:'wx'});
  const lab=new Lab({...config,buildsDir:isolatedBuilds,experimentsEnabled:true,privateVariantsEnabled:true,readOnlyBridge:true});
- const labFirst=await lab.inspect('Synthetic.xml');
+ const callerQuery={stat_fields:['Life']};
+ const pendingInspection=lab.inspect('Synthetic.xml',callerQuery);
+ callerQuery.stat_fields[0]='ThisStatDoesNotExist';
+ const labFirst=await pendingInspection;
+ assert.equal(labFirst.research.stats.Life,labFirst.stats.Life);
+ assert.equal(Object.hasOwn(labFirst.research.stats,'ThisStatDoesNotExist'),false);
+ console.log('REAL_INSPECTION_QUERY_SNAPSHOT_PASSED');
  const requested=[{type:'set_level',level:50}];
  const pendingTrial=lab.simulateCandidate('Synthetic.xml',requested);
  requested[0].level=51; // Trusted in-process caller mutation during source read.

@@ -13,6 +13,7 @@ const HEADLESS_COMPAT_LOADER = fileURLToPath(new URL('../scripts/lua/headless-co
 import {safeBuildName,validateChanges,assertPobXml,MAX_XML_BYTES} from './guards.mjs';
 import {UpstreamClient} from './upstream.mjs';
 import {listBuildNames} from './build-catalog.mjs';
+import {validateQuery} from './research.mjs';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace} from './variant-store.mjs';
 import {inspectVerifiedVariant,listStoredVariants} from './variant-inspect.mjs';
 
@@ -142,7 +143,11 @@ export class Lab {
     return listStoredVariants({limit});
   }
   async inspect(name,query={}) {
-    if(this.config.readOnlyBridge)return this.withRealHeadlessRead(name,args=>inspectPinnedXml({...args,query}));
+    if(this.config.readOnlyBridge){
+      // Capture the validated query before awaiting source or engine work.
+      validateQuery(query);query=structuredClone(query);
+      return this.withRealHeadlessRead(name,args=>inspectPinnedXml({...args,query}));
+    }
     return this.withIsolatedBuild(name, async client => {
       const xml=await client.tool('analyze_build',{build_name:name});
       if(!this.config.luaEnabled) return {source:'xml_only',build_name:name,result:xml,warning:'XML stats may be cached; not a recalculation'};
