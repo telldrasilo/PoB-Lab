@@ -26,6 +26,12 @@ The internal `saveCandidateVariant(name, changes, {signal})` accepts an optional
 
 For storage, `VARIANT_CANCELLED`, `VARIANT_STORAGE_FULL` (ENOSPC/EDQUOT), `VARIANT_ACCESS_DENIED` (EACCES/EPERM) and `VARIANT_IO_ERROR` are sanitized internal outcomes rather than exceptions echoing private filesystem paths. Unit tests exercise aborted-before-write behavior, collision rollback and actual partial file writes followed by deterministic synthetic ENOSPC/EDQUOT/EACCES/EPERM/abort errors at XML or manifest write stages. These are not real Windows ACL, physical disk-full or crash tests. Rollback checks the file identity captured from the exclusive handle before unlinking; if cleanup cannot be established, `VARIANT_ROLLBACK_FAILED` leaves the writer lock in place for manual recovery. A lock release failure reports `VARIANT_LOCK_RELEASE_FAILED` rather than implying success. Path-based identity checks do not eliminate hostile TOCTOU races.
 
+## Manual recovery after a failed rollback or interrupted writer
+
+This is an owner-local offline maintenance procedure, not an MCP operation or an automatic repair. Stop all Lab processes and other writers first; a busy lock is not proof of a crash. A retained `.write-lock` after `VARIANT_ROLLBACK_FAILED` means cleanup was uncertain, not that the partial variant is usable. `VARIANT_LOCK_RELEASE_FAILED` can occur after both artifacts were written; do not blindly retry or assume nothing was saved.
+
+Inspect the actual ignored variants directory locally, checking for unexpected links/reparse points, incomplete XML/JSON pairs, and any unrelated files. Do not follow linked components or touch Builds. Preserve complete pairs and back up questionable artifacts separately before manual removal or relocation. Never upload owner XML or manifest contents to CI or chat. Only after all writers are confirmed stopped and the cause has been resolved may the owner remove an empty stale lock non-recursively; never remove a nonempty or unfamiliar lock. Restart and verify complete artifacts with the internal checksum inspector before using them; this does not imply fresh-engine or GUI parity. A fresh experiment and independent reimport are required to recreate a failed candidate. This procedure has not been tested under actual Windows crash/ACL conditions.
+
 ## Pending work
 
 - Positive real Windows CI on the **current** P1 inspection changes; baseline cd9e9b4 completed successfully, but later commits add an additional internal readback and an overlap guard.
