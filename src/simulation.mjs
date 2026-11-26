@@ -1,8 +1,6 @@
 // Bounded, in-memory experiments on a private XML copy. No save/export or arbitrary RPC.
-import {join} from 'node:path';
 import {assertPobXml} from './guards.mjs';
-import {pinnedBridgeEnvironment} from './child-env.mjs';
-import {pathToFileURL} from 'node:url';
+import {PinnedTransport} from './pinned-transport.mjs';
 import {numericFields} from './read-engine.mjs';
 import {baselineContext,measurementRuntime,projectBaselineStats} from './baseline-context.mjs';
 import {prepareAdapter} from './adapter.mjs';
@@ -194,17 +192,16 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
 }
 export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXml=false}){
   assertPobXml(xml);
-  const {PoBLuaApiClient}=await import(pathToFileURL(join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
   const adapterPath=await prepareAdapter(config.upstreamRoot,scratchDir);
   const runtime=await measurementRuntime(config,adapterPath);
-  const client=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[adapterPath],env:pinnedBridgeEnvironment({scratchDir,compatLoader:config.compatLoader}),timeoutMs:90000});
+  const client=new PinnedTransport({config,adapterPath,scratchDir});
   let result;
   try{await client.start();result=await runExperiment(client,xml,changes,{captureXml,includeBaselineContext:true});result.measurement_runtime=runtime;}
   finally{await client.stop();}
   if(!captureXml||result.status!=='MEASURED_PRIVATE_COPY')return result;
   // A second fresh PoB process must reproduce the serialized candidate,
   // independent of the state of the mutation process.
-  const verifier=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[await prepareAdapter(config.upstreamRoot,scratchDir)],env:pinnedBridgeEnvironment({scratchDir,compatLoader:config.compatLoader}),timeoutMs:90000});
+  const verifier=new PinnedTransport({config,adapterPath:await prepareAdapter(config.upstreamRoot,scratchDir),scratchDir});
   try{
     await verifier.start();
     await verifier.loadBuildXml(result._internal_export_xml,'PoB Lab independent export verification');

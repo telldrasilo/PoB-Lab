@@ -37,3 +37,9 @@ export function isolatedUpstreamEnvironment(overrides={},parent=process.env,plat
   const runtime=Object.fromEntries(Object.entries(parent).filter(([key])=>isRuntime(key,platform)));
   return {...runtime,...overrides,POE_TRADE_ENABLED:'false',NODE_V8_COVERAGE:undefined};
 }
+
+// Primary transport directly owns spawn; never inherit arbitrary variables.
+export function isolatedPinnedEnvironment({scratchDir,compatLoader,luaPath,luaCPath},parent=process.env,platform=process.platform){
+ const runtime=Object.fromEntries(Object.entries(parent).filter(([key,value])=>isRuntime(key,platform)&&typeof value==='string'));
+ return {...runtime,POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:scratchDir,LUA_INIT:'@'+compatLoader,LUA_PATH:luaPath,LUA_CPATH:luaCPath};
+}

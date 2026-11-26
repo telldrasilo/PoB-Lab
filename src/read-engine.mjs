@@ -1,11 +1,9 @@
 // Narrow, real-headless, READ-ONLY PoB inspector for the private MCP gateway.
 // Deliberately does not export XML, raw item lines, item IDs, locations,
 // account identifiers, arbitrary configs or mutation methods to ChatGPT.
-// Uses the same frozen PoBLuaApiClient that passed the owner's GUI parity test.
-import {join} from 'node:path';
+// Uses the frozen Lua engine/adapter through the bounded internal transport.
 import {assertPobXml} from './guards.mjs';
-import {pinnedBridgeEnvironment} from './child-env.mjs';
-import {pathToFileURL} from 'node:url';
+import {PinnedTransport} from './pinned-transport.mjs';
 import {extractEquipmentSignals} from './item-signals.mjs';
 import {prepareAdapter} from './adapter.mjs';
 import {validateQuery,research} from './research.mjs';
@@ -62,17 +60,9 @@ export function projectReadOnlyDiagnostics({stats,items,skills,masteries}){
 export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={}}){
   validateQuery(query);
   assertPobXml(xml);
-  const {PoBLuaApiClient}=await import(pathToFileURL(
-    join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
   const adapterPath=await prepareAdapter(config.upstreamRoot,scratchDir);
   const runtime=await measurementRuntime(config,adapterPath);
-  const client=new PoBLuaApiClient({
-    cwd:config.pobPath,
-    cmd:config.pobCmd,
-    args:[adapterPath],
-    env:pinnedBridgeEnvironment({scratchDir,compatLoader:config.compatLoader}),
-    timeoutMs:90000
-  });
+  const client=new PinnedTransport({config,adapterPath,scratchDir});
   try{
     await client.start();
     const load=await client.loadBuildXml(xml,'PoB Lab MCP read-only copy');
