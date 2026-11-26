@@ -5,6 +5,7 @@ import {mkdir, rmdir, lstat, realpath, opendir, open, unlink} from 'node:fs/prom
 import {join, resolve, dirname, basename, relative, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assertPobXml, MAX_XML_BYTES} from './guards.mjs';
+import {sameFileIdentity,sameFileSnapshot} from './file-identity.mjs';
 import {validateExperiment} from './simulation.mjs';
 import {digestObject,privateChanges,measurementProvenance} from './variant-provenance.mjs';
 
@@ -104,10 +105,10 @@ async function folder(root){
 // unlink-by-handle primitive against a hostile process on Windows.
 async function removeOwnedFile(file,identity){
   try{
-    const named=await lstat(file).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
+    const named=await lstat(file,{bigint:true}).catch(e=>{if(e.code==='ENOENT')return null;throw e;});
     if(!named)return;
-    if(!identity||!named.isFile()||named.isSymbolicLink()||named.nlink!==1||
-       named.dev!==identity.dev||named.ino!==identity.ino)fail('VARIANT_ROLLBACK_FAILED');
+    if(!identity||!named.isFile()||named.isSymbolicLink()||named.nlink!==1n||
+       !sameFileIdentity(named,identity))fail('VARIANT_ROLLBACK_FAILED');
     await unlink(file);
   }catch{fail('VARIANT_ROLLBACK_FAILED');}
 }
@@ -116,14 +117,14 @@ async function writeExclusive(file,content,signal){
   const handle=await open(file,'wx+',0o600);
   let identity;
   try{
-    identity=await handle.stat();
-    if(!identity.isFile()||identity.nlink!==1)fail('VARIANT_WRITE_MISMATCH');
+    identity=await handle.stat({bigint:true});
+    if(!identity.isFile()||identity.nlink!==1n)fail('VARIANT_WRITE_MISMATCH');
     await handle.writeFile(content,{signal});
     abortIfRequested(signal);
     await handle.sync();
     abortIfRequested(signal);
-    const before=await handle.stat();
-    if(!before.isFile()||before.nlink!==1||before.size!==content.length)fail('VARIANT_WRITE_MISMATCH');
+    const before=await handle.stat({bigint:true});
+    if(!before.isFile()||before.nlink!==1n||before.size!==BigInt(content.length)||!sameFileIdentity(identity,before))fail('VARIANT_WRITE_MISMATCH');
     const data=Buffer.alloc(content.length+1);
     let offset=0;
     while(offset<data.length){
@@ -131,12 +132,10 @@ async function writeExclusive(file,content,signal){
       if(!bytesRead)break;
       offset+=bytesRead;
     }
-    const after=await handle.stat(),named=await lstat(file);
+    const after=await handle.stat({bigint:true}),named=await lstat(file,{bigint:true});
     if(offset!==content.length||!data.subarray(0,offset).equals(content)||
-       !named.isFile()||named.isSymbolicLink()||named.nlink!==1||named.size!==before.size||
-       before.dev!==after.dev||before.ino!==after.ino||after.dev!==named.dev||after.ino!==named.ino||
-       before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs||
-       after.mtimeMs!==named.mtimeMs||after.ctimeMs!==named.ctimeMs)fail('VARIANT_WRITE_MISMATCH');
+       !after.isFile()||after.nlink!==1n||!named.isFile()||named.isSymbolicLink()||named.nlink!==1n||
+       !sameFileSnapshot(before,after)||!sameFileSnapshot(after,named))fail('VARIANT_WRITE_MISMATCH');
     abortIfRequested(signal);
     await handle.close();
     return identity;

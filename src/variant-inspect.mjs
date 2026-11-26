@@ -3,6 +3,7 @@
 import {createHash} from 'node:crypto';
 import {lstat,open} from 'node:fs/promises';
 import {constants} from 'node:fs';
+import {sameFileSnapshot} from './file-identity.mjs';
 import {join} from 'node:path';
 import {TextDecoder} from 'node:util';
 import {assertPobXml,MAX_XML_BYTES} from './guards.mjs';
@@ -16,29 +17,27 @@ const COMMIT=/^[a-f0-9]{40}$/;
 const validHex=(value,pattern)=>typeof value==='string'&&pattern.test(value);
 const plainObject=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const fail=message=>{throw Error(message);};
-const same=(a,b)=>a.dev===b.dev&&a.ino===b.ino&&a.size===b.size&&
-  a.mtimeMs===b.mtimeMs&&a.ctimeMs===b.ctimeMs;
-const allowed=(stat,max)=>stat.isFile()&&!stat.isSymbolicLink()&&stat.nlink===1&&
-  stat.size>0&&stat.size<=max;
+const allowed=(stat,max)=>stat.isFile()&&!stat.isSymbolicLink()&&stat.nlink===1n&&
+  stat.size>0n&&stat.size<=BigInt(max);
 async function readSafe(file,max){
   let before;
-  try{before=await lstat(file);}catch(e){if(e?.code==='ENOENT')fail('VARIANT_INCOMPLETE');throw e;}
+  try{before=await lstat(file,{bigint:true});}catch(e){if(e?.code==='ENOENT')fail('VARIANT_INCOMPLETE');throw e;}
   if(!allowed(before,max))fail('VARIANT_FILE_UNSAFE');
   const handle=await open(file,constants.O_RDONLY|(process.platform==='win32'?0:(constants.O_NOFOLLOW??0)));
   try{
-    const opened=await handle.stat();
-    if(!allowed(opened,max)||!same(before,opened))fail('VARIANT_FILE_CHANGED');
+    const opened=await handle.stat({bigint:true});
+    if(!allowed(opened,max)||!sameFileSnapshot(before,opened))fail('VARIANT_FILE_CHANGED');
     // A one-byte overflow catches concurrent growth before it is trusted.
-    const buf=Buffer.alloc(before.size+1);
+    const buf=Buffer.alloc(Number(before.size)+1);
     let count=0;
     while(count<buf.length){
       const {bytesRead}=await handle.read(buf,count,buf.length-count,count);
       if(!bytesRead)break;
       count+=bytesRead;
     }
-    const after=await handle.stat(),named=await lstat(file);
-    if(count!==before.size||!allowed(after,max)||!allowed(named,max)||
-       !same(before,after)||!same(opened,after)||!same(after,named))fail('VARIANT_FILE_CHANGED');
+    const after=await handle.stat({bigint:true}),named=await lstat(file,{bigint:true});
+    if(BigInt(count)!==before.size||!allowed(after,max)||!allowed(named,max)||
+       !sameFileSnapshot(before,after)||!sameFileSnapshot(opened,after)||!sameFileSnapshot(after,named))fail('VARIANT_FILE_CHANGED');
     return buf.subarray(0,count);
   }finally{await handle.close();}
 }

@@ -14,30 +14,31 @@ import {safeBuildName,validateChanges,assertPobXml,MAX_XML_BYTES} from './guards
 import {UpstreamClient} from './upstream.mjs';
 import {listBuildNames} from './build-catalog.mjs';
 import {validateQuery} from './research.mjs';
+import {sameFileSnapshot} from './file-identity.mjs';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace} from './variant-store.mjs';
 import {inspectVerifiedVariant,listStoredVariants} from './variant-inspect.mjs';
 
 // Read through one handle, bounded even if the file grows after lstat.
 // Compare pathname and opened-file identity before and after reading. On
 // Windows this is defense in depth, not a guarantee against hostile reparse races.
-const sameFile=(a,b)=>a.dev===b.dev&&a.ino===b.ino&&a.size===b.size&&a.mtimeMs===b.mtimeMs&&a.ctimeMs===b.ctimeMs;
-const allowedFile=s=>s.isFile()&&!s.isSymbolicLink()&&s.nlink===1&&s.size<=MAX_XML_BYTES;
+const allowedFile=s=>s.isFile()&&!s.isSymbolicLink()&&s.nlink===1n&&s.size<=BigInt(MAX_XML_BYTES);
 async function readBoundedXml(file){
- const before=await lstat(file);
+ const before=await lstat(file,{bigint:true});
  if(!allowedFile(before)||await realpath(file)!==file)throw Error('BUILD_NOT_ALLOWED');
  const handle=await open(file,constants.O_RDONLY|(process.platform==='win32'?0:(constants.O_NOFOLLOW??0)));
  try{
-  const opened=await handle.stat();
-  if(!allowedFile(opened)||!sameFile(before,opened)||await realpath(file)!==file)throw Error('BUILD_CHANGED_DURING_READ');
-  const buf=Buffer.alloc(Math.min(opened.size+1,MAX_XML_BYTES+1));
+  const opened=await handle.stat({bigint:true});
+  if(!allowedFile(opened)||!sameFileSnapshot(before,opened)||await realpath(file)!==file)throw Error('BUILD_CHANGED_DURING_READ');
+  // Size conversion is safe only after the exact bounded check above.
+  const buf=Buffer.alloc(Number(opened.size)+1);
   let total=0;
   while(total<buf.length){
    const {bytesRead}=await handle.read(buf,total,buf.length-total,null);
    if(!bytesRead)break;
    total+=bytesRead;
   }
-  const after=await handle.stat(),named=await lstat(file);
-  if(total!==opened.size||!allowedFile(after)||!allowedFile(named)||!sameFile(opened,after)||!sameFile(after,named)||await realpath(file)!==file)throw Error('BUILD_CHANGED_DURING_READ');
+  const after=await handle.stat({bigint:true}),named=await lstat(file,{bigint:true});
+  if(BigInt(total)!==opened.size||!allowedFile(after)||!allowedFile(named)||!sameFileSnapshot(opened,after)||!sameFileSnapshot(after,named)||await realpath(file)!==file)throw Error('BUILD_CHANGED_DURING_READ');
   const bytes=buf.subarray(0,total);
   let xml;
   try{xml=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw Error('INVALID_POB_XML');}

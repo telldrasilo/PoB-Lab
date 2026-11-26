@@ -2,6 +2,7 @@
 import {createHash} from 'node:crypto';
 import {readFile,open} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
+import {sameFileSnapshot} from './file-identity.mjs';
 export const sha256=value=>createHash('sha256').update(value).digest('hex');
 const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);
 const integer=x=>Number.isInteger(x)?x:null;
@@ -40,17 +41,18 @@ export function baselineContext({info,tree,skills,items,config,specs,sets}){
 async function executableDigest(file){
  const handle=await open(file,'r');
  try{
-  const before=await handle.stat();
-  if(!before.isFile()||before.size<1||before.size>32*1024*1024)throw Error('MEASUREMENT_RUNTIME_INVALID');
+  const before=await handle.stat({bigint:true});
+  if(!before.isFile()||before.size<1n||before.size>BigInt(32*1024*1024))throw Error('MEASUREMENT_RUNTIME_INVALID');
+  const size=Number(before.size);
   const hash=createHash('sha256'),buf=Buffer.alloc(64*1024);
   let offset=0;
-  while(offset<before.size){
-   const {bytesRead}=await handle.read(buf,0,Math.min(buf.length,before.size-offset),offset);
+  while(offset<size){
+   const {bytesRead}=await handle.read(buf,0,Math.min(buf.length,size-offset),offset);
    if(!bytesRead)throw Error('MEASUREMENT_RUNTIME_CHANGED');
    hash.update(buf.subarray(0,bytesRead));offset+=bytesRead;
   }
-  const after=await handle.stat();
-  if(before.dev!==after.dev||before.ino!==after.ino||before.size!==after.size||before.mtimeMs!==after.mtimeMs||before.ctimeMs!==after.ctimeMs)throw Error('MEASUREMENT_RUNTIME_CHANGED');
+  const after=await handle.stat({bigint:true});
+  if(!after.isFile()||!sameFileSnapshot(before,after))throw Error('MEASUREMENT_RUNTIME_CHANGED');
   return hash.digest('hex');
  }finally{await handle.close();}
 }
@@ -62,7 +64,7 @@ export function assertMeasurementRuntimeStable(before,after){
 export async function measurementRuntime(config,adapterPath){
  const lock=JSON.parse(await readFile(new URL('../docs/UPSTREAM_LOCK.json',import.meta.url),'utf8'));
  const pins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,/^[a-f0-9]{40}$/.test(lock[k]?.commit??'')?lock[k].commit:null]));
- const modules=['baseline-context.mjs','variant-provenance.mjs','pinned-transport.mjs','lab.mjs','read-engine.mjs','simulation.mjs','measurement.mjs','adapter.mjs','child-env.mjs','export-parity.mjs','research.mjs','stat-weights.mjs','guards.mjs','xml-budget.mjs','item-signals.mjs'];
+ const modules=['baseline-context.mjs','variant-provenance.mjs','pinned-transport.mjs','lab.mjs','read-engine.mjs','simulation.mjs','measurement.mjs','adapter.mjs','child-env.mjs','export-parity.mjs','research.mjs','stat-weights.mjs','guards.mjs','xml-budget.mjs','item-signals.mjs','file-identity.mjs'];
  const gateway=await Promise.all(modules.map(async name=>[name,sha256(await readFile(new URL(name,import.meta.url)))]));
  const bridge=await Promise.all([join(config.upstreamRoot,'build','services','statWeights.js'),adapterPath,join(dirname(adapterPath),'pob_ops.lua'),join(dirname(adapterPath),'pob_compat.lua'),config.compatLoader].map(async file=>sha256(await readFile(file))));
  return {declared_pins:pins,gateway_measurement_sha256:sha256(stable(gateway)),bridge_adapter_sha256:sha256(stable([...bridge,await executableDigest(config.pobCmd)])),node:process.version,platform:process.platform,attestation:'DECLARED_PINS_AND_SELECTED_FILE_DIGESTS_NOT_FULL_RUNTIME_ATTESTATION'};
