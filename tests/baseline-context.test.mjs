@@ -96,3 +96,15 @@ test('measurement fingerprint detects actual executable and adapter changes with
   await assert.rejects(measurementRuntime(config,adapterPath),/MEASUREMENT_RUNTIME_INVALID/);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('config digest distinguishes active config set, placeholder and named custom modifier state without leaking contents',()=>{
+ const s=state(),config={...s.config,_pobLabConfigSetId:2,_pobLabPlaceholders:{enemyLevel:84},_pobLabCustomGroups:[{title:'PRIVATE TITLE',enabled:true,text:'PRIVATE MOD'}]};
+ const a=baselineContext({...s,config});
+ assert.doesNotMatch(JSON.stringify(a),/PRIVATE/);
+ for(const candidate of [
+   {...config,_pobLabConfigSetId:3},
+   {...config,_pobLabPlaceholders:{enemyLevel:83}},
+   {...config,_pobLabCustomGroups:[{...config._pobLabCustomGroups[0],enabled:false}]},
+   {...config,_pobLabCustomGroups:[{...config._pobLabCustomGroups[0],text:'PRIVATE OTHER MOD'}]}
+ ])assert.notEqual(baselineContext({...s,config:candidate}).config_sha256,a.config_sha256);
+});

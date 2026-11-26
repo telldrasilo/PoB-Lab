@@ -40,6 +40,32 @@ try {
   assertComparableBaseline(projectBaselineStats(beforeStats,numericFields),projectBaselineStats(afterStats,numericFields),numericFields);
   console.log('REAL_SAVE_CANONICAL_EQUIPMENT_AND_NUMERIC_PARITY_PASSED');
  }finally{await probe.stop();}
+ // Source-backed #31 regression: named config blocks are applied even
+ // though upstream get_config previously returned only the scalar input.
+ const fixtureXml=bytes.toString('utf8'),configMarker='</Config>';
+ assert.equal(fixtureXml.split(configMarker).length,2);
+ const makeConfig=enabled=>fixtureXml.replace(configMarker,'<CustomModifierBlock title="Synthetic private config group" enabled="'+enabled+'">+100 to maximum Life</CustomModifierBlock>'+configMarker);
+ const disabled=await inspectPinnedXml({xml:makeConfig(false),sourceName:'public-config.xml',config,scratchDir:dir});
+ const enabled=await inspectPinnedXml({xml:makeConfig(true),sourceName:'public-config.xml',config,scratchDir:dir});
+ assert.ok(enabled.stats.Life>disabled.stats.Life);
+ assert.notEqual(enabled.baseline_context.config_sha256,disabled.baseline_context.config_sha256);
+ const configTrial=await simulatePinnedXml({xml:makeConfig(true),config,scratchDir:dir,changes:[{type:'set_level',level:50}],captureXml:true});
+ assert.deepEqual(configTrial.baseline_context,enabled.baseline_context);
+ assertComparableBaseline(enabled.stats,configTrial.baseline,numericFields);
+ assert.equal(configTrial.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const configRoundtrip=await inspectPinnedXml({xml:configTrial._internal_export_xml,sourceName:'public-config.xml',config,scratchDir:dir});
+ assert.equal(configRoundtrip.baseline_context.config_sha256,configTrial.candidate_context.config_sha256);
+ for(const response of [disabled,enabled,configRoundtrip])assert.doesNotMatch(JSON.stringify(response),/Synthetic private config group|_pobLabCustomGroups|_pobLabPlaceholders/);
+ console.log('REAL_NAMED_CONFIG_GROUP_BASELINE_AND_REIMPORT_PASSED');
+ // The pinned defence engine falls back to configPlaceholder.enemyCritChance
+ // when no explicit scalar input exists. Verify observed effect and hash.
+ const makePlaceholder=value=>fixtureXml.replace(configMarker,'<Placeholder name="enemyCritChance" number="'+value+'"/>'+configMarker);
+ const lowCrit=await inspectPinnedXml({xml:makePlaceholder(0),sourceName:'public-placeholder.xml',config,scratchDir:dir,query:{stat_fields:['EnemyCritChance']}});
+ const highCrit=await inspectPinnedXml({xml:makePlaceholder(100),sourceName:'public-placeholder.xml',config,scratchDir:dir,query:{stat_fields:['EnemyCritChance']}});
+ assert.equal(lowCrit.research.stats.EnemyCritChance,0);
+ assert.ok(highCrit.research.stats.EnemyCritChance>0);
+ assert.notEqual(lowCrit.baseline_context.config_sha256,highCrit.baseline_context.config_sha256);
+ console.log('REAL_NUMERIC_CONFIG_PLACEHOLDER_FINGERPRINT_PASSED');
  const result=await simulatePinnedXml({xml:bytes.toString('utf8'),config,scratchDir:dir,changes:[{type:'equip_item',slot:'Body Armour',item_text:item}],captureXml:true});
  assert.equal(result.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
  assert.ok(result.export_verification.checked.includes('canonical_equipped_item_digests'));

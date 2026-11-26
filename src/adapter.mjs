@@ -71,10 +71,32 @@ const checkedAddItem=`  -- Explicit bounded batch target, never auto-equip elsew
 // upstream rollback snapshot. Compare the same engine serialization on both
 // sides, not stale imported raw text. BuildRaw itself only builds local lines.
 const rawItemMarker='        entry.raw = it.raw';
+// ConfigTab:BuildModList uses active placeholders and named custom groups,
+// neither of which the upstream scalar get_config projection includes.
+// Keep the complete active input evidence internal; JS exposes only its hash.
+const configMarker='  cfg.enemyLevel = build.configTab.enemyLevel';
+const configExtra=configMarker+`
+  local tab = build.configTab
+  local set = tab.configSets and tab.configSets[tab.activeConfigSetId]
+  if not set then return nil, 'config set unavailable' end
+  cfg._pobLabConfigSetId = tab.activeConfigSetId
+  cfg._pobLabPlaceholders = {}
+  for k, v in pairs(set.placeholder or {}) do
+    if type(k) == "string" and (type(v) == "number" or type(v) == "string" or type(v) == "boolean") then
+      cfg._pobLabPlaceholders[k] = v
+    end
+  end
+  cfg._pobLabCustomGroups = {}
+  for _, block in ipairs(set.customModsList or {}) do
+    table.insert(cfg._pobLabCustomGroups, {
+      title = block.title or "Default", enabled = block.enabled ~= false, text = block.text or ""
+    })
+  end
+`;
 export function adaptOps(source){
   const adapted=exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement),skillMarker,skillExtra);
   const checked=exactOnce(exactOnce(adapted,batchEquipMarker,batchEquipMarker.replace('slotName = change.slot','slotName = change.slot, noAutoEquip = true')),addItemMarker,checkedAddItem);
-  return exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()');
+  return exactOnce(exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()'),configMarker,configExtra);
 }
 // The pinned Lua protocol is sequential but has no reply identifier. Add an
 // opaque per-request echo only to our disposable adapter. Test-only upstream

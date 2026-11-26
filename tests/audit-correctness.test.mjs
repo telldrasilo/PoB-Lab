@@ -9,7 +9,7 @@ import {mkdtemp,writeFile,readFile,rm,link} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 test('adapter patch exact and fails closed',()=>{
- const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)\n        entry.raw = it.raw';
+ const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)\n        entry.raw = it.raw\n  cfg.enemyLevel = build.configTab.enemyLevel';
  const result=adaptOps(s);
  assert.match(result,/slot.active = active/);
  assert.match(result,/entry.savedActive/);
@@ -17,6 +17,10 @@ test('adapter patch exact and fails closed',()=>{
  assert.match(result,/slotName = change.slot, noAutoEquip = true/);
  assert.match(result,/IsItemValidForSlot\(item, params.slotName\)/);
  assert.match(result,/entry.canonicalRaw = it:BuildRaw\(\)/);
+ assert.match(result,/cfg\._pobLabConfigSetId = tab.activeConfigSetId/);
+ assert.match(result,/pairs\(set.placeholder or \{\}\)/);
+ assert.match(result,/ipairs\(set.customModsList or \{\}\)/);
+ assert.throws(()=>adaptOps(s.replace('  cfg.enemyLevel = build.configTab.enemyLevel','')),/PATCH_MISMATCH/);
  assert.match(result,/env.player.mainSkill/);
  assert.match(result,/part = finite\(s.skillPart\)/);
  assert.match(result,/if selId > 0 and slotCtrl\.controls and slotCtrl\.controls\.activate then/);
