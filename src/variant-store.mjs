@@ -1,7 +1,7 @@
 // Private verified-variant artifacts. No public MCP tool or caller-provided path.
 // The owner Builds directory is never a storage destination.
 import {randomBytes, createHash} from 'node:crypto';
-import {mkdir, rmdir, lstat, realpath, readdir, open, unlink} from 'node:fs/promises';
+import {mkdir, rmdir, lstat, realpath, opendir, open, unlink} from 'node:fs/promises';
 import {join, resolve, dirname, basename, relative, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assertPobXml, MAX_XML_BYTES} from './guards.mjs';
@@ -10,7 +10,20 @@ export const DEFAULT_VARIANT_WORKSPACE=fileURLToPath(new URL('../workspace/',imp
 const VALID_ID=/^[a-f0-9]{32}$/;
 const VALID_SHA=/^[a-f0-9]{64}$/;
 const VALID_COMMIT_SHA=/^[a-f0-9]{40}$/;
-const MAX_VARIANTS=50;
+export const MAX_VARIANTS=50;
+export const MAX_VARIANT_METADATA_BYTES=16384;
+// Count every entry, including unrelated names, before building an in-memory list.
+export const MAX_VARIANT_DIRECTORY_ENTRIES=128;
+export async function boundedVariantEntries(directory){
+  const entries=[];
+  const dir=await opendir(directory,{bufferSize:16});
+  for await(const entry of dir){
+    if(entries.length>=MAX_VARIANT_DIRECTORY_ENTRIES)fail('VARIANT_DIRECTORY_LIMIT');
+    entries.push(entry.name);
+  }
+  return entries;
+}
+const validHex=(value,pattern)=>typeof value==='string'&&pattern.test(value);
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
 const fail=code=>{throw Error(code);};
 const abortIfRequested=signal=>{if(signal?.aborted)fail('VARIANT_CANCELLED');};
@@ -167,8 +180,10 @@ async function persistVerifiedVariant({verified,sourceSha256,changes,enginePins,
      verified?.source_file_unchanged!==true||
      !verified?._internal_variant_context||
      typeof verified?._internal_export_xml!=='string')fail('VARIANT_NOT_VERIFIED');
-  if(!VALID_SHA.test(sourceSha256??'')||!Array.isArray(changes)||changes.length<1||changes.length>8)fail('VARIANT_INVALID_PROVENANCE');
-  for(const k of ['pob_engine','pob_mcp','luajit'])if(!VALID_COMMIT_SHA.test(enginePins?.[k]??''))fail('VARIANT_UNPINNED_ENGINE');
+  if(!validHex(sourceSha256,VALID_SHA)||!Array.isArray(changes)||changes.length<1||changes.length>8)fail('VARIANT_INVALID_PROVENANCE');
+  for(const k of ['pob_engine','pob_mcp','luajit'])if(!validHex(enginePins?.[k],VALID_COMMIT_SHA))fail('VARIANT_UNPINNED_ENGINE');
+  // Do not persist or return arbitrary additional pin properties.
+  enginePins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,enginePins[k]]));
   const xml=assertPobXml(verified._internal_export_xml,'VARIANT_XML_INVALID');
   const bytes=Buffer.from(xml,'utf8');
   if(bytes.length===0||bytes.length>MAX_XML_BYTES)fail('VARIANT_XML_INVALID');
@@ -200,7 +215,7 @@ async function persistVerifiedVariant({verified,sourceSha256,changes,enginePins,
 }
 async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes,signal}){
   abortIfRequested(signal);
-  const existing=await readdir(directory);
+  const existing=await boundedVariantEntries(directory);
   if(existing.filter(n=>/^variant-[a-f0-9]{32}\.xml$/.test(n)).length>=MAX_VARIANTS)fail('VARIANT_CAPACITY_REACHED');
   const stem='variant-'+id;
   const xmlFile=join(directory,stem+'.xml'),metaFile=join(directory,stem+'.json');
@@ -208,7 +223,7 @@ async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,veri
     schema:1,id,xml_sha256:sha256(bytes),xml_bytes:bytes.length,source_sha256:sourceSha256,
     engine_pins:{...enginePins},
     evidence:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED',
-    tree_version:verified.tree_version??null,
+    tree_version:typeof verified.tree_version==='string'&&/^\d{1,3}_\d{1,3}$/.test(verified.tree_version)?verified.tree_version:null,
     scenario:safeScenario(verified.scenario_after),
     scenario_before:safeScenario(verified.scenario_before),
     scenario_after:safeScenario(verified.scenario_after),
@@ -224,13 +239,17 @@ async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,veri
     observed_numeric_change:verified.observed_numeric_change===true,
     warnings:['GUI_PARITY_UNVERIFIED'],
   };
+  const metadataBytes=Buffer.from(JSON.stringify(metadata)+'\n','utf8');
+  if(metadataBytes.length>MAX_VARIANT_METADATA_BYTES)fail('VARIANT_METADATA_TOO_LARGE');
+  // The lock is already present in existing; reserve room for both new entries.
+  if(existing.length+2>MAX_VARIANT_DIRECTORY_ENTRIES)fail('VARIANT_DIRECTORY_LIMIT');
   let xmlIdentity,metadataIdentity;
   try{
     await ordinaryDirectory(directory);
     xmlIdentity=await writeExclusive(xmlFile,bytes,signal);
     abortIfRequested(signal);
     await ordinaryDirectory(directory);
-    metadataIdentity=await writeExclusive(metaFile,Buffer.from(JSON.stringify(metadata)+'\n','utf8'),signal);
+    metadataIdentity=await writeExclusive(metaFile,metadataBytes,signal);
     abortIfRequested(signal);
     return {status:'PRIVATE_VARIANT_STORED',id,sha256:metadata.xml_sha256,bytes:bytes.length,
       verification:metadata.evidence,gui_parity:'UNVERIFIED',

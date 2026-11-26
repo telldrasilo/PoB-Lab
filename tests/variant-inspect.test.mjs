@@ -123,3 +123,55 @@ test('private listing refuses tampered XML even though metadata exists',async()=
   await assert.rejects(listStoredVariants({workspaceDir:root}),/VARIANT_CHECKSUM_MISMATCH/);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('manifest provenance must be scalar hex and bounded operation count',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-metadata-types-'));
+ try{
+  await create(root);
+  const original=JSON.parse(await readFile(file(root,'json'),'utf8'));
+  for(const mutate of [
+   m=>{m.source_sha256=[sha];},
+   m=>{m.xml_sha256=[m.xml_sha256];},
+   m=>{m.engine_pins.pob_engine=[pin];},
+   m=>{m.changes=[];},
+   m=>{m.changes=Array(9).fill({type:'set_level'});},
+   m=>{m.stats=[];}
+  ]){
+   const m=structuredClone(original);mutate(m);
+   await writeFile(file(root,'json'),JSON.stringify(m));
+   await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),e=>e.message==='VARIANT_BAD_METADATA');
+  }
+  await writeFile(file(root,'json'),JSON.stringify(original));
+  assert.equal((await inspectVerifiedVariant(id,{workspaceDir:root})).source_sha256,sha);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('writer and listing stop at directory entry budget even for unrelated names',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-dir-limit-'));
+ try{
+  await create(root);
+  const dir=join(root,'variants');
+  const names=Array.from({length:127},(_,n)=>'unrelated-'+n);
+  for(const n of names)await writeFile(join(dir,n),'keep',{flag:'wx'});
+  const before=(await readdir(dir)).sort();
+  await assert.rejects(listStoredVariants({workspaceDir:root,limit:1}),/VARIANT_DIRECTORY_LIMIT/);
+  await assert.rejects(create(root),/VARIANT_DIRECTORY_LIMIT/);
+  assert.deepEqual((await readdir(dir)).sort(),before);
+  assert.equal((await inspectVerifiedVariant(id,{workspaceDir:root})).status,'PRIVATE_VARIANT_CHECKSUM_VERIFIED');
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('writer rejects coercible provenance and excludes unexpected engine pin properties',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-pin-types-'));
+ try{
+  const args={workspaceDir:root,idFactory:()=>id,verified:verified(),sourceSha256:sha,
+   enginePins:{pob_engine:pin,pob_mcp:pin,luajit:pin},changes:[{type:'set_level',level:90}]};
+  await assert.rejects(saveVerifiedVariant({...args,sourceSha256:[sha]}),/VARIANT_INVALID_PROVENANCE/);
+  await assert.rejects(saveVerifiedVariant({...args,enginePins:{...args.enginePins,pob_engine:[pin]}}),/VARIANT_UNPINNED_ENGINE/);
+  assert.deepEqual(await readdir(root),[]);
+  const result=await saveVerifiedVariant({...args,enginePins:{...args.enginePins,extra:'PRIVATE-EXTRA'}});
+  const metadata=JSON.parse(await readFile(file(root,'json'),'utf8'));
+  assert.deepEqual(result.engine_pins,args.enginePins);
+  assert.deepEqual(metadata.engine_pins,args.enginePins);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
