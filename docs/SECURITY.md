@@ -1,5 +1,15 @@
 # Security
 
+## Draft 3.30 controls (2026-11-26)
+
+- The pinned headless path uses a 90-second per-client timeout; the legacy stdio path uses 45 seconds. Neither is proof of a hard end-to-end timeout or subprocess-tree cleanup.
+- Source XML: strict bounded UTF-8, 5 MiB, no DTD/entity declarations or explicit XInclude namespace, regular single-link file and before/after identity/hash checks. These checks are defense in depth, not an atomic guarantee against hostile Windows reparse/TOCTOU or a full parser/decompression audit.
+- Gateway: 64 KiB request cap, bearer and Origin checks, explicit schemas; malformed UTF-8, nonfinite JSON-RPC IDs and explicit null tool arguments rejected in the draft. Valid omitted arguments and protocol-level _meta remain supported. Targeted Linux HTTP test on e55fc31; full CI not accepted.
+- Default read-only mode has three tools; explicit operator-local opt-in adds bounded isolated simulations, no source writes. Private variant persistence is internal-only, separate gated workspace, independent engine reimport, exclusive creation, bounded manifest/catalog, verified readback and fail-closed rollback. See [SAFE_EXPORT_330.md](SAFE_EXPORT_330.md).
+- The latest product CI does not provide usable logs; last accepted baseline 11566e3. Windows ACL/reparse, actual disk-full/crash, full parser/decompression and subprocess environment/output/cleanup audit, GUI and owner LIVE remain open. Do not treat the targeted test results as full security acceptance. No credentials, Trade API, public persistence, deployment or upstream pin changes.
+
+## Historical 2026-11-12 security notes (read with current draft controls above)
+
 - Only bind 127.0.0.1; use the existing owner-authenticated tunnel with TLS; never expose an unauthenticated PoB endpoint.
 - Separate 24+ character application bearer token supplied by process env/Windows secret store, never GitHub. Reject unapproved Origin.
 - Only allow a single regular, non-symlink XML basename from an explicit local directory (max 5 MB). Reject traversal, separators and unexpected filenames.

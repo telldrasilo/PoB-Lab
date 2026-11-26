@@ -1,5 +1,13 @@
 # Compatibility: PoE 3.29 → 3.30
 
+## Current draft evidence (2026-11-26)
+
+The frozen 3.30 candidate uses PoB `a41fec6` (v2.68.1), pob-mcp `1acd6d8`, LuaJIT `63c8f1a`; exact full SHAs are in UPSTREAM_LOCK.json. The last fully accepted product baseline is `11566e3`: UNIT 45628858849 and WIN 45628858699, with actual independent REIMPORT markers for paid Bloodline, two masteries, both flask states and private XML write/checksum/list. Synthetic fixtures only; neither owner GUI parity nor current owner LIVE is established. Later revisions report CI failure without accessible logs and must be accepted independently. The older 3.29 notes below describe history, not current pinned versions.
+
+Draft launcher checks exact pins and defaults to three read-only tools. `-EnableExperiments` adds bounded isolated `pob_simulate`; legacy `POBLAB_APPROVED_ENGINE` is not its opt-in gate. Do not activate or deploy based on historical parity. See [operational state](../DEVELOPMENT_STATE.md) and [roadmap](AUTONOMOUS_ROADMAP_330.md).
+
+## Historical 2026-11-12 evidence
+
 2026-11-12: PoE 3.30 has not launched. Upstream ianderse/pob-mcp currently documents PoE 3.29 support, NOT verified 3.30 support.
 
 To enable simulation on any installed engine: record PoB revision SHA, pob-mcp SHA, Lua CLI version/architecture; compile-test Modules/Main.lua syntax using the exact Lua executable; run lua_start and lua_get_capabilities; load synthetic XML; compare life, mana, DPS, block and max-hit with desktop PoB for identical active skill, passive tree, item set and enemy config; verify rollback leaves the original file unchanged. Store evidence in a short compatibility record.
