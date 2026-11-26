@@ -198,7 +198,14 @@ try {
  const persisted=await readFile(join(DEFAULT_VARIANT_WORKSPACE,'variants','variant-'+stored.id+'.xml'));
  assert.equal(digest(persisted),stored.sha256,'On-disk variant must exactly match returned SHA-256');
  const manifest=JSON.parse(await readFile(join(DEFAULT_VARIANT_WORKSPACE,'variants','variant-'+stored.id+'.json'),'utf8'));
+ assert.equal(manifest.schema,2);
  assert.equal(manifest.source_sha256,digest(bytes));
+ assert.deepEqual(manifest.measurement_runtime,exported.measurement_runtime);
+ assert.deepEqual(manifest.baseline_measurements,exported.baseline);
+ assert.deepEqual(manifest.candidate_measurements,exported.candidate);
+ assert.equal(manifest.baseline_context.config_sha256,exported.baseline_context.config_sha256);
+ assert.equal(manifest.candidate_context.selection_sha256,exported.candidate_context.selection_sha256);
+ assert.equal(manifest.changes_sha256,exported._internal_changes_sha256);
  assert.equal(manifest.xml_sha256,stored.sha256);
  assert.equal(manifest.engine_pins.pob_engine.length,40);
  assert.equal(manifest.gui_parity,'UNVERIFIED');
@@ -208,6 +215,9 @@ try {
  assert.equal(manifest.candidate_stats.life,exported.candidate.Life);
  const inspected=await lab.inspectStoredCandidate(stored.id);
  assert.equal(inspected.status,'PRIVATE_VARIANT_CHECKSUM_VERIFIED');
+ assert.equal(inspected.provenance_status,'MEASUREMENT_PROVENANCE_CONSISTENT');
+ assert.deepEqual(inspected.candidate_measurements,exported.candidate);
+ console.log('REAL_PRIVATE_VARIANT_PROVENANCE_V2_PASSED');
  assert.equal(inspected.sha256,stored.sha256);
  assert.equal(inspected.stats.life,stored.summary.life);
  assert.ok(!Object.hasOwn(inspected,'xml')&&!Object.hasOwn(inspected,'path'));

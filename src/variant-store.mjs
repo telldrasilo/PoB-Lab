@@ -5,6 +5,8 @@ import {mkdir, rmdir, lstat, realpath, opendir, open, unlink} from 'node:fs/prom
 import {join, resolve, dirname, basename, relative, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assertPobXml, MAX_XML_BYTES} from './guards.mjs';
+import {validateExperiment} from './simulation.mjs';
+import {digestObject,privateChanges,measurementProvenance} from './variant-provenance.mjs';
 
 export const DEFAULT_VARIANT_WORKSPACE=fileURLToPath(new URL('../workspace/',import.meta.url));
 const VALID_ID=/^[a-f0-9]{32}$/;
@@ -148,24 +150,6 @@ const scalar=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const safeMetrics=stats=>({
   life:scalar(stats?.Life),dps:scalar(stats?.TotalDPS),ehp:scalar(stats?.TotalEHP)
 });
-const safeScenario=input=>{
-  const known=['enemyIsBoss','enemyLevel','usePowerCharges','useFrenzyCharges',
-    'useEnduranceCharges','conditionEnemyShocked','conditionShockEffect',
-    'buffOnslaught','buffFortification','conditionFullLife'];
-  return Object.fromEntries(known.filter(k=>{
-    const v=input?.[k];
-    return typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||
-      k==='enemyIsBoss'&&['None','Boss','Pinnacle','Uber'].includes(v);
-  }).map(k=>[k,input[k]]));
-};
-function changeDigest(changes){
-  return changes.map(op=>{
-    if(op.type==='equip_item')return {type:op.type,slot:op.slot,item_sha256:sha256(Buffer.from(op.item_text,'utf8'))};
-    // Strictly allowlisted fields: do not place arbitrary item/modifier text into metadata.
-    const fields=['type','slot','index','id','level','active','key','value','groupIndex','gemIndex','quality','nodeId','effectId','addNodes','removeNodes'];
-    return Object.fromEntries(fields.filter(k=>Object.hasOwn(op,k)).map(k=>[k,op[k]]));
-  });
-}
 export async function saveVerifiedVariant(args){
   try{return await persistVerifiedVariant(args);}
   catch(e){throw normalizeVariantStorageError(e);}
@@ -184,11 +168,34 @@ async function persistVerifiedVariant({verified,sourceSha256,changes,enginePins,
   for(const k of ['pob_engine','pob_mcp','luajit'])if(!validHex(enginePins?.[k],VALID_COMMIT_SHA))fail('VARIANT_UNPINNED_ENGINE');
   // Do not persist or return arbitrary additional pin properties.
   enginePins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,enginePins[k]]));
+  if(verified.source_sha256!==sourceSha256||verified._internal_source_sha256!==sourceSha256)fail('VARIANT_INVALID_PROVENANCE');
+  try{validateExperiment(changes);}catch{fail('VARIANT_INVALID_PROVENANCE');}
+  const recordedChanges=structuredClone(privateChanges(changes));
+  const changesSha=digestObject(recordedChanges);
+  if(verified._internal_changes_sha256!==changesSha)fail('VARIANT_INVALID_PROVENANCE');
+  const provenance=measurementProvenance(verified,enginePins);
   const xml=assertPobXml(verified._internal_export_xml,'VARIANT_XML_INVALID');
   const bytes=Buffer.from(xml,'utf8');
   if(bytes.length===0||bytes.length>MAX_XML_BYTES)fail('VARIANT_XML_INVALID');
   const id=idFactory();
   if(typeof id!=='string'||!VALID_ID.test(id))fail('VARIANT_INVALID_ID');
+  const metadata={
+    schema:2,id,xml_sha256:sha256(bytes),xml_bytes:bytes.length,source_sha256:sourceSha256,
+    engine_pins:{...enginePins},
+    evidence:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED',
+    tree_version:provenance.candidate_context.tree_version,
+    ...provenance,
+    scenario:provenance.scenario_after,
+    changes:recordedChanges,changes_sha256:changesSha,
+    stats:safeMetrics(provenance.candidate_measurements),
+    baseline_stats:safeMetrics(provenance.baseline_measurements),
+    candidate_stats:safeMetrics(provenance.candidate_measurements),
+    observed_numeric_change:verified.observed_numeric_change===true,
+    warnings:['GUI_PARITY_UNVERIFIED'],
+  };
+  metadata.manifest_sha256=digestObject(metadata);
+  const metadataBytes=Buffer.from(JSON.stringify(metadata)+'\n','utf8');
+  if(metadataBytes.length>MAX_VARIANT_METADATA_BYTES)fail('VARIANT_METADATA_TOO_LARGE');
   const root=resolve(workspaceDir),directory=await folder(root);
   // Cooperative cross-process lock: bound the quota check plus both writes.
   // Do not spin, wait indefinitely, or remove a lock left by another process.
@@ -201,7 +208,7 @@ async function persistVerifiedVariant({verified,sourceSha256,changes,enginePins,
   let quarantine=false;
   try{
     abortIfRequested(signal);
-    return await persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes,signal});
+    return await persistUnderLock({directory,id,bytes,sourceSha256,enginePins,metadata,metadataBytes,signal});
   }catch(e){
     quarantine=e?.message==='VARIANT_ROLLBACK_FAILED';
     throw e;
@@ -213,34 +220,12 @@ async function persistVerifiedVariant({verified,sourceSha256,changes,enginePins,
     }
   }
 }
-async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,verified,changes,signal}){
+async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,metadata,metadataBytes,signal}){
   abortIfRequested(signal);
   const existing=await boundedVariantEntries(directory);
   if(existing.filter(n=>/^variant-[a-f0-9]{32}\.xml$/.test(n)).length>=MAX_VARIANTS)fail('VARIANT_CAPACITY_REACHED');
   const stem='variant-'+id;
   const xmlFile=join(directory,stem+'.xml'),metaFile=join(directory,stem+'.json');
-  const metadata={
-    schema:1,id,xml_sha256:sha256(bytes),xml_bytes:bytes.length,source_sha256:sourceSha256,
-    engine_pins:{...enginePins},
-    evidence:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED',
-    tree_version:typeof verified.tree_version==='string'&&/^\d{1,3}_\d{1,3}$/.test(verified.tree_version)?verified.tree_version:null,
-    scenario:safeScenario(verified.scenario_after),
-    scenario_before:safeScenario(verified.scenario_before),
-    scenario_after:safeScenario(verified.scenario_after),
-    selection:Object.fromEntries(
-      ['active_spec_index','active_item_set_id','main_socket_group','main_active_skill',
-       'skill_part','class_id','ascendancy_id','secondary_ascendancy_id']
-       .map(k=>[k,Number.isInteger(verified._internal_variant_context[k])&&
-          verified._internal_variant_context[k]>=0?verified._internal_variant_context[k]:null])),
-    changes:changeDigest(changes),
-    stats:safeMetrics(verified.candidate),
-    baseline_stats:safeMetrics(verified.baseline),
-    candidate_stats:safeMetrics(verified.candidate),
-    observed_numeric_change:verified.observed_numeric_change===true,
-    warnings:['GUI_PARITY_UNVERIFIED'],
-  };
-  const metadataBytes=Buffer.from(JSON.stringify(metadata)+'\n','utf8');
-  if(metadataBytes.length>MAX_VARIANT_METADATA_BYTES)fail('VARIANT_METADATA_TOO_LARGE');
   // The lock is already present in existing; reserve room for both new entries.
   if(existing.length+2>MAX_VARIANT_DIRECTORY_ENTRIES)fail('VARIANT_DIRECTORY_LIMIT');
   let xmlIdentity,metadataIdentity;

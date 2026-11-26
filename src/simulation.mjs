@@ -6,6 +6,7 @@ import {baselineContext,measurementRuntime,projectBaselineStats} from './baselin
 import {prepareAdapter} from './adapter.mjs';
 import {scenarioOf,treeDiff,masterySelections,dpsDetails} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
+import {digestObject,privateChanges} from './variant-provenance.mjs';
 
 const slots = new Set(['Weapon 1','Weapon 2','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Belt','Flask 1','Flask 2','Flask 3','Flask 4','Flask 5']);
 const flags = new Set(['usePowerCharges','useFrenzyCharges','useEnduranceCharges','buffOnslaught','buffFortification','conditionLeeching','conditionFullLife','conditionEnemyShocked','conditionEnemyUnnerved','buffUnholyMight','buffAdrenaline']);
@@ -192,6 +193,8 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
 }
 export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXml=false}){
   assertPobXml(xml);
+  validateExperiment(changes);changes=structuredClone(changes);
+  const changesDigest=captureXml?digestObject(privateChanges(changes)):null;
   const adapterPath=await prepareAdapter(config.upstreamRoot,scratchDir);
   const runtime=await measurementRuntime(config,adapterPath);
   const client=new PinnedTransport({config,adapterPath,scratchDir});
@@ -201,7 +204,9 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
   if(!captureXml||result.status!=='MEASURED_PRIVATE_COPY')return result;
   // A second fresh PoB process must reproduce the serialized candidate,
   // independent of the state of the mutation process.
-  const verifier=new PinnedTransport({config,adapterPath:await prepareAdapter(config.upstreamRoot,scratchDir),scratchDir});
+  const verifierAdapter=await prepareAdapter(config.upstreamRoot,scratchDir);
+  if(digestObject(await measurementRuntime(config,verifierAdapter))!==digestObject(runtime))throw Error('MEASUREMENT_RUNTIME_CHANGED');
+  const verifier=new PinnedTransport({config,adapterPath:verifierAdapter,scratchDir});
   try{
     await verifier.start();
     await verifier.loadBuildXml(result._internal_export_xml,'PoB Lab independent export verification');
@@ -222,6 +227,8 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
       ascendancy_id:expected.tree?.ascendClassId??null,
       secondary_ascendancy_id:expected.tree?.secondaryAscendClassId??null,
     };
+    if(digestObject(await measurementRuntime(config,verifierAdapter))!==digestObject(runtime))throw Error('MEASUREMENT_RUNTIME_CHANGED');
+    result._internal_changes_sha256=changesDigest;
     delete result._internal_export_expected;
     result.export_verification={...result.export_verification,status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS'};
     return result;

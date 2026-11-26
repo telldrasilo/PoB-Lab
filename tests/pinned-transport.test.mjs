@@ -69,7 +69,7 @@ test('raw engine errors sanitized; known batch classification preserved',async()
 });
 test('unexpected exit and extra response fail closed',async()=>{
  await using(handler("process.exit(7);"),async c=>{await c.start();await assert.rejects(()=>c.getStats(),/BRIDGE_EXITED/);});
- await using(handler("const line=JSON.stringify({ok:true,stats:{Life:1},pobLabRequestId:r.pobLabRequestId})+'\\n';process.stdout.write(line+line);"),async c=>{
+ await using(handler("const packet=JSON.stringify({ok:true,stats:{Life:1},pobLabRequestId:r.pobLabRequestId})+'\\n';process.stdout.write(packet+packet);"),async c=>{
   await c.start();await assert.rejects(()=>c.getStats(),/BRIDGE_UNSOLICITED_RESPONSE/);
  });
 });

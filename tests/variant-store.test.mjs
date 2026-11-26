@@ -5,11 +5,12 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace,normalizeVariantStorageError} from '../src/variant-store.mjs';
 import {Lab} from '../src/lab.mjs';
+import {withProvenance} from './variant-fixture.mjs';
 
 const enginePins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,'a'.repeat(40)]));
 const sourceSha256='b'.repeat(64),id='c'.repeat(32);
-const verified=()=>({status:'MEASURED_PRIVATE_COPY',export_verification:{status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED'},source_file_unchanged:true,_internal_export_xml:'<PathOfBuilding><Build /></PathOfBuilding>',tree_version:'3_30',_internal_variant_context:{active_spec_index:1,active_item_set_id:2,main_socket_group:3,main_active_skill:1,class_id:3,ascendancy_id:1,secondary_ascendancy_id:0},candidate:{Life:4000,TotalDPS:1e6}});
-const changes=[{type:'equip_item',slot:'Belt',item_text:'SECRET-SYNTHETIC-ITEM'}, {type:'set_level',level:90}];
+const verified=()=>withProvenance({status:'MEASURED_PRIVATE_COPY',export_verification:{status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED'},source_file_unchanged:true,_internal_export_xml:'<PathOfBuilding><Build /></PathOfBuilding>',tree_version:'3_30',_internal_variant_context:{active_spec_index:1,active_item_set_id:2,main_socket_group:3,main_active_skill:1,class_id:3,ascendancy_id:1,secondary_ascendancy_id:0},candidate:{Life:4000,TotalDPS:1e6}},sourceSha256,enginePins,changes);
+const changes=[{type:'equip_item',slot:'Belt',item_text:'Rarity: RARE\nSECRET-SYNTHETIC-ITEM'}, {type:'set_level',level:90}];
 async function run(root,extra={}){return saveVerifiedVariant({verified:verified(),sourceSha256,enginePins,changes,workspaceDir:root,idFactory:()=>id,...extra});}
 
 test('verified private candidate saved exclusively with digest and redacted metadata',async()=>{
@@ -29,7 +30,12 @@ test('verified private candidate saved exclusively with digest and redacted meta
    assert.equal(a.source_sha256,sourceSha256);
    assert.equal(a.engine_pins.pob_engine,enginePins.pob_engine);
    assert.equal(metadata.candidate_stats.life,4000);
-   assert.equal(metadata.baseline_stats.life,null);
+   assert.equal(metadata.baseline_stats.life,3900);
+   assert.equal(metadata.schema,2);
+   assert.equal(metadata.baseline_measurements.Life,3900);
+   assert.equal(metadata.scenario_before.conditionLeeching,true);
+   assert.equal(metadata.scenario_after.conditionLeeching,false);
+   assert.equal(metadata.measurement_runtime.gateway_measurement_sha256,'3'.repeat(64));
    assert.deepEqual(metadata.warnings,['GUI_PARITY_UNVERIFIED']);
    assert.ok(!JSON.stringify(metadata).includes('SECRET-SYNTHETIC-ITEM'));
    assert.equal(metadata.selection.active_spec_index,1);
@@ -234,5 +240,19 @@ test('uncertain rollback retains the writer lock for manual recovery',async t=>{
   assert.deepEqual((await readdir(dir)).sort(),['.write-lock','variant-'+id+'.xml']);
   await assert.rejects(run(root,{idFactory:()=> 'e'.repeat(32)}),/VARIANT_STORE_BUSY/);
   assert.ok((await readdir(dir)).includes('.write-lock'));
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('reject inconsistent measured provenance before creating any workspace files',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-provenance-'));
+ try{
+  for(const v of [{...verified(),source_sha256:'f'.repeat(64)},{...verified(),_internal_source_sha256:'f'.repeat(64)},
+    {...verified(),_internal_changes_sha256:'f'.repeat(64)},{...verified(),measurement_runtime:{...verified().measurement_runtime,declared_pins:{...enginePins,luajit:'f'.repeat(40)}}},
+    {...verified(),candidate_context:{...verified().candidate_context,skill_part:2}},{...verified(),baseline:{Life:3900}}]){
+   await assert.rejects(run(root,{verified:v}),/VARIANT_INVALID_PROVENANCE/);
+  }
+  await assert.rejects(run(root,{changes:[{type:'set_level',level:80}]}),/VARIANT_INVALID_PROVENANCE/);
+  await assert.rejects(run(root,{changes:[{type:'set_level',level:90,secret:'private'}]}),/VARIANT_INVALID_PROVENANCE/);
+  assert.deepEqual(await readdir(root),[]);
  }finally{await rm(root,{recursive:true,force:true});}
 });

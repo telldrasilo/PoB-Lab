@@ -5,21 +5,25 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {saveVerifiedVariant} from '../src/variant-store.mjs';
 import {inspectVerifiedVariant,listStoredVariants} from '../src/variant-inspect.mjs';
+import {withProvenance} from './variant-fixture.mjs';
+import {digestObject} from '../src/variant-provenance.mjs';
 
 const id='a'.repeat(32), sha='b'.repeat(64),pin='c'.repeat(40);
 const xml='<PathOfBuilding><Build /></PathOfBuilding>';
-const verified=()=>({
+const pins={pob_engine:pin,pob_mcp:pin,luajit:pin};
+const itemChanges=[{type:'equip_item',slot:'Helmet',item_text:'Rarity: RARE\nSECRET-SYNTHETIC-GEAR'}];
+const verified=(changes=itemChanges)=>withProvenance({
  status:'MEASURED_PRIVATE_COPY',source_file_unchanged:true,
  export_verification:{status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',gui_parity:'UNVERIFIED'},
  _internal_export_xml:xml,_internal_variant_context:{
  active_spec_index:1,active_item_set_id:2,main_socket_group:3,main_active_skill:1,
  class_id:3,ascendancy_id:1,secondary_ascendancy_id:0},
  candidate:{Life:4999,TotalDPS:1e7,TotalEHP:33000},
-});
+},sha,pins,changes);
 async function create(root){
  return saveVerifiedVariant({workspaceDir:root,idFactory:()=>id,verified:verified(),
   sourceSha256:sha,enginePins:{pob_engine:pin,pob_mcp:pin,luajit:pin},
-  changes:[{type:'equip_item',slot:'Helmet',item_text:'SECRET-SYNTHETIC-GEAR'}]});
+  changes:itemChanges});
 }
 const file=(root,ext)=>join(root,'variants','variant-'+id+'.'+ext);
 
@@ -33,6 +37,8 @@ test('readback verifies XML digest and returns only allowlisted metadata',async(
   assert.equal(result.stats.life,4999);
   assert.equal(result.selection.active_item_set_id,2);
   assert.equal(result.change_count,1);
+  assert.equal(result.manifest_schema,2);assert.equal(result.provenance_status,'MEASUREMENT_PROVENANCE_CONSISTENT');
+  assert.equal(result.baseline_measurements.Life,3900);assert.equal(result.candidate_measurements.Life,4999);
   assert.equal(result.gui_parity,'UNVERIFIED');
   assert.equal(result.engine_pins.pob_engine,pin);
   const serialized=JSON.stringify(result);
@@ -164,7 +170,7 @@ test('writer and listing stop at directory entry budget even for unrelated names
 test('writer rejects coercible provenance and excludes unexpected engine pin properties',async()=>{
  const root=await mkdtemp(join(tmpdir(),'variant-pin-types-'));
  try{
-  const args={workspaceDir:root,idFactory:()=>id,verified:verified(),sourceSha256:sha,
+  const args={workspaceDir:root,idFactory:()=>id,verified:verified([{type:'set_level',level:90}]),sourceSha256:sha,
    enginePins:{pob_engine:pin,pob_mcp:pin,luajit:pin},changes:[{type:'set_level',level:90}]};
   await assert.rejects(saveVerifiedVariant({...args,sourceSha256:[sha]}),/VARIANT_INVALID_PROVENANCE/);
   await assert.rejects(saveVerifiedVariant({...args,enginePins:{...args.enginePins,pob_engine:[pin]}}),/VARIANT_UNPINNED_ENGINE/);
@@ -173,5 +179,39 @@ test('writer rejects coercible provenance and excludes unexpected engine pin pro
   const metadata=JSON.parse(await readFile(file(root,'json'),'utf8'));
   assert.deepEqual(result.engine_pins,args.enginePins);
   assert.deepEqual(metadata.engine_pins,args.enginePins);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('schema 2 rejects inconsistent/tampered provenance; legacy explicitly incomplete',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-manifest-v2-'));
+ try{
+  await create(root);
+  const original=JSON.parse(await readFile(file(root,'json'),'utf8'));
+  for(const mutate of [
+    m=>{m.stats.life+=1;},m=>{m.baseline_measurements.Life+=1;},
+    m=>{m.scenario_after.conditionLeeching=true;},m=>{m.changes[0].slot='Belt';},
+    m=>{m.candidate_context.skill_part=2;},m=>{m.measurement_runtime.declared_pins.luajit='f'.repeat(40);},
+    m=>{m.candidate_context.config_sha256='f'.repeat(64);}
+  ]){
+   const m=structuredClone(original);mutate(m);
+   await writeFile(file(root,'json'),JSON.stringify(m));
+   await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_BAD_METADATA/);
+  }
+  const inconsistent=structuredClone(original);inconsistent.stats.life++;
+  delete inconsistent.manifest_sha256;inconsistent.manifest_sha256=digestObject(inconsistent);
+  await writeFile(file(root,'json'),JSON.stringify(inconsistent));
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_BAD_METADATA/);
+  const invalid=structuredClone(original);
+  invalid.changes=[{type:'save_build',path:'private'}];
+  invalid.changes_sha256=digestObject(invalid.changes);delete invalid.manifest_sha256;
+  invalid.manifest_sha256=digestObject(invalid);
+  await writeFile(file(root,'json'),JSON.stringify(invalid));
+  await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/VARIANT_BAD_METADATA/);
+  const legacy=structuredClone(original);legacy.schema=1;
+  for(const k of ['measurement_runtime','baseline_context','candidate_context','baseline_measurements','candidate_measurements','changes_sha256','manifest_sha256'])delete legacy[k];
+  await writeFile(file(root,'json'),JSON.stringify(legacy));
+  const result=await inspectVerifiedVariant(id,{workspaceDir:root});
+  assert.equal(result.manifest_schema,1);assert.equal(result.provenance_status,'LEGACY_PROVENANCE_INCOMPLETE');
+  assert.equal(result.stats.life,4999);assert.equal(Object.hasOwn(result,'measurement_runtime'),false);
  }finally{await rm(root,{recursive:true,force:true});}
 });

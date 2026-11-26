@@ -6,6 +6,8 @@ import {constants} from 'node:fs';
 import {join} from 'node:path';
 import {TextDecoder} from 'node:util';
 import {assertPobXml,MAX_XML_BYTES} from './guards.mjs';
+import {assertMeasurementProvenance} from './variant-provenance.mjs';
+import {validateExperiment} from './simulation.mjs';
 import {existingVariantDirectory,DEFAULT_VARIANT_WORKSPACE,boundedVariantEntries,MAX_VARIANTS,MAX_VARIANT_METADATA_BYTES,normalizeVariantStorageError} from './variant-store.mjs';
 
 const ID=/^[a-f0-9]{32}$/;
@@ -59,13 +61,27 @@ async function inspectVariant(id,{workspaceDir=DEFAULT_VARIANT_WORKSPACE}={}){
   let meta;
   try{meta=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(metadataBytes));}
   catch{fail('VARIANT_BAD_METADATA');}
-  if(!meta||meta.schema!==1||meta.id!==id||
+  if(!meta||![1,2].includes(meta.schema)||meta.id!==id||
      !validHex(meta.xml_sha256,DIGEST)||!validHex(meta.source_sha256,DIGEST)||
      !Number.isInteger(meta.xml_bytes)||meta.xml_bytes<=0||meta.xml_bytes>MAX_XML_BYTES||
      meta.evidence!=='REIMPORT_VERIFIED_INDEPENDENT_HEADLESS'||meta.gui_parity!=='UNVERIFIED'||
      !plainObject(meta.engine_pins)||!['pob_engine','pob_mcp','luajit'].every(k=>validHex(meta.engine_pins[k],COMMIT))||
      !plainObject(meta.selection)||!plainObject(meta.stats)||
      !Array.isArray(meta.changes)||meta.changes.length<1||meta.changes.length>8)fail('VARIANT_BAD_METADATA');
+  let provenance=null;
+  if(meta.schema===2){
+   try{
+    // Validate redacted operations with the existing strict input contract,
+    // substituting a harmless placeholder only for already hashed item text.
+    const operations=meta.changes.map(op=>{
+     if(op?.type!=='equip_item')return op;
+     if(!plainObject(op)||Object.keys(op).length!==3||!validHex(op.item_sha256,DIGEST))fail('VARIANT_BAD_METADATA');
+     return {type:op.type,slot:op.slot,item_text:'Rarity: NORMAL\nSynthetic'};
+    });
+    validateExperiment(operations);
+    provenance=assertMeasurementProvenance(meta);
+   }catch{fail('VARIANT_BAD_METADATA');}
+  }
   const xml=await readSafe(base+'.xml',MAX_XML_BYTES);
   const digest=createHash('sha256').update(xml).digest('hex');
   if(xml.length!==meta.xml_bytes||digest!==meta.xml_sha256)fail('VARIANT_CHECKSUM_MISMATCH');
@@ -85,6 +101,8 @@ async function inspectVariant(id,{workspaceDir=DEFAULT_VARIANT_WORKSPACE}={}){
       .map(k=>[k,Number.isInteger(meta.selection[k])&&meta.selection[k]>=0?meta.selection[k]:null])),
     stats:{life:finiteOrNull(meta.stats.life),dps:finiteOrNull(meta.stats.dps),ehp:finiteOrNull(meta.stats.ehp)},
     change_count:meta.changes.length,
+    manifest_schema:meta.schema,provenance_status:meta.schema===2?'MEASUREMENT_PROVENANCE_CONSISTENT':'LEGACY_PROVENANCE_INCOMPLETE',
+    ...(provenance?{measurement_runtime:provenance.measurement_runtime,baseline_context:provenance.baseline_context,candidate_context:provenance.candidate_context,baseline_measurements:provenance.baseline_measurements,candidate_measurements:provenance.candidate_measurements,scenario_before:provenance.scenario_before,scenario_after:provenance.scenario_after,changes_sha256:meta.changes_sha256}:{}),
   };
 }
 

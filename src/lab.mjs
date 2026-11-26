@@ -111,7 +111,7 @@ export class Lab {
   async saveCandidateVariant(name,changes,{signal}={}) {
     if(this.config.experimentsEnabled!==true||this.config.privateVariantsEnabled!==true)
       throw Error('PRIVATE_VARIANTS_DISABLED');
-    validateExperiment(changes);
+    validateExperiment(changes);changes=structuredClone(changes);
     if(signal?.aborted)throw Error('VARIANT_CANCELLED');
     await assertSeparateVariantWorkspace(this.config.buildsDir);
     const result=await this.withRealHeadlessRead(name,async args=>{
