@@ -12,6 +12,7 @@ import {inspectPinnedXml,numericFields} from '../src/read-engine.mjs';
 import {assertComparableBaseline,projectBaselineStats} from '../src/baseline-context.mjs';
 import {PinnedTransport} from '../src/pinned-transport.mjs';
 import {assertUnrelatedEquipmentUnchanged} from '../src/measurement.mjs';
+import {assertReimportParity,reimportSnapshot} from '../src/export-parity.mjs';
 import {Lab} from '../src/lab.mjs';
 import {DEFAULT_VARIANT_WORKSPACE} from '../src/variant-store.mjs';
 const upstreamRoot=process.cwd();
@@ -39,13 +40,35 @@ try {
   assertComparableBaseline(projectBaselineStats(beforeStats,numericFields),projectBaselineStats(afterStats,numericFields),numericFields);
   console.log('REAL_SAVE_CANONICAL_EQUIPMENT_AND_NUMERIC_PARITY_PASSED');
  }finally{await probe.stop();}
- const result=await call([{type:'equip_item',slot:'Body Armour',item_text:item}]);
+ const result=await simulatePinnedXml({xml:bytes.toString('utf8'),config,scratchDir:dir,changes:[{type:'equip_item',slot:'Body Armour',item_text:item}],captureXml:true});
+ assert.equal(result.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ assert.ok(result.export_verification.checked.includes('canonical_equipped_item_digests'));
  assert.equal(result.status,'MEASURED_PRIVATE_COPY');
  assert.ok(result.candidate.Life>result.baseline.Life,'Life must increase');
  assert.ok(result.candidate.TotalEHP>result.baseline.TotalEHP,'EHP must increase');
  assert.equal(result.evidence[0].name,'Smoke Jacket, Quilted Jacket');
  assert.equal(result.evidence[0].base,'Quilted Jacket');
  console.log('REAL_ITEM_DELTA: '+JSON.stringify({life:[result.baseline.Life,result.candidate.Life],ehp:[result.baseline.TotalEHP,result.candidate.TotalEHP]}));
+ // Real fresh-engine negative: same item ID/name/base, different modifier.
+ // Compare the actual engine snapshots, not manually fabricated item fields.
+ const modDir=await mkdtemp(join(dir,'canonical-item-reimport-'));
+ const modProbe=new PinnedTransport({config,adapterPath:await prepareAdapter(upstreamRoot,modDir),scratchDir:modDir});
+ try{
+  const xml=result._internal_export_xml;
+  assert.equal(xml.split('+500 to maximum Life').length,2);
+  const changed=xml.replace('+500 to maximum Life','+501 to maximum Life');
+  const read=async source=>{
+   await modProbe.loadBuildXml(source,'Public canonical modifier fixture');
+   return reimportSnapshot(modProbe,{info:await modProbe.getBuildInfo(),tree:await modProbe.getTree(),items:await modProbe.getItems(),skills:await modProbe.getSkills(),config:await modProbe.getConfig(),stats:projectBaselineStats(await modProbe.getStats(numericFields),numericFields)});
+  };
+  await modProbe.start();
+  const original=await read(xml),altered=await read(changed);
+  const index=original.items.findIndex(i=>i.slot==='Body Armour');
+  assert.ok(index>=0);
+  for(const k of ['id','name','baseName'])assert.equal(original.items[index][k],altered.items[index][k]);
+  assert.throws(()=>assertReimportParity(original,altered),e=>e.message==='EXPORT_REIMPORT_MISMATCH:items:'+index+':canonical_sha256');
+  console.log('REAL_REIMPORT_SAME_ITEM_ID_CHANGED_MODIFIER_REJECTED');
+ }finally{await modProbe.stop();}
  // Empty Ring 1 in the synthetic fixture, then replace Ring 2 only.
  const emptyRing=bytes.toString('utf8').replace(/(<Slot name="Ring 1" itemId=")\d+("\/>)/g,(_m,a,b)=>a+'0'+b);
  assert.notEqual(emptyRing,bytes.toString('utf8'));

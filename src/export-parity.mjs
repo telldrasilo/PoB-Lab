@@ -1,5 +1,6 @@
 // Internal semantic reimport evidence. Never expose snapshots in the MCP contract.
 import {masterySelections} from './measurement.mjs';
+import {createHash} from 'node:crypto';
 const sortedObject=o=>Object.fromEntries(Object.entries(o??{}).sort(([a],[b])=>a.localeCompare(b)));
 const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?sortedObject(v):v);
 const fail=field=>{throw Error('EXPORT_REIMPORT_MISMATCH:'+field);};
@@ -35,9 +36,16 @@ function skillMismatch(a,b,path='skills',depth=0){
 export function assertMasterySelections(expected,tree){
  if(stable(expected)!==stable(masterySelections(tree)))throw Error('MASTERY_UNREQUESTED_SELECTION_CHANGE');
 }
+// Only the engine's canonical serialization is hashed. Never include raw
+// item text in snapshots or mismatch diagnostics. Empty slots have no digest.
+function itemDigest(i){
+ if(Number(i.id)<=0)return null;
+ if(typeof i.canonicalRaw!=='string'||!i.canonicalRaw.length)fail('items:canonical_missing');
+ return createHash('sha256').update(i.canonicalRaw,'utf8').digest('hex');
+}
 export async function reimportSnapshot(client,s){
  const specs=await client.listSpecs(),sets=await client.listItemSets();
- return {level:s.info.level,tree:{classId:s.tree.classId,ascendClassId:s.tree.ascendClassId,secondaryAscendClassId:s.tree.secondaryAscendClassId,treeVersion:s.tree.treeVersion,nodes:[...s.tree.nodes].map(Number).sort((a,b)=>a-b),masteries:masterySelections(s.tree)},items:s.items.map(i=>({slot:i.slot,id:i.id,name:i.name,baseName:i.baseName,active:i.active,savedActive:i.savedActive,shown:i.shown})).sort((a,b)=>a.slot.localeCompare(b.slot)),specs,sets,skills:s.skills,config:s.config,stats:s.stats};
+ return {level:s.info.level,tree:{classId:s.tree.classId,ascendClassId:s.tree.ascendClassId,secondaryAscendClassId:s.tree.secondaryAscendClassId,treeVersion:s.tree.treeVersion,nodes:[...s.tree.nodes].map(Number).sort((a,b)=>a-b),masteries:masterySelections(s.tree)},items:s.items.map(i=>({slot:i.slot,id:i.id,name:i.name,baseName:i.baseName,canonical_sha256:itemDigest(i),active:i.active,savedActive:i.savedActive,shown:i.shown})).sort((a,b)=>a.slot.localeCompare(b.slot)),specs,sets,skills:s.skills,config:s.config,stats:s.stats};
 }
 export function assertReimportParity(a,b){
  if(!a||!b)fail('snapshot');
@@ -46,7 +54,10 @@ export function assertReimportParity(a,b){
  // Log only structural field/index, never item names, raw modifiers or paths.
  if(a.items.length!==b.items.length)fail('items:count:'+a.items.length+':'+b.items.length);
  for(let i=0;i<a.items.length;i++){
-   for(const k of ['slot','id','name','baseName','active','savedActive','shown']){
+   for(const v of [a.items[i],b.items[i]]){
+     if(Number(v.id)>0?(typeof v.canonical_sha256!=='string'||!/^[a-f0-9]{64}$/.test(v.canonical_sha256)):v.canonical_sha256!==null)fail('items:'+i+':canonical_missing');
+   }
+   for(const k of ['slot','id','name','baseName','canonical_sha256','active','savedActive','shown']){
      if(a.items[i][k]!==b.items[i][k])fail('items:'+i+':'+k);
    }
  }
