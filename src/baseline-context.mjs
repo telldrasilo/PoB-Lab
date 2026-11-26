@@ -81,13 +81,18 @@ export function assertComparableBaseline(a,b,fields){
 // compared; the candidate is allowed to differ. This is not full attestation.
 const hex=(v,n)=>typeof v==='string'&&v.length===n&&/^[a-f0-9]+$/.test(v);
 const positiveInt=v=>Number.isSafeInteger(v)&&v>0;
+const optionalInt=v=>v===null||Number.isSafeInteger(v)&&v>=0;
+const optionalNumber=v=>v===null||Number.isFinite(v)&&v>=0;
+const optionalText=v=>v===null||typeof v==='string'&&v.length<=120;
 const runtimeComplete=r=>r&&['pob_engine','pob_mcp','luajit'].every(k=>hex(r.declared_pins?.[k],40))&&
  hex(r.gateway_measurement_sha256,64)&&hex(r.bridge_adapter_sha256,64)&&
  typeof r.node==='string'&&/^v\d+\.\d+\.\d+$/.test(r.node)&&
  ['win32','linux','darwin'].includes(r.platform)&&r.attestation==='DECLARED_PINS_AND_SELECTED_FILE_DIGESTS_NOT_FULL_RUNTIME_ATTESTATION';
 const contextComplete=c=>c&&hex(c.config_sha256,64)&&hex(c.selection_sha256,64)&&
  positiveInt(c.level)&&positiveInt(c.active_spec_index)&&positiveInt(c.active_item_set_id)&&
- positiveInt(c.main_socket_group)&&typeof c.effective_skill_name==='string'&&c.effective_skill_name.length>0&&
+ positiveInt(c.main_socket_group)&&typeof c.effective_skill_name==='string'&&c.effective_skill_name.length>0&&c.effective_skill_name.length<=120&&
+ ['main_active_skill','calcs_skill_number','skill_part'].every(k=>optionalInt(c[k]))&&
+ ['skill_stage_count','skill_mine_count'].every(k=>optionalNumber(c[k]))&&optionalText(c.skill_part_name)&&
  typeof c.tree_version==='string'&&/^\d+_\d+$/.test(c.tree_version)&&
  Array.isArray(c.flasks)&&c.flasks.length===5&&c.flasks.every((f,i)=>f&&f.index===i+1&&
  typeof f.occupied==='boolean'&&(f.occupied?typeof f.active==='boolean'&&typeof f.saved_active==='boolean'&&f.active===f.saved_active:f.active===null&&f.saved_active===null));

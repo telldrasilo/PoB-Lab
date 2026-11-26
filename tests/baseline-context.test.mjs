@@ -124,6 +124,8 @@ test('comparison gate requires matching source, selected runtime, complete conte
   ['source_missing',x=>delete x.source_sha256],['source_changed',x=>x.source_sha256='e'.repeat(64)],
   ['runtime_missing',x=>delete x.measurement_runtime.declared_pins.luajit],['runtime_changed',x=>x.measurement_runtime.bridge_adapter_sha256='f'.repeat(64)],
   ['context_missing_or_inconsistent',x=>x.baseline_context.active_spec_index=null],
+  ['context_missing_or_inconsistent',x=>delete x.baseline_context.skill_part],
+  ['context_missing_or_inconsistent',x=>x.baseline_context.skill_stage_count='20'],
   ['context_missing_or_inconsistent',x=>x.baseline_context.flasks[0].saved_active=true],
   ['context_changed',x=>x.baseline_context.config_sha256='f'.repeat(64)],
   ['context_changed',x=>x.baseline_context.selection_sha256='f'.repeat(64)],
