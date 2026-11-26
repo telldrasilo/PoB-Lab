@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { basename } from 'node:path';
+import {assertXmlBudget} from './xml-budget.mjs';
 
 const BUILD = /^[\p{L}\p{N} _().-]{1,120}\.xml$/u;
 
@@ -51,6 +52,7 @@ export function assertPobXml(xml,errorCode='INVALID_POB_XML'){
     const encoding=decl[1].match(/\bencoding\s*=\s*(['"])(.*?)\1/i);
     if(encoding&&!/^utf-8$/i.test(encoding[2]))throw Error(errorCode);
   }
+  assertXmlBudget(xml,errorCode);
   return xml;
 }
 
