@@ -4,7 +4,7 @@ import {PinnedTransport} from './pinned-transport.mjs';
 import {numericFields} from './read-engine.mjs';
 import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 import {prepareAdapter} from './adapter.mjs';
-import {scenarioOf,treeDiff,masterySelections,dpsDetails} from './measurement.mjs';
+import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
 import {digestObject,privateChanges} from './variant-provenance.mjs';
 
@@ -87,13 +87,23 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     parsedItems.set(op.slot,parsed);
   }
   let result;
+  let exactTreeDiff;
   try{
     // The upstream batch contract does not include gem mutations. Preserve request order
     // and never return a partially applied candidate: this entire process is disposable.
     let applied=0,pending=[];
     const flush=async()=>{if(pending.length){const r=await client.batchModify(pending);if(r?.applied!==pending.length)throw Error('INCOMPLETE_BATCH');applied+=r.applied;pending=[];}};
     for(const op of operations){
-      if(['set_gem_level','set_gem_quality','select_spec','select_item_set','set_mastery_effect'].includes(op.type)){
+      if(op.type==='update_tree_delta'||op.type==='equip_item'){
+        await flush();
+        const isTree=op.type==='update_tree_delta';
+        const prior=isTree?await client.getTree():await client.getItems();
+        const r=await client.batchModify([op]);
+        if(r?.applied!==1)throw Error('INCOMPLETE_BATCH');
+        if(isTree)exactTreeDiff=assertRequestedTreeDelta(prior,await client.getTree(),op);
+        else assertUnrelatedEquipmentUnchanged(prior,await client.getItems(),op.slot);
+        applied++;
+      }else if(['set_gem_level','set_gem_quality','select_spec','select_item_set','set_mastery_effect'].includes(op.type)){
         await flush();
         const {type,...params}=op;
         if(type==='set_gem_level')await client.setGemLevel(params);
@@ -117,6 +127,8 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(/nodes could not be allocated/i.test(message))throw Error('TREE_NODES_INVALID_OR_DISCONNECTED');
     if(/config rejected/i.test(message))throw Error('ENGINE_CONFIG_REJECTED');
     if(/flask slot empty/i.test(message))throw Error('FLASK_SLOT_EMPTY');
+    if(message==='batch item slot incompatible')throw Error('ITEM_SLOT_INCOMPATIBLE');
+    if(['TREE_UNREQUESTED_CHANGE','ITEM_UNREQUESTED_SLOT_CHANGE','ITEM_READBACK_MISMATCH','INCOMPLETE_BATCH'].includes(message))throw Error(message);
     throw Error('ENGINE_BATCH_FAILED');
   }
   if(result?.applied!==operations.length)throw Error('INCOMPLETE_BATCH');
@@ -169,8 +181,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     }
     const nodes=new Set(after.tree.nodes.map(Number));
     if(op.addNodes.some(n=>!nodes.has(n))||op.removeNodes.some(n=>nodes.has(n)))throw Error('TREE_READBACK_MISMATCH');
-    const diff=treeDiff(before.tree,after.tree);
-    return {type:op.type,added:diff.added,removed:diff.removed,unexpectedAdded:diff.added.filter(n=>!op.addNodes.includes(n)),unexpectedRemoved:diff.removed.filter(n=>!op.removeNodes.includes(n))};
+    return {type:op.type,added:exactTreeDiff.added,removed:exactTreeDiff.removed,unexpectedAdded:[],unexpectedRemoved:[]};
   });
   const changesInTree=treeDiff(before.tree,after.tree);
   const changedStats=delta(before.stats,after.stats);

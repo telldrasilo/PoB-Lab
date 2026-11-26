@@ -34,6 +34,7 @@ try{
  await client.setLevel(90);
  const baseline=await client.getTree();
  assert.equal(baseline.treeVersion,'3_30');
+ const baseXml=assertPobXml(await client.exportBuildXml());
  const choices=(await client.getMasteryOptions()).masteries;
  assert.ok(Array.isArray(choices)&&choices.length>=2,'No real path-backed mastery fixture candidates');
  const first=choices[0];
@@ -50,6 +51,17 @@ try{
  assert.ok(generated.tree.nodes.includes(first.nodeId)&&generated.tree.nodes.includes(second.nodeId));
  const xml=assertPobXml(await client.exportBuildXml());
  await client.stop();client=null;
+ // Real connected normal-passive path selected by the pinned tree engine.
+ const normalPath=first.path.filter(id=>id!==first.nodeId&&!baseline.nodes.includes(id));
+ assert.ok(normalPath.length>0&&normalPath.length<=40);
+ const added=await simulatePinnedXml({xml:baseXml,config,scratchDir:normal,captureXml:true,changes:[{type:'update_tree_delta',addNodes:normalPath,removeNodes:[]}]});
+ assert.deepEqual(added.evidence[0].added,[...normalPath].sort((a,b)=>a-b));
+ assert.deepEqual(added.evidence[0].unexpectedAdded,[]);
+ const removed=await simulatePinnedXml({xml:added._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{type:'update_tree_delta',addNodes:[],removeNodes:normalPath}]});
+ assert.deepEqual(removed.evidence[0].removed,[...normalPath].sort((a,b)=>a-b));
+ assert.deepEqual(removed.evidence[0].unexpectedRemoved,[]);
+ assert.equal(removed.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ console.log('REAL_EXACT_TREE_DELTA_ADD_REMOVE_REIMPORT_PASSED');
  // No probe patch is present in this new process or the normal adapter.
  const result=await simulatePinnedXml({xml,config,scratchDir:normal,captureXml:true,changes:[{type:'set_mastery_effect',nodeId:first.nodeId,effectId:newEffect}]});
  assert.equal(result.status,'MEASURED_PRIVATE_COPY');

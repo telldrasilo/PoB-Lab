@@ -57,8 +57,19 @@ function exactOnce(s,old,next){
   if(s.split(old).length!==2)throw Error('UPSTREAM_ADAPTER_PATCH_MISMATCH');
   return s.replace(old,next);
 }
+const batchEquipMarker="    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })";
+const addItemMarker="  build.itemsTab:AddItem(item, params.noAutoEquip == true)";
+const checkedAddItem=`  -- Explicit bounded batch target, never auto-equip elsewhere.
+  if params.noAutoEquip == true and params.slotName then
+    local slot = build.itemsTab.slots[params.slotName]
+    if not slot or not slot:IsShown() or not build.itemsTab:IsItemValidForSlot(item, params.slotName) then
+      return nil, 'batch item slot incompatible'
+    end
+  end
+`+addItemMarker;
 export function adaptOps(source){
-  return exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement),skillMarker,skillExtra);
+  const adapted=exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement),skillMarker,skillExtra);
+  return exactOnce(exactOnce(adapted,batchEquipMarker,batchEquipMarker.replace('slotName = change.slot','slotName = change.slot, noAutoEquip = true')),addItemMarker,checkedAddItem);
 }
 // The pinned Lua protocol is sequential but has no reply identifier. Add an
 // opaque per-request echo only to our disposable adapter. Test-only upstream

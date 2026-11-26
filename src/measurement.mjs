@@ -15,3 +15,35 @@ export function masterySelections(tree){
  if(!m||typeof m!=='object')return {};
  return Object.fromEntries(Object.entries(m).filter(([k,v])=>/^\d+$/.test(k)&&Number.isInteger(Number(v))).map(([k,v])=>[k,Number(v)]));
 }
+
+ // Exact tree transition at the operation boundary, not across spec switches.
+export function assertRequestedTreeDelta(before,after,op){
+ const fail=()=>{throw Error('TREE_UNREQUESTED_CHANGE');};
+ if(!Array.isArray(before?.nodes)||!Array.isArray(after?.nodes))fail();
+ for(const k of ['classId','ascendClassId','secondaryAscendClassId','treeVersion'])if(before[k]!==after[k])fail();
+ const b=new Set(before.nodes.map(Number)),a=new Set(after.nodes.map(Number)),expected=new Set(b);
+ for(const n of op.removeNodes)expected.delete(n);
+ for(const n of op.addNodes)expected.add(n);
+ if(a.size!==expected.size||[...expected].some(n=>!a.has(n)))fail();
+ const old=masterySelections(before),next=masterySelections(after);
+ for(const n of new Set([...Object.keys(old),...Object.keys(next)])){
+  if(a.has(Number(n))&&old[n]!==next[n])fail();
+ }
+ return treeDiff(before,after);
+}
+// Compare occupied slots locally; visibility and empty controls are derived.
+export function assertUnrelatedEquipmentUnchanged(before,after,target){
+ const project=items=>{
+  if(!Array.isArray(items))throw Error('ITEM_READBACK_MISMATCH');
+  const out=new Map();
+  for(const i of items){
+   if(typeof i?.slot!=='string'||out.has(i.slot))throw Error('ITEM_READBACK_MISMATCH');
+   out.set(i.slot,Number(i.id)>0?[i.id,i.name,i.baseName,i.raw,i.active,i.savedActive]:null);
+  }
+  return out;
+ };
+ const b=project(before),a=project(after);
+ for(const slot of new Set([...b.keys(),...a.keys()])){
+  if(slot!==target&&JSON.stringify(b.get(slot)??null)!==JSON.stringify(a.get(slot)??null))throw Error('ITEM_UNREQUESTED_SLOT_CHANGE');
+ }
+}

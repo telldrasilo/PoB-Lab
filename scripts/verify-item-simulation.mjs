@@ -28,6 +28,15 @@ try {
  assert.equal(result.evidence[0].name,'Smoke Jacket, Quilted Jacket');
  assert.equal(result.evidence[0].base,'Quilted Jacket');
  console.log('REAL_ITEM_DELTA: '+JSON.stringify({life:[result.baseline.Life,result.candidate.Life],ehp:[result.baseline.TotalEHP,result.candidate.TotalEHP]}));
+ // Empty Ring 1 in the synthetic fixture, then replace Ring 2 only.
+ const emptyRing=bytes.toString('utf8').replace(/(<Slot name="Ring 1" itemId=")\d+("\/>)/,(_m,a,b)=>a+'0'+b);
+ assert.notEqual(emptyRing,bytes.toString('utf8'));
+ const ring=['Rarity: RARE','Smoke Ring','Ruby Ring','Item Level: 84','Implicits: 0','+50 to maximum Life'].join('\n');
+ const ringTrial=await simulatePinnedXml({xml:emptyRing,config,scratchDir:dir,changes:[{type:'equip_item',slot:'Ring 2',item_text:ring}]});
+ assert.equal(ringTrial.status,'MEASURED_PRIVATE_COPY');
+ assert.deepEqual(ringTrial.changed_slots,['Ring 2']);
+ await assert.rejects(()=>call([{type:'equip_item',slot:'Ring 2',item_text:item}]),/ITEM_SLOT_INCOMPATIBLE/);
+ console.log('REAL_EXACT_EQUIP_SLOT_AND_INCOMPATIBLE_ITEM_PASSED');
  const multi=await call([{type:'equip_item',slot:'Body Armour',item_text:item},{type:'set_level',level:50}]);
  assert.equal(multi.evidence.length,2);
  assert.equal(multi.evidence[1].level,50);

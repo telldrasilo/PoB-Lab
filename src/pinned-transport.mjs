@@ -33,6 +33,7 @@ function actionError(action,message){
   if(/nodes could not be allocated/i.test(message))return err('nodes could not be allocated');
   if(/config rejected/i.test(message))return err('config rejected');
   if(/flask slot empty/i.test(message))return err('flask slot empty');
+  if(/batch item slot incompatible/i.test(message))return err('batch item slot incompatible');
  }
  return err('BRIDGE_ACTION_FAILED');
 }
