@@ -4,6 +4,9 @@ import {readFile,writeFile,mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import {prepareAdapter} from '../src/adapter.mjs';
+import {pinnedBridgeEnvironment} from '../src/child-env.mjs';
 import {simulatePinnedXml} from '../src/simulation.mjs';
 import {inspectPinnedXml,numericFields} from '../src/read-engine.mjs';
 import {assertComparableBaseline} from '../src/baseline-context.mjs';
@@ -45,6 +48,13 @@ try {
  assert.ok(qon.candidate.EffectiveMovementSpeedMod>qoff.candidate.EffectiveMovementSpeedMod,'Quicksilver activation must change movement speed');
  assert.deepEqual(on.baseline,off.baseline);
  console.log('REAL_FLASK_DELTA: '+JSON.stringify({armour:[off.candidate.Armour,on.candidate.Armour],movement:[qoff.candidate.EffectiveMovementSpeedMod,qon.candidate.EffectiveMovementSpeedMod]}));
+ const jade=['Rarity: NORMAL','Jade Flask','Item Level: 84','Implicits: 0'].join('\n');
+ const jadeOff=await call([{type:'equip_item',slot:'Flask 3',item_text:jade},{type:'set_flask_active',index:3,active:false}]);
+ const jadeOn=await call([{type:'equip_item',slot:'Flask 3',item_text:jade},{type:'set_flask_active',index:3,active:true}]);
+ assert.ok(jadeOn.candidate.Evasion>jadeOff.candidate.Evasion,'Jade must change actual Evasion');
+ assert.equal(jadeOn.evidence[1].active,true);assert.equal(jadeOff.evidence[1].active,false);
+ assert.equal(jadeOn.evidence[1].savedActive,true);assert.equal(jadeOff.evidence[1].savedActive,false);
+ console.log('REAL_JADE_FLASK_DELTA: '+JSON.stringify({evasion:[jadeOff.candidate.Evasion,jadeOn.candidate.Evasion]}));
  const boss=await call([{type:'set_config',key:'enemyIsBoss',value:'Uber'}]);
  assert.equal(boss.scenario_after.enemyIsBoss,'Uber');
  const gem=await call([{type:'set_gem_level',groupIndex:1,gemIndex:1,level:1},{type:'set_gem_quality',groupIndex:1,gemIndex:1,quality:10}]);
@@ -52,7 +62,7 @@ try {
  assert.equal(gem.evidence[1].quality,10);
  console.log('REAL_CONFIG_GEM_READBACK_PASSED');
  const first=await inspectPinnedXml({xml:bytes.toString('utf8'),sourceName:'public-fixture.xml',config,scratchDir:dir});
- for(const measured of [result,multi,off,on,qoff,qon,boss,gem]){
+ for(const measured of [result,multi,off,on,qoff,qon,jadeOff,jadeOn,boss,gem]){
   assertComparableBaseline(first.stats,measured.baseline,numericFields);
   assert.deepEqual(measured.baseline_context,first.baseline_context);
   assert.deepEqual(measured.measurement_runtime,first.measurement_runtime);
@@ -132,6 +142,52 @@ try {
  assert.equal(labTrial.source_sha256,labFirst.source_sha256);
  assertComparableBaseline(labFirst.stats,labTrial.baseline,numericFields);
  assert.deepEqual(labFirst.baseline_context,labTrial.baseline_context);
+ // Real concurrent request policy, repeat after rejected and accepted operations.
+ const running=lab.simulateCandidate('Synthetic.xml',[{type:'set_config',key:'enemyIsBoss',value:'Uber'}]);
+ const outcomes=await Promise.allSettled([running,lab.simulateCandidate('Synthetic.xml',[{type:'set_level',level:50}])]);
+ assert.equal(outcomes[0].status,'fulfilled');assert.equal(outcomes[1].status,'rejected');assert.match(outcomes[1].reason.message,/ENGINE_BUSY/);
+ const assertSame=async()=>{
+  const a=await lab.inspect('Synthetic.xml');assert.equal(a.source_sha256,labFirst.source_sha256);
+  assertComparableBaseline(labFirst.stats,a.stats,numericFields);assert.deepEqual(a.baseline_context,labFirst.baseline_context);
+ };
+ await assertSame();
+ const bad=await lab.simulateCandidate('Synthetic.xml',[{type:'equip_item',slot:'Body Armour',item_text:item+'\nUtterly Made Up Modifier of Doom'}]);
+ assert.equal(bad.status,'REJECTED_UNPARSED_ITEM');await assertSame();
+ await assert.rejects(()=>lab.simulateCandidate('Synthetic.xml',[{type:'select_spec',index:30}]),/SPEC_NOT_FOUND/);
+ await assertSame();
+ const changed=Buffer.concat([bytes,Buffer.from('\n')]);
+ await writeFile(isolatedSource,changed);
+ const changedResult=await lab.inspect('Synthetic.xml');assert.equal(changedResult.source_sha256,digest(changed));assert.notEqual(changedResult.source_sha256,labFirst.source_sha256);
+ await writeFile(isolatedSource,bytes);await assertSame();
+ console.log('REAL_BASELINE_CONCURRENT_REJECTED_AND_EXTERNAL_SNAPSHOT_PASSED');
+
+ // Generate an actual multipart fixture via trusted test-only upstream API.
+ // Production inspect and simulate use bounded transport with no public skill mutation.
+ const generatorDir=await mkdtemp(join(dir,'multipart-generator-'));
+ const {PoBLuaApiClient}=await import(pathToFileURL(join(upstreamRoot,'build','pobLuaBridge.js')).href);
+ const generator=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[await prepareAdapter(upstreamRoot,generatorDir)],env:pinnedBridgeEnvironment({scratchDir:generatorDir,compatLoader:config.compatLoader}),timeoutMs:90000});
+ let partOne,partTwo;
+ try{
+  await generator.start();await generator.loadBuildXml(bytes.toString('utf8'),'Multipart public fixture');
+  await generator.createSocketGroup({label:'Baseline multipart',slot:'Weapon 1'});
+  const group=(await generator.getSkills()).groups.length;
+  await generator.addGem({groupIndex:group,gemName:'Blight',level:20,quality:0});
+  await generator.setMainSelection({mainSocketGroup:group,mainActiveSkill:1,skillPart:1});
+  partOne=await generator.exportBuildXml();
+  await generator.setMainSelection({mainSocketGroup:group,mainActiveSkill:1,skillPart:2});
+  partTwo=await generator.exportBuildXml();
+ }finally{await generator.stop();}
+ const aPart=await inspectPinnedXml({xml:partOne,sourceName:'part-one.xml',config,scratchDir:dir});
+ const bPart=await inspectPinnedXml({xml:partTwo,sourceName:'part-two.xml',config,scratchDir:dir});
+ assert.equal(aPart.baseline_context.effective_skill_name,'Blight');assert.equal(bPart.baseline_context.effective_skill_name,'Blight');
+ assert.equal(aPart.baseline_context.skill_part,1);assert.equal(bPart.baseline_context.skill_part,2);
+ assert.notEqual(aPart.baseline_context.selection_sha256,bPart.baseline_context.selection_sha256);
+ const multipart=await simulatePinnedXml({xml:partTwo,config,scratchDir:dir,changes:[{type:'set_level',level:50}],captureXml:true});
+ assertComparableBaseline(bPart.stats,multipart.baseline,numericFields);
+ assert.deepEqual(bPart.baseline_context,multipart.baseline_context);
+ assert.equal(multipart._internal_variant_context.skill_part,2);
+ assert.equal(multipart.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ console.log('REAL_MULTIPART_SELECTION_AND_REIMPORT_PASSED');
  const stored=await lab.saveCandidateVariant('Synthetic.xml',[{type:'set_level',level:50}]);
  assert.equal(stored.status,'PRIVATE_VARIANT_STORED');
  assert.equal(stored.verification,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');

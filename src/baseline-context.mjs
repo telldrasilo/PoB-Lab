@@ -6,6 +6,8 @@ export const sha256=value=>createHash('sha256').update(value).digest('hex');
 const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);
 const integer=x=>Number.isInteger(x)?x:null;
 const bool=x=>typeof x==='boolean'?x:null;
+const finite=x=>typeof x==='number'&&Number.isFinite(x)?x:null;
+const short=x=>typeof x==='string'?x.slice(0,120):null;
 const arr=x=>Array.isArray(x)?x:[];
 const activeId=(entries,key)=>{
  const selected=arr(entries).filter(x=>x?.active===true);
@@ -26,7 +28,9 @@ export function baselineContext({info,tree,skills,items,config,specs,sets}){
  });
  const context={level:integer(info?.level),tree_version:typeof tree?.treeVersion==='string'&&/^\d+_\d+$/.test(tree.treeVersion)?tree.treeVersion:null,
   active_spec_index:activeId(specs?.specs,'index'),active_item_set_id:activeId(sets?.itemSets,'id'),
-  main_socket_group:integer(skills?.mainSocketGroup),main_active_skill:integer(main?.mainActiveSkill),calcs_skill_number:integer(skills?.calcsSkillNumber),skill_part:null,flasks,
+  main_socket_group:integer(skills?.mainSocketGroup),main_active_skill:integer(main?.mainActiveSkill),calcs_skill_number:integer(skills?.calcsSkillNumber),
+  effective_skill_name:short(skills?.effectiveMainSkill?.name),skill_part:integer(skills?.effectiveMainSkill?.part),skill_part_name:short(skills?.effectiveMainSkill?.partName),
+  skill_stage_count:finite(skills?.effectiveMainSkill?.stageCount),skill_mine_count:finite(skills?.effectiveMainSkill?.mineCount),flasks,
   config_sha256:sha256(stable(config??null)),
   selection_sha256:sha256(stable({skills:skills??null,tree:tree??null,specs:specs??null,sets:sets??null,items:arr(items).slice().sort((a,b)=>String(a.slot)<String(b.slot)?-1:String(a.slot)>String(b.slot)?1:0)}))};
  return context;

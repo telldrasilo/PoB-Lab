@@ -96,3 +96,6 @@ Persistent self-hosted runner исполняет доверенный код р�
 4. Каждый новый результат привязан к конкретной ревизии и run/job ID. Сохранять отдельные статусы Linux UNIT, Windows UNIT, WIN, REIMPORT, GUI, LIVE и в будущем Linux real-engine. Не подменять обязательный WIN Linux-результатами. Не менять upstream pins, правила безопасности, публичный контракт или deployment в рамках настройки CI.
 
 См. [roadmap](AUTONOMOUS_ROADMAP_330.md), [оперативное состояние](../DEVELOPMENT_STATE.md), [правила](../AGENTS.md).
+
+## Real Linux engine (#33)
+Separate workflow `engine-linux.yml` now runs the pinned engine on the dedicated integration-only runner. First and second complete Linux headless successes: 9cf161b/run 45834818225, beb2012/run 45835824542; positive current-tree mastery/Bloodline, independent reimport, baseline and item/flask measurements. See [LINUX_HEADLESS.md](LINUX_HEADLESS.md) and state for exact evidence. This does not waive Windows/GUI/LIVE. No extra VM or privilege required.

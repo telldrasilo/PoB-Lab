@@ -9,10 +9,13 @@ import {mkdtemp,writeFile,readFile,rm,link} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 test('adapter patch exact and fails closed',()=>{
- const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0';
+ const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,';
  const result=adaptOps(s);
  assert.match(result,/slot.active = active/);
  assert.match(result,/entry.savedActive/);
+ assert.match(result,/effectiveMainSkill/);
+ assert.match(result,/env.player.mainSkill/);
+ assert.match(result,/part = finite\(s.skillPart\)/);
  assert.match(result,/if selId > 0 and slotCtrl\.controls and slotCtrl\.controls\.activate then/);
  assert.doesNotMatch(result,/if set and set\[slotName\] and set\[slotName\]\.active ~= nil then/);
  assert.throws(()=>adaptOps('unrecognized'),/PATCH_MISMATCH/);

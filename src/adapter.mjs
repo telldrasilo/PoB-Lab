@@ -39,12 +39,26 @@ const deltaReplacement=`  -- The previous secondary start is included in get_tre
     end
   end
 `+deltaMarker;
+// CalcActiveSkill.lua sets the actual selected part and stage count in the
+// calculated MAIN skill. Read these facts, not unvalidated saved gem fields.
+const skillMarker='    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,';
+const skillExtra=skillMarker+`
+    effectiveMainSkill = (function()
+      local env = build.calcsTab.mainEnv
+      local s = env and env.player and env.player.mainSkill
+      if not s then return nil end
+      local effect = s.activeEffect and s.activeEffect.grantedEffect
+      local function finite(n) if type(n) == "number" and n == n and math.abs(n) < math.huge then return n end end
+      return { name = effect and effect.name, part = finite(s.skillPart),
+        partName = s.skillPartName, stageCount = finite(s.activeStageCount),
+        mineCount = finite(s.activeMineCount) }
+    end)(),`;
 function exactOnce(s,old,next){
   if(s.split(old).length!==2)throw Error('UPSTREAM_ADAPTER_PATCH_MISMATCH');
   return s.replace(old,next);
 }
 export function adaptOps(source){
-  return exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement);
+  return exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement),skillMarker,skillExtra);
 }
 export async function prepareAdapter(upstreamRoot,scratchDir){
   const source=join(upstreamRoot,'lua'),dest=join(scratchDir,'pob-lab-adapter');

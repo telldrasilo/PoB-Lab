@@ -10,3 +10,5 @@ Evidence only after actual job logs confirm positive markers. Windows UNIT/WIN/R
 
 ## Verified initial result
 On 9cf161b, run 45834818225/job 139960758399 completed SUCCESS on pob-linux-ci, actual merge 8f8d4e6. All four stages, real current mastery/Bloodline, baseline comparison, independent reimport and private storage passed. See DEVELOPMENT_STATE.md for exact evidence; this is Linux-only. Subsequent transport changes require their own run.
+
+Second independent full Linux run on beb2012 (45835824542/job 139964286260, merge 1003798) confirms migrated bounded primary transport and all four stages; Linux UNIT 97/97. Repeatability observed across fresh bootstrap runs. To reproduce, run `bash scripts/smoke-headless-linux.sh` on the dedicated trusted runner from an exact authorized checkout; inspect stage markers and job conclusion. A failure must be triaged using the stage and exact checkout SHA; do not add system packages or change existing pins just to pass. Do not use personal Builds. Required tools are git, node/npm, make, cc, tar, timeout, and system libz.so.1; no sudo. See CI_INFRASTRUCTURE.md for VM/runner recovery. New revisions require fresh acceptance.

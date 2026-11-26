@@ -49,3 +49,19 @@ test('actual Lab isolates concurrent calls, identifies external changes and unlo
   assert.equal(await readFile(file,'utf8'),second);assert.equal(lab.busy,false);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('actual engine selection metadata and quarantine on uncertain close',async()=>{
+ const s=state();
+ const observed=baselineContext({...s,skills:{...s.skills,effectiveMainSkill:{name:'Blight',part:2,partName:'Second part',stageCount:20,mineCount:NaN}}});
+ assert.equal(observed.skill_part,2);assert.equal(observed.effective_skill_name,'Blight');assert.equal(observed.skill_stage_count,20);assert.equal(observed.skill_mine_count,null);
+ assert.notEqual(observed.selection_sha256,baselineContext(s).selection_sha256);
+ const dir=await mkdtemp(join(tmpdir(),'pob-close-quarantine-'));
+ try{
+  const file=join(dir,'Synthetic.xml');await writeFile(file,'<PathOfBuilding/>');
+  const lab=new Lab({buildsDir:dir,readOnlyBridge:true});
+  await assert.rejects(()=>lab.withRealHeadlessRead('Synthetic.xml',async()=>{throw Error('BRIDGE_CLOSE_TIMEOUT');}),/BRIDGE_CLOSE_TIMEOUT/);
+  assert.equal(lab.status().status,'ENGINE_QUARANTINED');assert.equal(lab.status().can_simulate,false);
+  await assert.rejects(()=>lab.withRealHeadlessRead('Synthetic.xml',async()=>assert.fail('engine reopened')),/ENGINE_QUARANTINED/);
+  assert.equal(await readFile(file,'utf8'),'<PathOfBuilding/>');
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

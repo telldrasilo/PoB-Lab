@@ -4,7 +4,7 @@ const sortedObject=o=>Object.fromEntries(Object.entries(o??{}).sort(([a],[b])=>a
 const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?sortedObject(v):v);
 const fail=field=>{throw Error('EXPORT_REIMPORT_MISMATCH:'+field);};
 // Only known schema keys and bounded structural indices are logged, never values.
-const skillKeys=new Set(['mainSocketGroup','calcsSkillNumber','groups','index','label','slot','enabled','includeInFullDPS','mainActiveSkill','skills','gems','name','level','quality','qualityId','isSupport']);
+const skillKeys=new Set(['mainSocketGroup','calcsSkillNumber','groups','index','label','slot','enabled','includeInFullDPS','mainActiveSkill','skills','gems','name','level','quality','qualityId','isSupport','effectiveMainSkill','part','partName','stageCount','mineCount']);
 // Pinned SkillsTab: missing includeInFullDPS loads as nil, Save writes tostring(nil),
 // and the next Load produces false. Both mean unchecked, never true.
 // Restrict equivalence to this single group flag; other fields remain strict.

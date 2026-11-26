@@ -56,7 +56,7 @@ function projected(raw) {
   return projectBaselineStats(raw,fields);
 }
 const delta=(base,next)=>Object.fromEntries(fields.map(k=>[k,base[k]===null||next[k]===null?null:next[k]-base[k]]));
-const snapshot=async c=>({info:await c.getBuildInfo(),stats:projected(await c.getStats(fields)),items:await c.getItems(),tree:await c.getTree(),config:await c.getConfig(),skills:await c.getSkills(),full:await c.exportFullStats()});
+const snapshot=async c=>({info:await c.getBuildInfo(),stats:projected(await c.getStats(fields)),full:await c.exportFullStats(),tree:await c.getTree(),skills:await c.getSkills(),items:await c.getItems(),config:await c.getConfig()});
 const short=x=>String(x??'').slice(0,160);
 const requirements=s=>Object.fromEntries(['Str','Dex','Int'].map(k=>[k,s[k]===null||s['Req'+k]===null?null:s[k]>=s['Req'+k]]));
 export async function runExperiment(client,xml,changes,{captureXml=false,includeBaselineContext=false}={}){
@@ -217,7 +217,7 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
       active_item_set_id:Number.isInteger(selectedSet?.id)?selectedSet.id:null,
       main_socket_group:Number.isInteger(expected.skills?.mainSocketGroup)?expected.skills.mainSocketGroup:null,
       main_active_skill:Number.isInteger(expected.skills?.groups?.find(g=>g.index===expected.skills?.mainSocketGroup)?.mainActiveSkill)?expected.skills.groups.find(g=>g.index===expected.skills.mainSocketGroup).mainActiveSkill:null,
-      skill_part:null,
+      skill_part:Number.isInteger(expected.skills?.effectiveMainSkill?.part)?expected.skills.effectiveMainSkill.part:null,
       class_id:expected.tree?.classId??null,
       ascendancy_id:expected.tree?.ascendClassId??null,
       secondary_ascendancy_id:expected.tree?.secondaryAscendClassId??null,

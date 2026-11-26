@@ -46,8 +46,8 @@ async function readBoundedXml(file){
 }
 
 export class Lab {
-  constructor(config) { this.config=config;this.busy=false; }
-  status() { if(this.config.readOnlyBridge) return {service:'pob-lab',status:'gateway_ready',engine:'pinned_headless_readonly',can_simulate:this.config.experimentsEnabled===true,adapter_revision:'330-audit-1',lua_enabled:true,security:'loopback_bearer_and_secure_tunnel',limitations:'GUI skill-part and 3.30 numerical parity are not verified; experiments only on isolated copies'};
+  constructor(config) { this.config=config;this.busy=false;this.engineQuarantined=false; }
+  status() { if(this.engineQuarantined)return {service:'pob-lab',status:'ENGINE_QUARANTINED',can_simulate:false,warning:'Previous child close was not confirmed; owner-local service recovery required.'}; if(this.config.readOnlyBridge) return {service:'pob-lab',status:'gateway_ready',engine:'pinned_headless_readonly',can_simulate:this.config.experimentsEnabled===true,adapter_revision:'330-bounded-baseline-2',lua_enabled:true,security:'loopback_bearer_and_secure_tunnel',limitations:'GUI skill-part and 3.30 numerical parity are not verified; experiments only on isolated copies'};
   return {service:'pob-lab',status:'gateway_ready',engine:'unverified',engine_profile:this.config.approvedEngine || 'none',lua_enabled:this.config.luaEnabled,can_simulate:Boolean(this.config.luaEnabled && this.config.approvedEngine),warning:'A configured engine is NOT proof of PoB GUI parity'}; }
   async list() {
     return listBuildNames(this.config.buildsDir);
@@ -59,6 +59,7 @@ export class Lab {
     return file;
   }
   async withIsolatedBuild(name,fn) {
+    if(this.engineQuarantined)throw Error('ENGINE_QUARANTINED');
     if(this.busy) throw new Error('ENGINE_BUSY'); this.busy=true;
     let dir,client;
     try {
@@ -71,6 +72,7 @@ export class Lab {
     } finally {if(client)await client.close();if(dir)await rm(dir,{recursive:true,force:true});this.busy=false;}
   }
   async withRealHeadlessRead(name,operation=inspectPinnedXml) {
+    if(this.engineQuarantined)throw Error('ENGINE_QUARANTINED');
     if(this.busy)throw new Error('ENGINE_BUSY');
     this.busy=true;
     let dir;
@@ -89,6 +91,7 @@ export class Lab {
       if(digest(copied)!==expected)throw new Error('ISOLATION_COPY_MISMATCH');
       let snapshot;
       try{snapshot=await operation({xml:copied.toString('utf8'),sourceName:name,config:this.config,scratchDir:dir,sourceSha256:expected});}
+      catch(e){if(e?.message==='BRIDGE_CLOSE_TIMEOUT')this.engineQuarantined=true;throw e;}
       finally{
         if(digest(await readBoundedXml(file))!==expected)throw new Error('SOURCE_CHANGED_DURING_INSPECTION');
         if(digest(await readBoundedXml(copy))!==expected)throw new Error('TEMP_COPY_CHANGED_DURING_INSPECTION');
