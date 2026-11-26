@@ -53,3 +53,13 @@ export function assertPobXml(xml,errorCode='INVALID_POB_XML'){
   }
   return xml;
 }
+
+// Decode the actual request bytes, not a lossy UTF-8 string. Retain BOM so
+// JSON.parse keeps rejecting it as before. The gateway bounds bytes upstream.
+export function decodeRpcBody(bytes){
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes));
+}
+
+export function validRpcId(id){
+  return typeof id==='string'||typeof id==='number'&&Number.isFinite(id);
+}

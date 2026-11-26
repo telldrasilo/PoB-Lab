@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {Lab} from './lab.mjs';
 import {querySchema,validateQuery} from './research.mjs';
-import {authorized,safeBuildName} from './guards.mjs';
+import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
 
 export const tools=[
   {name:'pob_status',description:'Read-only PoB Lab readiness and known limitations (no calculation).',
@@ -51,14 +51,14 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         chunks.push(chunk);
       }
       let msg;
-      try{msg=JSON.parse(Buffer.concat(chunks).toString('utf8'));}
+      try{msg=decodeRpcBody(Buffer.concat(chunks));}
       catch{return send(400,{error:'INVALID_JSON'});}
       if(!isObject(msg)||msg.jsonrpc!=='2.0'||typeof msg.method!=='string'||
          !methodNames.has(msg.method))
         return send(400,{error:'INVALID_JSON_RPC'});
       if(msg.method==='notifications/initialized'&&msg.id===undefined)
         return send(202,null);
-      if(msg.id===undefined||!(typeof msg.id==='string'||typeof msg.id==='number'))
+      if(!validRpcId(msg.id))
         return send(400,{error:'INVALID_REQUEST_ID'});
       const rpcHeaders={'MCP-Protocol-Version':'2025-03-26'};
       const ok=result=>send(200,{jsonrpc:'2.0',id:msg.id,result},rpcHeaders);
@@ -75,7 +75,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       // Keep the tool input strict, including no arbitrary tool names/paths.
       if(!noExtra(msg.params,['name','arguments','_meta'])||
         typeof msg.params.name!=='string'||
-        !isObject(msg.params.arguments??{})||
+        (msg.params.arguments!==undefined&&!isObject(msg.params.arguments))||
         (msg.params._meta!==undefined&&
           msg.params._meta!==null&&!isObject(msg.params._meta)))
         return err(-32602,'INVALID_TOOL_PARAMETERS_ENVELOPE');
