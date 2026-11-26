@@ -1,0 +1,36 @@
+name: Real headless PoB (Linux)
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'docs/UPSTREAM_LOCK.json'
+      - 'docs/LINUX_ENGINE_LOCK.json'
+      - 'package.json'
+      - '.github/workflows/engine-linux.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  headless-linux:
+    # Only the owner-authorized same-repository integration branch. No forks.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/330-safe-export-foundation'
+    runs-on: [self-hosted, Linux, X64, pob-lab-ci]
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bootstrap frozen sources and exercise real Linux engine
+        shell: bash
+        run: bash scripts/smoke-headless-linux.sh
