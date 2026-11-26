@@ -5,7 +5,7 @@ Authenticated JSON-RPC POST /mcp; existing Graphite stdio tunnel bridge forwards
 | Exposed tool | Arguments | Response |
 | --- | --- | --- |
 | pob_status | {} | Gateway readiness and limitations; not PoE version approval |
-| pob_list_builds | {} | Whitelisted saved XML basenames only, no paths |
+| pob_list_builds | {} | Up to 150 sorted safe regular single-link XML basenames (<=5 MiB), no paths or content validation; directory scan cap 4096 entries, overflow BUILD_CATALOG_LIMIT |
 | pob_inspect_build | {build_name: "1.xml", query?: object} | Pinned headless stats including crit, regeneration, movement and mitigation where available; bounded skill/slot/mastery counts, numeric node IDs, safe equipment attributes and exact whitelisted numerical item-affix signals (never full raw mods), selected scenario and missing-field list |
 | pob_simulate (opt-in only) | {build_name, changes: [1–8 allowlisted operations]} | Isolated baseline/candidate metrics, deltas, requirements and readback evidence; no XML save/export |
 
