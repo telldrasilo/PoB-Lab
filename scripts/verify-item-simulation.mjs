@@ -57,14 +57,28 @@ try {
  assert.equal(configRoundtrip.baseline_context.config_sha256,configTrial.candidate_context.config_sha256);
  for(const response of [disabled,enabled,configRoundtrip])assert.doesNotMatch(JSON.stringify(response),/Synthetic private config group|_pobLabCustomGroups|_pobLabPlaceholders/);
  console.log('REAL_NAMED_CONFIG_GROUP_BASELINE_AND_REIMPORT_PASSED');
- // The pinned defence engine falls back to configPlaceholder.enemyCritChance
- // when no explicit scalar input exists. Verify observed effect and hash.
- const makePlaceholder=value=>fixtureXml.replace(configMarker,'<Placeholder name="enemyCritChance" number="'+value+'"/>'+configMarker);
- const lowCrit=await inspectPinnedXml({xml:makePlaceholder(0),sourceName:'public-placeholder.xml',config,scratchDir:dir,query:{stat_fields:['EnemyCritChance']}});
- const highCrit=await inspectPinnedXml({xml:makePlaceholder(100),sourceName:'public-placeholder.xml',config,scratchDir:dir,query:{stat_fields:['EnemyCritChance']}});
- assert.equal(lowCrit.research.stats.EnemyCritChance,0);
- assert.ok(highCrit.research.stats.EnemyCritChance>0);
- assert.notEqual(lowCrit.baseline_context.config_sha256,highCrit.baseline_context.config_sha256);
+ // ConfigOptions.enemyIsBoss resets enemyCritChance to the computed
+ // default; saved placeholder text alone is not effective configuration.
+ const makeCritPlaceholder=value=>fixtureXml.replace(configMarker,'<Placeholder name="enemyCritChance" number="'+value+'"/>'+configMarker);
+ const lowCrit=await inspectPinnedXml({xml:makeCritPlaceholder(0),sourceName:'public-placeholder.xml',config,scratchDir:dir,query:{stat_fields:['EnemyCritChance']}});
+ const highCrit=await inspectPinnedXml({xml:makeCritPlaceholder(100),sourceName:'public-placeholder.xml',config,scratchDir:dir,query:{stat_fields:['EnemyCritChance']}});
+ assert.ok(Number.isFinite(lowCrit.research.stats.EnemyCritChance));
+ assert.equal(lowCrit.research.stats.EnemyCritChance,highCrit.research.stats.EnemyCritChance);
+ assert.equal(lowCrit.baseline_context.config_sha256,highCrit.baseline_context.config_sha256);
+ assertComparableBaseline(lowCrit.stats,highCrit.stats,numericFields);
+ console.log('REAL_ENGINE_RESET_PLACEHOLDER_EQUIVALENCE_PASSED');
+ // conditionShockEffect has a numeric apply callback and is not reset by
+ // boss configuration. BuildModList uses its numeric placeholder when the
+ // explicit input is absent. Verify real output as well as digest divergence.
+ const makeShock=value=>fixtureXml.replace(configMarker,'<Input name="conditionEnemyShocked" boolean="true"/><Placeholder name="conditionShockEffect" number="'+value+'"/>'+configMarker);
+ const lowShock=await inspectPinnedXml({xml:makeShock(10),sourceName:'public-placeholder.xml',config,scratchDir:dir});
+ const highShock=await inspectPinnedXml({xml:makeShock(50),sourceName:'public-placeholder.xml',config,scratchDir:dir});
+ assert.notEqual(lowShock.baseline_context.config_sha256,highShock.baseline_context.config_sha256);
+ assert.ok(Number.isFinite(lowShock.stats.TotalDPS)&&Number.isFinite(highShock.stats.TotalDPS)&&highShock.stats.TotalDPS>lowShock.stats.TotalDPS);
+ const shockRoundtrip=await simulatePinnedXml({xml:makeShock(50),config,scratchDir:dir,changes:[{type:'set_level',level:50}],captureXml:true});
+ assertComparableBaseline(highShock.stats,shockRoundtrip.baseline,numericFields);
+ assert.deepEqual(highShock.baseline_context,shockRoundtrip.baseline_context);
+ assert.equal(shockRoundtrip.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
  console.log('REAL_NUMERIC_CONFIG_PLACEHOLDER_FINGERPRINT_PASSED');
  const result=await simulatePinnedXml({xml:bytes.toString('utf8'),config,scratchDir:dir,changes:[{type:'equip_item',slot:'Body Armour',item_text:item}],captureXml:true});
  assert.equal(result.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
