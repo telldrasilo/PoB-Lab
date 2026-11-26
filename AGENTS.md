@@ -1,4 +1,4 @@
-# PoB Lab — mandatory agent instructions (v2.0)
+# PoB Lab — mandatory agent instructions (v2.1)
 
 ## Mission and scope
 Deliver a useful private Path of Building laboratory: reproducible real-engine experiments, survivability-first optimization and safe variants through the existing ChatGPT plugin, authenticated tunnel and local gateway. Judge work by accepted outcomes, not commits, tool calls, plans or report length.
@@ -13,6 +13,12 @@ Distinguish implementation, read-only audit, gameplay research and build experim
 
 ## Entry and authority
 Canonical repository: telldrasilo/PoB-Lab. In web ChatGPT explicitly fetch instructions; do not assume automatic AGENTS.md or skill discovery. Resolve active draft PR and exact HEAD; read this file, docs/AUTONOMOUS_ROADMAP_330.md, DEVELOPMENT_STATE.md and .agents/skills/pob-lab-development/SKILL.md at that revision. For audit use .agents/skills/pob-lab-review/SKILL.md. Read relevant README, architecture, compatibility, contracts and source. If a required file is missing, report it, recover from available canonical evidence without inventing policy; if safety or scope cannot be established, do not write. Reconcile state with live GitHub/CI; history and state are not proof of current status.
+
+## Branching, issue tracking and release
+- `main` is the accepted stable code line, not a deployment record. Resolve the one active integration draft PR against main; for the current 3.30 cycle use #30 (`feat/330-safe-export-foundation`). Historical/superseded PRs are evidence, not active work. Do not create a new stacked PR for each task; short-lived topic branches only when isolation is materially useful, integrate them into the active draft without force-pushing or losing ancestry. Retire old refs only after exact-tip, dependency and durable history checks; see docs/REPOSITORY_WORKFLOW.md.
+- At entry reconcile open issues (including P0 defects), roadmap, operational state and actual CI. Roadmap = strategic priorities and acceptance; issues = actionable defects/deliverables; state = current handoff/evidence. Do not allow an open critical issue to disappear from roadmap or prioritize cosmetic work over it. Link relevant issue numbers in changes and evidence; do not close issues merely because a draft exists. Superseded issues may close only with every remaining criterion explicitly transferred and history preserved.
+- Release sequence: freeze candidate SHA, obtain required Linux UNIT, Windows UNIT, WIN, independent REIMPORT and security review on relevant revision, record actual evidence, then seek explicit owner authorization for merge to main. GUI and LIVE are distinct, require actual matching owner environment and separate controlled deployment authorization; no claim of release/compatibility from main or Linux alone. Preserve rollback, pins, secrets and Builds invariance. No auto-merge or deployment.
+- CI may cancel superseded PR runs; a cancelled or skipped result is not PASS. Do not reduce required test coverage or treat Linux engine as WIN. Keep workflow triggers for all acceptance-relevant paths; only trusted same-repository integration branch uses the dedicated runner.
 
 ## Execution contract
 - Define the requested deliverable and observable acceptance criteria before changes; reuse existing criteria, do not silently narrow them. Choose highest-priority feasible work by roadmap dependencies and user scope.

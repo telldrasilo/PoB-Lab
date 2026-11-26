@@ -1,6 +1,6 @@
 # PoB Lab — лаборатория билдов Path of Exile 1
 
-**Статус черновой ветки 26.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), стек #22–#30. Закреплённый headless PoB 3.30 прошёл полный Windows CI на ревизии `11566e3` ([run 45628858699](https://github.com/telldrasilo/PoB-Lab/actions/runs/45628858699)): реимпорт, мастерства, Bloodline, флаконы и приватные варианты. На черновике `d685a7d` Linux UNIT восстановлен: [87/87 PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/45828262594/job/139946644013) после перезагрузки Ubuntu при активной Amnezia. Windows UNIT/WIN/REIMPORT новых изменений остаются неподтверждёнными (облачная квота исчерпана); GUI-паритет 3.30 и актуальный owner-local LIVE также не проверены. [Оперативное состояние](DEVELOPMENT_STATE.md), [roadmap](docs/AUTONOMOUS_ROADMAP_330.md). Не считать код черновика развёрнутым на компьютере владельца; не сливать или развёртывать без отдельного разрешения.
+**Статус черновой ветки 26.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), интеграционный черновик, исторический стек #22/#24–#29. Закреплённый headless PoB 3.30 прошёл полный Windows CI на ревизии `11566e3` ([run 45628858699](https://github.com/telldrasilo/PoB-Lab/actions/runs/45628858699)): реимпорт, мастерства, Bloodline, флаконы и приватные варианты. На черновике `d685a7d` Linux UNIT восстановлен: [87/87 PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/45828262594/job/139946644013) после перезагрузки Ubuntu при активной Amnezia. Windows UNIT/WIN/REIMPORT новых изменений остаются неподтверждёнными (облачная квота исчерпана); GUI-паритет 3.30 и актуальный owner-local LIVE также не проверены. [Оперативное состояние](DEVELOPMENT_STATE.md), [roadmap](docs/AUTONOMOUS_ROADMAP_330.md). Не считать код черновика развёрнутым на компьютере владельца; не сливать или развёртывать без отдельного разрешения.
 
 Ранее, 12.11.2026, на прежней версии были проверены основные GUI/headless показатели Hierophant 97 и локальные эксперименты. Приведённые ниже исторические операторские инструкции не являются разрешением на обновление установленного сервера.
 
@@ -196,6 +196,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-gr
 
 - [Оперативное состояние разработки](DEVELOPMENT_STATE.md)
 - [CI: инфраструктура и операторский регламент](docs/CI_INFRASTRUCTURE.md)
+- [Модель ветвления, issues и выпуск](docs/REPOSITORY_WORKFLOW.md)
 - [Roadmap 3.30](docs/AUTONOMOUS_ROADMAP_330.md)
 - [Приватные варианты и безопасный реимпорт](docs/SAFE_EXPORT_330.md)
 

@@ -11,6 +11,11 @@ on:
       - '.github/workflows/engine-smoke.yml'
   workflow_dispatch:
 
+# Cancel only superseded runs in the same workflow/event/ref; never count cancellation as PASS.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   headless-windows:
     runs-on: windows-latest
