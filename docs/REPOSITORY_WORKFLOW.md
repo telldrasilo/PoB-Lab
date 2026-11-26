@@ -4,7 +4,7 @@ Owner-approved reorganization 2026-11-26. This document does not authorize mergi
 
 ## Branching model
 
-- Stable `main` at observed b68b2c30e6a69b88bc91ab65fb6eb20182dfda39; active integration draft #30 on `feat/330-safe-export-foundation` (keep existing name to retain runner routing and links), intended base main. Resolve actual HEAD/base/status live. One integration PR per cycle; optional short-lived topic branches based on integration branch, not a new long-lived stack.
+- Stable `main` at observed b68b2c30e6a69b88bc91ab65fb6eb20182dfda39; active integration draft #30 on `feat/330-safe-export-foundation` (keep existing name to retain runner routing and links), base main (retarget verified). Resolve actual HEAD/base/status live. One integration PR per cycle; optional short-lived topic branches based on integration branch, not a new long-lived stack.
 - Historical #22/#24–#29 remain as PR records; supersede only after confirming exact ancestry and content in #30, review threads accounted for, retarget #30 to main. Close as superseded, not merged or accepted. No force push. Do not automatically delete head branches that still serve as PR bases or local deployment references.
 - Before deleting historical merged branches: confirm current exact SHA matches recorded final PR head, merged target exists in main ancestry, no open PR uses branch as base or head, check owner local worktrees/automation/deployment references. Because squash/rebase can lose commit ancestry, create durable archive tags at original heads and verify remote tag SHA before deletion. GitHub connector does not expose tag/ref deletion or tag creation; cleanup needs owner CLI with existing authentication or an explicitly authorized capable tool. Do not report deletion until verified. Keep original refs until then.
 
@@ -57,3 +57,34 @@ Roadmap is strategic scope and criteria; issues are actionable work; DEVELOPMENT
 3. Separate GUI parity on exact matching owner save/config/pins and LIVE private MCP checks at known deployed revision (#3/#4). Owner must separately authorize local update/deployment; use a controlled candidate and rollback to known-good revision, keep original Builds immutable, verify tunnel authentication, tool schema and actual calls, no Graphite/WoW changes. Do not label full 3.30 compatibility or optimizer ready before required GUI/LIVE evidence. Code acceptance, merge, deployment and live acceptance are distinct events.
 
 See [CI infrastructure](CI_INFRASTRUCTURE.md), [roadmap](AUTONOMOUS_ROADMAP_330.md), [state](../DEVELOPMENT_STATE.md), [AGENTS](../AGENTS.md).
+
+## Reorganization result and pending ref retirement
+
+Verified #30 is the sole open draft, base main, consolidation c4ecea9078b8b540a6c777d4577e499b33efc573. #22/#24–#29 closed as superseded, each exact head verified ancestor; no merges to main. #2 closed as duplicate tracking, not completed; #3/#4/#13/#23/#31/#35 updated, #32–#36 created. All old branch refs still present; no tag or delete-ref capability through the connector. Priority titles are authoritative until label tooling is available. Branch protection/rulesets not inspected.
+
+For owner-side archival/deletion after checking local worktrees, scheduled tasks, deployment references and open PR dependencies, use existing authenticated clone with origin verified as this private repository. For each row of the historical merged inventory, substitute exact branch, original SHA and PR number; re-fetch and verify remote current tip matches. Example for PR #1 (PowerShell, no embedded credentials):
+
+```powershell
+$b = 'feat/gateway-foundation'
+$sha = '43f7677c7e7abb56ee1b8d30014d4ce8848b5cbf'
+$tag = 'archive/pr-1'
+git remote get-url origin
+git worktree list --porcelain
+# Check remote branch and fetch exact object. Abort on mismatch/error.
+$line = git ls-remote --exit-code origin "refs/heads/$b"
+if ($LASTEXITCODE -ne 0 -or ($line -split '\s+')[0] -ne $sha) { throw 'Remote tip changed; stop' }
+git fetch origin "refs/heads/$b"
+if ($LASTEXITCODE -ne 0) { throw 'Fetch failed' }
+# Create durable remote lightweight tag first. Never overwrite an existing tag.
+git push origin "${sha}:refs/tags/$tag"
+if ($LASTEXITCODE -ne 0) { throw 'Archive failed; stop' }
+$line = git ls-remote --exit-code origin "refs/tags/$tag"
+if ($LASTEXITCODE -ne 0 -or ($line -split '\s+')[0] -ne $sha) { throw 'Archive tag mismatch; stop' }
+# After confirming no branch dependencies, delete with expected-SHA lease.
+git push "--force-with-lease=refs/heads/${b}:$sha" origin ":refs/heads/$b"
+if ($LASTEXITCODE -ne 0) { throw 'Delete refused; stop' }
+# Verify remote tag still exists and original branch no longer exists.
+git ls-remote origin "refs/tags/$tag" "refs/heads/$b"
+```
+
+The lease protects deletion against intervening remote tip changes, not against undiscovered local dependencies. No forced history rewrite is authorized; this lease is solely for explicitly approved branch deletion. Repeat only for the 17 recorded merged PRs after rechecking each; keep integration/main and any referenced refs. Do not run this example blindly. Historical draft refs are not part of the 17-branch cleanup request. The instructions are not evidence of execution.
