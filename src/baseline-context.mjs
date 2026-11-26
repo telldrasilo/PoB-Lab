@@ -74,3 +74,37 @@ export function assertComparableBaseline(a,b,fields){
   if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x-y)>Math.max(0.01,Math.abs(x)*1e-6))throw Error('BASELINE_STAT_MISMATCH:'+k);
  }
 }
+
+// Compare actual Lab results, never just their scalar DPS/EHP.
+// The same source bytes, runtime, baseline configuration and selection must
+// be observed by both independently loaded snapshots. Only baseline state is
+// compared; the candidate is allowed to differ. This is not full attestation.
+const hex=(v,n)=>typeof v==='string'&&v.length===n&&/^[a-f0-9]+$/.test(v);
+const positiveInt=v=>Number.isSafeInteger(v)&&v>0;
+const runtimeComplete=r=>r&&['pob_engine','pob_mcp','luajit'].every(k=>hex(r.declared_pins?.[k],40))&&
+ hex(r.gateway_measurement_sha256,64)&&hex(r.bridge_adapter_sha256,64)&&
+ typeof r.node==='string'&&/^v\d+\.\d+\.\d+$/.test(r.node)&&
+ ['win32','linux','darwin'].includes(r.platform)&&r.attestation==='DECLARED_PINS_AND_SELECTED_FILE_DIGESTS_NOT_FULL_RUNTIME_ATTESTATION';
+const contextComplete=c=>c&&hex(c.config_sha256,64)&&hex(c.selection_sha256,64)&&
+ positiveInt(c.level)&&positiveInt(c.active_spec_index)&&positiveInt(c.active_item_set_id)&&
+ positiveInt(c.main_socket_group)&&typeof c.effective_skill_name==='string'&&c.effective_skill_name.length>0&&
+ typeof c.tree_version==='string'&&/^\d+_\d+$/.test(c.tree_version)&&
+ Array.isArray(c.flasks)&&c.flasks.length===5&&c.flasks.every((f,i)=>f&&f.index===i+1&&
+ typeof f.occupied==='boolean'&&(f.occupied?typeof f.active==='boolean'&&typeof f.saved_active==='boolean'&&f.active===f.saved_active:f.active===null&&f.saved_active===null));
+export function assertComparableMeasurements(reference,trial,fields){
+ const fail=reason=>{throw Error('BASELINE_NOT_COMPARABLE:'+reason);};
+ if(reference?.status!=='MEASURED_READ_ONLY'||reference.source!=='real_pinned_headless'||
+    !['MEASURED_READ_ONLY','MEASURED_PRIVATE_COPY'].includes(trial?.status)||
+    trial.status==='MEASURED_READ_ONLY'&&trial.source!=='real_pinned_headless'||
+    reference.source_file_unchanged!==true||trial.source_file_unchanged!==true)fail('measurement');
+ if(!hex(reference.source_sha256,64)||!hex(trial.source_sha256,64))fail('source_missing');
+ if(reference.source_sha256!==trial.source_sha256)fail('source_changed');
+ if(!runtimeComplete(reference.measurement_runtime)||!runtimeComplete(trial.measurement_runtime))fail('runtime_missing');
+ if(stable(reference.measurement_runtime)!==stable(trial.measurement_runtime))fail('runtime_changed');
+ if(!contextComplete(reference.baseline_context)||!contextComplete(trial.baseline_context))fail('context_missing_or_inconsistent');
+ if(stable(reference.baseline_context)!==stable(trial.baseline_context))fail('context_changed');
+ const a=reference.stats,b=trial.status==='MEASURED_READ_ONLY'?trial.stats:trial.baseline;
+ if(!a||!b||!Array.isArray(fields)||!fields.includes('Life')||!Number.isFinite(a.Life)||a.Life<=0||!Number.isFinite(b.Life)||b.Life<=0||
+    fields.some(k=>!Object.hasOwn(a,k)||!Object.hasOwn(b,k)))fail('stats_missing');
+ assertComparableBaseline(a,b,fields);
+}
