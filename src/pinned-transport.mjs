@@ -1,6 +1,7 @@
 // Internal transport for the pinned vanilla-stdio-v2 Lua protocol.
 // No arbitrary action/path, save_build, import code, Trade or upstream MCP forwarding.
 import {spawn} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
 import {TextDecoder} from 'node:util';
 import {join,dirname} from 'node:path';
 import {homedir} from 'node:os';
@@ -38,7 +39,7 @@ function actionError(action,message){
 
 export class PinnedTransport {
  #config;#adapter;#scratch;#requestMs;#sessionMs;#lineMax;#outputMax;
- #child;#closed=false;#closing=false;#ready=false;#fault=null;#pending=null;
+ #child;#closed=false;#closing=false;#ready=false;#fault=null;#faultObserved=false;#pending=null;
  #closePromise;#stopPromise;#sessionTimer;#parts=[];#lineBytes=0;#outputBytes=0;
  constructor({config,adapterPath,scratchDir,timeoutMs=90000,sessionMs=300000,lineMax=MAX_LINE,outputMax=MAX_OUTPUT}){
   this.#config=config;this.#adapter=adapterPath;this.#scratch=scratchDir;
@@ -48,17 +49,17 @@ export class PinnedTransport {
  #settle(error,value){
   const p=this.#pending;if(!p)return;
   this.#pending=null;clearTimeout(p.timer);
-  error?p.reject(err(error)):p.resolve(value);
+  if(error){this.#faultObserved=true;p.reject(err(error));}else p.resolve(value);
  }
  #terminate(code){
   this.#fault??=code;this.#ready=false;
   this.#settle(this.#fault);this.#parts=[];this.#lineBytes=0;
   if(this.#child&&!this.#closed)try{this.#child.kill('SIGKILL');}catch{}
  }
- #wait(kind,ms){
+ #wait(kind,ms,requestId=null){
   return new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>this.#terminate('BRIDGE_TIMEOUT'),ms);
-   this.#pending={kind,resolve,reject,timer,diagnostics:0};
+   this.#pending={kind,resolve,reject,timer,diagnostics:0,requestId};
   });
  }
  #onLine(bytes){
@@ -77,10 +78,13 @@ export class PinnedTransport {
   try{message=JSON.parse(line);}catch{return this.#terminate('BRIDGE_INVALID_RESPONSE');}
   if(!object(message)||typeof message.ok!=='boolean')return this.#terminate('BRIDGE_INVALID_RESPONSE');
   if(p.kind==='ready'){
-   if(message.ok!==true||message.ready!==true||message.version?.adapter!=='vanilla-stdio-v2')
+   if(message.ok!==true||message.ready!==true||message.version?.adapter!=='vanilla-stdio-v2'||message.version.pobLabRequestIdEcho!==true)
     return this.#terminate('BRIDGE_INVALID_READY');
    this.#ready=true;
-  }else if(Object.hasOwn(message,'ready'))return this.#terminate('BRIDGE_INVALID_RESPONSE');
+  }else{
+   if(Object.hasOwn(message,'ready'))return this.#terminate('BRIDGE_INVALID_RESPONSE');
+   if(message.pobLabRequestId!==p.requestId)return this.#terminate('BRIDGE_RESPONSE_ID_MISMATCH');
+  }
   this.#settle(null,message);
  }
  #onOutput(chunk,stdout){
@@ -118,25 +122,26 @@ export class PinnedTransport {
   child.stderr.on('data',chunk=>this.#onOutput(chunk,false));
   this.#sessionTimer=setTimeout(()=>this.#terminate('BRIDGE_SESSION_TIMEOUT'),this.#sessionMs);
   await this.#wait('ready',this.#requestMs);
-  if(this.#fault||this.#closed)throw err(this.#fault??'BRIDGE_EXITED');
+  if(this.#fault||this.#closed){this.#faultObserved=true;throw err(this.#fault??'BRIDGE_EXITED');}
  }
  async #call(action,params,ms=this.#requestMs){
   if(this.#fault||this.#closed||!this.#ready||!this.#child?.stdin.writable||this.#closing&&action!=='quit')
-   throw err(this.#fault??'BRIDGE_UNAVAILABLE');
+   {if(this.#fault)this.#faultObserved=true;throw err(this.#fault??'BRIDGE_UNAVAILABLE');}
   if(this.#pending)throw err('BRIDGE_BUSY');
-  const request=JSON.stringify({action,params})+'\n';
+  const requestId=randomUUID();
+  const request=JSON.stringify({action,params,pobLabRequestId:requestId})+'\n';
   if(Buffer.byteLength(request)>MAX_REQUEST)throw err('BRIDGE_REQUEST_LIMIT');
-  const response=this.#wait('response',ms);
+  const response=this.#wait('response',ms,requestId);
   try{this.#child.stdin.write(request,e=>{if(e&&!this.#closing)this.#terminate('BRIDGE_WRITE_FAILED');});}
   catch{this.#terminate('BRIDGE_WRITE_FAILED');}
   const result=await response;
-  if(this.#fault)throw err(this.#fault);
+  if(this.#fault){this.#faultObserved=true;throw err(this.#fault);}
   if(!result.ok)throw actionError(action,result.error);
   return result;
  }
  async #value(action,params,key){
   const result=await this.#call(action,params);
-  if(!Object.hasOwn(result,key)){this.#terminate('BRIDGE_INVALID_RESPONSE');throw err('BRIDGE_INVALID_RESPONSE');}
+  if(!Object.hasOwn(result,key)){this.#terminate('BRIDGE_INVALID_RESPONSE');this.#faultObserved=true;throw err('BRIDGE_INVALID_RESPONSE');}
   return result[key];
  }
  async loadBuildXml(xml,name){
@@ -183,16 +188,26 @@ export class PinnedTransport {
  }
  async #shutdown(){
   this.#closing=true;
-  if(!this.#child||this.#closed)return;
+  let unobserved=this.#fault&&!this.#faultObserved?this.#fault:null;
+  if(!this.#child||this.#closed){if(unobserved)throw err(unobserved);return;}
   if(this.#ready&&!this.#pending&&!this.#fault){
-   try{await this.#call('quit',undefined,Math.min(1000,this.#requestMs));}catch{}
+   try{
+    const quit=await this.#call('quit',undefined,Math.min(1000,this.#requestMs));
+    if(quit.quit!==true)unobserved='BRIDGE_INVALID_RESPONSE';
+   }catch(e){
+    // A non-responsive quit can fall back to kill; a protocol violation
+    // after a successful last measurement must not be silently accepted.
+    if(['BRIDGE_RESPONSE_ID_MISMATCH','BRIDGE_INVALID_RESPONSE','BRIDGE_UNSOLICITED_RESPONSE','BRIDGE_INVALID_UTF8','BRIDGE_LINE_LIMIT','BRIDGE_OUTPUT_LIMIT','BRIDGE_DIAGNOSTIC_LIMIT'].includes(e?.message))unobserved=e.message;
+   }
   }
+  unobserved??=this.#fault&&!this.#faultObserved?this.#fault:null;
   // Direct child only. No arbitrary process-tree or system-wide kill.
   if(!this.#closed)this.#terminate('BRIDGE_CLOSED');
   let timer;
   try{await Promise.race([this.#closePromise,new Promise((_,reject)=>{
    timer=setTimeout(()=>reject(err('BRIDGE_CLOSE_TIMEOUT')),5000);
   })]);}finally{clearTimeout(timer);}
+  if(unobserved)throw err(unobserved);
  }
  stop(){return this.#stopPromise??=this.#shutdown();}
 }

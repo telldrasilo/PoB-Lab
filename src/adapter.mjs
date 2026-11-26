@@ -60,10 +60,26 @@ function exactOnce(s,old,next){
 export function adaptOps(source){
   return exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement),skillMarker,skillExtra);
 }
+// The pinned Lua protocol is sequential but has no reply identifier. Add an
+// opaque per-request echo only to our disposable adapter. Test-only upstream
+// clients without the field remain compatible; production requires the echo.
+export function adaptBridge(source){
+ const reply="local function reply(value)\n  local ok, encoded = pcall(json.encode, value)";
+ const echo="local pobLabRequestId\nlocal function reply(value)\n  if pobLabRequestId then value.pobLabRequestId = pobLabRequestId end\n  local ok, encoded = pcall(json.encode, value)";
+ const fallback="      error = 'response could not be serialised: ' .. tostring(encoded),";
+ const request="  local request = json.decode(line)";
+ const ready="reply({ ok = true, ready = true, version = { adapter = 'vanilla-stdio-v2' } })";
+ return exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),reply,echo),
+   fallback,fallback+"\n      pobLabRequestId = pobLabRequestId,"),
+   request,request+"\n  pobLabRequestId = type(request) == 'table' and type(request.pobLabRequestId) == 'string' and #request.pobLabRequestId == 36 and request.pobLabRequestId or nil"),
+   ready,"reply({ ok = true, ready = true, version = { adapter = 'vanilla-stdio-v2', pobLabRequestIdEcho = true } })");
+}
 export async function prepareAdapter(upstreamRoot,scratchDir){
   const source=join(upstreamRoot,'lua'),dest=join(scratchDir,'pob-lab-adapter');
   await mkdir(dest,{recursive:true});
-  for(const name of ['pob_compat.lua','vanilla_stdio_bridge.lua'])await copyFile(join(source,name),join(dest,name));
+  await copyFile(join(source,'pob_compat.lua'),join(dest,'pob_compat.lua'));
+  const bridge=await readFile(join(source,'vanilla_stdio_bridge.lua'),'utf8');
+  await writeFile(join(dest,'vanilla_stdio_bridge.lua'),adaptBridge(bridge),'utf8');
   const ops=await readFile(join(source,'pob_ops.lua'),'utf8');
   await writeFile(join(dest,'pob_ops.lua'),adaptOps(ops),'utf8');
   return join(dest,'vanilla_stdio_bridge.lua');
