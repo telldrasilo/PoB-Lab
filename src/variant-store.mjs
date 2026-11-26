@@ -1,6 +1,7 @@
 // Private verified-variant artifacts. No public MCP tool or caller-provided path.
 // The owner Builds directory is never a storage destination.
 import {randomBytes, createHash} from 'node:crypto';
+import {constants} from 'node:fs';
 import {mkdir, rmdir, lstat, realpath, opendir, open, unlink} from 'node:fs/promises';
 import {join, resolve, dirname, basename, relative, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -138,12 +139,37 @@ async function writeExclusive(file,content,signal){
        !sameFileSnapshot(before,after)||!sameFileSnapshot(after,named))fail('VARIANT_WRITE_MISMATCH');
     abortIfRequested(signal);
     await handle.close();
-    return identity;
+    return after;
   }catch(e){
     await handle.close().catch(()=>{});
     await removeOwnedFile(file,identity);
     throw e;
   }
+}
+// Reopen the completed artifact under the cooperative writer lock. Its
+// identity and bytes must still match the snapshot from exclusive creation.
+// This is a sequential integrity check, not atomic two-file publication
+// against a hostile process with write access to the private workspace.
+async function verifyCompletedFile(file,content,expected,signal){
+  abortIfRequested(signal);
+  const safe=st=>st.isFile()&&!st.isSymbolicLink()&&st.nlink===1n&&
+    st.size===BigInt(content.length)&&sameFileSnapshot(st,expected);
+  if(!safe(await lstat(file,{bigint:true})))fail('VARIANT_WRITE_MISMATCH');
+  const handle=await open(file,constants.O_RDONLY|(process.platform==='win32'?0:((constants.O_NOFOLLOW??0)|(constants.O_NONBLOCK??0))));
+  try{
+    if(!safe(await handle.stat({bigint:true})))fail('VARIANT_WRITE_MISMATCH');
+    const data=Buffer.alloc(content.length+1);
+    let offset=0;
+    while(offset<data.length){
+      const {bytesRead}=await handle.read(data,offset,data.length-offset,offset);
+      if(!bytesRead)break;
+      offset+=bytesRead;
+    }
+    if(offset!==content.length||!data.subarray(0,offset).equals(content)||
+       !safe(await handle.stat({bigint:true}))||!safe(await lstat(file,{bigint:true})))
+      fail('VARIANT_WRITE_MISMATCH');
+    abortIfRequested(signal);
+  }finally{await handle.close();}
 }
 const scalar=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const safeMetrics=stats=>({
@@ -234,6 +260,12 @@ async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,meta
     abortIfRequested(signal);
     await ordinaryDirectory(directory);
     metadataIdentity=await writeExclusive(metaFile,metadataBytes,signal);
+    // The XML could have changed during the manifest write. Do not report
+    // storage success until both finished artifacts pass bounded readback.
+    await ordinaryDirectory(directory);
+    await verifyCompletedFile(xmlFile,bytes,xmlIdentity,signal);
+    await verifyCompletedFile(metaFile,metadataBytes,metadataIdentity,signal);
+    if(!sameFileSnapshot(xmlIdentity,await lstat(xmlFile,{bigint:true})))fail('VARIANT_WRITE_MISMATCH');
     abortIfRequested(signal);
     return {status:'PRIVATE_VARIANT_STORED',id,sha256:metadata.xml_sha256,bytes:bytes.length,
       verification:metadata.evidence,gui_parity:'UNVERIFIED',

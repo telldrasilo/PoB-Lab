@@ -327,3 +327,32 @@ process.exitCode=9;
   }
  }
 });
+
+test('completed XML/manifest pair is reverified before reporting storage success',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-variant-final-pair-'));
+ try{
+  const oldId='d'.repeat(32);await run(root,{idFactory:()=>oldId});
+  const dir=join(root,'variants'),oldNames=(await readdir(dir)).sort();
+  const previous=await Promise.all(oldNames.map(n=>readFile(join(dir,n))));
+  const probe=await open(join(root,'probe'),'wx+'),proto=Object.getPrototypeOf(probe),original=proto.writeFile;
+  await probe.close();
+  let stage=0;
+  const mock=t.mock.method(proto,'writeFile',async function(data,options){
+   if(++stage===2){
+    // Change the same-length XML after the first exclusive readback, during
+    // the manifest write. Use a direct handle write so the mock is not recursive.
+    const h=await open(join(dir,'variant-'+id+'.xml'),'r+');
+    try{await h.write(Buffer.from('!'),0,1,0);await h.sync();}finally{await h.close();}
+   }
+   return original.call(this,data,options);
+  });
+  try{
+   await assert.rejects(run(root),e=>e.message==='VARIANT_WRITE_MISMATCH');
+   assert.equal(stage,2);
+  }finally{mock.mock.restore();}
+  assert.deepEqual((await readdir(dir)).sort(),oldNames);
+  assert.deepEqual(await Promise.all(oldNames.map(n=>readFile(join(dir,n)))),previous);
+  assert.equal((await run(root)).status,'PRIVATE_VARIANT_STORED');
+  assert.equal((await inspectVerifiedVariant(id,{workspaceDir:root})).status,'PRIVATE_VARIANT_CHECKSUM_VERIFIED');
+ }finally{await rm(root,{recursive:true,force:true});}
+});

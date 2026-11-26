@@ -52,3 +52,6 @@ Read-only inspect checks the writer lock both before and after checksum verifica
 
 ## Canonical equipped modifiers in reimport
 The draft adds SHA-256 of pinned PoB `Item:BuildRaw()` for every occupied slot, checked in both same-session and independent-process reimport, in addition to identity, activation, tree, skills, config and numerical parity. No raw text or digest is returned through the public result; mismatch identifies only the structural slot index and field. Missing canonical evidence fails closed. This is equipped-item serialization parity, not complete inventory or inactive-set item-content attestation. Real fixture compares an exported chest with the same identity and altered life modifier. Fresh CI required.
+
+## Final completed-pair readback
+Before private storage success, under the existing cooperative lock, reopen both newly written XML and manifest, compare their precise identities and bounded bytes against creation, and recheck XML identity/timestamps after the manifest read. A mismatch fails closed and triggers owned-file rollback or quarantine according to existing policy. This supplements per-file write/fsync/readback, not atomic publication or hostile Windows/OS crash protection. No public endpoint.
