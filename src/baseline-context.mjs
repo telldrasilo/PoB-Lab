@@ -1,0 +1,50 @@
+// Comparable, bounded metadata; never return raw config, item text or paths.
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {dirname,join} from 'node:path';
+export const sha256=value=>createHash('sha256').update(value).digest('hex');
+const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);
+const integer=x=>Number.isInteger(x)?x:null;
+const bool=x=>typeof x==='boolean'?x:null;
+const arr=x=>Array.isArray(x)?x:[];
+const activeId=(entries,key)=>{
+ const selected=arr(entries).filter(x=>x?.active===true);
+ return selected.length===1?integer(selected[0][key]):null;
+};
+export function projectBaselineStats(raw,fields){
+ if(typeof raw?.Life!=='number'||!Number.isFinite(raw.Life)||raw.Life<=0)throw Error('INVALID_BASELINE_STATS');
+ return Object.fromEntries(fields.map(k=>[k,typeof raw[k]==='number'&&Number.isFinite(raw[k])?raw[k]:null]));
+}
+// Fingerprint full observed engine config/skills/gear locally; expose only
+// digests and selected IDs. This is observation, not proof all buffs are modeled.
+export function baselineContext({info,tree,skills,items,config,specs,sets}){
+ const main=arr(skills?.groups).find(g=>g.index===skills?.mainSocketGroup);
+ const flasks=Array.from({length:5},(_,i)=>{
+  const item=arr(items).find(x=>x.slot==='Flask '+(i+1));
+  const occupied=item?Number(item.id)>0:null;
+  return {index:i+1,occupied,active:occupied?bool(item.active):null,saved_active:occupied?bool(item.savedActive):null};
+ });
+ const context={level:integer(info?.level),tree_version:typeof tree?.treeVersion==='string'&&/^\d+_\d+$/.test(tree.treeVersion)?tree.treeVersion:null,
+  active_spec_index:activeId(specs?.specs,'index'),active_item_set_id:activeId(sets?.itemSets,'id'),
+  main_socket_group:integer(skills?.mainSocketGroup),main_active_skill:integer(main?.mainActiveSkill),calcs_skill_number:integer(skills?.calcsSkillNumber),skill_part:null,flasks,
+  config_sha256:sha256(stable(config??null)),
+  selection_sha256:sha256(stable({skills:skills??null,tree:tree??null,specs:specs??null,sets:sets??null,items:arr(items).slice().sort((a,b)=>String(a.slot)<String(b.slot)?-1:String(a.slot)>String(b.slot)?1:0)}))};
+ return context;
+}
+// Configured source pins are NOT runtime attestation. Hash actual selected
+// bridge/adapter/loader bytes and gateway modules; no filesystem path escapes.
+export async function measurementRuntime(config,adapterPath){
+ const lock=JSON.parse(await readFile(new URL('../docs/UPSTREAM_LOCK.json',import.meta.url),'utf8'));
+ const pins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,/^[a-f0-9]{40}$/.test(lock[k]?.commit??'')?lock[k].commit:null]));
+ const modules=['baseline-context.mjs','lab.mjs','read-engine.mjs','simulation.mjs','measurement.mjs','adapter.mjs','child-env.mjs','export-parity.mjs','research.mjs','stat-weights.mjs','guards.mjs','xml-budget.mjs'];
+ const gateway=await Promise.all(modules.map(async name=>[name,sha256(await readFile(new URL(name,import.meta.url)))]));
+ const bridge=await Promise.all([join(config.upstreamRoot,'build','pobLuaBridge.js'),adapterPath,join(dirname(adapterPath),'pob_ops.lua'),join(dirname(adapterPath),'pob_compat.lua'),config.compatLoader].map(async file=>sha256(await readFile(file))));
+ return {declared_pins:pins,gateway_measurement_sha256:sha256(stable(gateway)),bridge_adapter_sha256:sha256(stable(bridge)),node:process.version,platform:process.platform,attestation:'DECLARED_PINS_AND_SELECTED_FILE_DIGESTS_NOT_FULL_RUNTIME_ATTESTATION'};
+}
+export function assertComparableBaseline(a,b,fields){
+ for(const k of fields){
+  const x=a[k],y=b[k];
+  if(x===null&&y===null)continue;
+  if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x-y)>Math.max(0.01,Math.abs(x)*1e-6))throw Error('BASELINE_STAT_MISMATCH:'+k);
+ }
+}

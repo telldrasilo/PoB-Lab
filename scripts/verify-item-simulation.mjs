@@ -5,7 +5,8 @@ import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {simulatePinnedXml} from '../src/simulation.mjs';
-import {inspectPinnedXml} from '../src/read-engine.mjs';
+import {inspectPinnedXml,numericFields} from '../src/read-engine.mjs';
+import {assertComparableBaseline} from '../src/baseline-context.mjs';
 import {Lab} from '../src/lab.mjs';
 import {DEFAULT_VARIANT_WORKSPACE} from '../src/variant-store.mjs';
 const upstreamRoot=process.cwd();
@@ -51,6 +52,12 @@ try {
  assert.equal(gem.evidence[1].quality,10);
  console.log('REAL_CONFIG_GEM_READBACK_PASSED');
  const first=await inspectPinnedXml({xml:bytes.toString('utf8'),sourceName:'public-fixture.xml',config,scratchDir:dir});
+ for(const measured of [result,multi,off,on,qoff,qon,boss,gem]){
+  assertComparableBaseline(first.stats,measured.baseline,numericFields);
+  assert.deepEqual(measured.baseline_context,first.baseline_context);
+  assert.deepEqual(measured.measurement_runtime,first.measurement_runtime);
+ }
+ console.log('REAL_INSPECT_SIMULATE_BASELINE_COMPARABLE');
  const activeSpec=first.specs.find(s=>s.active);
  const activeSet=first.itemSets.find(s=>s.active);
  if(activeSpec){
@@ -119,6 +126,12 @@ try {
  const isolatedSource=join(isolatedBuilds,'Synthetic.xml');
  await writeFile(isolatedSource,bytes,{flag:'wx'});
  const lab=new Lab({...config,buildsDir:isolatedBuilds,experimentsEnabled:true,privateVariantsEnabled:true,readOnlyBridge:true});
+ const labFirst=await lab.inspect('Synthetic.xml');
+ const labTrial=await lab.simulateCandidate('Synthetic.xml',[{type:'set_level',level:50}]);
+ assert.equal(labFirst.source_sha256,digest(bytes));
+ assert.equal(labTrial.source_sha256,labFirst.source_sha256);
+ assertComparableBaseline(labFirst.stats,labTrial.baseline,numericFields);
+ assert.deepEqual(labFirst.baseline_context,labTrial.baseline_context);
  const stored=await lab.saveCandidateVariant('Synthetic.xml',[{type:'set_level',level:50}]);
  assert.equal(stored.status,'PRIVATE_VARIANT_STORED');
  assert.equal(stored.verification,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');

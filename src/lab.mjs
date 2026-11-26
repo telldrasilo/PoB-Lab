@@ -93,7 +93,7 @@ export class Lab {
         if(digest(await readBoundedXml(file))!==expected)throw new Error('SOURCE_CHANGED_DURING_INSPECTION');
         if(digest(await readBoundedXml(copy))!==expected)throw new Error('TEMP_COPY_CHANGED_DURING_INSPECTION');
       }
-      return {...snapshot,source_file_unchanged:true};
+      return {...snapshot,source_sha256:expected,source_file_unchanged:true};
     }finally{
       try{if(dir)await rm(dir,{recursive:true,force:true});}finally{this.busy=false;}
     }

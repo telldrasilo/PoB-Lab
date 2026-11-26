@@ -4,6 +4,7 @@ import {assertPobXml} from './guards.mjs';
 import {pinnedBridgeEnvironment} from './child-env.mjs';
 import {pathToFileURL} from 'node:url';
 import {numericFields} from './read-engine.mjs';
+import {baselineContext,measurementRuntime,projectBaselineStats} from './baseline-context.mjs';
 import {prepareAdapter} from './adapter.mjs';
 import {scenarioOf,treeDiff,masterySelections,dpsDetails} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
@@ -54,16 +55,17 @@ export function validateExperiment(changes) {
 const fields=[...new Set(numericFields)];
 function projected(raw) {
   if(!raw||typeof raw.Life!=='number'||!Number.isFinite(raw.Life)||raw.Life<=0)throw Error('INVALID_SIMULATION_STATS');
-  return Object.fromEntries(fields.map(k=>[k,typeof raw[k]==='number'&&Number.isFinite(raw[k])?raw[k]:null]));
+  return projectBaselineStats(raw,fields);
 }
 const delta=(base,next)=>Object.fromEntries(fields.map(k=>[k,base[k]===null||next[k]===null?null:next[k]-base[k]]));
 const snapshot=async c=>({info:await c.getBuildInfo(),stats:projected(await c.getStats(fields)),items:await c.getItems(),tree:await c.getTree(),config:await c.getConfig(),skills:await c.getSkills(),full:await c.exportFullStats()});
 const short=x=>String(x??'').slice(0,160);
 const requirements=s=>Object.fromEntries(['Str','Dex','Int'].map(k=>[k,s[k]===null||s['Req'+k]===null?null:s[k]>=s['Req'+k]]));
-export async function runExperiment(client,xml,changes,{captureXml=false}={}){
+export async function runExperiment(client,xml,changes,{captureXml=false,includeBaselineContext=false}={}){
   const operations=validateExperiment(changes);
   await client.loadBuildXml(xml,'PoB Lab isolated experiment');
   const before=await snapshot(client);
+  const contextBefore=includeBaselineContext?baselineContext({...before,specs:await client.listSpecs(),sets:await client.listItemSets()}):null;
   const selectedSpecs=operations.some(op=>op.type==='select_spec')?await client.listSpecs():null;
   const selectedSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
   for(const op of operations){
@@ -120,6 +122,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false}={}){
   }
   if(result?.applied!==operations.length)throw Error('INCOMPLETE_BATCH');
   const after=await snapshot(client);
+  const contextAfter=includeBaselineContext?baselineContext({...after,specs:await client.listSpecs(),sets:await client.listItemSets()}):null;
   if(!operations.some(op=>op.type==='select_spec')&&(before.tree.classId!==after.tree.classId||before.tree.ascendClassId!==after.tree.ascendClassId||before.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId))
     throw Error('UNREQUESTED_ASCENDANCY_CHANGE');
   // Read back every applied operation, not merely the batch success flag.
@@ -187,14 +190,16 @@ export async function runExperiment(client,xml,changes,{captureXml=false}={}){
     assertReimportParity(exportExpected,await reimportSnapshot(client,restored));
     exportVerification={status:'REIMPORT_VERIFIED_HEADLESS',checked:['level','class','ascendancies','allocated_nodes','masteries','equipped_items','flask_flags','active_spec','active_item_set','skills','scenario','numeric_stats'],gui_parity:'UNVERIFIED'};
   }
-  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,ascendancies:{primary:{id:after.tree.ascendClassId??null,name:after.tree.primaryAscendClassName??null},secondary:{id:after.tree.secondaryAscendClassId??null,name:after.tree.secondaryAscendClassName??null,selected:Number(after.tree.secondaryAscendClassId)>0}},tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false,...(captureXml?{_internal_export_xml:exportedXml,_internal_export_expected:exportExpected,export_verification:exportVerification}:{})};
+  return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,...(includeBaselineContext?{baseline_context:contextBefore,candidate_context:contextAfter}:{}),delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,ascendancies:{primary:{id:after.tree.ascendClassId??null,name:after.tree.primaryAscendClassName??null},secondary:{id:after.tree.secondaryAscendClassId??null,name:after.tree.secondaryAscendClassName??null,selected:Number(after.tree.secondaryAscendClassId)>0}},tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false,...(captureXml?{_internal_export_xml:exportedXml,_internal_export_expected:exportExpected,export_verification:exportVerification}:{})};
 }
 export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXml=false}){
   assertPobXml(xml);
   const {PoBLuaApiClient}=await import(pathToFileURL(join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
-  const client=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[await prepareAdapter(config.upstreamRoot,scratchDir)],env:pinnedBridgeEnvironment({scratchDir,compatLoader:config.compatLoader}),timeoutMs:90000});
+  const adapterPath=await prepareAdapter(config.upstreamRoot,scratchDir);
+  const runtime=await measurementRuntime(config,adapterPath);
+  const client=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[adapterPath],env:pinnedBridgeEnvironment({scratchDir,compatLoader:config.compatLoader}),timeoutMs:90000});
   let result;
-  try{await client.start();result=await runExperiment(client,xml,changes,{captureXml});}
+  try{await client.start();result=await runExperiment(client,xml,changes,{captureXml,includeBaselineContext:true});result.measurement_runtime=runtime;}
   finally{await client.stop();}
   if(!captureXml||result.status!=='MEASURED_PRIVATE_COPY')return result;
   // A second fresh PoB process must reproduce the serialized candidate,

@@ -10,6 +10,7 @@ import {extractEquipmentSignals} from './item-signals.mjs';
 import {prepareAdapter} from './adapter.mjs';
 import {validateQuery,research} from './research.mjs';
 import {scenarioOf,dpsDetails,masterySelections} from './measurement.mjs';
+import {baselineContext,measurementRuntime,projectBaselineStats} from './baseline-context.mjs';
 
 export const numericFields=[
   'TotalDPS','CombinedDPS','FullDPS','AverageDamage','Speed','CritChance','CritMultiplier',
@@ -63,10 +64,12 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
   assertPobXml(xml);
   const {PoBLuaApiClient}=await import(pathToFileURL(
     join(config.upstreamRoot,'build','pobLuaBridge.js')).href);
+  const adapterPath=await prepareAdapter(config.upstreamRoot,scratchDir);
+  const runtime=await measurementRuntime(config,adapterPath);
   const client=new PoBLuaApiClient({
     cwd:config.pobPath,
     cmd:config.pobCmd,
-    args:[await prepareAdapter(config.upstreamRoot,scratchDir)],
+    args:[adapterPath],
     env:pinnedBridgeEnvironment({scratchDir,compatLoader:config.compatLoader}),
     timeoutMs:90000
   });
@@ -88,7 +91,8 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
       throw new Error('INCOMPLETE_HEADLESS_BUILD');
     }
     const active=skills.groups.find(g=>g.index===skills.mainSocketGroup);
-    const stats=Object.fromEntries(numericFields.map(key=>[key,finite(raw?.[key])]));
+    const stats=projectBaselineStats(raw,numericFields);
+    const baseline_context=baselineContext({info,tree,skills,items,config:configValues,specs,sets:itemSets});
     const scenario=scenarioOf(configValues);
     const slots=items.filter(item=>item.shown!==false&&Number(item.id)>0);
     const equipment=slots.slice(0,36).map(item=>({
@@ -123,7 +127,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
       status:'MEASURED_READ_ONLY',
       build:{className:info.className,ascendancy:info.ascendClassName??null,
         level:info.level??null,treeVersion:tree.treeVersion??null,targetVersion:info.treeVersion??null,convertedOnLoad:load?.converted===true},
-      stats,
+      stats,baseline_context,measurement_runtime:runtime,
       ascendancies:{primary:{id:tree.ascendClassId??null,name:typeof tree.primaryAscendClassName==='string'?tree.primaryAscendClassName.slice(0,120):null},secondary:{id:tree.secondaryAscendClassId??null,name:typeof tree.secondaryAscendClassName==='string'?tree.secondaryAscendClassName.slice(0,120):null,selected:Number(tree.secondaryAscendClassId)>0},available:array(tree.availableSecondaryAscendancies).slice(0,40).filter(a=>Number.isInteger(a.id)&&a.id>0).map(a=>({id:a.id,name:String(a.name??'').slice(0,120),startNodeId:Number.isInteger(a.startNodeId)?a.startNodeId:null})),catalogStatus:array(tree.availableSecondaryAscendancies).length?'AVAILABLE_UNVERIFIED':'NO_CATALOG_FOR_LOADED_TREE',catalogTreeVersion:tree.treeVersion??null,verification:'POB_ENGINE_SELECTION_NOT_GUI_PARITY'},
       tree:{allocatedNodeCount:tree.nodes.length,
         allocatedNodeIds:tree.nodes.slice(0,500),
