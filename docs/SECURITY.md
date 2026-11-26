@@ -43,3 +43,6 @@
 - Local loopback gateway publishes only status/list/inspect, rejects unknown tools, unsafe origins, paths and oversized inputs. No raw XML, item modifier strings, arbitrary configurations or simulations.
 - Gateway item-affix projection scans only a bounded prefix of `item.raw` locally and emits at most 16 positive numeric values per item under static, exact-match stat identifiers; all original text and unknown affixes are discarded. This is incomplete observed item evidence, not full item stats or an optimizer.
 - No ChatGPT connection claim until both local read-only real-engine smoke and private tunnel/connector call succeed. PoE 3.30 not verified.
+
+## Primary transport and exact mutation boundary update
+The production pinned transport directly owns spawn, bounds line/output/request budgets, uses fixed request/session deadlines and UUID-correlated replies, sanitizes diagnostics, and confirms direct-child close. b68a04f real Linux engine and REIMPORT PASS, Linux UNIT 105/105; Windows remains blocked. The draft ffab947 disables batch auto-equip, checks PoB slot visibility/compatibility and verifies unrelated occupied slots and exact passive tree deltas at operation boundaries. Engine legality beyond these checks and Windows hostile filesystem behavior remain unverified. Current CI required; no deployment.
