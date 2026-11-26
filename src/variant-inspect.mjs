@@ -47,6 +47,10 @@ function finiteOrNull(value){
   if(typeof value!=='number'||!Number.isFinite(value))fail('VARIANT_BAD_METADATA');
   return value;
 }
+async function assertNoWriter(dir){
+ try{await lstat(join(dir,'.write-lock'));fail('VARIANT_STORE_BUSY');}
+ catch(e){if(e?.code!=='ENOENT')throw e;}
+}
 export async function inspectVerifiedVariant(id,options){
   try{return await inspectVariant(id,options);}
   catch(e){throw normalizeVariantStorageError(e);}
@@ -54,8 +58,7 @@ export async function inspectVerifiedVariant(id,options){
 async function inspectVariant(id,{workspaceDir=DEFAULT_VARIANT_WORKSPACE}={}){
   if(!validHex(id,ID))fail('VARIANT_INVALID_ID');
   const dir=await existingVariantDirectory(workspaceDir);
-  try{await lstat(join(dir,'.write-lock'));fail('VARIANT_STORE_BUSY');}
-  catch(e){if(e?.code!=='ENOENT')throw e;}
+  await assertNoWriter(dir);
   const base=join(dir,'variant-'+id);
   const metadataBytes=await readSafe(base+'.json',MAX_VARIANT_METADATA_BYTES);
   let meta;
@@ -89,6 +92,7 @@ async function inspectVariant(id,{workspaceDir=DEFAULT_VARIANT_WORKSPACE}={}){
   try{decoded=new TextDecoder('utf-8',{fatal:true}).decode(xml);}
   catch{fail('VARIANT_XML_INVALID');}
   assertPobXml(decoded,'VARIANT_XML_INVALID');
+  await assertNoWriter(dir);
   // Whitelist the response: do not echo arbitrary untrusted manifest fields.
   return {
     status:'PRIVATE_VARIANT_CHECKSUM_VERIFIED',id,sha256:digest,bytes:xml.length,
@@ -113,9 +117,9 @@ export async function listStoredVariants(options){
 async function listVariants({workspaceDir=DEFAULT_VARIANT_WORKSPACE,limit=20}={}){
   if(!Number.isInteger(limit)||limit<1||limit>50)fail('VARIANT_INVALID_LIMIT');
   const dir=await existingVariantDirectory(workspaceDir);
-  try{await lstat(join(dir,'.write-lock'));fail('VARIANT_STORE_BUSY');}
-  catch(e){if(e?.code!=='ENOENT')throw e;}
+  await assertNoWriter(dir);
   const entries=await boundedVariantEntries(dir);
+  if(entries.includes('.write-lock'))fail('VARIANT_STORE_BUSY');
   const xmlIds=new Set(entries.filter(n=>/^variant-[a-f0-9]{32}\.xml$/.test(n)).map(n=>n.slice(8,40)));
   const metaIds=new Set(entries.filter(n=>/^variant-[a-f0-9]{32}\.json$/.test(n)).map(n=>n.slice(8,40)));
   if(xmlIds.size>MAX_VARIANTS||metaIds.size>MAX_VARIANTS)fail('VARIANT_CAPACITY_BREACH');
@@ -123,5 +127,12 @@ async function listVariants({workspaceDir=DEFAULT_VARIANT_WORKSPACE,limit=20}={}
   const ids=[...xmlIds].sort().slice(0,limit);
   const variants=[];
   for(const id of ids)variants.push(await inspectVerifiedVariant(id,{workspaceDir}));
+  // Recheck the bounded catalog after reading. An append-only cooperating
+  // writer can complete between lock checks; do not return a mixed snapshot.
+  await assertNoWriter(dir);
+  const finalEntries=await boundedVariantEntries(dir);
+  if(finalEntries.includes('.write-lock'))fail('VARIANT_STORE_BUSY');
+  await assertNoWriter(dir);
+  if(JSON.stringify(entries.sort())!==JSON.stringify(finalEntries.sort()))fail('VARIANT_CATALOG_CHANGED');
   return {status:'PRIVATE_VARIANT_LIST',count:xmlIds.size,limit,variants};
 }

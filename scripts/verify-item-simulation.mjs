@@ -192,7 +192,12 @@ try {
  await writeFile(isolatedSource,bytes,{flag:'wx'});
  const lab=new Lab({...config,buildsDir:isolatedBuilds,experimentsEnabled:true,privateVariantsEnabled:true,readOnlyBridge:true});
  const labFirst=await lab.inspect('Synthetic.xml');
- const labTrial=await lab.simulateCandidate('Synthetic.xml',[{type:'set_level',level:50}]);
+ const requested=[{type:'set_level',level:50}];
+ const pendingTrial=lab.simulateCandidate('Synthetic.xml',requested);
+ requested[0].level=51; // Trusted in-process caller mutation during source read.
+ const labTrial=await pendingTrial;
+ assert.equal(labTrial.evidence[0].level,50);
+ console.log('REAL_SIMULATION_REQUEST_SNAPSHOT_PASSED');
  assert.equal(labFirst.source_sha256,digest(bytes));
  assert.equal(labTrial.source_sha256,labFirst.source_sha256);
  assertComparableBaseline(labFirst.stats,labTrial.baseline,numericFields);

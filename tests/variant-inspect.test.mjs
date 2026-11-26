@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,readFile,writeFile,readdir,mkdir,unlink,symlink,link} from 'node:fs/promises';
+import {mkdtemp,rm,readFile,writeFile,readdir,mkdir,unlink,symlink,link,open} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {saveVerifiedVariant} from '../src/variant-store.mjs';
@@ -213,5 +213,52 @@ test('schema 2 rejects inconsistent/tampered provenance; legacy explicitly incom
   const result=await inspectVerifiedVariant(id,{workspaceDir:root});
   assert.equal(result.manifest_schema,1);assert.equal(result.provenance_status,'LEGACY_PROVENANCE_INCOMPLETE');
   assert.equal(result.stats.life,4999);assert.equal(Object.hasOwn(result,'measurement_runtime'),false);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('reader rejects a writer lock that appears during a bounded read',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-reader-race-'));
+ try{
+  await create(root);
+  const handle=await open(file(root,'xml'),'r'),proto=Object.getPrototypeOf(handle);
+  await handle.close();
+  const original=proto.read,lock=join(root,'variants','.write-lock');
+  try{
+   let armed=true;
+   proto.read=async function(...args){
+    if(armed){armed=false;await mkdir(lock);}
+    return original.apply(this,args);
+   };
+   await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),/^Error: VARIANT_STORE_BUSY$/);
+   assert.equal(armed,false);
+  }finally{proto.read=original;}
+  assert.ok((await readdir(join(root,'variants'))).includes('.write-lock'));
+  assert.equal(await readFile(file(root,'xml'),'utf8'),xml);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+test('list rejects a completed cooperating writer during enumeration, then accepts a fresh coherent catalog',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-catalog-race-')),nextId='d'.repeat(32);
+ try{
+  await create(root);
+  const handle=await open(file(root,'xml'),'r'),proto=Object.getPrototypeOf(handle);
+  await handle.close();
+  const original=proto.read;
+  try{
+   let armed=true;
+   proto.read=async function(...args){
+    if(armed){
+     armed=false;
+     await saveVerifiedVariant({workspaceDir:root,idFactory:()=>nextId,verified:verified(),sourceSha256:sha,enginePins:pins,changes:itemChanges});
+    }
+    return original.apply(this,args);
+   };
+   await assert.rejects(listStoredVariants({workspaceDir:root}),/^Error: VARIANT_CATALOG_CHANGED$/);
+   assert.equal(armed,false);
+  }finally{proto.read=original;}
+  const fresh=await listStoredVariants({workspaceDir:root});
+  assert.equal(fresh.count,2);
+  assert.deepEqual(fresh.variants.map(v=>v.id),[id,nextId]);
+  assert.equal(await readFile(file(root,'xml'),'utf8'),xml);
+  assert.ok(!(await readdir(join(root,'variants'))).includes('.write-lock'));
  }finally{await rm(root,{recursive:true,force:true});}
 });
