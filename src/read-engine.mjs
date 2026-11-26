@@ -4,6 +4,7 @@
 // Uses the same frozen PoBLuaApiClient that passed the owner's GUI parity test.
 import {join} from 'node:path';
 import {assertPobXml} from './guards.mjs';
+import {pinnedBridgeEnvironment} from './child-env.mjs';
 import {pathToFileURL} from 'node:url';
 import {extractEquipmentSignals} from './item-signals.mjs';
 import {prepareAdapter} from './adapter.mjs';
@@ -66,8 +67,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
     cwd:config.pobPath,
     cmd:config.pobCmd,
     args:[await prepareAdapter(config.upstreamRoot,scratchDir)],
-    env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',
-      POB_DIRECTORY:scratchDir,LUA_INIT:'@'+config.compatLoader},
+    env:pinnedBridgeEnvironment({scratchDir,compatLoader:config.compatLoader}),
     timeoutMs:90000
   });
   try{

@@ -1,5 +1,6 @@
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
+import {isolatedUpstreamEnvironment} from './child-env.mjs';
 
 export class UpstreamClient {
   constructor({entry, env={}, timeoutMs=45000}) {
@@ -7,7 +8,7 @@ export class UpstreamClient {
     this.entry = entry; this.env = env; this.timeoutMs = timeoutMs; this.seq = 0; this.pending = new Map();
   }
   async connect() {
-    this.child = spawn(process.execPath, [this.entry], {env: {...process.env, ...this.env}, shell:false, windowsHide:true, stdio:['pipe','pipe','pipe']});
+    this.child = spawn(process.execPath, [this.entry], {env: isolatedUpstreamEnvironment(this.env), shell:false, windowsHide:true, stdio:['pipe','pipe','pipe']});
     this.child.stderr.on('data', () => {}); // Do not echo upstream diagnostics or sensitive paths.
     createInterface({input:this.child.stdout}).on('line', line => {
       let msg; try { msg = JSON.parse(line); } catch { return; }
