@@ -98,12 +98,15 @@ export class Lab {
       }
       return {...snapshot,source_sha256:expected,source_file_unchanged:true};
     }finally{
-      try{if(dir)await rm(dir,{recursive:true,force:true});}finally{this.busy=false;}
+      // Never recursively delete the work directory of a child whose close
+      // was not confirmed. Keep it private for local operator recovery.
+      try{if(dir&&!this.engineQuarantined)await rm(dir,{recursive:true,force:true});}finally{this.busy=false;}
     }
   }
   async simulateCandidate(name,changes) {
     if(this.config.experimentsEnabled!==true)throw Error('EXPERIMENTS_DISABLED');
-    validateExperiment(changes);
+    // Freeze the validated request before the first asynchronous file read.
+    validateExperiment(changes);changes=structuredClone(changes);
     return this.withRealHeadlessRead(name,args=>simulatePinnedXml({...args,changes}));
   }
   // Owner-local internal operation, intentionally absent from the public MCP catalog.

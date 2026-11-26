@@ -87,3 +87,16 @@ test('protocol error during shutdown is not silently swallowed',async()=>{
  try{await c.start();assert.equal((await c.getStats()).Life,100);await assert.rejects(()=>c.stop(),/BRIDGE_RESPONSE_ID_MISMATCH/);}
  finally{await c.stop().catch(()=>{});await rm(dir,{recursive:true,force:true});}
 });
+
+test('explicit quit rejection cannot turn a completed measurement into success',async()=>{
+ const code="import readline from 'node:readline';\n"+ready+"for await(const line of readline.createInterface({input:process.stdin})){const r=JSON.parse(line);console.log(JSON.stringify(r.action==='quit'?{ok:false,error:'PRIVATE',pobLabRequestId:r.pobLabRequestId}:{ok:true,stats:{Life:100},pobLabRequestId:r.pobLabRequestId}));}";
+ const dir=await mkdtemp(join(tmpdir(),'pob-transport-quit-reject-')),adapterPath=join(dir,'bridge.mjs');
+ await writeFile(adapterPath,code);
+ const c=new PinnedTransport({config:{pobPath:dir,pobCmd:process.execPath,compatLoader:adapterPath},adapterPath,scratchDir:dir});
+ try{await c.start();assert.equal((await c.getStats()).Life,100);await assert.rejects(()=>c.stop(),/^Error: BRIDGE_ACTION_FAILED$/);}
+ finally{await c.stop().catch(()=>{});await rm(dir,{recursive:true,force:true});}
+});
+test('nonresponsive quit falls back to confirmed direct-child termination',async()=>{
+ const code="import readline from 'node:readline';\n"+ready+"for await(const line of readline.createInterface({input:process.stdin})){const r=JSON.parse(line);if(r.action!=='quit')console.log(JSON.stringify({ok:true,stats:{Life:100},pobLabRequestId:r.pobLabRequestId}));}";
+ await using(code,async c=>{await c.start();assert.equal((await c.getStats()).Life,100);await c.stop();await assert.rejects(()=>c.getStats(),/BRIDGE_TIMEOUT/);},{timeoutMs:500});
+});

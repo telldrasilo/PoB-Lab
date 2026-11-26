@@ -198,7 +198,10 @@ export class PinnedTransport {
    }catch(e){
     // A non-responsive quit can fall back to kill; a protocol violation
     // after a successful last measurement must not be silently accepted.
-    if(['BRIDGE_RESPONSE_ID_MISMATCH','BRIDGE_INVALID_RESPONSE','BRIDGE_UNSOLICITED_RESPONSE','BRIDGE_INVALID_UTF8','BRIDGE_LINE_LIMIT','BRIDGE_OUTPUT_LIMIT','BRIDGE_DIAGNOSTIC_LIMIT'].includes(e?.message))unobserved=e.message;
+    // The pinned quit handler explicitly acknowledges then exits. Only a
+    // non-responsive quit may fall back to confirmed direct-child kill.
+    // All other errors (including explicit rejection/session expiry) fail.
+    if(e?.message!=='BRIDGE_TIMEOUT')unobserved=e?.message??'BRIDGE_SHUTDOWN_FAILED';
    }
   }
   unobserved??=this.#fault&&!this.#faultObserved?this.#fault:null;

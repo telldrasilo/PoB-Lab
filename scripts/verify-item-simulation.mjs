@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {prepareAdapter} from '../src/adapter.mjs';
 import {pinnedBridgeEnvironment} from '../src/child-env.mjs';
-import {simulatePinnedXml} from '../src/simulation.mjs';
+import {simulatePinnedXml,validateExperiment} from '../src/simulation.mjs';
 import {inspectPinnedXml,numericFields} from '../src/read-engine.mjs';
 import {assertComparableBaseline,projectBaselineStats} from '../src/baseline-context.mjs';
 import {PinnedTransport} from '../src/pinned-transport.mjs';
@@ -50,6 +50,34 @@ try {
  const emptyRing=bytes.toString('utf8').replace(/(<Slot name="Ring 1" itemId=")\d+("\/>)/g,(_m,a,b)=>a+'0'+b);
  assert.notEqual(emptyRing,bytes.toString('utf8'));
  const ring=['Rarity: RARE','Smoke Ring','Ruby Ring','Item Level: 84','Implicits: 0','+50 to maximum Life'].join('\n');
+ // Historical upstream negative case, run on the exact original bridge
+ // in a separate synthetic process; never expose add_item_text publicly.
+ const negativeDir=await mkdtemp(join(dir,'upstream-negative-slot-'));
+ const {PoBLuaApiClient:NegativeClient}=await import(pathToFileURL(join(upstreamRoot,'build','pobLuaBridge.js')).href);
+ const negative=new NegativeClient({cwd:config.pobPath,cmd:config.pobCmd,args:[join(upstreamRoot,'lua','vanilla_stdio_bridge.lua')],env:pinnedBridgeEnvironment({scratchDir:negativeDir,compatLoader:config.compatLoader}),timeoutMs:90000});
+ try{
+  await negative.start();
+  await negative.loadBuildXml(emptyRing,'Public invalid-slot fixture');
+  const legacyText="Rarity: Unique\nKaom's Sign\nIron Ring\n--------\nItem Level: 83\n";
+  const before=await negative.getItems();
+  assert.equal(Number(before.find(i=>i.slot==='Ring 1')?.id),0);
+  const beforeXml=await negative.exportBuildXml();
+  let addedId;
+  await assert.rejects(()=>negative.addItem(legacyText,'Not A Slot'),e=>{
+   const m=/unknown slot.*item was added to the build as id (\d+) but NOT equipped/i.exec(e.message);
+   if(!m)return false;
+   addedId=Number(m[1]);return addedId>0;
+  });
+  const after=await negative.getItems(),afterXml=await negative.exportBuildXml();
+  assert.ok(!beforeXml.includes('<Item id="'+addedId+'"'));
+  assert.ok(afterXml.includes('<Item id="'+addedId+'"'));
+  assert.equal(Number(after.find(i=>i.slot==='Ring 1')?.id),addedId,'Upstream auto-equips despite the negative result');
+  console.log('REAL_UPSTREAM_UNKNOWN_SLOT_PARTIAL_INSERT_AND_AUTOEQUIP_REPRODUCED');
+  assert.throws(()=>validateExperiment([{type:'equip_item',slot:'Not A Slot',item_text:legacyText}]),/CHANGE_NOT_ALLOWED/);
+  await assert.rejects(()=>simulatePinnedXml({xml:emptyRing,config,scratchDir:dir,changes:[{type:'equip_item',slot:'Not A Slot',item_text:legacyText}]}),/CHANGE_NOT_ALLOWED/);
+  assert.equal(digest(await readFile(fixture)),digest(bytes));
+  console.log('REAL_PROJECT_UNKNOWN_SLOT_REJECTED_BEFORE_ENGINE_PASSED');
+ }finally{await negative.stop();}
  const ringTrial=await simulatePinnedXml({xml:emptyRing,config,scratchDir:dir,changes:[{type:'equip_item',slot:'Ring 2',item_text:ring}]});
  assert.equal(ringTrial.status,'MEASURED_PRIVATE_COPY');
  assert.deepEqual(ringTrial.changed_slots,['Ring 2']);

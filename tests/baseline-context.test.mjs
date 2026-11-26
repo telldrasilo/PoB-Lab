@@ -59,10 +59,19 @@ test('actual engine selection metadata and quarantine on uncertain close',async(
  try{
   const file=join(dir,'Synthetic.xml');await writeFile(file,'<PathOfBuilding/>');
   const lab=new Lab({buildsDir:dir,readOnlyBridge:true});
-  await assert.rejects(()=>lab.withRealHeadlessRead('Synthetic.xml',async()=>{throw Error('BRIDGE_CLOSE_TIMEOUT');}),/BRIDGE_CLOSE_TIMEOUT/);
-  assert.equal(lab.status().status,'ENGINE_QUARANTINED');assert.equal(lab.status().can_simulate,false);
-  await assert.rejects(()=>lab.withRealHeadlessRead('Synthetic.xml',async()=>assert.fail('engine reopened')),/ENGINE_QUARANTINED/);
-  assert.equal(await readFile(file,'utf8'),'<PathOfBuilding/>');
+  let retained;
+  try{
+   await assert.rejects(()=>lab.withRealHeadlessRead('Synthetic.xml',async args=>{retained=args.scratchDir;throw Error('BRIDGE_CLOSE_TIMEOUT');}),/BRIDGE_CLOSE_TIMEOUT/);
+   assert.equal(lab.status().status,'ENGINE_QUARANTINED');assert.equal(lab.status().can_simulate,false);
+   await assert.rejects(()=>lab.withRealHeadlessRead('Synthetic.xml',async()=>assert.fail('engine reopened')),/ENGINE_QUARANTINED/);
+   assert.equal(await readFile(file,'utf8'),'<PathOfBuilding/>');
+   assert.equal(await readFile(join(retained,'source.xml'),'utf8'),'<PathOfBuilding/>');
+   assert.ok(!JSON.stringify(lab.status()).includes(retained));
+  }finally{
+   // Synthetic exception only; no child exists. Production must not remove
+   // retained scratch until the owner has independently confirmed termination.
+   if(retained)await rm(retained,{recursive:true,force:true});
+  }
  }finally{await rm(dir,{recursive:true,force:true});}
 });
 
