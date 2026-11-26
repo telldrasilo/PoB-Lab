@@ -1,7 +1,7 @@
 # PoB Lab 3.30 — autonomous delivery roadmap (2026-11-24)
 
 ## Objective and operating contract
-Ship a useful **private** PoE build laboratory: real pinned PoB calculations, bounded scenario experiments, survivability-first optimization, reproducible candidate variants, safe XML export, and eventual owner-local ChatGPT plugin use. Keep source Builds XML immutable. Draft branches only; no merge into main, no deployment, no new credentials or trade enablement without explicit authorization. An hourly run is time-boxed; it must make multiple concrete steps and resume from this document next hour.
+Ship a useful **private** PoE build laboratory: real pinned PoB calculations, bounded scenario experiments, survivability-first optimization, reproducible candidate variants, safe XML export, and eventual owner-local ChatGPT plugin use. Keep source Builds XML immutable. Draft branches only; no merge into main, no deployment, no new credentials or trade enablement without explicit authorization. Routine development follows AGENTS.md and the development skill. Continue within actual session limits and requested scope; resume from DEVELOPMENT_STATE.md reconciled with live GitHub/CI.
 
 ## Evidence classes (never conflate)
 - UNIT: Node 22 tests pass.
@@ -15,7 +15,7 @@ A skip because the fixture lacks a mastery/Bloodline is **not** positive coverag
 - Existing draft PR stack: #22 item/batch engine → #24 correctness → #25 bounded research → #26 stat weights → #27 Bloodline diagnostics → #28 spec/item-set selection → #29 mastery effect → #30 internal XML capture/reimport.
 - Four project tools (not 114 upstream passthrough): pob_status, pob_list_builds, pob_inspect_build, pob_simulate. Existing deployment may lag draft branch; do not claim current functionality is deployed.
 - Upstream pinned ianderse/pob-mcp advertises 114 tool schemas: build analysis, file watching, comparison, tree path/connectivity, spec/item sets, anoints, timeless, gem/socket group management, optimization, defensive analysis, validation, crafting affix lookup, export/snapshots, market/trade, and league planning. Evaluate each by actual behavior and risk, not description. Keep trade off by default.
-- Confirmed WIN on #28; #29 older commit WIN; #30 XML reimport fails with EXPORT_REIMPORT_MISMATCH, diagnostics added in 9033c89. Unit success does not clear #30.
+- Historical #30 EXPORT_REIMPORT_MISMATCH was resolved on verified baseline cd9e9b4. On 11566e3 UNIT 45628858849 and WIN 45628858699 completed successfully; later revisions need their own evidence. See DEVELOPMENT_STATE.md for current resume state.
 
 ## P0 — make the foundation correct (first available runs)
 - [x] Resolve field-specific EXPORT_REIMPORT_MISMATCH without relaxing genuine invariants; positive UNIT and WIN on 91c8a30 (runs 45536795733 / 45536795752). Continue regression checks for new changes.
@@ -59,11 +59,7 @@ A skip because the fixture lacks a mastery/Bloodline is **not** positive coverag
 - [ ] Owner-facing scenario report: baseline, candidates, confidence/evidence, Pareto table, concrete changes, optional verified export ID.
 
 ## Autonomous run protocol
-1. Read this roadmap, active PR stack, latest CI runs and errors; update factual status.
-2. Prioritize P0 failure, then P1, P2, P3, P4; complete **multiple dependent changes per run** while time permits.
-3. Commit focused changes to a draft branch; add/adjust tests, push and inspect CI. If CI still running, work on an independent task rather than idle.
-4. Record exact commit, evidence (UNIT/WIN/REIMPORT/GUI/LIVE), outstanding blocker. Do not mark a task done without its acceptance.
-5. Avoid repetitive status-only work. Never merge draft PRs, deploy, edit owner builds, expose credentials or private gear, enable network trade, or bypass safety checks.
+Follow AGENTS.md and .agents/skills/pob-lab-development/SKILL.md. Resolve live HEAD/CI and reconcile DEVELOPMENT_STATE.md before selecting highest-priority feasible work. Acceptance is evidence-based; pending checks and blocked dependencies do not justify unsafe changes or idle status-only loops. Keep historical evidence below and update the operational state after work.
 
 ## Evidence log — 2026-11-24
 - HEAD 750c1df: UNIT success; WIN failure (run 45455313024), exact error EXPORT_REIMPORT_MISMATCH:items. Export remains blocked.
@@ -138,3 +134,7 @@ A skip because the fixture lacks a mastery/Bloodline is **not** positive coverag
 - Internal private readback/list additions dec4159 through a5090d3 verify checksum and bounded sanitized summaries by opaque ID; orphaned XML/metadata pairs, malicious path-like IDs, locks, hardlinks and symlinks fail closed. UNIT 45628350202 passed Linux and Windows for a5090d3. WIN 45628350308 (includes actual pinned synthetic private list/readback) remained in progress at inspection. No public MCP list/export tools enabled.
 - 96d25a9 + e14f04b add **internal-only** cancellation at Lab pre/post-engine boundaries plus AbortSignal-aware exclusive XML/manifest writes and rollback. The running PoB subprocess itself is not asynchronously interrupted. Known underlying filesystem errors are redacted into VARIANT_STORAGE_FULL / VARIANT_ACCESS_DENIED / VARIANT_IO_ERROR; already-aborted signals are VARIANT_CANCELLED. 11e0c69 adds cancellation, invalid signal, rollback and **synthetic error-class mapping** unit cases. This is not real ENOSPC or Windows ACL evidence. add916a updates docs. UNIT 45628734771 and WIN 45628736167 were still running at inspection.
 - Remaining work: confirm current HEAD WIN + UNIT results, then investigate any specific failures. Need actual permission/storage-full/mid-write/cancel fault tests (Windows ACL, TOCTOU), crash recovery/retention, GUI parity and owner-local LIVE. No merge, deploy, Trade API, owner Builds or upstream pin changes.
+
+## Evidence log — 2026-11-26, web agent governance rollout
+- Observed starting product HEAD 11566e3133f4168d922b0bd27f7b7235660b6524: Tests 45628858849 and Real headless PoB (Windows) 45628858699 both completed successfully; all listed job steps successful. GUI/LIVE and real ACL/ENOSPC remain unverified.
+- Owner-authorized documentation-only governance update: AGENTS.md v2, explicit web development/review skills, root DEVELOPMENT_STATE.md, project bootstrap and behavioral evaluation protocol. No product code or acceptance gates changed. Behavioral A/B/C testing is pending; no product milestone newly marked complete.
