@@ -1,6 +1,6 @@
 # PoB Lab — лаборатория билдов Path of Exile 1
 
-**Статус черновой ветки 26.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), стек #22–#30. Закреплённый headless PoB 3.30 прошёл полный Windows CI на ревизии `11566e3` ([run 45628858699](https://github.com/telldrasilo/PoB-Lab/actions/runs/45628858699)): реимпорт, мастерства, Bloodline, флаконы и приватные варианты. Более новые изменения требуют собственных проверок: текущие UNIT/WIN не подтверждены, GUI-паритет 3.30 и актуальный owner-local LIVE также не проверены. [Оперативное состояние](DEVELOPMENT_STATE.md), [roadmap](docs/AUTONOMOUS_ROADMAP_330.md). Не считать код черновика развёрнутым на компьютере владельца; не сливать или развёртывать без отдельного разрешения.
+**Статус черновой ветки 26.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), стек #22–#30. Закреплённый headless PoB 3.30 прошёл полный Windows CI на ревизии `11566e3` ([run 45628858699](https://github.com/telldrasilo/PoB-Lab/actions/runs/45628858699)): реимпорт, мастерства, Bloodline, флаконы и приватные варианты. На черновике `d685a7d` Linux UNIT восстановлен: [87/87 PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/45828262594/job/139946644013) после перезагрузки Ubuntu при активной Amnezia. Windows UNIT/WIN/REIMPORT новых изменений остаются неподтверждёнными (облачная квота исчерпана); GUI-паритет 3.30 и актуальный owner-local LIVE также не проверены. [Оперативное состояние](DEVELOPMENT_STATE.md), [roadmap](docs/AUTONOMOUS_ROADMAP_330.md). Не считать код черновика развёрнутым на компьютере владельца; не сливать или развёртывать без отдельного разрешения.
 
 Ранее, 12.11.2026, на прежней версии были проверены основные GUI/headless показатели Hierophant 97 и локальные эксперименты. Приведённые ниже исторические операторские инструкции не являются разрешением на обновление установленного сервера.
 
@@ -11,6 +11,10 @@
 ChatGPT private plugin → существующий аутентифицированный туннель → Node.js 22 gateway на 127.0.0.1:8765 → pinned `PoBLuaApiClient` (из ianderse/pob-mcp) → временный headless-процесс Path of Building Community Fork + совместимый Lua CLI.
 
 **Контракт черновой ветки:** по умолчанию три read-only инструмента: `pob_status`, `pob_list_builds`, `pob_inspect_build`. Явный локальный флаг `-EnableExperiments` добавляет `pob_simulate` (1–8 разрешённых изменений только в изолированном процессе, без сохранения). Это не подтверждение доступности четвёртого инструмента в установленном плагине. Приватное сохранение/список/проверка вариантов существуют только как внутренние методы за отдельными флагами, не как MCP API; см. [SAFE_EXPORT_330](docs/SAFE_EXPORT_330.md). Исходные XML не перезаписываются.
+
+## CI: отдельная Ubuntu VM и Windows
+
+Linux UNIT для активного PR #30 выполняется на `pob-linux-ci` (Hyper-V, Ubuntu Server 26.04.1 LTS, 6 vCPU, 8 ГБ фиксированной RAM, динамический VHDX 50 ГБ). GitHub Runner работает как systemd-служба от `pobrunner`; открытые SSH/PowerShell/VMConnect не нужны. Windows UNIT и реальный headless остаются на `windows-latest`. Linux headless — следующий этап разработки, пока не подтверждён. CI не заменяет локальный Windows MCP и его туннель, не использует пользовательские XML и не развёртывает код. [Эксплуатация, диагностика и стратегия CI](docs/CI_INFRASTRUCTURE.md).
 
 ## Windows: подготовка
 
@@ -191,6 +195,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-gr
 ## Основные документы
 
 - [Оперативное состояние разработки](DEVELOPMENT_STATE.md)
+- [CI: инфраструктура и операторский регламент](docs/CI_INFRASTRUCTURE.md)
 - [Roadmap 3.30](docs/AUTONOMOUS_ROADMAP_330.md)
 - [Приватные варианты и безопасный реимпорт](docs/SAFE_EXPORT_330.md)
 
