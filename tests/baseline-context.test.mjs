@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {baselineContext,projectBaselineStats,assertComparableBaseline,sha256,measurementRuntime,assertMeasurementRuntimeStable} from '../src/baseline-context.mjs';
+import {baselineContext,projectBaselineStats,assertComparableBaseline,assertComparableMeasurements,sha256,measurementRuntime,assertMeasurementRuntimeStable} from '../src/baseline-context.mjs';
 import {Lab} from '../src/lab.mjs';
 import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -107,4 +107,35 @@ test('config digest distinguishes active config set, placeholder and named custo
    {...config,_pobLabCustomGroups:[{...config._pobLabCustomGroups[0],enabled:false}]},
    {...config,_pobLabCustomGroups:[{...config._pobLabCustomGroups[0],text:'PRIVATE OTHER MOD'}]}
  ])assert.notEqual(baselineContext({...s,config:candidate}).config_sha256,a.config_sha256);
+});
+
+test('comparison gate requires matching source, selected runtime, complete context and numeric baseline',()=>{
+ const s=state();
+ const context=baselineContext({...s,skills:{...s.skills,effectiveMainSkill:{name:'Synthetic'}},items:[...s.items,...[2,3,4,5].map(i=>({slot:'Flask '+i,id:0}))]});
+ const runtime={declared_pins:Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,'a'.repeat(40)])),gateway_measurement_sha256:'b'.repeat(64),bridge_adapter_sha256:'c'.repeat(64),node:'v22.16.0',platform:'linux',attestation:'DECLARED_PINS_AND_SELECTED_FILE_DIGESTS_NOT_FULL_RUNTIME_ATTESTATION'};
+ const a={status:'MEASURED_READ_ONLY',source:'real_pinned_headless',source_file_unchanged:true,source_sha256:'d'.repeat(64),measurement_runtime:runtime,baseline_context:context,stats:{Life:100,TotalDPS:200,Ward:null}};
+ const trial={...structuredClone(a),status:'MEASURED_PRIVATE_COPY',baseline:{...a.stats},candidate:{Life:9000,TotalDPS:9000,Ward:2}};
+ delete trial.stats;
+ const fields=['Life','TotalDPS','Ward'];
+ assert.doesNotThrow(()=>assertComparableMeasurements(a,trial,fields));
+ assert.doesNotThrow(()=>assertComparableMeasurements(a,structuredClone(a),fields));
+ for(const [reason,mutate] of [
+  ['measurement',x=>x.status='REJECTED_UNPARSED_ITEM'],['measurement',x=>x.source_file_unchanged=false],
+  ['source_missing',x=>delete x.source_sha256],['source_changed',x=>x.source_sha256='e'.repeat(64)],
+  ['runtime_missing',x=>delete x.measurement_runtime.declared_pins.luajit],['runtime_changed',x=>x.measurement_runtime.bridge_adapter_sha256='f'.repeat(64)],
+  ['context_missing_or_inconsistent',x=>x.baseline_context.active_spec_index=null],
+  ['context_missing_or_inconsistent',x=>delete x.baseline_context.skill_part],
+  ['context_missing_or_inconsistent',x=>x.baseline_context.skill_stage_count='20'],
+  ['context_missing_or_inconsistent',x=>x.baseline_context.flasks[0].saved_active=true],
+  ['context_changed',x=>x.baseline_context.config_sha256='f'.repeat(64)],
+  ['context_changed',x=>x.baseline_context.selection_sha256='f'.repeat(64)],
+  ['stats_missing',x=>delete x.baseline.Ward],['stats_missing',x=>x.baseline.Life=0]
+ ]){
+  const b=structuredClone(trial);mutate(b);
+  assert.throws(()=>assertComparableMeasurements(a,b,fields),e=>e.message==='BASELINE_NOT_COMPARABLE:'+reason);
+ }
+ const b=structuredClone(trial);b.baseline.TotalDPS=201;
+ assert.throws(()=>assertComparableMeasurements(a,b,fields),/^Error: BASELINE_STAT_MISMATCH:TotalDPS$/);
+ b.baseline.TotalDPS=200;b.baseline.Ward=0;
+ assert.throws(()=>assertComparableMeasurements(a,b,fields),/^Error: BASELINE_STAT_MISMATCH:Ward$/);
 });

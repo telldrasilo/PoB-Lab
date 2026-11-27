@@ -9,11 +9,12 @@ import {prepareAdapter} from '../src/adapter.mjs';
 import {pinnedBridgeEnvironment} from '../src/child-env.mjs';
 import {simulatePinnedXml,validateExperiment} from '../src/simulation.mjs';
 import {inspectPinnedXml,numericFields} from '../src/read-engine.mjs';
-import {assertComparableBaseline,projectBaselineStats} from '../src/baseline-context.mjs';
+import {assertComparableBaseline,assertComparableMeasurements,projectBaselineStats} from '../src/baseline-context.mjs';
 import {PinnedTransport} from '../src/pinned-transport.mjs';
 import {assertUnrelatedEquipmentUnchanged} from '../src/measurement.mjs';
 import {assertReimportParity,reimportSnapshot} from '../src/export-parity.mjs';
 import {Lab} from '../src/lab.mjs';
+import {measureCandidateBatch} from '../src/optimizer-batch.mjs';
 import {DEFAULT_VARIANT_WORKSPACE} from '../src/variant-store.mjs';
 const upstreamRoot=process.cwd();
 const fixture=resolve('tests/fixtures/occ-vortex.xml');
@@ -271,6 +272,7 @@ try {
  assert.equal(labTrial.source_sha256,labFirst.source_sha256);
  assertComparableBaseline(labFirst.stats,labTrial.baseline,numericFields);
  assert.deepEqual(labFirst.baseline_context,labTrial.baseline_context);
+ assertComparableMeasurements(labFirst,labTrial,numericFields);
  // Real concurrent request policy, repeat after rejected and accepted operations.
  const running=lab.simulateCandidate('Synthetic.xml',[{type:'set_config',key:'enemyIsBoss',value:'Uber'}]);
  const outcomes=await Promise.allSettled([running,lab.simulateCandidate('Synthetic.xml',[{type:'set_level',level:50}])]);
@@ -278,6 +280,7 @@ try {
  const assertSame=async()=>{
   const a=await lab.inspect('Synthetic.xml');assert.equal(a.source_sha256,labFirst.source_sha256);
   assertComparableBaseline(labFirst.stats,a.stats,numericFields);assert.deepEqual(a.baseline_context,labFirst.baseline_context);
+  assertComparableMeasurements(labFirst,a,numericFields);
  };
  await assertSame();
  const bad=await lab.simulateCandidate('Synthetic.xml',[{type:'equip_item',slot:'Body Armour',item_text:item+'\nUtterly Made Up Modifier of Doom'}]);
@@ -287,8 +290,21 @@ try {
  const changed=Buffer.concat([bytes,Buffer.from('\n')]);
  await writeFile(isolatedSource,changed);
  const changedResult=await lab.inspect('Synthetic.xml');assert.equal(changedResult.source_sha256,digest(changed));assert.notEqual(changedResult.source_sha256,labFirst.source_sha256);
+ assert.throws(()=>assertComparableMeasurements(labFirst,changedResult,numericFields),/^Error: BASELINE_NOT_COMPARABLE:source_changed$/);
  await writeFile(isolatedSource,bytes);await assertSame();
+ console.log('REAL_COMPARABLE_MEASUREMENT_GATE_PASSED');
  console.log('REAL_BASELINE_CONCURRENT_REJECTED_AND_EXTERNAL_SNAPSHOT_PASSED');
+ const batch=await measureCandidateBatch(lab,'Synthetic.xml',[
+  {id:'level',changes:[{type:'set_level',level:50}]},
+  {id:'flask_off',changes:[{type:'set_flask_active',index:4,active:false}]}
+ ]);
+ assert.equal(batch.status,'COMPARABLE_BATCH_MEASURED');assert.equal(batch.ranking,'NOT_PERFORMED');
+ assertComparableBaseline(labFirst.stats,batch.baseline,numericFields);
+ assert.equal(batch.candidates[0].stats.Life,labTrial.candidate.Life);
+ assert.equal(batch.candidates[1].stats.EffectiveMovementSpeedMod,qoff.candidate.EffectiveMovementSpeedMod);
+ assert.ok(batch.candidates[1].delta.EffectiveMovementSpeedMod<0);
+ assert.equal(digest(await readFile(isolatedSource)),digest(bytes));
+ console.log('REAL_BOUNDED_COMPARABLE_CANDIDATE_BATCH_PASSED');
 
  // Generate an actual multipart fixture via trusted test-only upstream API.
  // Production inspect and simulate use bounded transport with no public skill mutation.

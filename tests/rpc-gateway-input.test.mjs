@@ -82,10 +82,14 @@ test('RPC absolute body deadline and size cap reject before dispatch and recover
   // Keep sending bytes more often than the deadline; inactivity alone cannot
   // terminate this request. No valid RPC is completed or dispatched.
   await new Promise((resolve,reject)=>{
-   const req=http.request(url,{method:'POST',headers},res=>{res.resume();reject(Error('unexpected response'));});
-   const interval=setInterval(()=>req.write(' '),40);
-   const watchdog=setTimeout(()=>{req.destroy();reject(Error('body deadline not enforced'));},4000);
-   req.on('error',e=>{clearInterval(interval);clearTimeout(watchdog);if(e.code==='ECONNRESET')resolve();else reject(e);});
+   let interval,watchdog;
+   const cleanup=()=>{clearInterval(interval);clearTimeout(watchdog);};
+   const req=http.request(url,{method:'POST',headers},res=>{
+    cleanup();res.resume();req.destroy();reject(Error('unexpected response'));
+   });
+   interval=setInterval(()=>req.write(' '),40);
+   watchdog=setTimeout(()=>{cleanup();req.destroy();reject(Error('body deadline not enforced'));},4000);
+   req.on('error',e=>{cleanup();if(e.code==='ECONNRESET')resolve();else reject(e);});
    req.write('{');
   });
   assert.equal(calls,0);
