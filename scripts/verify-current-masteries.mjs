@@ -10,6 +10,8 @@ import {prepareAdapter} from '../src/adapter.mjs';
 import {masterySelections} from '../src/measurement.mjs';
 import {simulatePinnedXml} from '../src/simulation.mjs';
 import {assertPobXml} from '../src/guards.mjs';
+import {inspectPinnedXml} from '../src/read-engine.mjs';
+import {LIFE_ARMOUR_EFFECT} from '../src/mastery-audit.mjs';
 
 const upstream=process.env.POBLAB_UPSTREAM_ROOT;
 assert.ok(upstream&&process.env.POB_PATH&&process.env.POB_CMD&&process.env.LUA_INIT);
@@ -19,7 +21,7 @@ const generator=join(root,'generator'),normal=join(root,'normal');
 const {PoBLuaApiClient}=await import(pathToFileURL(join(upstream,'build','pobLuaBridge.js')).href);
 const config={upstreamRoot:upstream,pobPath:process.env.POB_PATH,pobCmd:process.env.POB_CMD,compatLoader:process.env.LUA_INIT.replace(/^@/,'')};
 const marker='function M.get_mastery_options()';
-const probe=marker+"\n  do\n    local candidates = {}\n    for id, node in pairs(build.spec.nodes) do\n      if node.type == \"Mastery\" and node.path and #node.path <= 25 and node.masteryEffects then\n        local path, effects, valid = {}, {}, true\n        for _, p in ipairs(node.path) do\n          if (p.type == \"Mastery\" and p.id ~= id) or p.ascendancyName then valid = false end\n          table.insert(path, p.id)\n        end\n        for _, e in ipairs(node.masteryEffects) do\n          if type(e.effect) == \"number\" and e.effect > 0 and e.effect < 65536 then\n            table.insert(effects, e.effect)\n          end\n        end\n        if valid and #effects >= 2 then\n          table.sort(effects)\n          table.insert(candidates, {nodeId=id, nodeName=node.name, path=path, effects=effects})\n        end\n      end\n    end\n    table.sort(candidates, function(a,b) if #a.path == #b.path then return a.nodeId < b.nodeId end return #a.path < #b.path end)\n    return {masteries=candidates}\n  end\n";
+const probe=marker+"\n  do\n    local candidates = {}\n    for id, node in pairs(build.spec.nodes) do\n      if node.type == \"Mastery\" and node.path and #node.path <= 25 and node.masteryEffects then\n        local path, effects, valid, lifeArmourEffect = {}, {}, true, nil\n        for _, p in ipairs(node.path) do\n          if (p.type == \"Mastery\" and p.id ~= id) or p.ascendancyName then valid = false end\n          table.insert(path, p.id)\n        end\n        for _, e in ipairs(node.masteryEffects) do\n          if type(e.effect) == \"number\" and e.effect > 0 and e.effect < 65536 then\n            table.insert(effects, e.effect)\n            if e.stats and #e.stats == 1 and e.stats[1]:lower() == \"15% increased maximum life if there are no life modifiers on equipped body armour\" then lifeArmourEffect = e.effect end\n          end\n        end\n        if valid and #effects >= 2 then\n          table.sort(effects)\n          table.insert(candidates, {nodeId=id, nodeName=node.name, path=path, effects=effects, lifeArmourEffect=lifeArmourEffect})\n        end\n      end\n    end\n    table.sort(candidates, function(a,b) if #a.path == #b.path then return a.nodeId < b.nodeId end return #a.path < #b.path end)\n    return {masteries=candidates}\n  end\n";
 let client;
 try{
  await mkdir(generator);await mkdir(normal);
@@ -50,6 +52,16 @@ try{
  assert.deepEqual(masterySelections(generated.tree),expected);
  assert.ok(generated.tree.nodes.includes(first.nodeId)&&generated.tree.nodes.includes(second.nodeId));
  const xml=assertPobXml(await client.exportBuildXml());
+ // Independently construct a path-backed Life mastery fixture from actual
+ // current-tree effect text, not a hard-coded passive/effect id.
+ const lifeChoice=choices.find(c=>Number.isInteger(c.lifeArmourEffect));
+ assert.ok(lifeChoice,'No current-tree path for exact Life Armour mastery');
+ await client.loadBuildXml(baseXml,'Public Life mastery fixture');
+ const lifeNodes=[...new Set([...lifeChoice.path,lifeChoice.nodeId])].filter(id=>!baseline.nodes.includes(id));
+ const lifeGenerated=await client.updateTreeDelta({addNodes:lifeNodes,masteryEffects:{[lifeChoice.nodeId]:lifeChoice.lifeArmourEffect}});
+ assert.ok(!lifeGenerated.droppedNodes?.length);
+ assert.deepEqual(masterySelections(lifeGenerated.tree),{[lifeChoice.nodeId]:lifeChoice.lifeArmourEffect});
+ const lifeXml=assertPobXml(await client.exportBuildXml());
  await client.stop();client=null;
  // Real connected normal-passive path selected by the pinned tree engine.
  const normalPath=first.path.filter(id=>id!==first.nodeId&&!baseline.nodes.includes(id));
@@ -73,6 +85,28 @@ try{
  assertPobXml(result._internal_export_xml);
  console.log('REAL_CURRENT_TREE_TWO_MASTERY_MUTATION_PASSED');
  console.log('REAL_CURRENT_TREE_TWO_MASTERY_REIMPORT_PASSED');
+ // Same selected mastery and same base type; evaluate the actual item
+ // predicate, then compare each armour against its own mastery removal.
+ const armourNoLife=['Rarity: NORMAL','Quilted Jacket','Item Level: 84','Implicits: 0'].join('\n');
+ const armourWithLife=['Rarity: RARE','Synthetic Jacket','Quilted Jacket','Item Level: 84','Implicits: 0','+100 to maximum Life'].join('\n');
+ for(const [hasLife,itemText] of [[false,armourNoLife],[true,armourWithLife]]){
+  const equipped=await simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,captureXml:true,changes:[{type:'equip_item',slot:'Body Armour',item_text:itemText}]});
+  assert.equal(equipped.status,'MEASURED_PRIVATE_COPY');
+  assert.equal(equipped.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+  const inspection=await inspectPinnedXml({xml:equipped._internal_export_xml,sourceName:'public-life-mastery.xml',config,scratchDir:normal});
+  const finding=inspection.masteryAudit.findings.find(f=>f.nodeId===lifeChoice.nodeId);
+  assert.equal(finding?.effectId,lifeChoice.lifeArmourEffect);
+  assert.equal(finding?.description.toLowerCase(),LIFE_ARMOUR_EFFECT);
+  assert.equal(finding?.status,hasLife?'inactive':'active');
+  assert.equal(finding?.evidence.hasLifeModifier,hasLife);
+  const removal=await simulatePinnedXml({xml:equipped._internal_export_xml,config,scratchDir:normal,changes:[{type:'update_tree_delta',addNodes:[],removeNodes:[lifeChoice.nodeId]}]});
+  assert.equal(removal.status,'MEASURED_PRIVATE_COPY');
+  assert.deepEqual(removal.tree_diff,{added:[],removed:[lifeChoice.nodeId]});
+  assert.equal(removal.baseline.Life,inspection.stats.Life);
+  if(hasLife)assert.equal(removal.candidate.Life,removal.baseline.Life);
+  else assert.ok(removal.candidate.Life<removal.baseline.Life);
+ }
+ console.log('REAL_SELECTED_LIFE_MASTERY_BODY_ARMOUR_CONDITION_PASSED');
  // This malformed nesting passes the deliberately lightweight preflight.
  // A real fresh pinned parser must reject it, not silently load a default build.
  const malformed='<PathOfBuilding><Build></PathOfBuilding>';

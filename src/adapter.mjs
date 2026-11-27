@@ -93,10 +93,29 @@ const configExtra=configMarker+`
     })
   end
 `;
+// ModStore ItemCondition queries the MAIN player's effective itemList and
+// delegates modifier matching to Item:FindModifierSubstring. Observe that
+// exact predicate, not Life values, raw lines, or the UI's selected slot.
+const masteryMarker='  return { masteries = result }';
+const masteryExtra=`  local observed = { status = "UNKNOWN" }
+  local env = build.calcsTab and build.calcsTab.mainEnv
+  local items = env and env.player and env.player.itemList
+  if items then
+    local body = items["Body Armour"]
+    if body then
+      local ok, value = pcall(function() return body:FindModifierSubstring("life", "body armour") end)
+      if ok and type(value) == "boolean" then
+        observed = { status = "OBSERVED", hasLifeModifier = value }
+      end
+    else
+      observed = { status = "NO_EFFECTIVE_BODY_ARMOUR" }
+    end
+  end
+  return { masteries = result, bodyArmourLifeCondition = observed }`;
 export function adaptOps(source){
   const adapted=exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement),skillMarker,skillExtra);
   const checked=exactOnce(exactOnce(adapted,batchEquipMarker,batchEquipMarker.replace('slotName = change.slot','slotName = change.slot, noAutoEquip = true')),addItemMarker,checkedAddItem);
-  return exactOnce(exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()'),configMarker,configExtra);
+  return exactOnce(exactOnce(exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()'),configMarker,configExtra),masteryMarker,masteryExtra);
 }
 // The pinned Lua protocol is sequential but has no reply identifier. Add an
 // opaque per-request echo only to our disposable adapter. Test-only upstream

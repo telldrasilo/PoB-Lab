@@ -8,6 +8,7 @@ import {extractEquipmentSignals} from './item-signals.mjs';
 import {prepareAdapter} from './adapter.mjs';
 import {validateQuery,research} from './research.mjs';
 import {scenarioOf,dpsDetails,masterySelections} from './measurement.mjs';
+import {projectMasteryAudit} from './mastery-audit.mjs';
 import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 
 export const numericFields=[
@@ -137,6 +138,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
       research:await research(client,full,query,config.upstreamRoot),
       availableStats:Object.keys(full??{}).filter(k=>!k.startsWith('_')&&typeof full[k]==='number'&&Number.isFinite(full[k])).sort().slice(0,1000),
       masteryOptions:array(masteries?.masteries).slice(0,30).map(m=>({nodeId:m.nodeId,nodeName:String(m.nodeName??'').slice(0,120),allocatedEffect:m.allocatedEffect??null,availableEffects:array(m.availableEffects).slice(0,20).map(e=>({effectId:e.effectId,stat:String(e.stat??'').slice(0,250)}))})),
+      masteryAudit:projectMasteryAudit(tree,masteries),
       diagnostics:projectReadOnlyDiagnostics({stats,items,skills,masteries}),
       equipment:{equippedVisibleSlots:slots.length,items:equipment,
         note:'Raw modifier text is excluded. modSignals are only partial, exact whitelisted numeric matches (not complete item stats).'},
