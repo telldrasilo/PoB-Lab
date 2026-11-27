@@ -71,6 +71,9 @@ A skip because the fixture lacks a mastery/Bloodline is **not** positive coverag
 - [ ] Operator setup/upgrade script, diagnostics, version/health endpoint, safe backup, troubleshooting, performance budget and release notes.
 - [ ] Owner-facing scenario report: baseline, candidates, confidence/evidence, Pareto table, concrete changes, optional verified export ID.
 
+## Future extension — Craft Lab and Game Data
+- [ ] [#38](https://github.com/telldrasilo/PoB-Lab/issues/38): capability inventory inspired by PoE QoL, licensed/offline recombination engine for 3.30 first, SSF donor planning and later integration with verified Build Lab; see [CRAFT_LAB_ROADMAP.md](CRAFT_LAB_ROADMAP.md). Backlog only, no priority override or implementation authorization. Preserve P0–P4 and protected boundaries.
+
 ## Autonomous run protocol
 Follow AGENTS.md and .agents/skills/pob-lab-development/SKILL.md. Resolve live HEAD/CI and reconcile DEVELOPMENT_STATE.md before selecting highest-priority feasible work. Acceptance is evidence-based; pending checks and blocked dependencies do not justify unsafe changes or idle status-only loops. Keep historical evidence below and update the operational state after work.
 
