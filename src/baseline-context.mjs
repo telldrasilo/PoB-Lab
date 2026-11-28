@@ -102,7 +102,7 @@ export const contextComplete=c=>c&&hex(c.config_sha256,64)&&hex(c.selection_sha2
  ['main_active_skill','calcs_skill_number','skill_part'].every(k=>optionalInt(c[k]))&&
  ['skill_stage_count','skill_mine_count'].every(k=>optionalNumber(c[k]))&&optionalText(c.skill_part_name)&&
  typeof c.tree_version==='string'&&/^\d+_\d+$/.test(c.tree_version)&&
- Array.isArray(c.flasks)&&c.flasks.length===5&&c.flasks.every((f,i)=>f&&f.index===i+1&&
+ Array.isArray(c.flasks)&&c.flasks.length===5&&Array.from(c.flasks).every((f,i)=>f&&f.index===i+1&&
  typeof f.occupied==='boolean'&&(f.occupied?typeof f.active==='boolean'&&typeof f.saved_active==='boolean'&&f.active===f.saved_active:f.active===null&&f.saved_active===null));
 export function assertComparableMeasurements(reference,trial,fields){
  const fail=reason=>{throw Error('BASELINE_NOT_COMPARABLE:'+reason);};

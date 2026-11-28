@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {measureCandidateBatch,measureDefensiveStress} from '../src/optimizer-batch.mjs';
 import {numericFields} from '../src/read-engine.mjs';
 const stats=Object.fromEntries(numericFields.map(k=>[k,k==='Life'?100:k==='TotalDPS'?200:null]));
-const reference=()=>({status:'MEASURED_READ_ONLY',source:'real_pinned_headless',source_file_unchanged:true,source_sha256:'a'.repeat(64),stats:{...stats},scenario:{enemyIsBoss:'Pinnacle'},
+const reference=()=>({status:'MEASURED_READ_ONLY',source:'real_pinned_headless',source_file_unchanged:true,source_sha256:'a'.repeat(64),stats:{...stats},scenario:{enemyIsBoss:'Pinnacle',enemyLevel:84},
  measurement_runtime:{declared_pins:Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,'b'.repeat(40)])),gateway_measurement_sha256:'c'.repeat(64),bridge_adapter_sha256:'d'.repeat(64),node:'v22.16.0',platform:'linux',attestation:'DECLARED_PINS_AND_SELECTED_FILE_DIGESTS_NOT_FULL_RUNTIME_ATTESTATION'},
  baseline_context:{level:90,active_spec_index:1,active_item_set_id:1,main_socket_group:1,main_active_skill:1,calcs_skill_number:null,skill_part:null,skill_part_name:null,skill_stage_count:null,skill_mine_count:null,effective_skill_name:'Synthetic',tree_version:'3_30',flasks:Array.from({length:5},(_,i)=>({index:i+1,occupied:false,active:null,saved_active:null})),config_sha256:'e'.repeat(64),selection_sha256:'f'.repeat(64)}});
 const requests=()=>[{id:'first',changes:[{type:'set_level',level:91}]},{id:'second',changes:[{type:'set_level',level:92}]}];
@@ -67,7 +67,7 @@ test('batch preserves candidate context, scenario and requirements; does not ran
  assert.equal(c.comparison.attributes,'UNMET');
  assert.equal(c.comparison.ranking_eligibility,'NOT_ESTABLISHED');
  assert.deepEqual(c.scenario,{enemyIsBoss:'Uber'});
- assert.deepEqual(result.baseline_scenario,{enemyIsBoss:'Pinnacle'});
+ assert.deepEqual(result.baseline_scenario,{enemyIsBoss:'Pinnacle',enemyLevel:84});
 });
 test('batch refuses missing candidate evidence and inconsistent scenario or requirements',async()=>{
  for(const [fault,error] of [
@@ -127,4 +127,12 @@ test('defensive stress rejects a changed observed enemy preset or level',async()
   lab.simulateCandidate=async(...args)=>{const r=await original(...args);r.scenario_after[key]=value;return r;};
   await assert.rejects(()=>measureDefensiveStress(lab,'Synthetic.xml'),/STRESS_ENEMY_CHANGED/);
  }
+});
+
+test('missing observed enemy evidence remains unknown, never equal by absence',async()=>{
+ const lab=stressLab(),inspect=lab.inspect.bind(lab),simulate=lab.simulateCandidate.bind(lab);
+ lab.inspect=async(...args)=>{const r=await inspect(...args);delete r.scenario.enemyLevel;return r;};
+ lab.simulateCandidate=async(...args)=>{const r=await simulate(...args);delete r.scenario_before.enemyLevel;delete r.scenario_after.enemyLevel;return r;};
+ const r=await measureDefensiveStress(lab,'Synthetic.xml');
+ assert.ok(r.candidates.every(c=>c.comparison.enemy==='UNKNOWN_OBSERVED_ENEMY'&&c.comparison.ranking_eligibility==='NOT_ESTABLISHED'));
 });

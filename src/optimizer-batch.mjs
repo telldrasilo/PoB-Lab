@@ -27,6 +27,11 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const skillKeys=['main_socket_group','main_active_skill','calcs_skill_number','effective_skill_name','skill_part','skill_part_name','skill_stage_count','skill_mine_count'];
 const attributes=['Str','Dex','Int'];
 const enemyKeys=['enemyIsBoss','enemyLevel'];
+const enemyEvidence=(a,b)=>{
+ if(!enemyKeys.every(k=>a[k]===b[k]))return 'CHANGED_OBSERVED_ENEMY';
+ if(!['None','Boss','Pinnacle','Uber'].includes(a.enemyIsBoss)||!Number.isInteger(a.enemyLevel)||a.enemyLevel<=0)return 'UNKNOWN_OBSERVED_ENEMY';
+ return 'SAME_OBSERVED_ENEMY';
+};
 function candidateEvidence(reference,trial,stats){
  const before=reference.baseline_context,after=trial.candidate_context;
  if(!contextComplete(after))throw Error('BATCH_INCOMPLETE_CANDIDATE_CONTEXT');
@@ -40,7 +45,7 @@ function candidateEvidence(reference,trial,stats){
   comparison:{config:before.config_sha256===after.config_sha256?'SAME_OBSERVED_CONFIG':'CHANGED_OBSERVED_CONFIG',
    flasks:same(before.flasks,after.flasks)?'SAME_OBSERVED_FLASK_STATE':'CHANGED_OBSERVED_FLASK_STATE',
    skill:skillKeys.every(k=>before[k]===after[k])?'SAME_OBSERVED_SKILL_SELECTION':'CHANGED_OBSERVED_SKILL_SELECTION',
-   enemy:enemyKeys.every(k=>reference.scenario[k]===trial.scenario_after[k])?'SAME_OBSERVED_ENEMY':'CHANGED_OBSERVED_ENEMY',
+   enemy:enemyEvidence(reference.scenario,trial.scenario_after),
    attributes:Object.values(requirements).includes(false)?'UNMET':Object.values(requirements).includes(null)?'UNKNOWN':'MET',
    ranking_eligibility:'NOT_ESTABLISHED'}};
 }
@@ -99,7 +104,9 @@ export async function measureDefensiveStress(lab,name,{signal}={}){
  // Explicit scenario readback. A scenario may have other derived effects;
  // report only the requested toggles as confirmed, not a global buff-off claim.
  for(const c of measured.candidates){
-  if(c.comparison.enemy!=='SAME_OBSERVED_ENEMY')throw Error('STRESS_ENEMY_CHANGED');
+  if(c.comparison.enemy==='CHANGED_OBSERVED_ENEMY')throw Error('STRESS_ENEMY_CHANGED');
+  // If the engine omitted a preset or level, keep the result explicitly
+  // unknown rather than claiming full enemy equivalence or ranking it.
   const requested=requests.find(r=>r.id===c.id).changes;
   for(const op of requested){
    if(op.type==='set_config'&&c.scenario[op.key]!==false)throw Error('STRESS_CONFIG_READBACK_MISMATCH');
