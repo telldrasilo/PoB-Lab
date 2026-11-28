@@ -2,8 +2,7 @@
 // Never return XML, raw item strings or filesystem paths to callers.
 import {createHash} from 'node:crypto';
 import {lstat,open} from 'node:fs/promises';
-import {constants} from 'node:fs';
-import {sameFileSnapshot} from './file-identity.mjs';
+import {sameFileSnapshot,protectedReadFlags} from './file-identity.mjs';
 import {join} from 'node:path';
 import {TextDecoder} from 'node:util';
 import {assertPobXml,MAX_XML_BYTES} from './guards.mjs';
@@ -23,7 +22,7 @@ async function readSafe(file,max){
   let before;
   try{before=await lstat(file,{bigint:true});}catch(e){if(e?.code==='ENOENT')fail('VARIANT_INCOMPLETE');throw e;}
   if(!allowed(before,max))fail('VARIANT_FILE_UNSAFE');
-  const handle=await open(file,constants.O_RDONLY|(process.platform==='win32'?0:(constants.O_NOFOLLOW??0)));
+  const handle=await open(file,protectedReadFlags());
   try{
     const opened=await handle.stat({bigint:true});
     if(!allowed(opened,max)||!sameFileSnapshot(before,opened))fail('VARIANT_FILE_CHANGED');

@@ -58,3 +58,6 @@ The production pinned transport directly owns spawn, bounds line/output/request 
 
 ## Exact file identity
 Use BigIntStats for equality of device/inode and size/mtimeNs/ctimeNs at source/scratch reads, private artifact reads and writes, rollback identity, and selected executable digest. Avoid rounding 64-bit inode/time values; convert bounded sizes only for buffer allocation. Existing checksum, link, path and quarantine checks remain. This is still not atomic open/unlink-by-handle or hostile filesystem containment; Windows acceptance remains required.
+
+## Nonblocking protected opens
+On POSIX, protected source/scratch and private variant reads use O_RDONLY | O_NOFOLLOW | O_NONBLOCK, followed by existing regular-file/identity checks. This prevents a FIFO substituted between lstat and open from blocking the open indefinitely. Trusted configured executable may resolve a symlink; use nonblocking open and compare the named target/handle exact snapshots around digest. Windows retains previous flags and identity checks. Not hostile device containment, atomic path resolution, Windows reparse/ACL or full runtime attestation.

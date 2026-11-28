@@ -1,5 +1,4 @@
 import {lstat, realpath, open, writeFile, readFile, mkdtemp, rm} from 'node:fs/promises';
-import {constants} from 'node:fs';
 import {TextDecoder} from 'node:util';
 import {createHash} from 'node:crypto';
 import {inspectPinnedXml} from './read-engine.mjs';
@@ -14,7 +13,7 @@ import {safeBuildName,validateChanges,assertPobXml,MAX_XML_BYTES} from './guards
 import {UpstreamClient} from './upstream.mjs';
 import {listBuildNames} from './build-catalog.mjs';
 import {validateQuery} from './research.mjs';
-import {sameFileSnapshot} from './file-identity.mjs';
+import {sameFileSnapshot,protectedReadFlags} from './file-identity.mjs';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace} from './variant-store.mjs';
 import {inspectVerifiedVariant,listStoredVariants} from './variant-inspect.mjs';
 
@@ -25,7 +24,7 @@ const allowedFile=s=>s.isFile()&&!s.isSymbolicLink()&&s.nlink===1n&&s.size<=BigI
 async function readBoundedXml(file){
  const before=await lstat(file,{bigint:true});
  if(!allowedFile(before)||await realpath(file)!==file)throw Error('BUILD_NOT_ALLOWED');
- const handle=await open(file,constants.O_RDONLY|(process.platform==='win32'?0:(constants.O_NOFOLLOW??0)));
+ const handle=await open(file,protectedReadFlags());
  try{
   const opened=await handle.stat({bigint:true});
   if(!allowedFile(opened)||!sameFileSnapshot(before,opened)||await realpath(file)!==file)throw Error('BUILD_CHANGED_DURING_READ');

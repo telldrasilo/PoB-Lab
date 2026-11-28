@@ -1,12 +1,11 @@
 // Private verified-variant artifacts. No public MCP tool or caller-provided path.
 // The owner Builds directory is never a storage destination.
 import {randomBytes, createHash} from 'node:crypto';
-import {constants} from 'node:fs';
 import {mkdir, rmdir, lstat, realpath, opendir, open, unlink} from 'node:fs/promises';
 import {join, resolve, dirname, basename, relative, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {assertPobXml, MAX_XML_BYTES} from './guards.mjs';
-import {sameFileIdentity,sameFileSnapshot} from './file-identity.mjs';
+import {sameFileIdentity,sameFileSnapshot,protectedReadFlags} from './file-identity.mjs';
 import {validateExperiment} from './simulation.mjs';
 import {digestObject,privateChanges,measurementProvenance} from './variant-provenance.mjs';
 
@@ -155,7 +154,7 @@ async function verifyCompletedFile(file,content,expected,signal){
   const safe=st=>st.isFile()&&!st.isSymbolicLink()&&st.nlink===1n&&
     st.size===BigInt(content.length)&&sameFileSnapshot(st,expected);
   if(!safe(await lstat(file,{bigint:true})))fail('VARIANT_WRITE_MISMATCH');
-  const handle=await open(file,constants.O_RDONLY|(process.platform==='win32'?0:((constants.O_NOFOLLOW??0)|(constants.O_NONBLOCK??0))));
+  const handle=await open(file,protectedReadFlags());
   try{
     if(!safe(await handle.stat({bigint:true})))fail('VARIANT_WRITE_MISMATCH');
     const data=Buffer.alloc(content.length+1);

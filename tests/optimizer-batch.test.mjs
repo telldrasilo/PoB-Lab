@@ -63,6 +63,7 @@ test('batch preserves candidate context, scenario and requirements; does not ran
  const c=result.candidates[0];
  assert.equal(c.comparison.config,'CHANGED_OBSERVED_CONFIG');
  assert.equal(c.comparison.skill,'CHANGED_OBSERVED_SKILL_SELECTION');
+ assert.equal(c.comparison.enemy,'CHANGED_OBSERVED_ENEMY');
  assert.equal(c.comparison.attributes,'UNMET');
  assert.equal(c.comparison.ranking_eligibility,'NOT_ESTABLISHED');
  assert.deepEqual(c.scenario,{enemyIsBoss:'Uber'});
@@ -118,4 +119,12 @@ test('stress does not truncate combined toggles or invent active states; readbac
  const none=stressLab({none:true}),b=await measureDefensiveStress(none,'Synthetic.xml');
  assert.equal(b.status,'NO_OBSERVED_ACTIVE_STRESS_STATES');assert.deepEqual(none.calls,[]);
  await assert.rejects(()=>measureDefensiveStress(stressLab({ignore:true}),'Synthetic.xml'),/STRESS_FLASK_READBACK_MISMATCH/);
+});
+
+test('defensive stress rejects a changed observed enemy preset or level',async()=>{
+ for(const [key,value] of [['enemyIsBoss','Uber'],['enemyLevel',83]]){
+  const lab=stressLab(),original=lab.simulateCandidate.bind(lab);
+  lab.simulateCandidate=async(...args)=>{const r=await original(...args);r.scenario_after[key]=value;return r;};
+  await assert.rejects(()=>measureDefensiveStress(lab,'Synthetic.xml'),/STRESS_ENEMY_CHANGED/);
+ }
 });

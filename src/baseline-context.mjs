@@ -1,8 +1,8 @@
 // Comparable, bounded metadata; never return raw config, item text or paths.
 import {createHash} from 'node:crypto';
-import {readFile,open} from 'node:fs/promises';
+import {readFile,open,stat} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
-import {sameFileSnapshot} from './file-identity.mjs';
+import {sameFileSnapshot,protectedReadFlags} from './file-identity.mjs';
 export const sha256=value=>createHash('sha256').update(value).digest('hex');
 const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);
 const integer=x=>Number.isInteger(x)?x:null;
@@ -39,10 +39,15 @@ export function baselineContext({info,tree,skills,items,config,specs,sets}){
 // Hash the configured executable with a bounded handle read. This is not
 // proof of the loaded native libraries or the complete engine source tree.
 async function executableDigest(file){
- const handle=await open(file,'r');
+ const valid=s=>s.isFile()&&s.size>=1n&&s.size<=BigInt(32*1024*1024);
+ // The operator-configured executable may be a symlink; compare its target
+ // identity before and after bounded handle reads instead of forbidding it.
+ const namedBefore=await stat(file,{bigint:true});
+ if(!valid(namedBefore))throw Error('MEASUREMENT_RUNTIME_INVALID');
+ const handle=await open(file,protectedReadFlags({followTrustedExecutable:true}));
  try{
   const before=await handle.stat({bigint:true});
-  if(!before.isFile()||before.size<1n||before.size>BigInt(32*1024*1024))throw Error('MEASUREMENT_RUNTIME_INVALID');
+  if(!valid(before)||!sameFileSnapshot(namedBefore,before))throw Error('MEASUREMENT_RUNTIME_CHANGED');
   const size=Number(before.size);
   const hash=createHash('sha256'),buf=Buffer.alloc(64*1024);
   let offset=0;
@@ -52,7 +57,8 @@ async function executableDigest(file){
    hash.update(buf.subarray(0,bytesRead));offset+=bytesRead;
   }
   const after=await handle.stat({bigint:true});
-  if(!after.isFile()||!sameFileSnapshot(before,after))throw Error('MEASUREMENT_RUNTIME_CHANGED');
+  const namedAfter=await stat(file,{bigint:true});
+  if(!valid(after)||!valid(namedAfter)||!sameFileSnapshot(before,after)||!sameFileSnapshot(after,namedAfter))throw Error('MEASUREMENT_RUNTIME_CHANGED');
   return hash.digest('hex');
  }finally{await handle.close();}
 }
