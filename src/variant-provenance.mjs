@@ -1,7 +1,7 @@
 // Private versioned provenance. Checksums detect inconsistencies, not malicious rewrites.
 import {createHash} from 'node:crypto';
 // Frozen schema-2 field contract; future measurement additions need a schema decision.
-const numericFields=[
+export const SCHEMA2_NUMERIC_FIELDS=Object.freeze([
   'TotalDPS','CombinedDPS','FullDPS','AverageDamage','Speed','CritChance','CritMultiplier',
   'Life','EnergyShield','Mana','ManaUnreserved','Ward','TotalEHP',
   'Armour','Evasion','PhysicalDamageReduction',
@@ -10,7 +10,7 @@ const numericFields=[
   'LifeRegen','ManaRegen','EnergyShieldRegen','LifeLeechGainRate','ManaLeechGainRate','EnergyShieldLeechGainRate','EnergyShieldRecoveryRateMod','LifeRecoveryRateMod','ManaRecoveryRateMod','EffectiveMovementSpeedMod','FullDotDPS','ActiveTotemLimit','TotemLife','PowerCharges','FrenzyCharges','EnduranceCharges','PowerChargesMax','FrenzyChargesMax','EnduranceChargesMax','Str','Dex','Int','ReqStr','ReqDex','ReqInt',
   'PhysicalMaximumHitTaken','FireMaximumHitTaken','ColdMaximumHitTaken',
   'LightningMaximumHitTaken','ChaosMaximumHitTaken',
-];
+]);
 import {scenarioKeys} from './measurement.mjs';
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);
@@ -64,8 +64,8 @@ function runtime(r,enginePins){
 // Schema 2 captures the current numerical contract; changes to this contract
 // require a new manifest schema or an explicit backward-compatible reader.
 function stats(s){
- must(obj(s)&&finite(s.Life)&&s.Life>0&&numericFields.every(k=>s[k]===null||finite(s[k])));
- return Object.fromEntries(numericFields.map(k=>[k,s[k]]));
+ must(obj(s)&&finite(s.Life)&&s.Life>0&&SCHEMA2_NUMERIC_FIELDS.every(k=>s[k]===null||finite(s[k])));
+ return Object.fromEntries(SCHEMA2_NUMERIC_FIELDS.map(k=>[k,s[k]]));
 }
 export function measurementProvenance(verified,enginePins){
  const before=context(verified.baseline_context),after=context(verified.candidate_context);

@@ -356,3 +356,19 @@ test('completed XML/manifest pair is reverified before reporting storage success
   assert.equal((await inspectVerifiedVariant(id,{workspaceDir:root})).status,'PRIVATE_VARIANT_CHECKSUM_VERIFIED');
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('schema 2 retains exact legacy measurements when live projection adds defensive fields',async()=>{
+ const {SCHEMA2_NUMERIC_FIELDS,measurementProvenance}=await import('../src/variant-provenance.mjs');
+ const v=verified();
+ const original=measurementProvenance(v,enginePins);
+ v.baseline.EffectiveSpellSuppressionChance=35;
+ v.candidate.EffectiveSpellSuppressionChance=75;
+ v.candidate.MissingFireResist=5;
+ const extended=measurementProvenance(v,enginePins);
+ assert.deepEqual(extended,original);
+ assert.deepEqual(Object.keys(extended.candidate_measurements),SCHEMA2_NUMERIC_FIELDS);
+ assert.equal(Object.hasOwn(extended.candidate_measurements,'MissingFireResist'),false);
+ assert.equal(Object.isFrozen(SCHEMA2_NUMERIC_FIELDS),true);
+ delete v.candidate.Life;
+ assert.throws(()=>measurementProvenance(v,enginePins),/VARIANT_INVALID_PROVENANCE/);
+});

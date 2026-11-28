@@ -16,6 +16,7 @@ import {assertReimportParity,reimportSnapshot} from '../src/export-parity.mjs';
 import {Lab} from '../src/lab.mjs';
 import {measureCandidateBatch,measureDefensiveStress} from '../src/optimizer-batch.mjs';
 import {DEFAULT_VARIANT_WORKSPACE} from '../src/variant-store.mjs';
+import {SCHEMA2_NUMERIC_FIELDS} from '../src/variant-provenance.mjs';
 const upstreamRoot=process.cwd();
 const fixture=resolve('tests/fixtures/occ-vortex.xml');
 const bytes=await readFile(fixture);
@@ -379,8 +380,13 @@ try {
  assert.equal(manifest.schema,2);
  assert.equal(manifest.source_sha256,digest(bytes));
  assert.deepEqual(manifest.measurement_runtime,exported.measurement_runtime);
- assert.deepEqual(manifest.baseline_measurements,exported.baseline);
- assert.deepEqual(manifest.candidate_measurements,exported.candidate);
+ // Schema 2 is frozen; compare every versioned field, not the newer live
+ // projection. Independent reimport still checks every current live metric.
+ const schema2Stats=stats=>Object.fromEntries(SCHEMA2_NUMERIC_FIELDS.map(k=>[k,stats[k]]));
+ assert.deepEqual(manifest.baseline_measurements,schema2Stats(exported.baseline));
+ assert.deepEqual(manifest.candidate_measurements,schema2Stats(exported.candidate));
+ assert.ok(Object.hasOwn(exported.candidate,'EffectiveSpellSuppressionChance'));
+ assert.ok(!Object.hasOwn(manifest.candidate_measurements,'EffectiveSpellSuppressionChance'));
  assert.equal(manifest.baseline_context.config_sha256,exported.baseline_context.config_sha256);
  assert.equal(manifest.candidate_context.selection_sha256,exported.candidate_context.selection_sha256);
  assert.equal(manifest.changes_sha256,exported._internal_changes_sha256);
@@ -394,7 +400,7 @@ try {
  const inspected=await lab.inspectStoredCandidate(stored.id);
  assert.equal(inspected.status,'PRIVATE_VARIANT_CHECKSUM_VERIFIED');
  assert.equal(inspected.provenance_status,'MEASUREMENT_PROVENANCE_CONSISTENT');
- assert.deepEqual(inspected.candidate_measurements,exported.candidate);
+ assert.deepEqual(inspected.candidate_measurements,schema2Stats(exported.candidate));
  console.log('REAL_PRIVATE_VARIANT_PROVENANCE_V2_PASSED');
  assert.equal(inspected.sha256,stored.sha256);
  assert.equal(inspected.stats.life,stored.summary.life);
