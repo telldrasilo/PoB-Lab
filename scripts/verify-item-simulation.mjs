@@ -14,7 +14,7 @@ import {PinnedTransport} from '../src/pinned-transport.mjs';
 import {assertUnrelatedEquipmentUnchanged} from '../src/measurement.mjs';
 import {assertReimportParity,reimportSnapshot} from '../src/export-parity.mjs';
 import {Lab} from '../src/lab.mjs';
-import {measureCandidateBatch} from '../src/optimizer-batch.mjs';
+import {measureCandidateBatch,measureDefensiveStress} from '../src/optimizer-batch.mjs';
 import {DEFAULT_VARIANT_WORKSPACE} from '../src/variant-store.mjs';
 const upstreamRoot=process.cwd();
 const fixture=resolve('tests/fixtures/occ-vortex.xml');
@@ -304,7 +304,19 @@ try {
  assert.equal(batch.candidates[1].stats.EffectiveMovementSpeedMod,qoff.candidate.EffectiveMovementSpeedMod);
  assert.ok(batch.candidates[1].delta.EffectiveMovementSpeedMod<0);
  assert.equal(digest(await readFile(isolatedSource)),digest(bytes));
+ assert.equal(batch.candidates[1].comparison.flasks,'CHANGED_OBSERVED_FLASK_STATE');
+ assert.equal(batch.candidates[1].comparison.ranking_eligibility,'NOT_ESTABLISHED');
+ assert.deepEqual(batch.candidates[0].requirements_met,labTrial.requirements_met);
  console.log('REAL_BOUNDED_COMPARABLE_CANDIDATE_BATCH_PASSED');
+ const stress=await measureDefensiveStress(lab,'Synthetic.xml');
+ assert.equal(stress.status,'DEFENSIVE_STRESS_MEASURED');
+ const flaskStress=stress.candidates.find(c=>c.id==='flasks_off');
+ assert.ok(flaskStress);
+ assert.equal(flaskStress.candidate_context.flasks[3].active,false);
+ assert.ok(flaskStress.stats.EffectiveMovementSpeedMod<stress.baseline.EffectiveMovementSpeedMod);
+ assert.equal(flaskStress.scenario.enemyIsBoss,stress.baseline_scenario.enemyIsBoss);
+ assert.equal(digest(await readFile(isolatedSource)),digest(bytes));
+ console.log('REAL_DEFENSIVE_STRESS_OBSERVED_TOGGLES_PASSED');
 
  // Generate an actual multipart fixture via trusted test-only upstream API.
  // Production inspect and simulate use bounded transport with no public skill mutation.

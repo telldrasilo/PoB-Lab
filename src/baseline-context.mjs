@@ -90,7 +90,7 @@ const runtimeComplete=r=>r&&['pob_engine','pob_mcp','luajit'].every(k=>hex(r.dec
  hex(r.gateway_measurement_sha256,64)&&hex(r.bridge_adapter_sha256,64)&&
  typeof r.node==='string'&&/^v\d+\.\d+\.\d+$/.test(r.node)&&
  ['win32','linux','darwin'].includes(r.platform)&&r.attestation==='DECLARED_PINS_AND_SELECTED_FILE_DIGESTS_NOT_FULL_RUNTIME_ATTESTATION';
-const contextComplete=c=>c&&hex(c.config_sha256,64)&&hex(c.selection_sha256,64)&&
+export const contextComplete=c=>c&&hex(c.config_sha256,64)&&hex(c.selection_sha256,64)&&
  positiveInt(c.level)&&positiveInt(c.active_spec_index)&&positiveInt(c.active_item_set_id)&&
  positiveInt(c.main_socket_group)&&typeof c.effective_skill_name==='string'&&c.effective_skill_name.length>0&&c.effective_skill_name.length<=120&&
  ['main_active_skill','calcs_skill_number','skill_part'].every(k=>optionalInt(c[k]))&&
