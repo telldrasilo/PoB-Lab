@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {measureCandidateBatch,measureDefensiveStress} from '../src/optimizer-batch.mjs';
+import {measureCandidateBatch,measureDefensiveStress,planInactiveMasteryAlternatives,measureInactiveMasteryAlternatives} from '../src/optimizer-batch.mjs';
+import {LIFE_ARMOUR_EFFECT} from '../src/mastery-audit.mjs';
 import {numericFields} from '../src/read-engine.mjs';
 const stats=Object.fromEntries(numericFields.map(k=>[k,k==='Life'?100:k==='TotalDPS'?200:null]));
 const reference=()=>({status:'MEASURED_READ_ONLY',source:'real_pinned_headless',source_file_unchanged:true,source_sha256:'a'.repeat(64),stats:{...stats},scenario:{enemyIsBoss:'Pinnacle',enemyLevel:84},
@@ -135,4 +136,57 @@ test('missing observed enemy evidence remains unknown, never equal by absence',a
  lab.simulateCandidate=async(...args)=>{const r=await simulate(...args);delete r.scenario_before.enemyLevel;delete r.scenario_after.enemyLevel;return r;};
  const r=await measureDefensiveStress(lab,'Synthetic.xml');
  assert.ok(r.candidates.every(c=>c.comparison.enemy==='UNKNOWN_OBSERVED_ENEMY'&&c.comparison.ranking_eligibility==='NOT_ESTABLISHED'));
+});
+
+function masteryReference(){
+ const r=reference();
+ r.tree={allocatedNodeCount:2,allocatedNodeIds:[1,2],allocatedNodeIdsTruncated:false,masterySelections:{1:100,2:200}};
+ r.masteryAudit={scope:'SELECTED_MASTERY_CONDITIONS_ONLY',allocatedCount:2,truncated:false,findings:[
+  {nodeId:1,effectId:100,status:'inactive',reason:'EFFECTIVE_BODY_ARMOUR_HAS_LIFE_MODIFIER',scope:'ITEM_CONDITION_ONLY',slot:'Body Armour',evidence:{enginePredicate:'Item.FindModifierSubstring',hasLifeModifier:true},description:LIFE_ARMOUR_EFFECT},
+  {nodeId:2,effectId:200,status:'unknown'}]};
+ r.masteryOptions=[{nodeId:1,allocatedEffect:100,availableEffects:[300,200,105,104,103,102,101,100].map(effectId=>({effectId,stat:effectId===100?LIFE_ARMOUR_EFFECT:'Synthetic alternative'}))}];
+ return r;
+}
+test('mastery generator uses exact observed inactive effect, excludes globally selected effects, caps deterministic options',()=>{
+ const r=masteryReference(),p=planInactiveMasteryAlternatives(r);
+ assert.deepEqual(p.target,{nodeId:1,previousEffectId:100});
+ assert.deepEqual(p.candidates.map(c=>c.changes[0].effectId),[101,102,103,104]);
+ assert.equal(p.omitted_count,2);
+ assert.equal(p.reason,'CATALOGUE_ALTERNATIVES_NOT_RANKED');
+ r.masteryAudit.findings[0].status='unknown';
+ assert.equal(planInactiveMasteryAlternatives(r).candidates.length,0);
+ r.masteryAudit.findings[0].status='active';
+ assert.equal(planInactiveMasteryAlternatives(r).reason,'NO_SUPPORTED_INACTIVE_MASTERY');
+});
+test('mastery generation refuses incomplete or inconsistent selection/catalogue evidence',()=>{
+ for(const fault of [
+  r=>r.tree.allocatedNodeIdsTruncated=true,
+  r=>r.masteryAudit.truncated=true,
+  r=>r.tree.masterySelections[2]=100,
+  r=>r.masteryOptions[0].allocatedEffect=101,
+  r=>r.masteryOptions[0].availableEffects.push(r.masteryOptions[0].availableEffects[0]),
+  r=>r.masteryOptions[0].availableEffects=r.masteryOptions[0].availableEffects.filter(e=>e.effectId!==100),
+  r=>r.masteryAudit.findings[1].effectId=999
+ ]){
+  const r=masteryReference();fault(r);assert.throws(()=>planInactiveMasteryAlternatives(r),/MASTERY_PLANNING_EVIDENCE_INCOMPLETE/);
+ }
+});
+function masteryLab(fault){
+ const calls=[];
+ return {calls,async inspect(){return masteryReference();},async simulateCandidate(_name,changes){
+  const r=masteryReference(),op=changes[0];calls.push(op.effectId);
+  const trial={...r,status:'MEASURED_PRIVATE_COPY',baseline:{...stats},candidate:{...stats,Life:101},candidate_context:structuredClone(r.baseline_context),scenario_before:r.scenario,scenario_after:r.scenario,requirements_met:{Str:null,Dex:null,Int:null},
+   masteries_before:{...r.tree.masterySelections},masteries_after:{...r.tree.masterySelections,[op.nodeId]:op.effectId},tree_diff:{added:[],removed:[]},changed_slots:[]};
+  if(fault)fault(trial);
+  return trial;
+ }};
+}
+test('mastery alternatives use one baseline and independently verify exact selection without ranking',async()=>{
+ const lab=masteryLab(),r=await measureInactiveMasteryAlternatives(lab,'Synthetic.xml');
+ assert.equal(r.status,'MASTERY_ALTERNATIVES_MEASURED');assert.equal(r.ranking,'NOT_PERFORMED');
+ assert.deepEqual(lab.calls,[101,102,103,104]);assert.equal(r.candidates.length,4);
+ for(const fault of [r=>r.masteries_after[2]=300,r=>r.tree_diff.added=[99],r=>r.changed_slots=['Body Armour'],r=>r.candidate_context.level=99]){
+  const broken=masteryLab(fault);await assert.rejects(()=>measureInactiveMasteryAlternatives(broken,'Synthetic.xml'),/MASTERY_ALTERNATIVE_READBACK_MISMATCH/);
+  assert.equal(broken.calls.length,1);
+ }
 });

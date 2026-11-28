@@ -5,6 +5,7 @@ import {validateExperiment} from './simulation.mjs';
 import {numericFields} from './read-engine.mjs';
 import {assertComparableMeasurements,contextComplete} from './baseline-context.mjs';
 import {scenarioOf} from './measurement.mjs';
+import {LIFE_ARMOUR_EFFECT} from './mastery-audit.mjs';
 export const MAX_BATCH_CANDIDATES=4;
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const cancelled=signal=>{if(signal?.aborted)throw Error('BATCH_CANCELLED');};
@@ -49,7 +50,7 @@ function candidateEvidence(reference,trial,stats){
    attributes:Object.values(requirements).includes(false)?'UNMET':Object.values(requirements).includes(null)?'UNKNOWN':'MET',
    ranking_eligibility:'NOT_ESTABLISHED'}};
 }
-async function measureCaptured(lab,buildName,requests,reference,signal){
+async function measureCaptured(lab,buildName,requests,reference,signal,verifyTrial){
  assertComparableMeasurements(reference,reference,numericFields);
  if(!obj(reference.scenario))throw Error('BATCH_SCENARIO_READBACK_MISMATCH');
  cancelled(signal);
@@ -63,6 +64,7 @@ async function measureCaptured(lab,buildName,requests,reference,signal){
   assertComparableMeasurements(reference,trial,numericFields);
   const stats=selectStats(trial.candidate);
   const evidence=candidateEvidence(reference,trial,stats);
+  if(verifyTrial)verifyTrial(request,trial,evidence);
   measured.push({id:request.id,stats,...evidence,delta:Object.fromEntries(numericFields.map(k=>[k,base[k]===null||stats[k]===null?null:stats[k]-base[k]]))});
  }
  const end=await lab.inspect(buildName);
@@ -118,4 +120,63 @@ export async function measureDefensiveStress(lab,name,{signal}={}){
   c.toggles=requested;
  }
  return {...measured,status:'DEFENSIVE_STRESS_MEASURED',omitted,scope:'OBSERVED_TOGGLES_ONLY_NOT_UPTIME_OR_WORST_CASE'};
+}
+
+// Only the already supported, proven inactive Life mastery condition is
+// actionable. Candidate order is deterministic ID order, not an optimization
+// score; no new path allocation, no assertion of improvement or affordability.
+const boundedInt=(n,max)=>Number.isSafeInteger(n)&&n>0&&n<=max;
+export function planInactiveMasteryAlternatives(reference){
+ const fail=()=>{throw Error('MASTERY_PLANNING_EVIDENCE_INCOMPLETE');};
+ const tree=reference?.tree,audit=reference?.masteryAudit,options=reference?.masteryOptions;
+ if(!obj(tree)||tree.allocatedNodeIdsTruncated!==false||!Array.isArray(tree.allocatedNodeIds)||
+    tree.allocatedNodeCount!==tree.allocatedNodeIds.length||
+    !obj(tree.masterySelections)||!obj(audit)||audit.scope!=='SELECTED_MASTERY_CONDITIONS_ONLY'||
+    audit.truncated!==false||!Array.isArray(audit.findings)||audit.findings.length!==audit.allocatedCount||
+    !Array.isArray(options))fail();
+ const entries=Object.entries(tree.masterySelections),allocated=new Set(tree.allocatedNodeIds);
+ if(entries.length!==audit.allocatedCount||entries.some(([n,e])=>!boundedInt(Number(n),65535)||String(Number(n))!==n||!allocated.has(Number(n))||!boundedInt(e,1000000)))fail();
+ const used=new Set(entries.map(([,e])=>e));
+ if(used.size!==entries.length)fail();
+ for(const [n,e] of entries){
+  const findings=audit.findings.filter(f=>f?.nodeId===Number(n));
+  if(findings.length!==1||findings[0].effectId!==e)fail();
+ }
+ const inactive=audit.findings.filter(f=>f?.status==='inactive'&&f.reason==='EFFECTIVE_BODY_ARMOUR_HAS_LIFE_MODIFIER'&&
+   f.scope==='ITEM_CONDITION_ONLY'&&f.slot==='Body Armour'&&f.evidence?.enginePredicate==='Item.FindModifierSubstring'&&f.evidence.hasLifeModifier===true&&
+   typeof f.description==='string'&&f.description.trim().toLowerCase()===LIFE_ARMOUR_EFFECT);
+ if(inactive.length>1)fail();
+ if(!inactive.length)return {target:null,candidates:[],omitted_count:0,reason:'NO_SUPPORTED_INACTIVE_MASTERY'};
+ const f=inactive[0],matched=options.filter(m=>m?.nodeId===f.nodeId);
+ if(matched.length!==1||matched[0].allocatedEffect!==f.effectId||!Array.isArray(matched[0].availableEffects))fail();
+ const effects=matched[0].availableEffects;
+ if(effects.length<1||effects.length>20||Array.from(effects).some(e=>!boundedInt(e?.effectId,1000000)||typeof e.stat!=='string'||!e.stat.length||e.stat.length>250)||
+    new Set(effects.map(e=>e.effectId)).size!==effects.length||
+    !effects.some(e=>e.effectId===f.effectId&&e.stat.trim().toLowerCase()===LIFE_ARMOUR_EFFECT))fail();
+ const alternatives=effects.filter(e=>!used.has(e.effectId)).sort((a,b)=>a.effectId-b.effectId);
+ const candidates=alternatives.slice(0,MAX_BATCH_CANDIDATES).map(e=>({id:'mastery_'+f.nodeId+'_'+e.effectId,
+  changes:[{type:'set_mastery_effect',nodeId:f.nodeId,effectId:e.effectId}]}));
+ return {target:{nodeId:f.nodeId,previousEffectId:f.effectId},candidates,omitted_count:alternatives.length-candidates.length,
+  catalogue_may_be_truncated:effects.length===20,reason:candidates.length?'CATALOGUE_ALTERNATIVES_NOT_RANKED':'NO_UNUSED_CATALOGUE_ALTERNATIVE'};
+}
+const sameSelection=(a,b)=>obj(a)&&obj(b)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.hasOwn(b,k)&&a[k]===b[k]);
+export async function measureInactiveMasteryAlternatives(lab,name,{signal}={}){
+ const buildName=safeBuildName(name);
+ cancelled(signal);
+ const reference=await lab.inspect(buildName);
+ cancelled(signal);
+ assertComparableMeasurements(reference,reference,numericFields);
+ const plan=planInactiveMasteryAlternatives(reference);
+ if(!plan.candidates.length)return {status:'NO_MASTERY_ALTERNATIVES_MEASURED',source_sha256:reference.source_sha256,baseline_context:reference.baseline_context,plan,ranking:'NOT_PERFORMED',gui_parity:'UNVERIFIED'};
+ const previous=structuredClone(reference.tree.masterySelections);
+ const verify=(request,trial,evidence)=>{
+  const op=request.changes[0],expected={...previous,[op.nodeId]:op.effectId};
+  if(!sameSelection(trial.masteries_before,previous)||!sameSelection(trial.masteries_after,expected)||
+     !Array.isArray(trial.tree_diff?.added)||trial.tree_diff.added.length||!Array.isArray(trial.tree_diff?.removed)||trial.tree_diff.removed.length||
+     !Array.isArray(trial.changed_slots)||trial.changed_slots.length||
+     ['level','active_spec_index','active_item_set_id','tree_version'].some(k=>evidence.candidate_context[k]!==reference.baseline_context[k]))
+    throw Error('MASTERY_ALTERNATIVE_READBACK_MISMATCH');
+ };
+ const measured=await measureCaptured(lab,buildName,capture(plan.candidates),reference,signal,verify);
+ return {...measured,status:'MASTERY_ALTERNATIVES_MEASURED',plan,scope:'CATALOGUE_ALTERNATIVES_OBSERVED_NOT_RANKED'};
 }

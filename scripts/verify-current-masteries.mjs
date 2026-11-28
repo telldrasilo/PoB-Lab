@@ -12,6 +12,8 @@ import {simulatePinnedXml} from '../src/simulation.mjs';
 import {assertPobXml} from '../src/guards.mjs';
 import {inspectPinnedXml} from '../src/read-engine.mjs';
 import {LIFE_ARMOUR_EFFECT} from '../src/mastery-audit.mjs';
+import {Lab} from '../src/lab.mjs';
+import {measureInactiveMasteryAlternatives} from '../src/optimizer-batch.mjs';
 
 const upstream=process.env.POBLAB_UPSTREAM_ROOT;
 assert.ok(upstream&&process.env.POB_PATH&&process.env.POB_CMD&&process.env.LUA_INIT);
@@ -61,6 +63,12 @@ try{
  const lifeGenerated=await client.updateTreeDelta({addNodes:lifeNodes,masteryEffects:{[lifeChoice.nodeId]:lifeChoice.lifeArmourEffect}});
  assert.ok(!lifeGenerated.droppedNodes?.length);
  assert.deepEqual(masterySelections(lifeGenerated.tree),{[lifeChoice.nodeId]:lifeChoice.lifeArmourEffect});
+ // Explicit calculated skill makes this current-tree fixture comparable
+ // under the same strict batch context contract as ordinary saved builds.
+ await client.createSocketGroup({label:'Synthetic mastery skill',slot:'Body Armour'});
+ const lifeGroup=(await client.getSkills()).groups.length;
+ await client.addGem({groupIndex:lifeGroup,gemName:'Arc',level:1,quality:0});
+ await client.setMainSelection({mainSocketGroup:lifeGroup,mainActiveSkill:1});
  const lifeXml=assertPobXml(await client.exportBuildXml());
  await client.stop();client=null;
  // Real connected normal-passive path selected by the pinned tree engine.
@@ -105,6 +113,20 @@ try{
   assert.equal(removal.baseline.Life,inspection.stats.Life);
   if(hasLife)assert.equal(removal.candidate.Life,removal.baseline.Life);
   else assert.ok(removal.candidate.Life<removal.baseline.Life);
+  if(hasLife){
+   const buildsDir=join(root,'mastery-source');await mkdir(buildsDir);
+   const source=join(buildsDir,'Synthetic.xml');await writeFile(source,equipped._internal_export_xml,{flag:'wx'});
+   const lab=new Lab({...config,buildsDir,readOnlyBridge:true,experimentsEnabled:true});
+   const measured=await measureInactiveMasteryAlternatives(lab,'Synthetic.xml');
+   assert.equal(measured.status,'MASTERY_ALTERNATIVES_MEASURED');
+   assert.equal(measured.ranking,'NOT_PERFORMED');
+   assert.equal(measured.plan.target.nodeId,lifeChoice.nodeId);
+   assert.ok(measured.candidates.length>0&&measured.candidates.length<=4);
+   assert.equal(measured.baseline.Life,inspection.stats.Life);
+   assert.ok(measured.plan.candidates.every(c=>c.changes[0].effectId!==lifeChoice.lifeArmourEffect));
+   assert.equal(await readFile(source,'utf8'),equipped._internal_export_xml);
+   console.log('REAL_INACTIVE_MASTERY_ALTERNATIVES_MEASURED_PASSED');
+  }
  }
  console.log('REAL_SELECTED_LIFE_MASTERY_BODY_ARMOUR_CONDITION_PASSED');
  // This malformed nesting passes the deliberately lightweight preflight.
