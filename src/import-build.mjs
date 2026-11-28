@@ -5,36 +5,86 @@ import {assertPobXml,MAX_XML_BYTES} from './guards.mjs';
 export const MAX_IMPORT_INPUT_BYTES=60000;
 const fail=()=>{throw Error('INVALID_POB_IMPORT');};
 
-// Strict structural check on the already budgeted XML. Only a direct Build
-// element with explicit class/level qualifies; a default empty PoB does not.
-// XML semantics remain the pinned engine's responsibility.
+// The pinned runtime/lua/xml.lua is NOT a general XML parser: it strips
+// comments globally, closes tags at the first >, parses %w+=quoted attributes
+// and decodes only the five named XML entities. Accept a conservative native
+// PoB XML subset so valid-looking but lossy constructs fail before loading.
+// Single forward scan over already budgeted input, without nested backtracking.
+const asciiWhitespace=/^[\t\r\n ]*$/;
+const entity=/&(?:amp|lt|gt|apos|quot);/y;
+const tagName=/[A-Za-z][A-Za-z0-9]*/y;
+const spaces=/[\t\r\n ]+/y;
+const attribute=/([A-Za-z][A-Za-z0-9]*)=(["'])/y;
+const classes=new Set(['Scion','Marauder','Ranger','Witch','Duelist','Templar','Shadow']);
+function checkText(value){
+ for(let i=value.indexOf('&');i!==-1;i=value.indexOf('&',entity.lastIndex)){
+  entity.lastIndex=i;if(!entity.test(value))fail();
+ }
+}
 function identity(xml){
- const tags=/<(?:!--[\s\S]*?-->|!\[CDATA\[[\s\S]*?\]\]>|\?xml\s+[^?]*\?>|\/?[A-Za-z_][\w.:-]*(?:\s+[A-Za-z_][\w.:-]*\s*=\s*(?:"[^"<]*"|'[^'<]*'))*\s*\/?>)/gy;
- const attr=/\s+([A-Za-z_][\w.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
- const stack=[];let pos=0,root=false,build=null,tree=false,skills=false;
+ const stack=[];let pos=0,root=false,build=null,tree=false,skills=false,declared=false;
  while(pos<xml.length){
   const next=xml.indexOf('<',pos),end=next<0?xml.length:next;
-  if(!stack.length&&xml.slice(pos,end).trim())fail();
+  const content=xml.slice(pos,end);
+  if(!stack.length&&!asciiWhitespace.test(content))fail();
+  checkText(content);
   if(next<0)break;
-  tags.lastIndex=next;const token=tags.exec(xml)?.[0];if(!token)fail();
-  pos=tags.lastIndex;
-  if(token.startsWith('<!--'))continue;
-  if(token.startsWith('<?')){if(root||stack.length)fail();continue;}
-  if(token.startsWith('<!')){if(!stack.length)fail();continue;}
-  const closing=token.startsWith('</'),name=token.match(/^<\/?([A-Za-z_][\w.:-]*)/)[1];
-  if(closing){if(!/^<\/[A-Za-z_][\w.:-]*\s*>$/.test(token)||stack.pop()!==name)fail();continue;}
+  if(xml.startsWith('<!--',next)){
+   const close=xml.indexOf('-->',next+4);
+   if(close<0||xml.slice(next+4,close).includes('--'))fail();
+   pos=close+3;continue;
+  }
+  if(xml.startsWith('<![CDATA[',next)){
+   const close=xml.indexOf(']]>',next+9);
+   if(!stack.length||close<0||xml.slice(next+9,close).includes('<!--'))fail();
+   pos=close+3;continue;
+  }
+  const close=xml.indexOf('>',next+1);
+  if(close<0)fail();
+  const token=xml.slice(next,close+1);
+  pos=close+1;
+  if(token.startsWith('<?')){
+   // Pinned composer emits precisely this declaration. Optional declaration
+   // allows share codes without one; never accept arbitrary processing instructions.
+   if(declared||root||stack.length||!/^<\?xml version=(["'])1\.0\1(?: encoding=(["'])[Uu][Tt][Ff]-8\2)?\?>$/.test(token))fail();
+   declared=true;continue;
+  }
+  const closing=token.startsWith('</');
+  tagName.lastIndex=closing?2:1;
+  const name=tagName.exec(token)?.[0];
+  if(!name)fail();
+  let cursor=tagName.lastIndex;
+  if(closing){
+   if(!asciiWhitespace.test(token.slice(cursor,-1))||stack.pop()!==name)fail();
+   continue;
+  }
+  const empty=token.endsWith('/>'),limit=token.length-(empty?2:1);
   const attrs=Object.create(null);
-  for(const m of token.matchAll(attr)){if(Object.hasOwn(attrs,m[1]))fail();attrs[m[1]]=m[2]??m[3];}
+  while(cursor<limit){
+   spaces.lastIndex=cursor;
+   if(!spaces.exec(token))fail();
+   cursor=spaces.lastIndex;
+   if(cursor===limit)break;
+   attribute.lastIndex=cursor;
+   const m=attribute.exec(token);if(!m||Object.hasOwn(attrs,m[1]))fail();
+   const stop=token.indexOf(m[2],attribute.lastIndex);
+   if(stop<0||stop>=limit)fail();
+   const value=token.slice(attribute.lastIndex,stop);
+   if(value.includes('<'))fail();
+   checkText(value);attrs[m[1]]=value;
+   cursor=stop+1;
+  }
+  if(cursor!==limit)fail();
   if(!stack.length){if(root||name!=='PathOfBuilding')fail();root=true;}
   if(stack.length===1){
    if(name==='Build'){
-    if(build||!/^(?:[1-9]|[1-9][0-9]|100)$/.test(attrs.level??'')||!/^[A-Za-z]{2,30}$/.test(attrs.className??''))fail();
+    if(build||!/^(?:[1-9]|[1-9][0-9]|100)$/.test(attrs.level??'')||!classes.has(attrs.className))fail();
     build={level:Number(attrs.level),className:attrs.className};
    }
    if(name==='Tree'){if(tree)fail();tree=true;}
    if(name==='Skills'){if(skills)fail();skills=true;}
   }
-  if(!token.endsWith('/>'))stack.push(name);
+  if(!empty)stack.push(name);
  }
  if(stack.length||!root||!build||!tree||!skills)fail();
  return build;

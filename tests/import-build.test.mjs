@@ -42,3 +42,29 @@ test('large UTF-8 XML can use bounded native export code without lossy truncatio
  assert.throws(()=>decodeBuildImport(large,'xml'),/INVALID_POB_IMPORT/);
  assert.equal(decodeBuildImport(encoded(large),'code').xml,large);
 });
+
+test('external XML must match pinned Lua lexical semantics rather than general XML syntax',()=>{
+ for(const value of [
+  xml.replace('level="87"','level = "87"'),
+  xml.replace('<Tree/>','<Tree activeSpec = "2"/>'),
+  xml.replace('<Tree/>','<Tree active_Spec="2"/>'),
+  xml.replace('<Tree/>','<Tree active-Spec="2"/>'),
+  xml.replace('<Tree/>','<Tree active:Spec="2"/>'),
+  xml.replace('<Tree/>','<Tree extra="a>b"/>'),
+  xml.replace('<Tree/>','<Tree extra="a<!--comment-->b"/>'),
+  xml.replace('<Tree/>','<Tree extra="&#50;"/>'),
+  xml.replace('Привет','&#x41;'),
+  xml.replace('Привет','<![CDATA[a<!--comment-->b]]>'),
+  xml.replace('<Tree/>','<Tree><!--bad--comment--></Tree>'),
+  xml.replace('<Tree/>','<Tree><?ignored?></Tree>'),
+  xml.replace('<Tree/>','<Tree-Other/>'),
+  xml.replace('className="Duelist"','className="Unknown"'),
+  '\ufeff'+xml
+ ])assert.throws(()=>decodeBuildImport(encoded(value),'code'),/INVALID_POB_IMPORT/);
+ for(const value of [xml,xml.replace('<Tree/>','<Tree><!-- ordinary comment --></Tree>'),
+  xml.replace('Привет','<![CDATA[<b>raw & text</b>]]>'),
+  xml.replace('<Tree/>','<Tree activeSpec="2" label="&lt;&gt;&amp;&apos;&quot;"/>'),
+  xml.replace('<?xml version="1.0" encoding="UTF-8"?>',''),
+  xml.replace(/\n/g,'\r\n')])
+  assert.equal(decodeBuildImport(encoded(value),'code').xml,value);
+});
