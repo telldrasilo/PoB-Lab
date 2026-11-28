@@ -3,6 +3,7 @@
 // account identifiers, arbitrary configs or mutation methods to ChatGPT.
 // Uses the frozen Lua engine/adapter through the bounded internal transport.
 import {assertPobXml} from './guards.mjs';
+import {assertImportedIdentity} from './import-build.mjs';
 import {PinnedTransport} from './pinned-transport.mjs';
 import {extractEquipmentSignals} from './item-signals.mjs';
 import {prepareAdapter} from './adapter.mjs';
@@ -64,7 +65,7 @@ export function projectReadOnlyDiagnostics({stats,items,skills,masteries}){
   };
 }
 
-export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={}}){
+export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={},expectedImport}){
   validateQuery(query);
   assertPobXml(xml);
   const adapterPath=await prepareAdapter(config.upstreamRoot,scratchDir);
@@ -75,6 +76,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
     await client.start();
     const load=await client.loadBuildXml(xml,'PoB Lab MCP read-only copy');
     const info=await client.getBuildInfo();
+    assertImportedIdentity(expectedImport,info);
     const raw=await client.getStats(numericFields);
     const full=await client.exportFullStats();
     const tree=await client.getTree();

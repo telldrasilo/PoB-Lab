@@ -5,6 +5,7 @@ import http from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {Lab} from './lab.mjs';
+import {MAX_IMPORT_INPUT_BYTES} from './import-build.mjs';
 import {querySchema,validateQuery} from './research.mjs';
 import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
 
@@ -30,11 +31,16 @@ export const MAX_ACTIVE_RPC=8;
 export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
-  maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
+  importsEnabled=false,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
      !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
     throw Error('INVALID_RPC_LIMITS');
-  const activeTools=experimentsEnabled?[...tools,experimentTool]:tools;
+  const importTool={name:'pob_import_build',description:'Calculate caller-supplied PoB XML or native compressed share code offline in a disposable isolated engine. No URL fetch, file save or raw payload echo. Use format code for long XML compressed locally. Repeat the same payload to compare experiments.',
+    annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{
+      input:{type:'string',minLength:1,maxLength:MAX_IMPORT_INPUT_BYTES},format:{enum:['xml','code']},query:querySchema,
+      ...(experimentsEnabled?{changes:experimentTool.inputSchema.properties.changes}:{})
+    },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{})}};
+  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[])];
   let activeRpc=0;
   return async(req,res)=>{
     let admitted=false;
@@ -106,6 +112,9 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       if(!activeTools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
       if(name==='pob_status'||name==='pob_list_builds'){
         if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='pob_import_build'){
+        if(!noExtra(args,experimentsEnabled?['input','format','query','changes']:['input','format','query'])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
+          (args.changes!==undefined&&(!Array.isArray(args.changes)||args.query!==undefined)))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else{
         if(!noExtra(args,name==='pob_simulate'?['build_name','changes']:['build_name','query'])||typeof args.build_name!=='string'||(name==='pob_simulate'&&!Array.isArray(args.changes)))
           return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
@@ -117,6 +126,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         if(name==='pob_status')result=lab.status();
         else if(name==='pob_list_builds')result={builds:await lab.list()};
         else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
+        else if(name==='pob_import_build')result=await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
         else {validateQuery(args.query);result=await lab.inspect(args.build_name,args.query);}
         // MCP text content does not include internal paths/secrets/raw item mod
         // text from PoB; inspectPinnedXml already restricts returned fields.
@@ -146,7 +156,7 @@ export function configFromEnv(env=process.env){
     upstreamRoot:env.POBLAB_UPSTREAM_ROOT,
     pobPath:env.POB_PATH,pobCmd:env.POB_CMD,
     compatLoader:env.POBLAB_COMPAT_LOADER,
-    luaEnabled:true,approvedEngine:'',readOnlyBridge:true,experimentsEnabled:env.POBLAB_ENABLE_EXPERIMENTS==='true'
+    luaEnabled:true,approvedEngine:'',readOnlyBridge:true,experimentsEnabled:env.POBLAB_ENABLE_EXPERIMENTS==='true',importsEnabled:env.POBLAB_ENABLE_IMPORTS==='true'
   };
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
@@ -158,7 +168,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   // requestTimeout covers reception, not the duration of a PoB calculation.
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
-    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled
+    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));

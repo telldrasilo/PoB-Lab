@@ -61,3 +61,6 @@ Use BigIntStats for equality of device/inode and size/mtimeNs/ctimeNs at source/
 
 ## Nonblocking protected opens
 On POSIX, protected source/scratch and private variant reads use O_RDONLY | O_NOFOLLOW | O_NONBLOCK, followed by existing regular-file/identity checks. This prevents a FIFO substituted between lstat and open from blocking the open indefinitely. Trusted configured executable may resolve a symlink; use nonblocking open and compare the named target/handle exact snapshots around digest. Windows retains previous flags and identity checks. Not hostile device containment, atomic path resolution, Windows reparse/ACL or full runtime attestation.
+
+## Offline external input (#39)
+Separate opt-in from experiments. No network fetch, arbitrary paths or owner Builds I/O. Authenticated existing body/deadline/admission limits unchanged; native code is canonical base64url with bounded zlib inflate (5 MiB, complete stream only), fatal UTF-8, XML budget and structural Build/Tree/Skills checks. Engine class/level readback rejects default-build mismatch. Shared single-engine admission, quarantine on unconfirmed child close, disposable scratch cleanup; not an OS sandbox. Never log or return raw payload. No persistent imported artifact.

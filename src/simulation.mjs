@@ -1,5 +1,6 @@
 // Bounded, in-memory experiments on a private XML copy. No save/export or arbitrary RPC.
 import {assertPobXml} from './guards.mjs';
+import {assertImportedIdentity} from './import-build.mjs';
 import {PinnedTransport} from './pinned-transport.mjs';
 import {numericFields} from './read-engine.mjs';
 import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
@@ -60,10 +61,11 @@ const delta=(base,next)=>Object.fromEntries(fields.map(k=>[k,base[k]===null||nex
 const snapshot=async c=>({info:await c.getBuildInfo(),stats:projected(await c.getStats(fields)),full:await c.exportFullStats(),tree:await c.getTree(),skills:await c.getSkills(),items:await c.getItems(),config:await c.getConfig()});
 const short=x=>String(x??'').slice(0,160);
 const requirements=s=>Object.fromEntries(['Str','Dex','Int'].map(k=>[k,s[k]===null||s['Req'+k]===null?null:s[k]>=s['Req'+k]]));
-export async function runExperiment(client,xml,changes,{captureXml=false,includeBaselineContext=false}={}){
+export async function runExperiment(client,xml,changes,{captureXml=false,includeBaselineContext=false,expectedImport}={}){
   const operations=validateExperiment(changes);
   await client.loadBuildXml(xml,'PoB Lab isolated experiment');
   const before=await snapshot(client);
+  assertImportedIdentity(expectedImport,before.info);
   const contextBefore=includeBaselineContext?baselineContext({...before,specs:await client.listSpecs(),sets:await client.listItemSets()}):null;
   const selectedSpecs=operations.some(op=>op.type==='select_spec')?await client.listSpecs():null;
   const selectedSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
@@ -202,7 +204,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
   }
   return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,...(includeBaselineContext?{baseline_context:contextBefore,candidate_context:contextAfter}:{}),delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,ascendancies:{primary:{id:after.tree.ascendClassId??null,name:after.tree.primaryAscendClassName??null},secondary:{id:after.tree.secondaryAscendClassId??null,name:after.tree.secondaryAscendClassName??null,selected:Number(after.tree.secondaryAscendClassId)>0}},tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false,...(captureXml?{_internal_export_xml:exportedXml,_internal_export_expected:exportExpected,export_verification:exportVerification}:{})};
 }
-export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXml=false}){
+export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXml=false,expectedImport}){
   assertPobXml(xml);
   validateExperiment(changes);changes=structuredClone(changes);
   const changesDigest=captureXml?digestObject(privateChanges(changes)):null;
@@ -210,7 +212,7 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
   const runtime=await measurementRuntime(config,adapterPath);
   const client=new PinnedTransport({config,adapterPath,scratchDir});
   let result;
-  try{await client.start();result=await runExperiment(client,xml,changes,{captureXml,includeBaselineContext:true});result.measurement_runtime=runtime;}
+  try{await client.start();result=await runExperiment(client,xml,changes,{captureXml,includeBaselineContext:true,expectedImport});result.measurement_runtime=runtime;}
   finally{await client.stop();}
   assertMeasurementRuntimeStable(runtime,await measurementRuntime(config,adapterPath));
   if(!captureXml||result.status!=='MEASURED_PRIVATE_COPY')return result;

@@ -2,6 +2,7 @@ import {lstat, realpath, open, writeFile, readFile, mkdtemp, rm} from 'node:fs/p
 import {TextDecoder} from 'node:util';
 import {createHash} from 'node:crypto';
 import {inspectPinnedXml} from './read-engine.mjs';
+import {decodeBuildImport} from './import-build.mjs';
 import {simulatePinnedXml,validateExperiment} from './simulation.mjs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -48,7 +49,7 @@ async function readBoundedXml(file){
 
 export class Lab {
   constructor(config) { this.config=config;this.busy=false;this.engineQuarantined=false; }
-  status() { if(this.engineQuarantined)return {service:'pob-lab',status:'ENGINE_QUARANTINED',can_simulate:false,warning:'Previous child close was not confirmed; owner-local service recovery required.'}; if(this.config.readOnlyBridge) return {service:'pob-lab',status:'gateway_ready',engine:'pinned_headless_readonly',can_simulate:this.config.experimentsEnabled===true,adapter_revision:'330-bounded-baseline-2',lua_enabled:true,security:'loopback_bearer_and_secure_tunnel',limitations:'GUI skill-part and 3.30 numerical parity are not verified; experiments only on isolated copies'};
+  status() { if(this.engineQuarantined)return {service:'pob-lab',status:'ENGINE_QUARANTINED',can_simulate:false,can_import:false,warning:'Previous child close was not confirmed; owner-local service recovery required.'}; if(this.config.readOnlyBridge) return {service:'pob-lab',status:'gateway_ready',engine:'pinned_headless_readonly',can_simulate:this.config.experimentsEnabled===true,can_import:this.config.importsEnabled===true,adapter_revision:'330-bounded-import-1',lua_enabled:true,security:'loopback_bearer_and_secure_tunnel',limitations:'GUI skill-part and 3.30 numerical parity are not verified; experiments only on isolated copies'};
   return {service:'pob-lab',status:'gateway_ready',engine:'unverified',engine_profile:this.config.approvedEngine || 'none',lua_enabled:this.config.luaEnabled,can_simulate:Boolean(this.config.luaEnabled && this.config.approvedEngine),warning:'A configured engine is NOT proof of PoB GUI parity'}; }
   async list() {
     return listBuildNames(this.config.buildsDir);
@@ -103,6 +104,30 @@ export class Lab {
       // was not confirmed. Keep it private for local operator recovery.
       try{if(dir&&!this.engineQuarantined)await rm(dir,{recursive:true,force:true});}finally{this.busy=false;}
     }
+  }
+  // Imported source is immutable request data, not a named Builds file.
+  // Share the same engine admission/quarantine and never persist the payload.
+  async importBuild(input,format,{query,changes}={}) {
+    if(this.config.readOnlyBridge!==true||this.config.importsEnabled!==true)throw Error('IMPORTS_DISABLED');
+    if(this.engineQuarantined)throw Error('ENGINE_QUARANTINED');
+    if(this.busy)throw Error('ENGINE_BUSY');
+    if(changes!==undefined){
+      if(this.config.experimentsEnabled!==true)throw Error('EXPERIMENTS_DISABLED');
+      if(query!==undefined)throw Error('INVALID_IMPORT_OPERATION');
+      validateExperiment(changes);changes=structuredClone(changes);
+    }else{validateQuery(query);query=structuredClone(query??{});}
+    const {xml,expected}=decodeBuildImport(input,format);
+    const digest=createHash('sha256').update(xml,'utf8').digest('hex');
+    this.busy=true;
+    let dir;
+    try{
+      dir=await mkdtemp(path.join(await realpath(tmpdir()),'pob-lab-import-'));
+      const args={xml,expectedImport:expected,sourceName:'Imported.xml',config:this.config,scratchDir:dir,sourceSha256:digest};
+      let result;
+      try{result=changes===undefined?await inspectPinnedXml({...args,query}):await simulatePinnedXml({...args,changes});}
+      catch(e){if(e?.message==='BRIDGE_CLOSE_TIMEOUT')this.engineQuarantined=true;throw e;}
+      return {...result,source_kind:'supplied_import',source_sha256:digest,source_payload_unchanged:true,source_saved:false};
+    }finally{try{if(dir&&!this.engineQuarantined)await rm(dir,{recursive:true,force:true});}finally{this.busy=false;}}
   }
   async simulateCandidate(name,changes) {
     if(this.config.experimentsEnabled!==true)throw Error('EXPERIMENTS_DISABLED');
