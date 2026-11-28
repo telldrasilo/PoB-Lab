@@ -278,6 +278,7 @@ try {
  const lab=new Lab({...config,buildsDir:isolatedBuilds,experimentsEnabled:true,privateVariantsEnabled:true,readOnlyBridge:true});
  // Offline import using the actual public fixture, without creating a Builds entry.
  const importLab=new Lab({...config,buildsDir:isolatedBuilds,readOnlyBridge:true,importsEnabled:true,experimentsEnabled:true});
+ const beforeImportList=await lab.list();
  const code=deflateSync(bytes).toString('base64url');
  const imported=await importLab.importBuild(code,'code',{query:{stat_fields:['Life']}});
  assert.equal(imported.status,'MEASURED_READ_ONLY');
@@ -290,11 +291,12 @@ try {
  assert.deepEqual(imported.baseline_context,importedTrial.baseline_context);
  assert.equal(importedTrial.source_sha256,imported.source_sha256);
  assert.equal(importedTrial.evidence[0].level,50);
- const again=await importLab.importBuild(code,'code');
+ const again=await importLab.importBuild(bytes.toString('utf8'),'xml');
  assertComparableBaseline(imported.stats,again.stats,numericFields);
  assert.deepEqual(imported.baseline_context,again.baseline_context);
  assert.equal(digest(await readFile(isolatedSource)),digest(bytes));
- assert.deepEqual(await importLab.list(),await lab.list());
+ assert.deepEqual(await importLab.list(),beforeImportList);
+ assert.equal(again.source_sha256,imported.source_sha256);
  // A malformed input cannot silently load a default engine build.
  await assert.rejects(()=>importLab.importBuild('<PathOfBuilding/>','xml'),/INVALID_POB_IMPORT/);
  console.log('REAL_OFFLINE_IMPORT_AND_ISOLATED_EXPERIMENT_PASSED');
@@ -303,6 +305,8 @@ try {
  callerQuery.stat_fields[0]='ThisStatDoesNotExist';
  const labFirst=await pendingInspection;
  assert.equal(labFirst.research.stats.Life,labFirst.stats.Life);
+ assertComparableBaseline(imported.stats,labFirst.stats,numericFields);
+ assert.deepEqual(imported.baseline_context,labFirst.baseline_context);
  assert.equal(labFirst.research.stats.MissingFireResist,labFirst.stats.MissingFireResist);
  assert.equal(labFirst.research.stats.EffectiveSpellSuppressionChance,labFirst.stats.EffectiveSpellSuppressionChance);
  assert.equal(Object.hasOwn(labFirst.research.stats,'ThisStatDoesNotExist'),false);
