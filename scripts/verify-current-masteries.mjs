@@ -12,6 +12,9 @@ import {simulatePinnedXml} from '../src/simulation.mjs';
 import {assertPobXml} from '../src/guards.mjs';
 import {inspectPinnedXml} from '../src/read-engine.mjs';
 import {LIFE_ARMOUR_EFFECT} from '../src/mastery-audit.mjs';
+import {deflateSync} from 'node:zlib';
+import {assertComparableBaseline} from '../src/baseline-context.mjs';
+import {numericFields} from '../src/read-engine.mjs';
 import {Lab} from '../src/lab.mjs';
 import {measureInactiveMasteryAlternatives} from '../src/optimizer-batch.mjs';
 
@@ -116,7 +119,15 @@ try{
   if(hasLife){
    const buildsDir=join(root,'mastery-source');await mkdir(buildsDir);
    const source=join(buildsDir,'Synthetic.xml');await writeFile(source,equipped._internal_export_xml,{flag:'wx'});
-   const lab=new Lab({...config,buildsDir,readOnlyBridge:true,experimentsEnabled:true});
+   const lab=new Lab({...config,buildsDir,readOnlyBridge:true,experimentsEnabled:true,importsEnabled:true});
+   const external=await lab.importBuild(deflateSync(equipped._internal_export_xml).toString('base64url'),'code');
+   assert.equal(external.build.treeVersion,'3_30');
+   assert.equal(external.status,'MEASURED_READ_ONLY');
+   assertComparableBaseline(inspection.stats,external.stats,numericFields);
+   assert.deepEqual(inspection.baseline_context,external.baseline_context);
+   assert.deepEqual(inspection.tree,external.tree);
+   assert.deepEqual(inspection.masteryAudit,external.masteryAudit);
+   console.log('REAL_CURRENT_TREE_330_OFFLINE_IMPORT_PASSED');
    const measured=await measureInactiveMasteryAlternatives(lab,'Synthetic.xml');
    assert.equal(measured.status,'MASTERY_ALTERNATIVES_MEASURED');
    assert.equal(measured.ranking,'NOT_PERFORMED');

@@ -4,7 +4,9 @@ import {readFile,writeFile,mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {deflateSync} from 'node:zlib';
+import http from 'node:http';
+import {createHandler} from '../src/server.mjs';
+import {verifyImportRpc} from './import-rpc-smoke.mjs';
 import {pathToFileURL} from 'node:url';
 import {prepareAdapter} from '../src/adapter.mjs';
 import {pinnedBridgeEnvironment} from '../src/child-env.mjs';
@@ -278,28 +280,16 @@ try {
  const lab=new Lab({...config,buildsDir:isolatedBuilds,experimentsEnabled:true,privateVariantsEnabled:true,readOnlyBridge:true});
  // Offline import using the actual public fixture, without creating a Builds entry.
  const importLab=new Lab({...config,buildsDir:isolatedBuilds,readOnlyBridge:true,importsEnabled:true,experimentsEnabled:true});
- const beforeImportList=await lab.list();
- const code=deflateSync(bytes).toString('base64url');
- const imported=await importLab.importBuild(code,'code',{query:{stat_fields:['Life']}});
- assert.equal(imported.status,'MEASURED_READ_ONLY');
- assert.equal(imported.source_kind,'supplied_import');assert.equal(imported.source_sha256,digest(bytes));
- assert.equal(imported.source_payload_unchanged,true);assert.equal(imported.source_saved,false);
- assert.equal(imported.research.stats.Life,imported.stats.Life);
- const importedTrial=await importLab.importBuild(code,'code',{changes:[{type:'set_level',level:50}]});
- assert.equal(importedTrial.status,'MEASURED_PRIVATE_COPY');
- assertComparableBaseline(imported.stats,importedTrial.baseline,numericFields);
- assert.deepEqual(imported.baseline_context,importedTrial.baseline_context);
- assert.equal(importedTrial.source_sha256,imported.source_sha256);
- assert.equal(importedTrial.evidence[0].level,50);
- const again=await importLab.importBuild(bytes.toString('utf8'),'xml');
- assertComparableBaseline(imported.stats,again.stats,numericFields);
- assert.deepEqual(imported.baseline_context,again.baseline_context);
+ const token='synthetic-only-import-rpc-test-token';
+ const server=http.createServer(createHandler({lab:importLab,token,importsEnabled:true,experimentsEnabled:true,allowedOrigin:'https://chatgpt.com'}));
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+ let imported;
+ try{
+  ({imported}=await verifyImportRpc({port:server.address().port,token,bytes}));
+ }finally{await new Promise(resolve=>server.close(resolve));}
  assert.equal(digest(await readFile(isolatedSource)),digest(bytes));
- assert.deepEqual(await importLab.list(),beforeImportList);
- assert.equal(again.source_sha256,imported.source_sha256);
- // A malformed input cannot silently load a default engine build.
- await assert.rejects(()=>importLab.importBuild('<PathOfBuilding/>','xml'),/INVALID_POB_IMPORT/);
  console.log('REAL_OFFLINE_IMPORT_AND_ISOLATED_EXPERIMENT_PASSED');
+ console.log('REAL_AUTHENTICATED_MCP_IMPORT_RPC_PASSED');
  const callerQuery={stat_fields:['Life','MissingFireResist','EffectiveSpellSuppressionChance']};
  const pendingInspection=lab.inspect('Synthetic.xml',callerQuery);
  callerQuery.stat_fields[0]='ThisStatDoesNotExist';

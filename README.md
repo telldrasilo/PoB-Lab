@@ -12,6 +12,8 @@ ChatGPT private plugin → существующий аутентифициров
 
 **Контракт черновой ветки:** по умолчанию три read-only инструмента: `pob_status`, `pob_list_builds`, `pob_inspect_build`. Явный локальный флаг `-EnableExperiments` добавляет `pob_simulate` (1–8 разрешённых изменений только в изолированном процессе, без сохранения). Это не подтверждение доступности четвёртого инструмента в установленном плагине. Приватное сохранение/список/проверка вариантов существуют только как внутренние методы за отдельными флагами, не как MCP API; см. [SAFE_EXPORT_330](docs/SAFE_EXPORT_330.md). Исходные XML не перезаписываются.
 
+**Импорт внешнего билда (#39, черновик):** отдельный локальный флаг `-EnableImports` включает `pob_import_build` (XML или native PoB export code). `-EnableExperiments` дополнительно разрешает те же ограниченные изменения в копии импортированного билда. Без сетевых URL, сохранения в Builds и изменения оригинала. Подготовка и приёмка: [IMPORT_ACCEPTANCE](docs/IMPORT_ACCEPTANCE.md).
+
 ## CI: отдельная Ubuntu VM и Windows
 
 Linux UNIT для активного PR #30 выполняется на `pob-linux-ci` (Hyper-V, Ubuntu Server 26.04.1 LTS, 6 vCPU, 8 ГБ фиксированной RAM, динамический VHDX 50 ГБ). GitHub Runner работает как systemd-служба от `pobrunner`; открытые SSH/PowerShell/VMConnect не нужны. Windows UNIT и реальный headless остаются на `windows-latest`. Linux headless — следующий этап разработки, пока не подтверждён. CI не заменяет локальный Windows MCP и его туннель, не использует пользовательские XML и не развёртывает код. [Эксплуатация, диагностика и стратегия CI](docs/CI_INFRASTRUCTURE.md).
