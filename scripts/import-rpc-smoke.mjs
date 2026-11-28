@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {deflateSync} from 'node:zlib';
-import {assertComparableImportedMeasurements} from '../src/baseline-context.mjs';
+import {assertComparableImportedMeasurements,gatewayMeasurementIdentity} from '../src/baseline-context.mjs';
 import {numericFields} from '../src/read-engine.mjs';
 
 export async function verifyImportRpc({port,token,bytes}){
@@ -11,6 +11,7 @@ export async function verifyImportRpc({port,token,bytes}){
     typeof token!=='string'||token.length<24||!Buffer.isBuffer(bytes))
   throw Error('IMPORT_SMOKE_INVALID_INPUT');
  const url='http://127.0.0.1:'+port+'/mcp';
+ const expectedGateway=await gatewayMeasurementIdentity();
  const code=deflateSync(bytes).toString('base64url'),xml=bytes.toString('utf8');
  const sha=createHash('sha256').update(bytes).digest('hex');
  let id=0;
@@ -62,6 +63,8 @@ export async function verifyImportRpc({port,token,bytes}){
  assert.equal(imported.status,'MEASURED_READ_ONLY');assert.equal(imported.source,'real_pinned_headless');
  assert.equal(imported.research.stats.Life,imported.stats.Life);
  assert.ok(Number.isFinite(imported.stats.Life)&&imported.stats.Life>0);
+ assert.deepEqual(imported.measurement_runtime.declared_pins,expectedGateway.declared_pins);
+ assert.equal(imported.measurement_runtime.gateway_measurement_sha256,expectedGateway.gateway_measurement_sha256);
  const trial=await measured('pob_import_build',{format:'code',input:code,changes:[{type:'set_level',level:50}]});
  assert.equal(trial.status,'MEASURED_PRIVATE_COPY');assert.equal(trial.evidence[0].level,50);
  assertComparableImportedMeasurements(imported,trial,numericFields);
@@ -80,5 +83,6 @@ export async function verifyImportRpc({port,token,bytes}){
  if(!Array.isArray(before.builds)||!Array.isArray(after.builds)||
     JSON.stringify([...before.builds].sort())!==JSON.stringify([...after.builds].sort()))
   throw Error('IMPORT_SMOKE_CATALOG_CHANGED');
+ assert.deepEqual(await gatewayMeasurementIdentity(),expectedGateway);
  return {imported,trial,again,adapter_revision:state.adapter_revision};
 }

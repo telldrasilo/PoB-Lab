@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {baselineContext,projectBaselineStats,assertComparableBaseline,assertComparableMeasurements,assertComparableImportedMeasurements,sha256,measurementRuntime,assertMeasurementRuntimeStable} from '../src/baseline-context.mjs';
+import {baselineContext,projectBaselineStats,assertComparableBaseline,assertComparableMeasurements,assertComparableImportedMeasurements,sha256,gatewayMeasurementIdentity,measurementRuntime,assertMeasurementRuntimeStable} from '../src/baseline-context.mjs';
 import {Lab} from '../src/lab.mjs';
 import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -84,6 +84,9 @@ test('measurement fingerprint detects actual executable and adapter changes with
   for(const file of [adapterPath,compatLoader,pobCmd,join(root,'pob_ops.lua'),join(root,'pob_compat.lua'),join(services,'statWeights.js')])await writeFile(file,'synthetic');
   const config={upstreamRoot:root,compatLoader,pobCmd};
   const a=await measurementRuntime(config,adapterPath);
+  const gateway=await gatewayMeasurementIdentity();
+  assert.deepEqual(gateway.declared_pins,a.declared_pins);
+  assert.equal(gateway.gateway_measurement_sha256,a.gateway_measurement_sha256);
   assertMeasurementRuntimeStable(a,await measurementRuntime(config,adapterPath));
   assert.ok(!JSON.stringify(a).includes(root));
   await writeFile(pobCmd,'modified binary');
