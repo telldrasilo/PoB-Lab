@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {baselineContext,projectBaselineStats,assertComparableBaseline,assertComparableMeasurements,sha256,measurementRuntime,assertMeasurementRuntimeStable} from '../src/baseline-context.mjs';
+import {baselineContext,projectBaselineStats,assertComparableBaseline,assertComparableMeasurements,assertComparableImportedMeasurements,sha256,measurementRuntime,assertMeasurementRuntimeStable} from '../src/baseline-context.mjs';
 import {Lab} from '../src/lab.mjs';
 import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -139,4 +139,26 @@ test('comparison gate requires matching source, selected runtime, complete conte
  assert.throws(()=>assertComparableMeasurements(a,b,fields),/^Error: BASELINE_STAT_MISMATCH:TotalDPS$/);
  b.baseline.TotalDPS=200;b.baseline.Ward=0;
  assert.throws(()=>assertComparableMeasurements(a,b,fields),/^Error: BASELINE_STAT_MISMATCH:Ward$/);
+ // Same complete measurements, but distinct and non-interchangeable source proof.
+ const imported=x=>{const r=structuredClone(x);delete r.source_file_unchanged;return {...r,source_kind:'supplied_import',source_payload_unchanged:true,source_saved:false};};
+ const ia=imported(a),it=imported(trial);
+ assert.doesNotThrow(()=>assertComparableImportedMeasurements(ia,it,fields));
+ assert.doesNotThrow(()=>assertComparableImportedMeasurements(ia,structuredClone(ia),fields));
+ assert.throws(()=>assertComparableMeasurements(ia,it,fields),/BASELINE_NOT_COMPARABLE:measurement/);
+ assert.throws(()=>assertComparableImportedMeasurements(ia,trial,fields),/BASELINE_NOT_COMPARABLE:measurement/);
+ for(const [reason,mutate] of [
+  ['measurement',r=>r.source_payload_unchanged=false],
+  ['measurement',r=>r.source_saved=true],
+  ['measurement',r=>r.source_file_unchanged=true],
+  ['source_changed',r=>r.source_sha256='e'.repeat(64)],
+  ['runtime_missing',r=>delete r.measurement_runtime.declared_pins.luajit],
+  ['context_missing_or_inconsistent',r=>delete r.baseline_context.flasks[0]],
+  ['context_changed',r=>r.baseline_context.config_sha256='f'.repeat(64)],
+  ['stats_missing',r=>delete r.baseline.Ward]
+ ]){
+  const changed=structuredClone(it);mutate(changed);
+  assert.throws(()=>assertComparableImportedMeasurements(ia,changed,fields),e=>e.message==='BASELINE_NOT_COMPARABLE:'+reason);
+ }
+ const numeric=structuredClone(it);numeric.baseline.TotalDPS=201;
+ assert.throws(()=>assertComparableImportedMeasurements(ia,numeric,fields),/^Error: BASELINE_STAT_MISMATCH:TotalDPS$/);
 });

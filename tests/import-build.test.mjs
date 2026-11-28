@@ -36,3 +36,9 @@ test('import opt-in, experiments gate and shared busy/quarantine reject before f
  lab.busy=true;await assert.rejects(lab.importBuild(xml,'xml'),/ENGINE_BUSY/);lab.busy=false;
  lab.engineQuarantined=true;await assert.rejects(lab.importBuild(xml,'xml'),/ENGINE_QUARANTINED/);
 });
+
+test('large UTF-8 XML can use bounded native export code without lossy truncation',()=>{
+ const large=xml.replace('Привет','x'.repeat(250000));
+ assert.throws(()=>decodeBuildImport(large,'xml'),/INVALID_POB_IMPORT/);
+ assert.equal(decodeBuildImport(encoded(large),'code').xml,large);
+});

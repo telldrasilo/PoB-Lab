@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {deflateSync} from 'node:zlib';
-import {assertComparableBaseline} from '../src/baseline-context.mjs';
+import {assertComparableImportedMeasurements} from '../src/baseline-context.mjs';
 import {numericFields} from '../src/read-engine.mjs';
 
 export async function verifyImportRpc({port,token,bytes}){
@@ -37,6 +37,8 @@ export async function verifyImportRpc({port,token,bytes}){
   if(r.status!==200||r.payload.error||r.payload.result?.isError||r.payload.result?.content?.length!==1||
     r.payload.result.content[0].type!=='text')throw Error('IMPORT_SMOKE_TOOL_FAILED');
   let result;try{result=JSON.parse(r.payload.result.content[0].text);}catch{throw Error('IMPORT_SMOKE_INVALID_TOOL_RESULT');}
+  const containsInput=v=>typeof v==='string'?(v.includes(xml)||v.includes(code)||v.includes(token)):v!==null&&typeof v==='object'&&Object.values(v).some(containsInput);
+  if(containsInput(result))throw Error('IMPORT_SMOKE_UNEXPECTED_ECHO');
   if(!result||typeof result!=='object'||Object.keys(result).some(k=>k.startsWith('_internal')||['xml','path','input'].includes(k)))
    throw Error('IMPORT_SMOKE_UNEXPECTED_RAW_OUTPUT');
   return result;
@@ -47,7 +49,7 @@ export async function verifyImportRpc({port,token,bytes}){
  const tool=catalog.payload.result?.tools?.find(t=>t.name==='pob_import_build');
  if(!tool||!Object.hasOwn(tool.inputSchema?.properties??{},'changes'))throw Error('IMPORT_SMOKE_TOOL_NOT_ENABLED');
  const state=await measured('pob_status',{});
- if(state.can_import!==true||state.can_simulate!==true||typeof state.adapter_revision!=='string')throw Error('IMPORT_SMOKE_REVISION_OR_GATE');
+ if(state.can_import!==true||state.can_simulate!==true||state.adapter_revision!=='330-bounded-import-1')throw Error('IMPORT_SMOKE_REVISION_OR_GATE');
  assert.equal((await call('pob_import_build',{format:'code',input:code},{wrongToken:true})).status,401);
  assert.equal((await call('pob_import_build',{format:'code',input:code},{origin:'https://invalid.example'})).status,403);
  const before=await measured('pob_list_builds',{});
@@ -62,11 +64,11 @@ export async function verifyImportRpc({port,token,bytes}){
  assert.ok(Number.isFinite(imported.stats.Life)&&imported.stats.Life>0);
  const trial=await measured('pob_import_build',{format:'code',input:code,changes:[{type:'set_level',level:50}]});
  assert.equal(trial.status,'MEASURED_PRIVATE_COPY');assert.equal(trial.evidence[0].level,50);
- assertComparableBaseline(imported.stats,trial.baseline,numericFields);
+ assertComparableImportedMeasurements(imported,trial,numericFields);
  assert.deepEqual(imported.baseline_context,trial.baseline_context);
  const again=await measured('pob_import_build',{format:'xml',input:xml});
  assert.equal(again.status,'MEASURED_READ_ONLY');
- assertComparableBaseline(imported.stats,again.stats,numericFields);
+ assertComparableImportedMeasurements(imported,again,numericFields);
  assert.deepEqual(imported.baseline_context,again.baseline_context);
  for(const r of [imported,trial,again]){
   assert.equal(r.source_kind,'supplied_import');assert.equal(r.source_sha256,sha);

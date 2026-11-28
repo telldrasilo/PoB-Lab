@@ -104,12 +104,12 @@ export const contextComplete=c=>c&&hex(c.config_sha256,64)&&hex(c.selection_sha2
  typeof c.tree_version==='string'&&/^\d+_\d+$/.test(c.tree_version)&&
  Array.isArray(c.flasks)&&c.flasks.length===5&&Array.from(c.flasks).every((f,i)=>f&&f.index===i+1&&
  typeof f.occupied==='boolean'&&(f.occupied?typeof f.active==='boolean'&&typeof f.saved_active==='boolean'&&f.active===f.saved_active:f.active===null&&f.saved_active===null));
-export function assertComparableMeasurements(reference,trial,fields){
+function assertComparableSource(reference,trial,fields,sourceCheck){
  const fail=reason=>{throw Error('BASELINE_NOT_COMPARABLE:'+reason);};
  if(reference?.status!=='MEASURED_READ_ONLY'||reference.source!=='real_pinned_headless'||
     !['MEASURED_READ_ONLY','MEASURED_PRIVATE_COPY'].includes(trial?.status)||
     trial.status==='MEASURED_READ_ONLY'&&trial.source!=='real_pinned_headless'||
-    reference.source_file_unchanged!==true||trial.source_file_unchanged!==true)fail('measurement');
+    !sourceCheck(reference)||!sourceCheck(trial))fail('measurement');
  if(!hex(reference.source_sha256,64)||!hex(trial.source_sha256,64))fail('source_missing');
  if(reference.source_sha256!==trial.source_sha256)fail('source_changed');
  if(!runtimeComplete(reference.measurement_runtime)||!runtimeComplete(trial.measurement_runtime))fail('runtime_missing');
@@ -120,4 +120,13 @@ export function assertComparableMeasurements(reference,trial,fields){
  if(!a||!b||!Array.isArray(fields)||!fields.includes('Life')||!Number.isFinite(a.Life)||a.Life<=0||!Number.isFinite(b.Life)||b.Life<=0||
     fields.some(k=>!Object.hasOwn(a,k)||!Object.hasOwn(b,k)))fail('stats_missing');
  assertComparableBaseline(a,b,fields);
+}
+
+// File and import provenance are distinct. Never substitute the immutable
+// request assertion for the on-disk source invariance required by file trials.
+export function assertComparableMeasurements(reference,trial,fields){
+ return assertComparableSource(reference,trial,fields,r=>r.source_kind!=='supplied_import'&&r.source_file_unchanged===true);
+}
+export function assertComparableImportedMeasurements(reference,trial,fields){
+ return assertComparableSource(reference,trial,fields,r=>r.source_kind==='supplied_import'&&r.source_payload_unchanged===true&&r.source_saved===false&&r.source_file_unchanged===undefined);
 }

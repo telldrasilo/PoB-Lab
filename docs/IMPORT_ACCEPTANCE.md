@@ -4,7 +4,7 @@ Scope: supplied XML/native PoB code only, no URL fetching or persisted imported 
 
 ## Draft checks
 - npm run check (Linux and Windows): decode/structure/budget, invalid UTF-8, zlib trailing bytes/bomb, HTTP authorization, opt-in and experiments gate, invalid queries/operations.
-- Real Linux and Windows smoke: same public fixture as saved source, native zlib code and direct XML, exact digest and equivalent numeric/selection context; changed level and readback, repeat baseline, source/catalog invariance. HTTP loopback test uses actual Lab and createHandler (not mock), initialize/tools/list/status/auth/origin and tools/call. Real 3.30 synthetic mastery fixture additionally tests import against engine-produced XML. Independent export/reimport existing regression remains required.
+- Real Linux and Windows smoke: same public fixture as saved source, native zlib code and direct XML, exact digest and complete runtime/selection/numeric comparability (distinct immutable payload proof, not saved-file proof); changed level and readback, repeat baseline, source/catalog invariance. HTTP loopback test uses actual Lab and createHandler (not mock), initialize/tools/list/status/auth/origin and tools/call. Real 3.30 synthetic mastery fixture additionally tests import against engine-produced XML. Independent export/reimport existing regression remains required.
 - Record exact candidate SHA and run/job evidence; no claim of owner-local acceptance.
 
 ## Owner-local acceptance (only after separate release/deployment authorization)
