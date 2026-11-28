@@ -32,6 +32,25 @@ try {
  try{
   await probe.start();await probe.loadBuildXml(bytes.toString('utf8'),'Public serialization fixture');
   const beforeStats=await probe.getStats(numericFields),beforeItems=await probe.getItems();
+  // Verify the new projection against the unfiltered real-engine numeric output.
+  // A named but unavailable stat must remain null, never fabricated as zero.
+  const all=await probe.exportFullStats();
+  const projected=projectBaselineStats(beforeStats,numericFields);
+  for(const k of ['FireResistTotal','ColdResistTotal','LightningResistTotal','ChaosResistTotal',
+    'FireResistOverCap','ColdResistOverCap','LightningResistOverCap','ChaosResistOverCap',
+    'MissingFireResist','MissingColdResist','MissingLightningResist','MissingChaosResist',
+    'EvadeChance','EffectiveSpellSuppressionChance','SpellSuppressionEffect','SpellSuppressionChanceOverCap',
+    'LifeRecoup','ManaRecoup','EnergyShieldRecoup','EnergyShieldRecharge']){
+   assert.equal(projected[k],Number.isFinite(all[k])?all[k]:null,k);
+  }
+  for(const elem of ['Fire','Cold','Lightning','Chaos']){
+   assert.ok(Number.isFinite(projected[elem+'ResistTotal']),elem+' total resistance absent');
+   assert.ok(projected[elem+'ResistOverCap']>=0&&projected[elem+'ResistOverCap']!==null);
+   assert.ok(projected['Missing'+elem+'Resist']>=0&&projected['Missing'+elem+'Resist']!==null);
+  }
+  for(const k of ['EvadeChance','EffectiveSpellSuppressionChance','SpellSuppressionEffect'])
+   assert.ok(Number.isFinite(projected[k]),k+' absent');
+  console.log('REAL_DEFENSIVE_METRIC_PROJECTION_PASSED');
   await probe.exportBuildXml();
   const afterStats=await probe.getStats(numericFields),afterItems=await probe.getItems();
   const rawDrift=beforeItems.filter(a=>Number(a.id)>0&&afterItems.some(b=>b.slot===a.slot&&b.id===a.id&&b.raw!==a.raw)).length;
@@ -255,11 +274,13 @@ try {
  const isolatedSource=join(isolatedBuilds,'Synthetic.xml');
  await writeFile(isolatedSource,bytes,{flag:'wx'});
  const lab=new Lab({...config,buildsDir:isolatedBuilds,experimentsEnabled:true,privateVariantsEnabled:true,readOnlyBridge:true});
- const callerQuery={stat_fields:['Life']};
+ const callerQuery={stat_fields:['Life','MissingFireResist','EffectiveSpellSuppressionChance']};
  const pendingInspection=lab.inspect('Synthetic.xml',callerQuery);
  callerQuery.stat_fields[0]='ThisStatDoesNotExist';
  const labFirst=await pendingInspection;
  assert.equal(labFirst.research.stats.Life,labFirst.stats.Life);
+ assert.equal(labFirst.research.stats.MissingFireResist,labFirst.stats.MissingFireResist);
+ assert.equal(labFirst.research.stats.EffectiveSpellSuppressionChance,labFirst.stats.EffectiveSpellSuppressionChance);
  assert.equal(Object.hasOwn(labFirst.research.stats,'ThisStatDoesNotExist'),false);
  console.log('REAL_INSPECTION_QUERY_SNAPSHOT_PASSED');
  const requested=[{type:'set_level',level:50}];

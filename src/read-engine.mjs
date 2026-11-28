@@ -20,6 +20,12 @@ export const numericFields=[
   'LifeRegen','ManaRegen','EnergyShieldRegen','LifeLeechGainRate','ManaLeechGainRate','EnergyShieldLeechGainRate','EnergyShieldRecoveryRateMod','LifeRecoveryRateMod','ManaRecoveryRateMod','EffectiveMovementSpeedMod','FullDotDPS','ActiveTotemLimit','TotemLife','PowerCharges','FrenzyCharges','EnduranceCharges','PowerChargesMax','FrenzyChargesMax','EnduranceChargesMax','Str','Dex','Int','ReqStr','ReqDex','ReqInt',
   'PhysicalMaximumHitTaken','FireMaximumHitTaken','ColdMaximumHitTaken',
   'LightningMaximumHitTaken','ChaosMaximumHitTaken',
+  // Exact numeric output names in pinned CalcDefence.lua; not estimates.
+  'FireResistTotal','ColdResistTotal','LightningResistTotal','ChaosResistTotal',
+  'FireResistOverCap','ColdResistOverCap','LightningResistOverCap','ChaosResistOverCap',
+  'MissingFireResist','MissingColdResist','MissingLightningResist','MissingChaosResist',
+  'EvadeChance','EffectiveSpellSuppressionChance','SpellSuppressionEffect','SpellSuppressionChanceOverCap',
+  'LifeRecoup','ManaRecoup','EnergyShieldRecoup','EnergyShieldRecharge',
 ];
 const scenarioKeys=[
   'enemyIsBoss','enemyLevel','conditionEnemyShocked','conditionShockEffect',
