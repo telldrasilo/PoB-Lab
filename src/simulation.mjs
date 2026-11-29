@@ -5,12 +5,13 @@ import {PinnedTransport} from './pinned-transport.mjs';
 import {numericFields} from './read-engine.mjs';
 import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 import {prepareAdapter} from './adapter.mjs';
-import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph} from './measurement.mjs';
+import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph,assertUnequipReadback} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
 import {projectClusterResearch,projectClusterGraphs,clusterGraphToken} from './research.mjs';
 import {digestObject,privateChanges} from './variant-provenance.mjs';
 
 const slots = new Set(['Weapon 1','Weapon 2','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Belt','Flask 1','Flask 2','Flask 3','Flask 4','Flask 5']);
+const unequipSlots=new Set([...slots].filter(s=>!s.startsWith('Flask ')));
 const flags = new Set(['usePowerCharges','useFrenzyCharges','useEnduranceCharges','buffOnslaught','buffFortification','conditionLeeching','conditionFullLife','conditionEnemyShocked','conditionEnemyUnnerved','buffUnholyMight','buffAdrenaline']);
 const validConfig=(key,value)=>flags.has(key)&&typeof value==='boolean'||key==='enemyIsBoss'&&['None','Boss','Pinnacle','Uber'].includes(value)||key==='conditionShockEffect'&&integer(value,0,100);
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -27,8 +28,9 @@ export function validateExperiment(changes) {
   // Whole-tree, equipment and one ordinary main gem group can share a
   // disposable candidate. Main group must be last: preceding tree/gear
   // determine effective skills, so do not silently reorder a request.
-  const completeKinds=['replace_tree','equip_item','replace_gem_group'];
+  const completeKinds=['replace_tree','equip_item','unequip_item','replace_gem_group'];
   if(changes.some(x=>x?.type==='replace_tree')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('TREE_REPLACEMENT_COMBINATION_NOT_ALLOWED');
+  if(changes.some(x=>x?.type==='unequip_item')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('UNEQUIP_COMBINATION_NOT_ALLOWED');
   const gemGroups=changes.filter(x=>x?.type==='replace_gem_group');
   if(gemGroups.length&&(gemGroups.length!==1||changes.some(x=>!completeKinds.includes(x?.type))||changes.at(-1)!==gemGroups[0]))throw Error('GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED');
   if(changes.some(x=>['equip_cluster','equip_nested_cluster','remove_cluster','replace_cluster'].includes(x?.type))&&changes.length!==1)throw Error('CLUSTER_INSTALL_MUST_BE_STANDALONE');
@@ -39,6 +41,8 @@ export function validateExperiment(changes) {
     if(!obj(x))throw Error('CHANGE_NOT_ALLOWED');
     if(x.type==='equip_item'&&exact(x,['type','slot','item_text'])&&slots.has(x.slot)&&validText(x.item_text)){
       key='item:'+x.slot;op={type:'equip_item',slot:x.slot,item_text:x.item_text};
+    }else if(x.type==='unequip_item'&&exact(x,['type','slot'])&&unequipSlots.has(x.slot)){
+      key='item:'+x.slot;op={...x};
     }else if(x.type==='equip_cluster'&&exact(x,['type','socketNodeId','item_text'])&&integer(x.socketNodeId,1,65535)&&validText(x.item_text)){
       key='cluster:'+x.socketNodeId;op={...x};
     }else if(x.type==='equip_nested_cluster'&&exact(x,['type','parentSocketNodeId','socketNodeId','graph_sha256','item_text'])&&integer(x.parentSocketNodeId,1,131071)&&integer(x.socketNodeId,1,131071)&&x.parentSocketNodeId!==x.socketNodeId&&typeof x.graph_sha256==='string'&&/^[a-f0-9]{64}$/.test(x.graph_sha256)&&validText(x.item_text)){
@@ -171,7 +175,18 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     let applied=0,pending=[];
     const flush=async()=>{if(pending.length){const r=await client.batchModify(pending);if(r?.applied!==pending.length)throw Error('INCOMPLETE_BATCH');applied+=r.applied;pending=[];}};
     for(const op of operations){
-      if(op.type==='replace_cluster'){
+      if(op.type==='unequip_item'){
+        await flush();
+        const priorTree=await client.getTree(),priorItems=await client.getItems();
+        const occupied=priorItems.find(i=>i.slot===op.slot);
+        if(!occupied||occupied.shown!==true||!Number.isSafeInteger(occupied.id)||occupied.id<1)throw Error('LAB_UNEQUIP_SLOT_EMPTY');
+        await client.unequipItem(op);
+        assertUnequipReadback(priorItems,await client.getItems(),op.slot);
+        const tree=await client.getTree();
+        assertTreeUnchanged(priorTree,tree);
+        if(JSON.stringify(projectClusterGraphs(priorTree.clusterGraphs??[]))!==JSON.stringify(projectClusterGraphs(tree.clusterGraphs??[])))throw Error('LAB_CLUSTER_GRAPH_READBACK_MISMATCH');
+        applied++;
+      }else if(op.type==='replace_cluster'){
         await flush();
         const slot='Jewel '+op.socketNodeId;
         let refunded=before,refundedGraphs=replaceGraphs;
@@ -262,7 +277,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(/config rejected/i.test(message))throw Error('ENGINE_CONFIG_REJECTED');
     if(/flask slot empty/i.test(message))throw Error('FLASK_SLOT_EMPTY');
     if(message==='batch item slot incompatible')throw Error('ITEM_SLOT_INCOMPATIBLE');
-    if(['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET','LAB_CLUSTER_VERSION_UNSUPPORTED','LAB_CLUSTER_ALLOCATION_INVALID','LAB_CLUSTER_DISCONNECTED','LAB_CLUSTER_ALLOCATION_READBACK','LAB_CLUSTER_REFUND_DEPENDENCY','LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH'].includes(message))throw Error(message);
+    if(['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET','LAB_CLUSTER_VERSION_UNSUPPORTED','LAB_CLUSTER_ALLOCATION_INVALID','LAB_CLUSTER_DISCONNECTED','LAB_CLUSTER_ALLOCATION_READBACK','LAB_CLUSTER_REFUND_DEPENDENCY','LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH','LAB_UNEQUIP_SLOT_INVALID','LAB_UNEQUIP_SLOT_EMPTY','LAB_UNEQUIP_CALC_FAILED'].includes(message))throw Error(message);
     if(['LAB_GEM_GROUP_INVALID','LAB_GEM_NAME_AMBIGUOUS','LAB_GEM_NOT_AVAILABLE','LAB_GEM_READBACK_MISMATCH','LAB_GEM_MAIN_SKILL_MISMATCH','LAB_GEM_UNRELATED_GROUP_CHANGE'].includes(message))throw Error(message);
     if(['TREE_UNREQUESTED_CHANGE','ITEM_UNREQUESTED_SLOT_CHANGE','ITEM_READBACK_MISMATCH','INCOMPLETE_BATCH','LAB_CLUSTER_GRAPH_READBACK_MISMATCH'].includes(message))throw Error(message);
     throw Error('ENGINE_BATCH_FAILED');
@@ -276,6 +291,13 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
   const readbackSpecs=operations.some(op=>op.type==='select_spec')?await client.listSpecs():null;
   const readbackSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
   const evidence=operations.map(op=>{
+    if(op.type==='unequip_item'){
+      const targets=new Set(operations.filter(x=>['equip_item','unequip_item'].includes(x.type)).map(x=>x.slot));
+      const unrelated=items=>items.filter(i=>i.slot===op.slot||!targets.has(i.slot));
+      assertUnequipReadback(unrelated(before.items),unrelated(after.items),op.slot);
+      if(!operations.some(x=>['replace_tree','update_tree_delta','select_spec'].includes(x.type)))assertTreeUnchanged(before.tree,after.tree);
+      return {type:op.type,slot:op.slot,empty:true};
+    }
     if(op.type==='replace_cluster'){
       const slot='Jewel '+op.socketNodeId;
       const item=assertRequestedEquipment(after.items,slot,parsedItems.get(slot));
@@ -359,7 +381,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
       const group=assertGemGroupReplacement(before.skills,after.skills,op);
       if(after.info.level!==before.info.level)throw Error('LAB_TREE_LEVEL_CHANGED');
       if(!operations.some(x=>x.type==='replace_tree'))assertTreeUnchanged(before.tree,after.tree);
-      const targets=new Set(operations.filter(x=>x.type==='equip_item').map(x=>x.slot));
+      const targets=new Set(operations.filter(x=>['equip_item','unequip_item'].includes(x.type)).map(x=>x.slot));
       const unrelated=items=>items.filter(i=>!targets.has(i.slot));
       assertUnrelatedEquipmentUnchanged(unrelated(before.items),unrelated(after.items),null);
       return {type:op.type,groupIndex:op.groupIndex,gems:group.gems.map(g=>({name:g.name,level:g.level,quality:g.quality,enabled:g.enabled})),effectiveMainSkill:short(after.skills.effectiveMainSkill.name),socket_legality:'UNVERIFIED'};
@@ -373,7 +395,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(op.type==='replace_tree'){
       if(after.info.level!==before.info.level)throw Error('LAB_TREE_LEVEL_CHANGED');
       const diff=assertReplacementTree(before.tree,after.tree,op,after.info.level);
-      const targets=new Set(operations.filter(x=>x.type==='equip_item').map(x=>x.slot));
+      const targets=new Set(operations.filter(x=>['equip_item','unequip_item'].includes(x.type)).map(x=>x.slot));
       const unrelated=items=>items.filter(i=>!targets.has(i.slot));
       assertUnrelatedEquipmentUnchanged(unrelated(before.items),unrelated(after.items),null);
       return {type:op.type,...diff,unexpectedAdded:[],unexpectedRemoved:[],pointBudget:projectTreeBudget(after.tree,after.info.level),legality:'BASE_TREE_ENGINE_CONNECTIVITY_AND_UPPER_BOUND_ONLY'};

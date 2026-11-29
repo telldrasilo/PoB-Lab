@@ -194,3 +194,12 @@ export function assertNewClusterGraph(before,after,op,baseName,parentSocketNodeI
  if(before.some(g=>g.socketNodeId===op.socketNodeId)||after.length!==before.length+1||!target||target.baseName!==baseName||target.nodes.some(n=>n.allocated)||JSON.stringify(after.filter(g=>g!==target))!==JSON.stringify(before))fail();
  return target;
 }
+
+// Explicit ordinary slot removal is not item deletion. Any unexpected
+// collateral change (e.g. a dependent Abyssal jewel) rejects the candidate.
+export function assertUnequipReadback(before,after,slot){
+ if(!Array.isArray(before)||!Array.isArray(after))throw Error('ITEM_READBACK_MISMATCH');
+ const old=before.filter(i=>i.slot===slot),next=after.filter(i=>i.slot===slot);
+ if(old.length!==1||old[0].shown!==true||!Number.isSafeInteger(old[0].id)||old[0].id<=0||next.length!==1||next[0].id!==0)throw Error('ITEM_READBACK_MISMATCH');
+ assertUnrelatedEquipmentUnchanged(before,after,slot);
+}

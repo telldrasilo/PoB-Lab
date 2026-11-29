@@ -95,3 +95,11 @@ test('cluster replacement requires exact old graph token and refund set',()=>{
  for(const bad of [{...op,graph_sha256:'fake'},{...op,refundNodeIds:[65536,65536]},{...op,refundNodeIds:[131072]},{...op,slot:'Jewel 123'}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
  assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_INSTALL_MUST_BE_STANDALONE/);
 });
+
+test('unequip ordinary slot shares duplicate target guard with equip and rejects special slots',()=>{
+ const op={type:'unequip_item',slot:'Weapon 2'};
+ assert.deepEqual(validateExperiment([op]),[op]);
+ for(const slot of ['Jewel 123','Flask 1','Weapon 2 Swap','Ring 3'])assert.throws(()=>validateExperiment([{...op,slot}]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,{...equip,slot:op.slot}]),/DUPLICATE_CHANGE_TARGET/);
+ assert.throws(()=>validateExperiment([op,{type:'select_item_set',id:2}]),/UNEQUIP_COMBINATION_NOT_ALLOWED/);
+});

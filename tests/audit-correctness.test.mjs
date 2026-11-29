@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph,assertUnequipReadback} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -214,4 +214,13 @@ test('atomic cluster replacement requires exact paid leaf set and a new unalloca
  const next={...graph,nodes:[{...node,allocated:false}]};
  assert.equal(assertNewClusterGraph([], [next],op,graph.baseName),next);
  assert.throws(()=>assertNewClusterGraph([], [graph],op,graph.baseName),/LAB_CLUSTER_GRAPH_READBACK_MISMATCH/);
+});
+
+test('unequip readback is exact, not a missing or hidden slot or collateral removal',()=>{
+ const item={slot:'Weapon 2',id:1,shown:true,canonicalRaw:'claw'},other={slot:'Weapon 1',id:2,shown:true,canonicalRaw:'main'};
+ const empty={slot:'Weapon 2',id:0,shown:true};
+ assert.doesNotThrow(()=>assertUnequipReadback([item,other],[empty,other],item.slot));
+ for(const target of [[],[item],[{...empty,id:null}],[empty,empty]])assert.throws(()=>assertUnequipReadback([item,other],[...target,other],item.slot),/ITEM_READBACK_MISMATCH/);
+ assert.throws(()=>assertUnequipReadback([{...item,shown:false},other],[empty,other],item.slot),/ITEM_READBACK_MISMATCH/);
+ assert.throws(()=>assertUnequipReadback([item,other],[empty,{...other,id:0}],item.slot),/ITEM_UNREQUESTED_SLOT_CHANGE/);
 });

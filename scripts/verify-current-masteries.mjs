@@ -278,6 +278,20 @@ try{
  const unchanged=await dualLab.inspect('Synthetic.xml');
  assertComparableBaseline(transformed.baseline,unchanged.stats,numericFields);
  console.log('REAL_COMPOUND_DUAL_CLAW_TO_SHIELD_TREE_REIMPORT_AND_ROLLBACK_PASSED');
+ const unequipOffhand={type:'unequip_item',slot:'Weapon 2'};
+ const unarmedOffhand=await simulatePinnedXml({xml:dual._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[unequipOffhand]});
+ assert.deepEqual(unarmedOffhand.changed_slots,['Weapon 2']);
+ assert.deepEqual(unarmedOffhand.tree_diff,{added:[],removed:[]});
+ assert.deepEqual(unarmedOffhand.evidence,[{type:'unequip_item',slot:'Weapon 2',empty:true}]);
+ assert.equal(unarmedOffhand.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ await assert.rejects(()=>simulatePinnedXml({xml:unarmedOffhand._internal_export_xml,config,scratchDir:normal,changes:[unequipOffhand]}),/LAB_UNEQUIP_SLOT_EMPTY/);
+ const unarmedRespec=await simulatePinnedXml({xml:dual._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[unequipOffhand,replaceOp]});
+ const unarmedControl=await simulatePinnedXml({xml:unarmedOffhand._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[replaceOp]});
+ assertComparableBaseline(unarmedRespec.candidate,unarmedControl.candidate,numericFields);
+ assert.equal(unarmedRespec.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ await assert.rejects(()=>dualLab.simulateCandidate('Synthetic.xml',[unequipOffhand,invalid]),/LAB_TREE_MASTERY_INVALID/);
+ assert.equal(await readFile(dualFile,'utf8'),dual._internal_export_xml);
+ console.log('REAL_UNEQUIP_ORDINARY_SLOT_COMPOUND_REIMPORT_AND_ROLLBACK_PASSED');
  // No probe patch is present in this new process or the normal adapter.
  const result=await simulatePinnedXml({xml,config,scratchDir:normal,captureXml:true,changes:[{type:'set_mastery_effect',nodeId:first.nodeId,effectId:newEffect}]});
  assert.equal(result.status,'MEASURED_PRIVATE_COPY');
