@@ -137,3 +137,20 @@ export function assertClusterAllocation(before,after,oldGraphs,newGraphs,op,oldL
  if(budget.status==='EXCEEDS_ENGINE_UPPER_BOUND')throw Error('LAB_TREE_OVER_BUDGET');
  if(oldBudget.normal_used===null||budget.status!=='WITHIN_UPPER_BOUND_NOT_LEGALITY'||budget.normal_used!==oldBudget.normal_used+wanted.size||budget.ascendancy_used_total!==oldBudget.ascendancy_used_total||budget.secondary_used!==oldBudget.secondary_used)fail();
 }
+
+// Nested installation extends the parent's socket by one reciprocal edge.
+// All other existing node identities, stats, links and allocation flags stay exact.
+export function assertNestedClusterInstall(before,after,op,baseName){
+ const fail=()=>{throw Error('LAB_CLUSTER_GRAPH_READBACK_MISMATCH');};
+ if(!Array.isArray(before)||!Array.isArray(after)||after.length!==before.length+1||before.some(g=>g.socketNodeId===op.socketNodeId))fail();
+ const child=after.find(g=>g.socketNodeId===op.socketNodeId),parent=before.find(g=>g.socketNodeId===op.parentSocketNodeId);
+ const socket=parent?.nodes.find(n=>n.id===op.socketNodeId&&n.type==='Socket'&&n.allocated);
+ if(!child||!socket||child.baseName!==baseName||child.nodes.some(n=>n.allocated))fail();
+ const entrance=child.nodes.filter(n=>n.links.includes(socket.id));
+ if(entrance.length!==1||socket.links.includes(entrance[0].id))fail();
+ const existing=new Set(before.flatMap(g=>g.nodes.map(n=>n.id)));
+ if(child.nodes.some(n=>existing.has(n.id)||n.links.some(id=>id!==socket.id&&!child.nodes.some(c=>c.id===id))))fail();
+ const expected=before.map(g=>g===parent?{...g,nodes:g.nodes.map(n=>n===socket?{...n,links:[...n.links,entrance[0].id].sort((a,b)=>a-b)}:n)}:g);
+ if(JSON.stringify(expected)!==JSON.stringify(after.filter(g=>g!==child)))fail();
+ return child;
+}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -184,4 +184,14 @@ test('cluster allocation readback proves exact graph and paid point delta',()=>{
  assert.throws(()=>assertClusterAllocation(before,{...after,masteryEffects:{123:1}},[g],observed,op,90,90),/TREE_UNREQUESTED_CHANGE/);
  assert.throws(()=>assertClusterAllocation(before,{...after,masteryEffects:{999:1}},[g],observed,op,90,90),/LAB_CLUSTER_ALLOCATION_READBACK/);
  assert.throws(()=>assertClusterAllocation({...before,pointUsage:{...before.pointUsage,normal:23}},{...after,pointUsage:{...after.pointUsage,normal:24}},[g],observed,op,1,1),/LAB_TREE_OVER_BUDGET/);
+});
+
+test('nested cluster graph adds only the reciprocal parent edge',()=>{
+ const socket={id:234,type:'Socket',allocated:true,links:[65536]},entrance={id:65536,type:'Normal',allocated:true,links:[123,234]};
+ const parent={socketNodeId:123,baseName:'Large Cluster Jewel',size:'Large',nodes:[socket,entrance]};
+ const child={socketNodeId:234,baseName:'Small Cluster Jewel',size:'Small',nodes:[{id:65568,type:'Normal',allocated:false,links:[234,65572]},{id:65572,type:'Normal',allocated:false,links:[65568]}]};
+ const linked={...parent,nodes:[{...socket,links:[65536,65568]},entrance]};
+ const op={parentSocketNodeId:123,socketNodeId:234};
+ assert.equal(assertNestedClusterInstall([parent],[linked,child],op,child.baseName),child);
+ for(const bad of [[parent,child],[linked,{...child,nodes:[{...child.nodes[0],allocated:true},child.nodes[1]]}],[linked,{...child,nodes:[{...child.nodes[0],links:[234,999]},child.nodes[1]]}],[{...linked,nodes:[linked.nodes[0],{...entrance,allocated:false}]},child]])assert.throws(()=>assertNestedClusterInstall([parent],bad,op,child.baseName),/LAB_CLUSTER_GRAPH_READBACK_MISMATCH/);
 });

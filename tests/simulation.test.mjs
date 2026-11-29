@@ -66,3 +66,10 @@ test('cluster allocation requires exact graph token and bounded distinct nodes',
  for(const bad of [{...op,graph_sha256:'fake'},{...op,nodeIds:[]},{...op,nodeIds:[65536,65536]},{...op,nodeIds:[131072]},{...op,nodeIds:Array.from({length:13},(_,i)=>65536+i)},{...op,socketNodeId:0}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
  assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_ALLOCATION_MUST_BE_STANDALONE/);
 });
+
+test('nested cluster requires parent graph token and a distinct socket',()=>{
+ const op={type:'equip_nested_cluster',parentSocketNodeId:123,socketNodeId:234,graph_sha256:'a'.repeat(64),item_text:'Rarity: NORMAL\nSmall Cluster Jewel'};
+ assert.deepEqual(validateExperiment([op]),[op]);
+ for(const bad of [{...op,parentSocketNodeId:234},{...op,socketNodeId:0},{...op,graph_sha256:'bad'},{...op,slot:'Jewel 234'}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_INSTALL_MUST_BE_STANDALONE/);
+});

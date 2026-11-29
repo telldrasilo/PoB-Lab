@@ -157,6 +157,37 @@ try{
  await assert.rejects(()=>clusterLab.simulateCandidate('Synthetic.xml',[{...alloc,nodeIds:[far.id]}]),/LAB_CLUSTER_DISCONNECTED/);
  assert.equal(await readFile(clusterFile,'utf8'),installed._internal_export_xml);
  console.log('REAL_CLUSTER_EXACT_PAID_ALLOCATION_AND_REIMPORT_PASSED');
+ // Real nested graph: install a large cluster, pay for its socket and
+ // insert a small cluster in that exact empty allocated socket.
+ const largeOp={...clusterOp,item_text:['Rarity: NORMAL','Large Cluster Jewel','Item Level: 84','Implicits: 3','Adds 8 Passive Skills (enchant)','1 Added Passive Skill is a Jewel Socket (enchant)','Added Small Passive Skills grant: 12% increased Attack Damage while holding a Shield (enchant)'].join('\n')};
+ const largeCluster=await simulatePinnedXml({xml:socketBuild._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[largeOp]});
+ const largeGraph=largeCluster.evidence[0].graph;
+ const nestedSocket=largeGraph.nodes.find(n=>n.type==='Socket');
+ assert.ok(nestedSocket&&!nestedSocket.allocated);
+ const nested={type:'equip_nested_cluster',parentSocketNodeId:outer.nodeId,socketNodeId:nestedSocket.id,graph_sha256:largeCluster.evidence[0].graph_sha256,item_text:clusterOp.item_text};
+ await assert.rejects(()=>simulatePinnedXml({xml:largeCluster._internal_export_xml,config,scratchDir:normal,changes:[nested]}),/LAB_CLUSTER_NESTED_SOCKET_NOT_EMPTY_ALLOCATED/);
+ const payLarge={type:'allocate_cluster',socketNodeId:outer.nodeId,graph_sha256:largeCluster.evidence[0].graph_sha256,nodeIds:largeGraph.nodes.filter(n=>['Normal','Notable','Socket'].includes(n.type)).map(n=>n.id)};
+ assert.equal(payLarge.nodeIds.length,8);
+ const paidLarge=await simulatePinnedXml({xml:largeCluster._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[payLarge]});
+ const readyNested={...nested,graph_sha256:paidLarge.evidence[0].graph_sha256};
+ await assert.rejects(()=>simulatePinnedXml({xml:paidLarge._internal_export_xml,config,scratchDir:normal,changes:[nested]}),/LAB_CLUSTER_GRAPH_STALE/);
+ await assert.rejects(()=>simulatePinnedXml({xml:paidLarge._internal_export_xml,config,scratchDir:normal,changes:[{...readyNested,item_text:largeOp.item_text}]}),/LAB_CLUSTER_ITEM_INVALID/);
+ const nestedResult=await simulatePinnedXml({xml:paidLarge._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[readyNested]});
+ assert.deepEqual(nestedResult.tree_diff,{added:[],removed:[]});
+ const child=nestedResult.evidence[0].graph;
+ assert.equal(child.socketNodeId,nestedSocket.id);assert.equal(child.nodes.length,2);
+ assert.equal(nestedResult.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const nestedInspect=(await inspectPinnedXml({xml:nestedResult._internal_export_xml,sourceName:'public-nested-cluster.xml',config,scratchDir:normal,query:{cluster_graphs:true}})).research.cluster_graphs;
+ assert.equal(nestedInspect.graphs.length,2);
+ assert.equal(nestedInspect.graph_tokens[nestedSocket.id],nestedResult.evidence[0].graph_sha256);
+ assert.equal(nestedInspect.graph_tokens[outer.nodeId],nestedResult.evidence[0].parent_graph_sha256);
+ await assert.rejects(()=>simulatePinnedXml({xml:nestedResult._internal_export_xml,config,scratchDir:normal,changes:[{...readyNested,graph_sha256:nestedResult.evidence[0].parent_graph_sha256}]}),/LAB_CLUSTER_NESTED_SOCKET_NOT_EMPTY_ALLOCATED/);
+ const payChild={type:'allocate_cluster',socketNodeId:nestedSocket.id,graph_sha256:nestedResult.evidence[0].graph_sha256,nodeIds:child.nodes.map(n=>n.id)};
+ const paidChild=await simulatePinnedXml({xml:nestedResult._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[payChild]});
+ assert.equal(paidChild.point_budget_after.normal_used,paidChild.point_budget_before.normal_used+2);
+ assert.ok(paidChild.candidate.Life>paidChild.baseline.Life);
+ assert.equal(paidChild.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ console.log('REAL_NESTED_CLUSTER_INSTALL_PAID_ALLOCATION_AND_REIMPORT_PASSED');
  const large=await simulatePinnedXml({xml:baseXml,config,scratchDir:normal,captureXml:true,changes:[replaceOp]});
  assert.ok(large.evidence[0].added.length>40);
  assert.deepEqual(large.masteries_after,{[first.nodeId]:newEffect});

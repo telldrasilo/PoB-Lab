@@ -30,6 +30,7 @@ export function privateChanges(changes){
  // Validate exact operation schemas before calling. Preserve order.
  return changes.map(op=>op.type==='equip_item'
   ?{type:op.type,slot:op.slot,item_sha256:hash(Buffer.from(op.item_text,'utf8'))}
+  :op.type==='equip_nested_cluster'?{type:op.type,parentSocketNodeId:op.parentSocketNodeId,socketNodeId:op.socketNodeId,graph_sha256:op.graph_sha256,item_sha256:hash(Buffer.from(op.item_text,'utf8'))}
   :op.type==='equip_cluster'?{type:op.type,socketNodeId:op.socketNodeId,item_sha256:hash(Buffer.from(op.item_text,'utf8'))}
   :Object.fromEntries(['type','slot','index','id','level','active','key','value','groupIndex','gemIndex','quality','nodeId','effectId','addNodes','removeNodes','treeVersion','nodes','masteries','gems','socketNodeId','graph_sha256','nodeIds'].filter(k=>Object.hasOwn(op,k)).map(k=>[k,op[k]])));
 }
