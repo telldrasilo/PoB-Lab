@@ -26,3 +26,19 @@ jobs:
           node-version: '22'
       - name: Inspect reachable history without logging matching content
         run: node scripts/audit-publication.mjs
+  action-archives:
+    # Read-only metadata and completed run attempts, private CI only.
+    if: github.event.repository.private && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/330-safe-export-foundation'
+    runs-on: [self-hosted, Linux, X64, pob-lab-ci]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect historical Actions log archives without exposing content
+        env:
+          PUBLICATION_AUDIT_TOKEN: ${{ github.token }}
+        run: python3 .github/audit/audit-action-archives.py
