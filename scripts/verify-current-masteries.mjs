@@ -16,6 +16,9 @@ import {deflateSync} from 'node:zlib';
 import {assertComparableBaseline} from '../src/baseline-context.mjs';
 import {numericFields} from '../src/read-engine.mjs';
 import {Lab} from '../src/lab.mjs';
+import {saveVerifiedVariant,assertSeparateVariantWorkspace} from '../src/variant-store.mjs';
+import {inspectVerifiedVariant,listStoredVariants} from '../src/variant-inspect.mjs';
+import {sha256} from '../src/baseline-context.mjs';
 import {measureInactiveMasteryAlternatives} from '../src/optimizer-batch.mjs';
 
 const upstream=process.env.POBLAB_UPSTREAM_ROOT;
@@ -403,7 +406,13 @@ try{
  // Allocate the actual outer socket in this very transaction, not in the
  // source. Compare with separately exported/reimported intermediate builds.
  const socketTree={type:'replace_tree',treeVersion:'3_30',nodes:[...new Set([...baseline.nodes,...outer.required_node_ids])].sort((a,b)=>a-b),masteries:[]};
- const clusterCompound=await simulatePinnedXml({xml:sourceXml,config,scratchDir:normal,captureXml:true,changes:[socketTree,shield,clusterOp,aura,groupOp]});
+ const clusterChanges=[socketTree,shield,clusterOp,aura,groupOp];
+ // Use the real Lab source snapshot and independent reimport, exactly as
+ // the private production save path does, with a test-only isolated store.
+ const clusterCompound=await compoundLab.withRealHeadlessRead('Synthetic.xml',async args=>{
+  const measured=await simulatePinnedXml({...args,changes:clusterChanges,captureXml:true});
+  return {...measured,_internal_source_sha256:args.sourceSha256};
+ });
  const clusterTreeGear=await simulatePinnedXml({xml:sourceXml,config,scratchDir:normal,captureXml:true,changes:[socketTree,shield]});
  const clusterIntermediate=await simulatePinnedXml({xml:clusterTreeGear._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[clusterOp]});
  const clusterControl=await simulatePinnedXml({xml:clusterIntermediate._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[aura,groupOp]});
@@ -416,6 +425,27 @@ try{
  await assert.rejects(()=>compoundLab.simulateCandidate('Synthetic.xml',[socketTree,shield,clusterOp,aura,{...groupOp,gems:[gem('Not A Real Gem',1,0)]}]),/LAB_GEM_NOT_AVAILABLE/);
  assert.equal(await readFile(sourceFile,'utf8'),sourceXml);
  console.log('REAL_COMPOUND_TREE_GEAR_OUTER_CLUSTER_AURA_MAIN_REIMPORT_AND_ROLLBACK_PASSED');
+ const clusterWorkspace=join(root,'cluster-variant-store');
+ await assertSeparateVariantWorkspace(sourceDir,clusterWorkspace);
+ const storedCluster=await saveVerifiedVariant({verified:clusterCompound,sourceSha256:clusterCompound._internal_source_sha256,
+  changes:clusterChanges,enginePins:clusterCompound.measurement_runtime.declared_pins,workspaceDir:clusterWorkspace});
+ const checkedCluster=await inspectVerifiedVariant(storedCluster.id,{workspaceDir:clusterWorkspace});
+ assert.equal(checkedCluster.status,'PRIVATE_VARIANT_CHECKSUM_VERIFIED');
+ assert.equal(checkedCluster.provenance_status,'MEASUREMENT_PROVENANCE_CONSISTENT');
+ assert.equal(checkedCluster.sha256,storedCluster.sha256);
+ assert.equal(checkedCluster.source_sha256,sha256(sourceXml));
+ assert.equal(checkedCluster.change_count,clusterChanges.length);
+ assert.equal(checkedCluster.stats.life,clusterCompound.candidate.Life);
+ const clusterManifest=JSON.parse(await readFile(join(clusterWorkspace,'variants','variant-'+storedCluster.id+'.json'),'utf8'));
+ assert.equal(clusterManifest.changes[2].item_sha256,sha256(clusterOp.item_text));
+ assert.ok(!Object.hasOwn(clusterManifest.changes[2],'item_text'));
+ assert.equal(clusterManifest.changes[2].socketNodeId,outer.nodeId);
+ assert.equal(sha256(await readFile(join(clusterWorkspace,'variants','variant-'+storedCluster.id+'.xml'))),storedCluster.sha256);
+ const clusterList=await listStoredVariants({workspaceDir:clusterWorkspace});
+ assert.equal(clusterList.count,1);
+ assert.equal(clusterList.variants[0].sha256,storedCluster.sha256);
+ assert.equal(await readFile(sourceFile,'utf8'),sourceXml);
+ console.log('REAL_PRIVATE_COMPOUND_CLUSTER_VARIANT_STORE_INSPECT_LIST_PASSED');
  // Same selected mastery and same base type; evaluate the actual item
  // predicate, then compare each armour against its own mastery removal.
  const armourNoLife=['Rarity: NORMAL','Quilted Jacket','Item Level: 84','Implicits: 0'].join('\n');

@@ -32,6 +32,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm run check
+      - name: Real Windows junction and ACL storage acceptance
+        run: node.exe ./scripts/verify-windows-storage.mjs
       - name: Vendor checkout recovery regression
         shell: pwsh
         run: ./scripts/test-vendor-checkout.ps1
