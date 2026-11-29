@@ -372,3 +372,18 @@ test('schema 2 retains exact legacy measurements when live projection adds defen
  delete v.candidate.Life;
  assert.throws(()=>measurementProvenance(v,enginePins),/VARIANT_INVALID_PROVENANCE/);
 });
+
+test('complete replacement provenance retains exact target nodes and mastery choices',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'pob-store-tree-'));
+ try{
+  const replacement=[{type:'replace_tree',treeVersion:'3_30',nodes:Array.from({length:55},(_,i)=>i+1),masteries:[{nodeId:50,effectId:321}]}];
+  const v=withProvenance(verified(),sourceSha256,enginePins,replacement);
+  const stored=await run(root,{verified:v,changes:replacement});
+  assert.equal(stored.status,'PRIVATE_VARIANT_STORED');
+  const meta=JSON.parse(await readFile(join(root,'variants','variant-'+id+'.json'),'utf8'));
+  assert.deepEqual(meta.changes,replacement);
+  assert.equal((await inspectVerifiedVariant(id,{workspaceDir:root})).provenance_status,'MEASUREMENT_PROVENANCE_CONSISTENT');
+  const changed=structuredClone(replacement);changed[0].masteries[0].effectId=322;
+  await assert.rejects(run(root,{verified:v,changes:changed,idFactory:()=> 'd'.repeat(32)}),/VARIANT_INVALID_PROVENANCE/);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
