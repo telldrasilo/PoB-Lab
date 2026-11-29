@@ -88,3 +88,7 @@ git ls-remote origin "refs/tags/$tag" "refs/heads/$b"
 ```
 
 The lease protects deletion against intervening remote tip changes, not against undiscovered local dependencies. No forced history rewrite is authorized; this lease is solely for explicitly approved branch deletion. Repeat only for the 17 recorded merged PRs after rechecking each; keep integration/main and any referenced refs. Do not run this example blindly. Historical draft refs are not part of the 17-branch cleanup request. The instructions are not evidence of execution.
+
+## Hosted CI migration — prepared, not accepted
+
+The candidate switches both Linux jobs to standard ubuntu-24.04 and retains windows-latest. All four job names and test steps remain; engine workflows run on pull requests without path filters, main pushes and workflow_dispatch. All checkouts disable credential persistence; jobs have contents:read, no secrets or pull_request_target. The temporary private audit workflow is removed from this candidate, but historical workflows remain in earlier refs: unregister every self-hosted runner before any public switch. Complete the separate private audit first. The new hosted environment and Windows checks remain unverified until fresh runs; no acceptance or settings changes implied. See docs/PUBLICATION_READINESS.md.

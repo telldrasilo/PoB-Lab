@@ -1,5 +1,7 @@
 # PoB-Lab — инфраструктура CI и эксплуатация
 
+**Переход на hosted CI:** текущая конфигурация ниже — историческая частная VM. Кандидат публичной инфраструктуры использует только GitHub-hosted Ubuntu/Windows. Не переключать видимость, пока проверка истории и удаление всех регистраций self-hosted runner не подтверждены. См. [PUBLICATION_READINESS.md](PUBLICATION_READINESS.md).
+
 Состояние на 26.11.2026. Отдельная среда тестирования приватного репозитория `telldrasilo/PoB-Lab`, не развёртывание локального MCP. Активный черновик — [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), ветка `feat/330-safe-export-foundation`.
 
 ## 1. Текущая конфигурация
@@ -99,3 +101,7 @@ Persistent self-hosted runner исполняет доверенный код р�
 
 ## Real Linux engine (#33)
 Separate workflow `engine-linux.yml` now runs the pinned engine on the dedicated integration-only runner. First and second complete Linux headless successes: 9cf161b/run 45834818225, beb2012/run 45835824542; positive current-tree mastery/Bloodline, independent reimport, baseline and item/flask measurements. See [LINUX_HEADLESS.md](LINUX_HEADLESS.md) and state for exact evidence. This does not waive Windows/GUI/LIVE. No extra VM or privilege required.
+
+## Hosted CI migration — prepared, not accepted
+
+The candidate switches both Linux jobs to standard ubuntu-24.04 and retains windows-latest. All four job names and test steps remain; engine workflows run on pull requests without path filters, main pushes and workflow_dispatch. All checkouts disable credential persistence; jobs have contents:read, no secrets or pull_request_target. The temporary private audit workflow is removed from this candidate, but historical workflows remain in earlier refs: unregister every self-hosted runner before any public switch. Complete the separate private audit first. The new hosted environment and Windows checks remain unverified until fresh runs; no acceptance or settings changes implied. See docs/PUBLICATION_READINESS.md.
