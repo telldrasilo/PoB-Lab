@@ -351,8 +351,19 @@ try{
  assert.equal(spearFirst.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
  await assert.rejects(()=>simulatePinnedXml({xml:spearGroup._internal_export_xml,config,scratchDir:normal,changes:[{...spearSelect,skillPart:0}]}),/LAB_SKILL_PART_INVALID/);
  await assert.rejects(()=>simulatePinnedXml({xml:spearGroup._internal_export_xml,config,scratchDir:normal,changes:[{...spearSelect,expectedName:'Arc'}]}),/LAB_SKILL_SELECTION_INVALID/);
- const backToFireball=await simulatePinnedXml({xml:spearSelected._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{type:'select_main_skill',groupIndex:lifeGroup,skillIndex:1,expectedName:'Fireball',skillPart:0}]});
+ // Fireball also has selectable parts on the current pin. Derive the
+ // restoration target from the actual engine catalogue, not its name.
+ const restoreInspection=await inspectPinnedXml({xml:spearSelected._internal_export_xml,sourceName:'public-skill-restore.xml',config,scratchDir:normal});
+ const fireballOption=restoreInspection.skillSelectionOptions.find(o=>o.groupIndex===lifeGroup&&o.name==='Fireball'&&o.selectable);
+ assert.ok(fireballOption&&fireballOption.parts.length>1,'Expected actual pinned Fireball multipart catalogue');
+ const fireballPart=fireballOption.parts[0];
+ const fireballSelect={type:'select_main_skill',groupIndex:lifeGroup,skillIndex:fireballOption.skillIndex,expectedName:fireballOption.name,skillPart:fireballPart.index};
+ await assert.rejects(()=>simulatePinnedXml({xml:spearSelected._internal_export_xml,config,scratchDir:normal,changes:[{...fireballSelect,skillPart:0}]}),/LAB_SKILL_PART_INVALID/);
+ const backToFireball=await simulatePinnedXml({xml:spearSelected._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[fireballSelect]});
  assert.equal(backToFireball.evidence[0].effectiveMainSkill,'Fireball');
+ assert.equal(backToFireball.evidence[0].skillPart,fireballPart.index);
+ assert.equal(backToFireball.evidence[0].skillPartName,fireballPart.name);
+ assert.equal(backToFireball.evidence[0].calcs_selection_verified,true);
  assert.equal(backToFireball.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
  console.log('REAL_MAIN_SKILL_AND_MULTIPART_SELECTION_REIMPORT_PASSED');
  // All three change families on a single immutable source, with the main
