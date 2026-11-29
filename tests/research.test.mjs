@@ -43,3 +43,21 @@ test('cluster graph research exposes only bounded generated nodes and socket ide
  await assert.rejects(()=>research({clusterGraphs:async()=>raw,getItems:async()=>[]},{},q),/LAB_CLUSTER_ITEM_READBACK/);
  assert.throws(()=>validateQuery({cluster_graphs:1}),/INVALID_RESEARCH_QUERY/);
 });
+
+
+test('enemy ailment observations distinguish unset, false, effective and magnitude',async()=>{
+ const names=['Ignite','Chill','Freeze','Shock','Scorch','Brittle','Sap'];
+ const rows=names.map(name=>({name}));
+ rows[0]={name:'Ignite',configured:false,effective:true,raw:'private'};
+ rows[3]={name:'Shock',configured:true,effective:true,configuredMagnitude:20,appliedMagnitude:35};
+ rows[2]={name:'Freeze',effective:false};
+ const read=async r=>research({getAilments:async()=>({ailments:[],enemyAilmentState:r})},{},{ailments:true});
+ const out=await read(rows);
+ assert.deepEqual(out.enemy_ailment_state[0],{name:'Ignite',configured:false,effective:true,configured_magnitude:null,applied_magnitude:null});
+ assert.equal(out.enemy_ailment_state[1].effective,null);
+ assert.equal(out.enemy_ailment_state[2].effective,false);
+ assert.equal(out.enemy_ailment_state[3].configured_magnitude,20);
+ assert.equal(out.enemy_ailment_state[3].applied_magnitude,35);
+ assert.ok(!JSON.stringify(out).includes('private'));
+ for(const bad of [undefined,rows.slice(1),[...rows].reverse(),[{...rows[0],effective:'false'},...rows.slice(1)],[{...rows[0],configuredMagnitude:2},...rows.slice(1)],rows.map((r,i)=>i===3?{...r,appliedMagnitude:NaN}:r)])await assert.rejects(()=>read(bad),/INVALID_ENEMY_AILMENT_STATE/);
+});

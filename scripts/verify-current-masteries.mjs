@@ -89,6 +89,20 @@ try{
  await client.setMainSelection({mainSocketGroup:lifeGroup,mainActiveSkill:1});
  const lifeXml=assertPobXml(await client.exportBuildXml());
  await client.stop();client=null;
+ // Observe actual MAIN enemy flags independently of config input.
+ const ailmentInspect=async xml=>(await inspectPinnedXml({xml,sourceName:'public-ailment-state.xml',config,scratchDir:normal,query:{ailments:true}})).research.enemy_ailment_state;
+ const ailmentBaseline=await ailmentInspect(lifeXml);
+ assert.deepEqual(ailmentBaseline.map(a=>a.name),['Ignite','Chill','Freeze','Shock','Scorch','Brittle','Sap']);
+ assert.ok(ailmentBaseline.every(a=>typeof a.effective==='boolean'));
+ const manualShock=await simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,captureXml:true,changes:[{type:'set_config',key:'conditionEnemyShocked',value:true},{type:'set_config',key:'conditionShockEffect',value:20}]});
+ assert.equal(manualShock.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const shockObserved=(await ailmentInspect(manualShock._internal_export_xml)).find(a=>a.name==='Shock');
+ assert.equal(shockObserved.configured,true);
+ assert.equal(shockObserved.effective,true);
+ assert.equal(shockObserved.configured_magnitude,20);
+ assert.ok(Number.isFinite(shockObserved.applied_magnitude)&&shockObserved.applied_magnitude>=20);
+ assert.deepEqual(await ailmentInspect(lifeXml),ailmentBaseline);
+ console.log('REAL_EFFECTIVE_ENEMY_AILMENT_STATE_OBSERVED_PASSED');
  // Real connected normal-passive path selected by the pinned tree engine.
  const normalPath=first.path.filter(id=>id!==first.nodeId&&!baseline.nodes.includes(id));
  assert.ok(normalPath.length>0&&normalPath.length<=40);
