@@ -347,6 +347,22 @@ try {
  await writeFile(isolatedSource,bytes);await assertSame();
  console.log('REAL_COMPARABLE_MEASUREMENT_GATE_PASSED');
  console.log('REAL_BASELINE_CONCURRENT_REJECTED_AND_EXTERNAL_SNAPSHOT_PASSED');
+ // Record only the selected runtime identity of the public synthetic fixture.
+ // The comparisons above already require stable, complete identities.
+ const rt=labFirst.measurement_runtime;
+ const runtimeEvidence={
+  declared_pins:Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,rt.declared_pins[k]])),
+  gateway_measurement_sha256:rt.gateway_measurement_sha256,
+  bridge_adapter_sha256:rt.bridge_adapter_sha256,
+  node:rt.node,platform:rt.platform,attestation:rt.attestation
+ };
+ assert.equal(runtimeEvidence.platform,process.platform);
+ assert.equal(runtimeEvidence.node,process.version);
+ assert.match(runtimeEvidence.gateway_measurement_sha256,/^[a-f0-9]{64}$/);
+ assert.match(runtimeEvidence.bridge_adapter_sha256,/^[a-f0-9]{64}$/);
+ for(const pin of Object.values(runtimeEvidence.declared_pins))assert.match(pin,/^[a-f0-9]{40}$/);
+ assert.equal(runtimeEvidence.attestation,'DECLARED_PINS_AND_SELECTED_FILE_DIGESTS_NOT_FULL_RUNTIME_ATTESTATION');
+ console.log('REAL_SELECTED_RUNTIME_IDENTITY: '+JSON.stringify(runtimeEvidence));
  const batch=await measureCandidateBatch(lab,'Synthetic.xml',[
   {id:'level',changes:[{type:'set_level',level:50}]},
   {id:'flask_off',changes:[{type:'set_flask_active',index:4,active:false}]}
