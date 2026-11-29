@@ -78,3 +78,17 @@ export function projectTreeBudget(tree,level){
   normal_used:coherent?normal:null,ascendancy_used_total:coherent?ascendancy:null,secondary_used:coherent?secondary:null,primary_used:coherent?ascendancy-secondary:null,sockets_used:coherent?sockets:null,
   level:validLevel,extra_points:extra,normal_upper_bound:cap,normal_remaining_upper_bound:cap===null?null:cap-normal,ascendancy_upper_bound:8,quest_completion:'UNVERIFIED',lab_completion:'UNVERIFIED'};
 }
+
+// Exact complete tree readback; engine also checks graph, per-node mastery
+// catalogue and supported scope. Never infer legality from equal counts.
+export function assertReplacementTree(before,after,op,level){
+ const fail=()=>{throw Error('LAB_TREE_NODE_READBACK');};
+ for(const k of ['treeVersion','classId','ascendClassId','secondaryAscendClassId'])if(before?.[k]!==after?.[k])fail();
+ if(after?.treeVersion!==op.treeVersion||!Array.isArray(after.nodes)||after.nodes.length!==op.nodes.length||new Set(after.nodes).size!==after.nodes.length||after.nodes.some(n=>!Number.isInteger(n)||!op.nodes.includes(n)))fail();
+ const expected=Object.fromEntries(op.masteries.map(m=>[m.nodeId,m.effectId])),actual=masterySelections(after);
+ if(Object.keys(actual).length!==Object.keys(expected).length||Object.entries(expected).some(([k,v])=>actual[k]!==v))throw Error('LAB_TREE_MASTERY_INVALID');
+ const budget=projectTreeBudget(after,level);
+ if(budget.status==='EXCEEDS_ENGINE_UPPER_BOUND')throw Error('LAB_TREE_OVER_BUDGET');
+ if(budget.status!=='WITHIN_UPPER_BOUND_NOT_LEGALITY')throw Error('LAB_TREE_BUDGET_UNKNOWN');
+ return treeDiff(before,after);
+}

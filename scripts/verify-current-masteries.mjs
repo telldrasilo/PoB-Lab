@@ -51,6 +51,18 @@ try{
  const otherEffect=second.effects.find(e=>!first.effects.includes(e));
  assert.ok(newEffect&&otherEffect);
  const allocated=[...new Set([...first.path,first.nodeId,...second.path,second.nodeId])].filter(id=>!baseline.nodes.includes(id));
+ // Grow a real connected ordinary tree from the engine-derived mastery paths.
+ // Strip terminal masteries unless explicitly selected. No generated IDs.
+ const target=new Set([...baseline.nodes,...first.path,first.nodeId]);
+ for(const c of choices){
+  const next=new Set([...target,...c.path.filter(id=>id!==c.nodeId)]);
+  if(next.size<=90)for(const id of next)target.add(id);
+  if([...target].filter(id=>!baseline.nodes.includes(id)).length>45)break;
+ }
+ assert.ok([...target].filter(id=>!baseline.nodes.includes(id)).length>40,'Need a genuine >40-node respec');
+ const replaceOp={type:'replace_tree',treeVersion:'3_30',nodes:[...target].sort((a,b)=>a-b),masteries:[{nodeId:first.nodeId,effectId:newEffect}]};
+ const disconnected=choices.find(c=>c.path.filter(id=>!baseline.nodes.includes(id)).length>=3);
+ assert.ok(disconnected,'Need a real remote mastery for disconnected negative');
  const expected={[first.nodeId]:oldEffect,[second.nodeId]:otherEffect};
  const generated=await client.updateTreeDelta({addNodes:allocated,masteryEffects:expected});
  assert.ok(!generated.droppedNodes?.length,'Real path nodes must allocate');
@@ -85,6 +97,21 @@ try{
  assert.deepEqual(removed.evidence[0].unexpectedRemoved,[]);
  assert.equal(removed.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
  console.log('REAL_EXACT_TREE_DELTA_ADD_REMOVE_REIMPORT_PASSED');
+ const large=await simulatePinnedXml({xml:baseXml,config,scratchDir:normal,captureXml:true,changes:[replaceOp]});
+ assert.ok(large.evidence[0].added.length>40);
+ assert.deepEqual(large.masteries_after,{[first.nodeId]:newEffect});
+ assert.equal(large.point_budget_after.status,'WITHIN_UPPER_BOUND_NOT_LEGALITY');
+ assert.equal(large.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const reduced=await simulatePinnedXml({xml:large._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{type:'replace_tree',treeVersion:'3_30',nodes:baseline.nodes,masteries:[]}]});
+ assert.ok(reduced.evidence[0].removed.length>40);
+ assert.deepEqual(reduced.masteries_after,{});
+ assert.equal(reduced.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ await assert.rejects(()=>simulatePinnedXml({xml:baseXml,config,scratchDir:normal,changes:[{...replaceOp,masteries:[]}]}),/LAB_TREE_MASTERY_INVALID/);
+ await assert.rejects(()=>simulatePinnedXml({xml:baseXml,config,scratchDir:normal,changes:[{...replaceOp,masteries:[{nodeId:first.nodeId,effectId:otherEffect}]}]}),/LAB_TREE_MASTERY_INVALID/);
+ await assert.rejects(()=>simulatePinnedXml({xml:baseXml,config,scratchDir:normal,changes:[{type:'replace_tree',treeVersion:'3_30',nodes:[...baseline.nodes,disconnected.nodeId],masteries:[{nodeId:disconnected.nodeId,effectId:disconnected.effects[0]}]}]}),/LAB_TREE_DISCONNECTED/);
+ const low=await simulatePinnedXml({xml:baseXml,config,scratchDir:normal,captureXml:true,changes:[{type:'set_level',level:1}]});
+ await assert.rejects(()=>simulatePinnedXml({xml:low._internal_export_xml,config,scratchDir:normal,changes:[replaceOp]}),/LAB_TREE_OVER_BUDGET/);
+ console.log('REAL_COMPLETE_BASE_TREE_REPLACEMENT_OVER_40_REIMPORT_PASSED');
  // No probe patch is present in this new process or the normal adapter.
  const result=await simulatePinnedXml({xml,config,scratchDir:normal,captureXml:true,changes:[{type:'set_mastery_effect',nodeId:first.nodeId,effectId:newEffect}]});
  assert.equal(result.status,'MEASURED_PRIVATE_COPY');

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -9,7 +9,7 @@ import {mkdtemp,writeFile,readFile,rm,link} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 test('adapter patch exact and fails closed',()=>{
- const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)\n        entry.raw = it.raw\n    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },\n  cfg.enemyLevel = build.configTab.enemyLevel\n  return { masteries = result }';
+ const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)\n        entry.raw = it.raw\n    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },\n  cfg.enemyLevel = build.configTab.enemyLevel\n  return { masteries = result }\nfunction M.set_tree(params)';
  const result=adaptOps(s);
  assert.match(result,/slot.active = active/);
  assert.match(result,/entry.savedActive/);
@@ -19,6 +19,8 @@ test('adapter patch exact and fails closed',()=>{
  assert.match(result,/entry.canonicalRaw = it:BuildRaw\(\)/);
  assert.match(result,/canonicalRaw = item:BuildRaw\(\)/);
  assert.match(result,/spec:CountAllocNodes\(\)/);
+ assert.match(result,/params.pobLabReplace == true/);
+ assert.throws(()=>adaptOps(s.replace('function M.set_tree(params)','')),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s.replace('    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },','')),/PATCH_MISMATCH/);
  assert.match(result,/cfg\._pobLabConfigSetId = tab.activeConfigSetId/);
  assert.match(result,/pairs\(set.placeholder or \{\}\)/);
@@ -133,4 +135,17 @@ test('tree point budget uses observed paid counts and separates secondary points
  assert.equal(projectTreeBudget({},92).status,'UNKNOWN');
  assert.equal(projectTreeBudget(tree,'92').status,'UNKNOWN');
  assert.equal(projectTreeBudget({pointUsage:{...tree.pointUsage,normal:NaN}},92).normal_used,null);
+});
+
+test('complete replacement rejects silent node/mastery/class/budget drift',()=>{
+ const before={treeVersion:'3_30',classId:3,ascendClassId:2,secondaryAscendClassId:0,nodes:[1,2],masteryEffects:{}};
+ const op={type:'replace_tree',treeVersion:'3_30',nodes:[1,3,4],masteries:[{nodeId:4,effectId:100}]};
+ const after={...before,nodes:[1,3,4],masteryEffects:{4:100},pointUsage:{normal:2,ascendancy:0,secondary:0,sockets:0,extra:1}};
+ assert.deepEqual(assertReplacementTree(before,after,op,90),{added:[3,4],removed:[2]});
+ for(const nodes of [[1,3],[1,3,3],[1,3,5]])assert.throws(()=>assertReplacementTree(before,{...after,nodes},op,90),/LAB_TREE_NODE_READBACK/);
+ assert.throws(()=>assertReplacementTree(before,{...after,classId:4},op,90),/LAB_TREE_NODE_READBACK/);
+ assert.throws(()=>assertReplacementTree(before,{...after,masteryEffects:{4:101}},op,90),/LAB_TREE_MASTERY_INVALID/);
+ assert.throws(()=>assertReplacementTree(before,{...after,masteryEffects:{4:100,5:101}},op,90),/LAB_TREE_MASTERY_INVALID/);
+ assert.throws(()=>assertReplacementTree(before,{...after,pointUsage:{...after.pointUsage,normal:150}},op,90),/LAB_TREE_OVER_BUDGET/);
+ assert.throws(()=>assertReplacementTree(before,{...after,pointUsage:null},op,90),/LAB_TREE_BUDGET_UNKNOWN/);
 });

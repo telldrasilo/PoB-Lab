@@ -30,7 +30,7 @@ export function privateChanges(changes){
  // Validate exact operation schemas before calling. Preserve order.
  return changes.map(op=>op.type==='equip_item'
   ?{type:op.type,slot:op.slot,item_sha256:hash(Buffer.from(op.item_text,'utf8'))}
-  :Object.fromEntries(['type','slot','index','id','level','active','key','value','groupIndex','gemIndex','quality','nodeId','effectId','addNodes','removeNodes'].filter(k=>Object.hasOwn(op,k)).map(k=>[k,op[k]])));
+  :Object.fromEntries(['type','slot','index','id','level','active','key','value','groupIndex','gemIndex','quality','nodeId','effectId','addNodes','removeNodes','treeVersion','nodes','masteries'].filter(k=>Object.hasOwn(op,k)).map(k=>[k,op[k]])));
 }
 function privateScenario(input){
  must(obj(input));

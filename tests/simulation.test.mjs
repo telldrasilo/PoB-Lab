@@ -27,3 +27,11 @@ test('gateway exposes candidate tool only on explicit opt-in',async()=>{
  }finally{await new Promise(r=>server.close(r));}
  }
 });
+
+test('standalone complete replacement is bounded and exact, old delta bounds remain',()=>{
+ const op={type:'replace_tree',treeVersion:'3_30',nodes:Array.from({length:55},(_,i)=>i+1),masteries:[{nodeId:50,effectId:321}]};
+ assert.deepEqual(validateExperiment([op]),[op]);
+ for(const bad of [{...op,treeVersion:'3_29'},{...op,nodes:[1,1]},{...op,nodes:[70000]},{...op,nodes:Array.from({length:161},(_,i)=>i+1)},{...op,masteries:[{nodeId:56,effectId:1}]},{...op,masteries:[{nodeId:50,effectId:65536}]},{...op,masteries:[{nodeId:50,effectId:1},{nodeId:51,effectId:1}]},{...op,masteries:[{nodeId:50,effectId:1},{nodeId:50,effectId:2}]},{...op,level:90}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,{type:'set_level',level:90}]),/TREE_REPLACEMENT_MUST_BE_STANDALONE/);
+ assert.throws(()=>validateExperiment([{type:'update_tree_delta',addNodes:op.nodes,removeNodes:[]}]),/CHANGE_NOT_ALLOWED/);
+});

@@ -5,7 +5,7 @@ import {PinnedTransport} from './pinned-transport.mjs';
 import {numericFields} from './read-engine.mjs';
 import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 import {prepareAdapter} from './adapter.mjs';
-import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget} from './measurement.mjs';
+import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
 import {digestObject,privateChanges} from './variant-provenance.mjs';
 
@@ -23,6 +23,8 @@ export function validateExperiment(changes) {
   // Reject ambiguous multi-operation ordering until each stage can be revalidated.
   if(changes.some(x=>x?.type==='set_mastery_effect')&&changes.some(x=>['select_spec','update_tree_delta'].includes(x?.type)))
     throw Error('MASTERY_WITH_TREE_CHANGE_NOT_ALLOWED');
+  // First complete replacement contract is a standalone same-class/current-tree experiment.
+  if(changes.some(x=>x?.type==='replace_tree')&&changes.length!==1)throw Error('TREE_REPLACEMENT_MUST_BE_STANDALONE');
   const seen=new Set();
   return changes.map(x=>{
     let key,op;
@@ -45,6 +47,8 @@ export function validateExperiment(changes) {
       key='item-set';op={...x};
     }else if(x.type==='set_mastery_effect'&&exact(x,['type','nodeId','effectId'])&&integer(x.nodeId,1,65535)&&integer(x.effectId,1,1000000)){
       key='mastery:'+x.nodeId;op={...x};
+    }else if(x.type==='replace_tree'&&exact(x,['type','treeVersion','nodes','masteries'])&&x.treeVersion==='3_30'&&Array.isArray(x.nodes)&&x.nodes.length>=1&&x.nodes.length<=160&&Array.from(x.nodes).every(n=>integer(n,1,65535))&&new Set(x.nodes).size===x.nodes.length&&Array.isArray(x.masteries)&&x.masteries.length<=30&&Array.from(x.masteries).every(m=>exact(m,['nodeId','effectId'])&&x.nodes.includes(m.nodeId)&&integer(m.effectId,1,65535))&&new Set(x.masteries.map(m=>m.nodeId)).size===x.masteries.length&&new Set(x.masteries.map(m=>m.effectId)).size===x.masteries.length){
+      key='tree';op={type:'replace_tree',treeVersion:x.treeVersion,nodes:[...x.nodes],masteries:x.masteries.map(m=>({...m}))};
     }else if(x.type==='update_tree_delta'&&exact(x,['type','addNodes','removeNodes'])&&[x.addNodes,x.removeNodes].every(a=>Array.isArray(a)&&a.length<=40&&a.every(n=>integer(n,1,65535))&&new Set(a).size===a.length)&&x.addNodes.length+x.removeNodes.length>0&&!x.addNodes.some(n=>x.removeNodes.includes(n))){
       key='tree';op={type:'update_tree_delta',addNodes:x.addNodes,removeNodes:x.removeNodes};
     }else throw Error('CHANGE_NOT_ALLOWED');
@@ -97,7 +101,12 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     let applied=0,pending=[];
     const flush=async()=>{if(pending.length){const r=await client.batchModify(pending);if(r?.applied!==pending.length)throw Error('INCOMPLETE_BATCH');applied+=r.applied;pending=[];}};
     for(const op of operations){
-      if(op.type==='update_tree_delta'||op.type==='equip_item'){
+      if(op.type==='replace_tree'){
+        await flush();
+        const updated=await client.replaceTree(op);
+        exactTreeDiff=assertReplacementTree(before.tree,updated,op,before.info.level);
+        applied++;
+      }else if(op.type==='update_tree_delta'||op.type==='equip_item'){
         await flush();
         const isTree=op.type==='update_tree_delta';
         const prior=isTree?await client.getTree():await client.getItems();
@@ -135,6 +144,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(/config rejected/i.test(message))throw Error('ENGINE_CONFIG_REJECTED');
     if(/flask slot empty/i.test(message))throw Error('FLASK_SLOT_EMPTY');
     if(message==='batch item slot incompatible')throw Error('ITEM_SLOT_INCOMPATIBLE');
+    if(['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET'].includes(message))throw Error(message);
     if(['TREE_UNREQUESTED_CHANGE','ITEM_UNREQUESTED_SLOT_CHANGE','ITEM_READBACK_MISMATCH','INCOMPLETE_BATCH'].includes(message))throw Error(message);
     throw Error('ENGINE_BATCH_FAILED');
   }
@@ -183,6 +193,12 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
       const field=op.type==='set_gem_level'?'level':'quality';
       if(gem?.[field]!==op[field])throw Error('GEM_READBACK_MISMATCH');
       return {type:op.type,groupIndex:op.groupIndex,gemIndex:op.gemIndex,name:short(gem.name),[field]:gem[field]};
+    }
+    if(op.type==='replace_tree'){
+      if(after.info.level!==before.info.level)throw Error('LAB_TREE_LEVEL_CHANGED');
+      const diff=assertReplacementTree(before.tree,after.tree,op,after.info.level);
+      assertUnrelatedEquipmentUnchanged(before.items,after.items,null);
+      return {type:op.type,...diff,unexpectedAdded:[],unexpectedRemoved:[],pointBudget:projectTreeBudget(after.tree,after.info.level),legality:'BASE_TREE_ENGINE_CONNECTIVITY_AND_UPPER_BOUND_ONLY'};
     }
     const nodes=new Set(after.tree.nodes.map(Number));
     if(op.addNodes.some(n=>!nodes.has(n))||op.removeNodes.some(n=>nodes.has(n)))throw Error('TREE_READBACK_MISMATCH');
