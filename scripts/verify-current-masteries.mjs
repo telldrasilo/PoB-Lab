@@ -318,6 +318,24 @@ try{
  await assert.rejects(()=>simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,changes:[{...groupOp,gems:[gem('Not A Real Gem',1,0)]}]}),/LAB_GEM_NOT_AVAILABLE/);
  await assert.rejects(()=>simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,changes:[{...groupOp,gems:[gem('Added Lightning Damage',1,0)]}]}),/LAB_GEM_GROUP_INVALID/);
  console.log('REAL_COMPLETE_GEM_GROUP_MAIN_SELECTION_AND_REIMPORT_PASSED');
+ const groupSnapshot=await inspectPinnedXml({xml:groupResult._internal_export_xml,sourceName:'public-aux-group.xml',config,scratchDir:normal});
+ const auxIndex=groupSnapshot.socketGroups.length+1;
+ const aura={type:'edit_aux_gem_group',mode:'create',groupIndex:auxIndex,slot:'Helmet',gems:[gem('Determination',1,0)]};
+ const withAura=await simulatePinnedXml({xml:groupResult._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[aura]});
+ assert.equal(withAura.evidence[0].main_skill_unchanged,true);
+ assert.deepEqual(withAura.evidence[0].gems,aura.gems);
+ assert.ok(withAura.candidate.ManaUnreserved<withAura.baseline.ManaUnreserved);
+ assert.equal(withAura.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const auraReplace={type:aura.type,mode:'replace',groupIndex:auxIndex,gems:[gem('Grace',1,0)]};
+ const withGrace=await simulatePinnedXml({xml:withAura._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[auraReplace]});
+ assert.deepEqual(withGrace.evidence[0].gems,auraReplace.gems);
+ assert.equal(withGrace.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const withoutAura=await simulatePinnedXml({xml:withGrace._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{type:aura.type,mode:'remove',groupIndex:auxIndex}]});
+ assertComparableBaseline(withoutAura.candidate,groupResult.candidate,numericFields);
+ assert.equal(withoutAura.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ await assert.rejects(()=>simulatePinnedXml({xml:withAura._internal_export_xml,config,scratchDir:normal,changes:[{type:aura.type,mode:'remove',groupIndex:groupOp.groupIndex}]}),/LAB_GEM_AUX_SELECTED/);
+ await assert.rejects(()=>simulatePinnedXml({xml:groupResult._internal_export_xml,config,scratchDir:normal,changes:[{...aura,gems:[gem('Not A Real Gem',1,0)]}]}),/LAB_GEM_NOT_AVAILABLE/);
+ console.log('REAL_AUX_GEM_CREATE_REPLACE_REMOVE_REIMPORT_PASSED');
  // All three change families on a single immutable source, with the main
  // group selected only after the equipment and passive dependencies.
  const skillDual=await simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,captureXml:true,changes:[{type:'equip_item',slot:'Weapon 1',item_text:claw('Synthetic Main Claw')},{type:'equip_item',slot:'Weapon 2',item_text:claw('Synthetic Offhand Claw')}]});

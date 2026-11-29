@@ -103,3 +103,14 @@ test('unequip ordinary slot shares duplicate target guard with equip and rejects
  assert.throws(()=>validateExperiment([op,{...equip,slot:op.slot}]),/DUPLICATE_CHANGE_TARGET/);
  assert.throws(()=>validateExperiment([op,{type:'select_item_set',id:2}]),/UNEQUIP_COMBINATION_NOT_ALLOWED/);
 });
+
+test('auxiliary group edit contract is bounded and mode-specific',()=>{
+ const gem={name:'Determination',level:1,quality:0,enabled:true};
+ const op={type:'edit_aux_gem_group',mode:'create',groupIndex:3,slot:'Helmet',gems:[gem]};
+ assert.deepEqual(validateExperiment([op]),[op]);
+ const {slot,...base}=op;
+ assert.deepEqual(validateExperiment([{...base,mode:'replace'}]),[{...base,mode:'replace'}]);
+ assert.deepEqual(validateExperiment([{type:op.type,mode:'remove',groupIndex:3}]),[{type:op.type,mode:'remove',groupIndex:3}]);
+ for(const bad of [{...op,slot:'Ring 1'},{...op,groupIndex:33},{...op,gems:[]},{...op,mode:'remove'},{...op,gems:[{...gem,enabled:false}]}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,equip]),/AUX_GEM_EDIT_MUST_BE_STANDALONE/);
+});

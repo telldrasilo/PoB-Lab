@@ -203,3 +203,29 @@ export function assertUnequipReadback(before,after,slot){
  if(old.length!==1||old[0].shown!==true||!Number.isSafeInteger(old[0].id)||old[0].id<=0||next.length!==1||next[0].id!==0)throw Error('ITEM_READBACK_MISMATCH');
  assertUnrelatedEquipmentUnchanged(before,after,slot);
 }
+
+// Auxiliary operations deliberately preserve the selected main skill and
+// all non-target groups. Only append/delete-last are supported: no index
+// remapping of the selected or other groups.
+export function assertAuxGroupEdit(before,after,op){
+ const fail=()=>{throw Error('LAB_GEM_READBACK_MISMATCH');};
+ if(!Array.isArray(before?.groups)||!Array.isArray(after?.groups))fail();
+ const idx=op.groupIndex,mode=op.mode;
+ if(!['create','replace','remove'].includes(mode)||idx===before.mainSocketGroup||idx===before.calcsSkillNumber)throw Error('LAB_GEM_AUX_SELECTED');
+ if(before.groups.some((g,i)=>g.index!==i+1)||after.groups.some((g,i)=>g.index!==i+1))fail();
+ const old=before.groups.find(g=>g.index===idx),next=after.groups.find(g=>g.index===idx);
+ if(mode==='create'?(old||!next||idx!==before.groups.length+1||after.groups.length!==before.groups.length+1):mode==='remove'?(!old||next||idx!==before.groups.length||after.groups.length!==before.groups.length-1):(!old||!next||before.groups.length!==after.groups.length))fail();
+ const stable=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))):x);
+ if(before.mainSocketGroup!==after.mainSocketGroup||before.calcsSkillNumber!==after.calcsSkillNumber||!before.effectiveMainSkill||stable(before.effectiveMainSkill)!==stable(after.effectiveMainSkill))throw Error('LAB_GEM_MAIN_SKILL_MISMATCH');
+ if(stable(before.groups.filter(g=>g.index!==idx))!==stable(after.groups.filter(g=>g.index!==idx)))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
+ if(mode==='remove')return null;
+ if(mode==='create'){
+  if(next.slot!==op.slot||next.label!==''||next.enabled!==true||next.includeInFullDPS!==false)fail();
+ }else for(const k of ['slot','label','enabled','includeInFullDPS'])if(next[k]!==old[k])fail();
+ if(next.mainActiveSkill!==1||!Array.isArray(next.skills)||next.skills.length!==1||!Array.isArray(next.gems)||next.gems.length!==op.gems.length)fail();
+ for(let i=0;i<op.gems.length;i++){
+  const a=next.gems[i],b=op.gems[i];
+  if(a?.index!==i+1||a.name!==b.name||a.level!==b.level||a.quality!==b.quality||a.enabled!==b.enabled||a.qualityId!=='Default')fail();
+ }
+ return next;
+}

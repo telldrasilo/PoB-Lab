@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph,assertUnequipReadback} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph,assertUnequipReadback,assertAuxGroupEdit} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -223,4 +223,20 @@ test('unequip readback is exact, not a missing or hidden slot or collateral remo
  for(const target of [[],[item],[{...empty,id:null}],[empty,empty]])assert.throws(()=>assertUnequipReadback([item,other],[...target,other],item.slot),/ITEM_READBACK_MISMATCH/);
  assert.throws(()=>assertUnequipReadback([{...item,shown:false},other],[empty,other],item.slot),/ITEM_READBACK_MISMATCH/);
  assert.throws(()=>assertUnequipReadback([item,other],[empty,{...other,id:0}],item.slot),/ITEM_UNREQUESTED_SLOT_CHANGE/);
+});
+
+test('auxiliary gem group edit preserves main and all unrelated groups',()=>{
+ const main={index:1,skills:['Fireball']};
+ const before={mainSocketGroup:1,calcsSkillNumber:1,effectiveMainSkill:{name:'Fireball'},groups:[main]};
+ const gem={name:'Determination',level:1,quality:0,enabled:true};
+ const op={mode:'create',groupIndex:2,slot:'Helmet',gems:[gem]};
+ const group={index:2,slot:'Helmet',label:'',enabled:true,includeInFullDPS:false,mainActiveSkill:1,skills:['Determination'],gems:[{...gem,index:1,qualityId:'Default'}]};
+ const after={...before,groups:[main,group]};
+ assert.equal(assertAuxGroupEdit(before,after,op),group);
+ assert.equal(assertAuxGroupEdit(after,before,{mode:'remove',groupIndex:2}),null);
+ assert.equal(assertAuxGroupEdit(after,after,{mode:'replace',groupIndex:2,gems:[gem]}),group);
+ assert.throws(()=>assertAuxGroupEdit(before,after,{...op,groupIndex:1}),/LAB_GEM_AUX_SELECTED/);
+ assert.throws(()=>assertAuxGroupEdit(before,{...after,mainSocketGroup:2},op),/LAB_GEM_MAIN_SKILL_MISMATCH/);
+ assert.throws(()=>assertAuxGroupEdit(before,{...after,groups:[{...main,skills:['Arc']},group]},op),/LAB_GEM_UNRELATED_GROUP_CHANGE/);
+ assert.throws(()=>assertAuxGroupEdit(before,{...after,groups:[main,{...group,gems:[]}]},op),/LAB_GEM_READBACK_MISMATCH/);
 });

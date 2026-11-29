@@ -36,7 +36,7 @@ function actionError(action,message){
   if(/batch item slot incompatible/i.test(message))return err('batch item slot incompatible');
  }
  if(action==='set_tree'&&['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET','LAB_CLUSTER_VERSION_UNSUPPORTED','LAB_CLUSTER_ALLOCATION_INVALID','LAB_CLUSTER_DISCONNECTED','LAB_CLUSTER_ALLOCATION_READBACK','LAB_CLUSTER_REFUND_DEPENDENCY','LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH','LAB_UNEQUIP_SLOT_INVALID','LAB_UNEQUIP_SLOT_EMPTY','LAB_UNEQUIP_CALC_FAILED'].includes(message))return err(message);
- if(action==='set_gem_level'&&['LAB_GEM_GROUP_INVALID','LAB_GEM_NAME_AMBIGUOUS','LAB_GEM_NOT_AVAILABLE','LAB_GEM_READBACK_MISMATCH','LAB_GEM_MAIN_SKILL_MISMATCH'].includes(message))return err(message);
+ if(action==='set_gem_level'&&['LAB_GEM_GROUP_INVALID','LAB_GEM_NAME_AMBIGUOUS','LAB_GEM_NOT_AVAILABLE','LAB_GEM_READBACK_MISMATCH','LAB_GEM_MAIN_SKILL_MISMATCH','LAB_GEM_AUX_SELECTED'].includes(message))return err(message);
  return err('BRIDGE_ACTION_FAILED');
 }
 
@@ -168,6 +168,7 @@ export class PinnedTransport {
  parseItem(text){return this.#value('parse_item',{text},'item');}
  batchModify(changes){return this.#value('batch_modify',{changes},'result');}
  async setGemLevel(params){await this.#call('set_gem_level',params);}
+ async editAuxGemGroup({mode,groupIndex,gems,slot}){await this.#call('set_gem_level',{pobLabAuxGroup:true,mode,groupIndex,gems,slot});}
  async replaceGemGroup({groupIndex,gems}){await this.#call('set_gem_level',{pobLabReplaceGroup:true,groupIndex,gems});}
  async setGemQuality(params){await this.#call('set_gem_quality',params);}
  selectSpec(index){return this.#value('select_spec',{index},'result');}
