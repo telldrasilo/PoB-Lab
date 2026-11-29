@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
+import {adapterFixture} from './adapter-fixture.mjs';
 import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph,assertUnequipReadback,assertAuxGroupEdit,assertMainSkillSelection} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
@@ -9,7 +10,7 @@ import {mkdtemp,writeFile,readFile,rm,link} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 test('adapter patch exact and fails closed',()=>{
- const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)\n        entry.raw = it.raw\n    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },\n  cfg.enemyLevel = build.configTab.enemyLevel\n  return { masteries = result }\nfunction M.set_tree(params)\nfunction M.search_nodes(params)\nfunction M.set_gem_level(params)\n  return { ailments = result }';
+ const s=adapterFixture;
  const result=adaptOps(s);
  assert.match(result,/slot.active = active/);
  assert.match(result,/entry.savedActive/);
@@ -24,6 +25,7 @@ test('adapter patch exact and fails closed',()=>{
  assert.match(result,/params.pobLabReplaceGroup/);
  assert.match(result,/enemyDB:Flag\(nil, "Condition:"\.\.d\[2\]\)/);
  assert.throws(()=>adaptOps(s.replace('  return { ailments = result }','')),/PATCH_MISMATCH/);
+ assert.throws(()=>adaptOps(s+'\n  return { ailments = result }'),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s.replace('function M.set_gem_level(params)','')),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s.replace('function M.search_nodes(params)','')),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s.replace('function M.set_tree(params)','')),/PATCH_MISMATCH/);
