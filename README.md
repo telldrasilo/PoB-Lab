@@ -1,6 +1,6 @@
 # PoB Lab — лаборатория билдов Path of Exile 1
 
-**Статус 29.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), режим стабилизации релиза 0.2.0, граница функциональности `208a2f2`. Последняя завершённая полная Linux-регрессия `a31fbb5`: [165/165 UNIT](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457570/job/141366852255), [реальный PoB и независимый реимпорт PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457683/job/141366853020). Windows на текущем коде ещё не проверен; исторический Windows PASS `11566e3` не переносится на новую ревизию. GUI/LIVE остаются отдельными этапами. [Релизная приёмка](docs/RELEASE_STABILIZATION.md), [состояние](DEVELOPMENT_STATE.md). Не сливать и не развёртывать без отдельного разрешения.
+**Статус 29.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30) слит в защищённый main (`70dfa4a9d79333175e63bed28bf2635c0eca0751`); [четыре post-merge проверки PASS](https://github.com/telldrasilo/PoB-Lab/pull/30#issuecomment-7261652898), ограниченная приёмка кода 0.2.0. GUI/LIVE и локальное обновление не подтверждены. [Долгосрочная стратегия и roadmap](docs/PRODUCT_ROADMAP.md), [состояние](DEVELOPMENT_STATE.md). Не сливать и не развёртывать без отдельного разрешения.
 
 Ранее, 12.11.2026, на прежней версии были проверены основные GUI/headless показатели Hierophant 97 и локальные эксперименты. Приведённые ниже исторические операторские инструкции не являются разрешением на обновление установленного сервера.
 
@@ -10,13 +10,13 @@
 
 ChatGPT private plugin → существующий аутентифицированный туннель → Node.js 22 gateway на 127.0.0.1:8765 → pinned `PoBLuaApiClient` (из ianderse/pob-mcp) → временный headless-процесс Path of Building Community Fork + совместимый Lua CLI.
 
-**Контракт черновой ветки:** по умолчанию три read-only инструмента: `pob_status`, `pob_list_builds`, `pob_inspect_build`. Явный локальный флаг `-EnableExperiments` добавляет `pob_simulate` (1–8 разрешённых изменений только в изолированном процессе, без сохранения). Это не подтверждение доступности четвёртого инструмента в установленном плагине. Приватное сохранение/список/проверка вариантов существуют только как внутренние методы за отдельными флагами, не как MCP API; см. [SAFE_EXPORT_330](docs/SAFE_EXPORT_330.md). Исходные XML не перезаписываются.
+**Контракт принятого кода (не подтверждение LIVE):** по умолчанию три read-only инструмента: `pob_status`, `pob_list_builds`, `pob_inspect_build`. Явный локальный флаг `-EnableExperiments` добавляет `pob_simulate` (1–8 разрешённых изменений только в изолированном процессе, без сохранения). Это не подтверждение доступности четвёртого инструмента в установленном плагине. Приватное сохранение/список/проверка вариантов существуют только как внутренние методы за отдельными флагами, не как MCP API; см. [SAFE_EXPORT_330](docs/SAFE_EXPORT_330.md). Исходные XML не перезаписываются.
 
-**Импорт внешнего билда (#39, черновик):** отдельный локальный флаг `-EnableImports` включает `pob_import_build` (XML или native PoB export code). `-EnableExperiments` дополнительно разрешает те же ограниченные изменения в копии импортированного билда. Без сетевых URL, сохранения в Builds и изменения оригинала. Подготовка и приёмка: [IMPORT_ACCEPTANCE](docs/IMPORT_ACCEPTANCE.md).
+**Импорт внешнего билда (#39, принят в коде; LIVE не подтверждён):** отдельный локальный флаг `-EnableImports` включает `pob_import_build` (XML или native PoB export code). `-EnableExperiments` дополнительно разрешает те же ограниченные изменения в копии импортированного билда. Без сетевых URL, сохранения в Builds и изменения оригинала. Подготовка и приёмка: [IMPORT_ACCEPTANCE](docs/IMPORT_ACCEPTANCE.md).
 
-## CI: отдельная Ubuntu VM и Windows
+## CI: GitHub-hosted Linux и Windows
 
-Linux UNIT для активного PR #30 выполняется на `pob-linux-ci` (Hyper-V, Ubuntu Server 26.04.1 LTS, 6 vCPU, 8 ГБ фиксированной RAM, динамический VHDX 50 ГБ). GitHub Runner работает как systemd-служба от `pobrunner`; открытые SSH/PowerShell/VMConnect не нужны. Windows UNIT и реальный headless остаются на `windows-latest`. Реальный Linux headless и независимый реимпорт подтверждены на предыдущих ревизиях; текущий кандидат требует собственных результатов. CI не заменяет локальный Windows MCP и его туннель, не использует пользовательские XML и не развёртывает код. [Эксплуатация, диагностика и стратегия CI](docs/CI_INFRASTRUCTURE.md).
+Публичный репозиторий; четыре обязательные проверки (linux, windows, headless-linux, headless-windows) выполняются на стандартных GitHub-hosted runners. Владелец подтвердил удаление регистрации self-hosted runner; фактическая инвентаризация регистраций недоступна. Не регистрировать runner на ПК владельца. CI не заменяет локальный Windows MCP и не использует пользовательские XML. [Актуальная стратегия](docs/PRODUCT_ROADMAP.md), [историческая инфраструктура](docs/CI_INFRASTRUCTURE.md).
 
 ## Windows: подготовка
 

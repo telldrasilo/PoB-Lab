@@ -1,5 +1,8 @@
 # PoB Lab 3.30 — autonomous delivery roadmap (2026-11-24)
 
+> **Current status (2026-11-29, after PR #30):** main `70dfa4a9d79333175e63bed28bf2635c0eca0751` accepted for code only; all four post-merge checks PASS. See [product strategy and release sequence](PRODUCT_ROADMAP.md) for the current multi-release priorities and exact evidence. The previous release freeze, quota outage, active PR #30 and old priority ordering below are historical; preserve all unresolved issue criteria and security/release gates. GUI/LIVE and local rollout remain pending, no new integration/deployment authorized. New draft must be resolved live. This document retains the original P0–P4 requirements and evidence chronology; use the new current queue in PRODUCT_ROADMAP.md, with P0 correctness/security first.
+
+
 ## Objective and operating contract
 Ship a useful **private** PoE build laboratory: real pinned PoB calculations, bounded scenario experiments, survivability-first optimization, reproducible candidate variants, safe XML export, and eventual owner-local ChatGPT plugin use. Keep source Builds XML immutable. Draft branches only; no merge into main, no deployment, no new credentials or trade enablement without explicit authorization. Routine development follows AGENTS.md and the development skill. Continue within actual session limits and requested scope; resume from DEVELOPMENT_STATE.md reconciled with live GitHub/CI.
 
