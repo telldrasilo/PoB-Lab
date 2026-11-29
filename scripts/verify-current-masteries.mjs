@@ -97,6 +97,16 @@ try{
  assert.deepEqual(removed.evidence[0].unexpectedRemoved,[]);
  assert.equal(removed.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
  console.log('REAL_EXACT_TREE_DELTA_ADD_REMOVE_REIMPORT_PASSED');
+ // Normal adapter path query, independent of the generator's test-only probe.
+ const pathResult=await inspectPinnedXml({xml:baseXml,sourceName:'public-current-tree.xml',config,scratchDir:normal,query:{tree_paths:[first.nodeId,normalPath[0]]}});
+ const [masteryPath,normalNodePath]=pathResult.research.tree_paths.paths;
+ assert.equal(masteryPath.nodeId,first.nodeId);assert.equal(masteryPath.status,'ENGINE_PATH_OBSERVED');
+ assert.equal(masteryPath.requires_mastery_selection,true);assert.ok(masteryPath.point_cost>0&&masteryPath.required_node_ids.includes(first.nodeId));
+ assert.equal(masteryPath.path_node_ids[0],first.nodeId);
+ assert.equal(normalNodePath.status,'ENGINE_PATH_OBSERVED');assert.equal(normalNodePath.requires_mastery_selection,false);
+ const allocatedPath=await inspectPinnedXml({xml:added._internal_export_xml,sourceName:'public-allocated-tree.xml',config,scratchDir:normal,query:{tree_paths:[normalPath[0]]}});
+ assert.equal(allocatedPath.research.tree_paths.paths[0].status,'ALREADY_ALLOCATED');assert.equal(allocatedPath.research.tree_paths.paths[0].point_cost,0);
+ console.log('REAL_ENGINE_TREE_PATH_COST_AND_ALLOCATED_NODE_PASSED');
  const large=await simulatePinnedXml({xml:baseXml,config,scratchDir:normal,captureXml:true,changes:[replaceOp]});
  assert.ok(large.evidence[0].added.length>40);
  assert.deepEqual(large.masteries_after,{[first.nodeId]:newEffect});

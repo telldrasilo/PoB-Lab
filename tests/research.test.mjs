@@ -20,3 +20,11 @@ test('expanded config and gem allowlist',()=>{
  assert.throws(()=>validateExperiment([{type:'set_config',key:'enemyIsBoss',value:'Fake'}]));
  assert.throws(()=>validateExperiment([{type:'set_gem_quality',groupIndex:1,gemIndex:1,quality:24}]));
 });
+
+test('tree paths are bounded, exact-order, fail-closed engine observations',async()=>{
+ for(const q of [{tree_paths:[]},{tree_paths:[1,1]},{tree_paths:[65536]},{tree_paths:['1']},{tree_paths:Array(13).fill(1)}])assert.throws(()=>validateQuery(q),/INVALID_TREE_PATH_QUERY/);
+ const ids=[42,43,44],rows=[{nodeId:42,status:'ENGINE_PATH_OBSERVED',pathIds:[42,12,13],requiredIds:[42,13],cost:2,requiresMasterySelection:true,raw:'private'},{nodeId:43,status:'ALREADY_ALLOCATED',pathIds:{},requiredIds:{},cost:0,requiresMasterySelection:false},{nodeId:44,status:'UNKNOWN_NODE'}];
+ const out=(await research({treePaths:async()=>rows},{},{tree_paths:ids})).tree_paths;
+ assert.equal(out.paths[0].point_cost,2);assert.deepEqual(out.paths[0].required_node_ids,[42,13]);assert.equal(out.paths[1].point_cost,0);assert.equal(out.paths[2].point_cost,null);assert.ok(!JSON.stringify(out).includes('private'));
+ for(const bad of [{...rows[0],cost:3},{...rows[0],pathIds:[12,42]},{...rows[0],requiredIds:[42,99]},{...rows[0],nodeId:43},{...rows[0],status:'fake'}])await assert.rejects(()=>research({treePaths:async()=>[bad,...rows.slice(1)]},{},{tree_paths:ids}),/INVALID_TREE_PATH_RESULT/);
+});
