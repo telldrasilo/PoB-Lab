@@ -75,3 +75,6 @@ Use only the exact selected Life Armour condition already supported by masteryAu
 
 ## Redacted cluster manifest compatibility (#34)
 Schema 2 reader validates all four item-bearing operation forms (ordinary equip, outer cluster, nested cluster, replacement). Substitute a synthetic item string only for the validated 64-character digest; preserve other fields for the strict existing experiment validator. Reject raw item text, unknown keys, invalid digests/IDs/tokens/refund sets, even if manifest hashes were recomputed. No schema migration or new operation; synthetic storage/inspect/list roundtrip tests cover all four forms and compound ordinary equip/outer install. Fresh CI required.
+
+## Incomplete catalog write gate (#34)
+Before a new write, the bounded catalog under the existing writer lock must contain matching XML/JSON IDs. Reject capacity in either namespace, preserve target collision diagnostics and reject unrelated unmatched IDs, including equal-size sets with different IDs. No deletion, automatic recovery or validation of every pre-existing pair's content is implied; inspect complete pairs separately and keep the workspace private. Existing quota tests use paired filenames to isolate the capacity invariant. Add real filesystem regressions for XML-only, manifest-only and mismatched IDs, and interrupted XML write after offline lock removal.

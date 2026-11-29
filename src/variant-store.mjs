@@ -247,7 +247,13 @@ async function persistVerifiedVariant({verified,sourceSha256,changes,enginePins,
 async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,metadata,metadataBytes,signal}){
   abortIfRequested(signal);
   const existing=await boundedVariantEntries(directory);
-  if(existing.filter(n=>/^variant-[a-f0-9]{32}\.xml$/.test(n)).length>=MAX_VARIANTS)fail('VARIANT_CAPACITY_REACHED');
+  const xmlIds=new Set(existing.filter(n=>/^variant-[a-f0-9]{32}\.xml$/.test(n)).map(n=>n.slice(8,40)));
+  const metaIds=new Set(existing.filter(n=>/^variant-[a-f0-9]{32}\.json$/.test(n)).map(n=>n.slice(8,40)));
+  // Check both namespaces under the writer lock. Do not extend a damaged
+  // catalog after interrupted writes or incomplete offline recovery.
+  if(xmlIds.size>=MAX_VARIANTS||metaIds.size>=MAX_VARIANTS)fail('VARIANT_CAPACITY_REACHED');
+  if(xmlIds.has(id)||metaIds.has(id))fail('VARIANT_COLLISION');
+  if(xmlIds.size!==metaIds.size||[...xmlIds].some(existingId=>!metaIds.has(existingId)))fail('VARIANT_INCOMPLETE');
   const stem='variant-'+id;
   const xmlFile=join(directory,stem+'.xml'),metaFile=join(directory,stem+'.json');
   // The lock is already present in existing; reserve room for both new entries.

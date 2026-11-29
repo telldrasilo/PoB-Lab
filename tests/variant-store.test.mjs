@@ -111,9 +111,9 @@ test('storage cap refuses additional variants without deleting existing artifact
  const root=await mkdtemp(join(tmpdir(),'pob-store-cap-'));
  try{
    const folder=join(root,'variants');await mkdir(folder);
-   for(let i=0;i<50;i++)await writeFile(join(folder,'variant-'+i.toString(16).padStart(32,'0')+'.xml'),'PREEXISTING',{flag:'wx'});
+   for(let i=0;i<50;i++)for(const ext of ['xml','json'])await writeFile(join(folder,'variant-'+i.toString(16).padStart(32,'0')+'.'+ext),'PREEXISTING',{flag:'wx'});
    await assert.rejects(run(root),/VARIANT_CAPACITY_REACHED/);
-   assert.equal((await readdir(folder)).length,50);
+   assert.equal((await readdir(folder)).length,100);
  }finally{await rm(root,{recursive:true,force:true});}
 });
 
@@ -151,11 +151,12 @@ test('cooperating writers cannot race beyond quota; stale lock fails closed',asy
  const root=await mkdtemp(join(tmpdir(),'pob-store-quota-race-'));
  try{
    const dir=join(root,'variants');await mkdir(dir);
-   for(let i=0;i<49;i++)await writeFile(join(dir,'variant-'+i.toString(16).padStart(32,'0')+'.xml'),'PREEXISTING',{flag:'wx'});
+   for(let i=0;i<49;i++)for(const ext of ['xml','json'])await writeFile(join(dir,'variant-'+i.toString(16).padStart(32,'0')+'.'+ext),'PREEXISTING',{flag:'wx'});
    const attempts=await Promise.allSettled([run(root),run(root,{idFactory:()=> 'd'.repeat(32)})]);
    assert.equal(attempts.filter(r=>r.status==='fulfilled').length,1);
    assert.equal(attempts.filter(r=>r.status==='rejected'&&['VARIANT_STORE_BUSY','VARIANT_CAPACITY_REACHED'].includes(r.reason?.message)).length,1);
    assert.equal((await readdir(dir)).filter(x=>x.endsWith('.xml')).length,50);
+   assert.equal((await readdir(dir)).filter(x=>x.endsWith('.json')).length,50);
    assert.ok(!(await readdir(dir)).includes('.write-lock'));
    await mkdir(join(dir,'.write-lock'));
    await assert.rejects(run(root,{idFactory:()=> 'e'.repeat(32)}),/VARIANT_STORE_BUSY/);
@@ -319,6 +320,7 @@ process.exitCode=9;
    // just its empty lock must not turn the partial pair into a valid variant.
    await rmdir(join(dir,'.write-lock'));
    await assert.rejects(inspectVerifiedVariant(id,{workspaceDir:root}),stage===1?/VARIANT_INCOMPLETE/:/VARIANT_BAD_METADATA/);
+   if(stage===1)await assert.rejects(run(root,{idFactory:()=> 'e'.repeat(32)}),/VARIANT_INCOMPLETE/);
    assert.equal((await inspectVerifiedVariant(oldId,{workspaceDir:root})).sha256,previous.sha256);
   }finally{
    if(child&&child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');
@@ -371,4 +373,25 @@ test('schema 2 retains exact legacy measurements when live projection adds defen
  assert.equal(Object.isFrozen(SCHEMA2_NUMERIC_FIELDS),true);
  delete v.candidate.Life;
  assert.throws(()=>measurementProvenance(v,enginePins),/VARIANT_INVALID_PROVENANCE/);
+});
+
+
+test('writer rejects incomplete catalog for unrelated IDs without modifying existing files',async()=>{
+ for(const extensions of [['xml'],['json'],['xml','json']]){
+  const root=await mkdtemp(join(tmpdir(),'pob-store-incomplete-'));
+  try{
+   const good=await run(root,{idFactory:()=> 'a'.repeat(32)});
+   const dir=join(root,'variants');
+   for(const ext of extensions){
+    const orphanId=(ext==='xml'?'b':'d').repeat(32);
+    await writeFile(join(dir,'variant-'+orphanId+'.'+ext),'PREEXISTING-'+ext,{flag:'wx'});
+   }
+   const names=(await readdir(dir)).sort(),bytes=await Promise.all(names.map(n=>readFile(join(dir,n))));
+   await assert.rejects(run(root),/VARIANT_INCOMPLETE/);
+   assert.deepEqual((await readdir(dir)).sort(),names);
+   assert.deepEqual(await Promise.all(names.map(n=>readFile(join(dir,n)))),bytes);
+   assert.equal((await inspectVerifiedVariant(good.id,{workspaceDir:root})).sha256,good.sha256);
+   await assert.rejects(listStoredVariants({workspaceDir:root}),/VARIANT_INCOMPLETE/);
+  }finally{await rm(root,{recursive:true,force:true});}
+ }
 });
