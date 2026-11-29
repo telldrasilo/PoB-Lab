@@ -3,6 +3,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 # Cancel superseded PR runs only; non-PR runs have unique groups. Cancellation is not PASS.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
@@ -10,9 +15,7 @@ concurrency:
 
 jobs:
   linux:
-    # Use the repository-scoped owner VM only for the authorized draft branch.
-    # Other refs and fork PRs keep GitHub-hosted Linux; Windows gates are unchanged.
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/330-safe-export-foundation' && fromJSON('["self-hosted","Linux","X64","pob-lab-ci"]') || fromJSON('["ubuntu-latest"]') }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -28,6 +31,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
