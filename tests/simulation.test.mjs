@@ -116,7 +116,7 @@ test('auxiliary group edit contract is bounded and mode-specific',()=>{
  assert.throws(()=>validateExperiment([op,equip]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
  const main={type:'replace_gem_group',groupIndex:1,gems:[{...gem,name:'Fireball'}]};
  assert.deepEqual(validateExperiment([equip,op,main]),[equip,op,main]);
- assert.throws(()=>validateExperiment([equip,main,op]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([equip,main,op]),/GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED/);
  assert.throws(()=>validateExperiment([op,{...main,groupIndex:op.groupIndex}]),/DUPLICATE_CHANGE_TARGET/);
  assert.throws(()=>validateExperiment([op,{...op,groupIndex:4}]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
  assert.throws(()=>validateExperiment([op,{type:'set_level',level:90}]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
