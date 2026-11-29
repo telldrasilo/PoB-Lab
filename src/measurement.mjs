@@ -92,3 +92,21 @@ export function assertReplacementTree(before,after,op,level){
  if(budget.status!=='WITHIN_UPPER_BOUND_NOT_LEGALITY')throw Error('LAB_TREE_BUDGET_UNKNOWN');
  return treeDiff(before,after);
 }
+
+// Existing ordinary group only; exact saved gems and actually selected main
+// skill. This is a calculation experiment, not socket/link legality proof.
+export function assertGemGroupReplacement(before,after,op){
+ const fail=()=>{throw Error('LAB_GEM_READBACK_MISMATCH');};
+ if(!Array.isArray(before?.groups)||!Array.isArray(after?.groups)||before.groups.length!==after.groups.length)fail();
+ const a=after.groups.find(g=>g.index===op.groupIndex),b=before.groups.find(g=>g.index===op.groupIndex);
+ if(!a||!b||!Array.isArray(a.gems)||a.gems.length!==op.gems.length)fail();
+ for(const k of ['index','slot','label','enabled','includeInFullDPS'])if(a[k]!==b[k])fail();
+ for(let i=0;i<op.gems.length;i++){
+  const actual=a.gems[i],expected=op.gems[i];
+  if(actual?.index!==i+1||actual.name!==expected.name||actual.level!==expected.level||actual.quality!==expected.quality||actual.enabled!==expected.enabled||actual.qualityId!=='Default')fail();
+ }
+ const stable=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))):x);
+ if(stable(before.groups.filter(g=>g.index!==op.groupIndex))!==stable(after.groups.filter(g=>g.index!==op.groupIndex)))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
+ if(after.mainSocketGroup!==op.groupIndex||after.calcsSkillNumber!==op.groupIndex||a.mainActiveSkill!==1||!Array.isArray(a.skills)||a.skills.length!==1||typeof after.effectiveMainSkill?.name!=='string'||a.skills[0]!==after.effectiveMainSkill.name)throw Error('LAB_GEM_MAIN_SKILL_MISMATCH');
+ return a;
+}

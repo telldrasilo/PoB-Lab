@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -9,7 +9,7 @@ import {mkdtemp,writeFile,readFile,rm,link} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 test('adapter patch exact and fails closed',()=>{
- const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)\n        entry.raw = it.raw\n    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },\n  cfg.enemyLevel = build.configTab.enemyLevel\n  return { masteries = result }\nfunction M.set_tree(params)\nfunction M.search_nodes(params)';
+ const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)\n        entry.raw = it.raw\n    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },\n  cfg.enemyLevel = build.configTab.enemyLevel\n  return { masteries = result }\nfunction M.set_tree(params)\nfunction M.search_nodes(params)\nfunction M.set_gem_level(params)';
  const result=adaptOps(s);
  assert.match(result,/slot.active = active/);
  assert.match(result,/entry.savedActive/);
@@ -21,6 +21,8 @@ test('adapter patch exact and fails closed',()=>{
  assert.match(result,/spec:CountAllocNodes\(\)/);
  assert.match(result,/params.pobLabReplace == true/);
  assert.match(result,/params.pobLabPathIds/);
+ assert.match(result,/params.pobLabReplaceGroup/);
+ assert.throws(()=>adaptOps(s.replace('function M.set_gem_level(params)','')),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s.replace('function M.search_nodes(params)','')),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s.replace('function M.set_tree(params)','')),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s.replace('    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },','')),/PATCH_MISMATCH/);
@@ -150,4 +152,15 @@ test('complete replacement rejects silent node/mastery/class/budget drift',()=>{
  assert.throws(()=>assertReplacementTree(before,{...after,masteryEffects:{4:100,5:101}},op,90),/LAB_TREE_MASTERY_INVALID/);
  assert.throws(()=>assertReplacementTree(before,{...after,pointUsage:{...after.pointUsage,normal:150}},op,90),/LAB_TREE_OVER_BUDGET/);
  assert.throws(()=>assertReplacementTree(before,{...after,pointUsage:null},op,90),/LAB_TREE_BUDGET_UNKNOWN/);
+});
+
+test('gem group replacement validates exact gems and calculated selection',()=>{
+ const op={type:'replace_gem_group',groupIndex:2,gems:[{name:'Fireball',level:10,quality:5,enabled:true},{name:'Added Lightning Damage',level:1,quality:0,enabled:false}]};
+ const other={index:1,gems:[{name:'Arc'}]},prior={index:2,slot:'Body Armour',enabled:true,gems:[{name:'Arc'}]};
+ const before={groups:[other,prior]},target={...prior,mainActiveSkill:1,skills:['Fireball'],gems:op.gems.map((g,i)=>({...g,index:i+1,qualityId:'Default'}))};
+ const after={groups:[other,target],mainSocketGroup:2,calcsSkillNumber:2,effectiveMainSkill:{name:'Fireball'}};
+ assert.equal(assertGemGroupReplacement(before,after,op),target);
+ for(const bad of [{...target,gems:target.gems.slice(0,1)},{...target,slot:'Helmet'},{...target,gems:[target.gems[0],{...target.gems[1],enabled:true}]}])assert.throws(()=>assertGemGroupReplacement(before,{...after,groups:[other,bad]},op),/LAB_GEM_READBACK_MISMATCH/);
+ assert.throws(()=>assertGemGroupReplacement(before,{...after,groups:[{...other,gems:[]},target]},op),/LAB_GEM_UNRELATED_GROUP_CHANGE/);
+ assert.throws(()=>assertGemGroupReplacement(before,{...after,effectiveMainSkill:{name:'Arc'}},op),/LAB_GEM_MAIN_SKILL_MISMATCH/);
 });

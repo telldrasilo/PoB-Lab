@@ -160,6 +160,21 @@ try{
  assertPobXml(result._internal_export_xml);
  console.log('REAL_CURRENT_TREE_TWO_MASTERY_MUTATION_PASSED');
  console.log('REAL_CURRENT_TREE_TWO_MASTERY_REIMPORT_PASSED');
+ // Replace an actual existing Arc group with a different active gem and
+ // a support, then verify effective main skill and independent reimport.
+ const gem=(name,level,quality,enabled=true)=>({name,level,quality,enabled});
+ const groupOp={type:'replace_gem_group',groupIndex:lifeGroup,gems:[gem('Fireball',10,5),gem('Added Lightning Damage',1,0)]};
+ const groupResult=await simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,captureXml:true,changes:[groupOp]});
+ assert.equal(groupResult.evidence[0].effectiveMainSkill,'Fireball');
+ assert.deepEqual(groupResult.evidence[0].gems,groupOp.gems);
+ assert.equal(groupResult.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const disabled={...groupOp,gems:[groupOp.gems[0],gem('Added Lightning Damage',1,0,false)]};
+ const off=await simulatePinnedXml({xml:groupResult._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[disabled]});
+ assert.deepEqual(off.evidence[0].gems,disabled.gems);
+ assert.ok(off.candidate.TotalDPS<groupResult.candidate.TotalDPS);
+ await assert.rejects(()=>simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,changes:[{...groupOp,gems:[gem('Not A Real Gem',1,0)]}]}),/LAB_GEM_NOT_AVAILABLE/);
+ await assert.rejects(()=>simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,changes:[{...groupOp,gems:[gem('Added Lightning Damage',1,0)]}]}),/LAB_GEM_GROUP_INVALID/);
+ console.log('REAL_COMPLETE_GEM_GROUP_MAIN_SELECTION_AND_REIMPORT_PASSED');
  // Same selected mastery and same base type; evaluate the actual item
  // predicate, then compare each armour against its own mastery removal.
  const armourNoLife=['Rarity: NORMAL','Quilted Jacket','Item Level: 84','Implicits: 0'].join('\n');

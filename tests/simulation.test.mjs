@@ -39,3 +39,11 @@ test('complete replacement with equipment is bounded and exact, old delta bounds
  assert.throws(()=>validateExperiment([op,equip,equip]),/DUPLICATE_CHANGE_TARGET/);
  assert.throws(()=>validateExperiment([{type:'update_tree_delta',addNodes:op.nodes,removeNodes:[]}]),/CHANGE_NOT_ALLOWED/);
 });
+
+test('complete gem group contract rejects invalid and ambiguous requests',()=>{
+ const gem={name:'Fireball',level:10,quality:5,enabled:true};
+ const op={type:'replace_gem_group',groupIndex:2,gems:[gem,{name:'Added Lightning Damage',level:1,quality:0,enabled:false}]};
+ assert.deepEqual(validateExperiment([op]),[op]);
+ for(const bad of [{...op,groupIndex:0},{...op,gems:[]},{...op,gems:[gem,gem]},{...op,gems:[{...gem,enabled:false}]},{...op,gems:[{...gem,quality:24}]},{...op,gems:[{...gem,name:' Arc'}]},{...op,gems:[{...gem,skillId:'x'}]},{...op,gems:[{...gem,level:41}]}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,equip]),/GEM_GROUP_REPLACEMENT_MUST_BE_STANDALONE/);
+});
