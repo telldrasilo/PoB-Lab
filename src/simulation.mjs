@@ -30,10 +30,14 @@ export function validateExperiment(changes) {
   // Whole-tree, equipment and one ordinary main gem group can share a
   // disposable candidate. Main group must be last: preceding tree/gear
   // determine effective skills, so do not silently reorder a request.
-  const completeKinds=['replace_tree','equip_item','unequip_item','replace_gem_group'];
+  const completeKinds=['replace_tree','equip_item','unequip_item','replace_gem_group','edit_aux_gem_group'];
   if(changes.some(x=>x?.type==='replace_tree')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('TREE_REPLACEMENT_COMBINATION_NOT_ALLOWED');
   if(changes.some(x=>x?.type==='unequip_item')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('UNEQUIP_COMBINATION_NOT_ALLOWED');
-  if(changes.some(x=>x?.type==='edit_aux_gem_group')&&changes.length!==1)throw Error('AUX_GEM_EDIT_MUST_BE_STANDALONE');
+  const auxGroups=changes.filter(x=>x?.type==='edit_aux_gem_group');
+  if(auxGroups.length){
+    const idx=changes.indexOf(auxGroups[0]);
+    if(auxGroups.length!==1||changes.some(x=>!completeKinds.includes(x?.type))||changes.slice(idx+1).some(x=>x?.type!=='replace_gem_group'))throw Error('AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED');
+  }
   const gemGroups=changes.filter(x=>x?.type==='replace_gem_group');
   if(gemGroups.length&&(gemGroups.length!==1||changes.some(x=>!completeKinds.includes(x?.type))||changes.at(-1)!==gemGroups[0]))throw Error('GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED');
   if(changes.some(x=>['equip_cluster','equip_nested_cluster','remove_cluster','replace_cluster'].includes(x?.type))&&changes.length!==1)throw Error('CLUSTER_INSTALL_MUST_BE_STANDALONE');
@@ -66,7 +70,7 @@ export function validateExperiment(changes) {
       x.mode==='create'&&exact(x,['type','mode','groupIndex','slot','gems'])&&gemSlots.has(x.slot)&&validGems(x.gems)||
       x.mode==='replace'&&exact(x,['type','mode','groupIndex','gems'])&&validGems(x.gems)||
       x.mode==='remove'&&exact(x,['type','mode','groupIndex']))){
-      key='aux-gem-group:'+x.groupIndex;op={...x,...(x.gems?{gems:x.gems.map(g=>({...g}))}:{})};
+      key='gem-group:'+x.groupIndex;op={...x,...(x.gems?{gems:x.gems.map(g=>({...g}))}:{})};
     }else if(x.type==='replace_gem_group'&&exact(x,['type','groupIndex','gems'])&&integer(x.groupIndex,1,32)&&validGems(x.gems)){
       key='gem-group:'+x.groupIndex;op={type:x.type,groupIndex:x.groupIndex,gems:x.gems.map(g=>({...g}))};
     }else if(x.type==='set_gem_level'&&exact(x,['type','groupIndex','gemIndex','level'])&&integer(x.groupIndex,1,32)&&integer(x.gemIndex,1,12)&&integer(x.level,1,40)){
@@ -176,7 +180,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     parsedItems.set(slot,parsed);
   }
   let result;
-  let exactTreeDiff;
+  let exactTreeDiff,auxEvidence,mainPriorSkills,expectedFinalSkills;
   try{
     // The upstream batch contract does not include gem mutations. Preserve request order
     // and never return a partially applied candidate: this entire process is disposable.
@@ -185,10 +189,16 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     for(const op of operations){
       if(op.type==='edit_aux_gem_group'){
         await flush();
+        const prior=await snapshot(client);
+        if(digestObject(before.skills.groups)!==digestObject(prior.skills.groups))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
         await client.editAuxGemGroup(op);
-        assertAuxGroupEdit(before.skills,await client.getSkills(),op);
-        assertTreeUnchanged(before.tree,await client.getTree());
-        assertUnrelatedEquipmentUnchanged(before.items,await client.getItems(),null);
+        const edited=await snapshot(client);
+        const group=assertAuxGroupEdit(prior.skills,edited.skills,op);
+        assertTreeUnchanged(prior.tree,edited.tree);
+        assertUnrelatedEquipmentUnchanged(prior.items,edited.items,null);
+        if(prior.info.level!==edited.info.level||digestObject(prior.config)!==digestObject(edited.config)||digestObject(projectClusterGraphs(prior.tree.clusterGraphs??[]))!==digestObject(projectClusterGraphs(edited.tree.clusterGraphs??[])))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
+        auxEvidence={group,skills:edited.skills};
+        expectedFinalSkills=edited.skills;
         applied++;
       }else if(op.type==='unequip_item'){
         await flush();
@@ -242,8 +252,12 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
       }else if(op.type==='replace_gem_group'){
         await flush();
         const priorSkills=await client.getSkills(),priorTree=await client.getTree(),priorItems=await client.getItems();
+        if(auxEvidence&&digestObject(auxEvidence.skills)!==digestObject(priorSkills))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
+        mainPriorSkills=priorSkills;
         await client.replaceGemGroup(op);
-        assertGemGroupReplacement(priorSkills,await client.getSkills(),op);
+        const editedSkills=await client.getSkills();
+        assertGemGroupReplacement(priorSkills,editedSkills,op);
+        expectedFinalSkills=editedSkills;
         assertTreeUnchanged(priorTree,await client.getTree());
         assertUnrelatedEquipmentUnchanged(priorItems,await client.getItems(),null);
         applied++;
@@ -307,11 +321,14 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
   const readbackSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
   const evidence=operations.map(op=>{
     if(op.type==='edit_aux_gem_group'){
-      const group=assertAuxGroupEdit(before.skills,after.skills,op);
-      assertTreeUnchanged(before.tree,after.tree);
-      assertUnrelatedEquipmentUnchanged(before.items,after.items,null);
-      if(after.info.level!==before.info.level||JSON.stringify(projectClusterGraphs(before.tree.clusterGraphs??[]))!==JSON.stringify(projectClusterGraphs(after.tree.clusterGraphs??[]))||digestObject(before.config)!==digestObject(after.config))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
-      return {type:op.type,mode:op.mode,groupIndex:op.groupIndex,gems:group?.gems.map(g=>({name:g.name,level:g.level,quality:g.quality,enabled:g.enabled}))??[],main_skill_unchanged:true,socket_legality:'UNVERIFIED'};
+      const group=after.skills.groups.find(g=>g.index===op.groupIndex)??null;
+      if(!auxEvidence||digestObject(group)!==digestObject(auxEvidence.group)||digestObject(after.skills)!==digestObject(expectedFinalSkills))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
+      if(!operations.some(x=>x.type==='replace_tree'))assertTreeUnchanged(before.tree,after.tree);
+      const targets=new Set(operations.filter(x=>['equip_item','unequip_item'].includes(x.type)).map(x=>x.slot));
+      const unrelated=items=>items.filter(i=>!targets.has(i.slot));
+      assertUnrelatedEquipmentUnchanged(unrelated(before.items),unrelated(after.items),null);
+      if(after.info.level!==before.info.level||digestObject(projectClusterGraphs(before.tree.clusterGraphs??[]))!==digestObject(projectClusterGraphs(after.tree.clusterGraphs??[]))||digestObject(before.config)!==digestObject(after.config))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
+      return {type:op.type,mode:op.mode,groupIndex:op.groupIndex,gems:group?.gems.map(g=>({name:g.name,level:g.level,quality:g.quality,enabled:g.enabled}))??[],main_skill_unchanged:!operations.some(x=>x.type==='replace_gem_group'),main_skill_unchanged_at_aux_boundary:true,socket_legality:'UNVERIFIED'};
     }
     if(op.type==='unequip_item'){
       const targets=new Set(operations.filter(x=>['equip_item','unequip_item'].includes(x.type)).map(x=>x.slot));
@@ -400,7 +417,8 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
       return {type:op.type,id:op.id};
     }
     if(op.type==='replace_gem_group'){
-      const group=assertGemGroupReplacement(before.skills,after.skills,op);
+      if(auxEvidence&&digestObject(after.skills)!==digestObject(expectedFinalSkills))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
+      const group=assertGemGroupReplacement(auxEvidence?mainPriorSkills:before.skills,after.skills,op);
       if(after.info.level!==before.info.level)throw Error('LAB_TREE_LEVEL_CHANGED');
       if(!operations.some(x=>x.type==='replace_tree'))assertTreeUnchanged(before.tree,after.tree);
       const targets=new Set(operations.filter(x=>['equip_item','unequip_item'].includes(x.type)).map(x=>x.slot));

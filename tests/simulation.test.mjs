@@ -112,5 +112,12 @@ test('auxiliary group edit contract is bounded and mode-specific',()=>{
  assert.deepEqual(validateExperiment([{...base,mode:'replace'}]),[{...base,mode:'replace'}]);
  assert.deepEqual(validateExperiment([{type:op.type,mode:'remove',groupIndex:3}]),[{type:op.type,mode:'remove',groupIndex:3}]);
  for(const bad of [{...op,slot:'Ring 1'},{...op,groupIndex:33},{...op,gems:[]},{...op,mode:'remove'},{...op,gems:[{...gem,enabled:false}]}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
- assert.throws(()=>validateExperiment([op,equip]),/AUX_GEM_EDIT_MUST_BE_STANDALONE/);
+ assert.deepEqual(validateExperiment([equip,op]),[equip,op]);
+ assert.throws(()=>validateExperiment([op,equip]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
+ const main={type:'replace_gem_group',groupIndex:1,gems:[{...gem,name:'Fireball'}]};
+ assert.deepEqual(validateExperiment([equip,op,main]),[equip,op,main]);
+ assert.throws(()=>validateExperiment([equip,main,op]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,{...main,groupIndex:op.groupIndex}]),/DUPLICATE_CHANGE_TARGET/);
+ assert.throws(()=>validateExperiment([op,{...op,groupIndex:4}]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,{type:'set_level',level:90}]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
 });

@@ -359,6 +359,17 @@ try{
  assert.equal(await readFile(sourceFile,'utf8'),sourceXml);
  assertComparableBaseline(compound.baseline,(await compoundLab.inspect('Synthetic.xml')).stats,numericFields);
  console.log('REAL_COMPOUND_TREE_GEAR_GEMS_REIMPORT_AND_ROLLBACK_PASSED');
+ const auraCompound=await simulatePinnedXml({xml:sourceXml,config,scratchDir:normal,captureXml:true,changes:[replaceOp,shield,aura,groupOp]});
+ const auraIntermediate=await simulatePinnedXml({xml:intermediate._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[aura]});
+ const auraControl=await simulatePinnedXml({xml:auraIntermediate._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[groupOp]});
+ assertComparableBaseline(auraCompound.candidate,auraControl.candidate,numericFields);
+ assert.deepEqual(auraCompound.evidence[2].gems,aura.gems);
+ assert.equal(auraCompound.evidence[2].main_skill_unchanged_at_aux_boundary,true);
+ assert.equal(auraCompound.evidence[3].effectiveMainSkill,'Fireball');
+ assert.equal(auraCompound.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ await assert.rejects(()=>compoundLab.simulateCandidate('Synthetic.xml',[replaceOp,shield,aura,{...groupOp,gems:[gem('Not A Real Gem',1,0)]}]),/LAB_GEM_NOT_AVAILABLE/);
+ assert.equal(await readFile(sourceFile,'utf8'),sourceXml);
+ console.log('REAL_COMPOUND_TREE_GEAR_AURA_MAIN_GEMS_REIMPORT_AND_ROLLBACK_PASSED');
  // Same selected mastery and same base type; evaluate the actual item
  // predicate, then compare each armour against its own mastery removal.
  const armourNoLife=['Rarity: NORMAL','Quilted Jacket','Item Level: 84','Implicits: 0'].join('\n');
