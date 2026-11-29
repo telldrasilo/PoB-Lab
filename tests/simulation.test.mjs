@@ -87,3 +87,11 @@ test('cluster removal requires the exact graph token',()=>{
  for(const bad of [{...op,graph_sha256:'fake'},{...op,socketNodeId:0},{...op,nodeIds:[]}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
  assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_INSTALL_MUST_BE_STANDALONE/);
 });
+
+test('cluster replacement requires exact old graph token and refund set',()=>{
+ const op={type:'replace_cluster',socketNodeId:123,graph_sha256:'a'.repeat(64),refundNodeIds:[65536],item_text:'Rarity: NORMAL\nSmall Cluster Jewel'};
+ assert.deepEqual(validateExperiment([op]),[op]);
+ assert.deepEqual(validateExperiment([{...op,refundNodeIds:[]}]),[{...op,refundNodeIds:[]}]);
+ for(const bad of [{...op,graph_sha256:'fake'},{...op,refundNodeIds:[65536,65536]},{...op,refundNodeIds:[131072]},{...op,slot:'Jewel 123'}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_INSTALL_MUST_BE_STANDALONE/);
+});

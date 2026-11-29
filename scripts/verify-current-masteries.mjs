@@ -185,6 +185,21 @@ try{
  assert.deepEqual(reinstalled.evidence[0].graph,graph);
  assert.equal(reinstalled.evidence[0].graph_sha256,token);
  console.log('REAL_CLUSTER_REMOVE_AND_REINSTALL_REIMPORT_PASSED');
+ const threeLife={...clusterOp,item_text:clusterOp.item_text.replace('Adds 2 Passive Skills','Adds 3 Passive Skills')};
+ const replace={type:'replace_cluster',socketNodeId:outer.nodeId,graph_sha256:allocatedCluster.evidence[0].graph_sha256,refundNodeIds:alloc.nodeIds,item_text:threeLife.item_text};
+ await assert.rejects(()=>simulatePinnedXml({xml:allocatedCluster._internal_export_xml,config,scratchDir:normal,changes:[{...replace,refundNodeIds:[far.id]}]}),/LAB_CLUSTER_REPLACE_REQUIRES_EXACT_LEAF_REFUND/);
+ await assert.rejects(()=>simulatePinnedXml({xml:allocatedCluster._internal_export_xml,config,scratchDir:normal,changes:[{...replace,graph_sha256:token}]}),/LAB_CLUSTER_GRAPH_STALE/);
+ const replaced=await simulatePinnedXml({xml:allocatedCluster._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[replace]});
+ const replaceControl=await simulatePinnedXml({xml:removedCluster._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[threeLife]});
+ assert.deepEqual(replaced.evidence[0].graph,replaceControl.evidence[0].graph);
+ assert.equal(replaced.evidence[0].graph.nodes.length,3);
+ assert.equal(replaced.evidence[0].graph_sha256,replaceControl.evidence[0].graph_sha256);
+ assert.deepEqual(replaced.tree_diff,{added:[],removed:[...alloc.nodeIds].sort((a,b)=>a-b)});
+ assert.deepEqual(replaced.candidate,replaceControl.candidate);
+ assert.equal(replaced.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const invalidCluster={...replace,item_text:'Rarity: NORMAL\nSmall Cluster Jewel'};
+ await assert.rejects(()=>simulatePinnedXml({xml:allocatedCluster._internal_export_xml,config,scratchDir:normal,changes:[invalidCluster]}),/LAB_CLUSTER_GRAPH_READBACK_MISMATCH|ITEM_SLOT_INCOMPATIBLE|ENGINE_BATCH_FAILED/);
+ console.log('REAL_ATOMIC_CLUSTER_REPLACEMENT_AND_REIMPORT_PASSED');
  // Real nested graph: install a large cluster, pay for its socket and
  // insert a small cluster in that exact empty allocated socket.
  const largeOp={...clusterOp,item_text:['Rarity: NORMAL','Large Cluster Jewel','Item Level: 84','Implicits: 3','Adds 8 Passive Skills (enchant)','1 Added Passive Skill is a Jewel Socket (enchant)','Added Small Passive Skills grant: 12% increased Attack Damage while holding a Shield (enchant)'].join('\n')};

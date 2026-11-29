@@ -173,3 +173,24 @@ export function assertRemovedCluster(before,after,op){
  if(JSON.stringify(before.filter(g=>g!==target))!==JSON.stringify(after))fail();
  return null;
 }
+
+// Whole-leaf replacement must explicitly name every paid node that will
+// disappear. Child jewels cannot be silently disconnected or discarded.
+export function assertClusterReplacementRequest(tree,graphs,items,op){
+ const fail=()=>{throw Error('LAB_CLUSTER_REPLACE_REQUIRES_EXACT_LEAF_REFUND');};
+ const g=graphs.find(g=>g.socketNodeId===op.socketNodeId);
+ if(!g||!tree.nodes.includes(g.socketNodeId))fail();
+ const paid=g.nodes.filter(n=>n.allocated);
+ if(paid.length!==op.refundNodeIds.length||paid.some(n=>!op.refundNodeIds.includes(n.id)||!tree.nodes.includes(n.id)||!['Normal','Notable','Socket'].includes(n.type)))fail();
+ if(g.nodes.some(n=>n.type==='Socket'&&(graphs.some(c=>c.socketNodeId===n.id)||items.some(i=>i.slot==='Jewel '+n.id&&Number(i.id)>0))))fail();
+ const parents=graphs.filter(p=>p.nodes.some(n=>n.id===g.socketNodeId&&n.type==='Socket'&&n.allocated));
+ if(parents.length>1)fail();
+ return parents[0]??null;
+}
+export function assertNewClusterGraph(before,after,op,baseName,parentSocketNodeId){
+ if(parentSocketNodeId!==undefined)return assertNestedClusterInstall(before,after,{...op,parentSocketNodeId},baseName);
+ const fail=()=>{throw Error('LAB_CLUSTER_GRAPH_READBACK_MISMATCH');};
+ const target=after.find(g=>g.socketNodeId===op.socketNodeId);
+ if(before.some(g=>g.socketNodeId===op.socketNodeId)||after.length!==before.length+1||!target||target.baseName!==baseName||target.nodes.some(n=>n.allocated)||JSON.stringify(after.filter(g=>g!==target))!==JSON.stringify(before))fail();
+ return target;
+}

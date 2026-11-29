@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -202,4 +202,16 @@ test('nested cluster graph adds only the reciprocal parent edge',()=>{
  assert.throws(()=>assertRemovedCluster([linked,child],[linked],op),/LAB_CLUSTER_GRAPH_READBACK_MISMATCH/);
  assert.throws(()=>assertRemovedCluster([{...child,nodes:[{...child.nodes[0],allocated:true},child.nodes[1]]}],[],op),/LAB_CLUSTER_GRAPH_READBACK_MISMATCH/);
  for(const bad of [[parent,child],[linked,{...child,nodes:[{...child.nodes[0],allocated:true},child.nodes[1]]}],[linked,{...child,nodes:[{...child.nodes[0],links:[234,999]},child.nodes[1]]}],[{...linked,nodes:[linked.nodes[0],{...entrance,allocated:false}]},child]])assert.throws(()=>assertNestedClusterInstall([parent],bad,op,child.baseName),/LAB_CLUSTER_GRAPH_READBACK_MISMATCH/);
+});
+
+test('atomic cluster replacement requires exact paid leaf set and a new unallocated graph',()=>{
+ const node={id:65536,type:'Normal',allocated:true,links:[123]},socket={id:234,type:'Socket',allocated:false,links:[65536]};
+ const graph={socketNodeId:123,baseName:'Large Cluster Jewel',size:'Large',nodes:[node,socket]};
+ const tree={nodes:[123,65536]},op={socketNodeId:123,refundNodeIds:[65536]};
+ assert.equal(assertClusterReplacementRequest(tree,[graph],[],op),null);
+ for(const bad of [{...op,refundNodeIds:[]},{...op,refundNodeIds:[65536,234]}])assert.throws(()=>assertClusterReplacementRequest(tree,[graph],[],bad),/LAB_CLUSTER_REPLACE_REQUIRES_EXACT_LEAF_REFUND/);
+ assert.throws(()=>assertClusterReplacementRequest(tree,[graph],[{slot:'Jewel 234',id:9}],op),/LAB_CLUSTER_REPLACE_REQUIRES_EXACT_LEAF_REFUND/);
+ const next={...graph,nodes:[{...node,allocated:false}]};
+ assert.equal(assertNewClusterGraph([], [next],op,graph.baseName),next);
+ assert.throws(()=>assertNewClusterGraph([], [graph],op,graph.baseName),/LAB_CLUSTER_GRAPH_READBACK_MISMATCH/);
 });
