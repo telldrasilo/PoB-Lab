@@ -175,13 +175,13 @@ try{
  console.log('REAL_CLUSTER_EXACT_REFUND_AND_REIMPORT_PASSED');
  const remove={type:'remove_cluster',socketNodeId:outer.nodeId,graph_sha256:token};
  await assert.rejects(()=>simulatePinnedXml({xml:allocatedCluster._internal_export_xml,config,scratchDir:normal,changes:[{...remove,graph_sha256:allocatedCluster.evidence[0].graph_sha256}]}),/LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH/);
- const removed=await simulatePinnedXml({xml:refundedAll._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[remove]});
- assert.deepEqual(removed.tree_diff,{added:[],removed:[]});
- assert.equal(removed.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
- const emptyCluster=(await inspectPinnedXml({xml:removed._internal_export_xml,sourceName:'public-removed-cluster.xml',config,scratchDir:normal,query:{cluster_graphs:true}})).research.cluster_graphs;
+ const removedCluster=await simulatePinnedXml({xml:refundedAll._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[remove]});
+ assert.deepEqual(removedCluster.tree_diff,{added:[],removed:[]});
+ assert.equal(removedCluster.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const emptyCluster=(await inspectPinnedXml({xml:removedCluster._internal_export_xml,sourceName:'public-removed-cluster.xml',config,scratchDir:normal,query:{cluster_graphs:true}})).research.cluster_graphs;
  assert.deepEqual(emptyCluster.graphs,[]);
  assert.equal(emptyCluster.outer_sockets.find(s=>s.nodeId===outer.nodeId).occupied,false);
- const reinstalled=await simulatePinnedXml({xml:removed._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[clusterOp]});
+ const reinstalled=await simulatePinnedXml({xml:removedCluster._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[clusterOp]});
  assert.deepEqual(reinstalled.evidence[0].graph,graph);
  assert.equal(reinstalled.evidence[0].graph_sha256,token);
  console.log('REAL_CLUSTER_REMOVE_AND_REINSTALL_REIMPORT_PASSED');
