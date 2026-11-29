@@ -63,9 +63,10 @@ timeout 240s node "$project/scripts/verify-headless-core.mjs"
 echo LINUX_STAGE_CURRENT_TREE
 timeout 300s node "$project/scripts/verify-current-tree.mjs"
 echo LINUX_STAGE_CURRENT_MASTERIES
-# Expanded synthetic transformations exceed the original 300s suite budget.
-# Keep individual bridge/request limits and all acceptance cases unchanged.
-timeout 600s node "$project/scripts/verify-current-masteries.mjs"
+# Expanded synthetic transformations exceeded 600s on hosted Linux (exit 124).
+# Bound the complete suite separately from individual engine/request deadlines.
+# Preserve all acceptance cases and the workflow's 35-minute total cap.
+timeout 900s node "$project/scripts/verify-current-masteries.mjs"
 echo LINUX_STAGE_ITEMS_AND_BASELINE
 timeout 900s node "$project/scripts/verify-item-simulation.mjs"
 git -C "$root/PoB" diff --exit-code --quiet
