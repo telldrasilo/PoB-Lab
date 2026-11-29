@@ -5,7 +5,9 @@ import http from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {Lab} from './lab.mjs';
-import {authorized,safeBuildName} from './guards.mjs';
+import {MAX_IMPORT_INPUT_BYTES} from './import-build.mjs';
+import {querySchema,validateQuery} from './research.mjs';
+import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
 
 export const tools=[
   {name:'pob_status',description:'Read-only PoB Lab readiness and known limitations (no calculation).',
@@ -16,23 +18,41 @@ export const tools=[
     inputSchema:{type:'object',properties:{},additionalProperties:false}},
   {name:'pob_inspect_build',description:'Read and calculate a saved PoB XML build with the pinned real headless PoB engine. Returns bounded skills, safe equipment attributes and partial whitelisted numeric affix signals (no raw mods), passive node IDs and mastery counts, combat scenario, expanded numerical stats and missing-field diagnostics; does not change or save the source.',
     annotations:{readOnlyHint:true,destructiveHint:false},
-    inputSchema:{type:'object',properties:{build_name:{type:'string',minLength:5,maxLength:124}},
+    inputSchema:{type:'object',properties:{build_name:{type:'string',minLength:5,maxLength:124},query:querySchema},
       required:['build_name'],additionalProperties:false}}
 ];
+const experimentTool={name:'pob_simulate',description:'Compare a saved build with 1-8 bounded item, tree, flask, level or config changes in an isolated copy. Complete replace_tree, equip_item and one replace_gem_group can share a request; replace_gem_group must be last. Never save or export a build. Return engine stats, deltas, requirement checks and readback evidence.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{build_name:{type:'string',minLength:5,maxLength:124},changes:{type:'array',minItems:1,maxItems:8,items:{oneOf:[{type:'object',properties:{type:{const:'equip_item'},slot:{type:'string'},item_text:{type:'string',maxLength:10240,description:'Max 10240 UTF-8 bytes; all changes together max 60000 bytes of JSON'}},required:['type','slot','item_text'],additionalProperties:false},{type:'object',properties:{type:{const:'unequip_item'},slot:{enum:['Weapon 1','Weapon 2','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Belt']}},required:['type','slot'],additionalProperties:false},{type:'object',properties:{type:{const:'equip_cluster'},socketNodeId:{type:'integer',minimum:1,maximum:65535},item_text:{type:'string',maxLength:10240}},required:['type','socketNodeId','item_text'],additionalProperties:false},{type:'object',properties:{type:{const:'equip_nested_cluster'},parentSocketNodeId:{type:'integer',minimum:1,maximum:131071},socketNodeId:{type:'integer',minimum:1,maximum:131071},graph_sha256:{type:'string',pattern:'^[a-f0-9]{64}$'},item_text:{type:'string',maxLength:10240}},required:['type','parentSocketNodeId','socketNodeId','graph_sha256','item_text'],additionalProperties:false},{type:'object',properties:{type:{const:'replace_cluster'},socketNodeId:{type:'integer',minimum:1,maximum:131071},graph_sha256:{type:'string',pattern:'^[a-f0-9]{64}$'},refundNodeIds:{type:'array',maxItems:12,uniqueItems:true,items:{type:'integer',minimum:1,maximum:131071}},item_text:{type:'string',maxLength:10240}},required:['type','socketNodeId','graph_sha256','refundNodeIds','item_text'],additionalProperties:false},{type:'object',properties:{type:{const:'remove_cluster'},socketNodeId:{type:'integer',minimum:1,maximum:131071},graph_sha256:{type:'string',pattern:'^[a-f0-9]{64}$'}},required:['type','socketNodeId','graph_sha256'],additionalProperties:false},{type:'object',properties:{type:{const:'allocate_cluster'},socketNodeId:{type:'integer',minimum:1,maximum:131071},graph_sha256:{type:'string',pattern:'^[a-f0-9]{64}$'},nodeIds:{type:'array',minItems:1,maxItems:12,uniqueItems:true,items:{type:'integer',minimum:1,maximum:131071}}},required:['type','socketNodeId','graph_sha256','nodeIds'],additionalProperties:false},{type:'object',properties:{type:{const:'refund_cluster'},socketNodeId:{type:'integer',minimum:1,maximum:131071},graph_sha256:{type:'string',pattern:'^[a-f0-9]{64}$'},nodeIds:{type:'array',minItems:1,maxItems:12,uniqueItems:true,items:{type:'integer',minimum:1,maximum:131071}}},required:['type','socketNodeId','graph_sha256','nodeIds'],additionalProperties:false},{type:'object',properties:{type:{const:'set_level'},level:{type:'integer',minimum:1,maximum:100}},required:['type','level'],additionalProperties:false},{type:'object',properties:{type:{const:'set_flask_active'},index:{type:'integer',minimum:1,maximum:5},active:{type:'boolean'}},required:['type','index','active'],additionalProperties:false},{type:'object',properties:{type:{const:'set_config'},key:{type:'string'},value:{anyOf:[{type:'boolean'},{enum:['None','Boss','Pinnacle','Uber']},{type:'integer',minimum:0,maximum:100}]}},required:['type','key','value'],additionalProperties:false},{type:'object',properties:{type:{const:'select_main_skill'},groupIndex:{type:'integer',minimum:1,maximum:32},skillIndex:{type:'integer',minimum:1,maximum:12},expectedName:{type:'string',minLength:1,maxLength:100},skillPart:{type:'integer',minimum:0,maximum:32}},required:['type','groupIndex','skillIndex','expectedName','skillPart'],additionalProperties:false},{type:'object',properties:{type:{const:'replace_gem_group'},groupIndex:{type:'integer',minimum:1,maximum:32},gems:{type:'array',minItems:1,maxItems:6,items:{type:'object',properties:{name:{type:'string',minLength:1,maxLength:100},level:{type:'integer',minimum:1,maximum:40},quality:{type:'integer',minimum:0,maximum:23},enabled:{type:'boolean'}},required:['name','level','quality','enabled'],additionalProperties:false}}},required:['type','groupIndex','gems'],additionalProperties:false},{type:'object',properties:{type:{const:'edit_aux_gem_group'},mode:{const:'create'},slot:{enum:['Weapon 1','Weapon 2','Helmet','Body Armour','Gloves','Boots']},groupIndex:{type:'integer',minimum:1,maximum:32},gems:{type:'array',minItems:1,maxItems:6,items:{type:'object',properties:{name:{type:'string',minLength:1,maxLength:100},level:{type:'integer',minimum:1,maximum:40},quality:{type:'integer',minimum:0,maximum:23},enabled:{type:'boolean'}},required:['name','level','quality','enabled'],additionalProperties:false}}},required:['type','mode','groupIndex','slot','gems'],additionalProperties:false},{type:'object',properties:{type:{const:'edit_aux_gem_group'},mode:{const:'replace'},groupIndex:{type:'integer',minimum:1,maximum:32},gems:{type:'array',minItems:1,maxItems:6,items:{type:'object',properties:{name:{type:'string',minLength:1,maxLength:100},level:{type:'integer',minimum:1,maximum:40},quality:{type:'integer',minimum:0,maximum:23},enabled:{type:'boolean'}},required:['name','level','quality','enabled'],additionalProperties:false}}},required:['type','mode','groupIndex','gems'],additionalProperties:false},{type:'object',properties:{type:{const:'edit_aux_gem_group'},mode:{const:'remove'},groupIndex:{type:'integer',minimum:1,maximum:32}},required:['type','mode','groupIndex'],additionalProperties:false},{type:'object',properties:{type:{const:'set_gem_level'},groupIndex:{type:'integer',minimum:1,maximum:32},gemIndex:{type:'integer',minimum:1,maximum:12},level:{type:'integer',minimum:1,maximum:40}},required:['type','groupIndex','gemIndex','level'],additionalProperties:false},{type:'object',properties:{type:{const:'set_gem_quality'},groupIndex:{type:'integer',minimum:1,maximum:32},gemIndex:{type:'integer',minimum:1,maximum:12},quality:{type:'integer',minimum:0,maximum:23}},required:['type','groupIndex','gemIndex','quality'],additionalProperties:false},{type:'object',properties:{type:{const:'set_mastery_effect'},nodeId:{type:'integer',minimum:1,maximum:65535},effectId:{type:'integer',minimum:1,maximum:1000000}},required:['type','nodeId','effectId'],additionalProperties:false},{type:'object',properties:{type:{const:'select_spec'},index:{type:'integer',minimum:1,maximum:30}},required:['type','index'],additionalProperties:false},{type:'object',properties:{type:{const:'select_item_set'},id:{type:'integer',minimum:1,maximum:30}},required:['type','id'],additionalProperties:false},{type:'object',properties:{type:{const:'replace_tree'},treeVersion:{const:'3_30'},nodes:{type:'array',minItems:1,maxItems:160,uniqueItems:true,items:{type:'integer',minimum:1,maximum:65535}},masteries:{type:'array',maxItems:30,items:{type:'object',properties:{nodeId:{type:'integer',minimum:1,maximum:65535},effectId:{type:'integer',minimum:1,maximum:65535}},required:['nodeId','effectId'],additionalProperties:false}}},required:['type','treeVersion','nodes','masteries'],additionalProperties:false},{type:'object',properties:{type:{const:'update_tree_delta'},addNodes:{type:'array',items:{type:'integer'},maxItems:40},removeNodes:{type:'array',items:{type:'integer'},maxItems:40}},required:['type','addNodes','removeNodes'],additionalProperties:false}]}}},required:['build_name','changes'],additionalProperties:false}};
 const methodNames=new Set(['initialize','notifications/initialized','ping','tools/list','tools/call']);
 const isObject=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
 const noExtra=(obj,keys)=>isObject(obj)&&Object.keys(obj).every(k=>keys.includes(k));
 
-export function createHandler({lab,token,allowedOrigin=''}) {
+export const MAX_RPC_BYTES=65536;
+export const MAX_ACTIVE_RPC=8;
+export const RPC_BODY_DEADLINE_MS=15000;
+
+export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
+  importsEnabled=false,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
+  if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
+     !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
+    throw Error('INVALID_RPC_LIMITS');
+  const importTool={name:'pob_import_build',description:'Calculate caller-supplied PoB XML or native compressed share code offline in a disposable isolated engine. No URL fetch, file save or raw payload echo. Use format code for long XML compressed locally. Repeat the same payload to compare experiments.',
+    annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{
+      input:{type:'string',minLength:1,maxLength:MAX_IMPORT_INPUT_BYTES},format:{enum:['xml','code']},query:querySchema,
+      ...(experimentsEnabled?{changes:experimentTool.inputSchema.properties.changes}:{})
+    },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{})}};
+  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[])];
+  let activeRpc=0;
   return async(req,res)=>{
+    let admitted=false;
     const send=(status,body,headers={})=>{
+      if(res.destroyed||res.writableEnded)return;
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8',
         'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});
       res.end(body===null?'':JSON.stringify(body));
     };
     try{
       if(req.method==='GET'&&req.url==='/health')
-        return send(200,{status:'alive',engine:'not_probed',tool_mode:'read_only'});
+        return send(200,{status:'alive',engine:'not_probed',tool_mode:experimentsEnabled?'isolated_experiments':'read_only'});
       if(req.url!=='/mcp')return send(404,{error:'NOT_FOUND'});
       if(req.method!=='POST')return send(405,{error:'METHOD_NOT_ALLOWED'},{Allow:'POST'});
       if(!authorized(req.headers.authorization,token))return send(401,{error:'UNAUTHORIZED'});
@@ -40,22 +60,34 @@ export function createHandler({lab,token,allowedOrigin=''}) {
       // If present, it must equal the explicitly configured origin.
       if(req.headers.origin && req.headers.origin!==allowedOrigin)
         return send(403,{error:'ORIGIN_NOT_ALLOWED'});
+      // Bound the number of accepted bodies and in-flight operations together.
+      // A disconnected client does not release admission until its work ends.
+      if(activeRpc>=maxActiveRpc)return send(503,{error:'RPC_BUSY'},{Connection:'close'});
+      activeRpc++;admitted=true;
+      if(Number(req.headers['content-length'])>MAX_RPC_BYTES)
+        return send(413,{error:'BODY_TOO_LARGE'},{Connection:'close'});
       let bytes=0;
       const chunks=[];
-      for await(const chunk of req){
-        bytes+=chunk.length;
-        if(bytes>65536)return send(413,{error:'BODY_TOO_LARGE'});
-        chunks.push(chunk);
-      }
+      // Absolute body deadline, not a resettable inactivity timeout. Close a
+      // stalled connection rather than leaving a request/engine slot occupied.
+      const bodyTimer=setTimeout(()=>req.destroy(),bodyDeadlineMs);
+      try{
+        for await(const chunk of req.iterator({destroyOnReturn:false})){
+          bytes+=chunk.length;
+          if(bytes>MAX_RPC_BYTES)return send(413,{error:'BODY_TOO_LARGE'},{Connection:'close'});
+          chunks.push(chunk);
+        }
+      }finally{clearTimeout(bodyTimer);}
+      if(!req.complete||req.aborted||res.destroyed)return;
       let msg;
-      try{msg=JSON.parse(Buffer.concat(chunks).toString('utf8'));}
+      try{msg=decodeRpcBody(Buffer.concat(chunks));}
       catch{return send(400,{error:'INVALID_JSON'});}
       if(!isObject(msg)||msg.jsonrpc!=='2.0'||typeof msg.method!=='string'||
          !methodNames.has(msg.method))
         return send(400,{error:'INVALID_JSON_RPC'});
       if(msg.method==='notifications/initialized'&&msg.id===undefined)
         return send(202,null);
-      if(msg.id===undefined||!(typeof msg.id==='string'||typeof msg.id==='number'))
+      if(!validRpcId(msg.id))
         return send(400,{error:'INVALID_REQUEST_ID'});
       const rpcHeaders={'MCP-Protocol-Version':'2025-03-26'};
       const ok=result=>send(200,{jsonrpc:'2.0',id:msg.id,result},rpcHeaders);
@@ -65,23 +97,26 @@ export function createHandler({lab,token,allowedOrigin=''}) {
         return ok({protocolVersion:'2025-03-26',capabilities:{tools:{}},
           serverInfo:{name:'pob-lab-readonly',version:'0.2.0'}});
       if(msg.method==='ping')return ok({});
-      if(msg.method==='tools/list')return ok({tools});
+      if(msg.method==='tools/list')return ok({tools:activeTools});
       if(msg.method!=='tools/call')return err(-32601,'METHOD_NOT_FOUND');
       // MCP clients may attach protocol-level _meta (e.g. progressToken)
       // to tools/call params. It is NOT a tool argument and is ignored.
       // Keep the tool input strict, including no arbitrary tool names/paths.
       if(!noExtra(msg.params,['name','arguments','_meta'])||
         typeof msg.params.name!=='string'||
-        !isObject(msg.params.arguments??{})||
+        (msg.params.arguments!==undefined&&!isObject(msg.params.arguments))||
         (msg.params._meta!==undefined&&
           msg.params._meta!==null&&!isObject(msg.params._meta)))
         return err(-32602,'INVALID_TOOL_PARAMETERS_ENVELOPE');
       const {name}=msg.params, args=msg.params.arguments??{};
-      if(!tools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
+      if(!activeTools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
       if(name==='pob_status'||name==='pob_list_builds'){
         if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='pob_import_build'){
+        if(!noExtra(args,experimentsEnabled?['input','format','query','changes']:['input','format','query'])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
+          (args.changes!==undefined&&(!Array.isArray(args.changes)||args.query!==undefined)))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else{
-        if(!noExtra(args,['build_name'])||typeof args.build_name!=='string')
+        if(!noExtra(args,name==='pob_simulate'?['build_name','changes']:['build_name','query'])||typeof args.build_name!=='string'||(name==='pob_simulate'&&!Array.isArray(args.changes)))
           return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
         try{safeBuildName(args.build_name);}
         catch{return err(-32602,'INVALID_BUILD_NAME');}
@@ -90,7 +125,9 @@ export function createHandler({lab,token,allowedOrigin=''}) {
         let result;
         if(name==='pob_status')result=lab.status();
         else if(name==='pob_list_builds')result={builds:await lab.list()};
-        else result=await lab.inspect(args.build_name);
+        else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
+        else if(name==='pob_import_build')result=await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
+        else {validateQuery(args.query);result=await lab.inspect(args.build_name,args.query);}
         // MCP text content does not include internal paths/secrets/raw item mod
         // text from PoB; inspectPinnedXml already restricts returned fields.
         return ok({content:[{type:'text',text:JSON.stringify(result)}]});
@@ -100,9 +137,10 @@ export function createHandler({lab,token,allowedOrigin=''}) {
         return ok({isError:true,content:[{type:'text',text:safe}]});
       }
     }catch{
+      if(res.destroyed||req.aborted)return;
       if(!res.headersSent)return send(500,{error:'SERVER_ERROR'});
       res.end();
-    }
+    }finally{if(admitted)activeRpc--;}
   };
 }
 export function configFromEnv(env=process.env){
@@ -118,7 +156,7 @@ export function configFromEnv(env=process.env){
     upstreamRoot:env.POBLAB_UPSTREAM_ROOT,
     pobPath:env.POB_PATH,pobCmd:env.POB_CMD,
     compatLoader:env.POBLAB_COMPAT_LOADER,
-    luaEnabled:true,approvedEngine:'',readOnlyBridge:true
+    luaEnabled:true,approvedEngine:'',readOnlyBridge:true,experimentsEnabled:env.POBLAB_ENABLE_EXPERIMENTS==='true',importsEnabled:env.POBLAB_ENABLE_IMPORTS==='true'
   };
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
@@ -126,10 +164,13 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const port=Number(process.env.POBLAB_PORT||8765);
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
-  const server=http.createServer(createHandler({
-    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||''
+  // Bound incomplete headers and bodies at the actual loopback server too.
+  // requestTimeout covers reception, not the duration of a PoB calculation.
+  const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
+    connectionsCheckingInterval:1000},createHandler({
+    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled
   }));
   server.listen(port,'127.0.0.1',()=>{
-    console.log('PoB Lab secure READ-ONLY MCP on 127.0.0.1:'+port+'; no simulation tools exposed');
+    console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
   });
 }

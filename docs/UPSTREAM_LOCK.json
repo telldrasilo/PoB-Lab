@@ -1,12 +1,12 @@
 {
-  "note": "2026-11-12 pinned sources; official LuaJIT v2.1 source supports compound assignments. Headless PoB and 3.30 parity unverified.",
+  "note": "3.30 upgrade candidate: official PoB v2.68.1 and upstream item parser/batch changes from 2026-11-15. Windows headless acceptance and GUI parity pending.",
   "pob_mcp": {
     "url": "https://github.com/ianderse/pob-mcp.git",
-    "commit": "67c3404fc6062bcfe3f690073ec25fd0daa454de"
+    "commit": "1acd6d830011c559ec13831384c32fd89f770676"
   },
   "pob_engine": {
     "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding.git",
-    "commit": "a69391d6daaaea1aaf8054668a094aad88dd7eaa"
+    "commit": "a41fec6c20f822a658ae5df1273e8c69d5969bac"
   },
   "luajit": {
     "url": "https://github.com/LuaJIT/LuaJIT.git",

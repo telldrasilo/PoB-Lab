@@ -2,24 +2,14 @@ name: Real headless PoB (Windows)
 
 on:
   pull_request:
-    paths:
-      - 'scripts/lua/**'
-      - 'scripts/smoke-headless.ps1'
-      - 'scripts/test-headless-header.mjs'
-      - 'scripts/capture-parity.*'
-      - 'scripts/run-experiments.mjs'
-      - 'scripts/measure-gem-trials.mjs'
-      - 'scripts/create-gem-trial-fixture.mjs'
-      - 'scripts/inspect-inventory.mjs'
-      - 'scripts/lib/audit-candidates.mjs'
-      - 'src/lab.mjs'
-      - 'src/read-engine.mjs'
-      - 'src/server.mjs'
-      - 'scripts/verify-readonly-mcp.mjs'
-      - 'scripts/start-readonly-mcp.ps1'
-      - 'scripts/start-graphite-tunnel.ps1'
-      - '.github/workflows/engine-smoke.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
+
+# Cancel superseded PR runs only; non-PR runs have unique groups. Cancellation is not PASS.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   headless-windows:
@@ -29,9 +19,13 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify actual Node to PowerShell ACL lifecycle
+        run: node.exe ./scripts/verify-windows-acl-process.mjs
       - name: Verify isolated gateway tests
         run: npm.cmd run check
       - name: Prepare pinned PoB and pob-mcp
@@ -40,15 +34,40 @@ jobs:
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-upstream.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Upstream preparation failed' }
       - name: Build pinned LuaJIT on Windows (PowerShell 5.1)
+        id: build_luajit
         shell: pwsh
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-luajit.ps1
           if ($LASTEXITCODE -ne 0) { throw 'LuaJIT build/PoB syntax check failed' }
+      - name: Verify current tree Bloodline catalog and isolated selection
+        shell: pwsh
+        run: |
+          $env:POB_PATH = (Resolve-Path .\vendor\PathOfBuilding\src).Path
+          $env:POB_CMD = (Resolve-Path .\vendor\lua-cli\luajit.exe).Path
+          $env:POBLAB_UPSTREAM_ROOT = (Resolve-Path .\vendor\pob-mcp).Path
+          $env:POE_TRADE_ENABLED = 'false'
+          $env:LUA_INIT = '@' + (Resolve-Path .\scripts\lua\headless-compat.lua).Path
+          $env:Path = (Resolve-Path .\vendor\lua-cli).Path + ';' + (Resolve-Path .\vendor\PathOfBuilding\runtime).Path + ';' + $env:Path
+          node.exe .\scripts\verify-current-tree.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Current tree Bloodline smoke failed' }
       - name: Run real upstream bridge smoke on frozen PoB
+        if: ${{ !cancelled() && steps.build_luajit.conclusion == 'success' }}
         shell: pwsh
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-headless.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Real PoB bridge smoke failed' }
+      - name: Verify two real allocated masteries on current tree
+        if: ${{ !cancelled() && steps.build_luajit.conclusion == 'success' }}
+        shell: pwsh
+        run: |
+          $env:POB_PATH = (Resolve-Path .\vendor\PathOfBuilding\src).Path
+          $env:POB_CMD = (Resolve-Path .\vendor\lua-cli\luajit.exe).Path
+          $env:POBLAB_UPSTREAM_ROOT = (Resolve-Path .\vendor\pob-mcp).Path
+          $env:POE_TRADE_ENABLED = 'false'
+          $env:LUA_INIT = '@' + (Resolve-Path .\scripts\lua\headless-compat.lua).Path
+          $env:Path = (Resolve-Path .\vendor\lua-cli).Path + ';' + (Resolve-Path .\vendor\PathOfBuilding\runtime).Path + ';' + $env:Path
+          node.exe .\scripts\verify-current-masteries.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Current tree mastery smoke failed' }
       - name: Capture read-only parity baseline from upstream test XML
         shell: pwsh
         run: |

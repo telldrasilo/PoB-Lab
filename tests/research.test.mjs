@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateQuery,research} from '../src/research.mjs';
+import {validateExperiment} from '../src/simulation.mjs';
+test('strict bounded research contract',()=>{
+ for(const q of [{path:'x'},{stat_fields:['__proto__']},{stat_fields:['Life','Life']},{node_search:{keyword:'',limit:500}},{ailments:'true'}])assert.throws(()=>validateQuery(q));
+ assert.deepEqual(validateQuery({node_search:{keyword:'life',limit:20}}),{node_search:{keyword:'life',limit:20}});
+});
+test('numeric query returns missing as null and strips nonnumeric values',async()=>{
+ assert.deepEqual(await research({}, {Life:123,Secret:'never'}, {stat_fields:['Life','Missing','Secret']}),{stats:{Life:123,Missing:null,Secret:null}});
+});
+test('node query returns bounded projected nodes',async()=>{
+ const c={searchNodes:async()=>[{id:1,name:'Life',type:'notable',stats:['life'],allocated:false,raw:'do not expose'}]};
+ const r=await research(c,{}, {node_search:{keyword:'Life'}});
+ assert.equal(r.nodes[0].id,1);assert.ok(!JSON.stringify(r).includes('raw'));
+});
+test('expanded config and gem allowlist',()=>{
+ assert.equal(validateExperiment([{type:'set_config',key:'enemyIsBoss',value:'Uber'}])[0].config.enemyIsBoss,'Uber');
+ assert.equal(validateExperiment([{type:'set_gem_level',groupIndex:1,gemIndex:1,level:20}])[0].level,20);
+ assert.throws(()=>validateExperiment([{type:'set_config',key:'enemyIsBoss',value:'Fake'}]));
+ assert.throws(()=>validateExperiment([{type:'set_gem_quality',groupIndex:1,gemIndex:1,quality:24}]));
+});
+
+test('tree paths are bounded, exact-order, fail-closed engine observations',async()=>{
+ for(const q of [{tree_paths:[]},{tree_paths:[1,1]},{tree_paths:[65536]},{tree_paths:['1']},{tree_paths:Array(13).fill(1)}])assert.throws(()=>validateQuery(q),/INVALID_TREE_PATH_QUERY/);
+ const ids=[42,43,44],rows=[{nodeId:42,status:'ENGINE_PATH_OBSERVED',pathIds:[42,12,13],requiredIds:[42,13],cost:2,requiresMasterySelection:true,raw:'private'},{nodeId:43,status:'ALREADY_ALLOCATED',pathIds:{},requiredIds:{},cost:0,requiresMasterySelection:false},{nodeId:44,status:'UNKNOWN_NODE'}];
+ const out=(await research({treePaths:async()=>rows},{},{tree_paths:ids})).tree_paths;
+ assert.equal(out.paths[0].point_cost,2);assert.deepEqual(out.paths[0].required_node_ids,[42,13]);assert.equal(out.paths[1].point_cost,0);assert.equal(out.paths[2].point_cost,null);assert.ok(!JSON.stringify(out).includes('private'));
+ for(const bad of [{...rows[0],cost:3},{...rows[0],pathIds:[12,42]},{...rows[0],requiredIds:[42,99]},{...rows[0],nodeId:43},{...rows[0],status:'fake'}])await assert.rejects(()=>research({treePaths:async()=>[bad,...rows.slice(1)]},{},{tree_paths:ids}),/INVALID_TREE_PATH_RESULT/);
+});
+
+test('cluster graph research exposes only bounded generated nodes and socket identity',async()=>{
+ const q={cluster_graphs:true},n={id:65536,name:'Life',type:'Normal',allocated:true,stats:['4% increased maximum Life'],links:[123],raw:'private'},g={socketNodeId:123,baseName:'Small Cluster Jewel',size:'Small',nodes:[n]};
+ const raw={outerSockets:[{nodeId:123,allocated:true,occupied:true}],graphs:[g]};
+ const items=[{slot:'Jewel 123',id:1,baseName:'Small Cluster Jewel',canonicalRaw:'synthetic jewel raw'}];
+ const r=(await research({clusterGraphs:async()=>raw,getItems:async()=>items},{},q)).cluster_graphs;
+ assert.equal(r.graphs[0].nodes[0].id,65536);assert.equal(r.outer_sockets[0].occupied,true);assert.ok(!JSON.stringify(r).includes('private'));
+ assert.deepEqual((await research({clusterGraphs:async()=>({outerSockets:{},graphs:{}}),getItems:async()=>[]},{},q)).cluster_graphs.graphs,[]);
+ for(const bad of [{...raw,graphs:[g,g]},{...raw,graphs:[{...g,nodes:[n,n]}]},{...raw,graphs:[{...g,baseName:'wrong'}]},{...raw,graphs:[{...g,nodes:[{...n,links:[0]}]}]},{...raw,outerSockets:[{nodeId:0,allocated:true,occupied:true}]}])await assert.rejects(()=>research({clusterGraphs:async()=>bad,getItems:async()=>items},{},q),/INVALID_CLUSTER_GRAPH_RESULT/);
+ assert.match(r.graph_tokens[123],/^[a-f0-9]{64}$/);
+ const changed=(await research({clusterGraphs:async()=>raw,getItems:async()=>[{...items[0],canonicalRaw:'different jewel'}]},{},q)).cluster_graphs;
+ assert.notEqual(changed.graph_tokens[123],r.graph_tokens[123]);
+ await assert.rejects(()=>research({clusterGraphs:async()=>raw,getItems:async()=>[]},{},q),/LAB_CLUSTER_ITEM_READBACK/);
+ assert.throws(()=>validateQuery({cluster_graphs:1}),/INVALID_RESEARCH_QUERY/);
+});

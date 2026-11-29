@@ -1,0 +1,10 @@
+{
+  "note": "Linux-only native lua-utf8 dependency. PoB's exact pinned Dockerfile uses luautf8 0.1.6-1; tag 0.1.6 resolved to this commit. Existing UPSTREAM_LOCK.json unchanged.",
+  "luautf8": {
+    "url": "https://github.com/starwing/luautf8.git",
+    "commit": "1bb70d45208d4033dcc75efee968be70534dd3ab",
+    "version": "0.1.6",
+    "lutf8lib_blob": "eda1c2f78617ef60587e274d08c6ae864f75e2ca",
+    "unidata_blob": "aae22526b081c1f3f8c6adfc94c666f66778264e"
+  }
+}

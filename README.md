@@ -1,14 +1,22 @@
 # PoB Lab — лаборатория билдов Path of Exile 1
 
-**Статус 12.11.2026:** настоящий PoB и GUI-паритет основных показателей проверены на Hierophant 97, локальные эксперименты и инвентаризация прошли. Готовится приватный read-only MCP по **уже установленному Graphite tunnel-client**. Удалённый вызов из ChatGPT и PoE 3.30 пока не проверены.
+**Статус 29.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), режим стабилизации релиза 0.2.0, граница функциональности `208a2f2`. Последняя завершённая полная Linux-регрессия `a31fbb5`: [165/165 UNIT](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457570/job/141366852255), [реальный PoB и независимый реимпорт PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457683/job/141366853020). Windows на текущем коде ещё не проверен; исторический Windows PASS `11566e3` не переносится на новую ревизию. GUI/LIVE остаются отдельными этапами. [Релизная приёмка](docs/RELEASE_STABILIZATION.md), [состояние](DEVELOPMENT_STATE.md). Не сливать и не развёртывать без отдельного разрешения.
+
+Ранее, 12.11.2026, на прежней версии были проверены основные GUI/headless показатели Hierophant 97 и локальные эксперименты. Приведённые ниже исторические операторские инструкции не являются разрешением на обновление установленного сервера.
 
 **Цель:** задания из ChatGPT → сохранённый Path of Building → эксперименты с временной копией → расчёты настоящим движком PoB → сравнение вариантов.
 
 ## Архитектура
 
-ChatGPT private plugin → существующий аутентифицированный туннель → Node.js 22 gateway на 127.0.0.1:8765 → ianderse/pob-mcp (stdio) → stock Path of Building Community Fork + совместимый Lua CLI.
+ChatGPT private plugin → существующий аутентифицированный туннель → Node.js 22 gateway на 127.0.0.1:8765 → pinned `PoBLuaApiClient` (из ianderse/pob-mcp) → временный headless-процесс Path of Building Community Fork + совместимый Lua CLI.
 
-**Текущий режим подключения публикует только три read-only инструмента:** `pob_status`, `pob_list_builds`, `pob_inspect_build`. `pob_simulate` остаётся внутренней функцией прототипа и не доступен ChatGPT. Исходные XML никогда не перезаписываются.
+**Контракт черновой ветки:** по умолчанию три read-only инструмента: `pob_status`, `pob_list_builds`, `pob_inspect_build`. Явный локальный флаг `-EnableExperiments` добавляет `pob_simulate` (1–8 разрешённых изменений только в изолированном процессе, без сохранения). Это не подтверждение доступности четвёртого инструмента в установленном плагине. Приватное сохранение/список/проверка вариантов существуют только как внутренние методы за отдельными флагами, не как MCP API; см. [SAFE_EXPORT_330](docs/SAFE_EXPORT_330.md). Исходные XML не перезаписываются.
+
+**Импорт внешнего билда (#39, черновик):** отдельный локальный флаг `-EnableImports` включает `pob_import_build` (XML или native PoB export code). `-EnableExperiments` дополнительно разрешает те же ограниченные изменения в копии импортированного билда. Без сетевых URL, сохранения в Builds и изменения оригинала. Подготовка и приёмка: [IMPORT_ACCEPTANCE](docs/IMPORT_ACCEPTANCE.md).
+
+## CI: отдельная Ubuntu VM и Windows
+
+Linux UNIT для активного PR #30 выполняется на `pob-linux-ci` (Hyper-V, Ubuntu Server 26.04.1 LTS, 6 vCPU, 8 ГБ фиксированной RAM, динамический VHDX 50 ГБ). GitHub Runner работает как systemd-служба от `pobrunner`; открытые SSH/PowerShell/VMConnect не нужны. Windows UNIT и реальный headless остаются на `windows-latest`. Реальный Linux headless и независимый реимпорт подтверждены на предыдущих ревизиях; текущий кандидат требует собственных результатов. CI не заменяет локальный Windows MCP и его туннель, не использует пользовательские XML и не развёртывает код. [Эксплуатация, диагностика и стратегия CI](docs/CI_INFRASTRUCTURE.md).
 
 ## Windows: подготовка
 
@@ -19,7 +27,7 @@ ChatGPT private plugin → существующий аутентифициров
 5. **Уже выполнено:** закреплённый LuaJIT собран и проверен локально; реальные вычисления на билде Hierophant 97 сверены с графическим PoB по основным характеристикам.
 6. **Для первой интеграции не устанавливай `POBLAB_APPROVED_ENGINE`.** Вместо этого запускай `scripts/start-readonly-mcp.ps1` и существующий Graphite tunnel-client по инструкции ниже. Изменения PoB из ChatGPT пока запрещены.
 
-Команды установки и smoke-test на Windows выполнены владельцем; реальный сервер через туннель ещё не развёрнут. GitHub-коммит сам не обновляет локальный процесс.
+Исторические команды установки и smoke-test на Windows выполнены владельцем. Актуальная ревизия установленного сервера и контракта плагина не проверена в этой сессии; GitHub-коммит сам не обновляет локальный процесс.
 
 ## Windows: диагностика Lua (после успешной сборки)
 
@@ -188,6 +196,12 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-gr
 Настоящая доступность через ChatGPT и привязка приватного плагина будут проверены отдельно; локальный успех не означает, что туннель уже подключён.
 ## Основные документы
 
+- [Оперативное состояние разработки](DEVELOPMENT_STATE.md)
+- [CI: инфраструктура и операторский регламент](docs/CI_INFRASTRUCTURE.md)
+- [Модель ветвления, issues и выпуск](docs/REPOSITORY_WORKFLOW.md)
+- [Roadmap 3.30](docs/AUTONOMOUS_ROADMAP_330.md)
+- [Приватные варианты и безопасный реимпорт](docs/SAFE_EXPORT_330.md)
+
 - [Архитектура](docs/ARCHITECTURE.md)
 - [Безопасность](docs/SECURITY.md)
 - [Инструменты и схемы](docs/TOOL_CONTRACTS.md)
@@ -198,3 +212,9 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-gr
 - [Правила AGENTS](AGENTS.md)
 
 Third-party: [ianderse/pob-mcp](https://github.com/ianderse/pob-mcp) (GPL-3.0) и [Path of Building Community Fork](https://github.com/PathOfBuildingCommunity/PathOfBuilding) остаются отдельными зависимостями.
+
+## Лицензия
+
+Исходный код PoB-Lab — [GNU GPL v3 (GPL-3.0-only)](LICENSE). Лицензии и авторство зависимостей: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Открытая лицензия исходников не открывает локальный MCP, пользовательские билды, токены или туннель.
+
+For an explicitly enabled gateway, pass the same `-EnableExperiments` / `-EnableImports` flags to `scripts/start-graphite-tunnel.ps1`. The launcher requires the exact ordered catalog and rejects extra, missing or unexpected tools. No Graphite/WoW service changes.

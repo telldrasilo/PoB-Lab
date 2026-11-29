@@ -1,0 +1,29 @@
+$ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'lib\tunnel-tool-catalog.ps1')
+function Expect-Rejection([string[]]$Names,[bool]$Experiments,[bool]$Imports){
+  $rejected=$false
+  try{Assert-PobTunnelToolCatalog -Names $Names -EnableExperiments:$Experiments -EnableImports:$Imports | Out-Null}
+  catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
+  if(-not $rejected){throw 'Unsafe catalog accepted'}
+}
+$base=@('pob_status','pob_list_builds','pob_inspect_build')
+foreach($experiments in @($false,$true)){
+  foreach($imports in @($false,$true)){
+    $names=@($base)
+    if($experiments){$names+='pob_simulate'}
+    if($imports){$names+='pob_import_build'}
+    $actual=Assert-PobTunnelToolCatalog -Names $names -EnableExperiments:$experiments -EnableImports:$imports
+    if($actual -cne ($names -join ',')){throw 'Expected catalog not accepted'}
+    Expect-Rejection ($names+@('pob_export')) $experiments $imports
+    Expect-Rejection ($names+@($names[-1])) $experiments $imports
+    Expect-Rejection ($names[1..($names.Count-1)]) $experiments $imports
+    $reordered=@($names);$reordered[0]=$names[1];$reordered[1]=$names[0]
+    Expect-Rejection $reordered $experiments $imports
+    $case=@($names);$case[0]='POB_STATUS'
+    Expect-Rejection $case $experiments $imports
+    if(-not $experiments){Expect-Rejection ($names+@('pob_simulate')) $experiments $imports}
+    if(-not $imports){Expect-Rejection ($names+@('pob_import_build')) $experiments $imports}
+  }
+}
+Expect-Rejection @('pob_status,pob_list_builds','pob_inspect_build') $false $false
+Write-Host 'WINDOWS_TUNNEL_EXACT_CATALOG_MATRIX_PASSED'

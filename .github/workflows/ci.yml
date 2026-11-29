@@ -3,11 +3,26 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel superseded PR runs only; non-PR runs have unique groups. Cancellation is not PASS.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -16,10 +31,26 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify exact tunnel catalog opt-in matrix (PowerShell 5.1)
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-tunnel-tool-catalog.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Tunnel catalog acceptance failed' }
+      - name: Verify actual Node to PowerShell ACL lifecycle
+        run: node.exe ./scripts/verify-windows-acl-process.mjs
+      - name: Real Windows junction and ACL storage acceptance
+        run: node.exe ./scripts/verify-windows-storage.mjs
       - run: npm run check
+      - name: Verify protected file creation without overwrite (PowerShell 5.1)
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-private-file.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Private file acceptance failed' }
       - name: Vendor checkout recovery regression
         shell: pwsh
         run: ./scripts/test-vendor-checkout.ps1

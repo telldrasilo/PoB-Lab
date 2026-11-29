@@ -1,1 +1,15 @@
-{"name":"pob-lab","private":true,"version":"0.1.0","type":"module","engines":{"node":">=22"},"scripts":{"start":"node src/server.mjs","test":"node --test tests/*.test.mjs","check":"node --check src/server.mjs && node --check src/lab.mjs && node --check src/item-signals.mjs && node --check src/upstream.mjs && node --test tests/*.test.mjs"}}
+{
+  "name": "pob-lab",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "version": "0.2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check-source.mjs && node --test tests/*.test.mjs"
+  }
+}
