@@ -121,3 +121,10 @@ test('auxiliary group edit contract is bounded and mode-specific',()=>{
  assert.throws(()=>validateExperiment([op,{...op,groupIndex:4}]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
  assert.throws(()=>validateExperiment([op,{type:'set_level',level:90}]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
 });
+
+test('main skill selection is explicit, bounded, and standalone',()=>{
+ const op={type:'select_main_skill',groupIndex:2,skillIndex:1,expectedName:'Ice Spear',skillPart:2};
+ assert.deepEqual(validateExperiment([op]),[op]);
+ for(const bad of [{...op,groupIndex:33},{...op,skillIndex:0},{...op,skillPart:-1},{...op,skillPart:33},{...op,expectedName:''},{...op,expectedName:' Ice Spear'},{...op,extra:true}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,equip]),/MAIN_SKILL_SELECTION_MUST_BE_STANDALONE/);
+});

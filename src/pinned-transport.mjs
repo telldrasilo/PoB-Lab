@@ -36,7 +36,7 @@ function actionError(action,message){
   if(/batch item slot incompatible/i.test(message))return err('batch item slot incompatible');
  }
  if(action==='set_tree'&&['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET','LAB_CLUSTER_VERSION_UNSUPPORTED','LAB_CLUSTER_ALLOCATION_INVALID','LAB_CLUSTER_DISCONNECTED','LAB_CLUSTER_ALLOCATION_READBACK','LAB_CLUSTER_REFUND_DEPENDENCY','LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH','LAB_UNEQUIP_SLOT_INVALID','LAB_UNEQUIP_SLOT_EMPTY','LAB_UNEQUIP_CALC_FAILED'].includes(message))return err(message);
- if(action==='set_gem_level'&&['LAB_GEM_GROUP_INVALID','LAB_GEM_NAME_AMBIGUOUS','LAB_GEM_NOT_AVAILABLE','LAB_GEM_READBACK_MISMATCH','LAB_GEM_MAIN_SKILL_MISMATCH','LAB_GEM_AUX_SELECTED'].includes(message))return err(message);
+ if(action==='set_gem_level'&&['LAB_GEM_GROUP_INVALID','LAB_GEM_NAME_AMBIGUOUS','LAB_GEM_NOT_AVAILABLE','LAB_GEM_READBACK_MISMATCH','LAB_GEM_MAIN_SKILL_MISMATCH','LAB_GEM_AUX_SELECTED','LAB_SKILL_SELECTION_INVALID','LAB_SKILL_PART_INVALID','LAB_SKILL_SELECTION_READBACK'].includes(message))return err(message);
  return err('BRIDGE_ACTION_FAILED');
 }
 
@@ -157,7 +157,16 @@ export class PinnedTransport {
  exportFullStats(){return this.#value('export_full_stats',undefined,'stats');}
  getTree(){return this.#value('get_tree',undefined,'tree');}
  getItems(){return this.#value('get_items',undefined,'items');}
- getSkills(){return this.#value('get_skills',undefined,'skills');}
+ async getSkills(){
+  const result=await this.#value('get_skills',undefined,'skills');
+  if(!object(result))throw err('BRIDGE_INVALID_RESPONSE');
+  if(result.selectionOptions===undefined)return result;
+  const luaArray=x=>Array.isArray(x)?x:object(x)&&Object.keys(x).length===0?[]:(()=>{throw err('BRIDGE_INVALID_RESPONSE');})();
+  return {...result,selectionOptions:luaArray(result.selectionOptions).map(o=>{
+   if(!object(o))throw err('BRIDGE_INVALID_RESPONSE');
+   return {...o,parts:luaArray(o.parts)};
+  })};
+ }
  getConfig(){return this.#value('get_config',undefined,'config');}
  listSpecs(){return this.#value('list_specs',undefined,'result');}
  listItemSets(){return this.#value('list_item_sets',undefined,'result');}
@@ -168,6 +177,7 @@ export class PinnedTransport {
  parseItem(text){return this.#value('parse_item',{text},'item');}
  batchModify(changes){return this.#value('batch_modify',{changes},'result');}
  async setGemLevel(params){await this.#call('set_gem_level',params);}
+ async selectMainSkill({groupIndex,skillIndex,expectedName,skillPart}){await this.#call('set_gem_level',{pobLabSelectMainSkill:true,groupIndex,skillIndex,expectedName,skillPart});}
  async editAuxGemGroup({mode,groupIndex,gems,slot}){await this.#call('set_gem_level',{pobLabAuxGroup:true,mode,groupIndex,gems,slot});}
  async replaceGemGroup({groupIndex,gems}){await this.#call('set_gem_level',{pobLabReplaceGroup:true,groupIndex,gems});}
  async setGemQuality(params){await this.#call('set_gem_quality',params);}

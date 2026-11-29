@@ -336,6 +336,25 @@ try{
  await assert.rejects(()=>simulatePinnedXml({xml:withAura._internal_export_xml,config,scratchDir:normal,changes:[{type:aura.type,mode:'remove',groupIndex:groupOp.groupIndex}]}),/LAB_GEM_AUX_SELECTED/);
  await assert.rejects(()=>simulatePinnedXml({xml:groupResult._internal_export_xml,config,scratchDir:normal,changes:[{...aura,gems:[gem('Not A Real Gem',1,0)]}]}),/LAB_GEM_NOT_AVAILABLE/);
  console.log('REAL_AUX_GEM_CREATE_REPLACE_REMOVE_REIMPORT_PASSED');
+ const spearGroup=await simulatePinnedXml({xml:groupResult._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{...aura,gems:[gem('Ice Spear',1,0)]}]});
+ const spearInspection=await inspectPinnedXml({xml:spearGroup._internal_export_xml,sourceName:'public-skill-selection.xml',config,scratchDir:normal});
+ const spearOption=spearInspection.skillSelectionOptions.find(o=>o.groupIndex===auxIndex&&o.name==='Ice Spear'&&o.selectable);
+ assert.ok(spearOption&&spearOption.parts.length>1,'Expected actual pinned Ice Spear multipart catalogue');
+ const spearSelect={type:'select_main_skill',groupIndex:auxIndex,skillIndex:spearOption.skillIndex,expectedName:spearOption.name,skillPart:spearOption.parts[1].index};
+ const spearSelected=await simulatePinnedXml({xml:spearGroup._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[spearSelect]});
+ assert.equal(spearSelected.evidence[0].effectiveMainSkill,'Ice Spear');
+ assert.equal(spearSelected.evidence[0].skillPart,spearSelect.skillPart);
+ assert.equal(spearSelected.evidence[0].skillPartName,spearOption.parts[1].name);
+ assert.equal(spearSelected.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const spearFirst=await simulatePinnedXml({xml:spearSelected._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{...spearSelect,skillPart:spearOption.parts[0].index}]});
+ assert.equal(spearFirst.evidence[0].skillPart,spearOption.parts[0].index);
+ assert.equal(spearFirst.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ await assert.rejects(()=>simulatePinnedXml({xml:spearGroup._internal_export_xml,config,scratchDir:normal,changes:[{...spearSelect,skillPart:0}]}),/LAB_SKILL_PART_INVALID/);
+ await assert.rejects(()=>simulatePinnedXml({xml:spearGroup._internal_export_xml,config,scratchDir:normal,changes:[{...spearSelect,expectedName:'Arc'}]}),/LAB_SKILL_SELECTION_INVALID/);
+ const backToFireball=await simulatePinnedXml({xml:spearSelected._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{type:'select_main_skill',groupIndex:lifeGroup,skillIndex:1,expectedName:'Fireball',skillPart:0}]});
+ assert.equal(backToFireball.evidence[0].effectiveMainSkill,'Fireball');
+ assert.equal(backToFireball.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ console.log('REAL_MAIN_SKILL_AND_MULTIPART_SELECTION_REIMPORT_PASSED');
  // All three change families on a single immutable source, with the main
  // group selected only after the equipment and passive dependencies.
  const skillDual=await simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,captureXml:true,changes:[{type:'equip_item',slot:'Weapon 1',item_text:claw('Synthetic Main Claw')},{type:'equip_item',slot:'Weapon 2',item_text:claw('Synthetic Offhand Claw')}]});

@@ -229,3 +229,18 @@ export function assertAuxGroupEdit(before,after,op){
  }
  return next;
 }
+
+export function assertMainSkillSelection(before,after,op){
+ const fail=()=>{throw Error('LAB_SKILL_SELECTION_READBACK');};
+ if(!Array.isArray(before?.groups)||!Array.isArray(after?.groups)||before.groups.length!==after.groups.length||!Array.isArray(before.selectionOptions))fail();
+ const option=before.selectionOptions.find(x=>x.groupIndex===op.groupIndex&&x.skillIndex===op.skillIndex);
+ if(!option||option.selectable!==true||option.name!==op.expectedName||!Array.isArray(option.parts))throw Error('LAB_SKILL_SELECTION_INVALID');
+ if(option.parts.length?!option.parts.some(p=>p.index===op.skillPart):op.skillPart!==0)throw Error('LAB_SKILL_PART_INVALID');
+ const target=after.groups.find(g=>g.index===op.groupIndex),main=after.effectiveMainSkill,calcs=after.effectiveCalcsSkill;
+ if(after.mainSocketGroup!==op.groupIndex||after.calcsSkillNumber!==op.groupIndex||target?.mainActiveSkill!==op.skillIndex||target.skills?.[op.skillIndex-1]!==op.expectedName||main?.name!==op.expectedName||(main.part??0)!==op.skillPart||calcs?.name!==op.expectedName||calcs.skillIndex!==op.skillIndex||(calcs.part??0)!==op.skillPart)fail();
+ if(op.skillPart&&main.partName!==option.parts.find(p=>p.index===op.skillPart).name)fail();
+ const stable=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))):x);
+ const project=g=>g.index===op.groupIndex?Object.fromEntries(Object.entries(g).filter(([k])=>k!=='mainActiveSkill')):g;
+ if(stable(before.groups.map(project))!==stable(after.groups.map(project)))fail();
+ return main;
+}

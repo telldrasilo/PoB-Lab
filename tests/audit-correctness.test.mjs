@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph,assertUnequipReadback,assertAuxGroupEdit} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph,assertUnequipReadback,assertAuxGroupEdit,assertMainSkillSelection} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -239,4 +239,18 @@ test('auxiliary gem group edit preserves main and all unrelated groups',()=>{
  assert.throws(()=>assertAuxGroupEdit(before,{...after,mainSocketGroup:2},op),/LAB_GEM_MAIN_SKILL_MISMATCH/);
  assert.throws(()=>assertAuxGroupEdit(before,{...after,groups:[{...main,skills:['Arc']},group]},op),/LAB_GEM_UNRELATED_GROUP_CHANGE/);
  assert.throws(()=>assertAuxGroupEdit(before,{...after,groups:[main,{...group,gems:[]}]},op),/LAB_GEM_READBACK_MISMATCH/);
+});
+
+test('main selection proves exact skill and part in MAIN and CALCS',()=>{
+ const group={index:1,mainActiveSkill:1,skills:['Ice Spear'],gems:[]};
+ const option={groupIndex:1,skillIndex:1,name:'Ice Spear',selectable:true,parts:[{index:1,name:'First Form'},{index:2,name:'Second Form'}]};
+ const before={groups:[group],selectionOptions:[option]};
+ const op={groupIndex:1,skillIndex:1,expectedName:'Ice Spear',skillPart:2};
+ const after={groups:[group],mainSocketGroup:1,calcsSkillNumber:1,effectiveMainSkill:{name:'Ice Spear',part:2,partName:'Second Form'},effectiveCalcsSkill:{name:'Ice Spear',part:2,skillIndex:1}};
+ assert.equal(assertMainSkillSelection(before,after,op),after.effectiveMainSkill);
+ assert.throws(()=>assertMainSkillSelection(before,after,{...op,skillPart:3}),/LAB_SKILL_PART_INVALID/);
+ assert.throws(()=>assertMainSkillSelection(before,after,{...op,expectedName:'Arc'}),/LAB_SKILL_SELECTION_INVALID/);
+ assert.throws(()=>assertMainSkillSelection(before,{...after,effectiveCalcsSkill:{...after.effectiveCalcsSkill,part:1}},op),/LAB_SKILL_SELECTION_READBACK/);
+ assert.throws(()=>assertMainSkillSelection(before,{...after,effectiveMainSkill:{...after.effectiveMainSkill,partName:'First Form'}},op),/LAB_SKILL_SELECTION_READBACK/);
+ assert.throws(()=>assertMainSkillSelection(before,{...after,groups:[{...group,gems:[{name:'Arc'}]}]},op),/LAB_SKILL_SELECTION_READBACK/);
 });

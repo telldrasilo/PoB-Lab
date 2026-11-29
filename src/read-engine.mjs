@@ -141,6 +141,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
         mainActiveSkillIndex:active?.mainActiveSkill??null,
         effectiveSkillName:baseline_context.effective_skill_name,skillPart:baseline_context.skill_part,
         skillPartName:baseline_context.skill_part_name,stageCount:baseline_context.skill_stage_count,mineCount:baseline_context.skill_mine_count},
+      skillSelectionOptions:array(skills.selectionOptions).slice(0,384).map(o=>({groupIndex:o.groupIndex,skillIndex:o.skillIndex,name:String(o.name??'').slice(0,100),selectable:o.selectable===true,parts:array(o.parts).slice(0,32).map(p=>({index:p.index,name:String(p.name??'').slice(0,100)}))})),
       socketGroups:groups,
       dps:dpsDetails(skills,full),
       research:await research(client,full,query,config.upstreamRoot),

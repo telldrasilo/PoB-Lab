@@ -5,7 +5,7 @@ import {PinnedTransport} from './pinned-transport.mjs';
 import {numericFields} from './read-engine.mjs';
 import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 import {prepareAdapter} from './adapter.mjs';
-import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph,assertUnequipReadback,assertAuxGroupEdit} from './measurement.mjs';
+import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph,assertUnequipReadback,assertAuxGroupEdit,assertMainSkillSelection} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
 import {projectClusterResearch,projectClusterGraphs,clusterGraphToken} from './research.mjs';
 import {digestObject,privateChanges} from './variant-provenance.mjs';
@@ -33,6 +33,7 @@ export function validateExperiment(changes) {
   const completeKinds=['replace_tree','equip_item','unequip_item','replace_gem_group','edit_aux_gem_group'];
   if(changes.some(x=>x?.type==='replace_tree')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('TREE_REPLACEMENT_COMBINATION_NOT_ALLOWED');
   if(changes.some(x=>x?.type==='unequip_item')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('UNEQUIP_COMBINATION_NOT_ALLOWED');
+  if(changes.some(x=>x?.type==='select_main_skill')&&changes.length!==1)throw Error('MAIN_SKILL_SELECTION_MUST_BE_STANDALONE');
   const auxGroups=changes.filter(x=>x?.type==='edit_aux_gem_group');
   if(auxGroups.length){
     const idx=changes.indexOf(auxGroups[0]);
@@ -66,6 +67,8 @@ export function validateExperiment(changes) {
       key='flask:'+x.index;op={type:'set_flask_active',index:x.index,active:x.active};
     }else if(x.type==='set_config'&&exact(x,['type','key','value'])&&validConfig(x.key,x.value)){
       key='config:'+x.key;op={type:'set_config',config:{[x.key]:x.value}};
+    }else if(x.type==='select_main_skill'&&exact(x,['type','groupIndex','skillIndex','expectedName','skillPart'])&&integer(x.groupIndex,1,32)&&integer(x.skillIndex,1,12)&&integer(x.skillPart,0,32)&&typeof x.expectedName==='string'&&x.expectedName.length>0&&Buffer.byteLength(x.expectedName,'utf8')<=100&&x.expectedName.trim()===x.expectedName&&!/[\x00-\x1f\x7f]/.test(x.expectedName)){
+      key='main-skill';op={...x};
     }else if(x.type==='edit_aux_gem_group'&&integer(x.groupIndex,1,32)&&(
       x.mode==='create'&&exact(x,['type','mode','groupIndex','slot','gems'])&&gemSlots.has(x.slot)&&validGems(x.gems)||
       x.mode==='replace'&&exact(x,['type','mode','groupIndex','gems'])&&validGems(x.gems)||
@@ -187,7 +190,14 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     let applied=0,pending=[];
     const flush=async()=>{if(pending.length){const r=await client.batchModify(pending);if(r?.applied!==pending.length)throw Error('INCOMPLETE_BATCH');applied+=r.applied;pending=[];}};
     for(const op of operations){
-      if(op.type==='edit_aux_gem_group'){
+      if(op.type==='select_main_skill'){
+        await flush();
+        await client.selectMainSkill(op);
+        assertMainSkillSelection(before.skills,await client.getSkills(),op);
+        assertTreeUnchanged(before.tree,await client.getTree());
+        assertUnrelatedEquipmentUnchanged(before.items,await client.getItems(),null);
+        applied++;
+      }else if(op.type==='edit_aux_gem_group'){
         await flush();
         const prior=await snapshot(client);
         if(digestObject(before.skills.groups)!==digestObject(prior.skills.groups))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
@@ -307,7 +317,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(/flask slot empty/i.test(message))throw Error('FLASK_SLOT_EMPTY');
     if(message==='batch item slot incompatible')throw Error('ITEM_SLOT_INCOMPATIBLE');
     if(['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET','LAB_CLUSTER_VERSION_UNSUPPORTED','LAB_CLUSTER_ALLOCATION_INVALID','LAB_CLUSTER_DISCONNECTED','LAB_CLUSTER_ALLOCATION_READBACK','LAB_CLUSTER_REFUND_DEPENDENCY','LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH','LAB_UNEQUIP_SLOT_INVALID','LAB_UNEQUIP_SLOT_EMPTY','LAB_UNEQUIP_CALC_FAILED'].includes(message))throw Error(message);
-    if(['LAB_GEM_GROUP_INVALID','LAB_GEM_NAME_AMBIGUOUS','LAB_GEM_NOT_AVAILABLE','LAB_GEM_READBACK_MISMATCH','LAB_GEM_MAIN_SKILL_MISMATCH','LAB_GEM_UNRELATED_GROUP_CHANGE','LAB_GEM_AUX_SELECTED'].includes(message))throw Error(message);
+    if(['LAB_GEM_GROUP_INVALID','LAB_GEM_NAME_AMBIGUOUS','LAB_GEM_NOT_AVAILABLE','LAB_GEM_READBACK_MISMATCH','LAB_GEM_MAIN_SKILL_MISMATCH','LAB_GEM_UNRELATED_GROUP_CHANGE','LAB_GEM_AUX_SELECTED','LAB_SKILL_SELECTION_INVALID','LAB_SKILL_PART_INVALID','LAB_SKILL_SELECTION_READBACK'].includes(message))throw Error(message);
     if(['TREE_UNREQUESTED_CHANGE','ITEM_UNREQUESTED_SLOT_CHANGE','ITEM_READBACK_MISMATCH','INCOMPLETE_BATCH','LAB_CLUSTER_GRAPH_READBACK_MISMATCH'].includes(message))throw Error(message);
     throw Error('ENGINE_BATCH_FAILED');
   }
@@ -320,6 +330,13 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
   const readbackSpecs=operations.some(op=>op.type==='select_spec')?await client.listSpecs():null;
   const readbackSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
   const evidence=operations.map(op=>{
+    if(op.type==='select_main_skill'){
+      const selection=assertMainSkillSelection(before.skills,after.skills,op);
+      assertTreeUnchanged(before.tree,after.tree);
+      assertUnrelatedEquipmentUnchanged(before.items,after.items,null);
+      if(after.info.level!==before.info.level||digestObject(before.config)!==digestObject(after.config)||digestObject(projectClusterGraphs(before.tree.clusterGraphs??[]))!==digestObject(projectClusterGraphs(after.tree.clusterGraphs??[])))throw Error('LAB_SKILL_SELECTION_READBACK');
+      return {type:op.type,groupIndex:op.groupIndex,skillIndex:op.skillIndex,effectiveMainSkill:short(selection.name),skillPart:selection.part??null,skillPartName:selection.partName??null,calcs_selection_verified:true};
+    }
     if(op.type==='edit_aux_gem_group'){
       const group=after.skills.groups.find(g=>g.index===op.groupIndex)??null;
       if(!auxEvidence||digestObject(group)!==digestObject(auxEvidence.group)||digestObject(after.skills)!==digestObject(expectedFinalSkills))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
