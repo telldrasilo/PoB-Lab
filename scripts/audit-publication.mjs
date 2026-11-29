@@ -65,7 +65,7 @@ function audit(){
    if(mode==='160000')flag('unreviewed_submodule',id);
   }
  }
- const result={status:findings.size?'REVIEW_REQUIRED':'NO_HEURISTIC_MATCHES',coverage:'LOCALLY_FETCHED_REACHABLE_GIT_OBJECTS_ONLY',objects:objects.length,blobs,commits,tags,root_trees:roots.size,bytes_examined:total,findings:[...findings].sort(([a],[b])=>a.localeCompare(b)).map(([category,set])=>({category,count:set.size,object_ids:[...set].sort().slice(0,30),sample_truncated:set.size>30}))};
+ const result={status:findings.size?'REVIEW_REQUIRED':'NO_HEURISTIC_MATCHES',coverage:'LOCALLY_FETCHED_REACHABLE_GIT_OBJECTS_ONLY',objects:objects.length,blobs,commits,tags,root_trees:roots.size,bytes_examined:total,findings:[...findings].sort(([a],[b])=>a.localeCompare(b)).map(([category,set])=>({category,count:set.size,object_ids:[...set].sort().slice(0,500),sample_truncated:set.size>500}))};
  console.log(JSON.stringify(result));
  if(findings.size)process.exitCode=2;
 }

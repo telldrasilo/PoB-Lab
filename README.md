@@ -212,3 +212,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-gr
 - [Правила AGENTS](AGENTS.md)
 
 Third-party: [ianderse/pob-mcp](https://github.com/ianderse/pob-mcp) (GPL-3.0) и [Path of Building Community Fork](https://github.com/PathOfBuildingCommunity/PathOfBuilding) остаются отдельными зависимостями.
+
+## Лицензия
+
+Исходный код PoB-Lab — [GNU GPL v3 (GPL-3.0-only)](LICENSE). Лицензии и авторство зависимостей: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Открытая лицензия исходников не открывает локальный MCP, пользовательские билды, токены или туннель.
