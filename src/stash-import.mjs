@@ -134,7 +134,7 @@ export function parsePoeViewRawCsv(input,meta){
  });
  const source_sha256=digest(input);
  const snapshot_id=digest(JSON.stringify({schema:1,source_sha256,provenance}));
- return {schema:1,source:'poe-view2-csv-rawjson',source_revision:'281abbd84b1c093adb9c8ac37c3280efabfbb4e9',
+ return {schema:1,source:'poe-view2-csv-rawjson',adapter_reference_revision:'281abbd84b1c093adb9c8ac37c3280efabfbb4e9',
   source_sha256,snapshot_id,provenance,observations:items.length,unknown_identity_count:items.filter(i=>i.item_id===null).length,items,
   limitations:['exporter-model-not-raw-api-attestation','tab-label-not-stable-id','nested-items-not-indexed','no-affix-resolution','no-resource-total-or-availability-claim']};
 }
