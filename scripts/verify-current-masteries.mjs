@@ -157,6 +157,34 @@ try{
  await assert.rejects(()=>clusterLab.simulateCandidate('Synthetic.xml',[{...alloc,nodeIds:[far.id]}]),/LAB_CLUSTER_DISCONNECTED/);
  assert.equal(await readFile(clusterFile,'utf8'),installed._internal_export_xml);
  console.log('REAL_CLUSTER_EXACT_PAID_ALLOCATION_AND_REIMPORT_PASSED');
+ // Refund only the requested connected leaf; an entrance refund alone
+ // must not silently remove its dependent paid node.
+ const refund={type:'refund_cluster',socketNodeId:outer.nodeId,graph_sha256:allocatedCluster.evidence[0].graph_sha256,nodeIds:[far.id]};
+ await assert.rejects(()=>simulatePinnedXml({xml:allocatedCluster._internal_export_xml,config,scratchDir:normal,changes:[{...refund,nodeIds:[entrance.id]}]}),/LAB_CLUSTER_REFUND_DEPENDENCY/);
+ await assert.rejects(()=>simulatePinnedXml({xml:allocatedCluster._internal_export_xml,config,scratchDir:normal,changes:[{...refund,graph_sha256:token}]}),/LAB_CLUSTER_GRAPH_STALE/);
+ const refunded=await simulatePinnedXml({xml:allocatedCluster._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[refund]});
+ assert.deepEqual(refunded.tree_diff,{added:[],removed:[far.id]});
+ assert.equal(refunded.point_budget_after.normal_used,refunded.point_budget_before.normal_used-1);
+ assert.ok(refunded.candidate.Life<refunded.baseline.Life);
+ assert.equal(refunded.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const refundedAll=await simulatePinnedXml({xml:allocatedCluster._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{...refund,nodeIds:[entrance.id,far.id]}]});
+ assert.deepEqual(refundedAll.evidence[0].graph,graph);
+ assert.equal(refundedAll.evidence[0].graph_sha256,token);
+ assert.equal(refundedAll.point_budget_after.normal_used,refundedAll.point_budget_before.normal_used-2);
+ assert.equal(refundedAll.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ console.log('REAL_CLUSTER_EXACT_REFUND_AND_REIMPORT_PASSED');
+ const remove={type:'remove_cluster',socketNodeId:outer.nodeId,graph_sha256:token};
+ await assert.rejects(()=>simulatePinnedXml({xml:allocatedCluster._internal_export_xml,config,scratchDir:normal,changes:[{...remove,graph_sha256:allocatedCluster.evidence[0].graph_sha256}]}),/LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH/);
+ const removed=await simulatePinnedXml({xml:refundedAll._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[remove]});
+ assert.deepEqual(removed.tree_diff,{added:[],removed:[]});
+ assert.equal(removed.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ const emptyCluster=(await inspectPinnedXml({xml:removed._internal_export_xml,sourceName:'public-removed-cluster.xml',config,scratchDir:normal,query:{cluster_graphs:true}})).research.cluster_graphs;
+ assert.deepEqual(emptyCluster.graphs,[]);
+ assert.equal(emptyCluster.outer_sockets.find(s=>s.nodeId===outer.nodeId).occupied,false);
+ const reinstalled=await simulatePinnedXml({xml:removed._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[clusterOp]});
+ assert.deepEqual(reinstalled.evidence[0].graph,graph);
+ assert.equal(reinstalled.evidence[0].graph_sha256,token);
+ console.log('REAL_CLUSTER_REMOVE_AND_REINSTALL_REIMPORT_PASSED');
  // Real nested graph: install a large cluster, pay for its socket and
  // insert a small cluster in that exact empty allocated socket.
  const largeOp={...clusterOp,item_text:['Rarity: NORMAL','Large Cluster Jewel','Item Level: 84','Implicits: 3','Adds 8 Passive Skills (enchant)','1 Added Passive Skill is a Jewel Socket (enchant)','Added Small Passive Skills grant: 12% increased Attack Damage while holding a Shield (enchant)'].join('\n')};
@@ -188,6 +216,11 @@ try{
  assert.ok(paidChild.candidate.Life>paidChild.baseline.Life);
  assert.equal(paidChild.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
  console.log('REAL_NESTED_CLUSTER_INSTALL_PAID_ALLOCATION_AND_REIMPORT_PASSED');
+ const clearChild=await simulatePinnedXml({xml:paidChild._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{...payChild,type:'refund_cluster',graph_sha256:paidChild.evidence[0].graph_sha256}]});
+ const removeChild=await simulatePinnedXml({xml:clearChild._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{type:'remove_cluster',socketNodeId:nestedSocket.id,graph_sha256:clearChild.evidence[0].graph_sha256}]});
+ assert.equal(removeChild.evidence[0].parent_graph_sha256,paidLarge.evidence[0].graph_sha256);
+ assert.equal(removeChild.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ console.log('REAL_NESTED_CLUSTER_REMOVE_RESTORES_PARENT_GRAPH_PASSED');
  const large=await simulatePinnedXml({xml:baseXml,config,scratchDir:normal,captureXml:true,changes:[replaceOp]});
  assert.ok(large.evidence[0].added.length>40);
  assert.deepEqual(large.masteries_after,{[first.nodeId]:newEffect});

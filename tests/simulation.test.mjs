@@ -73,3 +73,17 @@ test('nested cluster requires parent graph token and a distinct socket',()=>{
  for(const bad of [{...op,parentSocketNodeId:234},{...op,socketNodeId:0},{...op,graph_sha256:'bad'},{...op,slot:'Jewel 234'}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
  assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_INSTALL_MUST_BE_STANDALONE/);
 });
+
+test('cluster refund requires an exact graph token and explicit nodes',()=>{
+ const op={type:'refund_cluster',socketNodeId:123,graph_sha256:'a'.repeat(64),nodeIds:[65536,65538]};
+ assert.deepEqual(validateExperiment([op]),[op]);
+ for(const bad of [{...op,graph_sha256:'fake'},{...op,nodeIds:[]},{...op,nodeIds:[65536,65536]},{...op,nodeIds:[131072]}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_ALLOCATION_MUST_BE_STANDALONE/);
+});
+
+test('cluster removal requires the exact graph token',()=>{
+ const op={type:'remove_cluster',socketNodeId:123,graph_sha256:'a'.repeat(64)};
+ assert.deepEqual(validateExperiment([op]),[op]);
+ for(const bad of [{...op,graph_sha256:'fake'},{...op,socketNodeId:0},{...op,nodeIds:[]}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_INSTALL_MUST_BE_STANDALONE/);
+});

@@ -127,15 +127,16 @@ export function assertTreeUnchanged(before,after){
 export function assertClusterAllocation(before,after,oldGraphs,newGraphs,op,oldLevel,newLevel){
  const fail=()=>{throw Error('LAB_CLUSTER_ALLOCATION_READBACK');};
  if(oldLevel!==newLevel||before.treeVersion!==after.treeVersion)fail();
- assertRequestedTreeDelta(before,after,{addNodes:op.nodeIds,removeNodes:[]});
+ const refund=op.type==='refund_cluster';
+ assertRequestedTreeDelta(before,after,{addNodes:refund?[]:op.nodeIds,removeNodes:refund?op.nodeIds:[]});
  const a=masterySelections(before),b=masterySelections(after);
  if(Object.keys(a).length!==Object.keys(b).length||Object.entries(a).some(([k,v])=>b[k]!==v))fail();
  const wanted=new Set(op.nodeIds);
- const expected=oldGraphs.map(g=>g.socketNodeId!==op.socketNodeId?g:{...g,nodes:g.nodes.map(n=>wanted.has(n.id)?{...n,allocated:true}:n)});
+ const expected=oldGraphs.map(g=>g.socketNodeId!==op.socketNodeId?g:{...g,nodes:g.nodes.map(n=>wanted.has(n.id)?{...n,allocated:!refund}:n)});
  if(JSON.stringify(expected)!==JSON.stringify(newGraphs))fail();
  const oldBudget=projectTreeBudget(before,oldLevel),budget=projectTreeBudget(after,newLevel);
  if(budget.status==='EXCEEDS_ENGINE_UPPER_BOUND')throw Error('LAB_TREE_OVER_BUDGET');
- if(oldBudget.normal_used===null||budget.status!=='WITHIN_UPPER_BOUND_NOT_LEGALITY'||budget.normal_used!==oldBudget.normal_used+wanted.size||budget.ascendancy_used_total!==oldBudget.ascendancy_used_total||budget.secondary_used!==oldBudget.secondary_used)fail();
+ if(oldBudget.normal_used===null||budget.status!=='WITHIN_UPPER_BOUND_NOT_LEGALITY'||budget.normal_used!==oldBudget.normal_used+(refund?-1:1)*wanted.size||budget.ascendancy_used_total!==oldBudget.ascendancy_used_total||budget.secondary_used!==oldBudget.secondary_used)fail();
 }
 
 // Nested installation extends the parent's socket by one reciprocal edge.
@@ -153,4 +154,22 @@ export function assertNestedClusterInstall(before,after,op,baseName){
  const expected=before.map(g=>g===parent?{...g,nodes:g.nodes.map(n=>n===socket?{...n,links:[...n.links,entrance[0].id].sort((a,b)=>a-b)}:n)}:g);
  if(JSON.stringify(expected)!==JSON.stringify(after.filter(g=>g!==child)))fail();
  return child;
+}
+
+// Inverse of insertion: a refunded leaf graph can vanish without changing
+// its socket allocation or any remaining graph except the reciprocal edge.
+export function assertRemovedCluster(before,after,op){
+ const fail=()=>{throw Error('LAB_CLUSTER_GRAPH_READBACK_MISMATCH');};
+ if(!Array.isArray(before)||!Array.isArray(after)||after.length!==before.length-1||after.some(g=>g.socketNodeId===op.socketNodeId))fail();
+ const target=before.find(g=>g.socketNodeId===op.socketNodeId);
+ if(!target||target.nodes.some(n=>n.allocated)||before.some(g=>target.nodes.some(n=>n.id===g.socketNodeId)))fail();
+ const parents=before.filter(g=>g.nodes.some(n=>n.id===op.socketNodeId&&n.type==='Socket'));
+ if(parents.length>1)fail();
+ if(parents.length){
+  const parentSocketNodeId=parents[0].socketNodeId;
+  assertNestedClusterInstall(after,before,{parentSocketNodeId,socketNodeId:op.socketNodeId},target.baseName);
+  return after.find(g=>g.socketNodeId===parentSocketNodeId);
+ }
+ if(JSON.stringify(before.filter(g=>g!==target))!==JSON.stringify(after))fail();
+ return null;
 }

@@ -5,7 +5,7 @@ import {PinnedTransport} from './pinned-transport.mjs';
 import {numericFields} from './read-engine.mjs';
 import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 import {prepareAdapter} from './adapter.mjs';
-import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall} from './measurement.mjs';
+import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
 import {projectClusterResearch,projectClusterGraphs,clusterGraphToken} from './research.mjs';
 import {digestObject,privateChanges} from './variant-provenance.mjs';
@@ -31,8 +31,8 @@ export function validateExperiment(changes) {
   if(changes.some(x=>x?.type==='replace_tree')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('TREE_REPLACEMENT_COMBINATION_NOT_ALLOWED');
   const gemGroups=changes.filter(x=>x?.type==='replace_gem_group');
   if(gemGroups.length&&(gemGroups.length!==1||changes.some(x=>!completeKinds.includes(x?.type))||changes.at(-1)!==gemGroups[0]))throw Error('GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED');
-  if(changes.some(x=>['equip_cluster','equip_nested_cluster'].includes(x?.type))&&changes.length!==1)throw Error('CLUSTER_INSTALL_MUST_BE_STANDALONE');
-  if(changes.some(x=>x?.type==='allocate_cluster')&&changes.length!==1)throw Error('CLUSTER_ALLOCATION_MUST_BE_STANDALONE');
+  if(changes.some(x=>['equip_cluster','equip_nested_cluster','remove_cluster'].includes(x?.type))&&changes.length!==1)throw Error('CLUSTER_INSTALL_MUST_BE_STANDALONE');
+  if(changes.some(x=>['allocate_cluster','refund_cluster'].includes(x?.type))&&changes.length!==1)throw Error('CLUSTER_ALLOCATION_MUST_BE_STANDALONE');
   const seen=new Set();
   return changes.map(x=>{
     let key,op;
@@ -43,7 +43,9 @@ export function validateExperiment(changes) {
       key='cluster:'+x.socketNodeId;op={...x};
     }else if(x.type==='equip_nested_cluster'&&exact(x,['type','parentSocketNodeId','socketNodeId','graph_sha256','item_text'])&&integer(x.parentSocketNodeId,1,131071)&&integer(x.socketNodeId,1,131071)&&x.parentSocketNodeId!==x.socketNodeId&&typeof x.graph_sha256==='string'&&/^[a-f0-9]{64}$/.test(x.graph_sha256)&&validText(x.item_text)){
       key='cluster:'+x.socketNodeId;op={...x};
-    }else if(x.type==='allocate_cluster'&&exact(x,['type','socketNodeId','graph_sha256','nodeIds'])&&integer(x.socketNodeId,1,131071)&&typeof x.graph_sha256==='string'&&/^[a-f0-9]{64}$/.test(x.graph_sha256)&&Array.isArray(x.nodeIds)&&x.nodeIds.length>=1&&x.nodeIds.length<=12&&Array.from(x.nodeIds).every(id=>integer(id,1,131071))&&new Set(x.nodeIds).size===x.nodeIds.length){
+    }else if(x.type==='remove_cluster'&&exact(x,['type','socketNodeId','graph_sha256'])&&integer(x.socketNodeId,1,131071)&&typeof x.graph_sha256==='string'&&/^[a-f0-9]{64}$/.test(x.graph_sha256)){
+      key='cluster:'+x.socketNodeId;op={...x};
+    }else if(['allocate_cluster','refund_cluster'].includes(x.type)&&exact(x,['type','socketNodeId','graph_sha256','nodeIds'])&&integer(x.socketNodeId,1,131071)&&typeof x.graph_sha256==='string'&&/^[a-f0-9]{64}$/.test(x.graph_sha256)&&Array.isArray(x.nodeIds)&&x.nodeIds.length>=1&&x.nodeIds.length<=12&&Array.from(x.nodeIds).every(id=>integer(id,1,131071))&&new Set(x.nodeIds).size===x.nodeIds.length){
       key='cluster-alloc:'+x.socketNodeId;op={...x,nodeIds:[...x.nodeIds]};
     }else if(x.type==='set_level'&&exact(x,['type','level'])&&integer(x.level,1,100)){
       key='level';op={type:'set_level',level:x.level};
@@ -121,14 +123,23 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     const slots=before.items.filter(i=>i.slot==='Jewel '+nestedOp.socketNodeId);
     if(!node||!before.tree.nodes.includes(node.id)||slots.length!==1||Number(slots[0].id)!==0||nestedGraphs.some(g=>g.socketNodeId===node.id))throw Error('LAB_CLUSTER_NESTED_SOCKET_NOT_EMPTY_ALLOCATED');
   }
-  const allocateOp=operations.find(x=>x.type==='allocate_cluster');
+  const removeOp=operations.find(x=>x.type==='remove_cluster');
+  let removeGraphs;
+  if(removeOp){
+    if(before.tree.treeVersion!=='3_30')throw Error('LAB_CLUSTER_VERSION_UNSUPPORTED');
+    removeGraphs=projectClusterGraphs(before.tree.clusterGraphs);
+    const g=removeGraphs.find(g=>g.socketNodeId===removeOp.socketNodeId);
+    if(!g||clusterGraphToken(g,before.items)!==removeOp.graph_sha256)throw Error('LAB_CLUSTER_GRAPH_STALE');
+    if(!before.tree.nodes.includes(g.socketNodeId)||g.nodes.some(n=>n.allocated||n.type==='Socket'&&(before.items.some(i=>i.slot==='Jewel '+n.id&&Number(i.id)>0)||removeGraphs.some(c=>c.socketNodeId===n.id))))throw Error('LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH');
+  }
+  const allocateOp=operations.find(x=>['allocate_cluster','refund_cluster'].includes(x.type));
   let allocateGraphs;
   if(allocateOp){
     if(before.tree.treeVersion!=='3_30')throw Error('LAB_CLUSTER_VERSION_UNSUPPORTED');
     allocateGraphs=projectClusterGraphs(before.tree.clusterGraphs);
     const g=allocateGraphs.find(g=>g.socketNodeId===allocateOp.socketNodeId);
     if(!g||clusterGraphToken(g,before.items)!==allocateOp.graph_sha256)throw Error('LAB_CLUSTER_GRAPH_STALE');
-    if(!before.tree.nodes.includes(g.socketNodeId)||allocateOp.nodeIds.some(id=>!g.nodes.some(n=>n.id===id&&!n.allocated&&['Normal','Notable','Socket'].includes(n.type))))throw Error('LAB_CLUSTER_ALLOCATION_INVALID');
+    if(!before.tree.nodes.includes(g.socketNodeId)||allocateOp.nodeIds.some(id=>!g.nodes.some(n=>n.id===id&&n.allocated===(allocateOp.type==='refund_cluster')&&['Normal','Notable','Socket'].includes(n.type))))throw Error('LAB_CLUSTER_ALLOCATION_INVALID');
   }
   for(const op of operations.filter(x=>['equip_item','equip_cluster','equip_nested_cluster'].includes(x.type))){
     const slot=op.type==='equip_item'?op.slot:'Jewel '+op.socketNodeId;
@@ -148,8 +159,10 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     let applied=0,pending=[];
     const flush=async()=>{if(pending.length){const r=await client.batchModify(pending);if(r?.applied!==pending.length)throw Error('INCOMPLETE_BATCH');applied+=r.applied;pending=[];}};
     for(const op of operations){
-      if(op.type==='allocate_cluster'){
-        await flush();await client.allocateCluster(op);applied++;
+      if(op.type==='remove_cluster'){
+        await flush();await client.removeCluster(op);applied++;
+      }else if(['allocate_cluster','refund_cluster'].includes(op.type)){
+        await flush();if(op.type==='refund_cluster')await client.refundCluster(op);else await client.allocateCluster(op);applied++;
       }else if(['equip_cluster','equip_nested_cluster'].includes(op.type)){
         await flush();
         const slot='Jewel '+op.socketNodeId;
@@ -209,7 +222,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(/config rejected/i.test(message))throw Error('ENGINE_CONFIG_REJECTED');
     if(/flask slot empty/i.test(message))throw Error('FLASK_SLOT_EMPTY');
     if(message==='batch item slot incompatible')throw Error('ITEM_SLOT_INCOMPATIBLE');
-    if(['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET','LAB_CLUSTER_VERSION_UNSUPPORTED','LAB_CLUSTER_ALLOCATION_INVALID','LAB_CLUSTER_DISCONNECTED','LAB_CLUSTER_ALLOCATION_READBACK'].includes(message))throw Error(message);
+    if(['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET','LAB_CLUSTER_VERSION_UNSUPPORTED','LAB_CLUSTER_ALLOCATION_INVALID','LAB_CLUSTER_DISCONNECTED','LAB_CLUSTER_ALLOCATION_READBACK','LAB_CLUSTER_REFUND_DEPENDENCY','LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH'].includes(message))throw Error(message);
     if(['LAB_GEM_GROUP_INVALID','LAB_GEM_NAME_AMBIGUOUS','LAB_GEM_NOT_AVAILABLE','LAB_GEM_READBACK_MISMATCH','LAB_GEM_MAIN_SKILL_MISMATCH','LAB_GEM_UNRELATED_GROUP_CHANGE'].includes(message))throw Error(message);
     if(['TREE_UNREQUESTED_CHANGE','ITEM_UNREQUESTED_SLOT_CHANGE','ITEM_READBACK_MISMATCH','INCOMPLETE_BATCH'].includes(message))throw Error(message);
     throw Error('ENGINE_BATCH_FAILED');
@@ -223,12 +236,22 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
   const readbackSpecs=operations.some(op=>op.type==='select_spec')?await client.listSpecs():null;
   const readbackSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
   const evidence=operations.map(op=>{
-    if(op.type==='allocate_cluster'){
+    if(op.type==='remove_cluster'){
+      const slot='Jewel '+op.socketNodeId;
+      const empty=after.items.filter(i=>i.slot===slot);
+      if(empty.length!==1||Number(empty[0].id)!==0)throw Error('ITEM_READBACK_MISMATCH');
+      assertUnrelatedEquipmentUnchanged(before.items,after.items,slot);
+      assertTreeUnchanged(before.tree,after.tree);
+      const graphs=projectClusterGraphs(after.tree.clusterGraphs);
+      const parent=assertRemovedCluster(removeGraphs,graphs,op);
+      return {type:op.type,socketNodeId:op.socketNodeId,parentSocketNodeId:parent?.socketNodeId??null,parent_graph_sha256:parent?clusterGraphToken(parent,after.items):null};
+    }
+    if(['allocate_cluster','refund_cluster'].includes(op.type)){
       const graphs=projectClusterGraphs(after.tree.clusterGraphs);
       assertClusterAllocation(before.tree,after.tree,allocateGraphs,graphs,op,before.info.level,after.info.level);
       assertUnrelatedEquipmentUnchanged(before.items,after.items,null);
       const graph=graphs.find(g=>g.socketNodeId===op.socketNodeId);
-      return {type:op.type,socketNodeId:op.socketNodeId,added:[...op.nodeIds].sort((a,b)=>a-b),graph,graph_sha256:clusterGraphToken(graph,after.items),pointBudget:projectTreeBudget(after.tree,after.info.level)};
+      return {type:op.type,socketNodeId:op.socketNodeId,[op.type==='refund_cluster'?'removed':'added']:[...op.nodeIds].sort((a,b)=>a-b),graph,graph_sha256:clusterGraphToken(graph,after.items),pointBudget:projectTreeBudget(after.tree,after.info.level)};
     }
     if(op.type==='equip_nested_cluster'){
       const slot='Jewel '+op.socketNodeId;

@@ -35,7 +35,7 @@ function actionError(action,message){
   if(/flask slot empty/i.test(message))return err('flask slot empty');
   if(/batch item slot incompatible/i.test(message))return err('batch item slot incompatible');
  }
- if(action==='set_tree'&&['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET','LAB_CLUSTER_VERSION_UNSUPPORTED','LAB_CLUSTER_ALLOCATION_INVALID','LAB_CLUSTER_DISCONNECTED','LAB_CLUSTER_ALLOCATION_READBACK'].includes(message))return err(message);
+ if(action==='set_tree'&&['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET','LAB_CLUSTER_VERSION_UNSUPPORTED','LAB_CLUSTER_ALLOCATION_INVALID','LAB_CLUSTER_DISCONNECTED','LAB_CLUSTER_ALLOCATION_READBACK','LAB_CLUSTER_REFUND_DEPENDENCY','LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH'].includes(message))return err(message);
  if(action==='set_gem_level'&&['LAB_GEM_GROUP_INVALID','LAB_GEM_NAME_AMBIGUOUS','LAB_GEM_NOT_AVAILABLE','LAB_GEM_READBACK_MISMATCH','LAB_GEM_MAIN_SKILL_MISMATCH'].includes(message))return err(message);
  return err('BRIDGE_ACTION_FAILED');
 }
@@ -172,6 +172,8 @@ export class PinnedTransport {
  async setGemQuality(params){await this.#call('set_gem_quality',params);}
  selectSpec(index){return this.#value('select_spec',{index},'result');}
  selectItemSet(id){return this.#value('select_item_set',{id},'result');}
+ removeCluster({socketNodeId}){return this.#value('set_tree',{pobLabRemoveCluster:true,socketNodeId},'tree');}
+ refundCluster({socketNodeId,nodeIds}){return this.#value('set_tree',{pobLabRefundCluster:true,socketNodeId,nodeIds},'tree');}
  allocateCluster({socketNodeId,nodeIds}){return this.#value('set_tree',{pobLabAllocateCluster:true,socketNodeId,nodeIds},'tree');}
  replaceTree({treeVersion,nodes,masteries}){
   return this.#value('set_tree',{pobLabReplace:true,treeVersion,nodes,masteryEffects:Object.fromEntries(masteries.map(m=>[m.nodeId,m.effectId]))},'tree');
