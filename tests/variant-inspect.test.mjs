@@ -262,3 +262,47 @@ test('list rejects a completed cooperating writer during enumeration, then accep
   assert.ok(!(await readdir(join(root,'variants'))).includes('.write-lock'));
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+
+test('schema 2 reads every redacted cluster item operation and rejects malformed manifests',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'variant-cluster-'));
+ const item_text='Rarity: RARE\nSECRET-SYNTHETIC-CLUSTER';
+ const graph_sha256='d'.repeat(64);
+ const cases=[
+  [{type:'equip_cluster',socketNodeId:123,item_text}],
+  [{type:'equip_nested_cluster',parentSocketNodeId:123,socketNodeId:65536,graph_sha256,item_text}],
+  [{type:'replace_cluster',socketNodeId:123,graph_sha256,refundNodeIds:[65536,65537],item_text}],
+  [...itemChanges,{type:'equip_cluster',socketNodeId:123,item_text}]
+ ];
+ try{
+  for(let i=0;i<cases.length;i++){
+   const changes=cases[i],variantId=String(i+1).repeat(32);
+   const saved=await saveVerifiedVariant({workspaceDir:root,idFactory:()=>variantId,verified:verified(changes),sourceSha256:sha,enginePins:pins,changes});
+   const manifest=join(root,'variants','variant-'+variantId+'.json');
+   const raw=await readFile(manifest,'utf8'),original=JSON.parse(raw),op=original.changes.at(-1);
+   assert.match(op.item_sha256,/^[a-f0-9]{64}$/);
+   assert.ok(!raw.includes('SECRET-SYNTHETIC')&&!Object.hasOwn(op,'item_text'));
+   const result=await inspectVerifiedVariant(variantId,{workspaceDir:root});
+   assert.equal(result.sha256,saved.sha256);
+   assert.equal(result.change_count,changes.length);
+   assert.equal(result.provenance_status,'MEASUREMENT_PROVENANCE_CONSISTENT');
+   for(const mutate of [
+    o=>{delete o.item_sha256;},o=>{o.item_sha256='bad';},
+    o=>{o.item_text='Rarity: NORMAL\\nSynthetic';},o=>{o.extra='unexpected';},
+    o=>{o.socketNodeId=0;},
+    ...(op.graph_sha256?[o=>{o.graph_sha256='bad';}]:[]),
+    ...(op.refundNodeIds?[o=>{o.refundNodeIds=[65536,65536];}]:[])
+   ]){
+    const invalid=structuredClone(original);mutate(invalid.changes.at(-1));
+    invalid.changes_sha256=digestObject(invalid.changes);delete invalid.manifest_sha256;
+    invalid.manifest_sha256=digestObject(invalid);
+    await writeFile(manifest,JSON.stringify(invalid));
+    await assert.rejects(inspectVerifiedVariant(variantId,{workspaceDir:root}),/VARIANT_BAD_METADATA/);
+   }
+   await writeFile(manifest,raw);
+  }
+  const listed=await listStoredVariants({workspaceDir:root});
+  assert.equal(listed.count,cases.length);
+  assert.equal(listed.variants.length,cases.length);
+ }finally{await rm(root,{recursive:true,force:true});}
+});

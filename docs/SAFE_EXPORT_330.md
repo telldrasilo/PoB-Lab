@@ -72,3 +72,6 @@ Batch candidates retain complete observed candidate context, whitelisted scenari
 
 ## Internal inactive mastery alternatives (#36/#37)
 Use only the exact selected Life Armour condition already supported by masteryAudit. Require complete matching tree/selection and audit evidence plus the engine option catalogue, exclude effects already selected elsewhere, take up to four by ID with explicit omission count (not a quality ranking). Measure all from one independently checked reference, verify complete mastery map and unchanged allocated nodes/equipment/level/spec/item set. No automatic edit, new points, public operation or guaranteed upgrade. Unknown or active findings produce no proposals. Windows, GUI and LIVE remain separate.
+
+## Redacted cluster manifest compatibility (#34)
+Schema 2 reader validates all four item-bearing operation forms (ordinary equip, outer cluster, nested cluster, replacement). Substitute a synthetic item string only for the validated 64-character digest; preserve other fields for the strict existing experiment validator. Reject raw item text, unknown keys, invalid digests/IDs/tokens/refund sets, even if manifest hashes were recomputed. No schema migration or new operation; synthetic storage/inspect/list roundtrip tests cover all four forms and compound ordinary equip/outer install. Fresh CI required.

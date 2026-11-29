@@ -74,10 +74,15 @@ async function inspectVariant(id,{workspaceDir=DEFAULT_VARIANT_WORKSPACE}={}){
    try{
     // Validate redacted operations with the existing strict input contract,
     // substituting a harmless placeholder only for already hashed item text.
+    const itemOperations=new Set(['equip_item','equip_cluster','equip_nested_cluster','replace_cluster']);
     const operations=meta.changes.map(op=>{
-     if(op?.type!=='equip_item')return op;
-     if(!plainObject(op)||Object.keys(op).length!==3||!validHex(op.item_sha256,DIGEST))fail('VARIANT_BAD_METADATA');
-     return {type:op.type,slot:op.slot,item_text:'Rarity: NORMAL\nSynthetic'};
+     if(!plainObject(op))fail('VARIANT_BAD_METADATA');
+     if(!itemOperations.has(op.type))return op;
+     if(Object.hasOwn(op,'item_text')||!validHex(op.item_sha256,DIGEST))fail('VARIANT_BAD_METADATA');
+     // Preserve every other key: validateExperiment rejects extras and
+     // validates the exact socket, graph token, refund IDs and ordering.
+     const {item_sha256,...rest}=op;
+     return {...rest,item_text:'Rarity: NORMAL\nSynthetic'};
     });
     validateExperiment(operations);
     provenance=assertMeasurementProvenance(meta);
