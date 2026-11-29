@@ -54,3 +54,5 @@ Suggested owner review targets (not guarantees or mandatory engine acceptance): 
 - Preserve #31/#32/#34/#35/#39 and #3/#4 acceptance, security gates, existing pins and no-main-merge/no-deploy boundaries. See [roadmap](AUTONOMOUS_ROADMAP_330.md), [tool contracts](TOOL_CONTRACTS.md), [safe export](SAFE_EXPORT_330.md).
 
 Implementation increment: the first bounded standalone ordinary-tree replacement keeps class/ascendancy fixed, rejects socketed jewels/generated nodes/overrides, verifies exact node and mastery selection, engine connectivity and optimistic budget. This is a subset of the final #40 acceptance, not a substitute for compound/cluster/gear/gem, actual quest/Lab, GUI or LIVE criteria. See TOOL_CONTRACTS and DEVELOPMENT_STATE for evidence.
+
+Follow-on implementation: ordinary tree replacement may accompany exact equipment changes in a single isolated request, preserving order and final readback. Synthetic dual-claw → shield with >40 passive additions, two orderings and rollback is a real-engine regression target, not yet owner Slayer/Elemental Hit acceptance. Other compound operation types and special allocations remain future work.

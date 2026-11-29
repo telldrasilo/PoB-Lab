@@ -23,8 +23,10 @@ export function validateExperiment(changes) {
   // Reject ambiguous multi-operation ordering until each stage can be revalidated.
   if(changes.some(x=>x?.type==='set_mastery_effect')&&changes.some(x=>['select_spec','update_tree_delta'].includes(x?.type)))
     throw Error('MASTERY_WITH_TREE_CHANGE_NOT_ALLOWED');
-  // First complete replacement contract is a standalone same-class/current-tree experiment.
-  if(changes.some(x=>x?.type==='replace_tree')&&changes.length!==1)throw Error('TREE_REPLACEMENT_MUST_BE_STANDALONE');
+  // Compound ordinary-tree/equipment changes are isolated and checked at each
+  // operation boundary and again at final readback. Other interactions need
+  // their own explicit contract (including level, spec, mastery and flask flags).
+  if(changes.some(x=>x?.type==='replace_tree')&&changes.some(x=>!['replace_tree','equip_item'].includes(x?.type)))throw Error('TREE_REPLACEMENT_COMBINATION_NOT_ALLOWED');
   const seen=new Set();
   return changes.map(x=>{
     let key,op;
@@ -103,8 +105,10 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     for(const op of operations){
       if(op.type==='replace_tree'){
         await flush();
+        const priorTree=await client.getTree(),priorItems=await client.getItems();
         const updated=await client.replaceTree(op);
-        exactTreeDiff=assertReplacementTree(before.tree,updated,op,before.info.level);
+        exactTreeDiff=assertReplacementTree(priorTree,updated,op,before.info.level);
+        assertUnrelatedEquipmentUnchanged(priorItems,await client.getItems(),null);
         applied++;
       }else if(op.type==='update_tree_delta'||op.type==='equip_item'){
         await flush();
@@ -197,7 +201,9 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(op.type==='replace_tree'){
       if(after.info.level!==before.info.level)throw Error('LAB_TREE_LEVEL_CHANGED');
       const diff=assertReplacementTree(before.tree,after.tree,op,after.info.level);
-      assertUnrelatedEquipmentUnchanged(before.items,after.items,null);
+      const targets=new Set(operations.filter(x=>x.type==='equip_item').map(x=>x.slot));
+      const unrelated=items=>items.filter(i=>!targets.has(i.slot));
+      assertUnrelatedEquipmentUnchanged(unrelated(before.items),unrelated(after.items),null);
       return {type:op.type,...diff,unexpectedAdded:[],unexpectedRemoved:[],pointBudget:projectTreeBudget(after.tree,after.info.level),legality:'BASE_TREE_ENGINE_CONNECTIVITY_AND_UPPER_BOUND_ONLY'};
     }
     const nodes=new Set(after.tree.nodes.map(Number));

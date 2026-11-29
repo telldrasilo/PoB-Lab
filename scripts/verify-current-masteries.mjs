@@ -122,6 +122,33 @@ try{
  const low=await simulatePinnedXml({xml:baseXml,config,scratchDir:normal,captureXml:true,changes:[{type:'set_level',level:1}]});
  await assert.rejects(()=>simulatePinnedXml({xml:low._internal_export_xml,config,scratchDir:normal,changes:[replaceOp]}),/LAB_TREE_OVER_BUDGET/);
  console.log('REAL_COMPLETE_BASE_TREE_REPLACEMENT_OVER_40_REIMPORT_PASSED');
+ // Actual ordinary-tree + offhand transformation, both request orders.
+ // The source is synthetic, on the current tree, and remains immutable.
+ const claw=name=>['Rarity: RARE',name,'Nailed Fist','Item Level: 84','Implicits: 1','Grants 3 Life per Enemy Hit','+10 to Dexterity'].join('\n');
+ const dual=await simulatePinnedXml({xml:baseXml,config,scratchDir:normal,captureXml:true,changes:[{type:'equip_item',slot:'Weapon 1',item_text:claw('Synthetic Main Claw')},{type:'equip_item',slot:'Weapon 2',item_text:claw('Synthetic Offhand Claw')}]});
+ const shield={type:'equip_item',slot:'Weapon 2',item_text:['Rarity: RARE','Synthetic Shield','Splintered Tower Shield','Item Level: 84','Implicits: 0','+50 to maximum Life'].join('\n')};
+ const transformed=await simulatePinnedXml({xml:dual._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[replaceOp,shield]});
+ const reverse=await simulatePinnedXml({xml:dual._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[shield,replaceOp]});
+ for(const candidate of [transformed,reverse]){
+  assert.equal(candidate.status,'MEASURED_PRIVATE_COPY');
+  assert.deepEqual(candidate.changed_slots,['Weapon 2']);
+  assert.ok(candidate.tree_diff.added.length>40);
+  assert.deepEqual(candidate.masteries_after,{[first.nodeId]:newEffect});
+  assert.equal(candidate.evidence.find(e=>e.type==='equip_item').base,'Splintered Tower Shield');
+  assert.ok(candidate.candidate.BlockChance>candidate.baseline.BlockChance);
+  assert.equal(candidate.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ }
+ assertComparableBaseline(transformed.candidate,reverse.candidate,numericFields);
+ const dualDir=join(root,'dual-source');await mkdir(dualDir);
+ const dualFile=join(dualDir,'Synthetic.xml');await writeFile(dualFile,dual._internal_export_xml,{flag:'wx'});
+ const dualLab=new Lab({...config,buildsDir:dualDir,readOnlyBridge:true,experimentsEnabled:true,importsEnabled:true});
+ const invalid={...replaceOp,masteries:[]};
+ await assert.rejects(()=>dualLab.simulateCandidate('Synthetic.xml',[shield,invalid]),/LAB_TREE_MASTERY_INVALID/);
+ await assert.rejects(()=>dualLab.simulateCandidate('Synthetic.xml',[replaceOp,{...shield,slot:'Ring 1'}]),/ITEM_SLOT_INCOMPATIBLE/);
+ assert.equal(await readFile(dualFile,'utf8'),dual._internal_export_xml);
+ const unchanged=await dualLab.inspect('Synthetic.xml');
+ assertComparableBaseline(transformed.baseline,unchanged.stats,numericFields);
+ console.log('REAL_COMPOUND_DUAL_CLAW_TO_SHIELD_TREE_REIMPORT_AND_ROLLBACK_PASSED');
  // No probe patch is present in this new process or the normal adapter.
  const result=await simulatePinnedXml({xml,config,scratchDir:normal,captureXml:true,changes:[{type:'set_mastery_effect',nodeId:first.nodeId,effectId:newEffect}]});
  assert.equal(result.status,'MEASURED_PRIVATE_COPY');
