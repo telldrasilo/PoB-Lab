@@ -1,5 +1,6 @@
 // Internal semantic reimport evidence. Never expose snapshots in the MCP contract.
 import {masterySelections,projectTreeBudget} from './measurement.mjs';
+import {projectClusterGraphs} from './research.mjs';
 import {createHash} from 'node:crypto';
 const sortedObject=o=>Object.fromEntries(Object.entries(o??{}).sort(([a],[b])=>a.localeCompare(b)));
 const stable=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?sortedObject(v):v);
@@ -45,7 +46,7 @@ function itemDigest(i){
 }
 export async function reimportSnapshot(client,s){
  const specs=await client.listSpecs(),sets=await client.listItemSets();
- return {level:s.info.level,tree:{classId:s.tree.classId,ascendClassId:s.tree.ascendClassId,secondaryAscendClassId:s.tree.secondaryAscendClassId,treeVersion:s.tree.treeVersion,nodes:[...s.tree.nodes].map(Number).sort((a,b)=>a-b),masteries:masterySelections(s.tree),pointBudget:projectTreeBudget(s.tree,s.info.level)},items:s.items.map(i=>({slot:i.slot,id:i.id,name:i.name,baseName:i.baseName,canonical_sha256:itemDigest(i),active:i.active,savedActive:i.savedActive,shown:i.shown})).sort((a,b)=>a.slot.localeCompare(b.slot)),specs,sets,skills:s.skills,config:s.config,stats:s.stats};
+ return {level:s.info.level,tree:{classId:s.tree.classId,ascendClassId:s.tree.ascendClassId,secondaryAscendClassId:s.tree.secondaryAscendClassId,treeVersion:s.tree.treeVersion,nodes:[...s.tree.nodes].map(Number).sort((a,b)=>a-b),masteries:masterySelections(s.tree),clusterGraphs:projectClusterGraphs(s.tree.clusterGraphs??[]),pointBudget:projectTreeBudget(s.tree,s.info.level)},items:s.items.map(i=>({slot:i.slot,id:i.id,name:i.name,baseName:i.baseName,canonical_sha256:itemDigest(i),active:i.active,savedActive:i.savedActive,shown:i.shown})).sort((a,b)=>a.slot.localeCompare(b.slot)),specs,sets,skills:s.skills,config:s.config,stats:s.stats};
 }
 export function assertReimportParity(a,b){
  if(!a||!b)fail('snapshot');

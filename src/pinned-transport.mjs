@@ -164,6 +164,7 @@ export class PinnedTransport {
  getMasteryOptions(){return this.#value('get_mastery_options',undefined,'result');}
  searchNodes(params){return this.#value('search_nodes',params,'results');}
  treePaths(ids){return this.#value('search_nodes',{pobLabPathIds:ids},'results');}
+ clusterGraphs(){return this.#value('search_nodes',{pobLabClusterGraphs:true},'results');}
  parseItem(text){return this.#value('parse_item',{text},'item');}
  batchModify(changes){return this.#value('batch_modify',{changes},'result');}
  async setGemLevel(params){await this.#call('set_gem_level',params);}

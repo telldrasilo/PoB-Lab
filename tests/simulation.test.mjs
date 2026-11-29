@@ -51,3 +51,11 @@ test('complete gem group contract rejects invalid and ambiguous requests',()=>{
  assert.deepEqual(validateExperiment([equip,op]),[equip,op]);
  for(const bad of [[op,equip],[op,tree],[op,{...op,groupIndex:3}],[{type:'set_level',level:90},op],[{type:'set_gem_level',groupIndex:1,gemIndex:1,level:10},op]])assert.throws(()=>validateExperiment(bad),/GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED/);
 });
+
+test('cluster install uses a bounded exact outer socket, not arbitrary item slots',()=>{
+ const op={type:'equip_cluster',socketNodeId:123,item_text:'Rarity: NORMAL\nSmall Cluster Jewel'};
+ assert.deepEqual(validateExperiment([op]),[op]);
+ for(const bad of [{...op,socketNodeId:65536},{...op,socketNodeId:0},{...op,slot:'Jewel 123'},{...op,item_text:'fake'}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_INSTALL_MUST_BE_STANDALONE/);
+ assert.throws(()=>validateExperiment([{...equip,slot:'Jewel 123'}]),/CHANGE_NOT_ALLOWED/);
+});

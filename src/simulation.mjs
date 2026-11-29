@@ -7,6 +7,7 @@ import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projec
 import {prepareAdapter} from './adapter.mjs';
 import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
+import {projectClusterResearch,projectClusterGraphs} from './research.mjs';
 import {digestObject,privateChanges} from './variant-provenance.mjs';
 
 const slots = new Set(['Weapon 1','Weapon 2','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Belt','Flask 1','Flask 2','Flask 3','Flask 4','Flask 5']);
@@ -30,12 +31,15 @@ export function validateExperiment(changes) {
   if(changes.some(x=>x?.type==='replace_tree')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('TREE_REPLACEMENT_COMBINATION_NOT_ALLOWED');
   const gemGroups=changes.filter(x=>x?.type==='replace_gem_group');
   if(gemGroups.length&&(gemGroups.length!==1||changes.some(x=>!completeKinds.includes(x?.type))||changes.at(-1)!==gemGroups[0]))throw Error('GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED');
+  if(changes.some(x=>x?.type==='equip_cluster')&&changes.length!==1)throw Error('CLUSTER_INSTALL_MUST_BE_STANDALONE');
   const seen=new Set();
   return changes.map(x=>{
     let key,op;
     if(!obj(x))throw Error('CHANGE_NOT_ALLOWED');
     if(x.type==='equip_item'&&exact(x,['type','slot','item_text'])&&slots.has(x.slot)&&validText(x.item_text)){
       key='item:'+x.slot;op={type:'equip_item',slot:x.slot,item_text:x.item_text};
+    }else if(x.type==='equip_cluster'&&exact(x,['type','socketNodeId','item_text'])&&integer(x.socketNodeId,1,65535)&&validText(x.item_text)){
+      key='cluster:'+x.socketNodeId;op={...x};
     }else if(x.type==='set_level'&&exact(x,['type','level'])&&integer(x.level,1,100)){
       key='level';op={type:'set_level',level:x.level};
     }else if(x.type==='set_flask_active'&&exact(x,['type','index','active'])&&integer(x.index,1,5)&&typeof x.active==='boolean'){
@@ -93,12 +97,22 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     }
   }
   const parsedItems=new Map();
-  for(const op of operations.filter(x=>x.type==='equip_item')){
+  const clusterOp=operations.find(x=>x.type==='equip_cluster');
+  let clusterBefore;
+  if(clusterOp){
+    if(before.tree.treeVersion!=='3_30')throw Error('LAB_CLUSTER_VERSION_UNSUPPORTED');
+    clusterBefore=projectClusterResearch(await client.clusterGraphs());
+    const socket=clusterBefore.outer_sockets.find(s=>s.nodeId===clusterOp.socketNodeId);
+    if(!socket?.allocated||socket.occupied)throw Error('LAB_CLUSTER_SOCKET_NOT_EMPTY_ALLOCATED_OUTER');
+  }
+  for(const op of operations.filter(x=>['equip_item','equip_cluster'].includes(x.type))){
+    const slot=op.type==='equip_cluster'?'Jewel '+op.socketNodeId:op.slot;
     const parsed=await client.parseItem(op.item_text);
     if(!parsed?.base||!Array.isArray(parsed.unparsed))throw Error('ITEM_PARSE_INCOMPLETE');
-    if(parsed.unparsed.length)return {status:'REJECTED_UNPARSED_ITEM',slot:op.slot,unparsed:parsed.unparsed.slice(0,40).map(short)};
+    if(parsed.unparsed.length)return {status:'REJECTED_UNPARSED_ITEM',slot,unparsed:parsed.unparsed.slice(0,40).map(short)};
     if(typeof parsed.canonicalRaw!=='string'||!parsed.canonicalRaw.length)throw Error('ITEM_PARSE_INCOMPLETE');
-    parsedItems.set(op.slot,parsed);
+    if(op.type==='equip_cluster'&&!['Small Cluster Jewel','Medium Cluster Jewel','Large Cluster Jewel'].includes(parsed.base))throw Error('LAB_CLUSTER_ITEM_INVALID');
+    parsedItems.set(slot,parsed);
   }
   let result;
   let exactTreeDiff;
@@ -108,7 +122,13 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     let applied=0,pending=[];
     const flush=async()=>{if(pending.length){const r=await client.batchModify(pending);if(r?.applied!==pending.length)throw Error('INCOMPLETE_BATCH');applied+=r.applied;pending=[];}};
     for(const op of operations){
-      if(op.type==='replace_gem_group'){
+      if(op.type==='equip_cluster'){
+        await flush();
+        const slot='Jewel '+op.socketNodeId;
+        const r=await client.batchModify([{type:'equip_item',slot,item_text:op.item_text}]);
+        if(r?.applied!==1)throw Error('INCOMPLETE_BATCH');
+        applied++;
+      }else if(op.type==='replace_gem_group'){
         await flush();
         const priorSkills=await client.getSkills(),priorTree=await client.getTree(),priorItems=await client.getItems();
         await client.replaceGemGroup(op);
@@ -175,6 +195,16 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
   const readbackSpecs=operations.some(op=>op.type==='select_spec')?await client.listSpecs():null;
   const readbackSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
   const evidence=operations.map(op=>{
+    if(op.type==='equip_cluster'){
+      const slot='Jewel '+op.socketNodeId;
+      const item=assertRequestedEquipment(after.items,slot,parsedItems.get(slot));
+      assertUnrelatedEquipmentUnchanged(before.items,after.items,slot);
+      assertTreeUnchanged(before.tree,after.tree);
+      const graphs=projectClusterGraphs(after.tree.clusterGraphs),target=graphs.find(g=>g.socketNodeId===op.socketNodeId);
+      const unrelated=graphs.filter(g=>g.socketNodeId!==op.socketNodeId);
+      if(!target||target.baseName!==item.baseName||target.nodes.some(n=>n.allocated)||JSON.stringify(unrelated)!==JSON.stringify(clusterBefore.graphs))throw Error('LAB_CLUSTER_GRAPH_READBACK_MISMATCH');
+      return {type:op.type,socketNodeId:op.socketNodeId,base:item.baseName,graph:target,legality:'EMPTY_ALLOCATED_OUTER_SOCKET_ENGINE_GRAPH_OBSERVED'};
+    }
     if(op.type==='equip_item'){
       const item=assertRequestedEquipment(after.items,op.slot,parsedItems.get(op.slot));
       return {type:op.type,slot:op.slot,name:short(item.name),base:short(item.baseName)};
