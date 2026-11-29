@@ -400,6 +400,22 @@ try{
  await assert.rejects(()=>compoundLab.simulateCandidate('Synthetic.xml',[replaceOp,shield,aura,{...groupOp,gems:[gem('Not A Real Gem',1,0)]}]),/LAB_GEM_NOT_AVAILABLE/);
  assert.equal(await readFile(sourceFile,'utf8'),sourceXml);
  console.log('REAL_COMPOUND_TREE_GEAR_AURA_MAIN_GEMS_REIMPORT_AND_ROLLBACK_PASSED');
+ // Allocate the actual outer socket in this very transaction, not in the
+ // source. Compare with separately exported/reimported intermediate builds.
+ const socketTree={type:'replace_tree',treeVersion:'3_30',nodes:[...new Set([...baseline.nodes,...outer.required_node_ids])].sort((a,b)=>a-b),masteries:[]};
+ const clusterCompound=await simulatePinnedXml({xml:sourceXml,config,scratchDir:normal,captureXml:true,changes:[socketTree,shield,clusterOp,aura,groupOp]});
+ const clusterTreeGear=await simulatePinnedXml({xml:sourceXml,config,scratchDir:normal,captureXml:true,changes:[socketTree,shield]});
+ const clusterIntermediate=await simulatePinnedXml({xml:clusterTreeGear._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[clusterOp]});
+ const clusterControl=await simulatePinnedXml({xml:clusterIntermediate._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[aura,groupOp]});
+ assertComparableBaseline(clusterCompound.candidate,clusterControl.candidate,numericFields);
+ assert.deepEqual(clusterCompound.evidence[2].graph,clusterIntermediate.evidence[0].graph);
+ assert.equal(clusterCompound.evidence[2].graph_sha256,clusterIntermediate.evidence[0].graph_sha256);
+ assert.deepEqual(clusterCompound.evidence[3].gems,aura.gems);
+ assert.equal(clusterCompound.evidence[4].effectiveMainSkill,'Fireball');
+ assert.equal(clusterCompound.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ await assert.rejects(()=>compoundLab.simulateCandidate('Synthetic.xml',[socketTree,shield,clusterOp,aura,{...groupOp,gems:[gem('Not A Real Gem',1,0)]}]),/LAB_GEM_NOT_AVAILABLE/);
+ assert.equal(await readFile(sourceFile,'utf8'),sourceXml);
+ console.log('REAL_COMPOUND_TREE_GEAR_OUTER_CLUSTER_AURA_MAIN_REIMPORT_AND_ROLLBACK_PASSED');
  // Same selected mastery and same base type; evaluate the actual item
  // predicate, then compare each armour against its own mastery removal.
  const armourNoLife=['Rarity: NORMAL','Quilted Jacket','Item Level: 84','Implicits: 0'].join('\n');

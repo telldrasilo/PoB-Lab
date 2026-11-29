@@ -56,7 +56,17 @@ test('cluster install uses a bounded exact outer socket, not arbitrary item slot
  const op={type:'equip_cluster',socketNodeId:123,item_text:'Rarity: NORMAL\nSmall Cluster Jewel'};
  assert.deepEqual(validateExperiment([op]),[op]);
  for(const bad of [{...op,socketNodeId:65536},{...op,socketNodeId:0},{...op,slot:'Jewel 123'},{...op,item_text:'fake'}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
- assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_INSTALL_MUST_BE_STANDALONE/);
+ assert.deepEqual(validateExperiment([equip,op]),[equip,op]);
+ const tree={type:'replace_tree',treeVersion:'3_30',nodes:[123],masteries:[]};
+ const gem={name:'Fireball',level:1,quality:0,enabled:true};
+ const main={type:'replace_gem_group',groupIndex:1,gems:[gem]};
+ const aux={type:'edit_aux_gem_group',mode:'create',groupIndex:2,slot:'Helmet',gems:[{...gem,name:'Determination'}]};
+ assert.deepEqual(validateExperiment([tree,equip,op,aux,main]),[tree,equip,op,aux,main]);
+ assert.throws(()=>validateExperiment([op,equip]),/CLUSTER_INSTALL_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,tree]),/CLUSTER_INSTALL_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,{...op,socketNodeId:124}]),/CLUSTER_INSTALL_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op,{type:'set_level',level:90}]),/CLUSTER_INSTALL_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([aux,op]),/AUX_GEM_EDIT_COMBINATION_NOT_ALLOWED/);
  assert.throws(()=>validateExperiment([{...equip,slot:'Jewel 123'}]),/CHANGE_NOT_ALLOWED/);
 });
 

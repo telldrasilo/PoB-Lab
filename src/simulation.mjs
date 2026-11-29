@@ -30,7 +30,7 @@ export function validateExperiment(changes) {
   // Whole-tree, equipment and one ordinary main gem group can share a
   // disposable candidate. Main group must be last: preceding tree/gear
   // determine effective skills, so do not silently reorder a request.
-  const completeKinds=['replace_tree','equip_item','unequip_item','replace_gem_group','edit_aux_gem_group'];
+  const completeKinds=['replace_tree','equip_item','unequip_item','replace_gem_group','edit_aux_gem_group','equip_cluster'];
   if(changes.some(x=>x?.type==='replace_tree')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('TREE_REPLACEMENT_COMBINATION_NOT_ALLOWED');
   if(changes.some(x=>x?.type==='unequip_item')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('UNEQUIP_COMBINATION_NOT_ALLOWED');
   if(changes.some(x=>x?.type==='select_main_skill')&&changes.length!==1)throw Error('MAIN_SKILL_SELECTION_MUST_BE_STANDALONE');
@@ -41,7 +41,12 @@ export function validateExperiment(changes) {
   }
   const gemGroups=changes.filter(x=>x?.type==='replace_gem_group');
   if(gemGroups.length&&(gemGroups.length!==1||changes.some(x=>!completeKinds.includes(x?.type))||changes.at(-1)!==gemGroups[0]))throw Error('GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED');
-  if(changes.some(x=>['equip_cluster','equip_nested_cluster','remove_cluster','replace_cluster'].includes(x?.type))&&changes.length!==1)throw Error('CLUSTER_INSTALL_MUST_BE_STANDALONE');
+  const outerInstalls=changes.filter(x=>x?.type==='equip_cluster');
+  if(outerInstalls.length){
+    const idx=changes.indexOf(outerInstalls[0]);
+    if(outerInstalls.length!==1||changes.some(x=>!completeKinds.includes(x?.type))||changes.slice(idx+1).some(x=>!['edit_aux_gem_group','replace_gem_group'].includes(x?.type)))throw Error('CLUSTER_INSTALL_COMBINATION_NOT_ALLOWED');
+  }
+  if(changes.some(x=>['equip_nested_cluster','remove_cluster','replace_cluster'].includes(x?.type))&&changes.length!==1)throw Error('CLUSTER_INSTALL_MUST_BE_STANDALONE');
   if(changes.some(x=>['allocate_cluster','refund_cluster'].includes(x?.type))&&changes.length!==1)throw Error('CLUSTER_ALLOCATION_MUST_BE_STANDALONE');
   const seen=new Set();
   return changes.map(x=>{
@@ -125,14 +130,8 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     }
   }
   const parsedItems=new Map();
-  const clusterOp=operations.find(x=>x.type==='equip_cluster');
-  let clusterBefore;
-  if(clusterOp){
-    if(before.tree.treeVersion!=='3_30')throw Error('LAB_CLUSTER_VERSION_UNSUPPORTED');
-    clusterBefore=projectClusterResearch(await client.clusterGraphs());
-    const socket=clusterBefore.outer_sockets.find(s=>s.nodeId===clusterOp.socketNodeId);
-    if(!socket?.allocated||socket.occupied)throw Error('LAB_CLUSTER_SOCKET_NOT_EMPTY_ALLOCATED_OUTER');
-  }
+  let clusterEvidence;
+  const equipmentTargets=new Set(operations.filter(x=>['equip_item','unequip_item','equip_cluster'].includes(x.type)).map(x=>x.type==='equip_cluster'?'Jewel '+x.socketNodeId:x.slot));
   const nestedOp=operations.find(x=>x.type==='equip_nested_cluster');
   let nestedGraphs,nestedParent;
   if(nestedOp){
@@ -256,8 +255,27 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
       }else if(['equip_cluster','equip_nested_cluster'].includes(op.type)){
         await flush();
         const slot='Jewel '+op.socketNodeId;
+        let prior,priorGraphs;
+        if(op.type==='equip_cluster'){
+          prior=await snapshot(client);
+          if(prior.tree.treeVersion!=='3_30')throw Error('LAB_CLUSTER_VERSION_UNSUPPORTED');
+          const research=projectClusterResearch(await client.clusterGraphs());
+          const socket=research.outer_sockets.find(s=>s.nodeId===op.socketNodeId);
+          if(!socket?.allocated||socket.occupied||!prior.tree.nodes.includes(op.socketNodeId))throw Error('LAB_CLUSTER_SOCKET_NOT_EMPTY_ALLOCATED_OUTER');
+          priorGraphs=projectClusterGraphs(prior.tree.clusterGraphs??[]);
+          if(digestObject(priorGraphs)!==digestObject(research.graphs))throw Error('LAB_CLUSTER_GRAPH_READBACK_MISMATCH');
+        }
         const r=await client.batchModify([{type:'equip_item',slot,item_text:op.item_text}]);
         if(r?.applied!==1)throw Error('INCOMPLETE_BATCH');
+        if(prior){
+          const installed=await snapshot(client),graphs=projectClusterGraphs(installed.tree.clusterGraphs);
+          const item=assertRequestedEquipment(installed.items,slot,parsedItems.get(slot));
+          assertUnrelatedEquipmentUnchanged(prior.items,installed.items,slot);
+          assertTreeUnchanged(prior.tree,installed.tree);
+          const graph=assertNewClusterGraph(priorGraphs,graphs,op,item.baseName);
+          if(prior.info.level!==installed.info.level||digestObject(prior.config)!==digestObject(installed.config)||digestObject(prior.skills.groups)!==digestObject(installed.skills.groups))throw Error('LAB_CLUSTER_GRAPH_READBACK_MISMATCH');
+          clusterEvidence={snapshot:installed,graphs,token:clusterGraphToken(graph,installed.items)};
+        }
         applied++;
       }else if(op.type==='replace_gem_group'){
         await flush();
@@ -318,7 +336,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(message==='batch item slot incompatible')throw Error('ITEM_SLOT_INCOMPATIBLE');
     if(['LAB_TREE_VERSION_MISMATCH','LAB_TREE_SPECIAL_UNSUPPORTED','LAB_TREE_INVALID_REQUEST','LAB_TREE_NODE_INVALID','LAB_TREE_ASCENDANCY_CHANGE','LAB_TREE_MASTERY_INVALID','LAB_TREE_NODE_READBACK','LAB_TREE_DISCONNECTED','LAB_TREE_BUDGET_UNKNOWN','LAB_TREE_OVER_BUDGET','LAB_CLUSTER_VERSION_UNSUPPORTED','LAB_CLUSTER_ALLOCATION_INVALID','LAB_CLUSTER_DISCONNECTED','LAB_CLUSTER_ALLOCATION_READBACK','LAB_CLUSTER_REFUND_DEPENDENCY','LAB_CLUSTER_REMOVE_REQUIRES_EMPTY_GRAPH','LAB_UNEQUIP_SLOT_INVALID','LAB_UNEQUIP_SLOT_EMPTY','LAB_UNEQUIP_CALC_FAILED'].includes(message))throw Error(message);
     if(['LAB_GEM_GROUP_INVALID','LAB_GEM_NAME_AMBIGUOUS','LAB_GEM_NOT_AVAILABLE','LAB_GEM_READBACK_MISMATCH','LAB_GEM_MAIN_SKILL_MISMATCH','LAB_GEM_UNRELATED_GROUP_CHANGE','LAB_GEM_AUX_SELECTED','LAB_SKILL_SELECTION_INVALID','LAB_SKILL_PART_INVALID','LAB_SKILL_SELECTION_READBACK'].includes(message))throw Error(message);
-    if(['TREE_UNREQUESTED_CHANGE','ITEM_UNREQUESTED_SLOT_CHANGE','ITEM_READBACK_MISMATCH','INCOMPLETE_BATCH','LAB_CLUSTER_GRAPH_READBACK_MISMATCH'].includes(message))throw Error(message);
+    if(['TREE_UNREQUESTED_CHANGE','ITEM_UNREQUESTED_SLOT_CHANGE','ITEM_READBACK_MISMATCH','INCOMPLETE_BATCH','LAB_CLUSTER_GRAPH_READBACK_MISMATCH','LAB_CLUSTER_SOCKET_NOT_EMPTY_ALLOCATED_OUTER'].includes(message))throw Error(message);
     throw Error('ENGINE_BATCH_FAILED');
   }
   if(result?.applied!==operations.length)throw Error('INCOMPLETE_BATCH');
@@ -341,14 +359,14 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
       const group=after.skills.groups.find(g=>g.index===op.groupIndex)??null;
       if(!auxEvidence||digestObject(group)!==digestObject(auxEvidence.group)||digestObject(after.skills)!==digestObject(expectedFinalSkills))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
       if(!operations.some(x=>x.type==='replace_tree'))assertTreeUnchanged(before.tree,after.tree);
-      const targets=new Set(operations.filter(x=>['equip_item','unequip_item'].includes(x.type)).map(x=>x.slot));
+      const targets=equipmentTargets;
       const unrelated=items=>items.filter(i=>!targets.has(i.slot));
       assertUnrelatedEquipmentUnchanged(unrelated(before.items),unrelated(after.items),null);
-      if(after.info.level!==before.info.level||digestObject(projectClusterGraphs(before.tree.clusterGraphs??[]))!==digestObject(projectClusterGraphs(after.tree.clusterGraphs??[]))||digestObject(before.config)!==digestObject(after.config))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
+      if(after.info.level!==before.info.level||digestObject(clusterEvidence?.graphs??projectClusterGraphs(before.tree.clusterGraphs??[]))!==digestObject(projectClusterGraphs(after.tree.clusterGraphs??[]))||digestObject(before.config)!==digestObject(after.config))throw Error('LAB_GEM_UNRELATED_GROUP_CHANGE');
       return {type:op.type,mode:op.mode,groupIndex:op.groupIndex,gems:group?.gems.map(g=>({name:g.name,level:g.level,quality:g.quality,enabled:g.enabled}))??[],main_skill_unchanged:!operations.some(x=>x.type==='replace_gem_group'),main_skill_unchanged_at_aux_boundary:true,socket_legality:'UNVERIFIED'};
     }
     if(op.type==='unequip_item'){
-      const targets=new Set(operations.filter(x=>['equip_item','unequip_item'].includes(x.type)).map(x=>x.slot));
+      const targets=equipmentTargets;
       const unrelated=items=>items.filter(i=>i.slot===op.slot||!targets.has(i.slot));
       assertUnequipReadback(unrelated(before.items),unrelated(after.items),op.slot);
       if(!operations.some(x=>['replace_tree','update_tree_delta','select_spec'].includes(x.type)))assertTreeUnchanged(before.tree,after.tree);
@@ -395,12 +413,14 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(op.type==='equip_cluster'){
       const slot='Jewel '+op.socketNodeId;
       const item=assertRequestedEquipment(after.items,slot,parsedItems.get(slot));
-      assertUnrelatedEquipmentUnchanged(before.items,after.items,slot);
-      assertTreeUnchanged(before.tree,after.tree);
       const graphs=projectClusterGraphs(after.tree.clusterGraphs),target=graphs.find(g=>g.socketNodeId===op.socketNodeId);
-      const unrelated=graphs.filter(g=>g.socketNodeId!==op.socketNodeId);
-      if(!target||target.baseName!==item.baseName||target.nodes.some(n=>n.allocated)||JSON.stringify(unrelated)!==JSON.stringify(clusterBefore.graphs))throw Error('LAB_CLUSTER_GRAPH_READBACK_MISMATCH');
-      return {type:op.type,socketNodeId:op.socketNodeId,base:item.baseName,graph:target,graph_sha256:clusterGraphToken(target,after.items),legality:'EMPTY_ALLOCATED_OUTER_SOCKET_ENGINE_GRAPH_OBSERVED'};
+      if(!clusterEvidence||!target||digestObject(graphs)!==digestObject(clusterEvidence.graphs)||clusterGraphToken(target,after.items)!==clusterEvidence.token)throw Error('LAB_CLUSTER_GRAPH_READBACK_MISMATCH');
+      assertTreeUnchanged(clusterEvidence.snapshot.tree,after.tree);
+      assertUnrelatedEquipmentUnchanged(clusterEvidence.snapshot.items,after.items,null);
+      assertUnrelatedEquipmentUnchanged(before.items.filter(i=>!equipmentTargets.has(i.slot)),after.items.filter(i=>!equipmentTargets.has(i.slot)),null);
+      if(after.info.level!==before.info.level||digestObject(before.config)!==digestObject(after.config))throw Error('LAB_CLUSTER_GRAPH_READBACK_MISMATCH');
+      if(!operations.some(x=>x.type==='replace_tree'))assertTreeUnchanged(before.tree,after.tree);
+      return {type:op.type,socketNodeId:op.socketNodeId,base:item.baseName,graph:target,graph_sha256:clusterEvidence.token,legality:'EMPTY_ALLOCATED_OUTER_SOCKET_ENGINE_GRAPH_OBSERVED'};
     }
     if(op.type==='equip_item'){
       const item=assertRequestedEquipment(after.items,op.slot,parsedItems.get(op.slot));
@@ -438,7 +458,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
       const group=assertGemGroupReplacement(auxEvidence?mainPriorSkills:before.skills,after.skills,op);
       if(after.info.level!==before.info.level)throw Error('LAB_TREE_LEVEL_CHANGED');
       if(!operations.some(x=>x.type==='replace_tree'))assertTreeUnchanged(before.tree,after.tree);
-      const targets=new Set(operations.filter(x=>['equip_item','unequip_item'].includes(x.type)).map(x=>x.slot));
+      const targets=equipmentTargets;
       const unrelated=items=>items.filter(i=>!targets.has(i.slot));
       assertUnrelatedEquipmentUnchanged(unrelated(before.items),unrelated(after.items),null);
       return {type:op.type,groupIndex:op.groupIndex,gems:group.gems.map(g=>({name:g.name,level:g.level,quality:g.quality,enabled:g.enabled})),effectiveMainSkill:short(after.skills.effectiveMainSkill.name),socket_legality:'UNVERIFIED'};
@@ -452,7 +472,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(op.type==='replace_tree'){
       if(after.info.level!==before.info.level)throw Error('LAB_TREE_LEVEL_CHANGED');
       const diff=assertReplacementTree(before.tree,after.tree,op,after.info.level);
-      const targets=new Set(operations.filter(x=>['equip_item','unequip_item'].includes(x.type)).map(x=>x.slot));
+      const targets=equipmentTargets;
       const unrelated=items=>items.filter(i=>!targets.has(i.slot));
       assertUnrelatedEquipmentUnchanged(unrelated(before.items),unrelated(after.items),null);
       return {type:op.type,...diff,unexpectedAdded:[],unexpectedRemoved:[],pointBudget:projectTreeBudget(after.tree,after.info.level),legality:'BASE_TREE_ENGINE_CONNECTIVITY_AND_UPPER_BOUND_ONLY'};
