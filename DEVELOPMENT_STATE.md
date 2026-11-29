@@ -1,5 +1,7 @@
 # PoB Lab — operational state
 
+**Current operating mode: FEATURE FREEZE (owner approved 2026-11-29).** [Release stabilization](docs/RELEASE_STABILIZATION.md) supersedes the historical next-feature instructions below. Boundary `208a2f207003688902148506e98b0152f5677bcd`; only stabilization changes on PR #30. Deferred branch `feat/post-release-ailments` at `bd5681c81c2328682974d8a77c3f5e5997a1a610` verified. Current Linux UNIT 165/165 (46270842558/job 141371175777); real Linux 46270842566 still in progress at observation, Windows jobs failed without steps. Previous full real Linux a31fbb5 passed (46269457683/job 141366853020). Windows quota expected reset 2026-12-01, not verified. No independent review, main merge, deployment or owner XML changes.
+
 Snapshot observed 2026-11-26. Resume aid, not authority. Resolve live HEAD and CI on every entry; this document intentionally records the observed product revision rather than its own future SHA.
 
 - Active integration draft: [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), branch `feat/330-safe-export-foundation`, base `main` (retarget verified). Verify live PR metadata; see [repository workflow](docs/REPOSITORY_WORKFLOW.md) for reconciliation and historical refs.

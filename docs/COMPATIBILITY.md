@@ -1,6 +1,10 @@
 # Compatibility: PoE 3.29 → 3.30
 
-## Current draft evidence (2026-11-26)
+## Release stabilization evidence (2026-11-29)
+
+Full real pinned Linux and independent REIMPORT passed at `a31fbb5` ([job](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457683/job/141366853020)), including multipart MAIN/CALCS skill selection, current-tree masteries, cluster operations, compound tree/gear/gems, offline import, authenticated loopback MCP and private variant storage. UNIT 165/165. The feature-freeze boundary `208a2f2` has fresh Linux UNIT 165/165; its full engine regression is pending at this observation. Windows UNIT/WIN/REIMPORT, GUI and owner LIVE must be verified separately on the applicable revision. See [release stabilization](RELEASE_STABILIZATION.md).
+
+## Historical draft evidence (2026-11-26)
 
 The frozen 3.30 candidate uses PoB `a41fec6` (v2.68.1), pob-mcp `1acd6d8`, LuaJIT `63c8f1a`; exact full SHAs are in UPSTREAM_LOCK.json. The last fully accepted product baseline is `11566e3`: UNIT 45628858849 and WIN 45628858699, with actual independent REIMPORT markers for paid Bloodline, two masteries, both flask states and private XML write/checksum/list. Synthetic fixtures only; neither owner GUI parity nor current owner LIVE is established. Linux UNIT has since recovered on the owner VM: PR head `d685a7dc314c947eb4cb76be9e814604ef2dca71`, merge checkout `5484162` (base `34a17830b6f315a89bb4dfa0384724e1415a6efd`), run 45828262594/job 139946644013, Node 22.23.5, 87 passed/0 failed/0 skipped after reboot with VPN active. Current Windows UNIT and WIN still fail before execution (jobs 139946646337 and 139937970158, no steps); no fresh Windows or REIMPORT acceptance. Linux headless is UNVERIFIED and must use the same pins and positive/negative fixture invariants before being credited as a distinct Linux engine result. See [CI infrastructure](CI_INFRASTRUCTURE.md). The older 3.29 notes below describe history, not current pinned versions.
 

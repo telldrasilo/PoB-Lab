@@ -1,6 +1,6 @@
 # PoB Lab — лаборатория билдов Path of Exile 1
 
-**Статус черновой ветки 26.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), интеграционный черновик, исторический стек #22/#24–#29. Закреплённый headless PoB 3.30 прошёл полный Windows CI на ревизии `11566e3` ([run 45628858699](https://github.com/telldrasilo/PoB-Lab/actions/runs/45628858699)): реимпорт, мастерства, Bloodline, флаконы и приватные варианты. На черновике `d685a7d` Linux UNIT восстановлен: [87/87 PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/45828262594/job/139946644013) после перезагрузки Ubuntu при активной Amnezia. Windows UNIT/WIN/REIMPORT новых изменений остаются неподтверждёнными (облачная квота исчерпана); GUI-паритет 3.30 и актуальный owner-local LIVE также не проверены. [Оперативное состояние](DEVELOPMENT_STATE.md), [roadmap](docs/AUTONOMOUS_ROADMAP_330.md). Не считать код черновика развёрнутым на компьютере владельца; не сливать или развёртывать без отдельного разрешения.
+**Статус 29.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), режим стабилизации релиза 0.2.0, граница функциональности `208a2f2`. Последняя завершённая полная Linux-регрессия `a31fbb5`: [165/165 UNIT](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457570/job/141366852255), [реальный PoB и независимый реимпорт PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457683/job/141366853020). Windows на текущем коде ещё не проверен; исторический Windows PASS `11566e3` не переносится на новую ревизию. GUI/LIVE остаются отдельными этапами. [Релизная приёмка](docs/RELEASE_STABILIZATION.md), [состояние](DEVELOPMENT_STATE.md). Не сливать и не развёртывать без отдельного разрешения.
 
 Ранее, 12.11.2026, на прежней версии были проверены основные GUI/headless показатели Hierophant 97 и локальные эксперименты. Приведённые ниже исторические операторские инструкции не являются разрешением на обновление установленного сервера.
 
@@ -16,7 +16,7 @@ ChatGPT private plugin → существующий аутентифициров
 
 ## CI: отдельная Ubuntu VM и Windows
 
-Linux UNIT для активного PR #30 выполняется на `pob-linux-ci` (Hyper-V, Ubuntu Server 26.04.1 LTS, 6 vCPU, 8 ГБ фиксированной RAM, динамический VHDX 50 ГБ). GitHub Runner работает как systemd-служба от `pobrunner`; открытые SSH/PowerShell/VMConnect не нужны. Windows UNIT и реальный headless остаются на `windows-latest`. Linux headless — следующий этап разработки, пока не подтверждён. CI не заменяет локальный Windows MCP и его туннель, не использует пользовательские XML и не развёртывает код. [Эксплуатация, диагностика и стратегия CI](docs/CI_INFRASTRUCTURE.md).
+Linux UNIT для активного PR #30 выполняется на `pob-linux-ci` (Hyper-V, Ubuntu Server 26.04.1 LTS, 6 vCPU, 8 ГБ фиксированной RAM, динамический VHDX 50 ГБ). GitHub Runner работает как systemd-служба от `pobrunner`; открытые SSH/PowerShell/VMConnect не нужны. Windows UNIT и реальный headless остаются на `windows-latest`. Реальный Linux headless и независимый реимпорт подтверждены на предыдущих ревизиях; текущий кандидат требует собственных результатов. CI не заменяет локальный Windows MCP и его туннель, не использует пользовательские XML и не развёртывает код. [Эксплуатация, диагностика и стратегия CI](docs/CI_INFRASTRUCTURE.md).
 
 ## Windows: подготовка
 

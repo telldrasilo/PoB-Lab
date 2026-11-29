@@ -1,0 +1,49 @@
+# Release stabilization — 0.2.0 (unreleased)
+
+Owner approved feature freeze on 2026-11-29. This is a working release record, not a release authorization, not a substitute for AGENTS.md or REPOSITORY_WORKFLOW.md.
+
+## Scope and provenance
+
+- Integration draft #30, branch feat/330-safe-export-foundation, base main `b68b2c30e6a69b88bc91ab65fb6eb20182dfda39`.
+- Feature scope boundary `208a2f207003688902148506e98b0152f5677bcd`: complete the existing outer-cluster regression, fix defects, add regression tests, align docs/version. Do not publish further feature commits here.
+- Deferred branch [feat/post-release-ailments](https://github.com/telldrasilo/PoB-Lab/tree/feat/post-release-ailments) at `bd5681c81c2328682974d8a77c3f5e5997a1a610` preserves same-transaction paid cluster allocation (`452cb69`) and effective ailment observation (`bd5681c`); neither is accepted. Resume only in next cycle after reconciling with released history. #36 optimizer, #37 extended conditional audits, #38 Craft Lab and #41 new scenario controls remain backlog. Existing issues remain open; no requirements removed.
+- Do not confuse feature freeze with final candidate freeze. Record exact final head/base, merge checkout, declared pins and selected runtime hashes after fixes; test that revision. Preserve history with a merge commit if allowed by verified repository rules. No tag, merge or deployment now.
+- Package version 0.2.0 is provisional/unreleased and matches the existing serverInfo.version; package remains private. No npm publication.
+
+## Evidence at feature boundary
+
+| Check | Evidence | Status |
+|---|---|---|
+| Linux UNIT | [46270842558/job 141371175777](https://github.com/telldrasilo/PoB-Lab/actions/runs/46270842558/job/141371175777) | PASS 165/165, no fail/skip |
+| Linux real engine / independent reimport | [46270842566](https://github.com/telldrasilo/PoB-Lab/actions/runs/46270842566) | pending at observation |
+| Windows UNIT | 46270842558/job 141371176067 | failure without steps |
+| Windows real engine / REIMPORT | 46270842575/job 141371175930 | failure without steps |
+| Independent review | separate session required | not performed |
+| Branch protection/rulesets | protection API 403 | unknown |
+| GUI / LIVE | owner-local only after separate rollout approval | unverified |
+
+Prior `a31fbb5` full real Linux [46269457683/job 141366853020](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457683/job/141366853020): multipart selection, compound tree/gear/gems, upstream invalid slot partial insert reproduced and project rejection verified (#13), Granite armour 638→2438, Quicksilver movement 1.49→1.89, Jade evasion 1745→4025, offline import and authenticated loopback RPC, concurrent/rejected baseline/external snapshot, private variant provenance/checksum/write and LINUX_PINNED_ENGINE_REIMPORT_PASSED. Linux UNIT 165/165. Synthetic public fixtures only; no owner runtime claim. Old Windows PASS 11566e3 is historical. Prior account notice expected Windows quota reset 2026-12-01; verify actual fresh job execution rather than assume restoration.
+
+## Release blocker disposition
+
+- #31: synthetic repeat/parallel/rejected/external snapshot/flask controls positive on previous revision; verify final candidate and Windows. Owner observed inconsistency remains unresolved until exact local runtime reproduction/verification; no optimizer-ready claim.
+- #32: initial source review of primary transport, child env, file guards, input decode, HTTP admission and private storage done in development session; not independent. Current bounded transport replaces original upstream TS client. Remaining real Windows filesystem ACL/reparse/TOCTOU, subprocess behavior and parser/security regression; require explicit evidence/disposition and independent security review.
+- #34: prior synthetic real verified persistence positive; actual Windows permission/disk-full/crash/retention recovery still required. Keep storage internal and gated, no public save/retrieval.
+- #35: fresh Linux UNIT, real Linux, Windows UNIT, pinned WIN, independent REIMPORT; no skips or older SHA as substitute. Verify branch protection through owner-accessible GitHub settings or authorized tool (403 via current integration).
+- #13/#39/#40: retain exact current-pin negative item, offline import and included transform regressions. Owner GUI/LIVE/end-to-end acceptance separate; unfinished operations not silently claimed or accepted.
+
+## Gate checklist (final candidate only)
+
+- [ ] Review actual current diff and issue disposition, fix all material release defects.
+- [ ] Confirm docs/contracts/version and safe rollback instructions.
+- [ ] Freeze exact final candidate/base and record workflow checkout SHAs.
+- [ ] Linux UNIT and full pinned real Linux PASS; independent REIMPORT positive and negatives.
+- [ ] Windows UNIT and full pinned WIN PASS; independent REIMPORT positive and negatives.
+- [ ] Independent review and required security/Windows storage evidence; no weakened gates.
+- [ ] Verify branch protection/rulesets and allowed merge strategy; no bypass.
+- [ ] Explicit owner approval for accepted SHA; then ready/merge only, verify resulting main and post-merge checks.
+- [ ] Separate authorization for controlled local update, GUI parity, LIVE smoke and rollback. Do not equate code acceptance with live deployment.
+
+## Rollback and rollout preparation
+
+Record previous accepted main SHA and separately the actual installed local revision (currently unknown). Preserve the existing clean checkout, local environment, token and launcher configuration without copying secrets to GitHub. Keep original Builds read-only; use synthetic fixtures for CI. If any local acceptance fails, stop using the candidate and restore the recorded previously working revision and launcher flags through the existing owner-approved process; no arbitrary cleanup or reset. See REPOSITORY_WORKFLOW.md and IMPORT_ACCEPTANCE.md. No rollout commands have been executed.

@@ -3,6 +3,10 @@
 ## Objective and operating contract
 Ship a useful **private** PoE build laboratory: real pinned PoB calculations, bounded scenario experiments, survivability-first optimization, reproducible candidate variants, safe XML export, and eventual owner-local ChatGPT plugin use. Keep source Builds XML immutable. Draft branches only; no merge into main, no deployment, no new credentials or trade enablement without explicit authorization. Routine development follows AGENTS.md and the development skill. Continue within actual session limits and requested scope; resume from DEVELOPMENT_STATE.md reconciled with live GitHub/CI.
 
+## Release stabilization — owner approved 2026-11-29
+
+**FEATURE FREEZE ACTIVE.** Scope boundary: `208a2f207003688902148506e98b0152f5677bcd` on PR #30; this is not a final accepted release SHA. The current outer-cluster regression is the last feature in this cycle. Only defect corrections, necessary tests, release documentation and version alignment are authorized on the integration branch; preserve all existing gates. Deferred compound paid allocation and ailment observation are preserved at `feat/post-release-ailments` (`bd5681c81c2328682974d8a77c3f5e5997a1a610`, includes `452cb69998328e4e8544e251d0687630f8e77c69`); no PR or integration until after release. See [release stabilization](RELEASE_STABILIZATION.md). #31/#32/#34/#35 remain blockers requiring evidence and explicit disposition, not waived; #39/#40 retain outstanding owner acceptance, #36/#37/#38/#41 remain backlog. The provisional release version is 0.2.0; no merge, tag, publication or deployment without the existing authorization and gates.
+
 ## Evidence classes (never conflate)
 - UNIT: Node 22 tests pass.
 - WIN: frozen PoB/LuaJIT/pob-mcp headless on Windows passes real fixture and operation readback.

@@ -1,6 +1,10 @@
 # Security
 
-## Draft 3.30 controls (2026-11-26)
+## Release stabilization security status (2026-11-29)
+
+The production path is now `src/pinned-transport.mjs`, not the original upstream TS client. It directly owns spawn with an environment allowlist, 32 MiB line/request and 128 MiB combined output limits, 90s maximum per-request and 300s session deadlines, UUID response correlation, one in-flight request, sanitized diagnostics and confirmed direct-child close or quarantine. The historical observations of the original upstream client's unbounded stdout and raw logging below are not descriptions of the current production transport. Linux synthetic child tests and real engine passed at prior revisions. No full OS sandbox, subprocess-tree containment or hostile Windows filesystem guarantee is claimed. Current Windows ACL/reparse/TOCTOU, disk-full/crash durability and independent security review remain open. See [release stabilization](RELEASE_STABILIZATION.md) and #32/#34. No relaxation of any acceptance gate.
+
+## Historical draft controls (2026-11-26)
 
 - The pinned headless path uses a 90-second per-client timeout; the legacy stdio path uses 45 seconds. Neither is proof of a hard end-to-end timeout or subprocess-tree cleanup.
 - Source XML: strict bounded UTF-8, 5 MiB, no DTD/entity declarations or explicit XInclude namespace, regular single-link file and before/after identity/hash checks. These checks are defense in depth, not an atomic guarantee against hostile Windows reparse/TOCTOU or a full parser/decompression audit.
