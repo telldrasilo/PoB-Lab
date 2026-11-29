@@ -8,7 +8,7 @@ import {PinnedTransport} from './pinned-transport.mjs';
 import {extractEquipmentSignals} from './item-signals.mjs';
 import {prepareAdapter} from './adapter.mjs';
 import {validateQuery,research} from './research.mjs';
-import {scenarioOf,dpsDetails,masterySelections} from './measurement.mjs';
+import {scenarioOf,dpsDetails,masterySelections,projectTreeBudget} from './measurement.mjs';
 import {projectMasteryAudit} from './mastery-audit.mjs';
 import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 
@@ -133,7 +133,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
         allocatedNodeIds:tree.nodes.slice(0,500),
         allocatedNodeIdsTruncated:tree.nodes.length>500,
         masterySelections:masterySelections(tree),
-        ascendancyPointsUsed:tree.ascendancyPointsUsed??null},
+        ascendancyPointsUsed:tree.ascendancyPointsUsed??null,pointBudget:projectTreeBudget(tree,info.level)},
       skillSelection:{mainSocketGroup:skills.mainSocketGroup??null,
         mainSkillNames:active?.skills??[],
         calcsSkillNumber:skills.calcsSkillNumber??null,

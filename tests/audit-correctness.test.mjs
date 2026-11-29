@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -18,6 +18,7 @@ test('adapter patch exact and fails closed',()=>{
  assert.match(result,/IsItemValidForSlot\(item, params.slotName\)/);
  assert.match(result,/entry.canonicalRaw = it:BuildRaw\(\)/);
  assert.match(result,/canonicalRaw = item:BuildRaw\(\)/);
+ assert.match(result,/spec:CountAllocNodes\(\)/);
  assert.throws(()=>adaptOps(s.replace('    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },','')),/PATCH_MISMATCH/);
  assert.match(result,/cfg\._pobLabConfigSetId = tab.activeConfigSetId/);
  assert.match(result,/pairs\(set.placeholder or \{\}\)/);
@@ -117,4 +118,19 @@ test('requested equipment must match canonical parsed item, not just name and ba
   assert.throws(()=>assertRequestedEquipment(items,'Ring 2',parsed),e=>e.message==='ITEM_READBACK_MISMATCH');
  }
  assert.throws(()=>assertRequestedEquipment([good],'Ring 2',{...parsed,canonicalRaw:undefined}),/ITEM_READBACK_MISMATCH/);
+});
+
+test('tree point budget uses observed paid counts and separates secondary points, level and quest assumptions',()=>{
+ const tree={pointUsage:{normal:110,ascendancy:8,secondary:2,sockets:4,extra:1},nodes:Array.from({length:200},(_,i)=>i)};
+ const b=projectTreeBudget(tree,92);
+ assert.equal(b.normal_upper_bound,115);assert.equal(b.normal_remaining_upper_bound,5);
+ assert.equal(b.primary_used,6);assert.equal(b.secondary_used,2);assert.equal(b.normal_used,110);
+ assert.equal(b.status,'WITHIN_UPPER_BOUND_NOT_LEGALITY');assert.equal(b.quest_completion,'UNVERIFIED');
+ assert.equal(projectTreeBudget(tree,80).status,'EXCEEDS_ENGINE_UPPER_BOUND');
+ assert.equal(projectTreeBudget({pointUsage:{...tree.pointUsage,ascendancy:9}},92).status,'EXCEEDS_ENGINE_UPPER_BOUND');
+ assert.equal(projectTreeBudget({pointUsage:{...tree.pointUsage,secondary:9}},92).status,'UNKNOWN');
+ assert.equal(projectTreeBudget({pointUsage:{...tree.pointUsage,extra:undefined}},92).normal_upper_bound,null);
+ assert.equal(projectTreeBudget({},92).status,'UNKNOWN');
+ assert.equal(projectTreeBudget(tree,'92').status,'UNKNOWN');
+ assert.equal(projectTreeBudget({pointUsage:{...tree.pointUsage,normal:NaN}},92).normal_used,null);
 });

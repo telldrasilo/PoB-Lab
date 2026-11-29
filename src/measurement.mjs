@@ -61,3 +61,20 @@ export function assertRequestedEquipment(items,slot,parsed){
  if(!Number.isSafeInteger(Number(item.id))||Number(item.id)<=0||item.baseName!==parsed.base||(parsed.name&&item.name!==parsed.name)||item.canonicalRaw!==parsed.canonicalRaw)fail();
  return item;
 }
+
+// Pinned PassiveSpec:CountAllocNodes excludes free starts and multiple-choice
+// ascendancy options; secondary points are a subset of the ascendancy count.
+// Pinned Build:EstimatePlayerProgress assumes 23 campaign quest points and
+// ExtraPoints (bandit reward). This is an optimistic upper bound at the
+// current level, NOT evidence of completed quests or Labs.
+export function projectTreeBudget(tree,level){
+ const u=tree?.pointUsage, count=v=>Number.isSafeInteger(v)&&v>=0&&v<=100000?v:null;
+ const normal=count(u?.normal),ascendancy=count(u?.ascendancy),secondary=count(u?.secondary),sockets=count(u?.sockets),extra=count(u?.extra);
+ const validLevel=Number.isInteger(level)&&level>=1&&level<=100?level:null;
+ const coherent=normal!==null&&ascendancy!==null&&secondary!==null&&secondary<=ascendancy&&sockets!==null&&sockets<=normal+ascendancy;
+ const cap=coherent&&validLevel!==null&&extra!==null?validLevel-1+23+extra:null;
+ const exceeds=coherent&&(ascendancy>8||secondary>8||cap!==null&&normal>cap);
+ return {status:exceeds?'EXCEEDS_ENGINE_UPPER_BOUND':coherent&&cap!==null?'WITHIN_UPPER_BOUND_NOT_LEGALITY':'UNKNOWN',
+  normal_used:coherent?normal:null,ascendancy_used_total:coherent?ascendancy:null,secondary_used:coherent?secondary:null,primary_used:coherent?ascendancy-secondary:null,sockets_used:coherent?sockets:null,
+  level:validLevel,extra_points:extra,normal_upper_bound:cap,normal_remaining_upper_bound:cap===null?null:cap-normal,ascendancy_upper_bound:8,quest_completion:'UNVERIFIED',lab_completion:'UNVERIFIED'};
+}
