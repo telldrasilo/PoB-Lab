@@ -14,8 +14,8 @@ PR #30 merged as `70dfa4a9d79333175e63bed28bf2635c0eca0751`; audited head f5b02f
 
 | Issue | Present state | Remaining exit requirement |
 |---|---|---|
-| #3 / #4 | Owner GUI/LIVE UNVERIFIED | Controlled update, exact installed SHA/pins, rollback, actual plugin discovery/calls, GUI numerical comparison and unchanged originals |
-| #31 | Synthetic isolated comparable baseline PASS | Original LIVE discrepancy root cause unverified; repeat identical owner snapshot/scenario and verify provenance before trustworthy optimizer ranking |
+| #3 / #4 | Owner local update and LIVE five-tool import/experiment/repeat PASS; GUI UNVERIFIED | Matching GUI numerical comparison, remaining owner workflows, selected runtime attestation limits |
+| #31 | Synthetic and sequential LIVE 3_30 baseline, config, flask, rejected-item and repeat PASS | Historical cause unknown; GUI/concurrent LIVE and remaining criteria unverified; optimizer ranking gate remains |
 | #32 | Bounded transport and actual Windows ACL/junction regressions PASS in accepted scope | Residual hostile filesystem/TOCTOU, process containment, manual CLI trusted paths; resolve or explicitly disposition per authorized scope; preserve negative tests |
 | #34 | Independent reimport, private storage, injected ENOSPC/EDQUOT, killed writer and real Windows denial/recovery evidence | Physical disk-full/power loss, hostile races, actual owner ACL/retention and remaining issue criteria not attested |
 | #35 | Exact pre/post-merge code CI and review PASS | Reconcile historical checklist with actual evidence, preserve outstanding criteria and per-release regression; GUI/LIVE separate |
