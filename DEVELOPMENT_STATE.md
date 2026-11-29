@@ -320,3 +320,6 @@ Snapshot observed 2026-11-26. Resume aid, not authority. Resolve live HEAD and C
 
 ## 2026-11-29 — reparent compound outer cluster over Fireball fixture repair (#40)
 - Prepared e3f393cca82ac472e630199aee80f03fb9eac611 reparented on a31fbb5285406daefccd53f6f60ce7a3182c2423 without changing runtime contract. Preserve actual observed Fireball part fixture correction, all earlier regressions and exact diagnostic. Compound tree/gear/outer cluster/aura/main compared against independent sequential reimports, late rejection source invariance, strict stage/final graph and canonical gear readback. Publish only after predecessor full Linux CI; fresh Linux UNIT and real engine required. No main merge, deployment or owner XML.
+
+## 2026-11-29 — reparent paid allocation successor (#40)
+- Prepared 866a6e7e9f0384f2b163b40a47e5ffbc592eb228 reparented on 208a2f207003688902148506e98b0152f5677bcd, preserving Fireball fixture correction and all earlier checks. Same-socket immediately following exact paid allocation with graph token and explicit IDs, stage/final graph and budget readback, independent sequential control and stale-token rejection. Require preceding outer-cluster Linux regression before publishing and fresh UNIT/engine CI. No main merge, deployment or owner XML.
