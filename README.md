@@ -216,3 +216,5 @@ Third-party: [ianderse/pob-mcp](https://github.com/ianderse/pob-mcp) (GPL-3.0) �
 ## Лицензия
 
 Исходный код PoB-Lab — [GNU GPL v3 (GPL-3.0-only)](LICENSE). Лицензии и авторство зависимостей: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Открытая лицензия исходников не открывает локальный MCP, пользовательские билды, токены или туннель.
+
+For an explicitly enabled gateway, pass the same `-EnableExperiments` / `-EnableImports` flags to `scripts/start-graphite-tunnel.ps1`. The launcher requires the exact ordered catalog and rejects extra, missing or unexpected tools. No Graphite/WoW service changes.

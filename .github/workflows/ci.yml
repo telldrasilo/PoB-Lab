@@ -44,6 +44,11 @@ jobs:
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-private-file.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Private file acceptance failed' }
+      - name: Verify exact tunnel catalog opt-in matrix (PowerShell 5.1)
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-tunnel-tool-catalog.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Tunnel catalog acceptance failed' }
       - name: Vendor checkout recovery regression
         shell: pwsh
         run: ./scripts/test-vendor-checkout.ps1

@@ -13,7 +13,8 @@ param(
   [string]$ClientExe = 'D:\Graphite\tunnel-client\tunnel-client.exe',
   [string]$BridgeScript = 'D:\Graphite\plot-architect\site\scripts\mcp-local-stdio.mjs',
   [int]$Port = 8765,
-  [switch]$EnableExperiments
+  [switch]$EnableExperiments,
+  [switch]$EnableImports
 )
 $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
@@ -51,11 +52,8 @@ $payload='{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 try {
   $result=Invoke-RestMethod -Uri $url -Method Post -ContentType 'application/json' -Headers @{Authorization=$tokenLine} -Body $payload -TimeoutSec 10 -ErrorAction Stop
   $names=@($result.result.tools | ForEach-Object {$_.name})
-  $expected='pob_status,pob_list_builds,pob_inspect_build'
-  if($EnableExperiments){$expected+=',pob_simulate'}
-  if(($names -join ',') -ne $expected){
-    throw 'PoB MCP tool allowlist mismatch'
-  }
+  . (Join-Path $PSScriptRoot 'lib\tunnel-tool-catalog.ps1')
+  $expected=Assert-PobTunnelToolCatalog -Names $names -EnableExperiments:$EnableExperiments -EnableImports:$EnableImports
 }catch{
   throw 'PoB loopback MCP preflight failed; confirm read-only server is running'
 }
