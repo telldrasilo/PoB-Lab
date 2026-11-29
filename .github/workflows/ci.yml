@@ -34,6 +34,11 @@ jobs:
       - run: npm run check
       - name: Real Windows junction and ACL storage acceptance
         run: node.exe ./scripts/verify-windows-storage.mjs
+      - name: Verify protected file creation without overwrite (PowerShell 5.1)
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-private-file.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Private file acceptance failed' }
       - name: Vendor checkout recovery regression
         shell: pwsh
         run: ./scripts/test-vendor-checkout.ps1

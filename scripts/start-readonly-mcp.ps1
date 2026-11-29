@@ -43,31 +43,10 @@ if(-not (Test-Path -LiteralPath $secretPath)){
   $rng=[Security.Cryptography.RandomNumberGenerator]::Create()
   try{$rng.GetBytes($bytes)}finally{$rng.Dispose()}
   $token=[Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+','-').Replace('/','_')
-  [IO.File]::WriteAllText($secretPath,"Bearer $token",[Text.Encoding]::ASCII)
-  $aclPhase='identity'
-  try{
-    $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
-    # Windows PowerShell 5.1 can fail to autoload Microsoft.PowerShell.Security.
-    # Use native .NET Framework file ACL methods; preserve owner and group.
-    $aclPhase='read'
-    $acl=[System.IO.File]::GetAccessControl($secretPath)
-    $aclPhase='protect'
-    $acl.SetAccessRuleProtection($true,$false)
-    $aclPhase='rule'
-    $rule=[Security.AccessControl.FileSystemAccessRule]::new(
-      $sid,[Security.AccessControl.FileSystemRights]::FullControl,
-      [Security.AccessControl.AccessControlType]::Allow)
-    $aclPhase='apply-rule'
-    $acl.AddAccessRule($rule)
-    $aclPhase='save'
-    [System.IO.File]::SetAccessControl($secretPath,$acl)
-  }catch{
-    $kind=$_.Exception.GetBaseException().GetType().Name
-    $hresult=$_.Exception.GetBaseException().HResult
-    $errorId=$_.FullyQualifiedErrorId
-    Remove-Item -LiteralPath $secretPath -Force -ErrorAction SilentlyContinue
-    throw "Cannot restrict local MCP token file permissions ($aclPhase/$kind/$hresult/$errorId); startup stopped"
-  }
+  # Apply the protected ACL at CreateNew, before any token bytes exist.
+  # No overwrite or deletion if another launcher won the creation race.
+  . (Join-Path $PSScriptRoot 'lib\create-private-file.ps1')
+  New-PobPrivateFile -Path $secretPath -Bytes ([Text.Encoding]::ASCII.GetBytes("Bearer $token"))
 }
 $acl=[System.IO.File]::GetAccessControl($secretPath)
 if(-not $acl.AreAccessRulesProtected){throw 'MCP secret ACL allows inherited permissions; startup stopped'}
