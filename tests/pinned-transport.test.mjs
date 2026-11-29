@@ -96,7 +96,17 @@ test('explicit quit rejection cannot turn a completed measurement into success',
  try{await c.start();assert.equal((await c.getStats()).Life,100);await assert.rejects(()=>c.stop(),/^Error: BRIDGE_ACTION_FAILED$/);}
  finally{await c.stop().catch(()=>{});await rm(dir,{recursive:true,force:true});}
 });
-test('nonresponsive quit falls back to confirmed direct-child termination',async()=>{
+test('nonresponsive quit falls back to confirmed direct-child termination',{timeout:15000},async()=>{
  const code="import readline from 'node:readline';\n"+ready+"for await(const line of readline.createInterface({input:process.stdin})){const r=JSON.parse(line);if(r.action!=='quit')console.log(JSON.stringify({ok:true,stats:{Life:100},pobLabRequestId:r.pobLabRequestId}));}";
- await using(code,async c=>{await c.start();assert.equal((await c.getStats()).Life,100);await c.stop();await assert.rejects(()=>c.getStats(),/BRIDGE_TIMEOUT/);},{timeoutMs:500});
+ // Readiness and the healthy request are not the timeout under test.
+ // A loaded Windows runner can take >500ms to spawn a Node subprocess.
+ // The real transport still caps the quit request at min(1000, timeoutMs).
+ await using(code,async c=>{
+  await c.start();
+  assert.equal((await c.getStats()).Life,100);
+  const started=performance.now();
+  await c.stop();
+  assert.ok(performance.now()-started<7000,'bounded quit and confirmed child close');
+  await assert.rejects(()=>c.getStats(),/^Error: BRIDGE_TIMEOUT$/);
+ },{timeoutMs:5000});
 });
