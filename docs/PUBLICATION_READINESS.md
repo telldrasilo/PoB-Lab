@@ -24,6 +24,10 @@ Temporary workflow Private publication audit is restricted to the existing priva
 
 Existing main and historic branches remain unchanged. Do not share private CI logs in public issue bodies.
 
+## Hosted CI migration — prepared, not accepted
+
+The candidate switches both Linux jobs to standard ubuntu-24.04 and retains windows-latest. All four job names and test steps remain; engine workflows run on pull requests without path filters, main pushes and workflow_dispatch. All checkouts disable credential persistence; jobs have contents:read, no secrets or pull_request_target. The temporary private audit workflow is removed from this candidate, but historical workflows remain in earlier refs: unregister every self-hosted runner before any public switch. Complete the separate private audit first. The new hosted environment and Windows checks remain unverified until fresh runs; no acceptance or settings changes implied. See docs/PUBLICATION_READINESS.md.
+
 ## 2026-11-29 — full archive audit preparation
 - Confirmed 312f351 full pinned Linux PASS [46275008995/job 141384173145](https://github.com/telldrasilo/PoB-Lab/actions/runs/46275008995/job/141384173145), including REAL_PRIVATE_COMPOUND_CLUSTER_VARIANT_STORE_INSPECT_LIST_PASSED, baseline isolation and independent reimport. Linux UNIT 167/167 [46275008798/job 141384172867](https://github.com/telldrasilo/PoB-Lab/actions/runs/46275008798/job/141384172867). Advanced integration ref to b537212, private history audit 46282836160 queued, real Linux 46282836078 running at observation. Preserve both results before changing ref.
 - Enumerated 475 Actions runs via five API pages (not yet content clearance). Six selected accessible jobs (139256302025, 139946644013, 139937411291, 141384173145, 141384172867, 141379393764) screened by common credential patterns: no match; local path context in five. Releases endpoint returned zero; repository-level artifact endpoint unavailable through connector. Prior checks of 29 branch tips and 41 ordinary discussion threads remain preliminary.
