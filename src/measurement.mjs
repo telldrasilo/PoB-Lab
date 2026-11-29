@@ -110,3 +110,14 @@ export function assertGemGroupReplacement(before,after,op){
  if(after.mainSocketGroup!==op.groupIndex||after.calcsSkillNumber!==op.groupIndex||a.mainActiveSkill!==1||!Array.isArray(a.skills)||a.skills.length!==1||typeof after.effectiveMainSkill?.name!=='string'||a.skills[0]!==after.effectiveMainSkill.name)throw Error('LAB_GEM_MAIN_SKILL_MISMATCH');
  return a;
 }
+
+ // Compare the exact tree identity and selected masteries, not just the number
+ // of allocated nodes. Order of JSON mastery keys is not a state difference.
+export function assertTreeUnchanged(before,after){
+ const fail=()=>{throw Error('TREE_UNREQUESTED_CHANGE');};
+ if(!Array.isArray(before?.nodes)||!Array.isArray(after?.nodes)||new Set(before.nodes).size!==before.nodes.length||new Set(after.nodes).size!==after.nodes.length)fail();
+ for(const k of ['treeVersion','classId','ascendClassId','secondaryAscendClassId'])if(before[k]!==after[k])fail();
+ const diff=treeDiff(before,after);
+ const a=masterySelections(before),b=masterySelections(after);
+ if(diff.added.length||diff.removed.length||Object.keys(a).length!==Object.keys(b).length||Object.entries(a).some(([k,v])=>b[k]!==v))fail();
+}

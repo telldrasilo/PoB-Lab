@@ -45,5 +45,9 @@ test('complete gem group contract rejects invalid and ambiguous requests',()=>{
  const op={type:'replace_gem_group',groupIndex:2,gems:[gem,{name:'Added Lightning Damage',level:1,quality:0,enabled:false}]};
  assert.deepEqual(validateExperiment([op]),[op]);
  for(const bad of [{...op,groupIndex:0},{...op,gems:[]},{...op,gems:[gem,gem]},{...op,gems:[{...gem,enabled:false}]},{...op,gems:[{...gem,quality:24}]},{...op,gems:[{...gem,name:' Arc'}]},{...op,gems:[{...gem,skillId:'x'}]},{...op,gems:[{...gem,level:41}]}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
- assert.throws(()=>validateExperiment([op,equip]),/GEM_GROUP_REPLACEMENT_MUST_BE_STANDALONE/);
+ const tree={type:'replace_tree',treeVersion:'3_30',nodes:[1,2],masteries:[]};
+ assert.deepEqual(validateExperiment([tree,equip,op]),[tree,equip,op]);
+ assert.deepEqual(validateExperiment([equip,tree,op]),[equip,tree,op]);
+ assert.deepEqual(validateExperiment([equip,op]),[equip,op]);
+ for(const bad of [[op,equip],[op,tree],[op,{...op,groupIndex:3}],[{type:'set_level',level:90},op],[{type:'set_gem_level',groupIndex:1,gemIndex:1,level:10},op]])assert.throws(()=>validateExperiment(bad),/GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED/);
 });

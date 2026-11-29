@@ -5,7 +5,7 @@ import {PinnedTransport} from './pinned-transport.mjs';
 import {numericFields} from './read-engine.mjs';
 import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 import {prepareAdapter} from './adapter.mjs';
-import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement} from './measurement.mjs';
+import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
 import {digestObject,privateChanges} from './variant-provenance.mjs';
 
@@ -23,11 +23,13 @@ export function validateExperiment(changes) {
   // Reject ambiguous multi-operation ordering until each stage can be revalidated.
   if(changes.some(x=>x?.type==='set_mastery_effect')&&changes.some(x=>['select_spec','update_tree_delta'].includes(x?.type)))
     throw Error('MASTERY_WITH_TREE_CHANGE_NOT_ALLOWED');
-  // Compound ordinary-tree/equipment changes are isolated and checked at each
-  // operation boundary and again at final readback. Other interactions need
-  // their own explicit contract (including level, spec, mastery and flask flags).
-  if(changes.some(x=>x?.type==='replace_tree')&&changes.some(x=>!['replace_tree','equip_item'].includes(x?.type)))throw Error('TREE_REPLACEMENT_COMBINATION_NOT_ALLOWED');
-  if(changes.some(x=>x?.type==='replace_gem_group')&&changes.length!==1)throw Error('GEM_GROUP_REPLACEMENT_MUST_BE_STANDALONE');
+  // Whole-tree, equipment and one ordinary main gem group can share a
+  // disposable candidate. Main group must be last: preceding tree/gear
+  // determine effective skills, so do not silently reorder a request.
+  const completeKinds=['replace_tree','equip_item','replace_gem_group'];
+  if(changes.some(x=>x?.type==='replace_tree')&&changes.some(x=>!completeKinds.includes(x?.type)))throw Error('TREE_REPLACEMENT_COMBINATION_NOT_ALLOWED');
+  const gemGroups=changes.filter(x=>x?.type==='replace_gem_group');
+  if(gemGroups.length&&(gemGroups.length!==1||changes.some(x=>!completeKinds.includes(x?.type))||changes.at(-1)!==gemGroups[0]))throw Error('GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED');
   const seen=new Set();
   return changes.map(x=>{
     let key,op;
@@ -107,8 +109,12 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     const flush=async()=>{if(pending.length){const r=await client.batchModify(pending);if(r?.applied!==pending.length)throw Error('INCOMPLETE_BATCH');applied+=r.applied;pending=[];}};
     for(const op of operations){
       if(op.type==='replace_gem_group'){
-        await flush();await client.replaceGemGroup(op);
-        assertGemGroupReplacement(before.skills,await client.getSkills(),op);
+        await flush();
+        const priorSkills=await client.getSkills(),priorTree=await client.getTree(),priorItems=await client.getItems();
+        await client.replaceGemGroup(op);
+        assertGemGroupReplacement(priorSkills,await client.getSkills(),op);
+        assertTreeUnchanged(priorTree,await client.getTree());
+        assertUnrelatedEquipmentUnchanged(priorItems,await client.getItems(),null);
         applied++;
       }else if(op.type==='replace_tree'){
         await flush();
@@ -202,9 +208,11 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     }
     if(op.type==='replace_gem_group'){
       const group=assertGemGroupReplacement(before.skills,after.skills,op);
-      assertUnrelatedEquipmentUnchanged(before.items,after.items,null);
-      const diff=treeDiff(before.tree,after.tree);
-      if(diff.added.length||diff.removed.length||JSON.stringify(masterySelections(before.tree))!==JSON.stringify(masterySelections(after.tree)))throw Error('TREE_UNREQUESTED_CHANGE');
+      if(after.info.level!==before.info.level)throw Error('LAB_TREE_LEVEL_CHANGED');
+      if(!operations.some(x=>x.type==='replace_tree'))assertTreeUnchanged(before.tree,after.tree);
+      const targets=new Set(operations.filter(x=>x.type==='equip_item').map(x=>x.slot));
+      const unrelated=items=>items.filter(i=>!targets.has(i.slot));
+      assertUnrelatedEquipmentUnchanged(unrelated(before.items),unrelated(after.items),null);
       return {type:op.type,groupIndex:op.groupIndex,gems:group.gems.map(g=>({name:g.name,level:g.level,quality:g.quality,enabled:g.enabled})),effectiveMainSkill:short(after.skills.effectiveMainSkill.name),socket_legality:'UNVERIFIED'};
     }
     if(op.type==='set_gem_level'||op.type==='set_gem_quality'){

@@ -175,6 +175,29 @@ try{
  await assert.rejects(()=>simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,changes:[{...groupOp,gems:[gem('Not A Real Gem',1,0)]}]}),/LAB_GEM_NOT_AVAILABLE/);
  await assert.rejects(()=>simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,changes:[{...groupOp,gems:[gem('Added Lightning Damage',1,0)]}]}),/LAB_GEM_GROUP_INVALID/);
  console.log('REAL_COMPLETE_GEM_GROUP_MAIN_SELECTION_AND_REIMPORT_PASSED');
+ // All three change families on a single immutable source, with the main
+ // group selected only after the equipment and passive dependencies.
+ const skillDual=await simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,captureXml:true,changes:[{type:'equip_item',slot:'Weapon 1',item_text:claw('Synthetic Main Claw')},{type:'equip_item',slot:'Weapon 2',item_text:claw('Synthetic Offhand Claw')}]});
+ const sourceXml=skillDual._internal_export_xml;
+ const compound=await simulatePinnedXml({xml:sourceXml,config,scratchDir:normal,captureXml:true,changes:[replaceOp,shield,groupOp]});
+ assert.deepEqual(compound.changed_slots,['Weapon 2']);
+ assert.deepEqual(compound.masteries_after,{[first.nodeId]:newEffect});
+ assert.deepEqual(compound.evidence[2].gems,groupOp.gems);
+ assert.equal(compound.evidence[2].effectiveMainSkill,'Fireball');
+ assert.ok(compound.candidate.BlockChance>compound.baseline.BlockChance);
+ assert.ok(compound.candidate.TotalDPS>0);
+ assert.equal(compound.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ // Independent sequential control, not a comparison of different baselines.
+ const intermediate=await simulatePinnedXml({xml:sourceXml,config,scratchDir:normal,captureXml:true,changes:[shield,replaceOp]});
+ const control=await simulatePinnedXml({xml:intermediate._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[groupOp]});
+ assertComparableBaseline(compound.candidate,control.candidate,numericFields);
+ const sourceDir=join(root,'compound-source');await mkdir(sourceDir);
+ const sourceFile=join(sourceDir,'Synthetic.xml');await writeFile(sourceFile,sourceXml,{flag:'wx'});
+ const compoundLab=new Lab({...config,buildsDir:sourceDir,readOnlyBridge:true,experimentsEnabled:true,importsEnabled:true});
+ await assert.rejects(()=>compoundLab.simulateCandidate('Synthetic.xml',[replaceOp,shield,{...groupOp,gems:[gem('Not A Real Gem',1,0)]}]),/LAB_GEM_NOT_AVAILABLE/);
+ assert.equal(await readFile(sourceFile,'utf8'),sourceXml);
+ assertComparableBaseline(compound.baseline,(await compoundLab.inspect('Synthetic.xml')).stats,numericFields);
+ console.log('REAL_COMPOUND_TREE_GEAR_GEMS_REIMPORT_AND_ROLLBACK_PASSED');
  // Same selected mastery and same base type; evaluate the actual item
  // predicate, then compare each armour against its own mastery removal.
  const armourNoLife=['Rarity: NORMAL','Quilted Jacket','Item Level: 84','Implicits: 0'].join('\n');

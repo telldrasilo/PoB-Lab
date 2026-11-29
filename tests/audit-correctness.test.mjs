@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -163,4 +163,10 @@ test('gem group replacement validates exact gems and calculated selection',()=>{
  for(const bad of [{...target,gems:target.gems.slice(0,1)},{...target,slot:'Helmet'},{...target,gems:[target.gems[0],{...target.gems[1],enabled:true}]}])assert.throws(()=>assertGemGroupReplacement(before,{...after,groups:[other,bad]},op),/LAB_GEM_READBACK_MISMATCH/);
  assert.throws(()=>assertGemGroupReplacement(before,{...after,groups:[{...other,gems:[]},target]},op),/LAB_GEM_UNRELATED_GROUP_CHANGE/);
  assert.throws(()=>assertGemGroupReplacement(before,{...after,effectiveMainSkill:{name:'Arc'}},op),/LAB_GEM_MAIN_SKILL_MISMATCH/);
+});
+
+test('gem boundary catches unintended passive or mastery changes',()=>{
+ const before={treeVersion:'3_30',classId:3,ascendClassId:2,secondaryAscendClassId:0,nodes:[1,2,3],masteryEffects:{2:10,3:20}};
+ assert.doesNotThrow(()=>assertTreeUnchanged(before,{...before,nodes:[3,1,2],masteryEffects:{3:20,2:10}}));
+ for(const after of [{...before,nodes:[1,2,4]},{...before,nodes:[1,2,2]},{...before,masteryEffects:{2:11,3:20}},{...before,secondaryAscendClassId:1}])assert.throws(()=>assertTreeUnchanged(before,after),/TREE_UNREQUESTED_CHANGE/);
 });
