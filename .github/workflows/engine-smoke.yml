@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify actual Node to PowerShell ACL lifecycle
+        run: node.exe ./scripts/verify-windows-acl-process.mjs
       - name: Verify isolated gateway tests
         run: npm.cmd run check
       - name: Prepare pinned PoB and pob-mcp

@@ -33,7 +33,7 @@ const fail=code=>{throw Error(code);};
 const abortIfRequested=signal=>{if(signal?.aborted)fail('VARIANT_CANCELLED');};
 export function normalizeVariantStorageError(e){
   if(typeof e?.message==='string'&&/^VARIANT_[A-Z_]+$/.test(e.message))return e;
-  if(e?.message==='PRIVATE_ACL_UNSAFE')return Error('VARIANT_ACL_UNSAFE');
+  if(e?.message==='PRIVATE_ACL_UNSAFE')return Error('VARIANT_ACL_UNSAFE',{cause:e.cause});
   if(e?.code==='ENOSPC'||e?.code==='EDQUOT')return Error('VARIANT_STORAGE_FULL');
   if(e?.code==='EACCES'||e?.code==='EPERM')return Error('VARIANT_ACCESS_DENIED');
   if(e?.code==='ABORT_ERR'||e?.name==='AbortError')return Error('VARIANT_CANCELLED');
