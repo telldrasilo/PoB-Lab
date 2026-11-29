@@ -5,7 +5,7 @@ import {PinnedTransport} from './pinned-transport.mjs';
 import {numericFields} from './read-engine.mjs';
 import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projectBaselineStats} from './baseline-context.mjs';
 import {prepareAdapter} from './adapter.mjs';
-import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged} from './measurement.mjs';
+import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
 import {digestObject,privateChanges} from './variant-provenance.mjs';
 
@@ -86,6 +86,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     const parsed=await client.parseItem(op.item_text);
     if(!parsed?.base||!Array.isArray(parsed.unparsed))throw Error('ITEM_PARSE_INCOMPLETE');
     if(parsed.unparsed.length)return {status:'REJECTED_UNPARSED_ITEM',slot:op.slot,unparsed:parsed.unparsed.slice(0,40).map(short)};
+    if(typeof parsed.canonicalRaw!=='string'||!parsed.canonicalRaw.length)throw Error('ITEM_PARSE_INCOMPLETE');
     parsedItems.set(op.slot,parsed);
   }
   let result;
@@ -103,7 +104,11 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
         const r=await client.batchModify([op]);
         if(r?.applied!==1)throw Error('INCOMPLETE_BATCH');
         if(isTree)exactTreeDiff=assertRequestedTreeDelta(prior,await client.getTree(),op);
-        else assertUnrelatedEquipmentUnchanged(prior,await client.getItems(),op.slot);
+        else {
+          const equipped=await client.getItems();
+          assertUnrelatedEquipmentUnchanged(prior,equipped,op.slot);
+          assertRequestedEquipment(equipped,op.slot,parsedItems.get(op.slot));
+        }
         applied++;
       }else if(['set_gem_level','set_gem_quality','select_spec','select_item_set','set_mastery_effect'].includes(op.type)){
         await flush();
@@ -143,9 +148,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
   const readbackSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
   const evidence=operations.map(op=>{
     if(op.type==='equip_item'){
-      const item=after.items.find(i=>i.slot===op.slot&&Number(i.id)>0);
-      const parsed=parsedItems.get(op.slot);
-      if(!item||item.baseName!==parsed.base||(parsed.name&&parsed.name!==item.name))throw Error('ITEM_READBACK_MISMATCH');
+      const item=assertRequestedEquipment(after.items,op.slot,parsedItems.get(op.slot));
       return {type:op.type,slot:op.slot,name:short(item.name),base:short(item.baseName)};
     }
     if(op.type==='set_level'){

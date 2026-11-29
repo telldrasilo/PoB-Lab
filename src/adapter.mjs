@@ -71,6 +71,8 @@ const checkedAddItem=`  -- Explicit bounded batch target, never auto-equip elsew
 // upstream rollback snapshot. Compare the same engine serialization on both
 // sides, not stale imported raw text. BuildRaw itself only builds local lines.
 const rawItemMarker='        entry.raw = it.raw';
+// Dry-run parse and equipped readback use the same pinned Item:BuildRaw.
+const parsedItemMarker='    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },';
 // ConfigTab:BuildModList uses active placeholders and named custom groups,
 // neither of which the upstream scalar get_config projection includes.
 // Keep the complete active input evidence internal; JS exposes only its hash.
@@ -115,7 +117,7 @@ const masteryExtra=`  local observed = { status = "UNKNOWN" }
 export function adaptOps(source){
   const adapted=exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement),skillMarker,skillExtra);
   const checked=exactOnce(exactOnce(adapted,batchEquipMarker,batchEquipMarker.replace('slotName = change.slot','slotName = change.slot, noAutoEquip = true')),addItemMarker,checkedAddItem);
-  return exactOnce(exactOnce(exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()'),configMarker,configExtra),masteryMarker,masteryExtra);
+  return exactOnce(exactOnce(exactOnce(exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()'),parsedItemMarker,parsedItemMarker+'\n    canonicalRaw = item:BuildRaw(),'),configMarker,configExtra),masteryMarker,masteryExtra);
 }
 // The pinned Lua protocol is sequential but has no reply identifier. Add an
 // opaque per-request echo only to our disposable adapter. Test-only upstream

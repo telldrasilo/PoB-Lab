@@ -170,6 +170,15 @@ try {
  assert.deepEqual(ringTrial.changed_slots,['Ring 2']);
  await assert.rejects(()=>call([{type:'equip_item',slot:'Ring 2',item_text:item}]),/ITEM_SLOT_INCOMPATIBLE/);
  console.log('REAL_EXACT_EQUIP_SLOT_AND_INCOMPATIBLE_ITEM_PASSED');
+ // Two items with identical name/base but different explicit rolls must
+ // remain distinct through the canonical readback and fresh reimport.
+ const changedRoll=await simulatePinnedXml({xml:bytes.toString('utf8'),config,scratchDir:dir,changes:[{type:'equip_item',slot:'Body Armour',item_text:item.replace('+500 to maximum Life','+501 to maximum Life')}],captureXml:true});
+ assert.equal(changedRoll.evidence[0].name,result.evidence[0].name);
+ assert.equal(changedRoll.evidence[0].base,result.evidence[0].base);
+ assert.ok(changedRoll.candidate.Life>result.candidate.Life);
+ assert.equal(changedRoll.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ assert.ok(changedRoll._internal_export_xml.includes('+501 to maximum Life'));
+ console.log('REAL_EXACT_REQUESTED_ITEM_MODIFIER_READBACK_PASSED');
  const multi=await call([{type:'equip_item',slot:'Body Armour',item_text:item},{type:'set_level',level:50}]);
  assert.equal(multi.evidence.length,2);
  assert.equal(multi.evidence[1].level,50);
@@ -326,6 +335,11 @@ try {
  assert.equal(bad.status,'REJECTED_UNPARSED_ITEM');await assertSame();
  await assert.rejects(()=>lab.simulateCandidate('Synthetic.xml',[{type:'select_spec',index:30}]),/SPEC_NOT_FOUND/);
  await assertSame();
+ // A valid preceding operation must not escape a failed multi-stage experiment.
+ await assert.rejects(()=>lab.simulateCandidate('Synthetic.xml',[{type:'set_level',level:50},{type:'equip_item',slot:'Ring 2',item_text:item}]),/ITEM_SLOT_INCOMPATIBLE/);
+ assert.equal(lab.busy,false);await assertSame();
+ assert.equal(digest(await readFile(isolatedSource)),digest(bytes));
+ console.log('REAL_PARTIAL_ITEM_EXPERIMENT_REJECTED_AND_SOURCE_UNCHANGED_PASSED');
  const changed=Buffer.concat([bytes,Buffer.from('\n')]);
  await writeFile(isolatedSource,changed);
  const changedResult=await lab.inspect('Synthetic.xml');assert.equal(changedResult.source_sha256,digest(changed));assert.notEqual(changedResult.source_sha256,labFirst.source_sha256);

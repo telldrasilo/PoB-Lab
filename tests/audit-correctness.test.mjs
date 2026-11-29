@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -9,7 +9,7 @@ import {mkdtemp,writeFile,readFile,rm,link} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 test('adapter patch exact and fails closed',()=>{
- const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)\n        entry.raw = it.raw\n  cfg.enemyLevel = build.configTab.enemyLevel\n  return { masteries = result }';
+ const s='  build.itemsTab.activeItemSet[slotName].active = active\n    if set and set[slotName] and set[slotName].active ~= nil then\n      entry.active = set[slotName].active and true or false\n    end\n    secondaryAscendClassId = tonumber(spec.curSecondaryAscendClassId or 0) or 0,\n  local classId = params.classId or current.classId or 0\n    calcsSkillNumber = build.calcsTab.input and build.calcsTab.input.skill_number or nil,\n    res, err = M.add_item_text({ text = change.item_text, slotName = change.slot })\n  build.itemsTab:AddItem(item, params.noAutoEquip == true)\n        entry.raw = it.raw\n    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },\n  cfg.enemyLevel = build.configTab.enemyLevel\n  return { masteries = result }';
  const result=adaptOps(s);
  assert.match(result,/slot.active = active/);
  assert.match(result,/entry.savedActive/);
@@ -17,6 +17,8 @@ test('adapter patch exact and fails closed',()=>{
  assert.match(result,/slotName = change.slot, noAutoEquip = true/);
  assert.match(result,/IsItemValidForSlot\(item, params.slotName\)/);
  assert.match(result,/entry.canonicalRaw = it:BuildRaw\(\)/);
+ assert.match(result,/canonicalRaw = item:BuildRaw\(\)/);
+ assert.throws(()=>adaptOps(s.replace('    requirements = { level = req.level, str = req.str, dex = req.dex, int = req.int },','')),/PATCH_MISMATCH/);
  assert.match(result,/cfg\._pobLabConfigSetId = tab.activeConfigSetId/);
  assert.match(result,/pairs\(set.placeholder or \{\}\)/);
  assert.match(result,/ipairs\(set.customModsList or \{\}\)/);
@@ -105,4 +107,14 @@ test('unrelated equipment comparison detects auto-equip, removal, raw and activa
  for(const next of [[target,flask],[target,{...ring,canonicalRaw:'changed'},flask],[target,ring,{...flask,savedActive:false}],[target,ring,flask,{slot:'Ring 3',id:3,canonicalRaw:'replacement'}]]){
   assert.throws(()=>assertUnrelatedEquipmentUnchanged(prior,next,'Ring 2'),e=>e.message==='ITEM_UNREQUESTED_SLOT_CHANGE');
  }
+});
+
+test('requested equipment must match canonical parsed item, not just name and base',()=>{
+ const parsed={name:'Synthetic Ring',base:'Ruby Ring',canonicalRaw:'PRIVATE +50 Life'};
+ const good={slot:'Ring 2',id:3,name:parsed.name,baseName:parsed.base,canonicalRaw:parsed.canonicalRaw,raw:'old import'};
+ assert.equal(assertRequestedEquipment([good],'Ring 2',parsed),good);
+ for(const items of [[],[{...good,canonicalRaw:'PRIVATE +51 Life'}],[{...good,canonicalRaw:undefined}],[{...good,id:0}],[{...good,slot:'Ring 1'}],[good,good]]){
+  assert.throws(()=>assertRequestedEquipment(items,'Ring 2',parsed),e=>e.message==='ITEM_READBACK_MISMATCH');
+ }
+ assert.throws(()=>assertRequestedEquipment([good],'Ring 2',{...parsed,canonicalRaw:undefined}),/ITEM_READBACK_MISMATCH/);
 });

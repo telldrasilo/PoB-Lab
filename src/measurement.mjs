@@ -48,3 +48,16 @@ export function assertUnrelatedEquipmentUnchanged(before,after,target){
   if(slot!==target&&JSON.stringify(b.get(slot)??null)!==JSON.stringify(a.get(slot)??null))throw Error('ITEM_UNREQUESTED_SLOT_CHANGE');
  }
 }
+
+// An item name and base are not its modifiers. Compare the pinned engine's
+// canonical serialization, not caller text or stale imported raw fields.
+// Keep canonical text internal; errors disclose no equipment details.
+export function assertRequestedEquipment(items,slot,parsed){
+ const fail=()=>{throw Error('ITEM_READBACK_MISMATCH');};
+ if(!Array.isArray(items)||typeof parsed?.canonicalRaw!=='string'||!parsed.canonicalRaw.length||typeof parsed.base!=='string'||!parsed.base.length)fail();
+ const matches=items.filter(i=>i?.slot===slot);
+ if(matches.length!==1)fail();
+ const item=matches[0];
+ if(!Number.isSafeInteger(Number(item.id))||Number(item.id)<=0||item.baseName!==parsed.base||(parsed.name&&item.name!==parsed.name)||item.canonicalRaw!==parsed.canonicalRaw)fail();
+ return item;
+}
