@@ -6,6 +6,7 @@ import {join, resolve, dirname, basename, relative, isAbsolute} from 'node:path'
 import {fileURLToPath} from 'node:url';
 import {assertPobXml, MAX_XML_BYTES} from './guards.mjs';
 import {sameFileIdentity,sameFileSnapshot,protectedReadFlags} from './file-identity.mjs';
+import {ensurePrivateDirectory,assertPrivateDirectory,assertPrivateFile} from './private-directory.mjs';
 import {validateExperiment} from './simulation.mjs';
 import {digestObject,privateChanges,measurementProvenance} from './variant-provenance.mjs';
 
@@ -32,6 +33,7 @@ const fail=code=>{throw Error(code);};
 const abortIfRequested=signal=>{if(signal?.aborted)fail('VARIANT_CANCELLED');};
 export function normalizeVariantStorageError(e){
   if(typeof e?.message==='string'&&/^VARIANT_[A-Z_]+$/.test(e.message))return e;
+  if(e?.message==='PRIVATE_ACL_UNSAFE')return Error('VARIANT_ACL_UNSAFE');
   if(e?.code==='ENOSPC'||e?.code==='EDQUOT')return Error('VARIANT_STORAGE_FULL');
   if(e?.code==='EACCES'||e?.code==='EPERM')return Error('VARIANT_ACCESS_DENIED');
   if(e?.code==='ABORT_ERR'||e?.name==='AbortError')return Error('VARIANT_CANCELLED');
@@ -86,6 +88,7 @@ export async function existingVariantDirectory(workspaceDir=DEFAULT_VARIANT_WORK
   await ordinaryDirectory(root);
   const variants=join(root,'variants');
   await ordinaryDirectory(variants);
+  await assertPrivateDirectory(variants);
   return variants;
 }
 async function folder(root){
@@ -96,7 +99,7 @@ async function folder(root){
   await ordinaryDirectory(root);
   const variants=join(root,'variants');
   await canonicalFutureDirectory(variants);
-  await mkdir(variants,{mode:0o700}).catch(e=>{if(e.code!=='EEXIST')throw e;});
+  await ensurePrivateDirectory(variants);
   await ordinaryDirectory(variants);
   return variants;
 }
@@ -119,6 +122,7 @@ async function writeExclusive(file,content,signal){
   try{
     identity=await handle.stat({bigint:true});
     if(!identity.isFile()||identity.nlink!==1n)fail('VARIANT_WRITE_MISMATCH');
+    await assertPrivateFile(file); // verify inherited DACL before writing bytes
     await handle.writeFile(content,{signal});
     abortIfRequested(signal);
     await handle.sync();
@@ -154,6 +158,7 @@ async function verifyCompletedFile(file,content,expected,signal){
   const safe=st=>st.isFile()&&!st.isSymbolicLink()&&st.nlink===1n&&
     st.size===BigInt(content.length)&&sameFileSnapshot(st,expected);
   if(!safe(await lstat(file,{bigint:true})))fail('VARIANT_WRITE_MISMATCH');
+  await assertPrivateFile(file);
   const handle=await open(file,protectedReadFlags());
   try{
     if(!safe(await handle.stat({bigint:true})))fail('VARIANT_WRITE_MISMATCH');
@@ -261,9 +266,11 @@ async function persistUnderLock({directory,id,bytes,sourceSha256,enginePins,meta
   let xmlIdentity,metadataIdentity;
   try{
     await ordinaryDirectory(directory);
+    await assertPrivateDirectory(directory);
     xmlIdentity=await writeExclusive(xmlFile,bytes,signal);
     abortIfRequested(signal);
     await ordinaryDirectory(directory);
+    await assertPrivateDirectory(directory);
     metadataIdentity=await writeExclusive(metaFile,metadataBytes,signal);
     // The XML could have changed during the manifest write. Do not report
     // storage success until both finished artifacts pass bounded readback.

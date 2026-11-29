@@ -8,6 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace,normalizeVariantStorageError} from '../src/variant-store.mjs';
 import {Lab} from '../src/lab.mjs';
+import {ensurePrivateDirectory} from '../src/private-directory.mjs';
 import {withProvenance} from './variant-fixture.mjs';
 
 const enginePins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,'a'.repeat(40)]));
@@ -71,7 +72,7 @@ test('refuse linked workspace and existing manifest; no overwrites or orphan fil
    const redirect=join(root,'redirect');await mkdir(redirect);
    const linked=join(root,'linked');await symlink(redirect,linked,'dir');
    await assert.rejects(run(linked),/VARIANT_WORKSPACE_UNSAFE/);
-   const dest=join(root,'variants');await mkdir(dest);
+   const dest=join(root,'variants');await ensurePrivateDirectory(dest);
    const manifest=join(dest,'variant-'+id+'.json');await writeFile(manifest,'EXISTING');
    await assert.rejects(run(root),/VARIANT_COLLISION/);
    assert.equal(await readFile(manifest,'utf8'),'EXISTING');
@@ -110,7 +111,7 @@ test('variant ids are generated-only, fixed-length lowercase hex',async()=>{
 test('storage cap refuses additional variants without deleting existing artifacts',async()=>{
  const root=await mkdtemp(join(tmpdir(),'pob-store-cap-'));
  try{
-   const folder=join(root,'variants');await mkdir(folder);
+   const folder=join(root,'variants');await ensurePrivateDirectory(folder);
    for(let i=0;i<50;i++)for(const ext of ['xml','json'])await writeFile(join(folder,'variant-'+i.toString(16).padStart(32,'0')+'.'+ext),'PREEXISTING',{flag:'wx'});
    await assert.rejects(run(root),/VARIANT_CAPACITY_REACHED/);
    assert.equal((await readdir(folder)).length,100);
@@ -150,7 +151,7 @@ test('workspace cannot overlap Builds even if configured by trusted local code',
 test('cooperating writers cannot race beyond quota; stale lock fails closed',async()=>{
  const root=await mkdtemp(join(tmpdir(),'pob-store-quota-race-'));
  try{
-   const dir=join(root,'variants');await mkdir(dir);
+   const dir=join(root,'variants');await ensurePrivateDirectory(dir);
    for(let i=0;i<49;i++)for(const ext of ['xml','json'])await writeFile(join(dir,'variant-'+i.toString(16).padStart(32,'0')+'.'+ext),'PREEXISTING',{flag:'wx'});
    const attempts=await Promise.allSettled([run(root),run(root,{idFactory:()=> 'd'.repeat(32)})]);
    assert.equal(attempts.filter(r=>r.status==='fulfilled').length,1);
@@ -187,7 +188,7 @@ test('non-directory workspace and manifest collision cannot overwrite any existi
   const notDir=join(root,'regular-file');await writeFile(notDir,'DO NOT CHANGE');
   await assert.rejects(run(notDir),/VARIANT_IO_ERROR|VARIANT_WORKSPACE_UNSAFE/);
   assert.equal(await readFile(notDir,'utf8'),'DO NOT CHANGE');
-  const variants=join(root,'variants');await mkdir(variants);
+  const variants=join(root,'variants');await ensurePrivateDirectory(variants);
   const existing=join(variants,'variant-'+id+'.json');await writeFile(existing,'DO NOT CHANGE');
   await assert.rejects(run(root),/VARIANT_COLLISION/);
   assert.equal(await readFile(existing,'utf8'),'DO NOT CHANGE');
@@ -261,7 +262,7 @@ test('reject inconsistent measured provenance before creating any workspace file
  }finally{await rm(root,{recursive:true,force:true});}
 });
 
-test('actual child termination during XML and manifest writes leaves store quarantined', {timeout:30000}, async()=>{
+test('actual child termination during XML and manifest writes leaves store quarantined', {timeout:90000}, async()=>{
  for(const stage of [1,2]){
   const root=await mkdtemp(join(tmpdir(),'pob-store-crash-'));
   let child,closed;
@@ -303,7 +304,7 @@ process.exitCode=9;
      child.once('error',reject);
      child.once('close',()=>reject(Error('child exited before partial write')));
      child.stderr.resume();
-    }),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('child did not reach partial write')),8000);})]);
+    }),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('child did not reach partial write')),30000);})]);
    }finally{clearTimeout(timer);}
    assert.ok(child.kill('SIGKILL'));
    const [exitCode,signal]=await closed;

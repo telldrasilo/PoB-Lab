@@ -70,8 +70,9 @@ export function assertMeasurementRuntimeStable(before,after){
 export async function gatewayMeasurementIdentity(){
  const lock=JSON.parse(await readFile(new URL('../docs/UPSTREAM_LOCK.json',import.meta.url),'utf8'));
  const pins=Object.fromEntries(['pob_engine','pob_mcp','luajit'].map(k=>[k,/^[a-f0-9]{40}$/.test(lock[k]?.commit??'')?lock[k].commit:null]));
- const modules=['baseline-context.mjs','variant-provenance.mjs','pinned-transport.mjs','lab.mjs','read-engine.mjs','simulation.mjs','measurement.mjs','adapter.mjs','child-env.mjs','export-parity.mjs','research.mjs','stat-weights.mjs','guards.mjs','xml-budget.mjs','item-signals.mjs','file-identity.mjs','optimizer-batch.mjs','mastery-audit.mjs','import-build.mjs','server.mjs'];
+ const modules=['baseline-context.mjs','variant-provenance.mjs','pinned-transport.mjs','lab.mjs','read-engine.mjs','simulation.mjs','measurement.mjs','adapter.mjs','child-env.mjs','export-parity.mjs','research.mjs','stat-weights.mjs','guards.mjs','xml-budget.mjs','item-signals.mjs','file-identity.mjs','private-directory.mjs','optimizer-batch.mjs','mastery-audit.mjs','import-build.mjs','server.mjs'];
  const gateway=await Promise.all(modules.map(async name=>[name,sha256(await readFile(new URL(name,import.meta.url)))]));
+ gateway.push(['private-directory.ps1',sha256(await readFile(new URL('../scripts/lib/private-directory.ps1',import.meta.url)))]);
  return {declared_pins:pins,gateway_measurement_sha256:sha256(stable(gateway))};
 }
 export async function measurementRuntime(config,adapterPath){

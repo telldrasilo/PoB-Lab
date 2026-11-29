@@ -2,11 +2,12 @@
 // Never use owner Builds, production workspace, or live credentials.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtemp,mkdir,writeFile,readFile,readdir,realpath,lstat,symlink,unlink,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,readdir,realpath,lstat,symlink,unlink,rm,rmdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace} from '../src/variant-store.mjs';
 import {inspectVerifiedVariant,listStoredVariants} from '../src/variant-inspect.mjs';
 import {withProvenance} from '../tests/variant-fixture.mjs';
+import {createPrivateScratch,assertPrivateDirectory,assertPrivateFile} from '../src/private-directory.mjs';
 
 assert.equal(process.platform,'win32','Windows filesystem acceptance requires Windows');
 assert.equal(process.env.GITHUB_ACTIONS,'true','Run only in dedicated GitHub CI');
@@ -41,6 +42,7 @@ try{
  await assert.rejects(save(join(alias,'nested')),/VARIANT_WORKSPACE_UNSAFE/);
  assert.deepEqual(await readdir(builds),['Synthetic.xml']);
  await mkdir(workspace);
+ acl(workspace,'/grant','*S-1-1-0:(OI)(CI)RX'); // synthetic broad parent
  const variantAlias=join(workspace,'variants');
  await symlink(target,variantAlias,'junction');links.push(variantAlias);
  await assert.rejects(save(workspace),/VARIANT_WORKSPACE_UNSAFE/);
@@ -51,15 +53,32 @@ try{
  console.log('WINDOWS_REAL_JUNCTION_WORKSPACE_REJECTION_PASSED');
  // Remove only the known test junction, never its target.
  await unlink(variantAlias);links.pop();
+ const variantsPath=join(workspace,'variants');
+ await mkdir(variantsPath);
+ await assert.rejects(save(workspace),/VARIANT_ACL_UNSAFE/);
+ assert.deepEqual(await readdir(variantsPath),[]);
+ await rmdir(variantsPath);
+ const scratch=await createPrivateScratch(workspace,'private-synthetic-');
+ await assertPrivateDirectory(scratch);
+ const scratchFile=join(scratch,'source.xml');
+ await writeFile(scratchFile,'SYNTHETIC_PRIVATE_XML',{flag:'wx'});
+ await assertPrivateFile(scratchFile);
  const saved=await save(workspace);
  const variants=join(workspace,'variants');
  const names=(await readdir(variants)).sort();
  const bytes=await Promise.all(names.map(n=>readFile(join(variants,n))));
- const sid=execFileSync('whoami.exe',['/user','/fo','csv','/nh'],{encoding:'utf8',windowsHide:true,timeout:15000}).match(/S-1-\d+(?:-\d+)+/)?.[0];
- assert.ok(sid,'Cannot resolve CI user SID');
+ await assertPrivateDirectory(variants);
+ for(const n of names)await assertPrivateFile(join(variants,n));
+ const storedXml=join(variants,'variant-'+saved.id+'.xml');
+ acl(storedXml,'/grant','*S-1-1-0:R');
+ try{await assert.rejects(inspectVerifiedVariant(saved.id,{workspaceDir:workspace}),/VARIANT_ACL_UNSAFE/);}
+ finally{acl(storedXml,'/remove:g','*S-1-1-0');}
+ assert.equal((await inspectVerifiedVariant(saved.id,{workspaceDir:workspace})).sha256,saved.sha256);
+ console.log('WINDOWS_PRIVATE_VARIANT_AND_SCRATCH_ACL_PASSED');
  // Deny only create-file/create-subdirectory rights on this fresh CI directory.
  // Do not modify parent ACL, inherited rules, owner, or any production path.
- deniedDir=variants;denyPrincipal='*'+sid;
+ // Group deny preserves the explicit current-user FullControl ACE.
+ deniedDir=variants;denyPrincipal='*S-1-1-0';
  acl(deniedDir,'/deny',denyPrincipal+':(WD,AD)');
  await assert.rejects(save(workspace,'d'.repeat(32)),/VARIANT_ACCESS_DENIED/);
  assert.deepEqual((await readdir(variants)).sort(),names);

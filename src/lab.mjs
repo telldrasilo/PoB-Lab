@@ -1,4 +1,4 @@
-import {lstat, realpath, open, writeFile, readFile, mkdtemp, rm} from 'node:fs/promises';
+import {lstat, realpath, open, writeFile, readFile, rm} from 'node:fs/promises';
 import {TextDecoder} from 'node:util';
 import {createHash} from 'node:crypto';
 import {inspectPinnedXml} from './read-engine.mjs';
@@ -15,6 +15,7 @@ import {UpstreamClient} from './upstream.mjs';
 import {listBuildNames} from './build-catalog.mjs';
 import {validateQuery} from './research.mjs';
 import {sameFileSnapshot,protectedReadFlags} from './file-identity.mjs';
+import {createPrivateScratch} from './private-directory.mjs';
 import {saveVerifiedVariant,assertSeparateVariantWorkspace} from './variant-store.mjs';
 import {inspectVerifiedVariant,listStoredVariants} from './variant-inspect.mjs';
 
@@ -66,7 +67,7 @@ export class Lab {
     let dir,client;
     try {
       const file=await this.source(name);
-      dir=await mkdtemp(path.join(await realpath(tmpdir()),'pob-lab-'));
+      dir=await createPrivateScratch(await realpath(tmpdir()),'pob-lab-');
       const original=await readBoundedXml(file);
       await writeFile(path.join(dir,safeBuildName(name)),original,{flag:'wx',mode:0o600});
       client=new UpstreamClient({entry:this.config.upstreamEntry,timeoutMs:45000,env:{POB_DIRECTORY:dir,POB_LUA_ENABLED:this.config.luaEnabled?'true':'false',POE_TRADE_ENABLED:'false',...(this.config.luaEnabled?{LUA_INIT:'@'+HEADLESS_COMPAT_LOADER}:{}), ...(this.config.pobPath?{POB_PATH:this.config.pobPath}:{}),...(this.config.pobCmd?{POB_CMD:this.config.pobCmd}:{})}});
@@ -83,7 +84,7 @@ export class Lab {
       const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
       const original=await readBoundedXml(file);
       const expected=digest(original);
-      dir=await mkdtemp(path.join(await realpath(tmpdir()),'pob-lab-mcp-read-'));
+      dir=await createPrivateScratch(await realpath(tmpdir()),'pob-lab-mcp-read-');
       // Windows TEMP can be an 8.3 alias or differ in canonical casing.
       // Canonicalize the newly created directory, not the untrusted file.
       dir=await realpath(dir);
@@ -121,7 +122,7 @@ export class Lab {
     this.busy=true;
     let dir;
     try{
-      dir=await mkdtemp(path.join(await realpath(tmpdir()),'pob-lab-import-'));
+      dir=await createPrivateScratch(await realpath(tmpdir()),'pob-lab-import-');
       const args={xml,expectedImport:expected,sourceName:'Imported.xml',config:this.config,scratchDir:dir,sourceSha256:digest};
       let result;
       try{result=changes===undefined?await inspectPinnedXml({...args,query}):await simulatePinnedXml({...args,changes});}

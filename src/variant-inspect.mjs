@@ -3,6 +3,7 @@
 import {createHash} from 'node:crypto';
 import {lstat,open} from 'node:fs/promises';
 import {sameFileSnapshot,protectedReadFlags} from './file-identity.mjs';
+import {assertPrivateFile} from './private-directory.mjs';
 import {join} from 'node:path';
 import {TextDecoder} from 'node:util';
 import {assertPobXml,MAX_XML_BYTES} from './guards.mjs';
@@ -22,6 +23,7 @@ async function readSafe(file,max){
   let before;
   try{before=await lstat(file,{bigint:true});}catch(e){if(e?.code==='ENOENT')fail('VARIANT_INCOMPLETE');throw e;}
   if(!allowed(before,max))fail('VARIANT_FILE_UNSAFE');
+  await assertPrivateFile(file);
   const handle=await open(file,protectedReadFlags());
   try{
     const opened=await handle.stat({bigint:true});
