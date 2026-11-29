@@ -1,4 +1,5 @@
 // Explicit bounded research queries. No arbitrary upstream RPC or file access.
+import {digestObject} from './variant-provenance.mjs';
 import {carriers,probeIds,upstreamWeights} from './stat-weights.mjs';
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const keys=(x,allowed)=>obj(x)&&Object.keys(x).every(k=>allowed.includes(k));
@@ -50,7 +51,7 @@ export function projectClusterGraphs(raw){
  const sockets=new Set(),nodes=new Set();
  return graphs.map(g=>{
   const list=emptyOrArray(g?.nodes);
-  if(!obj(g)||!ids(g.socketNodeId)||sockets.has(g.socketNodeId)||!['Small','Medium','Large'].includes(g.size)||g.baseName!==g.size+' Cluster Jewel'||!list||list.length<1||list.length>12)fail();
+  if(!obj(g)||!ids(g.socketNodeId)||sockets.has(g.socketNodeId)||!['Small','Medium','Large'].includes(g.size)||g.baseName!==g.size+' Cluster Jewel'||!list||list.length<1||list.length>13)fail();
   sockets.add(g.socketNodeId);
   return {socketNodeId:g.socketNodeId,baseName:g.baseName,size:g.size,nodes:list.map(n=>{
    const stats=emptyOrArray(n?.stats),links=emptyOrArray(n?.links);
@@ -60,10 +61,16 @@ export function projectClusterGraphs(raw){
   })};
  });
 }
-export function projectClusterResearch(raw){
+export function clusterGraphToken(graph,items){
+ const matches=Array.isArray(items)?items.filter(i=>i.slot==='Jewel '+graph.socketNodeId&&Number(i.id)>0):[];
+ if(matches.length!==1||typeof matches[0].canonicalRaw!=='string'||!matches[0].canonicalRaw.length||matches[0].baseName!==graph.baseName)throw Error('LAB_CLUSTER_ITEM_READBACK');
+ return digestObject({graph,canonicalItem:matches[0].canonicalRaw});
+}
+export function projectClusterResearch(raw,items){
  const sockets=emptyOrArray(raw?.outerSockets);
  if(!sockets||sockets.length>32||new Set(sockets.map(s=>s?.nodeId)).size!==sockets.length||sockets.some(s=>!obj(s)||!Number.isInteger(s.nodeId)||s.nodeId<1||s.nodeId>65535||typeof s.allocated!=='boolean'||typeof s.occupied!=='boolean'))throw Error('INVALID_CLUSTER_GRAPH_RESULT');
- return {outer_sockets:sockets.map(s=>({nodeId:s.nodeId,allocated:s.allocated,occupied:s.occupied})),graphs:projectClusterGraphs(raw.graphs),note:'Generated IDs belong to this exact loaded socket/jewel graph; do not transfer them between different jewels.'};
+ const graphs=projectClusterGraphs(raw.graphs);
+ return {outer_sockets:sockets.map(s=>({nodeId:s.nodeId,allocated:s.allocated,occupied:s.occupied})),graphs,graph_tokens:items===undefined?undefined:Object.fromEntries(graphs.map(g=>[g.socketNodeId,clusterGraphToken(g,items)])),note:'Generated IDs belong to this exact loaded socket/jewel graph; do not transfer them between different jewels.'};
 }
 export async function research(client,full,query,upstreamRoot){
  const q=validateQuery(query),out={};
@@ -74,7 +81,7 @@ export async function research(client,full,query,upstreamRoot){
  if(!Array.isArray(nodes)&&!(nodes&&typeof nodes==='object'&&Object.keys(nodes).length===0))throw Error('INVALID_NODE_SEARCH_RESULT');
  out.nodes=arr(nodes).slice(0,s.limit??25).map(n=>({id:n.id,name:short(n.name),type:short(n.type,24),stats:arr(n.stats).slice(0,12).map(x=>short(x,300)),allocated:n.allocated===true,isBlighted:n.isBlighted===true,ascendancyName:typeof n.ascendancyName==='string'?short(n.ascendancyName):null}));}
  if(q.tree_paths)out.tree_paths={paths:projectTreePaths(await client.treePaths(q.tree_paths),q.tree_paths),note:'Engine paths from the currently allocated tree, not a legality or optimal complete-tree guarantee. Costs for multiple targets may overlap; masteries need explicit effects.'};
- if(q.cluster_graphs)out.cluster_graphs=projectClusterResearch(await client.clusterGraphs());
+ if(q.cluster_graphs)out.cluster_graphs=projectClusterResearch(await client.clusterGraphs(),await client.getItems());
  if(q.ailments){const result=await client.getAilments();out.ailments=arr(result.ailments).slice(0,12).map(a=>({name:short(a.name),chanceOnHit:finite(a.chanceOnHit),chanceOnCrit:finite(a.chanceOnCrit),calculatedEffect:finite(a.calculatedEffect),appliedEffect:finite(a.appliedEffect),minimumEffect:finite(a.minimumEffect),maximumEffect:finite(a.maximumEffect),duration:finite(a.duration),creditedInCalc:a.creditedInCalc===true,landsOnConfiguredEnemy:typeof a.landsOnConfiguredEnemy==='boolean'?a.landsOnConfiguredEnemy:null,effectConfigVar:short(a.effectConfigVar,80),enabledConfigVar:short(a.enabledConfigVar,80)}));}
  if(q.timeless_jewels){const r=await client.getTimelessJewels();out.timeless={zlib:r.zlib,jewels:arr(r.jewels).slice(0,12).map(j=>({name:short(j.name),socketNodeId:j.socketNodeId,socketAllocated:j.socketAllocated===true,seed:j.seed,lutLoaded:j.lutLoaded===true,conqueredCount:j.conqueredCount,conquered:arr(j.conquered).slice(0,150).map(n=>({nodeId:n.nodeId,name:short(n.name),originalName:short(n.originalName),allocated:n.allocated===true,stats:arr(n.stats).slice(0,12).map(x=>short(x,300))}))}))};}
  if(q.stat_weights)out.stat_weights=await upstreamWeights(client,upstreamRoot,q.stat_weights);

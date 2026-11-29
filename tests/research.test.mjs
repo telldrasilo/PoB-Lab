@@ -32,9 +32,14 @@ test('tree paths are bounded, exact-order, fail-closed engine observations',asyn
 test('cluster graph research exposes only bounded generated nodes and socket identity',async()=>{
  const q={cluster_graphs:true},n={id:65536,name:'Life',type:'Normal',allocated:true,stats:['4% increased maximum Life'],links:[123],raw:'private'},g={socketNodeId:123,baseName:'Small Cluster Jewel',size:'Small',nodes:[n]};
  const raw={outerSockets:[{nodeId:123,allocated:true,occupied:true}],graphs:[g]};
- const r=(await research({clusterGraphs:async()=>raw},{},q)).cluster_graphs;
+ const items=[{slot:'Jewel 123',id:1,baseName:'Small Cluster Jewel',canonicalRaw:'synthetic jewel raw'}];
+ const r=(await research({clusterGraphs:async()=>raw,getItems:async()=>items},{},q)).cluster_graphs;
  assert.equal(r.graphs[0].nodes[0].id,65536);assert.equal(r.outer_sockets[0].occupied,true);assert.ok(!JSON.stringify(r).includes('private'));
- assert.deepEqual((await research({clusterGraphs:async()=>({outerSockets:{},graphs:{}})},{},q)).cluster_graphs.graphs,[]);
- for(const bad of [{...raw,graphs:[g,g]},{...raw,graphs:[{...g,nodes:[n,n]}]},{...raw,graphs:[{...g,baseName:'wrong'}]},{...raw,graphs:[{...g,nodes:[{...n,links:[0]}]}]},{...raw,outerSockets:[{nodeId:0,allocated:true,occupied:true}]}])await assert.rejects(()=>research({clusterGraphs:async()=>bad},{},q),/INVALID_CLUSTER_GRAPH_RESULT/);
+ assert.deepEqual((await research({clusterGraphs:async()=>({outerSockets:{},graphs:{}}),getItems:async()=>[]},{},q)).cluster_graphs.graphs,[]);
+ for(const bad of [{...raw,graphs:[g,g]},{...raw,graphs:[{...g,nodes:[n,n]}]},{...raw,graphs:[{...g,baseName:'wrong'}]},{...raw,graphs:[{...g,nodes:[{...n,links:[0]}]}]},{...raw,outerSockets:[{nodeId:0,allocated:true,occupied:true}]}])await assert.rejects(()=>research({clusterGraphs:async()=>bad,getItems:async()=>items},{},q),/INVALID_CLUSTER_GRAPH_RESULT/);
+ assert.match(r.graph_tokens[123],/^[a-f0-9]{64}$/);
+ const changed=(await research({clusterGraphs:async()=>raw,getItems:async()=>[{...items[0],canonicalRaw:'different jewel'}]},{},q)).cluster_graphs;
+ assert.notEqual(changed.graph_tokens[123],r.graph_tokens[123]);
+ await assert.rejects(()=>research({clusterGraphs:async()=>raw,getItems:async()=>[]},{},q),/LAB_CLUSTER_ITEM_READBACK/);
  assert.throws(()=>validateQuery({cluster_graphs:1}),/INVALID_RESEARCH_QUERY/);
 });

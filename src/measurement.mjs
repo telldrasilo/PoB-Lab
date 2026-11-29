@@ -121,3 +121,19 @@ export function assertTreeUnchanged(before,after){
  const a=masterySelections(before),b=masterySelections(after);
  if(diff.added.length||diff.removed.length||Object.keys(a).length!==Object.keys(b).length||Object.entries(a).some(([k,v])=>b[k]!==v))fail();
 }
+
+// The graph is immutable except for explicitly requested allocation flags.
+// The full allocation set and point budget must agree with the engine.
+export function assertClusterAllocation(before,after,oldGraphs,newGraphs,op,oldLevel,newLevel){
+ const fail=()=>{throw Error('LAB_CLUSTER_ALLOCATION_READBACK');};
+ if(oldLevel!==newLevel||before.treeVersion!==after.treeVersion)fail();
+ assertRequestedTreeDelta(before,after,{addNodes:op.nodeIds,removeNodes:[]});
+ const a=masterySelections(before),b=masterySelections(after);
+ if(Object.keys(a).length!==Object.keys(b).length||Object.entries(a).some(([k,v])=>b[k]!==v))fail();
+ const wanted=new Set(op.nodeIds);
+ const expected=oldGraphs.map(g=>g.socketNodeId!==op.socketNodeId?g:{...g,nodes:g.nodes.map(n=>wanted.has(n.id)?{...n,allocated:true}:n)});
+ if(JSON.stringify(expected)!==JSON.stringify(newGraphs))fail();
+ const oldBudget=projectTreeBudget(before,oldLevel),budget=projectTreeBudget(after,newLevel);
+ if(budget.status==='EXCEEDS_ENGINE_UPPER_BOUND')throw Error('LAB_TREE_OVER_BUDGET');
+ if(oldBudget.normal_used===null||budget.status!=='WITHIN_UPPER_BOUND_NOT_LEGALITY'||budget.normal_used!==oldBudget.normal_used+wanted.size||budget.ascendancy_used_total!==oldBudget.ascendancy_used_total||budget.secondary_used!==oldBudget.secondary_used)fail();
+}

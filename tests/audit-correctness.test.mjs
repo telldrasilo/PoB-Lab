@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adaptOps} from '../src/adapter.mjs';
-import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged} from '../src/measurement.mjs';
+import {dpsDetails,treeDiff,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation} from '../src/measurement.mjs';
 import {validateExperiment} from '../src/simulation.mjs';
 import {Lab} from '../src/lab.mjs';
 import {assertPobXml,MAX_XML_BYTES} from '../src/guards.mjs';
@@ -169,4 +169,19 @@ test('gem boundary catches unintended passive or mastery changes',()=>{
  const before={treeVersion:'3_30',classId:3,ascendClassId:2,secondaryAscendClassId:0,nodes:[1,2,3],masteryEffects:{2:10,3:20}};
  assert.doesNotThrow(()=>assertTreeUnchanged(before,{...before,nodes:[3,1,2],masteryEffects:{3:20,2:10}}));
  for(const after of [{...before,nodes:[1,2,4]},{...before,nodes:[1,2,2]},{...before,masteryEffects:{2:11,3:20}},{...before,secondaryAscendClassId:1}])assert.throws(()=>assertTreeUnchanged(before,after),/TREE_UNREQUESTED_CHANGE/);
+});
+
+test('cluster allocation readback proves exact graph and paid point delta',()=>{
+ const node={id:65536,name:'Life',type:'Normal',allocated:false,links:[123],stats:['4% increased maximum Life']};
+ const g={socketNodeId:123,baseName:'Small Cluster Jewel',size:'Small',nodes:[node]};
+ const op={socketNodeId:123,nodeIds:[65536]};
+ const before={treeVersion:'3_30',classId:3,ascendClassId:0,secondaryAscendClassId:0,nodes:[1,123],masteryEffects:{},pointUsage:{normal:1,ascendancy:0,secondary:0,sockets:1,extra:0}};
+ const after={...before,nodes:[1,123,65536],pointUsage:{...before.pointUsage,normal:2}};
+ const observed=[{...g,nodes:[{...node,allocated:true}]}];
+ assert.doesNotThrow(()=>assertClusterAllocation(before,after,[g],observed,op,90,90));
+ assert.throws(()=>assertClusterAllocation(before,{...after,nodes:[1,123,65536,65537]},[g],observed,op,90,90),/TREE_UNREQUESTED_CHANGE/);
+ for(const [tree,graphs] of [[{...after,pointUsage:before.pointUsage},observed],[after,[g]],[after,[{...g,nodes:[{...node,allocated:true,stats:['5% increased maximum Life']}]}]]])assert.throws(()=>assertClusterAllocation(before,tree,[g],graphs,op,90,90),/LAB_CLUSTER_ALLOCATION_READBACK/);
+ assert.throws(()=>assertClusterAllocation(before,{...after,masteryEffects:{123:1}},[g],observed,op,90,90),/TREE_UNREQUESTED_CHANGE/);
+ assert.throws(()=>assertClusterAllocation(before,{...after,masteryEffects:{999:1}},[g],observed,op,90,90),/LAB_CLUSTER_ALLOCATION_READBACK/);
+ assert.throws(()=>assertClusterAllocation({...before,pointUsage:{...before.pointUsage,normal:23}},{...after,pointUsage:{...after.pointUsage,normal:24}},[g],observed,op,1,1),/LAB_TREE_OVER_BUDGET/);
 });
