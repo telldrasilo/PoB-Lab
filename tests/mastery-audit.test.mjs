@@ -60,6 +60,8 @@ test('Fire Mastery unknown observation, changed text/version or unverified selec
   o=>o.enemyAilmentState[0].configured=true,
   o=>o.enemyAilmentState[0].configured_magnitude=10,
   o=>o.enemyAilmentState[1].name='Ignite',
+  o=>o.enemyAilmentState[1].name='Other',
+  o=>o.scenario.conditionEnemyIgnited=null,
   o=>o.scenario.conditionEnemyIgnited='false'
  ]){
   const o=fireObservation(false,false);fault(o);
