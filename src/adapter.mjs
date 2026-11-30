@@ -179,10 +179,56 @@ const enemyAilmentExtra=`  -- Query the same MAIN enemy DB used for actual comba
     table.insert(rows,row)
   end
   return { ailments = result, enemyAilmentState = rows }`;
+const igniteExportMarker="  local xml = build:SaveDB('api-export')\n  if not xml then return nil, 'failed to compose xml' end\n  return xml\nend";
+const igniteExportExtra=`  local xml = build:SaveDB('api-export')
+  if not xml then return nil, 'failed to compose xml' end
+  -- ConfigTab:Save omits inputs equal to their default (false for this
+  -- checkbox). Preserve the single explicit Ignite-off input in the exported
+  -- disposable XML, not in the original build or the pinned engine source.
+  local tab = build.configTab
+  if tab and tab.input and tab.input.conditionEnemyIgnited == false then
+    local function invalid() return nil, 'LAB_IGNITE_EXPORT_STRUCTURE' end
+    local set = tab.configSets and tab.configSets[tab.activeConfigSetId]
+    if not set or set.input ~= tab.input then return invalid() end
+    local doc, err = common.xml.ParseXML(xml)
+    local root = type(doc) == "table" and doc[1]
+    if err or type(root) ~= "table" or root.elem ~= "PathOfBuilding" or #doc ~= 1 then return invalid() end
+    local config, target
+    for _, node in ipairs(root) do
+      if type(node) == "table" and node.elem == "Config" then
+        if config then return invalid() end
+        config = node
+      end
+    end
+    local active = tostring(tab.activeConfigSetId)
+    if not config or not config.attrib or config.attrib.activeConfigSet ~= active then return invalid() end
+    for _, node in ipairs(config) do
+      if type(node) == "table" and node.elem == "ConfigSet" and node.attrib and node.attrib.id == active then
+        if target then return invalid() end
+        target = node
+      end
+    end
+    if not target then return invalid() end
+    local found = false
+    for _, node in ipairs(target) do
+      if type(node) == "table" and node.elem == "Input" and node.attrib and node.attrib.name == "conditionEnemyIgnited" then
+        if found or node.attrib.boolean ~= "false" or node.attrib.string ~= nil or node.attrib.number ~= nil then return invalid() end
+        found = true
+      end
+    end
+    if not found then
+      table.insert(target, { elem = "Input", attrib = { name = "conditionEnemyIgnited", boolean = "false" } })
+      local composed, composeError = common.xml.ComposeXML(root)
+      if not composed or composeError then return invalid() end
+      xml = composed
+    end
+  end
+  return xml
+end`;
 export function adaptOps(source){
   const adapted=exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement),skillMarker,skillExtra);
   const checked=exactOnce(exactOnce(adapted,batchEquipMarker,batchEquipMarker.replace('slotName = change.slot','slotName = change.slot, noAutoEquip = true')),addItemMarker,checkedAddItem);
-  return exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()'),parsedItemMarker,parsedItemMarker+'\n    canonicalRaw = item:BuildRaw(),'),configMarker,configExtra),masteryMarker,masteryExtra),replaceTreeMarker,replaceTreeExtra),treePathMarker,treePathExtra),gemGroupMarker,gemGroupExtra),enemyAilmentMarker,enemyAilmentExtra);
+  return exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()'),parsedItemMarker,parsedItemMarker+'\n    canonicalRaw = item:BuildRaw(),'),configMarker,configExtra),masteryMarker,masteryExtra),replaceTreeMarker,replaceTreeExtra),treePathMarker,treePathExtra),gemGroupMarker,gemGroupExtra),enemyAilmentMarker,enemyAilmentExtra),igniteExportMarker,igniteExportExtra);
 }
 // The pinned Lua protocol is sequential but has no reply identifier. Add an
 // opaque per-request echo only to our disposable adapter. Test-only upstream

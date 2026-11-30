@@ -26,6 +26,12 @@ test('adapter patch exact and fails closed',()=>{
  assert.match(result,/enemyDB:Flag\(nil, "Condition:"\.\.d\[2\]\)/);
  assert.throws(()=>adaptOps(s.replace('  return { ailments = result }','')),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s+'\n  return { ailments = result }'),/PATCH_MISMATCH/);
+ assert.match(result,/tab\.input\.conditionEnemyIgnited == false/);
+ assert.match(result,/common\.xml\.ParseXML\(xml\)/);
+ assert.match(result,/name = "conditionEnemyIgnited", boolean = "false"/);
+ assert.match(result,/common\.xml\.ComposeXML\(root\)/);
+ assert.throws(()=>adaptOps(s.replace("  local xml = build:SaveDB('api-export')","")),/PATCH_MISMATCH/);
+ assert.throws(()=>adaptOps(s+"\n  local xml = build:SaveDB('api-export')\n  if not xml then return nil, 'failed to compose xml' end\n  return xml\nend"),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s.replace('function M.set_gem_level(params)','')),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s.replace('function M.search_nodes(params)','')),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s.replace('function M.set_tree(params)','')),/PATCH_MISMATCH/);
