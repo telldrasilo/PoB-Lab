@@ -49,3 +49,8 @@ Candidate list is preliminary and not an endorsement or a license finding. Verif
 - R0 initiation: owner requested isolated branch. Stable base verified against main; active PoE 1 PR #43 left untouched. Issue #44 tracks the work; this document is the branch-local roadmap and state to avoid conflicting edits to shared DEVELOPMENT_STATE.md and PRODUCT_ROADMAP.md before integration.
 - Next executable action: read exact candidate source and license files, inspect current PoE 1 adapter contracts and map reuse boundaries; produce source-pinned R0 audit and recommendation. Only after R0 review and scope approval create an independent PoE 2 dependency lock and execute the synthetic real-engine spike.
 - Acceptance status: branch/roadmap establishment only; R0 audit incomplete, R1–R6 not started. No engine, CI calculation, GUI or LIVE evidence for PoE 2 yet. No owner deployment or production modifications.
+
+## R0 source audit — 2026-11-30
+
+- [Source audit and R1 contract](POE2_R0_SOURCE_AUDIT.md): exact six candidate revisions and license files, primary source behavior, bridge and PoE1 component comparison. Decision: minimal own adapter against unmodified official PoB2; no full external MCP, Python/REST or patched numerical engine.
+- Observed official tree versions 0_1–0_5, not 1.0; path/compression stubs, startup update/URI import and dev autosave require isolation. No vendor code execution. R0 source comparison delivered; remaining runtime dependency closure/data rights and separate pin authorization are gates before R1. No changes to production code, #43, plugin or owner files.
