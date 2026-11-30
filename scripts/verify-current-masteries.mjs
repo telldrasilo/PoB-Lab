@@ -576,6 +576,21 @@ try{
  await assert.rejects(()=>compoundLab.simulateCandidate('Synthetic.xml',[socketTree,shield,clusterOp,aura,{...groupOp,gems:[gem('Not A Real Gem',1,0)]}]),/LAB_GEM_NOT_AVAILABLE/);
  assert.equal(await readFile(sourceFile,'utf8'),sourceXml);
  console.log('REAL_COMPOUND_TREE_GEAR_OUTER_CLUSTER_AURA_MAIN_REIMPORT_AND_ROLLBACK_PASSED');
+ const allocateInCompound={...alloc,graph_sha256:clusterIntermediate.evidence[0].graph_sha256,nodeIds:clusterIntermediate.evidence[0].graph.nodes.map(n=>n.id)};
+ const paidCompound=await simulatePinnedXml({xml:sourceXml,config,scratchDir:normal,captureXml:true,changes:[socketTree,shield,clusterOp,allocateInCompound,aura,groupOp]});
+ const paidIntermediate=await simulatePinnedXml({xml:clusterIntermediate._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[allocateInCompound]});
+ const paidControl=await simulatePinnedXml({xml:paidIntermediate._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[aura,groupOp]});
+ assertComparableBaseline(paidCompound.candidate,paidControl.candidate,numericFields);
+ assert.equal(paidCompound.evidence[2].graph_sha256,allocateInCompound.graph_sha256);
+ assert.equal(paidCompound.evidence[2].final_graph_sha256,paidCompound.evidence[3].graph_sha256);
+ assert.equal(paidCompound.evidence[3].graph_sha256,paidIntermediate.evidence[0].graph_sha256);
+ assert.deepEqual(paidCompound.evidence[3].added,[...allocateInCompound.nodeIds].sort((a,b)=>a-b));
+ assert.equal(paidCompound.point_budget_after.normal_used,clusterCompound.point_budget_after.normal_used+allocateInCompound.nodeIds.length);
+ assert.ok(paidCompound.candidate.Life>clusterCompound.candidate.Life);
+ assert.equal(paidCompound.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+ await assert.rejects(()=>compoundLab.simulateCandidate('Synthetic.xml',[socketTree,shield,clusterOp,{...allocateInCompound,graph_sha256:'0'.repeat(64)},aura,groupOp]),/LAB_CLUSTER_GRAPH_STALE/);
+ assert.equal(await readFile(sourceFile,'utf8'),sourceXml);
+ console.log('REAL_COMPOUND_CLUSTER_INSTALL_AND_EXACT_PAID_ALLOCATION_REIMPORT_PASSED');
  const clusterWorkspace=join(root,'cluster-variant-store');
  await assertSeparateVariantWorkspace(sourceDir,clusterWorkspace);
  const storedCluster=await saveVerifiedVariant({verified:clusterCompound,sourceSha256:clusterCompound._internal_source_sha256,

@@ -140,6 +140,19 @@ test('main skill selection is explicit, bounded, and standalone',()=>{
  assert.throws(()=>validateExperiment([op,equip]),/MAIN_SKILL_SELECTION_MUST_BE_STANDALONE/);
 });
 
+test('compound cluster allocation is tied to immediately preceding same-socket install',()=>{
+ const install={type:'equip_cluster',socketNodeId:123,item_text:'Rarity: NORMAL\nSmall Cluster Jewel'};
+ const alloc={type:'allocate_cluster',socketNodeId:123,graph_sha256:'a'.repeat(64),nodeIds:[65536]};
+ const main={type:'replace_gem_group',groupIndex:1,gems:[{name:'Fireball',level:1,quality:0,enabled:true}]};
+ assert.deepEqual(validateExperiment([install,alloc]),[install,alloc]);
+ assert.deepEqual(validateExperiment([equip,install,alloc,main]),[equip,install,alloc,main]);
+ assert.throws(()=>validateExperiment([install,{...alloc,socketNodeId:124}]),/CLUSTER_ALLOCATION_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([alloc,install]),/CLUSTER_ALLOCATION_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([install,alloc,{...alloc,socketNodeId:124}]),/CLUSTER_ALLOCATION_MUST_BE_STANDALONE/);
+ assert.throws(()=>validateExperiment([install,{...alloc,type:'refund_cluster'}]),/CLUSTER_INSTALL_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([install,main,alloc]),/GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED/);
+});
+
 test('Ignite config is an exact boolean standalone operation',()=>{
  const op=value=>({type:'set_config',key:'conditionEnemyIgnited',value});
  for(const value of [true,false])assert.deepEqual(validateExperiment([op(value)]),[{type:'set_config',config:{conditionEnemyIgnited:value}}]);
