@@ -88,6 +88,22 @@ export function projectEnemyAilmentState(raw){
    configured_magnitude:magnitude(row.configuredMagnitude),applied_magnitude:magnitude(row.appliedMagnitude)};
  });
 }
+// Exact Ignite readback, not a request echo or an application/uptime estimate.
+export async function readIgniteObservation(client,config){
+ const state=projectEnemyAilmentState((await client.getAilments()).enemyAilmentState)[0];
+ const configured=config?.conditionEnemyIgnited;
+ if(state.configured!==(configured===undefined?null:configured)||typeof state.effective!=='boolean')throw Error('IGNITE_OBSERVATION_UNVERIFIED');
+ return {configured:state.configured,effective:state.effective};
+}
+export function igniteChangeEvidence(before,after,requested){
+ if(typeof requested!=='boolean'||after?.configured!==requested||typeof after.effective!=='boolean'||
+    !before||!(before.configured===null||typeof before.configured==='boolean')||typeof before.effective!=='boolean')
+  throw Error('IGNITE_OBSERVATION_UNVERIFIED');
+ if(requested&&!after.effective)throw Error('IGNITE_EFFECTIVE_READBACK_MISMATCH');
+ return {before,after,status:after.effective===requested?'REQUESTED_EFFECTIVE_STATE_OBSERVED':'CONFIG_OFF_EFFECTIVE_ON',
+  effective_changed:before.effective!==after.effective,configured_changed:before.configured!==after.configured,
+  uptime:'UNVERIFIED'};
+}
 export async function research(client,full,query,upstreamRoot){
  const q=validateQuery(query),out={};
  if(q.stat_fields)out.stats=Object.fromEntries(q.stat_fields.map(k=>[k,finite(Object.hasOwn(full,k)?full[k]:null)]));

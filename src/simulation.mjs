@@ -7,12 +7,12 @@ import {baselineContext,measurementRuntime,assertMeasurementRuntimeStable,projec
 import {prepareAdapter} from './adapter.mjs';
 import {scenarioOf,treeDiff,masterySelections,dpsDetails,assertRequestedTreeDelta,assertUnrelatedEquipmentUnchanged,assertRequestedEquipment,projectTreeBudget,assertReplacementTree,assertGemGroupReplacement,assertTreeUnchanged,assertClusterAllocation,assertNestedClusterInstall,assertRemovedCluster,assertClusterReplacementRequest,assertNewClusterGraph,assertUnequipReadback,assertAuxGroupEdit,assertMainSkillSelection} from './measurement.mjs';
 import {assertMasterySelections,assertReimportParity,reimportSnapshot} from './export-parity.mjs';
-import {projectClusterResearch,projectClusterGraphs,clusterGraphToken} from './research.mjs';
+import {projectClusterResearch,projectClusterGraphs,clusterGraphToken,readIgniteObservation,igniteChangeEvidence} from './research.mjs';
 import {digestObject,privateChanges} from './variant-provenance.mjs';
 
 const slots = new Set(['Weapon 1','Weapon 2','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Belt','Flask 1','Flask 2','Flask 3','Flask 4','Flask 5']);
 const unequipSlots=new Set([...slots].filter(s=>!s.startsWith('Flask ')));
-const flags = new Set(['usePowerCharges','useFrenzyCharges','useEnduranceCharges','buffOnslaught','buffFortification','conditionLeeching','conditionFullLife','conditionEnemyShocked','conditionEnemyUnnerved','buffUnholyMight','buffAdrenaline']);
+const flags = new Set(['usePowerCharges','useFrenzyCharges','useEnduranceCharges','buffOnslaught','buffFortification','conditionLeeching','conditionFullLife','conditionEnemyShocked','conditionEnemyIgnited','conditionEnemyUnnerved','buffUnholyMight','buffAdrenaline']);
 const validConfig=(key,value)=>flags.has(key)&&typeof value==='boolean'||key==='enemyIsBoss'&&['None','Boss','Pinnacle','Uber'].includes(value)||key==='conditionShockEffect'&&integer(value,0,100);
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x,keys)=>obj(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
@@ -48,6 +48,8 @@ export function validateExperiment(changes) {
   }
   if(changes.some(x=>['equip_nested_cluster','remove_cluster','replace_cluster'].includes(x?.type))&&changes.length!==1)throw Error('CLUSTER_INSTALL_MUST_BE_STANDALONE');
   if(changes.some(x=>['allocate_cluster','refund_cluster'].includes(x?.type))&&changes.length!==1)throw Error('CLUSTER_ALLOCATION_MUST_BE_STANDALONE');
+  // Explicit Ignite control is isolated until mixed-operation effective-state readback is verified.
+  if(changes.length!==1&&changes.some(x=>x?.type==='set_config'&&x.key==='conditionEnemyIgnited'))throw Error('IGNITE_CONFIG_MUST_BE_STANDALONE');
   const seen=new Set();
   return changes.map(x=>{
     let key,op;
@@ -114,6 +116,8 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
   await client.loadBuildXml(xml,'PoB Lab isolated experiment');
   const before=await snapshot(client);
   assertImportedIdentity(expectedImport,before.info);
+  const igniteOp=operations.find(op=>op.type==='set_config'&&Object.hasOwn(op.config,'conditionEnemyIgnited'));
+  const igniteBefore=igniteOp?await readIgniteObservation(client,before.config):null;
   const contextBefore=includeBaselineContext?baselineContext({...before,specs:await client.listSpecs(),sets:await client.listItemSets()}):null;
   const selectedSpecs=operations.some(op=>op.type==='select_spec')?await client.listSpecs():null;
   const selectedSets=operations.some(op=>op.type==='select_item_set')?await client.listItemSets():null;
@@ -341,6 +345,15 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
   }
   if(result?.applied!==operations.length)throw Error('INCOMPLETE_BATCH');
   const after=await snapshot(client);
+  const igniteAfter=igniteOp?await readIgniteObservation(client,after.config):null;
+  const igniteEvidence=igniteOp?igniteChangeEvidence(igniteBefore,igniteAfter,igniteOp.config.conditionEnemyIgnited):null;
+  if(igniteOp){
+    assertTreeUnchanged(before.tree,after.tree);
+    assertUnrelatedEquipmentUnchanged(before.items,after.items,null);
+    if(before.info.level!==after.info.level||digestObject(before.skills)!==digestObject(after.skills)||digestObject(projectClusterGraphs(before.tree.clusterGraphs??[]))!==digestObject(projectClusterGraphs(after.tree.clusterGraphs??[])))throw Error('IGNITE_UNREQUESTED_CHANGE');
+    const otherConfig=c=>Object.fromEntries(Object.entries(c).filter(([k])=>k!=='conditionEnemyIgnited'&&k!=='_pobLabPlaceholders'));
+    if(digestObject(otherConfig(before.config))!==digestObject(otherConfig(after.config)))throw Error('IGNITE_UNREQUESTED_CONFIG_CHANGE');
+  }
   const contextAfter=includeBaselineContext?baselineContext({...after,specs:await client.listSpecs(),sets:await client.listItemSets()}):null;
   if(!operations.some(op=>op.type==='select_spec')&&(before.tree.classId!==after.tree.classId||before.tree.ascendClassId!==after.tree.ascendClassId||before.tree.secondaryAscendClassId!==after.tree.secondaryAscendClassId))
     throw Error('UNREQUESTED_ASCENDANCY_CHANGE');
@@ -438,7 +451,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     if(op.type==='set_config'){
       const [k,v]=Object.entries(op.config)[0];
       if(after.config[k]!==v)throw Error('CONFIG_READBACK_MISMATCH');
-      return {type:op.type,key:k,value:v};
+      return {type:op.type,key:k,value:v,...(igniteOp&&k==='conditionEnemyIgnited'?{ignite:igniteEvidence}:{})};
     }
     if(op.type==='set_mastery_effect'){
       const actual=after.tree.masteryEffects?.[String(op.nodeId)];
@@ -496,6 +509,7 @@ export async function runExperiment(client,xml,changes,{captureXml=false,include
     await client.loadBuildXml(exportedXml,'PoB Lab candidate reimport verification');
     const restored=await snapshot(client);
     assertReimportParity(exportExpected,await reimportSnapshot(client,restored));
+    if(igniteOp&&digestObject(await readIgniteObservation(client,restored.config))!==digestObject(igniteAfter))throw Error('EXPORT_REIMPORT_MISMATCH:ignite');
     exportVerification={status:'REIMPORT_VERIFIED_HEADLESS',checked:['level','class','ascendancies','allocated_nodes','masteries','equipped_items','canonical_equipped_item_digests','flask_flags','active_spec','active_item_set','skills','scenario','numeric_stats'],gui_parity:'UNVERIFIED'};
   }
   return {status:'MEASURED_PRIVATE_COPY',baseline:before.stats,candidate:after.stats,...(includeBaselineContext?{baseline_context:contextBefore,candidate_context:contextAfter}:{}),delta:changedStats,observed_numeric_change:Object.values(changedStats).some(v=>v!==null&&Math.abs(v)>1e-8),requirements_met:requirements(after.stats),evidence,ascendancies:{primary:{id:after.tree.ascendClassId??null,name:after.tree.primaryAscendClassName??null},secondary:{id:after.tree.secondaryAscendClassId??null,name:after.tree.secondaryAscendClassName??null,selected:Number(after.tree.secondaryAscendClassId)>0}},tree_version:after.tree.treeVersion??null,target_version:after.info.treeVersion??null,tree_diff:changesInTree,point_budget_before:projectTreeBudget(before.tree,before.info.level),point_budget_after:projectTreeBudget(after.tree,after.info.level),masteries_before:masterySelections(before.tree),masteries_after:masterySelections(after.tree),changed_slots:changedSlots,scenario_before:scenarioOf(before.config),scenario_after:scenarioOf(after.config),dps_before:dpsDetails(before.skills,before.full),dps_after:dpsDetails(after.skills,after.full),gui_parity:'UNVERIFIED',source_saved:false,...(captureXml?{_internal_export_xml:exportedXml,_internal_export_expected:exportExpected,export_verification:exportVerification}:{})};
@@ -522,6 +536,8 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
     await verifier.loadBuildXml(result._internal_export_xml,'PoB Lab independent export verification');
     const actual=await snapshot(verifier);
     assertReimportParity(result._internal_export_expected,await reimportSnapshot(verifier,actual));
+    const ignite=result.evidence.find(e=>e.type==='set_config'&&e.key==='conditionEnemyIgnited')?.ignite;
+    if(ignite&&digestObject(await readIgniteObservation(verifier,actual.config))!==digestObject(ignite.after))throw Error('EXPORT_REIMPORT_MISMATCH:ignite');
     // Internal-only numerical IDs for a reproducible private variant manifest.
     // No spec/set titles, item text or raw XML are copied into metadata.
     const expected=result._internal_export_expected;
@@ -539,7 +555,7 @@ export async function simulatePinnedXml({xml,config,scratchDir,changes,captureXm
     };
     result._internal_changes_sha256=changesDigest;
     delete result._internal_export_expected;
-    result.export_verification={...result.export_verification,status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS'};
+    result.export_verification={...result.export_verification,status:'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS',...(ignite?{checked:[...result.export_verification.checked,'effective_ignite']}:{})};
   }finally{await verifier.stop();}
   assertMeasurementRuntimeStable(runtime,await measurementRuntime(config,verifierAdapter));
   return result;

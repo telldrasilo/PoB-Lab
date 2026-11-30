@@ -103,6 +103,36 @@ try{
  assert.ok(Number.isFinite(shockObserved.applied_magnitude)&&shockObserved.applied_magnitude>=20);
  assert.deepEqual(await ailmentInspect(lifeXml),ailmentBaseline);
  console.log('REAL_EFFECTIVE_ENEMY_AILMENT_STATE_OBSERVED_PASSED');
+ // Controlled standalone Ignite on/off on the same Arc fixture. False is
+ // not a forced absence in general; this fixture must actually observe off.
+ const sourceDigest=sha256(lifeXml);
+ const igniteBaseline=await inspectPinnedXml({xml:lifeXml,sourceName:'public-ignite.xml',config,scratchDir:normal,query:{ailments:true}});
+ const initialIgnite=igniteBaseline.research.enemy_ailment_state.find(a=>a.name==='Ignite');
+ assert.equal(initialIgnite.effective,false);
+ const ignition=[];
+ for(const value of [false,true]){
+  const trial=await simulatePinnedXml({xml:lifeXml,config,scratchDir:normal,captureXml:true,changes:[{type:'set_config',key:'conditionEnemyIgnited',value}]});
+  assert.equal(trial.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+  assert.ok(trial.export_verification.checked.includes('effective_ignite'));
+  assertComparableBaseline(igniteBaseline.stats,trial.baseline,numericFields);
+  assert.deepEqual(igniteBaseline.baseline_context,trial.baseline_context);
+  assert.equal(trial.scenario_after.conditionEnemyIgnited,value);
+  assert.deepEqual(trial.evidence[0].ignite.after,{configured:value,effective:value});
+  assert.equal(trial.evidence[0].ignite.uptime,'UNVERIFIED');
+  const restored=await inspectPinnedXml({xml:trial._internal_export_xml,sourceName:'public-ignite-reimport.xml',config,scratchDir:normal,query:{ailments:true}});
+  const observed=restored.research.enemy_ailment_state.find(a=>a.name==='Ignite');
+  assert.equal(observed.configured,value);assert.equal(observed.effective,value);
+  assert.deepEqual(restored.baseline_context,trial.candidate_context);
+  assertComparableBaseline(restored.stats,trial.candidate,numericFields);
+  ignition.push(trial);
+ }
+ assert.notEqual(ignition[0].candidate_context.config_sha256,ignition[1].candidate_context.config_sha256);
+ const repeated=await inspectPinnedXml({xml:lifeXml,sourceName:'public-ignite.xml',config,scratchDir:normal,query:{ailments:true}});
+ assert.equal(sha256(lifeXml),sourceDigest);
+ assert.deepEqual(repeated.baseline_context,igniteBaseline.baseline_context);
+ assertComparableBaseline(repeated.stats,igniteBaseline.stats,numericFields);
+ assert.deepEqual(repeated.research.enemy_ailment_state,igniteBaseline.research.enemy_ailment_state);
+ console.log('REAL_STANDALONE_IGNITE_CONFIG_EFFECTIVE_REIMPORT_PASSED');
  // Real connected normal-passive path selected by the pinned tree engine.
  const normalPath=first.path.filter(id=>id!==first.nodeId&&!baseline.nodes.includes(id));
  assert.ok(normalPath.length>0&&normalPath.length<=40);
