@@ -6,8 +6,18 @@ const header='Tab;InventoryId;X;Y;Name;Rarity;TypeLine;BaseType;Category;ItemLev
 const cols=header.split(';'), meta={league:'Standard',platform:'pc',observed_at:null};
 const rare={id:'synthetic-1',name:'Synthetic Amulet',baseType:'Jade Amulet',typeLine:'Jade Amulet',frameType:2,inventoryId:'Stash1',x:0,y:2,ilvl:85,identified:true,corrupted:false,fractured:true,explicitMods:['+30% to Fire Resistance','line; with "quote"\nand newline'],fracturedMods:['+50 to Strength'],craftedMods:[],sockets:[{group:0,sColour:'R'},{group:0,sColour:'G'},{group:1,sColour:'B'}],influences:{shaper:true,elder:false},note:'SECRET-NOTE',icon:'https://example.invalid/private',socketedItems:[{id:'nested'}]};
 const csvField=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+function exportSignals(raw){
+ const signals={Identified:raw.identified===true?'yes':raw.identified===false?'no':''};
+ for(const [column,key] of [['Corrupted','corrupted'],['Mirrored','duplicated'],['Fractured','fractured'],['Synthesised','synthesised'],['Veiled','veiled'],['Replica','replica'],['Searing','searing'],['Tangled','tangled']])signals[column]=raw[key]===true?'yes':'';
+ signals.Influences=Object.keys(raw.influences??{}).filter(k=>raw.influences[k]===true).sort().join(' | ');
+ const groups=new Map();
+ for(const s of raw.sockets??[]){if(!groups.has(s.group))groups.set(s.group,[]);groups.get(s.group).push(s.sColour);}
+ signals.Sockets=[...groups.entries()].sort(([a],[b])=>a-b).map(([,colours])=>colours.join('-')).join(' ');
+ signals.Links=Math.max(0,...Array.from(groups.values(),g=>g.length))||'';
+ return signals;
+}
 function row(raw,overrides={}){
- const fields={Tab:'Rares; selected',InventoryId:raw.inventoryId,X:raw.x,Y:raw.y,TypeLine:raw.typeLine,BaseType:raw.baseType,ItemLevel:raw.ilvl||'',StackSize:raw.stackSize,ItemId:raw.id,RawJSON:JSON.stringify(raw),Note:'=FORMULA()',...overrides};
+ const fields={Tab:'Rares; selected',InventoryId:raw.inventoryId,X:raw.x,Y:raw.y,TypeLine:raw.typeLine,BaseType:raw.baseType,ItemLevel:raw.ilvl||'',StackSize:raw.stackSize,ItemId:raw.id,RawJSON:JSON.stringify(raw),Note:'=FORMULA()',...exportSignals(raw),...overrides};
  return cols.map(k=>csvField(fields[k])).join(';');
 }
 const csv=(...rows)=>'\uFEFF'+header+'\r\n'+rows.join('\r\n')+(rows.length?'\r\n':'');
@@ -65,4 +75,21 @@ test('duplicate JSON members cannot be silently overwritten, even under escaped 
  assert.throws(()=>parsePoeViewRawCsv(csv(row(rare,{RawJSON:proto})),meta),/STASH_DUPLICATE_JSON_MEMBER/);
  const many=raw.slice(0,-1)+',"extra":['+Array.from({length:STASH_LIMITS.jsonNodes},()=>0).join(',')+']}';
  assert.throws(()=>parsePoeViewRawCsv(csv(row(rare,{RawJSON:many})),meta),/STASH_JSON_LIMIT/);
+});
+
+test('redundant flags, influences and socket groups must agree with RawJSON',()=>{
+ for(const bad of [{Identified:'no'},{Corrupted:'yes'},{Fractured:''},{Mirrored:'yes'},{Influences:'elder'},{Sockets:'R G B'},{Links:'3'}])
+  assert.throws(()=>parsePoeViewRawCsv(csv(row(rare,bad)),meta),/STASH_EXPORT_CONFLICT/);
+ const unset={...rare,identified:undefined,corrupted:undefined,fractured:undefined,influences:undefined,sockets:undefined};
+ const a=parsePoeViewRawCsv(csv(row(unset)),meta).items[0];
+ assert.equal(a.flags.identified,null);assert.equal(a.flags.corrupted,null);assert.equal(a.flags.fractured,null);
+ assert.equal(a.influences,null);assert.equal(a.sockets,null);assert.equal(a.max_links,null);
+ const explicit={...rare,identified:false,corrupted:false,fractured:false,influences:{elder:false},sockets:[]};
+ const b=parsePoeViewRawCsv(csv(row(explicit)),meta).items[0];
+ assert.equal(b.flags.identified,false);assert.equal(b.flags.corrupted,false);assert.equal(b.flags.fractured,false);
+ assert.deepEqual(b.influences,[]);assert.deepEqual(b.sockets,[]);assert.equal(b.max_links,0);
+ const groups={...rare,sockets:[{group:2,sColour:'W'},{group:0,sColour:'G'},{group:2,sColour:'R'}],influences:{shaper:true,elder:true}};
+ assert.equal(parsePoeViewRawCsv(csv(row(groups)),meta).items[0].max_links,2);
+ assert.throws(()=>parsePoeViewRawCsv(csv(row(groups,{Sockets:'W-R G'})),meta),/STASH_EXPORT_CONFLICT/);
+ assert.throws(()=>parsePoeViewRawCsv(csv(row(groups,{Influences:'shaper | elder'})),meta),/STASH_EXPORT_CONFLICT/);
 });

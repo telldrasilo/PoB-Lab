@@ -159,14 +159,28 @@ function item(row,ordinal){
   if(flat!==(value===null?'':String(value)))fail('STASH_EXPORT_CONFLICT');
  const influence=own(raw,'influences');
  if(influence!==undefined&&influence!==null&&(!object(influence)||Object.keys(influence).length>32||Object.values(influence).some(v=>typeof v!=='boolean')))fail('STASH_INVALID_FIELD');
- const links=sockets(raw);
- const maxLinks=links===null?null:Math.max(0,...Object.values(links.reduce((a,s)=>{a[s.group]=(a[s.group]??0)+1;return a;},{})));
+ const flags=Object.fromEntries(flagFields.map(k=>[k,bool(own(raw,k))]));
+ const flagColumns=['Identified','Corrupted','Mirrored','Fractured','Synthesised','Veiled','Replica','Searing','Tangled'];
+ for(const [i,key] of flagFields.entries()){
+  const v=flags[key],expected=v===true?'yes':key==='identified'&&v===false?'no':'';
+  if(f[flagColumns[i]]!==expected)fail('STASH_EXPORT_CONFLICT');
+ }
+ const influences=influence==null?null:Object.keys(influence).filter(k=>influence[k]).sort().map(k=>stringValue(k,80));
+ if(f.Influences!==(influences??[]).join(' | '))fail('STASH_EXPORT_CONFLICT');
+ const links=sockets(raw),groups=new Map();
+ for(const socket of links??[]){
+  if(!groups.has(socket.group))groups.set(socket.group,[]);
+  groups.get(socket.group).push(socket.colour);
+ }
+ const maxLinks=links===null?null:Math.max(0,...Array.from(groups.values(),g=>g.length));
+ const socketString=[...groups.entries()].sort(([a],[b])=>a-b).map(([,colours])=>colours.join('-')).join(' ');
+ if(f.Sockets!==socketString||f.Links!==(maxLinks?String(maxLinks):''))fail('STASH_EXPORT_CONFLICT');
  const nested=own(raw,'socketedItems');
  if(nested!==undefined&&nested!==null&&!Array.isArray(nested))fail('STASH_INVALID_FIELD');
  return {ordinal,item_id:id,identity:id===null?'unknown':'exported_id',tab_label:tab,inventory_id:inventory,x,y,
   name:stringValue(own(raw,'name')),base_type:base,type_line:type,frame_type:integer(own(raw,'frameType'),0,100),
-  item_level:ilvl,stack_quantity:quantity,flags:Object.fromEntries(flagFields.map(k=>[k,bool(own(raw,k))])),
-  influences:influence==null?null:Object.keys(influence).filter(k=>influence[k]).sort().map(k=>stringValue(k,80)),
+  item_level:ilvl,stack_quantity:quantity,flags,
+  influences,
   sockets:links,max_links:maxLinks,nested_items_not_indexed:nested==null?null:nested.length,
   mods:Object.fromEntries(modFields.map(k=>[k,mods(raw,k)])),affix_identity:'unresolved'};
 }

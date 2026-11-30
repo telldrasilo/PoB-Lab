@@ -5,7 +5,7 @@ import {searchStash} from '../src/stash-search.mjs';
 const header='Tab;InventoryId;X;Y;Name;Rarity;TypeLine;BaseType;Category;ItemLevel;Level;Quality;StackSize;ReqLevel;ReqStr;ReqDex;ReqInt;Sockets;Links;Identified;Corrupted;Mirrored;Fractured;Synthesised;Veiled;Replica;Searing;Tangled;Influences;Properties;ImplicitMods;ExplicitMods;CraftedMods;EnchantMods;FracturedMods;VeiledMods;UtilityMods;Note;ValueChaos;ItemId;RawJSON';
 function row(id,tab,base,ilvl,fields={}){
  const raw={id,inventoryId:'Stash',baseType:base,typeLine:base,ilvl,x:0,y:0,...fields};
- const data={Tab:tab,InventoryId:'Stash',X:0,Y:0,TypeLine:base,BaseType:base,ItemLevel:ilvl,ItemId:id,RawJSON:JSON.stringify(raw)};
+ const data={Tab:tab,InventoryId:'Stash',X:0,Y:0,TypeLine:base,BaseType:base,ItemLevel:ilvl,ItemId:id,RawJSON:JSON.stringify(raw),Identified:raw.identified===true?'yes':raw.identified===false?'no':'',Corrupted:raw.corrupted===true?'yes':'',Fractured:raw.fractured===true?'yes':''};
  return header.split(';').map(k=>'"'+String(data[k]??'').replaceAll('"','""')+'"').join(';');
 }
 const snapshot=parsePoeViewRawCsv(header+'\n'+[
