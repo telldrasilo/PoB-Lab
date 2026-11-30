@@ -1,5 +1,10 @@
 # PoB Lab — operational state
 
+## Current handoff — conditional mastery audit topic
+
+2026-11-30: active integration 160a59a incorporates stash integrity and four-way test after d2f9a20 all four PASS. Independent conditional mastery audit topic: exact 3_30 effect 6216 and matching description, conditional status in both effective states; reuses existing optional MAIN ailments query, exact configured cross-check, unobserved on missing/malformed evidence. Does not label scenario-off inactive or recommend refund; existing Life planner excludes conditional. Exact fetched source and four mastery-audit test bodies in V8 assertion shim 79 assertions PASS; not Node UNIT or real PoB. Fixed lexical shadowing during preflight; no intermediate branch publication before successful check. Adds real four-way fixture assertions to same test, no additional engine calls. Integrate after active four-way CI passes, or reconcile if prerequisite fails. GUI/LIVE of new code unverified. No new endpoint, config changes, pins, protected policy, merge or deployment.
+
+
 ## Current handoff — Ignite CI accepted, four-way regression integrated
 
 2026-11-30: d2f9a20 exact four required checks all PASS. Actual Linux 46366894504/job 141674558607 and Windows 46366894393/job 141674609528 logs both emit REAL_STANDALONE_IGNITE_CONFIG_EFFECTIVE_REIMPORT_PASSED, prior Shock, Life mastery, authenticated import and baseline concurrency/external snapshot markers; UNIT Linux/Windows 178/178 no fail/skip. Integrate independently prepared #42 duplicate-key fix (9900295, Node22 exact-blob parser 5/5 PASS) and #41 test-only four-way fixture d349087 into draft, retain topic refs. Add synthetic-only numerical matrix log after assertions, not owner data. Full new CI required; do not claim four-way success before real logs. No production changes beyond stash parser, no protected scope or pin changes, no deployment. Next inspect new CI; conditional comparison provenance and conservative mastery audit remain outstanding; #31 LIVE parallel submission evidence does not establish actual overlapping execution or GUI.
