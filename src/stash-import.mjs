@@ -56,19 +56,64 @@ function parseRows(input){
  if(!rows.length||rows[0].some((x,i)=>x!==columns[i]))fail('STASH_UNSUPPORTED_HEADER');
  return rows.slice(1);
 }
+// JSON.parse validates syntax but silently keeps the last duplicate member.
+// Scan the same valid JSON text, counting every value before projecting it.
+// Decode keys with JSON.parse so escape aliases cannot conceal duplicates.
+function assertUniqueJsonMembers(text){
+ let pos=0,nodes=0;
+ const ws=()=>{while(pos<text.length&&/[\x20\t\r\n]/.test(text[pos]))pos++;};
+ const stringToken=()=>{
+  const start=pos++;
+  while(pos<text.length){
+   const c=text[pos++];
+   if(c==='\\'){pos++;continue;}
+   if(c==='"')return text.slice(start,pos);
+  }
+  fail('STASH_INVALID_JSON');
+ };
+ function value(depth){
+  if(++nodes>STASH_LIMITS.jsonNodes||depth>STASH_LIMITS.jsonDepth)fail('STASH_JSON_LIMIT');
+  ws();const c=text[pos];
+  if(c==='{'){
+   pos++;ws();const keys=new Set();
+   if(text[pos]==='}'){pos++;return;}
+   while(pos<text.length){
+    if(text[pos]!=='"')fail('STASH_INVALID_JSON');
+    const key=JSON.parse(stringToken());
+    if(keys.has(key))fail('STASH_DUPLICATE_JSON_MEMBER');
+    keys.add(key);ws();
+    if(text[pos++]!==':')fail('STASH_INVALID_JSON');
+    value(depth+1);ws();
+    const next=text[pos++];
+    if(next==='}')return;
+    if(next!==',')fail('STASH_INVALID_JSON');
+    ws();
+   }
+   fail('STASH_INVALID_JSON');
+  }
+  if(c==='['){
+   pos++;ws();
+   if(text[pos]===']'){pos++;return;}
+   while(pos<text.length){
+    value(depth+1);ws();
+    const next=text[pos++];
+    if(next===']')return;
+    if(next!==',')fail('STASH_INVALID_JSON');
+   }
+   fail('STASH_INVALID_JSON');
+  }
+  if(c==='"'){stringToken();return;}
+  const start=pos;
+  while(pos<text.length&&!/[\x20\t\r\n,\]}]/.test(text[pos]))pos++;
+  if(pos===start)fail('STASH_INVALID_JSON');
+ }
+ value(0);ws();
+ if(pos!==text.length)fail('STASH_INVALID_JSON');
+}
 function parseJson(text){
  let obj;try{obj=JSON.parse(text);}catch{fail('STASH_INVALID_JSON');}
  if(!object(obj))fail('STASH_INVALID_JSON');
- let nodes=0;const work=[[obj,0]];
- while(work.length){
-  const [v,depth]=work.pop();
-  if(++nodes>STASH_LIMITS.jsonNodes||depth>STASH_LIMITS.jsonDepth)fail('STASH_JSON_LIMIT');
-  if(v!==null&&typeof v==='object'){
-   const children=Object.values(v);
-   if(children.length+work.length+nodes>STASH_LIMITS.jsonNodes)fail('STASH_JSON_LIMIT');
-   for(const child of children)work.push([child,depth+1]);
-  }
- }
+ assertUniqueJsonMembers(text);
  return obj;
 }
 function metadata(m){

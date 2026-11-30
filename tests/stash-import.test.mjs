@@ -49,3 +49,20 @@ test('strict field types, bounded bytes, field, rows and JSON nesting',()=>{
  let deep={};for(let i=0;i<STASH_LIMITS.jsonDepth+1;i++)deep={deep};
  assert.throws(()=>parsePoeViewRawCsv(csv(row({...rare,extra:deep})),meta),/STASH_JSON_LIMIT/);
 });
+
+test('duplicate JSON members cannot be silently overwritten, even under escaped aliases',()=>{
+ const raw=JSON.stringify(rare);
+ for(const prefix of ['"id":"other",','"id":"synthetic-1",','"\\u0069d":"other",','"corrupted":true,','"explicitMods":[],']){
+  assert.throws(()=>parsePoeViewRawCsv(csv(row(rare,{RawJSON:'{'+prefix+raw.slice(1)})),meta),/STASH_DUPLICATE_JSON_MEMBER/);
+ }
+ const nested=raw.slice(0,-1)+',"extra":{"a":1,"\\u0061":2}}';
+ assert.throws(()=>parsePoeViewRawCsv(csv(row(rare,{RawJSON:nested})),meta),/STASH_DUPLICATE_JSON_MEMBER/);
+ const array=raw.slice(0,-1)+',"extra":[{"a":1,"a":2}]}';
+ assert.throws(()=>parsePoeViewRawCsv(csv(row(rare,{RawJSON:array})),meta),/STASH_DUPLICATE_JSON_MEMBER/);
+ const allowed={...rare,extra:[{a:1},{a:2}],note:'{"id":"a","id":"b"} \\" \\u0061'};
+ assert.equal(parsePoeViewRawCsv(csv(row(allowed)),meta).items[0].item_id,rare.id);
+ const proto=raw.slice(0,-1)+',"extra":{"__proto__":1,"__proto__":2}}';
+ assert.throws(()=>parsePoeViewRawCsv(csv(row(rare,{RawJSON:proto})),meta),/STASH_DUPLICATE_JSON_MEMBER/);
+ const many=raw.slice(0,-1)+',"extra":['+Array.from({length:STASH_LIMITS.jsonNodes},()=>0).join(',')+']}';
+ assert.throws(()=>parsePoeViewRawCsv(csv(row(rare,{RawJSON:many})),meta),/STASH_JSON_LIMIT/);
+});
