@@ -134,6 +134,7 @@ try{
  assert.deepEqual(repeated.research.enemy_ailment_state,igniteBaseline.research.enemy_ailment_state);
  console.log('REAL_STANDALONE_IGNITE_CONFIG_EFFECTIVE_REIMPORT_PASSED');
 
+ {
  // #41: exact owner-reported mastery, synthetic 3.30 Slayer. Use the
  // generator's engine-derived connected path, not a guessed allocation.
  client=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[entry],env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:generator,LUA_INIT:process.env.LUA_INIT},timeoutMs:90000});
@@ -221,6 +222,7 @@ try{
  assert.deepEqual(fireBase.baseline_context,fireRepeat.baseline_context);
  assert.deepEqual(fireBase.research,fireRepeat.research);
  console.log('REAL_ELEMENTAL_HIT_FIRE_MASTERY_FOUR_WAY_REIMPORT_PASSED');
+ }
 
  // Real connected normal-passive path selected by the pinned tree engine.
  const normalPath=first.path.filter(id=>id!==first.nodeId&&!baseline.nodes.includes(id));
