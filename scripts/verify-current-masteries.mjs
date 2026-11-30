@@ -133,6 +133,98 @@ try{
  assertComparableBaseline(repeated.stats,igniteBaseline.stats,numericFields);
  assert.deepEqual(repeated.research.enemy_ailment_state,igniteBaseline.research.enemy_ailment_state);
  console.log('REAL_STANDALONE_IGNITE_CONFIG_EFFECTIVE_REIMPORT_PASSED');
+
+ {
+ // #41: exact owner-reported mastery, synthetic 3.30 Slayer. Use the
+ // generator's engine-derived connected path, not a guessed allocation.
+ client=new PoBLuaApiClient({cwd:config.pobPath,cmd:config.pobCmd,args:[entry],env:{POE_TRADE_ENABLED:'false',POB_API_STDIO:'0',POB_DIRECTORY:generator,LUA_INIT:process.env.LUA_INIT},timeoutMs:90000});
+ await client.start();
+ await client.newBuild({className:'Duelist',ascendancy:'Slayer'});
+ await client.setLevel(90);
+ const fireStart=await client.getTree();
+ assert.equal(fireStart.treeVersion,'3_30');
+ const fireChoice=(await client.getMasteryOptions()).masteries.find(c=>c.nodeId===19749);
+ assert.ok(fireChoice&&fireChoice.effects.includes(6216),'Expected current-tree Fire Mastery path/effect');
+ const fireNodes=[...new Set([...fireChoice.path,fireChoice.nodeId])].filter(id=>!fireStart.nodes.includes(id));
+ const fireGenerated=await client.updateTreeDelta({addNodes:fireNodes,masteryEffects:{19749:6216}});
+ assert.ok(!fireGenerated.droppedNodes?.length);
+ assert.deepEqual(masterySelections(fireGenerated.tree),{19749:6216});
+ await client.createSocketGroup({label:'Synthetic Elemental Hit skill',slot:'Body Armour'});
+ const fireGroup=(await client.getSkills()).groups.length;
+ await client.addGem({groupIndex:fireGroup,gemName:'Elemental Hit',level:20,quality:0});
+ // Prevent self-inflicted elemental ailments for a controlled external Ignite
+ // assumption. The test checks the actual calculated chance, not gem text alone.
+ await client.addGem({groupIndex:fireGroup,gemName:'Elemental Focus',level:20,quality:0});
+ await client.setMainSelection({mainSocketGroup:fireGroup,mainActiveSkill:1,skillPart:1});
+ const fireXml=assertPobXml(await client.exportBuildXml());
+ await client.stop();client=null;
+ const fireDigest=sha256(fireXml);
+ const fireInspect=xml=>inspectPinnedXml({xml,sourceName:'public-fire-mastery.xml',config,scratchDir:normal,query:{ailments:true,stat_fields:['IgniteChanceOnHit','IgniteChanceOnCrit']}});
+ const fireBase=await fireInspect(fireXml);
+ const effect=fireBase.masteryOptions.find(m=>m.nodeId===19749);
+ assert.equal(effect?.allocatedEffect,6216);
+ assert.equal(effect.availableEffects.find(e=>e.effectId===6216)?.stat,'Critical Strikes do not inherently Ignite, 100% increased Damage with Hits against Ignited Enemies');
+ const fireSkillKeys=['main_socket_group','main_active_skill','calcs_skill_number','effective_skill_name','skill_part','skill_part_name','skill_stage_count','skill_mine_count'];
+ function checkFireState(observation,enabled,mastery){
+  assert.equal(observation.build.treeVersion,'3_30');
+  assert.equal(observation.skillSelection.effectiveSkillName,'Elemental Hit');
+  assert.equal(observation.skillSelection.skillPart,1);
+  assert.equal(observation.skillSelection.skillPartName,'Fire Attack');
+  assert.equal(observation.research.stats.IgniteChanceOnHit,0);
+  assert.equal(observation.research.stats.IgniteChanceOnCrit,0);
+  assert.equal(observation.tree.masterySelections[19749],mastery?6216:undefined);
+  assert.equal(observation.tree.allocatedNodeIds.includes(19749),mastery);
+  assert.ok(Number.isFinite(observation.stats.AverageDamage)&&observation.stats.AverageDamage>0);
+  const ignite=observation.research.enemy_ailment_state.find(a=>a.name==='Ignite');
+  assert.equal(ignite.effective,enabled);
+  if(observation.scenario.conditionEnemyIgnited!==undefined)assert.equal(ignite.configured,observation.scenario.conditionEnemyIgnited);
+  return ignite;
+ }
+ checkFireState(fireBase,false,true);
+ const comparisons=[];
+ for(const enabled of [false,true]){
+  const state=await simulatePinnedXml({xml:fireXml,config,scratchDir:normal,captureXml:true,changes:[{type:'set_config',key:'conditionEnemyIgnited',value:enabled}]});
+  assert.equal(state.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+  assert.deepEqual(state.evidence[0].ignite.after,{configured:enabled,effective:enabled});
+  assertComparableBaseline(fireBase.stats,state.baseline,numericFields);
+  assert.deepEqual(state.baseline_context,fireBase.baseline_context);
+  const withMastery=await fireInspect(state._internal_export_xml);
+  assert.equal(checkFireState(withMastery,enabled,true).configured,enabled);
+  assertComparableBaseline(state.candidate,withMastery.stats,numericFields);
+  assert.deepEqual(state.candidate_context,withMastery.baseline_context);
+  const refund=await simulatePinnedXml({xml:state._internal_export_xml,config,scratchDir:normal,captureXml:true,changes:[{type:'update_tree_delta',addNodes:[],removeNodes:[19749]}]});
+  assert.equal(refund.export_verification.status,'REIMPORT_VERIFIED_INDEPENDENT_HEADLESS');
+  assert.deepEqual(refund.tree_diff,{added:[],removed:[19749]});
+  assert.deepEqual(refund.masteries_before,{19749:6216});assert.deepEqual(refund.masteries_after,{});
+  assert.deepEqual(refund.changed_slots,[]);
+  assertComparableBaseline(withMastery.stats,refund.baseline,numericFields);
+  assert.deepEqual(withMastery.baseline_context,refund.baseline_context);
+  assert.equal(refund.baseline_context.config_sha256,refund.candidate_context.config_sha256);
+  assert.deepEqual(refund.scenario_before,refund.scenario_after);
+  for(const k of fireSkillKeys)assert.equal(refund.baseline_context[k],refund.candidate_context[k]);
+  assert.deepEqual(refund.baseline_context.flasks,refund.candidate_context.flasks);
+  const withoutMastery=await fireInspect(refund._internal_export_xml);
+  assert.equal(checkFireState(withoutMastery,enabled,false).configured,enabled);
+  assert.deepEqual(withMastery.research.enemy_ailment_state,withoutMastery.research.enemy_ailment_state);
+  assert.deepEqual(withoutMastery.tree.allocatedNodeIds.slice().sort((a,b)=>a-b),withMastery.tree.allocatedNodeIds.filter(id=>id!==19749).sort((a,b)=>a-b));
+  assertComparableBaseline(refund.candidate,withoutMastery.stats,numericFields);
+  assert.deepEqual(refund.candidate_context,withoutMastery.baseline_context);
+  comparisons.push({enabled,with:withMastery.stats.AverageDamage,without:withoutMastery.stats.AverageDamage,
+   otherAilments:withMastery.research.enemy_ailment_state.filter(a=>a.name!=='Ignite')});
+ }
+ assert.deepEqual(comparisons[0].otherAilments,comparisons[1].otherAilments);
+ const [off,on]=comparisons;
+ assert.ok(Math.abs(off.with-off.without)<=Math.max(0.01,Math.abs(off.without)*1e-6),'No conditional hit bonus without effective Ignite');
+ assert.ok(on.with>on.without+Math.max(0.01,Math.abs(on.without)*1e-6),'Expected conditional hit bonus with effective Ignite');
+ const fireRepeat=await fireInspect(fireXml);
+ assert.equal(sha256(fireXml),fireDigest);
+ assertComparableBaseline(fireBase.stats,fireRepeat.stats,numericFields);
+ assert.deepEqual(fireBase.baseline_context,fireRepeat.baseline_context);
+ assert.deepEqual(fireBase.research,fireRepeat.research);
+ console.log('FIRE_MASTERY_SYNTHETIC_HIT_MATRIX: '+JSON.stringify(comparisons.map(({enabled,with:mastery_on,without:mastery_off})=>({ignite:enabled,mastery_on,mastery_off}))));
+ console.log('REAL_ELEMENTAL_HIT_FIRE_MASTERY_FOUR_WAY_REIMPORT_PASSED');
+ }
+
  // Real connected normal-passive path selected by the pinned tree engine.
  const normalPath=first.path.filter(id=>id!==first.nodeId&&!baseline.nodes.includes(id));
  assert.ok(normalPath.length>0&&normalPath.length<=40);
