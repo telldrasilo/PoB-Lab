@@ -202,8 +202,8 @@ export class PinnedTransport {
  }
  async getAilments(){
   const r=await this.#value('get_ailments',undefined,'result');
-  if(!object(r)||!Array.isArray(r.ailments))throw err('BRIDGE_INVALID_RESPONSE');
-  return r;
+  if(!object(r)||(!Array.isArray(r.ailments)&&!(object(r.ailments)&&Object.keys(r.ailments).length===0))||!Array.isArray(r.enemyAilmentState))throw err('BRIDGE_INVALID_RESPONSE');
+  return {...r,ailments:Array.isArray(r.ailments)?r.ailments:[]};
  }
  async getTimelessJewels(){
   const r=await this.#value('get_timeless_jewels',undefined,'result');

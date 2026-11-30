@@ -151,10 +151,105 @@ const treePathMarker='function M.search_nodes(params)';
 const treePathExtra="function M.search_nodes(params)\n  if type(params) == \"table\" and params.pobLabClusterGraphs == true then\n    if not build or not build.spec then return nil, \"LAB_CLUSTER_GRAPH_UNAVAILABLE\" end\n    local spec, sockets = build.spec, {}\n    for id in pairs(spec.tree.sockets) do\n      local n = spec.tree.nodes[id]\n      if n and n.expansionJewel and n.expansionJewel.size == 2 then\n        table.insert(sockets, { nodeId = id, allocated = spec.allocNodes[id] ~= nil, occupied = (spec.jewels[id] or 0) > 0 })\n      end\n    end\n    table.sort(sockets, function(a,b) return a.nodeId < b.nodeId end)\n    return { outerSockets = sockets, graphs = M.get_tree().clusterGraphs }\n  end\n  if type(params) == \"table\" and params.pobLabPathIds ~= nil then\n    if not build or not build.spec then return nil, \"LAB_TREE_PATH_UNAVAILABLE\" end\n    local spec, ids = build.spec, params.pobLabPathIds\n    if type(ids) ~= \"table\" or #ids < 1 or #ids > 12 then return nil, \"LAB_TREE_PATH_INVALID\" end\n    local results, seen = {}, {}\n    for _, id in ipairs(ids) do\n      if type(id) ~= \"number\" or id < 1 or id > 65535 or id ~= math.floor(id) or seen[id] then return nil, \"LAB_TREE_PATH_INVALID\" end\n      seen[id] = true\n      local n = spec.nodes[id]\n      local row = { nodeId = id, status = \"UNKNOWN_NODE\" }\n      if n then\n        row.status = \"UNSUPPORTED_NODE\"\n        if spec.tree.nodes[id] and not n.isProxy and n.type ~= \"ClassStart\" and n.type ~= \"AscendClassStart\" and not n.ascendancyName and not n.isBlighted then\n          row.requiresMasterySelection = n.type == \"Mastery\"\n          if spec.allocNodes[id] then\n            row.status = \"ALREADY_ALLOCATED\"\n            row.pathIds, row.requiredIds, row.cost = {}, {}, 0\n          elseif type(n.path) ~= \"table\" or #n.path == 0 then\n            row.status = \"NO_ENGINE_PATH\"\n          else\n            row.status = \"UNSUPPORTED_PATH\"\n            if #n.path <= 160 then\n              local path, required, visited, valid = {}, {}, {}, true\n              for _, p in ipairs(n.path) do\n                local pid = p.id\n                if type(pid) ~= \"number\" or pid < 1 or pid > 65535 or not spec.tree.nodes[pid] or visited[pid] or p.isProxy or p.ascendancyName or p.type == \"ClassStart\" or p.type == \"AscendClassStart\" or p.isBlighted then valid = false; break end\n                visited[pid] = true\n                table.insert(path, pid)\n                if not spec.allocNodes[pid] then table.insert(required, pid) end\n              end\n              if valid and path[1] == id and n.pathDist == #required and #required > 0 then\n                row.status = \"ENGINE_PATH_OBSERVED\"\n                row.pathIds, row.requiredIds, row.cost = path, required, #required\n              end\n            end\n          end\n        end\n      end\n      table.insert(results, row)\n    end\n    return results\n  end";
 const gemGroupMarker='function M.set_gem_level(params)';
 const gemGroupExtra="function M.set_gem_level(params)\n  if type(params) == \"table\" and params.pobLabSelectMainSkill == true then\n    if not build or not build.skillsTab or not build.calcsTab then return nil, \"LAB_SKILL_SELECTION_INVALID\" end\n    local idx, si, part = params.groupIndex, params.skillIndex, params.skillPart\n    local function int(v,a,b) return type(v)==\"number\" and v==math.floor(v) and v>=a and v<=b end\n    if not int(idx,1,32) or not int(si,1,12) or not int(part,0,32) or type(params.expectedName)~=\"string\" or #params.expectedName>100 then return nil,\"LAB_SKILL_SELECTION_INVALID\" end\n    if not M.get_main_output() then return nil,\"LAB_SKILL_SELECTION_INVALID\" end\n    local g=build.skillsTab.socketGroupList[idx]\n    local a=g and g.displaySkillList and g.displaySkillList[si]\n    local e=a and a.activeEffect\n    local d=e and e.grantedEffect\n    local src=e and e.srcInstance\n    if not g or g.enabled~=true or g.source or g.sourceItem or g.sourceNode or not d or not src or not src.gemData or src.triggered or (a.skillFlags and a.skillFlags.disable) or d.name~=params.expectedName then return nil,\"LAB_SKILL_SELECTION_INVALID\" end\n    if d.parts and #d.parts>1 then\n      if part<1 or not d.parts[part] then return nil,\"LAB_SKILL_PART_INVALID\" end\n      src.skillPart,src.skillPartCalcs=part,part\n    elseif part~=0 then return nil,\"LAB_SKILL_PART_INVALID\" end\n    build.mainSocketGroup,build.calcsTab.input.skill_number=idx,idx\n    g.mainActiveSkill,g.mainActiveSkillCalcs=si,si\n    build.skillsTab:AddUndoState()\n    build.buildFlag=true\n    if not M.get_main_output() then return nil,\"LAB_SKILL_SELECTION_READBACK\" end\n    local main=build.calcsTab.mainEnv and build.calcsTab.mainEnv.player.mainSkill\n    local calcs=build.calcsTab.calcsEnv and build.calcsTab.calcsEnv.player.mainSkill\n    local function matches(s) return s and s.activeEffect and s.activeEffect.grantedEffect.name==params.expectedName and not (s.skillFlags and s.skillFlags.disable) and (s.skillPart or 0)==part end\n    if build.mainSocketGroup~=idx or build.calcsTab.input.skill_number~=idx or g.mainActiveSkill~=si or g.mainActiveSkillCalcs~=si or not matches(main) or not matches(calcs) then return nil,\"LAB_SKILL_SELECTION_READBACK\" end\n    return true\n  end\n  if type(params) == \"table\" and (params.pobLabReplaceGroup == true or params.pobLabAuxGroup == true) then\n    if not build or not build.skillsTab or not build.calcsTab then return nil, \"LAB_GEM_GROUP_INVALID\" end\n    local tab, idx = build.skillsTab, params.groupIndex\n    local auxiliary = params.pobLabAuxGroup == true\n    local mode = auxiliary and params.mode or \"replace\"\n    local list = tab.socketGroupList\n    if type(idx) ~= \"number\" or idx < 1 or idx > 32 or idx ~= math.floor(idx) or not list then return nil, \"LAB_GEM_GROUP_INVALID\" end\n    if auxiliary and (idx == build.mainSocketGroup or idx == build.calcsTab.input.skill_number) then return nil, \"LAB_GEM_AUX_SELECTED\" end\n    local group = list[idx]\n    if mode == \"create\" then\n      local allowed = {[\"Weapon 1\"]=true, [\"Weapon 2\"]=true, Helmet=true, [\"Body Armour\"]=true, Gloves=true, Boots=true}\n      local slot = type(params.slot) == \"string\" and allowed[params.slot] and build.itemsTab.slots[params.slot]\n      if idx ~= #list+1 or group or not slot or not slot:IsShown() then return nil, \"LAB_GEM_GROUP_INVALID\" end\n      group = {label=\"\", slot=params.slot, enabled=true, includeInFullDPS=false, gemList={}, mainActiveSkill=1, mainActiveSkillCalcs=1}\n    elseif mode == \"replace\" or mode == \"remove\" then\n      if not group or group.enabled == false or group.source or group.sourceItem or group.sourceNode or group.imbuedSupport then return nil, \"LAB_GEM_GROUP_INVALID\" end\n    else return nil, \"LAB_GEM_GROUP_INVALID\" end\n    for _, old in ipairs(group.gemList or {}) do\n      if not old.gemData or not old.gemId or old.triggered then return nil, \"LAB_GEM_GROUP_INVALID\" end\n    end\n    if mode == \"remove\" then\n      if not auxiliary or idx ~= #list then return nil, \"LAB_GEM_GROUP_INVALID\" end\n      table.remove(list, idx)\n      if tab.displayGroup == group then tab:SetDisplayGroup(nil) end\n      tab:AddUndoState()\n      build.buildFlag = true\n      if not M.get_main_output() then return nil, \"LAB_GEM_READBACK_MISMATCH\" end\n      return true\n    end\n    if type(params.gems) ~= \"table\" or #params.gems < 1 or #params.gems > 6 then return nil, \"LAB_GEM_GROUP_INVALID\" end\n    local gems, seen = {}, {}\n    for i, request in ipairs(params.gems) do\n      if type(request) ~= \"table\" or type(request.name) ~= \"string\" or #request.name > 100 or type(request.level) ~= \"number\" or request.level < 1 or request.level > 40 or request.level ~= math.floor(request.level) or type(request.quality) ~= \"number\" or request.quality < 0 or request.quality > 23 or request.quality ~= math.floor(request.quality) or type(request.enabled) ~= \"boolean\" or seen[request.name] then return nil, \"LAB_GEM_GROUP_INVALID\" end\n      local gemId, gemData\n      for id, d in pairs(build.data.gems) do\n        if d.name == request.name then\n          if gemId then return nil, \"LAB_GEM_NAME_AMBIGUOUS\" end\n          gemId, gemData = id, d\n        end\n      end\n      local effect = gemData and gemData.grantedEffect\n      if not effect or effect.unsupported or not effect.levels or not effect.levels[request.level] then return nil, \"LAB_GEM_NOT_AVAILABLE\" end\n      if (i == 1 and (effect.support or not request.enabled)) or (i > 1 and not effect.support) then return nil, \"LAB_GEM_GROUP_INVALID\" end\n      seen[request.name] = true\n      gems[i] = {gemId=gemId, nameSpec=gemData.name, level=request.level, quality=request.quality, qualityId=\"Default\", enabled=request.enabled, enableGlobal1=true, enableGlobal2=false, count=1}\n    end\n    group.gemList = gems\n    group.mainActiveSkill, group.mainActiveSkillCalcs = 1, 1\n    if mode == \"create\" then table.insert(list, group) end\n    tab:ProcessSocketGroup(group)\n    for i, gem in ipairs(group.gemList) do\n      local req = params.gems[i]\n      if not gem.gemData or gem.errMsg or gem.nameSpec ~= req.name or gem.level ~= req.level or gem.quality ~= req.quality or gem.enabled ~= req.enabled then return nil, \"LAB_GEM_READBACK_MISMATCH\" end\n    end\n    if not auxiliary then\n      build.mainSocketGroup = idx\n      build.calcsTab.input.skill_number = idx\n    end\n    tab:AddUndoState()\n    build.buildFlag = true\n    local output = M.get_main_output()\n    local skills = M.get_skills()\n    local observed = skills and skills.effectiveMainSkill\n    local actualGroup = skills and skills.groups[idx]\n    local firstEffect = group.gemList[1].gemData.grantedEffect\n    if not output or not observed or not actualGroup or #actualGroup.skills ~= 1 or actualGroup.skills[1] ~= firstEffect.name then return nil, \"LAB_GEM_READBACK_MISMATCH\" end\n    if not auxiliary and observed.name ~= firstEffect.name then return nil, \"LAB_GEM_MAIN_SKILL_MISMATCH\" end\n    return true\n  end";
+const enemyAilmentMarker='  return { ailments = result }';
+const enemyAilmentExtra=`  -- Query the same MAIN enemy DB used for actual combat conditions.
+  local mainEnv = build.calcsTab and build.calcsTab.mainEnv
+  local enemyDB = mainEnv and mainEnv.enemyDB
+  local rows = {}
+  local definitions = {
+    {"Ignite","Ignited","conditionEnemyIgnited"},
+    {"Chill","Chilled","conditionEnemyChilled","conditionEnemyChilledEffect"},
+    {"Freeze","Frozen","conditionEnemyFrozen"},
+    {"Shock","Shocked","conditionEnemyShocked","conditionShockEffect"},
+    {"Scorch","Scorched","conditionEnemyScorched","conditionScorchedEffect"},
+    {"Brittle","Brittle","conditionEnemyBrittle","conditionBrittleEffect"},
+    {"Sap","Sapped","conditionEnemySapped","conditionSapEffect"}
+  }
+  for _, d in ipairs(definitions) do
+    local row = {name=d[1]}
+    local configured = configInput[d[3]]
+    if type(configured)=="boolean" then row.configured=configured end
+    if d[4] and type(configInput[d[4]])=="number" then row.configuredMagnitude=configInput[d[4]] end
+    if enemyDB and enemyDB.Flag then
+      local ok, value = pcall(function() return enemyDB:Flag(nil, "Condition:"..d[2]) end)
+      -- Pinned FlagInternal returns true or nil (no matching flag).
+      if ok and (value==true or value==false or value==nil) then row.effective=value==true end
+    end
+    if d[4] and type(output["Current"..d[1]])=="number" then row.appliedMagnitude=output["Current"..d[1]] end
+    table.insert(rows,row)
+  end
+  -- CalcOffence writes attack chances into the active hand output tables.
+  -- Do not convert absence to zero or collapse the two hands into a guess.
+  local application
+  local mainSkill = mainEnv and mainEnv.player and mainEnv.player.mainSkill
+  local flags = mainSkill and mainSkill.skillFlags
+  if type(flags) == "table" then
+    local function chancePass(pass)
+      local function chance(n)
+        if type(n) == "number" and n == n and n >= 0 and n <= 100 then return n end
+      end
+      local present=type(pass)=="table"
+      return {outputPresent=present,chanceOnHit=chance(present and pass.IgniteChanceOnHit),chanceOnCrit=chance(present and pass.IgniteChanceOnCrit)}
+    end
+    if flags.attack then
+      application={scope="attack",mainHandActive=not not flags.weapon1Attack,offHandActive=not not flags.weapon2Attack}
+      if application.mainHandActive then application.mainHand=chancePass(output.MainHand) end
+      if application.offHandActive then application.offHand=chancePass(output.OffHand) end
+    else
+      application={scope="skill",skill=chancePass(output)}
+    end
+  end
+  return { ailments = result, enemyAilmentState = rows, igniteApplication = application }`;
+const igniteExportMarker="  local xml = build:SaveDB('api-export')\n  if not xml then return nil, 'failed to compose xml' end\n  return xml\nend";
+const igniteExportExtra=`  local xml = build:SaveDB('api-export')
+  if not xml then return nil, 'failed to compose xml' end
+  -- ConfigTab:Save omits inputs equal to their default (false for this
+  -- checkbox). Preserve the single explicit Ignite-off input in the exported
+  -- disposable XML, not in the original build or the pinned engine source.
+  local tab = build.configTab
+  if tab and tab.input and tab.input.conditionEnemyIgnited == false then
+    local function invalid() return nil, 'LAB_IGNITE_EXPORT_STRUCTURE' end
+    local set = tab.configSets and tab.configSets[tab.activeConfigSetId]
+    if not set or set.input ~= tab.input then return invalid() end
+    local doc, err = common.xml.ParseXML(xml)
+    local root = type(doc) == "table" and doc[1]
+    if err or type(root) ~= "table" or root.elem ~= "PathOfBuilding" or #doc ~= 1 then return invalid() end
+    local config, target
+    for _, node in ipairs(root) do
+      if type(node) == "table" and node.elem == "Config" then
+        if config then return invalid() end
+        config = node
+      end
+    end
+    local active = tostring(tab.activeConfigSetId)
+    if not config or not config.attrib or config.attrib.activeConfigSet ~= active then return invalid() end
+    for _, node in ipairs(config) do
+      if type(node) == "table" and node.elem == "ConfigSet" and node.attrib and node.attrib.id == active then
+        if target then return invalid() end
+        target = node
+      end
+    end
+    if not target then return invalid() end
+    local found = false
+    for _, node in ipairs(target) do
+      if type(node) == "table" and node.elem == "Input" and node.attrib and node.attrib.name == "conditionEnemyIgnited" then
+        if found or node.attrib.boolean ~= "false" or node.attrib.string ~= nil or node.attrib.number ~= nil then return invalid() end
+        found = true
+      end
+    end
+    if not found then
+      table.insert(target, { elem = "Input", attrib = { name = "conditionEnemyIgnited", boolean = "false" } })
+      local composed, composeError = common.xml.ComposeXML(root)
+      if not composed or composeError then return invalid() end
+      xml = composed
+    end
+  end
+  return xml
+end`;
 export function adaptOps(source){
   const adapted=exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(source.replace(/\r\n/g,'\n'),old,replacement),oldRead,newRead),treeMarker,treeExtra),deltaMarker,deltaReplacement),skillMarker,skillExtra);
   const checked=exactOnce(exactOnce(adapted,batchEquipMarker,batchEquipMarker.replace('slotName = change.slot','slotName = change.slot, noAutoEquip = true')),addItemMarker,checkedAddItem);
-  return exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()'),parsedItemMarker,parsedItemMarker+'\n    canonicalRaw = item:BuildRaw(),'),configMarker,configExtra),masteryMarker,masteryExtra),replaceTreeMarker,replaceTreeExtra),treePathMarker,treePathExtra),gemGroupMarker,gemGroupExtra);
+  return exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(exactOnce(checked,rawItemMarker,rawItemMarker+'\n        entry.canonicalRaw = it:BuildRaw()'),parsedItemMarker,parsedItemMarker+'\n    canonicalRaw = item:BuildRaw(),'),configMarker,configExtra),masteryMarker,masteryExtra),replaceTreeMarker,replaceTreeExtra),treePathMarker,treePathExtra),gemGroupMarker,gemGroupExtra),enemyAilmentMarker,enemyAilmentExtra),igniteExportMarker,igniteExportExtra);
 }
 // The pinned Lua protocol is sequential but has no reply identifier. Add an
 // opaque per-request echo only to our disposable adapter. Test-only upstream

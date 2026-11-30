@@ -72,6 +72,62 @@ export function projectClusterResearch(raw,items){
  const graphs=projectClusterGraphs(raw.graphs);
  return {outer_sockets:sockets.map(s=>({nodeId:s.nodeId,allocated:s.allocated,occupied:s.occupied})),graphs,graph_tokens:items===undefined?undefined:Object.fromEntries(graphs.map(g=>[g.socketNodeId,clusterGraphToken(g,items)])),note:'Generated IDs belong to this exact loaded socket/jewel graph; do not transfer them between different jewels.'};
 }
+// Distinguish unset config, actual enemy flag, and computed magnitude.
+const enemyAilmentNames=['Ignite','Chill','Freeze','Shock','Scorch','Brittle','Sap'];
+export function projectEnemyAilmentState(raw){
+ const fail=()=>{throw Error('INVALID_ENEMY_AILMENT_STATE');};
+ if(!Array.isArray(raw)||raw.length!==enemyAilmentNames.length)fail();
+ const bool=x=>x===undefined?null:typeof x==='boolean'?x:fail();
+ const magnitude=x=>x===undefined?null:typeof x==='number'&&Number.isFinite(x)&&x>=0?x:fail();
+ return enemyAilmentNames.map((name,i)=>{
+  const row=raw[i];
+  if(!obj(row)||row.name!==name)fail();
+  const hasMagnitude=!['Ignite','Freeze'].includes(name);
+  if(!hasMagnitude&&(row.configuredMagnitude!==undefined||row.appliedMagnitude!==undefined))fail();
+  return {name,configured:bool(row.configured),effective:bool(row.effective),
+   configured_magnitude:magnitude(row.configuredMagnitude),applied_magnitude:magnitude(row.appliedMagnitude)};
+ });
+}
+// Separate per-pass application chance from an assumed/effective enemy state.
+export function projectIgniteApplication(raw){
+ const fail=()=>{throw Error('INVALID_IGNITE_APPLICATION');};
+ if(raw===undefined)return {scope:null,status:'UNOBSERVED',passes:[]};
+ if(!obj(raw)||!['attack','skill'].includes(raw.scope))fail();
+ const passes=[];
+ const append=(source,p)=>{
+  if(!obj(p)||typeof p.outputPresent!=='boolean'||!p.outputPresent&&(p.chanceOnHit!==undefined||p.chanceOnCrit!==undefined))fail();
+  const chance=v=>v===undefined?null:typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100?v:fail();
+  passes.push({source,chance_on_hit:chance(p.chanceOnHit),chance_on_crit:chance(p.chanceOnCrit)});
+ };
+ if(raw.scope==='attack'){
+  for(const [active,key,label] of [['mainHandActive','mainHand','main_hand'],['offHandActive','offHand','off_hand']]){
+   if(typeof raw[active]!=='boolean')fail();
+   if(raw[active])append(label,raw[key]);else if(raw[key]!==undefined)fail();
+  }
+  if(raw.skill!==undefined)fail();
+ }else{
+  if(['mainHandActive','offHandActive','mainHand','offHand'].some(k=>raw[k]!==undefined))fail();
+  append('skill',raw.skill);
+ }
+ const complete=passes.length>0&&passes.every(p=>p.chance_on_hit!==null&&p.chance_on_crit!==null);
+ return {scope:raw.scope,status:complete?'OBSERVED':'UNOBSERVED',passes};
+}
+// Exact Ignite readback, not a request echo or an application/uptime estimate.
+export async function readIgniteObservation(client,config){
+ const state=projectEnemyAilmentState((await client.getAilments()).enemyAilmentState)[0];
+ const configured=config?.conditionEnemyIgnited;
+ if(state.configured!==(configured===undefined?null:configured)||typeof state.effective!=='boolean')throw Error('IGNITE_OBSERVATION_UNVERIFIED');
+ return {configured:state.configured,effective:state.effective};
+}
+export function igniteChangeEvidence(before,after,requested){
+ if(typeof requested!=='boolean'||after?.configured!==requested||typeof after.effective!=='boolean'||
+    !before||!(before.configured===null||typeof before.configured==='boolean')||typeof before.effective!=='boolean')
+  throw Error('IGNITE_OBSERVATION_UNVERIFIED');
+ if(requested&&!after.effective)throw Error('IGNITE_EFFECTIVE_READBACK_MISMATCH');
+ return {before,after,status:after.effective===requested?'REQUESTED_EFFECTIVE_STATE_OBSERVED':'CONFIG_OFF_EFFECTIVE_ON',
+  effective_changed:before.effective!==after.effective,configured_changed:before.configured!==after.configured,
+  uptime:'UNVERIFIED'};
+}
 export async function research(client,full,query,upstreamRoot){
  const q=validateQuery(query),out={};
  if(q.stat_fields)out.stats=Object.fromEntries(q.stat_fields.map(k=>[k,finite(Object.hasOwn(full,k)?full[k]:null)]));
@@ -82,7 +138,7 @@ export async function research(client,full,query,upstreamRoot){
  out.nodes=arr(nodes).slice(0,s.limit??25).map(n=>({id:n.id,name:short(n.name),type:short(n.type,24),stats:arr(n.stats).slice(0,12).map(x=>short(x,300)),allocated:n.allocated===true,isBlighted:n.isBlighted===true,ascendancyName:typeof n.ascendancyName==='string'?short(n.ascendancyName):null}));}
  if(q.tree_paths)out.tree_paths={paths:projectTreePaths(await client.treePaths(q.tree_paths),q.tree_paths),note:'Engine paths from the currently allocated tree, not a legality or optimal complete-tree guarantee. Costs for multiple targets may overlap; masteries need explicit effects.'};
  if(q.cluster_graphs)out.cluster_graphs=projectClusterResearch(await client.clusterGraphs(),await client.getItems());
- if(q.ailments){const result=await client.getAilments();out.ailments=arr(result.ailments).slice(0,12).map(a=>({name:short(a.name),chanceOnHit:finite(a.chanceOnHit),chanceOnCrit:finite(a.chanceOnCrit),calculatedEffect:finite(a.calculatedEffect),appliedEffect:finite(a.appliedEffect),minimumEffect:finite(a.minimumEffect),maximumEffect:finite(a.maximumEffect),duration:finite(a.duration),creditedInCalc:a.creditedInCalc===true,landsOnConfiguredEnemy:typeof a.landsOnConfiguredEnemy==='boolean'?a.landsOnConfiguredEnemy:null,effectConfigVar:short(a.effectConfigVar,80),enabledConfigVar:short(a.enabledConfigVar,80)}));}
+ if(q.ailments){const result=await client.getAilments();out.enemy_ailment_state=projectEnemyAilmentState(result.enemyAilmentState);out.ignite_application=projectIgniteApplication(result.igniteApplication);out.ailment_state_note='MAIN engine flags and magnitudes; config off does not force absence, and observed or configured state is not application chance or uptime.';out.ailments=arr(result.ailments).slice(0,12).map(a=>({name:short(a.name),chanceOnHit:finite(a.chanceOnHit),chanceOnCrit:finite(a.chanceOnCrit),calculatedEffect:finite(a.calculatedEffect),appliedEffect:finite(a.appliedEffect),minimumEffect:finite(a.minimumEffect),maximumEffect:finite(a.maximumEffect),duration:finite(a.duration),creditedInCalc:a.creditedInCalc===true,landsOnConfiguredEnemy:typeof a.landsOnConfiguredEnemy==='boolean'?a.landsOnConfiguredEnemy:null,effectConfigVar:short(a.effectConfigVar,80),enabledConfigVar:short(a.enabledConfigVar,80)}));}
  if(q.timeless_jewels){const r=await client.getTimelessJewels();out.timeless={zlib:r.zlib,jewels:arr(r.jewels).slice(0,12).map(j=>({name:short(j.name),socketNodeId:j.socketNodeId,socketAllocated:j.socketAllocated===true,seed:j.seed,lutLoaded:j.lutLoaded===true,conqueredCount:j.conqueredCount,conquered:arr(j.conquered).slice(0,150).map(n=>({nodeId:n.nodeId,name:short(n.name),originalName:short(n.originalName),allocated:n.allocated===true,stats:arr(n.stats).slice(0,12).map(x=>short(x,300))}))}))};}
  if(q.stat_weights)out.stat_weights=await upstreamWeights(client,upstreamRoot,q.stat_weights);
  return out;

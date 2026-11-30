@@ -1,5 +1,8 @@
 # PoB-Lab — repository workflow and release gates
 
+> **Current cycle update:** PR #30 is merged, protected main `70dfa4a9d79333175e63bed28bf2635c0eca0751`, post-merge checks PASS. The single-integration-draft rule remains; start the next cycle from accepted main and resolve actual open PR live. The #30 branch and prior self-hosted routing descriptions below are historical. See [product roadmap](PRODUCT_ROADMAP.md). No policy/gate change or branch deletion authorized.
+
+
 Owner-approved reorganization 2026-11-26. This document does not authorize merging main, deployment, credential changes or weakened acceptance.
 
 ## Branching model

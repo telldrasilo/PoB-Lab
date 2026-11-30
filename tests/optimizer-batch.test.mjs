@@ -157,6 +157,8 @@ test('mastery generator uses exact observed inactive effect, excludes globally s
  assert.equal(planInactiveMasteryAlternatives(r).candidates.length,0);
  r.masteryAudit.findings[0].status='active';
  assert.equal(planInactiveMasteryAlternatives(r).reason,'NO_SUPPORTED_INACTIVE_MASTERY');
+ r.masteryAudit.findings[0].status='conditional';
+ assert.equal(planInactiveMasteryAlternatives(r).reason,'NO_SUPPORTED_INACTIVE_MASTERY');
 });
 test('mastery generation refuses incomplete or inconsistent selection/catalogue evidence',()=>{
  for(const fault of [

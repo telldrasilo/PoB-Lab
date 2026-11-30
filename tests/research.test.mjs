@@ -43,3 +43,38 @@ test('cluster graph research exposes only bounded generated nodes and socket ide
  await assert.rejects(()=>research({clusterGraphs:async()=>raw,getItems:async()=>[]},{},q),/LAB_CLUSTER_ITEM_READBACK/);
  assert.throws(()=>validateQuery({cluster_graphs:1}),/INVALID_RESEARCH_QUERY/);
 });
+
+
+test('enemy ailment observations distinguish unset, false, effective and magnitude',async()=>{
+ const names=['Ignite','Chill','Freeze','Shock','Scorch','Brittle','Sap'];
+ const rows=names.map(name=>({name}));
+ rows[0]={name:'Ignite',configured:false,effective:true,raw:'private'};
+ rows[3]={name:'Shock',configured:true,effective:true,configuredMagnitude:20,appliedMagnitude:35};
+ rows[2]={name:'Freeze',effective:false};
+ const read=async r=>research({getAilments:async()=>({ailments:[],enemyAilmentState:r})},{},{ailments:true});
+ const out=await read(rows);
+ assert.deepEqual(out.enemy_ailment_state[0],{name:'Ignite',configured:false,effective:true,configured_magnitude:null,applied_magnitude:null});
+ assert.equal(out.enemy_ailment_state[1].effective,null);
+ assert.equal(out.enemy_ailment_state[2].effective,false);
+ assert.equal(out.enemy_ailment_state[3].configured_magnitude,20);
+ assert.equal(out.enemy_ailment_state[3].applied_magnitude,35);
+ assert.ok(!JSON.stringify(out).includes('private'));
+ for(const bad of [undefined,rows.slice(1),[...rows].reverse(),[{...rows[0],effective:'false'},...rows.slice(1)],[{...rows[0],configuredMagnitude:2},...rows.slice(1)],rows.map((r,i)=>i===3?{...r,appliedMagnitude:NaN}:r)])await assert.rejects(()=>read(bad),/INVALID_ENEMY_AILMENT_STATE/);
+});
+
+
+test('Ignite application observes active attack hands independently and never infers zero',async()=>{
+ const enemyAilmentState=['Ignite','Chill','Freeze','Shock','Scorch','Brittle','Sap'].map(name=>({name}));
+ const read=async igniteApplication=>(await research({getAilments:async()=>({ailments:[],enemyAilmentState,igniteApplication})},{},{ailments:true})).ignite_application;
+ const main={scope:'attack',mainHandActive:true,offHandActive:false,mainHand:{outputPresent:true,chanceOnHit:0,chanceOnCrit:0,raw:'private'}};
+ assert.deepEqual(await read(main),{scope:'attack',status:'OBSERVED',passes:[{source:'main_hand',chance_on_hit:0,chance_on_crit:0}]});
+ const dual={...main,offHandActive:true,offHand:{outputPresent:true,chanceOnHit:23,chanceOnCrit:100}};
+ assert.deepEqual((await read(dual)).passes,[{source:'main_hand',chance_on_hit:0,chance_on_crit:0},{source:'off_hand',chance_on_hit:23,chance_on_crit:100}]);
+ assert.deepEqual(await read({...main,mainHand:{outputPresent:true,chanceOnHit:0}}),{scope:'attack',status:'UNOBSERVED',passes:[{source:'main_hand',chance_on_hit:0,chance_on_crit:null}]});
+ assert.equal((await read({scope:'attack',mainHandActive:false,offHandActive:false})).status,'UNOBSERVED');
+ assert.equal((await read({...main,mainHand:{outputPresent:false}})).status,'UNOBSERVED');
+ assert.deepEqual(await read({scope:'skill',skill:{outputPresent:true,chanceOnHit:3,chanceOnCrit:100}}),{scope:'skill',status:'OBSERVED',passes:[{source:'skill',chance_on_hit:3,chance_on_crit:100}]});
+ assert.deepEqual(await read(undefined),{scope:null,status:'UNOBSERVED',passes:[]});
+ for(const bad of [{...main,mainHand:{}},{...main,mainHand:{outputPresent:false,chanceOnHit:0}},null,{scope:'unknown'},{...main,mainHandActive:'true'},{...main,mainHand:undefined},{...main,offHand:{outputPresent:true,chanceOnHit:0}},{...main,skill:{outputPresent:true}},{...main,mainHand:{outputPresent:true,chanceOnHit:-1}},{...main,mainHand:{outputPresent:true,chanceOnCrit:101}},{...main,mainHand:{outputPresent:true,chanceOnHit:'0'}},{scope:'skill',skill:{outputPresent:true,chanceOnCrit:NaN}},{scope:'skill',skill:{outputPresent:true},mainHandActive:false}])
+  await assert.rejects(()=>read(bad),/INVALID_IGNITE_APPLICATION/);
+});

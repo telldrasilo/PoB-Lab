@@ -1,5 +1,15 @@
 # Compatibility: PoE 3.29 → 3.30
 
+## Current verified evidence (2026-11-30)
+
+Accepted stable main 70dfa4a retains the four post-merge checks. Draft d2f9a2035d985148eec8fa824190551971a663d8 passed Linux/Windows UNIT 178/178 and real Linux/Windows plus independent reimport ([Linux job](https://github.com/telldrasilo/PoB-Lab/actions/runs/46366894504/job/141674558607), [Windows job](https://github.com/telldrasilo/PoB-Lab/actions/runs/46366894393/job/141674609528)). Both logs confirm standalone effective Ignite config and reimport, baseline comparisons, external source snapshot, and the following current-pin item results:
+
+- #13: stock upstream disposable negative fixture using valid Kaom's Sign Iron Ring text with an unknown slot reaches slot validation, inserts a new item and auto-equips Ring 1 despite the error. Exact markers REAL_UPSTREAM_UNKNOWN_SLOT_PARTIAL_INSERT_AND_AUTOEQUIP_REPRODUCED and REAL_PROJECT_UNKNOWN_SLOT_REJECTED_BEFORE_ENGINE_PASSED. The project validator rejects the same request before applying it; the synthetic source hash is unchanged. No upstream fix or full upstream suite PASS is claimed.
+- #23/#31: canonical Granite armour 638 -> 2438; Jade evasion 1745 -> 4025; Quicksilver movement multiplier 1.49 -> 1.89 in synthetic fixtures on both platforms. Both active states survive verified reimport; exact-slot and incompatible item negative cases pass. Existing owner deployment also has sequential and parallel-submission baseline/rollback evidence; actual overlapping LIVE engine execution, historical discrepancy cause and matching GUI parity remain unverified. No owner values or filenames in this record.
+
+Current draft fc70674 is not accepted: both UNIT passed, Linux real and Windows real pending at observation. Earlier 160a59a real Linux failed on missing top-level attack Ignite chance; per-active-hand readback repair requires fresh real tests. New draft is not deployed. Historical notes below are retained as history, not current status.
+
+
 ## Release stabilization evidence (2026-11-29)
 
 Full real pinned Linux and independent REIMPORT passed at `a31fbb5` ([job](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457683/job/141366853020)), including multipart MAIN/CALCS skill selection, current-tree masteries, cluster operations, compound tree/gear/gems, offline import, authenticated loopback MCP and private variant storage. UNIT 165/165. The feature-freeze boundary `208a2f2` has fresh Linux UNIT 165/165; its full engine regression is pending at this observation. Windows UNIT/WIN/REIMPORT, GUI and owner LIVE must be verified separately on the applicable revision. See [release stabilization](RELEASE_STABILIZATION.md).
