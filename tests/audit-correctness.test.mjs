@@ -27,6 +27,9 @@ test('adapter patch exact and fails closed',()=>{
  assert.throws(()=>adaptOps(s.replace('  return { ailments = result }','')),/PATCH_MISMATCH/);
  assert.throws(()=>adaptOps(s+'\n  return { ailments = result }'),/PATCH_MISMATCH/);
  assert.match(result,/tab\.input\.conditionEnemyIgnited == false/);
+ assert.match(result,/chancePass\(output\.MainHand\)/);
+ assert.match(result,/chancePass\(output\.OffHand\)/);
+ assert.match(result,/mainHandActive=not not flags\.weapon1Attack/);
  assert.match(result,/common\.xml\.ParseXML\(xml\)/);
  assert.match(result,/name = "conditionEnemyIgnited", boolean = "false"/);
  assert.match(result,/common\.xml\.ComposeXML\(root\)/);

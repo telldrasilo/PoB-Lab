@@ -61,3 +61,19 @@ test('enemy ailment observations distinguish unset, false, effective and magnitu
  assert.ok(!JSON.stringify(out).includes('private'));
  for(const bad of [undefined,rows.slice(1),[...rows].reverse(),[{...rows[0],effective:'false'},...rows.slice(1)],[{...rows[0],configuredMagnitude:2},...rows.slice(1)],rows.map((r,i)=>i===3?{...r,appliedMagnitude:NaN}:r)])await assert.rejects(()=>read(bad),/INVALID_ENEMY_AILMENT_STATE/);
 });
+
+
+test('Ignite application observes active attack hands independently and never infers zero',async()=>{
+ const enemyAilmentState=['Ignite','Chill','Freeze','Shock','Scorch','Brittle','Sap'].map(name=>({name}));
+ const read=async igniteApplication=>(await research({getAilments:async()=>({ailments:[],enemyAilmentState,igniteApplication})},{},{ailments:true})).ignite_application;
+ const main={scope:'attack',mainHandActive:true,offHandActive:false,mainHand:{chanceOnHit:0,chanceOnCrit:0,raw:'private'}};
+ assert.deepEqual(await read(main),{scope:'attack',status:'OBSERVED',passes:[{source:'main_hand',chance_on_hit:0,chance_on_crit:0}]});
+ const dual={...main,offHandActive:true,offHand:{chanceOnHit:23,chanceOnCrit:100}};
+ assert.deepEqual((await read(dual)).passes,[{source:'main_hand',chance_on_hit:0,chance_on_crit:0},{source:'off_hand',chance_on_hit:23,chance_on_crit:100}]);
+ assert.deepEqual(await read({...main,mainHand:{chanceOnHit:0}}),{scope:'attack',status:'UNOBSERVED',passes:[{source:'main_hand',chance_on_hit:0,chance_on_crit:null}]});
+ assert.equal((await read({scope:'attack',mainHandActive:false,offHandActive:false})).status,'UNOBSERVED');
+ assert.deepEqual(await read({scope:'skill',skill:{chanceOnHit:3,chanceOnCrit:100}}),{scope:'skill',status:'OBSERVED',passes:[{source:'skill',chance_on_hit:3,chance_on_crit:100}]});
+ assert.deepEqual(await read(undefined),{scope:null,status:'UNOBSERVED',passes:[]});
+ for(const bad of [null,{scope:'unknown'},{...main,mainHandActive:'true'},{...main,mainHand:undefined},{...main,offHand:{chanceOnHit:0}},{...main,skill:{}},{...main,mainHand:{chanceOnHit:-1}},{...main,mainHand:{chanceOnCrit:101}},{...main,mainHand:{chanceOnHit:'0'}},{scope:'skill',skill:{chanceOnCrit:NaN}},{scope:'skill',skill:{},mainHandActive:false}])
+  await assert.rejects(()=>read(bad),/INVALID_IGNITE_APPLICATION/);
+});

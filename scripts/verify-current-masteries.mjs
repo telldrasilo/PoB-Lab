@@ -170,8 +170,14 @@ try{
   assert.equal(observation.skillSelection.effectiveSkillName,'Elemental Hit');
   assert.equal(observation.skillSelection.skillPart,1);
   assert.equal(observation.skillSelection.skillPartName,'Fire Attack');
-  assert.equal(observation.research.stats.IgniteChanceOnHit,0);
-  assert.equal(observation.research.stats.IgniteChanceOnCrit,0);
+  const application=observation.research.ignite_application;
+  assert.equal(application.scope,'attack');
+  assert.equal(application.status,'OBSERVED');
+  assert.ok(application.passes.length>0);
+  for(const pass of application.passes){
+   assert.equal(pass.chance_on_hit,0);
+   assert.equal(pass.chance_on_crit,0);
+  }
   assert.equal(observation.tree.masterySelections[19749],mastery?6216:undefined);
   assert.equal(observation.tree.allocatedNodeIds.includes(19749),mastery);
   assert.ok(Number.isFinite(observation.stats.AverageDamage)&&observation.stats.AverageDamage>0);

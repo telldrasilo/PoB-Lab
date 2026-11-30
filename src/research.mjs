@@ -88,6 +88,30 @@ export function projectEnemyAilmentState(raw){
    configured_magnitude:magnitude(row.configuredMagnitude),applied_magnitude:magnitude(row.appliedMagnitude)};
  });
 }
+// Separate per-pass application chance from an assumed/effective enemy state.
+export function projectIgniteApplication(raw){
+ const fail=()=>{throw Error('INVALID_IGNITE_APPLICATION');};
+ if(raw===undefined)return {scope:null,status:'UNOBSERVED',passes:[]};
+ if(!obj(raw)||!['attack','skill'].includes(raw.scope))fail();
+ const passes=[];
+ const append=(source,p)=>{
+  if(!obj(p))fail();
+  const chance=v=>v===undefined?null:typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100?v:fail();
+  passes.push({source,chance_on_hit:chance(p.chanceOnHit),chance_on_crit:chance(p.chanceOnCrit)});
+ };
+ if(raw.scope==='attack'){
+  for(const [active,key,label] of [['mainHandActive','mainHand','main_hand'],['offHandActive','offHand','off_hand']]){
+   if(typeof raw[active]!=='boolean')fail();
+   if(raw[active])append(label,raw[key]);else if(raw[key]!==undefined)fail();
+  }
+  if(raw.skill!==undefined)fail();
+ }else{
+  if(['mainHandActive','offHandActive','mainHand','offHand'].some(k=>raw[k]!==undefined))fail();
+  append('skill',raw.skill);
+ }
+ const complete=passes.length>0&&passes.every(p=>p.chance_on_hit!==null&&p.chance_on_crit!==null);
+ return {scope:raw.scope,status:complete?'OBSERVED':'UNOBSERVED',passes};
+}
 // Exact Ignite readback, not a request echo or an application/uptime estimate.
 export async function readIgniteObservation(client,config){
  const state=projectEnemyAilmentState((await client.getAilments()).enemyAilmentState)[0];
@@ -114,7 +138,7 @@ export async function research(client,full,query,upstreamRoot){
  out.nodes=arr(nodes).slice(0,s.limit??25).map(n=>({id:n.id,name:short(n.name),type:short(n.type,24),stats:arr(n.stats).slice(0,12).map(x=>short(x,300)),allocated:n.allocated===true,isBlighted:n.isBlighted===true,ascendancyName:typeof n.ascendancyName==='string'?short(n.ascendancyName):null}));}
  if(q.tree_paths)out.tree_paths={paths:projectTreePaths(await client.treePaths(q.tree_paths),q.tree_paths),note:'Engine paths from the currently allocated tree, not a legality or optimal complete-tree guarantee. Costs for multiple targets may overlap; masteries need explicit effects.'};
  if(q.cluster_graphs)out.cluster_graphs=projectClusterResearch(await client.clusterGraphs(),await client.getItems());
- if(q.ailments){const result=await client.getAilments();out.enemy_ailment_state=projectEnemyAilmentState(result.enemyAilmentState);out.ailment_state_note='MAIN engine flags and magnitudes; config off does not force absence, and observed or configured state is not application chance or uptime.';out.ailments=arr(result.ailments).slice(0,12).map(a=>({name:short(a.name),chanceOnHit:finite(a.chanceOnHit),chanceOnCrit:finite(a.chanceOnCrit),calculatedEffect:finite(a.calculatedEffect),appliedEffect:finite(a.appliedEffect),minimumEffect:finite(a.minimumEffect),maximumEffect:finite(a.maximumEffect),duration:finite(a.duration),creditedInCalc:a.creditedInCalc===true,landsOnConfiguredEnemy:typeof a.landsOnConfiguredEnemy==='boolean'?a.landsOnConfiguredEnemy:null,effectConfigVar:short(a.effectConfigVar,80),enabledConfigVar:short(a.enabledConfigVar,80)}));}
+ if(q.ailments){const result=await client.getAilments();out.enemy_ailment_state=projectEnemyAilmentState(result.enemyAilmentState);out.ignite_application=projectIgniteApplication(result.igniteApplication);out.ailment_state_note='MAIN engine flags and magnitudes; config off does not force absence, and observed or configured state is not application chance or uptime.';out.ailments=arr(result.ailments).slice(0,12).map(a=>({name:short(a.name),chanceOnHit:finite(a.chanceOnHit),chanceOnCrit:finite(a.chanceOnCrit),calculatedEffect:finite(a.calculatedEffect),appliedEffect:finite(a.appliedEffect),minimumEffect:finite(a.minimumEffect),maximumEffect:finite(a.maximumEffect),duration:finite(a.duration),creditedInCalc:a.creditedInCalc===true,landsOnConfiguredEnemy:typeof a.landsOnConfiguredEnemy==='boolean'?a.landsOnConfiguredEnemy:null,effectConfigVar:short(a.effectConfigVar,80),enabledConfigVar:short(a.enabledConfigVar,80)}));}
  if(q.timeless_jewels){const r=await client.getTimelessJewels();out.timeless={zlib:r.zlib,jewels:arr(r.jewels).slice(0,12).map(j=>({name:short(j.name),socketNodeId:j.socketNodeId,socketAllocated:j.socketAllocated===true,seed:j.seed,lutLoaded:j.lutLoaded===true,conqueredCount:j.conqueredCount,conquered:arr(j.conquered).slice(0,150).map(n=>({nodeId:n.nodeId,name:short(n.name),originalName:short(n.originalName),allocated:n.allocated===true,stats:arr(n.stats).slice(0,12).map(x=>short(x,300))}))}))};}
  if(q.stat_weights)out.stat_weights=await upstreamWeights(client,upstreamRoot,q.stat_weights);
  return out;

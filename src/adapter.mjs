@@ -178,7 +178,27 @@ const enemyAilmentExtra=`  -- Query the same MAIN enemy DB used for actual comba
     if d[4] and type(output["Current"..d[1]])=="number" then row.appliedMagnitude=output["Current"..d[1]] end
     table.insert(rows,row)
   end
-  return { ailments = result, enemyAilmentState = rows }`;
+  -- CalcOffence writes attack chances into the active hand output tables.
+  -- Do not convert absence to zero or collapse the two hands into a guess.
+  local application
+  local mainSkill = mainEnv and mainEnv.player and mainEnv.player.mainSkill
+  local flags = mainSkill and mainSkill.skillFlags
+  if type(flags) == "table" then
+    local function chancePass(pass)
+      local function chance(n)
+        if type(n) == "number" and n == n and n >= 0 and n <= 100 then return n end
+      end
+      return {chanceOnHit=chance(pass and pass.IgniteChanceOnHit),chanceOnCrit=chance(pass and pass.IgniteChanceOnCrit)}
+    end
+    if flags.attack then
+      application={scope="attack",mainHandActive=not not flags.weapon1Attack,offHandActive=not not flags.weapon2Attack}
+      if application.mainHandActive then application.mainHand=chancePass(output.MainHand) end
+      if application.offHandActive then application.offHand=chancePass(output.OffHand) end
+    else
+      application={scope="skill",skill=chancePass(output)}
+    end
+  end
+  return { ailments = result, enemyAilmentState = rows, igniteApplication = application }`;
 const igniteExportMarker="  local xml = build:SaveDB('api-export')\n  if not xml then return nil, 'failed to compose xml' end\n  return xml\nend";
 const igniteExportExtra=`  local xml = build:SaveDB('api-export')
   if not xml then return nil, 'failed to compose xml' end
