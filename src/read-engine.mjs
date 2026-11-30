@@ -121,6 +121,7 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
         enabled:gem.enabled!==false
       }))
     }));
+    const researchResult=await research(client,full,query,config.upstreamRoot);
     result = {
       source:'real_pinned_headless',
       file:sourceName, // basename only, supplied via allowlisted user selection
@@ -144,10 +145,10 @@ export async function inspectPinnedXml({xml,sourceName,config,scratchDir,query={
       skillSelectionOptions:array(skills.selectionOptions).slice(0,384).map(o=>({groupIndex:o.groupIndex,skillIndex:o.skillIndex,name:String(o.name??'').slice(0,100),selectable:o.selectable===true,parts:array(o.parts).slice(0,32).map(p=>({index:p.index,name:String(p.name??'').slice(0,100)}))})),
       socketGroups:groups,
       dps:dpsDetails(skills,full),
-      research:await research(client,full,query,config.upstreamRoot),
+      research:researchResult,
       availableStats:Object.keys(full??{}).filter(k=>!k.startsWith('_')&&typeof full[k]==='number'&&Number.isFinite(full[k])).sort().slice(0,1000),
       masteryOptions:array(masteries?.masteries).slice(0,30).map(m=>({nodeId:m.nodeId,nodeName:String(m.nodeName??'').slice(0,120),allocatedEffect:m.allocatedEffect??null,availableEffects:array(m.availableEffects).slice(0,20).map(e=>({effectId:e.effectId,stat:String(e.stat??'').slice(0,250)}))})),
-      masteryAudit:projectMasteryAudit(tree,masteries),
+      masteryAudit:projectMasteryAudit(tree,masteries,{enemyAilmentState:researchResult.enemy_ailment_state,scenario}),
       diagnostics:projectReadOnlyDiagnostics({stats,items,skills,masteries}),
       equipment:{equippedVisibleSlots:slots.length,items:equipment,
         note:'Raw modifier text is excluded. modSignals are only partial, exact whitelisted numeric matches (not complete item stats).'},

@@ -184,6 +184,15 @@ try{
   const ignite=observation.research.enemy_ailment_state.find(a=>a.name==='Ignite');
   assert.equal(ignite.effective,enabled);
   if(observation.scenario.conditionEnemyIgnited!==undefined)assert.equal(ignite.configured,observation.scenario.conditionEnemyIgnited);
+  const finding=observation.masteryAudit.findings.find(f=>f.nodeId===19749);
+  if(mastery){
+   assert.equal(finding?.status,'conditional');
+   assert.equal(finding.reason,enabled?'EFFECTIVE_IGNITE_ON':'EFFECTIVE_IGNITE_OFF');
+   assert.deepEqual(finding.evidence.ignite,{configured:ignite.configured,effective:enabled});
+   assert.equal(finding.evidence.uptime,'UNVERIFIED');
+   assert.equal(finding.suggestedAction,'COMPARE_MATCHED_IGNITE_SCENARIOS');
+   assert.equal(finding.scope,'CONDITIONAL_HIT_BONUS_ONLY');
+  }else assert.equal(finding,undefined);
   return ignite;
  }
  checkFireState(fireBase,false,true);
