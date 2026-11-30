@@ -15,15 +15,15 @@ PR #30 merged as `70dfa4a9d79333175e63bed28bf2635c0eca0751`; audited head f5b02f
 | Issue | Present state | Remaining exit requirement |
 |---|---|---|
 | #3 / #4 | Owner local update and LIVE five-tool import/experiment/repeat PASS; GUI UNVERIFIED | Matching GUI numerical comparison, remaining owner workflows, selected runtime attestation limits |
-| #31 | Synthetic and sequential LIVE 3_30 baseline, config, flask, rejected-item and repeat PASS | Historical cause unknown; GUI/concurrent LIVE and remaining criteria unverified; optimizer ranking gate remains |
+| #31 | Synthetic and sequential plus parallel-submission LIVE 3_30 baseline and repeat PASS; canonical flask deltas observed | Historical cause unknown; GUI and actual overlapping LIVE execution unverified; optimizer ranking gate remains |
 | #32 | Bounded transport and actual Windows ACL/junction regressions PASS in accepted scope | Residual hostile filesystem/TOCTOU, process containment, manual CLI trusted paths; resolve or explicitly disposition per authorized scope; preserve negative tests |
 | #34 | Independent reimport, private storage, injected ENOSPC/EDQUOT, killed writer and real Windows denial/recovery evidence | Physical disk-full/power loss, hostile races, actual owner ACL/retention and remaining issue criteria not attested |
 | #35 | Exact pre/post-merge code CI and review PASS | Reconcile historical checklist with actual evidence, preserve outstanding criteria and per-release regression; GUI/LIVE separate |
-| #13 / #23 | Some exact-slot and upstream measurement regressions exist; full issue acceptance not asserted | Reconcile exact negative fixture, full upstream capability/measurement gaps, unsupported fields and provenance |
+| #13 / #23 | Exact current-pin upstream partial insertion/auto-equip reproduced; project rejection and actual flask deltas PASS on d2f9a20 Linux/WIN | Full upstream suite, matching GUI, remaining capability and provenance gaps; no upstream fix claimed |
 | #39 / #40 | Offline import and complex synthetic transforms demonstrated | Owner reference import + practical same-level claw/shield respec, scenario and legality, artifact verification; remaining full-tree/gem etc criteria individually check |
-| #37 / #41 | Partial mastery/ailment diagnostics | Engine-backed predicates and scenario readback, explicit unknown/unsupported, no assumed uptime |
+| #37 / #41 | Effective ailment observation and standalone Ignite config/reimport PASS on d2f9a20; four-way fixture/per-hand readback under regression | Four-way numerical result, conditional audit integration, effective comparison provenance, remaining supported controls, GUI/LIVE; no uptime inference |
 | #36 | Optimizer not accepted | Comparable, legal, bounded independent candidates and Pareto tradeoffs |
-| #38 / #42 | Craft/Game Data and Stash research/planning | Versioned data, lawful source/import verification, offline donor search, validated mechanics |
+| #38 / #42 | Bounded offline parser and search implemented; redundant-field integrity topic separately Node-tested | Real exporter sample, private storage/ACL and freshness, affix identity candidates, lawful data and validated mechanics |
 
 #33 closed initial Linux infrastructure, retain real Linux regression. No issue is closed merely because main merged. All fourteen pre-existing open issues plus new #42 are covered. #4 is umbrella, not duplicate work. #31/#32 remain P0 for correctness/security; no ranking or scope waiver. The prior owner decision was limited to exact 0.2.0 code, not a general exception for later changes.
 
