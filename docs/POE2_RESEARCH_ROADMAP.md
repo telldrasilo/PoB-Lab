@@ -7,7 +7,7 @@ Branch: `research/poe2-engine`. Base: accepted PoE 1 main `70dfa4a9d79333175e63b
 
 Prepare a reliable PoE 2 build laboratory for the owner's planned play of the 1.0 release. Use the actual PoB 2 calculation engine, not independently approximated combat math. First target: offline import, inspect and reproducible isolated experiments against synthetic fixtures. Later: safe variants, build optimization, inventory/crafting/progression using game-specific validated data. Release date is a planning input, not evidence of engine compatibility or a deadline that overrides verification.
 
-One repository and, ultimately, one private plugin/gateway/tunnel is the preferred architecture, subject to technical proof and separately authorized integration. Do not create another production server, plugin, tunnel, credential or public endpoint during research. Do not change existing upstream pins, owner files, current MCP schemas, existing launcher, Trade API, or other integrations. Any new research engine pins or third-party code adoption require explicit scoped approval, exact source/license review and independent dependency configuration. No arbitrary shell/RPC passthrough, remote URL fetching of builds, or real owner data in public GitHub/CI.
+One repository and, ultimately, one private plugin/gateway/tunnel is the preferred architecture, subject to technical proof and separately authorized integration. Do not create another production plugin, tunnel, credential or public endpoint during research. An independent local research MCP process is owner-approved; no deployment to owner PC is implied. Do not change existing upstream pins, owner files, current MCP schemas, existing launcher, Trade API, or other integrations. Any new research engine pins or third-party code adoption require explicit scoped approval, exact source/license review and independent dependency configuration. No arbitrary shell/RPC passthrough, remote URL fetching of builds, or real owner data in public GitHub/CI.
 
 ## Architecture hypothesis (not implementation)
 
@@ -54,3 +54,10 @@ Candidate list is preliminary and not an endorsement or a license finding. Verif
 
 - [Source audit and R1 contract](POE2_R0_SOURCE_AUDIT.md): exact six candidate revisions and license files, primary source behavior, bridge and PoE1 component comparison. Decision: minimal own adapter against unmodified official PoB2; no full external MCP, Python/REST or patched numerical engine.
 - Observed official tree versions 0_1–0_5, not 1.0; path/compression stubs, startup update/URI import and dev autosave require isolation. No vendor code execution. R0 source comparison delivered; remaining runtime dependency closure/data rights and separate pin authorization are gates before R1. No changes to production code, #43, plugin or owner files.
+
+## Owner-approved architecture refinement — 2026-11-30
+
+Two independent local MCP processes, eventually one external plugin, one gateway/tunnel and one launcher supervising both. PoE 1 server remains untouched. PoE 2 research uses stdio rather than opening a second TCP listener; later local HTTP/IPC transport is a design decision only if needed. No second plugin or credential required for standalone tests. Future gateway dispatch must bind game identity before routing, isolate failures and preserve legacy PoE1 calls; no arbitrary upstream passthrough. Integration and owner-local rollout remain separate approvals.
+
+- First implementation: research/poe2/server.mjs and server.test.mjs, standalone Node 22 stdio process. Only pob2_status; no build access, engine or socket, calculation unavailable until qualification. See research/poe2/README.md for test evidence and remaining gates.
+- Next: resolve exact standalone engine/runtime dependency closure and pin authorization; implement real synthetic offline smoke independently of this status surface. Do not expose inspect/simulate before numerical readback and isolation.
