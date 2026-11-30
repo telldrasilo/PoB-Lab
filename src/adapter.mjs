@@ -188,7 +188,8 @@ const enemyAilmentExtra=`  -- Query the same MAIN enemy DB used for actual comba
       local function chance(n)
         if type(n) == "number" and n == n and n >= 0 and n <= 100 then return n end
       end
-      return {chanceOnHit=chance(pass and pass.IgniteChanceOnHit),chanceOnCrit=chance(pass and pass.IgniteChanceOnCrit)}
+      local present=type(pass)=="table"
+      return {outputPresent=present,chanceOnHit=chance(present and pass.IgniteChanceOnHit),chanceOnCrit=chance(present and pass.IgniteChanceOnCrit)}
     end
     if flags.attack then
       application={scope="attack",mainHandActive=not not flags.weapon1Attack,offHandActive=not not flags.weapon2Attack}

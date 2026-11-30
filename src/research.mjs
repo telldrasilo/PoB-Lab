@@ -95,7 +95,7 @@ export function projectIgniteApplication(raw){
  if(!obj(raw)||!['attack','skill'].includes(raw.scope))fail();
  const passes=[];
  const append=(source,p)=>{
-  if(!obj(p))fail();
+  if(!obj(p)||typeof p.outputPresent!=='boolean'||!p.outputPresent&&(p.chanceOnHit!==undefined||p.chanceOnCrit!==undefined))fail();
   const chance=v=>v===undefined?null:typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100?v:fail();
   passes.push({source,chance_on_hit:chance(p.chanceOnHit),chance_on_crit:chance(p.chanceOnCrit)});
  };
