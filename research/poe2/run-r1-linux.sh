@@ -39,7 +39,10 @@ for trial in 1 2; do
   stage="$work/trial$trial"
   mkdir "$stage"
   git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
-  if [[ $trial == 2 ]]; then cp -- "$work/r1-synthetic.xml" "$stage/src/r1-synthetic.xml"; fi
+  if [[ $trial == 2 ]]; then
+    cp -- "$work/r1-synthetic.xml" "$stage/src/r1-synthetic.xml"
+    cp -- "$work/r2-synthetic.xml" "$stage/src/r2-synthetic.xml"
+  fi
   (
     cd "$stage/src"
     ulimit -f 2048
@@ -53,8 +56,11 @@ for trial in 1 2; do
   if [[ $trial == 1 ]]; then
     [[ -f "$stage/src/r1-synthetic.xml" && ! -L "$stage/src/r1-synthetic.xml" ]]
     cp -- "$stage/src/r1-synthetic.xml" "$work/r1-synthetic.xml"
+    [[ -f "$stage/src/r2-synthetic.xml" && ! -L "$stage/src/r2-synthetic.xml" ]]
+    cp -- "$stage/src/r2-synthetic.xml" "$work/r2-synthetic.xml"
   else
     cmp -- "$work/r1-synthetic.xml" "$stage/src/r1-synthetic.xml"
+    cmp -- "$work/r2-synthetic.xml" "$stage/src/r2-synthetic.xml"
   fi
   rm -rf -- "$stage"
 done

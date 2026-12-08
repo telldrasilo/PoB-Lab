@@ -142,6 +142,29 @@ measure("Spark")
 dpsBefore = build.calcsTab.mainOutput.TotalDPS
 operations.setGemLevel(build, 1, 1, "Spark", 2)
 assert(build.calcsTab.mainOutput.TotalDPS > dpsBefore, "R2_GEM_NO_EFFECT")
+local function equippedAmulet()
+  local tab = build.itemsTab
+  local id = tab.slots.Amulet.selItemId
+  assert(id == tab.activeItemSet.Amulet.selItemId, "R2_ITEM_READBACK")
+  return id, tab.items[id]
+end
+local function rejectItem(expected, fn)
+  local before = measure("Spark")
+  local beforeId = equippedAmulet()
+  local count = #build.itemsTab.itemOrderList
+  local ok, err = pcall(fn)
+  assert(not ok and type(err) == "string" and err:find(expected, 1, true), "R2_EXPECTED_REJECTION")
+  assert(equippedAmulet() == beforeId and #build.itemsTab.itemOrderList == count
+    and measure("Spark") == before, "R2_REJECTED_MUTATION_CHANGED_BUILD")
+end
+rejectItem("R2_ITEM_SLOT", function() operations.equipFixtureAmulet(build, "Helmet", "Bloodstone Amulet") end)
+rejectItem("R2_ITEM_REQUIREMENT", function() operations.equipFixtureAmulet(build, "Amulet", "Solar Amulet") end)
+local unequippedLife = build.calcsTab.mainOutput.Life
+local itemId = operations.equipFixtureAmulet(build, "Amulet", "Bloodstone Amulet")
+local equippedId, equipped = equippedAmulet()
+assert(equippedId == itemId and equipped.baseName == "Bloodstone Amulet", "R2_ITEM_READBACK")
+assert(build.calcsTab.mainOutput.Life == unequippedLife + 30, "R2_ITEM_LIFE_DELTA")
+rejectItem("R2_ITEM_SLOT_OCCUPIED", function() operations.equipFixtureAmulet(build, "Amulet", "Bloodstone Amulet") end)
 local changed = measure("Spark")
 local changedXml = assert(build:SaveDB("synthetic-r2"))
 assert(#changedXml <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
@@ -149,8 +172,29 @@ loadBuildFromXML(changedXml, "synthetic-r2-reload")
 local _, changedGem = operations.getGem(build, 1, 1, "Spark")
 assert(build.characterLevel == 20 and not build.characterLevelAutoMode
   and changedGem.level == 2 and measure("Spark") == changed, "R2_MUTATION_RELOAD_MISMATCH")
+local function checkMutation(expected)
+  local _, gem = operations.getGem(build, 1, 1, "Spark")
+  local id, item = equippedAmulet()
+  assert(build.characterLevel == 20 and not build.characterLevelAutoMode
+    and gem.level == 2 and id == itemId and item and item.baseName == "Bloodstone Amulet"
+    and measure("Spark") == expected, "R2_MUTATION_RELOAD_MISMATCH")
+end
+checkMutation(changed)
+local mutationTransfer = "r2-synthetic.xml"
+if trial == "1" then
+  local f = assert(io.open(mutationTransfer, "wb"))
+  assert(f:write(changedXml))
+  assert(f:close())
+else
+  local f = assert(io.open(mutationTransfer, "rb"))
+  local prior = assert(f:read(1024 * 1024 + 1))
+  assert(f:close())
+  assert(#prior > 0 and #prior <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
+  loadBuildFromXML(prior, "synthetic-r2-independent")
+  checkMutation(changed)
+end
 loadBuildFromXML(xml, "synthetic-r1-restored")
-assert(measure() == baseline, "R2_BASELINE_RESTORE_FAILED")
+assert(measure() == baseline and equippedAmulet() == 0, "R2_BASELINE_RESTORE_FAILED")
 -- The legacy receipt still reserves full REIMPORT for mutation/state parity.
 -- The exact candidate now additionally requires narrow fresh-process synthetic import.
 io.write("POB2_R1_SYNTHETIC\t", baseline, "\n")

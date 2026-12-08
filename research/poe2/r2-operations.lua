@@ -63,4 +63,38 @@ function M.setGemLevel(b, groupIndex, gemIndex, expectedName, level)
   local _, observed = M.getGem(b, groupIndex, gemIndex, expectedName)
   assert(observed.gemId == gemId and observed.level == level, "R2_GEM_READBACK")
 end
+-- Narrow synthetic equipment experiment: empty amulet slot, ordinary base,
+-- no replacement, sockets, weapon-set effects or external input.
+function M.equipFixtureAmulet(b, slotName, baseName)
+  ready(b)
+  assert(slotName == "Amulet", "R2_ITEM_SLOT")
+  local fixtures = {
+    ["Bloodstone Amulet"] = {18, "+30 to maximum Life"},
+    ["Solar Amulet"] = {30, "+10 to Spirit"},
+  }
+  local fixture = assert(fixtures[baseName], "R2_ITEM_FIXTURE")
+  local tab = b.itemsTab
+  local slot = assert(tab.slots[slotName], "R2_ITEM_SLOT")
+  assert(slot.selItemId == 0 and tab.activeItemSet[slotName].selItemId == 0, "R2_ITEM_SLOT_OCCUPIED")
+  local item = new("Item", "Rarity: NORMAL\n" .. baseName ..
+    "\n--------\nRequires: Level " .. fixture[1] ..
+    "\n--------\n" .. fixture[2] .. " (implicit)\n")
+  assert(item.base and item.baseName == baseName and item:GetPrimarySlot() == slotName
+    and item.type == "Amulet" and tab:IsItemValidForSlot(item, slotName), "R2_ITEM_IDENTITY")
+  local req = item.requirements
+  assert(req and type(req.level) == "number" and req.level >= fixture[1]
+    and type(item.base.req.level) == "number", "R2_ITEM_REQUIREMENT_UNKNOWN")
+  assert(math.max(req.level, item.base.req.level) <= b.characterLevel, "R2_ITEM_REQUIREMENT")
+  for _, stat in ipairs({"Str", "Dex", "Int"}) do
+    local n = req[stat:lower() .. "Mod"]
+    assert(type(n) == "number" and type(b.calcsTab.mainOutput[stat]) == "number", "R2_ITEM_REQUIREMENT_UNKNOWN")
+    assert(n <= b.calcsTab.mainOutput[stat], "R2_ITEM_REQUIREMENT")
+  end
+  tab:AddItem(item, true)
+  tab:EquipItemInSet(item, tab.activeItemSetId)
+  recalculate(b)
+  assert(slot.selItemId == item.id and tab.activeItemSet[slotName].selItemId == item.id
+    and tab.items[item.id] == item, "R2_ITEM_READBACK")
+  return item.id
+end
 return M
