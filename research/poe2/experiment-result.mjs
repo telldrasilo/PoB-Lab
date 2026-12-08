@@ -12,6 +12,8 @@ function knownReason(type,reason){
  if(type==='allocate_passive')return passiveReasons.includes(reason)&&reason!=='R2_PASSIVE_DEPENDENTS';
  if(type==='refund_passive')return ['R2_PASSIVE_CONTEXT','R2_PASSIVE_ID','R2_PASSIVE_DEPENDENTS'].includes(reason);
  if(type==='equip_inventory_item')return ['R2_ITEM_SLOT','R2_ITEM_REQUIREMENT','R2_ITEM_REQUIREMENT_UNKNOWN'].includes(reason);
+ if(type==='add_equip_weapon')return ['R2_ITEM_SLOT','R2_ITEM_REQUIREMENT','R2_ITEM_REQUIREMENT_UNKNOWN',
+  'R2_ITEM_BASE','R2_ITEM_IMPLICIT'].includes(reason);
  return false;
 }
 export function readExperimentOutcome(stdout,type='set_gem_level'){
@@ -25,11 +27,14 @@ export function readExperimentOutcome(stdout,type='set_gem_level'){
   return {status:'REJECTED',reason:parts[2]};
  mismatch();
 }
-export function finishExperiment(plan,before,after,outcome,checkApplied){
+export function finishExperiment(plan,before,after,outcome,checkApplied,checkInventory){
  if(before.sourceSha256!==after.sourceSha256||
   before.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET'||
-  after.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET'||
-  !isDeepStrictEqual(before.inventory,after.inventory))mismatch();
+  after.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET')mismatch();
+ if(plan.operation.type==='add_equip_weapon'&&outcome.status==='APPLIED'){
+  if(typeof checkInventory!=='function')mismatch();
+  checkInventory();
+ }else if(!isDeepStrictEqual(before.inventory,after.inventory))mismatch();
  if(outcome.status==='REJECTED'){
   if(!knownReason(plan.operation.type,outcome.reason)||!isDeepStrictEqual(before,after))mismatch();
  }else if(outcome.status==='APPLIED'&&outcome.reason===null){

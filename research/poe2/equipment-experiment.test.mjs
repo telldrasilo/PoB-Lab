@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareEquipmentExperiment,verifyEquipmentExperiment} from './equipment-experiment.mjs';
+import {prepareEquipmentExperiment,verifyEquipmentExperiment,prepareNewWeaponExperiment,verifyNewWeaponExperiment} from './equipment-experiment.mjs';
 import {readExperimentOutcome} from './experiment-result.mjs';
 import {readInventoryRecord,verifyInventory} from './structure-result.mjs';
 import {OBSERVATION_FIELDS,OBSERVATION_CONTEXT_FIELDS} from './inspection-result.mjs';
@@ -64,4 +64,35 @@ test('equipment requirement refusal has exact unchanged state and operation-spec
  assert.throws(()=>readExperimentOutcome('POB2_EXPERIMENT_V1\tREJECTED\tR2_GEM_REQUIREMENT','equip_inventory_item'),/POB2_EXPERIMENT_MISMATCH/);
  after.inventory.pop();
  assert.throws(()=>verifyEquipmentExperiment(p,before,after,rejected),/POB2_EXPERIMENT_MISMATCH/);
+});
+
+const newOperation={type:'add_equip_weapon',slot:'Weapon 1',expectedItemId:2,
+ baseName:'Felled Greatclub',quality:20,implicitRoll:null};
+test('new weapon plan only reserves a native free ID and a typed candidate',()=>{
+ const p=prepareNewWeaponExperiment(declarations,newOperation);
+ assert.deepEqual(p.wire,[2,3,'Felled Greatclub',20,null]);
+ assert.deepEqual(p.expected.inventory,[1,2,3]);
+ assert.equal(p.expected.equipped['Weapon 1'],3);
+ assert.deepEqual(declarations.inventory,[1,2]);
+ for(const op of [{...newOperation,baseName:'X\nImplicits: 1'},{...newOperation,quality:21},
+  {...newOperation,implicitRoll:'30'},{...newOperation,implicitRoll:-1},
+  {...newOperation,item_text:'anything'},{...newOperation,expectedItemId:1}])
+  assert.throws(()=>prepareNewWeaponExperiment(declarations,op),/POB2_EXPERIMENT_INVALID/);
+ assert.equal(prepareNewWeaponExperiment({...declarations,inventory:[2]},newOperation).itemId,1);
+});
+test('new weapon requires exactly one new identity and exact new occupied slot',()=>{
+ const p=prepareNewWeaponExperiment(declarations,newOperation),before=result(),after=structuredClone(before);
+ const item={...inventory[0],itemId:3};
+ after.inventory.push(item);after.structure.equipped[0]={slot:'Weapon 1',...item};
+ assert.equal(verifyNewWeaponExperiment(p,before,after,applied).status,'APPLIED');
+ for(const mutate of [x=>x.inventory.shift(),x=>x.inventory.push({...item,itemId:4}),x=>x.inventory.push({...item}),
+  x=>x.inventory[2].base='Unknown',x=>x.inventory[2].quality=19,x=>x.structure.equipped[0].itemId=1,
+  x=>x.inventory[0].quality=0,x=>x.observation.stats.Str.value=11]){
+  const altered=structuredClone(after);mutate(altered);
+  assert.throws(()=>verifyNewWeaponExperiment(p,before,altered,applied),/POB2_EXPERIMENT_MISMATCH/);
+ }
+ const rejected=readExperimentOutcome('POB2_EXPERIMENT_V1\tREJECTED\tR2_ITEM_IMPLICIT','add_equip_weapon');
+ assert.equal(verifyNewWeaponExperiment(p,before,structuredClone(before),rejected).status,'REJECTED');
+ assert.throws(()=>verifyNewWeaponExperiment(p,before,after,rejected),/POB2_EXPERIMENT_MISMATCH/);
+ assert.throws(()=>readExperimentOutcome('POB2_EXPERIMENT_V1\tREJECTED\tR2_ITEM_IMPLICIT','equip_inventory_item'),/POB2_EXPERIMENT_MISMATCH/);
 });
