@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {mkdtempSync,rmSync,writeFileSync,unlinkSync,readFileSync,symlinkSync,linkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {bindLifecycleAdmission,changeLifecycleAdmission} from '../src/local-ci-admission.mjs';
+import {bindLifecycleAdmission,changeLifecycleAdmission,assertLifecycleQueueIdle} from '../src/local-ci-admission.mjs';
 import {createRequestDrain} from '../src/request-drain.mjs';
 import {createCiService} from '../src/local-ci-queue.mjs';
 
@@ -122,4 +122,16 @@ test('RPC drain refuses new requests but retains existing work until release',()
  allowed=true;const next=d.enter();assert.equal(d.status().activeRpc,1);next.release();
  const invalid=createRequestDrain({admissionOpen:()=>{throw Error('private');}});
  assert.equal(invalid.enter().error,'MCP_DRAINING');
+});
+
+test('bootstrap idle check works before enrollment and is read-only',t=>{
+ const f=fixture(t);
+ const before=readFileSync(join(f.root,'ci.sqlite'));
+ assertLifecycleQueueIdle(f.b);
+ assert.deepEqual(readFileSync(join(f.root,'ci.sqlite')),before);
+ const id='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+ f.a.prepare("INSERT INTO pob_ci_jobs(id,recipe,revision,state,submitted) VALUES(?,?,?,'CLAIMED',1)").run(id,'linux-offline',sha);
+ const busy=readFileSync(join(f.root,'ci.sqlite'));
+ assert.throws(()=>assertLifecycleQueueIdle(f.b),/CI_BUSY_OR_RECOVERY/);
+ assert.deepEqual(readFileSync(join(f.root,'ci.sqlite')),busy);
 });

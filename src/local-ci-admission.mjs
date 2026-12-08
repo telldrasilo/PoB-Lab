@@ -64,6 +64,14 @@ export function bindLifecycleAdmission(root,epoch){
   }catch{legacy=false;return false;}
  };
 }
+// Read-only bootstrap check, not a reservation. The installer must first
+// stop all legacy workers and hold the lifecycle lock during enrollment.
+export function assertLifecycleQueueIdle(db){
+ const columns=db.prepare('PRAGMA table_info(pob_ci_jobs)').all().map(c=>c.name);
+ if(columns.join(',')!=='id,recipe,revision,state,submitted,claimed,finished,reason,evidence')fail();
+ if(db.prepare("SELECT count(*) n FROM pob_ci_jobs WHERE state IN ('QUEUED','CLAIMED','UNVERIFIED')").get().n!==0)
+  throw Error('CI_BUSY_OR_RECOVERY');
+}
 // Only the local launcher, holding its exclusive lifecycle lock, may call.
 // The queue uses BEGIN IMMEDIATE for submit and claim, so the idle check
 // and closing the epoch cannot race with a new accepted CI job.
@@ -71,10 +79,7 @@ export function changeLifecycleAdmission(db,root,action){
  if(!['open','close'].includes(action)||!enrolled(root))fail();
  db.exec('PRAGMA busy_timeout=2000; BEGIN IMMEDIATE');
  try{
-  const columns=db.prepare('PRAGMA table_info(pob_ci_jobs)').all().map(c=>c.name);
-  if(columns.join(',')!=='id,recipe,revision,state,submitted,claimed,finished,reason,evidence')fail();
-  if(db.prepare("SELECT count(*) n FROM pob_ci_jobs WHERE state IN ('QUEUED','CLAIMED','UNVERIFIED')").get().n!==0)
-   throw Error('CI_BUSY_OR_RECOVERY');
+  assertLifecycleQueueIdle(db);
   const epoch=readEpoch(root),path=join(root,EPOCH);
   if(action==='open'&&epoch!==null)throw Error('CI_ADMISSION_ALREADY_OPEN');
   if(action==='close'&&epoch!==null)unlinkSync(path);

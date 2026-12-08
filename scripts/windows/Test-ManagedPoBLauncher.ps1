@@ -1,0 +1,124 @@
+#requires -Version 5.1
+# Synthetic Windows-only tests. No owner paths, tunnel, VM, real database or credentials.
+[CmdletBinding()]
+param([switch]$FixtureWorker,[string]$FixtureDirectory)
+Set-StrictMode -Version Latest
+$ErrorActionPreference='Stop'
+$ps=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+if($FixtureWorker){
+    Add-Type -Path (Join-Path $PSScriptRoot 'PoBWorkerJob.cs')
+    [PoBLab.WorkerJob]::AttachCurrentWorker()
+    $child=Start-Process -FilePath $ps -ArgumentList '-NoProfile -Command "Start-Sleep -Seconds 120"' -PassThru
+    if(-not [PoBLab.WorkerJob]::Contains($child.Id)){throw 'JOB_MEMBERSHIP_FAILED'}
+    $path=Join-Path $FixtureDirectory 'child.json'
+    @{id=$child.Id;ticks=$child.StartTime.ToUniversalTime().Ticks.ToString()} | ConvertTo-Json | Set-Content -LiteralPath ($path+'.tmp') -Encoding UTF8
+    [IO.File]::Move(($path+'.tmp'),$path)
+    $clock=[Diagnostics.Stopwatch]::StartNew()
+    while(-not(Test-Path -LiteralPath (Join-Path $FixtureDirectory 'stop'))){
+        if($clock.Elapsed.TotalSeconds -gt 30){exit 2}
+        Start-Sleep -Milliseconds 100
+    }
+    [Environment]::Exit(0)
+}
+foreach($name in @('ManagedPoBLauncher.ps1','ManagedUpdate.ps1','Install-ManagedPoBLauncher.ps1','Test-ManagedPoBLauncher.ps1')){
+    $tokens=$null;$errors=$null
+    $null=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $name),[ref]$tokens,[ref]$errors)
+    if($errors.Count -ne 0){throw ('MANAGED_SYNTAX_FAILED '+$name)}
+}
+. (Join-Path $PSScriptRoot 'ManagedUpdate.ps1')
+$old='a'*40;$target='b'*40
+function Assert-Equal($Actual,$Expected){
+    if($Actual -cne $Expected){throw 'MANAGED_TRANSACTION_ASSERTION_FAILED'}
+}
+function Reset-Fixture([string]$Mode,[bool]$Running=$true){
+    $script:head=$old;$script:mode=$Mode;$script:running=$Running
+    $script:snapshot='unchanged';$script:changes=0;$script:last=$null;$script:starts=0
+}
+function Get-PobRevision{return $script:head}
+function Assert-PobUpdateCandidate($Previous,$Target){
+    if($script:mode -eq 'WRONG_TARGET'){throw 'UPDATE_TARGET_MISMATCH'}
+    Assert-Equal $Previous $old
+}
+function Test-PobWorker{return $script:running}
+function Stop-PobWorker{
+    if($script:mode -eq 'BUSY'){throw 'CI_BUSY_OR_RECOVERY'}
+    if($script:mode -eq 'DRAIN_TIMEOUT'){throw 'RPC_DRAIN_TIMEOUT'}
+    $script:running=$false
+}
+function Assert-PobStopped{if($script:running){throw 'POB_STOP_UNVERIFIED'}}
+function Get-PobProtectedSnapshot{return $script:snapshot}
+function Set-PobRevision($Revision){$script:head=$Revision;$script:changes++}
+function Test-PobRuntime{
+    if($script:mode -eq 'TEST_FAILURE'){throw 'UPDATE_TESTS_FAILED'}
+    if($script:mode -eq 'PROTECTED_CHANGE'){$script:snapshot='changed'}
+    return @{tests=2;pass=2;fail=0;skipped=0;cancelled=0;todo=0}
+}
+function Start-PobWorker{
+    $script:starts++
+    if($script:head -ceq $target){
+        if($script:mode -eq 'START_FAILURE'){throw 'UPDATE_START_FAILED'}
+        if($script:mode -eq 'START_TIMEOUT'){throw 'UPDATE_START_TIMEOUT'}
+    }
+    $script:running=$true
+    return 'LOCAL_READY'
+}
+function Write-PobUpdateReceipt($Receipt){$script:last=$Receipt | ConvertTo-Json -Depth 6 | ConvertFrom-Json}
+Reset-Fixture 'SUCCESS'
+Invoke-PobReviewedUpdate $target
+Assert-Equal $script:last.status 'OFFLINE_PASS';Assert-Equal $script:last.actual_sha $target
+Assert-Equal $script:last.readiness 'LOCAL_READY';Assert-Equal $script:changes 1
+Assert-Equal $script:last.tests.pass 2;Assert-Equal $script:last.protected_unchanged 'PASS'
+Reset-Fixture 'STOPPED' $false
+Invoke-PobReviewedUpdate $target
+Assert-Equal $script:last.status 'OFFLINE_PASS';Assert-Equal $script:last.readiness 'STOPPED';Assert-Equal $script:starts 0
+Reset-Fixture 'BUSY'
+Invoke-PobReviewedUpdate $target
+Assert-Equal $script:last.status 'DEFERRED';Assert-Equal $script:changes 0;Assert-Equal $script:running $true
+Reset-Fixture 'DRAIN_TIMEOUT'
+Invoke-PobReviewedUpdate $target
+Assert-Equal $script:last.status 'RECOVERY_REQUIRED';Assert-Equal $script:changes 0
+Reset-Fixture 'TEST_FAILURE'
+Invoke-PobReviewedUpdate $target
+Assert-Equal $script:last.status 'FAILED';Assert-Equal $script:last.rollback 'RESTORED'
+Assert-Equal $script:last.actual_sha $old;Assert-Equal $script:running $true;Assert-Equal $script:changes 2
+Reset-Fixture 'START_FAILURE'
+Invoke-PobReviewedUpdate $target
+Assert-Equal $script:last.rollback 'RESTORED';Assert-Equal $script:head $old;Assert-Equal $script:running $true
+Reset-Fixture 'START_TIMEOUT'
+Invoke-PobReviewedUpdate $target
+Assert-Equal $script:last.status 'RECOVERY_REQUIRED';Assert-Equal $script:changes 1
+Reset-Fixture 'PROTECTED_CHANGE'
+Invoke-PobReviewedUpdate $target
+Assert-Equal $script:last.status 'RECOVERY_REQUIRED';Assert-Equal $script:last.protected_unchanged 'FAIL';Assert-Equal $script:changes 1
+Reset-Fixture 'WRONG_TARGET'
+Invoke-PobReviewedUpdate $target
+Assert-Equal $script:last.status 'FAILED';Assert-Equal $script:changes 0;Assert-Equal $script:running $true
+Write-Host 'POB_MANAGED_TRANSACTION_FIXTURES_OK; count=9'
+# Actual native child containment (adapted from LF Test-WorkerJob).
+$dir=Join-Path ([IO.Path]::GetTempPath()) ('pob-job-test-'+[guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$worker=$null;$child=$null
+try{
+    $arg='-NoProfile -File "'+$PSCommandPath+'" -FixtureWorker -FixtureDirectory "'+$dir+'"'
+    $worker=Start-Process -FilePath $ps -ArgumentList $arg -PassThru
+    $path=Join-Path $dir 'child.json';$clock=[Diagnostics.Stopwatch]::StartNew()
+    while(-not(Test-Path -LiteralPath $path -PathType Leaf)){
+        if($worker.HasExited -or $clock.Elapsed.TotalSeconds -gt 20){throw 'SYNTHETIC_WORKER_START_FAILED'}
+        Start-Sleep -Milliseconds 100
+    }
+    $record=Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+    $child=[Diagnostics.Process]::GetProcessById([int]$record.id)
+    if($child.StartTime.ToUniversalTime().Ticks.ToString() -cne $record.ticks -or $child.HasExited){throw 'SYNTHETIC_CHILD_IDENTITY_MISMATCH'}
+    $null=$child.Handle
+    New-Item -ItemType File -Path (Join-Path $dir 'stop') | Out-Null
+    if(-not $worker.WaitForExit(15000) -or $worker.ExitCode -ne 0){throw 'SYNTHETIC_WORKER_STOP_TIMEOUT'}
+    if(-not $child.WaitForExit(15000)){throw 'SYNTHETIC_DESCENDANT_NOT_TERMINATED'}
+    Write-Host 'POB_WINDOWS_JOB_DESCENDANT_CLEANUP_OK'
+}finally{
+    if($null -ne $worker){
+        if(-not $worker.HasExited){$worker.Kill();$null=$worker.WaitForExit(5000)}
+        $worker.Dispose()
+    }
+    if($null -ne $child){$child.Dispose()}
+    Remove-Item -LiteralPath $dir -Recurse -Force
+}
