@@ -9,11 +9,12 @@ node=$(command -v node)
 revision=$(git -C "$root" rev-parse HEAD)
 [[ -z $(git -C "$root" status --porcelain) ]] || { echo 'R1 requires a clean research checkout' >&2; exit 1; }
 for cmd in git make cc unshare timeout tar; do command -v "$cmd" >/dev/null; done
-unshare -Urn true || { echo 'R1 offline namespace unavailable' >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 mkdir "$work/home" "$work/tmp"
 baseenv=(env -i "PATH=/usr/bin:/bin" "HOME=$work/home" "TMPDIR=$work/tmp" LC_ALL=C)
+source "$root/research/poe2/offline-network.sh"
+offline_init || { echo 'R1 offline namespace unavailable' >&2; exit 1; }
 fetch() {
   local dest=$1 url=$2 pin=$3
   "${baseenv[@]}" git init -q "$dest"
@@ -27,14 +28,13 @@ utf=1bb70d45208d4033dcc75efee968be70534dd3ab
 fetch "$work/pob" https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git "$pob"
 fetch "$work/jit" https://github.com/LuaJIT/LuaJIT.git "$jit"
 fetch "$work/utf" https://github.com/starwing/luautf8.git "$utf"
-# Build and run without networking. The dedicated VM/user is the filesystem boundary.
-# The namespace alone is not a filesystem sandbox.
-offline() { unshare -Urn "${baseenv[@]}" "$@"; }
+# Build and run only in a separate verified network namespace.
+# The dedicated VM/user remains the primary filesystem boundary.
 offline timeout --kill-after=5 300 make -C "$work/jit" -j2
 mkdir "$work/modules"
 offline timeout --kill-after=5 60 cc -O2 -shared -fPIC -I"$work/jit/src" "$work/utf/lutf8lib.c" -o "$work/modules/lua-utf8.so"
 cli="$work/jit/src/luajit"
-offline "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua/?/init.lua" "LUA_CPATH=$work/modules/?.so" "$cli" -e 'local u=require("lua-utf8");assert(u.len("\195\169x")==2)'
+offline /usr/bin/env "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua/?/init.lua" "LUA_CPATH=$work/modules/?.so" "$cli" -e 'local u=require("lua-utf8");assert(u.len("\195\169x")==2)'
 for trial in 1 2; do
   stage="$work/trial$trial"
   mkdir "$stage"
