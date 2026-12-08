@@ -690,15 +690,35 @@ local function maceState(id)
     and build.mainSocketGroup == leapGroup and actor.mainSkill.skillTypes[SkillType.Attack]
     and actor.itemList["Weapon 1"] == item and not actor.itemList["Weapon 2"]
     and actor.weaponData1 == item.weaponData[1] and tab.slots["Weapon 1"].selItemId == id,
-    "SMOKE_REPEAT_MISMATCH: R2_MACE_READBACK")
+    "R2_ITEM_READBACK")
   measure("Leap Slam")
   return observation.capture(build)
+end
+-- Native ItemsTab:Save reparses each item. Item:BuildModList replaces
+-- weaponData; CalcSetup retains the previous weaponData table until recalculation.
+-- Observe this exact pinned behavior, then refresh and prove no semantic change.
+local function saveMaceSnapshot(id,label)
+  local before = observation.key(maceState(id))
+  local beforeStructure = structure.encode(structure.capture(build))
+  local tab = build.itemsTab
+  local item = assert(tab.items[id],"R2_ITEM_READBACK")
+  local oldWeapon = item.weaponData[1]
+  local bytes = assert(build:SaveDB(label),"INVALID_SYNTHETIC_XML")
+  assert(item.weaponData[1] ~= oldWeapon
+    and build.calcsTab.mainEnv.player.weaponData1 == oldWeapon,"R2_ITEM_READBACK")
+  build.buildFlag = true
+  runCallback("OnFrame")
+  assert(observation.key(maceState(id)) == before,"R2_MUTATION_RELOAD_MISMATCH")
+  assert(structure.encode(structure.capture(build)) == beforeStructure,"R2_GEM_READBACK")
+  return bytes
 end
 local weakMace = maceState(firstMace)
 local weakKey = observation.key(weakMace)
 if trial == "1" then
-  writeComparisonFixture("weak",assert(build:SaveDB("synthetic-mace-before")))
+  phase("REIMPORT")
+  writeComparisonFixture("weak",saveMaceSnapshot(firstMace,"synthetic-mace-before"))
   assert(observation.key(maceState(firstMace)) == weakKey,"R2_MUTATION_RELOAD_MISMATCH")
+  phase("EQUIPMENT")
 end
 local function rejectMace(reason, fn)
   local tab = build.itemsTab
@@ -727,18 +747,18 @@ assert(observedNumber(strongMace,"AverageDamage") > observedNumber(weakMace,"Ave
   "INVALID_STATS: R2_MACE_DAMAGE")
 rejectMace("R2_MACE_CONTEXT",function() operations.selectFixtureMace(build,"Oak Greathammer",secondMace) end)
 phase("REIMPORT")
-local maceXml = assert(build:SaveDB("synthetic-mace-replacement"))
+local maceXml = saveMaceSnapshot(secondMace,"synthetic-mace-replacement")
 assert(#maceXml > 0 and #maceXml <= 1024*1024,"INVALID_SYNTHETIC_XML")
 if trial == "1" then writeComparisonFixture("strong",maceXml) end
 loadBuildFromXML(maceXml,"synthetic-mace-reload")
 assert(observation.key(maceState(secondMace)) == strongKey
   and build.itemsTab.items[firstMace] and #build.itemsTab.itemOrderList == 2,
-  "SMOKE_REPEAT_MISMATCH: R2_MACE_REIMPORT")
+  "R2_MUTATION_RELOAD_MISMATCH")
 assert(operations.selectFixtureMace(build,"Felled Greatclub",secondMace) == firstMace
-  and observation.key(maceState(firstMace)) == weakKey,"SMOKE_REPEAT_MISMATCH: R2_MACE_RESTORE")
+  and observation.key(maceState(firstMace)) == weakKey,"R2_MUTATION_RELOAD_MISMATCH")
 assert(operations.selectFixtureMace(build,"Oak Greathammer",firstMace) == secondMace
   and observation.key(maceState(secondMace)) == strongKey and #build.itemsTab.itemOrderList == 2,
-  "SMOKE_REPEAT_MISMATCH: R2_MACE_RESTORE")
+  "R2_MUTATION_RELOAD_MISMATCH")
 loadBuildFromXML(xml, "synthetic-r1-restored")
 assert(measure() == baseline and equippedAmulet() == 0 and build.spec:CountAllocNodes() == 0
   and observation.key(observation.capture(build)) == baselineObservation,
