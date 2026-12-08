@@ -671,6 +671,85 @@ assert(noShock.stats.ManaPerSecondCost.status == withShock.stats.ManaPerSecondCo
   "INVALID_STATS: OBSERVATION_RESOURCE")
 assert(observation.key(updateScenario(false)) == noShockKey,
   "SMOKE_REPEAT_MISMATCH: OBSERVATION_SCENARIO_RESTORE")
+-- Actual weapon-dependent attack test on the pinned data, not a PoE2 1.0
+-- sword/Charged Slash simulation. Same level, skill, enemy and equal quality.
+phase("EQUIPMENT")
+newBuild()
+build.spec:SelectClass(assert(build.spec.tree.classNameMap["Warrior"], "R2_CLASS_MISSING"))
+build.spec:AddUndoState()
+build.spec:SetWindowTitleWithBuildClass()
+build.treeTab.viewer.searchStrCached = ""
+build.buildFlag = true
+runCallback("OnFrame")
+operations.setCharacterLevel(build,20)
+local firstMace = operations.selectFixtureMace(build,"Felled Greatclub",0)
+build.skillsTab:PasteSocketGroup("Leap Slam 1/0  1\n")
+runCallback("OnFrame")
+local leapGroup
+for i, g in ipairs(build.skillsTab.socketGroupList) do
+  local gem = g.gemList and g.gemList[1]
+  if gem and gem.gemData and gem.gemData.name == "Leap Slam" and not gem.fromItem then
+    assert(not leapGroup, "BUILD_NOT_READY: R2_MACE_SKILL")
+    leapGroup = i
+  end
+end
+assert(leapGroup,"BUILD_NOT_READY: R2_MACE_SKILL")
+build.mainSocketGroup = leapGroup
+build.buildFlag = true
+runCallback("OnFrame")
+local function maceState(id)
+  local tab = build.itemsTab
+  local actor = build.calcsTab.mainEnv.player
+  local item = assert(tab.items[id],"BUILD_NOT_READY: R2_MACE_CONTEXT")
+  local _,gem,_,effect = operations.getGem(build,leapGroup,1,"Leap Slam")
+  assert(gem.level == 1 and effect.weaponTypes["Two Hand Mace"]
+    and build.mainSocketGroup == leapGroup and actor.mainSkill.skillTypes[SkillType.Attack]
+    and actor.itemList["Weapon 1"] == item and not actor.itemList["Weapon 2"]
+    and actor.weaponData1 == item.weaponData[1] and tab.slots["Weapon 1"].selItemId == id,
+    "SMOKE_REPEAT_MISMATCH: R2_MACE_READBACK")
+  measure("Leap Slam")
+  return observation.capture(build)
+end
+local weakMace = maceState(firstMace)
+local weakKey = observation.key(weakMace)
+local function rejectMace(reason, fn)
+  local tab = build.itemsTab
+  local beforeId = tab.slots["Weapon 1"].selItemId
+  local before = observation.key(maceState(beforeId))
+  local count = #tab.itemOrderList
+  local ok, err = pcall(fn)
+  assert(not ok and type(err) == "string" and err:find(reason,1,true)
+    and tab.slots["Weapon 1"].selItemId == beforeId and #tab.itemOrderList == count
+    and observation.key(maceState(beforeId)) == before,
+    "R2_EXPECTED_REJECTION")
+end
+rejectMace("R2_MACE_FIXTURE",function() operations.selectFixtureMace(build,"Unknown Base",firstMace) end)
+rejectMace("R2_MACE_CONTEXT",function() operations.selectFixtureMace(build,"Oak Greathammer",0) end)
+local secondMace = operations.selectFixtureMace(build,"Oak Greathammer",firstMace)
+local strongMace = maceState(secondMace)
+local strongKey = observation.key(strongMace)
+assert(secondMace ~= firstMace and build.itemsTab.items[firstMace]
+  and #build.itemsTab.itemOrderList == 2
+  and observation.contextKey(weakMace) == observation.contextKey(strongMace),
+  "SMOKE_REPEAT_MISMATCH: R2_MACE_CONTEXT")
+assert(observedNumber(strongMace,"AverageDamage") > observedNumber(weakMace,"AverageDamage")
+  and observedNumber(strongMace,"TotalDPS") > observedNumber(weakMace,"TotalDPS")
+  and observedNumber(strongMace,"Life") == observedNumber(weakMace,"Life")
+  and observedNumber(strongMace,"ManaCost") == observedNumber(weakMace,"ManaCost"),
+  "INVALID_STATS: R2_MACE_DAMAGE")
+rejectMace("R2_MACE_CONTEXT",function() operations.selectFixtureMace(build,"Oak Greathammer",secondMace) end)
+phase("REIMPORT")
+local maceXml = assert(build:SaveDB("synthetic-mace-replacement"))
+assert(#maceXml > 0 and #maceXml <= 1024*1024,"INVALID_SYNTHETIC_XML")
+loadBuildFromXML(maceXml,"synthetic-mace-reload")
+assert(observation.key(maceState(secondMace)) == strongKey
+  and build.itemsTab.items[firstMace] and #build.itemsTab.itemOrderList == 2,
+  "SMOKE_REPEAT_MISMATCH: R2_MACE_REIMPORT")
+assert(operations.selectFixtureMace(build,"Felled Greatclub",secondMace) == firstMace
+  and observation.key(maceState(firstMace)) == weakKey,"SMOKE_REPEAT_MISMATCH: R2_MACE_RESTORE")
+assert(operations.selectFixtureMace(build,"Oak Greathammer",firstMace) == secondMace
+  and observation.key(maceState(secondMace)) == strongKey and #build.itemsTab.itemOrderList == 2,
+  "SMOKE_REPEAT_MISMATCH: R2_MACE_RESTORE")
 loadBuildFromXML(xml, "synthetic-r1-restored")
 assert(measure() == baseline and equippedAmulet() == 0 and build.spec:CountAllocNodes() == 0
   and observation.key(observation.capture(build)) == baselineObservation,

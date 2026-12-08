@@ -376,4 +376,83 @@ function M.verifyFixtureWeaponPassive(b, mode)
     and ws1 == (mode == 1 and 1 or 0) and ws2 == (mode == 2 and 1 or 0),
     "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK")
 end
+
+-- Two fixed real weapon bases, equal explicit quality. Only the isolated
+-- Warrior fixture, with empty offhands and no alternate item sets.
+local maceFixtures = {
+  ["Felled Greatclub"]={min=13,max=18,rate=1.1,qualityMin=16,qualityMax=22,str=0,implicit=""},
+  ["Oak Greathammer"]={min=16,max=30,rate=1,qualityMin=19,qualityMax=36,str=11,
+    implicit="Causes 30% increased Stun Buildup"},
+}
+local function verifyFixtureMace(b, item, name)
+  local fixture = assert(maceFixtures[name], "BUILD_NOT_READY: R2_MACE_FIXTURE")
+  local base = item and item.base
+  local w = item and item.weaponData and item.weaponData[1]
+  assert(base and base.type == "Two Hand Mace" and base.tags.twohand and item.baseName == name
+    and item.rarity == "NORMAL" and item.quality == 20 and item:GetPrimarySlot() == "Weapon 1"
+    and base.weapon.PhysicalMin == fixture.min and base.weapon.PhysicalMax == fixture.max
+    and base.weapon.AttackRateBase == fixture.rate and (base.req.str or 0) == fixture.str
+    and w and w.type == "Two Hand Mace" and w.PhysicalMin == fixture.qualityMin
+    and w.PhysicalMax == fixture.qualityMax and w.AttackRate == fixture.rate
+    and #item.explicitModLines == 0 and #item.implicitModLines == (fixture.implicit == "" and 0 or 1),
+    "INVALID_STATS: R2_MACE_IDENTITY")
+  local req = item.requirements
+  assert(req and type(req.level) == "number" and req.level <= b.characterLevel
+    and (base.req.level or 0) <= b.characterLevel,
+    "BUILD_NOT_READY: R2_MACE_REQUIREMENT")
+  for _, stat in ipairs({"Str","Dex","Int"}) do
+    local n = req[stat:lower() .. "Mod"]
+    assert(type(n) == "number" and type(b.calcsTab.mainOutput[stat]) == "number"
+      and math.max(n,base.req[stat:lower()] or 0) <= b.calcsTab.mainOutput[stat],
+      "BUILD_NOT_READY: R2_MACE_REQUIREMENT")
+  end
+  return w
+end
+function M.selectFixtureMace(b, name, expectedCurrentId)
+  ready(b)
+  local fixture = assert(maceFixtures[name], "BUILD_NOT_READY: R2_MACE_FIXTURE")
+  local tab = b.itemsTab
+  local set = tab.activeItemSet
+  local slot = tab.slots["Weapon 1"]
+  assert(b.spec.curClassName == "Warrior" and b.characterLevel == 20
+    and not b.characterLevelAutoMode and b.spec:CountAllocNodes() == 0
+    and #tab.itemSetOrderList == 1 and not set.useSecondWeaponSet
+    and slot.selItemId == set["Weapon 1"].selItemId
+    and slot.selItemId == expectedCurrentId, "BUILD_NOT_READY: R2_MACE_CONTEXT")
+  for _, slotName in ipairs({"Weapon 2","Weapon 1 Swap","Weapon 2 Swap"}) do
+    assert(tab.slots[slotName].selItemId == 0 and set[slotName].selItemId == 0,
+      "BUILD_NOT_READY: R2_MACE_CONTEXT")
+  end
+  local seen, selected = {}, nil
+  for id, item in pairs(tab.items) do
+    assert(item.id == id and maceFixtures[item.baseName] and not seen[item.baseName],
+      "BUILD_NOT_READY: R2_MACE_CONTEXT")
+    seen[item.baseName] = true
+    verifyFixtureMace(b,item,item.baseName)
+    if item.baseName == name then selected = item end
+  end
+  assert(expectedCurrentId == 0 or (tab.items[expectedCurrentId] and tab.items[expectedCurrentId] ~= selected),
+    "BUILD_NOT_READY: R2_MACE_CONTEXT")
+  if not selected then
+    local implicit = fixture.implicit == "" and "Implicits: 0\n" or "Implicits: 1\n" .. fixture.implicit .. "\n"
+    selected = new("Item","Rarity: NORMAL\n" .. name .. "\nQuality: 20\nLevelReq: 1\n" .. implicit)
+    verifyFixtureMace(b,selected,name)
+    assert(tab:IsItemValidForSlot(selected,"Weapon 1"), "BUILD_NOT_READY: R2_MACE_SLOT")
+    tab:AddItem(selected,true)
+  end
+  assert(tab:IsItemValidForSlot(selected,"Weapon 1"), "BUILD_NOT_READY: R2_MACE_SLOT")
+  tab:EquipItemInSet(selected,tab.activeItemSetId)
+  recalculate(b)
+  local player = b.calcsTab.mainEnv.player
+  local w = verifyFixtureMace(b,selected,name)
+  assert(slot.selItemId == selected.id and set["Weapon 1"].selItemId == selected.id
+    and tab.items[selected.id] == selected and player.itemList["Weapon 1"] == selected
+    and not player.itemList["Weapon 2"] and player.weaponData1 == w,
+    "SMOKE_REPEAT_MISMATCH: R2_MACE_READBACK")
+  for _, slotName in ipairs({"Weapon 2","Weapon 1 Swap","Weapon 2 Swap"}) do
+    assert(tab.slots[slotName].selItemId == 0 and set[slotName].selItemId == 0,
+      "SMOKE_REPEAT_MISMATCH: R2_MACE_READBACK")
+  end
+  return selected.id
+end
 return M
