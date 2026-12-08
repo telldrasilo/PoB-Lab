@@ -231,4 +231,81 @@ function M.singleAllocatedPassive(b)
   end
   return assert(id, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK")
 end
+-- Read actual resource fields. Do not silently substitute zero for missing
+-- observations, nor treat the capped display reservation as total demand.
+function M.observeSpirit(b)
+  ready(b)
+  local actor = b.calcsTab.mainEnv.player
+  local out = actor.output
+  local total, reserved, free = out.Spirit, out.SpiritReserved, out.SpiritUnreserved
+  local flat, percent = actor.reserved_SpiritBase, actor.reserved_SpiritPercent
+  for _, v in ipairs({total, reserved, free, flat, percent}) do
+    assert(type(v) == "number" and v == v and math.abs(v) < math.huge,
+      "INVALID_STATS: R2_SPIRIT_UNKNOWN")
+  end
+  assert(type(total) == "number" and type(reserved) == "number" and type(free) == "number"
+    and type(flat) == "number" and type(percent) == "number"
+    and total >= 0 and flat >= 0 and percent >= 0, "INVALID_STATS: R2_SPIRIT_UNKNOWN")
+  local demand = flat + math.ceil(total * percent / 100)
+  assert(reserved == math.min(total, demand) and free == total - demand,
+    "INVALID_STATS: R2_SPIRIT_RESERVATION_MISMATCH")
+  return {total=total, reserved=reserved, free=free, demand=demand,
+    deficit=math.max(0, -free)}
+end
+-- Narrow synthetic weapon swap only with an unbound main skill. No implicit
+-- selection of another skill, item set, or weapon-specific passive allocation.
+function M.setFixtureWeaponSet(b, set)
+  ready(b)
+  assert(set == 1 or set == 2, "BUILD_NOT_READY: R2_WEAPON_SET")
+  local tab = b.itemsTab
+  local group = b.skillsTab.socketGroupList[b.mainSocketGroup]
+  local _, _, _, _, ws1, ws2 = b.spec:CountAllocNodes()
+  assert(group and group.enabled and not group.slot and ws1 == 0 and ws2 == 0,
+    "BUILD_NOT_READY: R2_WEAPON_CONTEXT")
+  local mainGroup, itemSet = b.mainSocketGroup, tab.activeItemSetId
+  tab.activeItemSet.useSecondWeaponSet = set == 2
+  tab:AddUndoState()
+  recalculate(b)
+  local db = b.calcsTab.mainEnv.modDB
+  assert(tab.activeItemSetId == itemSet and b.mainSocketGroup == mainGroup
+    and tab.activeItemSet.useSecondWeaponSet == (set == 2)
+    and db:Flag(nil, "Condition:WeaponSet" .. set)
+    and not db:Flag(nil, "Condition:WeaponSet" .. (3-set)),
+    "SMOKE_REPEAT_MISMATCH: R2_WEAPON_READBACK")
+end
+-- Real base Spirit comes from the sceptre's item property, not an invented
+-- global modifier. The specific level6 base and granted skill are fixed.
+function M.equipFixtureSpiritSceptre(b)
+  ready(b)
+  local tab = b.itemsTab
+  local set = tab.activeItemSet
+  assert(not set.useSecondWeaponSet and b.characterLevel >= 6,
+    "BUILD_NOT_READY: R2_WEAPON_CONTEXT")
+  for _, slotName in ipairs({"Weapon 1","Weapon 2","Weapon 1 Swap","Weapon 2 Swap"}) do
+    assert(tab.slots[slotName].selItemId == 0 and set[slotName].selItemId == 0,
+      "BUILD_NOT_READY: R2_WEAPON_CONTEXT")
+  end
+  local item = new("Item", "Rarity: NORMAL\nStoic Sceptre\nSpirit: 100\nLevelReq: 6\nImplicits: 1\nGrants Skill: Level 1 Discipline\n")
+  assert(item.baseName == "Stoic Sceptre" and item.base and item.base.type == "Sceptre"
+    and item.base.spirit == 100 and item.spiritValue == 100
+    and item.base.req.level == 6 and item.base.req.int == 12
+    and item:GetPrimarySlot() == "Weapon 1" and tab:IsItemValidForSlot(item, "Weapon 1")
+    and #item.grantedSkills == 1 and item.grantedSkills[1].level == 1,
+    "BUILD_NOT_READY: R2_WEAPON_FIXTURE")
+  local req = item.requirements
+  assert(type(req.level) == "number" and req.level >= item.base.req.level
+    and req.level <= b.characterLevel, "BUILD_NOT_READY: R2_WEAPON_REQUIREMENT")
+  for _, stat in ipairs({"Str", "Dex", "Int"}) do
+    local n = req[stat:lower() .. "Mod"]
+    assert(type(n) == "number" and type(b.calcsTab.mainOutput[stat]) == "number"
+      and n <= b.calcsTab.mainOutput[stat], "BUILD_NOT_READY: R2_WEAPON_REQUIREMENT")
+  end
+  tab:AddItem(item, true)
+  tab:EquipItemInSet(item, tab.activeItemSetId)
+  recalculate(b)
+  assert(tab.slots["Weapon 1"].selItemId == item.id and set["Weapon 1"].selItemId == item.id
+    and tab.items[item.id] == item and b.calcsTab.mainEnv.player.itemList["Weapon 1"] == item,
+    "SMOKE_REPEAT_MISMATCH: R2_WEAPON_READBACK")
+  return item.id
+end
 return M

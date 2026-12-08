@@ -350,6 +350,70 @@ rejectPassive("R2_PASSIVE_BUDGET", function() operations.allocateSinglePassive(b
 operations.refundSinglePassive(build, 4739)
 assert(build.spec:CountAllocNodes() == 0 and measure("Spark") == budgetBaseline,
   "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_REFUND_MISMATCH")
+-- Independent Spirit and weapon-set fixture; no alterations to previous
+-- accepted level20 mutated XML. Keep the main skill constant across swaps.
+phase("EQUIPMENT")
+newBuild()
+build.skillsTab:PasteSocketGroup("Spark 1/0  1\n")
+build.mainSocketGroup = 1
+runCallback("OnFrame")
+build.spec:SelectClass(assert(build.spec.tree.classNameMap["Witch"], "R2_CLASS_MISSING"))
+build.spec:AddUndoState()
+build.spec:SetWindowTitleWithBuildClass()
+build.treeTab.viewer.searchStrCached = ""
+build.buildFlag = true
+runCallback("OnFrame")
+operations.setCharacterLevel(build, 30)
+local emptySpirit = operations.observeSpirit(build)
+assert(emptySpirit.demand == 0, "INVALID_STATS: R2_SPIRIT_FIXTURE")
+local spiritBaseBefore = build.calcsTab.mainEnv.modDB:Sum("BASE", nil, "Spirit")
+local solarId = operations.equipFixtureAmulet(build, "Amulet", "Solar Amulet")
+local solar = operations.observeSpirit(build)
+assert(build.calcsTab.mainEnv.modDB:Sum("BASE", nil, "Spirit") == spiritBaseBefore + 10
+  and solar.total > emptySpirit.total and solar.demand == 0
+  and solar.total < 30, "INVALID_STATS: R2_SPIRIT_FIXTURE")
+build.skillsTab:PasteSocketGroup("Arctic Armour 1/0  1\n")
+build.mainSocketGroup = 1
+runCallback("OnFrame")
+local group, _, _, arctic = operations.getGem(build, 2, 1, "Arctic Armour")
+assert(arctic.levels[1].spiritReservationFlat == 30 and group.enabled and not group.slot,
+  "BUILD_NOT_READY: R2_SPIRIT_SKILL")
+local insufficient = operations.observeSpirit(build)
+assert(insufficient.total == solar.total and insufficient.demand == 30
+  and insufficient.free < 0 and insufficient.deficit > 0, "INVALID_STATS: R2_SPIRIT_DEFICIT")
+local spiritSceptreId = operations.equipFixtureSpiritSceptre(build)
+local sufficient = operations.observeSpirit(build)
+assert(sufficient.total == insufficient.total + 100 and sufficient.free >= 0
+  and sufficient.demand >= 30, "INVALID_STATS: R2_SPIRIT_GAIN")
+local function spiritKey(s)
+  return table.concat({s.total,s.reserved,s.free,s.demand,s.deficit}, ":")
+end
+local firstSetStats = measure("Spark")
+local firstSetSpirit = spiritKey(sufficient)
+local ok, err = pcall(function() operations.setFixtureWeaponSet(build, 3) end)
+assert(not ok and type(err) == "string" and err:find("R2_WEAPON_SET",1,true)
+  and measure("Spark") == firstSetStats and spiritKey(operations.observeSpirit(build)) == firstSetSpirit
+  and not build.itemsTab.activeItemSet.useSecondWeaponSet, "R2_EXPECTED_REJECTION")
+operations.setFixtureWeaponSet(build, 2)
+local second = operations.observeSpirit(build)
+assert(spiritKey(second) == spiritKey(insufficient)
+  and not build.calcsTab.mainEnv.player.itemList["Weapon 1"]
+  and build.itemsTab.slots["Weapon 1"].selItemId == spiritSceptreId
+  and build.itemsTab.slots.Amulet.selItemId == solarId, "SMOKE_REPEAT_MISMATCH: R2_WEAPON_READBACK")
+measure("Spark")
+local secondSetStats = measure("Spark")
+local swapXml = assert(build:SaveDB("synthetic-weapon-set"))
+assert(#swapXml > 0 and #swapXml <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
+loadBuildFromXML(swapXml, "synthetic-weapon-set-reload")
+assert(build.itemsTab.activeItemSet.useSecondWeaponSet and measure("Spark") == secondSetStats
+  and spiritKey(operations.observeSpirit(build)) == spiritKey(insufficient)
+  and build.itemsTab.slots["Weapon 1"].selItemId == spiritSceptreId
+  and build.itemsTab.slots.Amulet.selItemId == solarId,
+  "SMOKE_REPEAT_MISMATCH: R2_WEAPON_REIMPORT")
+operations.setFixtureWeaponSet(build, 1)
+assert(measure("Spark") == firstSetStats and spiritKey(operations.observeSpirit(build)) == firstSetSpirit
+  and build.calcsTab.mainEnv.player.itemList["Weapon 1"] == build.itemsTab.items[spiritSceptreId],
+  "SMOKE_REPEAT_MISMATCH: R2_WEAPON_RESTORE")
 phase("REIMPORT")
 loadBuildFromXML(xml, "synthetic-r1-restored")
 assert(measure() == baseline and equippedAmulet() == 0 and build.spec:CountAllocNodes() == 0,
