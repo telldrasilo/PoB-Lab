@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Strict, modern native active-build subset. Parse declarations independently
+// of PoB's forgiving loader using the already bounded native XML scanner.
+// This is not validation of every modifier, config, skill part or game rule.
+import {isDeepStrictEqual} from 'node:util';
+import {decodePob2Import} from './import-build.mjs';
+const slots=new Set(['Weapon 1','Weapon 2','Weapon 1 Swap','Weapon 2 Swap','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Ring 3','Belt','Charm 1','Charm 2','Charm 3','Flask 1','Flask 2','Arm 1','Arm 2','Leg 1','Leg 2']);
+const unsupported=()=>{throw Error('POB2_NATIVE_STRUCTURE_UNSUPPORTED');};
+const mismatch=()=>{throw Error('POB2_IMPORT_STRUCTURE_MISMATCH');};
+const int=(s,min,max)=>{
+ if(typeof s!=='string'||!/^(?:0|[1-9]\d*)$/.test(s)||!Number.isSafeInteger(Number(s))||
+  Number(s)<min||Number(s)>max)unsupported();
+ return Number(s);
+};
+const id=s=>int(s,1,2147483647);
+const flag=(s,defaultValue)=>{
+ if(s===undefined&&defaultValue!==undefined)return defaultValue;
+ if(s!=='true'&&s!=='false')unsupported();
+ return s==='true';
+};
+const token=s=>{
+ if(typeof s!=='string'||!/^[A-Za-z0-9_./:-]{1,120}$/.test(s))unsupported();
+ return s;
+};
+const optionalToken=s=>s===undefined?null:token(s);
+const sorted=x=>[...x].sort((a,b)=>a-b);
+function ids(s){
+ if(typeof s!=='string')unsupported();
+ if(s==='')return [];
+ const parts=s.split(',');
+ if(parts.length>4096)unsupported();
+ const values=parts.map(id);
+ if(new Set(values).size!==values.length)unsupported();
+ return sorted(values);
+}
+function masteryPairs(s){
+ if(s===undefined||s==='')return [];
+ const matches=[...s.matchAll(/\{([1-9]\d*),([1-9]\d*)\}/g)];
+ if(matches.length>128||matches.map(m=>m[0]).join(',')!==s)unsupported();
+ const pairs=matches.map(m=>[id(m[1]),id(m[2])]).sort((a,b)=>a[0]-b[0]);
+ if(new Set(pairs.map(p=>p[0])).size!==pairs.length)unsupported();
+ return pairs;
+}
+export function decodeNativeDeclarations(input,format){
+ let spec=null,skillSet=null,itemSet=null,mainGroup=null,skillSetId=null,itemSetId=null,weaponSet=null;
+ let group=null,seenItems=false;
+ const inventory=new Set(),groups=[],equipped=new Map(),modes=new Map(),modeSections=new Set(),seenSlots=new Set();
+ function visit(stack,name,a){
+  const path=stack.join('/');
+  if(path==='PathOfBuilding2'){
+   if(name==='Build'){
+    if(a.mainSkillIndex!==undefined)unsupported(); // modern native spelling only
+    mainGroup=int(a.mainSocketGroup,1,128);
+   }else if(name==='Skills'){
+    skillSetId=id(a.activeSkillSet);
+   }else if(name==='Items'){
+    if(seenItems)unsupported();seenItems=true;
+    itemSetId=id(a.activeItemSet);
+    weaponSet=flag(a.useSecondWeaponSet)?2:1;
+   }
+  }else if(path==='PathOfBuilding2/Tree'&&name==='Spec'){
+   if(spec!==null)unsupported(); // initial profile: one spec, one set of each kind
+   if(a.ascendancyInternalId!==''||a.secondaryAscendClassId!=='0')unsupported();
+   spec={nodes:ids(a.nodes),masteries:masteryPairs(a.masteryEffects)};
+  }else if(path==='PathOfBuilding2/Tree/Spec'&&(name==='WeaponSet1'||name==='WeaponSet2')){
+   if(modeSections.has(name))unsupported();modeSections.add(name);
+   for(const n of ids(a.nodes)){
+    if(modes.has(n))unsupported();modes.set(n,name==='WeaponSet1'?1:2);
+   }
+  }else if(path==='PathOfBuilding2/Tree/Spec/Sockets'&&name==='Socket'){
+   unsupported(); // jewel identities not in the core-slot projection
+  }else if(path==='PathOfBuilding2/Tree/Spec/Overrides'){
+   if(name!=='AttributeOverride'||['strNodes','dexNodes','intNodes'].some(k=>a[k]!==''))unsupported();
+  }else if(path==='PathOfBuilding2/Skills'){
+   if(name==='Skill')unsupported(); // old format
+   if(name==='SkillSet'){if(skillSet!==null)unsupported();skillSet=id(a.id);}
+  }else if(path==='PathOfBuilding2/Skills/SkillSet'&&name==='Skill'){
+   if(groups.length>=128||a.active!==undefined)unsupported();
+   const slot=a.slot??null;
+   if(slot!==null&&!slots.has(slot))unsupported();
+   group={enabled:flag(a.enabled),selector:a.mainActiveSkill===undefined||a.mainActiveSkill==='nil'?1:int(a.mainActiveSkill,1,1024),
+    slot,provided:a.source!==undefined,gems:[]};groups.push(group);
+  }else if(path==='PathOfBuilding2/Skills/SkillSet/Skill'&&name==='Gem'){
+   if(!group||group.gems.length>=32)unsupported();
+   const gameId=optionalToken(a.gemId),variantId=optionalToken(a.variantId);
+   if((gameId===null)!==(variantId===null))unsupported();
+   if(gameId===null&&!group.provided)unsupported(); // no name-only fallback
+   group.gems.push({effectId:token(a.skillId),gameId,variantId,level:int(a.level,1,100),
+    quality:int(a.quality,0,100),enabled:flag(a.enabled,true)});
+  }else if(path==='PathOfBuilding2/Items'){
+   if(name==='Item'){
+    const n=id(a.id);if(inventory.size>=4096||inventory.has(n))unsupported();inventory.add(n);
+   }else if(name==='Slot')unsupported();
+   else if(name==='ItemSet'){
+    if(itemSet!==null)unsupported();itemSet=id(a.id);
+    if((flag(a.useSecondWeaponSet)?2:1)!==weaponSet)unsupported();
+   }
+  }else if(path==='PathOfBuilding2/Items/ItemSet'&&name==='Slot'){
+   const n=int(a.itemId,0,2147483647);
+   if(typeof a.name!=='string'||seenSlots.has(a.name)||seenSlots.size>=4096)unsupported();
+   seenSlots.add(a.name);
+   if(n!==0){if(!slots.has(a.name))unsupported();equipped.set(a.name,n);}
+  }
+ }
+ const decoded=decodePob2Import(input,format,visit);
+ if(!spec||decoded.expected.activeSpec!==1||!seenItems||itemSet!==itemSetId||skillSet!==skillSetId||
+  !itemSet||!skillSet||!mainGroup||!groups[mainGroup-1]||!groups[mainGroup-1].gems.length)unsupported();
+ if([...modes.keys()].some(n=>!spec.nodes.includes(n))||
+  spec.masteries.some(([n])=>!spec.nodes.includes(n))||
+  [...equipped.values()].some(n=>!inventory.has(n)))unsupported();
+ return {...decoded,declarations:{mainGroup,skillSet,itemSet,weaponSet,
+  nodes:spec.nodes.map(n=>[n,modes.get(n)??0]),masteries:spec.masteries,groups,
+  inventory:sorted(inventory),equipped:Object.fromEntries([...equipped].sort((a,b)=>a[0].localeCompare(b[0])))}};
+}
+// Auxiliary native identities only, not user-supplied labels or raw item text.
+export function readNativeIdentityRecord(stdout){
+ if(typeof stdout!=='string'||Buffer.byteLength(stdout)>1024*1024)throw Error('SMOKE_OUTPUT_LIMIT');
+ const marker='POB2_DECLARATIONS_V1\t';
+ const rows=stdout.split(/\r?\n/).filter(x=>x.startsWith('POB2_DECLARATIONS_V1'));
+ if(rows.length!==1||!rows[0].startsWith(marker)||Buffer.byteLength(rows[0])>256*1024)mismatch();
+ let wire;
+ try{wire=JSON.parse(rows[0].slice(marker.length));}catch{mismatch();}
+ if(!Array.isArray(wire)||wire.length!==2||!Array.isArray(wire[0])||wire[0].length>4096||
+  !Array.isArray(wire[1])||wire[1].length>128)mismatch();
+ const nativeId=x=>x===null||(typeof x==='string'&&/^[A-Za-z0-9_./:-]{1,120}$/.test(x));
+ let previous=0;
+ for(const n of wire[0]){
+  if(!Number.isInteger(n)||n<=previous||n>2147483647)mismatch();previous=n;
+ }
+ for(const g of wire[1]){
+  if(!Array.isArray(g)||g.length!==2||typeof g[0]!=='boolean'||!Array.isArray(g[1])||g[1].length>32)mismatch();
+  for(const pair of g[1])if(!Array.isArray(pair)||pair.length!==2||!pair.every(nativeId))mismatch();
+ }
+ return {inventory:wire[0],groups:wire[1]};
+}
+export function verifyNativeDeclarations(expected,observation,structure,native){
+ const c=observation?.context;
+ const value=k=>c?.[k]?.status==='OBSERVED'?c[k].value:null;
+ if(value('mainGroup')!==expected.mainGroup||value('itemSet')!==expected.itemSet||
+  value('weaponSet')!==expected.weaponSet||structure.activeSkillSet!==expected.skillSet||
+  structure.omittedOccupiedSlots!==0)mismatch();
+ // Native Save includes all non-free/non-granted allocated nodes; the initial
+ // profile explicitly refuses any free/granted state rather than dropping it.
+ if(structure.tree.allocatedNodes.some(n=>n.free||n.granted)||
+  !isDeepStrictEqual(structure.tree.allocatedNodes.map(n=>[n.nodeId,n.mode]),expected.nodes)||
+  !isDeepStrictEqual(structure.tree.masterySelections.map(n=>[n.nodeId,n.effectId]),expected.masteries))mismatch();
+ if(!isDeepStrictEqual(native.inventory,expected.inventory)||
+  !isDeepStrictEqual(Object.fromEntries(structure.equipped.map(e=>[e.slot,e.itemId])),expected.equipped)||
+  structure.equipped.some(e=>!e.base||!e.type))mismatch();
+ if(structure.skillGroups.length!==expected.groups.length||native.groups.length!==expected.groups.length)mismatch();
+ for(let i=0;i<expected.groups.length;i++){
+  const g=expected.groups[i],a=structure.skillGroups[i],n=native.groups[i];
+  if(a.enabled!==g.enabled||a.mainActiveSkill!==g.selector||a.slot!==g.slot||
+   a.slotKind!==(g.slot===null?'UNBOUND':'CORE')||n[0]!==g.provided||
+   a.gems.length!==g.gems.length||n[1].length!==g.gems.length)mismatch();
+  for(let j=0;j<g.gems.length;j++){
+   const e=g.gems[j],gem=a.gems[j],ids=n[1][j];
+   if(gem.effectId!==e.effectId||!gem.name||gem.level!==e.level||gem.quality!==e.quality||
+    gem.enabled!==e.enabled||ids[0]!==e.gameId||ids[1]!==e.variantId)mismatch();
+  }
+ }
+ return 'VERIFIED_NATIVE_ACTIVE_SUBSET';
+}

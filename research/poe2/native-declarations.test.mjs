@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {deflateSync} from 'node:zlib';
+import {decodeNativeDeclarations,verifyNativeDeclarations,readNativeIdentityRecord} from './native-declarations.mjs';
+const xml='<PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1" ascendancyInternalId="" secondaryAscendClassId="0" nodes="54447,4739"><WeaponSet2 nodes="4739"/><Sockets/><Overrides><AttributeOverride strNodes="" dexNodes="" intNodes=""/></Overrides></Spec></Tree><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="nil"><Gem skillId="SparkPlayer" gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark" level="2" quality="0" enabled="true"/></Skill></SkillSet></Skills><Items activeItemSet="1" useSecondWeaponSet="false"><Item id="1">synthetic item</Item><Item id="2">synthetic unequipped item</Item><ItemSet id="1" useSecondWeaponSet="false"><Slot name="Amulet" itemId="1"/><Slot name="Ring 1" itemId="0"/></ItemSet></Items></PathOfBuilding2>';
+const parsed=()=>decodeNativeDeclarations(xml,'xml').declarations;
+const native={inventory:[1,2],groups:[[false,[['Metadata/Items/Gems/SkillGemSpark','Spark']]]]};
+const observation={context:Object.fromEntries(Object.entries({mainGroup:1,itemSet:1,weaponSet:1}).map(([k,value])=>[k,{status:'OBSERVED',value}]))};
+const structure={activeSkillSet:1,omittedOccupiedSlots:0,tree:{allocatedNodes:[{nodeId:4739,mode:2},{nodeId:54447,mode:0}],masterySelections:[]},
+ equipped:[{slot:'Amulet',itemId:1,base:'Bloodstone Amulet',type:'Amulet'}],
+ skillGroups:[{enabled:true,mainActiveSkill:1,slot:null,slotKind:'UNBOUND',gems:[{effectId:'SparkPlayer',name:'Spark',level:2,quality:0,enabled:true}]}]};
+test('modern native declarations remain independent of saved stat results and ID order',()=>{
+ const e=parsed();
+ assert.deepEqual(e.nodes,[[4739,2],[54447,0]]);
+ assert.deepEqual(e.inventory,[1,2]);assert.deepEqual(e.equipped,{Amulet:1});
+ assert.deepEqual(e,decodeNativeDeclarations(deflateSync(xml).toString('base64url'),'code').declarations);
+ assert.equal(verifyNativeDeclarations(e,observation,structure,native),'VERIFIED_NATIVE_ACTIVE_SUBSET');
+});
+test('refuse duplicate IDs, wrong active sets, name-only fallback and uncovered occupied slots before loading',()=>{
+ for(const altered of [xml.replace('54447,4739','54447,4739,4739'),xml.replace('WeaponSet2 nodes="4739"','WeaponSet2 nodes="123"'),
+  xml.replace('activeSkillSet="1"','activeSkillSet="2"'),xml.replace('activeItemSet="1"','activeItemSet="2"'),
+  xml.replace('variantId="Spark"',''),xml.replace('gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark"',''),
+  xml.replace('name="Amulet" itemId="1"','name="unknown" itemId="1"'),xml.replace('itemId="1"','itemId="9"'),
+  xml.replace('<Item id="2">','<Item id="1">'),xml.replace('strNodes=""','strNodes="4739"'),
+  xml.replace('<Sockets/>','<Sockets><Socket nodeId="4739" itemId="1"/></Sockets>')])
+  assert.throws(()=>decodeNativeDeclarations(altered,'xml'),/POB2_NATIVE_STRUCTURE_UNSUPPORTED/);
+});
+test('detect silent dropped nodes, wrong modes, fallback gem variant, lost inventory and slot',()=>{
+ for(const change of [
+  (s,n)=>s.tree.allocatedNodes.shift(),(s,n)=>s.tree.allocatedNodes[0].mode=0,
+  (s,n)=>n.groups[0][1][0][1]='OtherVariant',(s,n)=>n.inventory.pop(),
+  (s,n)=>s.equipped=[],(s,n)=>s.skillGroups[0].gems[0].level=3,
+  (s,n)=>s.skillGroups[0].gems[0].effectId='OtherSkill',
+  (s,n)=>s.skillGroups[0].gems[0].enabled=false,(s,n)=>s.omittedOccupiedSlots=1]){
+  const s=structuredClone(structure),n=structuredClone(native);change(s,n);
+  assert.throws(()=>verifyNativeDeclarations(parsed(),observation,s,n),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ }
+});
+test('strict auxiliary record bounds and identity types',()=>{
+ const marker='POB2_DECLARATIONS_V1\t';
+ const row=marker+JSON.stringify([native.inventory,native.groups]);
+ assert.deepEqual(readNativeIdentityRecord(row),native);
+ for(const v of ['',row+'\n'+row,marker+'[[2,1],[]]',marker+'[[1,1],[]]',
+  marker+'[[],[[false,[[{},null]]]]]',marker+'[[],[[false,[[null,"invalid space"]]]]]'])
+  assert.throws(()=>readNativeIdentityRecord(v),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+});

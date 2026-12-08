@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {inspectManaged} from './managed-inspect.mjs';
-const xml='<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1"/></Tree><Skills/></PathOfBuilding2>';
+const xml='<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1" ascendancyInternalId="" secondaryAscendClassId="0" nodes="4739,54447"/></Tree><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true"><Gem skillId="SparkPlayer" gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark" level="2" quality="0" enabled="true"/></Skill></SkillSet></Skills><Items activeItemSet="1" useSecondWeaponSet="false"><ItemSet id="1" useSecondWeaponSet="false"/></Items></PathOfBuilding2>';
 test('preflight rejects malformed/cross-game payload before any trusted launch path',async()=>{
  for(const value of ['<PathOfBuilding2/>',xml.replaceAll('PathOfBuilding2','PathOfBuilding'),'https://pobb.in/example'])
   await assert.rejects(inspectManaged(value,'xml',{work:'/nonexistent',parentNamespace:'invalid',outerUid:1000}),/INVALID_POB2_IMPORT/);

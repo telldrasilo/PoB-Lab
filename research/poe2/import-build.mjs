@@ -25,7 +25,7 @@ function checkText(value){
   entity.lastIndex=i;if(!entity.test(value))fail();
  }
 }
-function identity(xml){
+function identity(xml,visit){
  const stack=[];let pos=0,root=false,build=null,tree=false,skills=false,declared=false,activeSpec=0;
  const specs=[];
  while(pos<xml.length){
@@ -96,6 +96,7 @@ function identity(xml){
    if(!Object.values(classIds).includes(classId))fail();
    specs.push({treeVersion:attrs.treeVersion,classId});
   }
+  if(visit)visit(stack,name,attrs);
   if(!empty)stack.push(name);
  }
  if(stack.length||!root||!build||!tree||!skills||!specs[activeSpec-1])fail();
@@ -103,7 +104,7 @@ function identity(xml){
  if(selected.classId!==classIds[build.className])fail();
  return {...build,activeSpec,treeVersion:selected.treeVersion};
 }
-export function decodePob2Import(input,format){
+export function decodePob2Import(input,format,visit){
  if(typeof input!=='string'||Buffer.byteLength(input,'utf8')>MAX_IMPORT_INPUT_BYTES||!input.length)fail();
  let xml;
  if(format==='xml'){
@@ -130,7 +131,7 @@ export function decodePob2Import(input,format){
     /<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)||
     /http:\/\/www\.w3\.org\/2001\/XInclude/i.test(xml))fail();
  assertXmlBudget(xml,'INVALID_POB2_IMPORT');
- return {xml,expected:identity(xml)};
+ return {xml,expected:identity(xml,visit)};
 }
 export function assertPob2Identity(expected,info){
  const keys=['game','level','className','targetVersion','autoLevel','activeSpec','treeVersion'];

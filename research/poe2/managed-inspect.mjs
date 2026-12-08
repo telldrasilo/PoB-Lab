@@ -8,7 +8,7 @@ import {constants} from 'node:fs';
 import {lstat,open,readlink} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {decodePob2Import} from './import-build.mjs';
+import {decodeNativeDeclarations,readNativeIdentityRecord,verifyNativeDeclarations} from './native-declarations.mjs';
 import {readInspectionRecord,verifyInspectionIdentity} from './inspection-result.mjs';
 import {readStructureRecord} from './structure-result.mjs';
 import {runInspectionChild} from './inspect-process.mjs';
@@ -73,7 +73,7 @@ async function verifyInput(path,before,bytes){
 // to the supervisor for final byte/source invariance and scratch disposal.
 // An existing input (even the same bytes) refuses; never overwrite/reuse.
 export async function inspectManaged(input,format,{work,parentNamespace,outerUid}){
- const prepared=decodePob2Import(input,format);
+ const prepared=decodeNativeDeclarations(input,format);
  const bytes=Buffer.from(prepared.xml,'utf8');
  await assertPrivateWork(work,parentNamespace,outerUid);
  const stage=join(work,'inspect'),cwd=join(stage,'src');
@@ -97,6 +97,7 @@ export async function inspectManaged(input,format,{work,parentNamespace,outerUid
  await verifyInput(source,before,bytes);
  const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(stdout));
  const structure=readStructureRecord(stdout);
+ const declaredActiveStructure=verifyNativeDeclarations(prepared.declarations,observation,structure,readNativeIdentityRecord(stdout));
  return {game:'poe2',sourceSha256:createHash('sha256').update(bytes).digest('hex'),
-  observation,structure,structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
+  observation,structure,declaredActiveStructure,structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
 }

@@ -115,6 +115,34 @@ function M.capture(b)
   end
   return {1,id(skills.activeSkillSetId),counts,nodes,masteries,groups,equipped,omitted}
 end
+-- Actual identities that distinguish missing item bases or silent gem variant
+-- fallback. Only trusted data identifiers; never emit raw item content.
+function M.nativeIdentity(b)
+  local inventory,groups=array(),array()
+  local seen={}
+  for itemId,item in pairs(b.itemsTab.items) do
+    assert(#inventory<4096 and item.id==itemId and item.base,
+      "R2_ITEM_READBACK")
+    inventory[#inventory+1]=id(itemId)
+    seen[itemId]=true
+  end
+  table.sort(inventory)
+  assert(#b.itemsTab.itemOrderList==#inventory,"R2_ITEM_READBACK")
+  for _, itemId in ipairs(b.itemsTab.itemOrderList) do
+    assert(seen[itemId],"R2_ITEM_READBACK")
+    seen[itemId]=nil
+  end
+  for _, g in ipairs(b.skillsTab.socketGroupList) do
+    assert(#groups<128 and #g.gemList<=32,"R2_GEM_READBACK")
+    local gems=array()
+    for _, gem in ipairs(g.gemList) do
+      local gd=gem.gemData
+      gems[#gems+1]={text(gd and gd.gameId),text(gd and gd.variantId)}
+    end
+    groups[#groups+1]={g.source~=nil,gems}
+  end
+  return {inventory,groups}
+end
 function M.encode(snapshot)
   local result=json.encode(snapshot)
   assert(type(result)=="string" and #result<=256*1024 and not result:find("[\r\n]"),
