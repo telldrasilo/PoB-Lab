@@ -97,6 +97,10 @@ export async function inspectCandidateManaged(input,format,environment){
 }
 async function managed(input,format,{work,parentNamespace,outerUid},operation,sequenceOperations,captureMode){
  const prepared=decodeNativeDeclarations(input,format);
+ // Ascended builds are inspection-only until their mutation invariants pass
+ // independent real tests; no implicit expansion of existing operation scope.
+ if(prepared.declarations.primaryAscendancy!=='NONE'&&(operation!==undefined||sequenceOperations!==undefined||captureMode!==undefined))
+  throw err('POB2_EXPERIMENT_INVALID');
  const sequence=sequenceOperations===undefined?null:prepareSequence(prepared.declarations,sequenceOperations);
  const plan=operation===undefined?null:prepareOperation(prepared.declarations,operation);
  const gemOperation=plan?.operation.type==='set_gem_level';

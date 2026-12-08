@@ -34,7 +34,50 @@ local function text(v)
   end
   return {status="OBSERVED",value=v}
 end
-local contextFields = {"version","targetVersion","tree","class","level","autoLevel","activeSpec",
+-- Resolve the native class-local ascendancy identity, not a saved display
+-- label or the globally indexed numeric fallback used by the loader.
+-- Initial inspection profile excludes secondary, free/granted and multiple
+-- choice ascendancy allocations. Native counts must agree with the nodes.
+local function primaryAscendancy(spec)
+  assert(spec.curSecondaryAscendClassId==nil or spec.curSecondaryAscendClassId==0,
+    "R2_UNEXPECTED_FIXTURE")
+  local id=spec.curAscendClassId
+  assert(type(id)=="number" and id>=0 and id==math.floor(id),"R2_UNEXPECTED_FIXTURE")
+  local class=assert(spec.tree.classes[spec.curClassId],"R2_UNEXPECTED_FIXTURE")
+  assert(class==spec.curClass,"R2_UNEXPECTED_FIXTURE")
+  local selected=assert(class.classes[id],"R2_UNEXPECTED_FIXTURE")
+  assert(selected==spec.curAscendClass,"R2_UNEXPECTED_FIXTURE")
+  local internal="NONE"
+  if id~=0 then
+    internal=selected.internalId
+    assert(type(internal)=="string" and #internal<=80 and internal~="NONE"
+      and internal:match("^[A-Za-z][A-Za-z0-9_]*$"),"R2_UNEXPECTED_FIXTURE")
+    local mapped=assert(spec.tree.internalAscendNameMap[internal],"R2_UNEXPECTED_FIXTURE")
+    assert(mapped.classId==spec.curClassId and mapped.ascendClassId==id
+      and mapped.ascendClass==selected and type(selected.startNodeId)=="number",
+      "R2_UNEXPECTED_FIXTURE")
+    local start=assert(spec.allocNodes[selected.startNodeId],"R2_UNEXPECTED_FIXTURE")
+    assert(start.type=="AscendClassStart" and start.alloc and (start.allocMode or 0)==0,
+      "R2_UNEXPECTED_FIXTURE")
+  end
+  local paid=0
+  for nodeId,node in pairs(spec.allocNodes) do
+    if node.type=="AscendClassStart" then
+      assert(id~=0 and nodeId==selected.startNodeId,"R2_UNEXPECTED_FIXTURE")
+    elseif node.ascendancyName then
+      assert(id~=0 and node.ascendancyName==selected.id and (node.allocMode or 0)==0
+        and not node.isMultipleChoice and not node.isMultipleChoiceOption
+        and node.isFreeAllocate==nil and not node.isGrantedPassive
+        and (node.type=="Normal" or node.type=="Notable" or node.type=="Keystone"),
+        "R2_UNEXPECTED_FIXTURE")
+      paid=paid+1
+    end
+  end
+  local _,asc,secondary=spec:CountAllocNodes()
+  assert(asc==paid and secondary==0,"R2_UNEXPECTED_FIXTURE")
+  return internal
+end
+local contextFields = {"version","targetVersion","tree","class","primaryAscendancy","level","autoLevel","activeSpec",
   "itemSet","configSet","weaponSet","mainGroup","skill","skillPart","enemyLevel",
   "boss","effective","buffs","combat","configuredShock","configuredShockEffect",
   "effectiveShock","enemyFireResist","enemyColdResist","enemyLightningResist","enemyChaosResist"}
@@ -50,6 +93,7 @@ function M.capture(b)
   local boss = cfg.enemyIsBoss
   local context = {
     version=text(launch.versionNumber),targetVersion=text(b.targetVersion),tree=text(b.spec.treeVersion),class=text(b.spec.curClassName),
+    primaryAscendancy=text(primaryAscendancy(b.spec)),
     level=numeric(b.characterLevel),autoLevel=optionalFlag(b.characterLevelAutoMode),
     activeSpec=numeric(b.treeTab.activeSpec),itemSet=numeric(b.itemsTab.activeItemSetId),
     configSet=numeric(b.configTab.activeConfigSetId),

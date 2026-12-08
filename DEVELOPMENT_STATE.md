@@ -409,3 +409,8 @@ This section applies only to `research/poe2-engine` (#44); the historical PoE 1 
 ## PoE 2 research handoff — cold reload and parallel isolation (2026-12-08)
 
 Exact current accepted bounded Linux engine revision `6ad9686f42196e50539f191dff45bdfad5c2df33` job `aa740c94-ee0b-4744-9fe9-e9defb6192cf` PASS. Three fixed independent cold candidate imports and divergent private evidence rejection verified; full REIMPORT/WIN/GUI/LIVE/1.0 remain unverified. Next candidate adds concurrent private roots, one-shot contention, late refusal and cold reload of the concurrent winner. Fresh local `linux-poe2-engine` CI required; resolve actual HEAD and job evidence. See docs/POE2_RESEARCH_ROADMAP.md. PR #43, main, owner Builds, production MCP and other integrations unchanged.
+
+
+## PoE 2 research handoff — primary ascendancy inspection (2026-12-08)
+
+Accepted bounded Linux engine revision `4f2a3298f8c5270c4091548700cc67e3a9c4e123`, job `148379b6-2b3b-4643-869f-d96c25d801d5` PASS; parallel scratch isolation, late refusal and cold reload verified. New candidate adds primary ascendancy inspection and exact class-local ID/paid/start node checks; mutations deliberately refused on ascended imports. Fresh exact CI required. See docs/POE2_RESEARCH_ROADMAP.md. Full REIMPORT/WIN/GUI/LIVE/1.0 remain unqualified. No owner deployment or main merge.

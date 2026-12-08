@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inspectManaged} from './managed-inspect.mjs';
+import {inspectManaged,experimentManaged,sequenceManaged,inspectCandidateManaged} from './managed-inspect.mjs';
 const xml='<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1" ascendancyInternalId="" secondaryAscendClassId="0" nodes="4739,54447"/></Tree><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true"><Gem skillId="SparkPlayer" gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark" level="2" quality="0" enabled="true"/></Skill></SkillSet></Skills><Items activeItemSet="1" useSecondWeaponSet="false"><ItemSet id="1" useSecondWeaponSet="false"/></Items></PathOfBuilding2>';
 test('preflight rejects malformed/cross-game payload before any trusted launch path',async()=>{
  for(const value of ['<PathOfBuilding2/>',xml.replaceAll('PathOfBuilding2','PathOfBuilding'),'https://pobb.in/example'])
@@ -14,4 +14,14 @@ test('valid XML cannot launch without verified isolated environment',async()=>{
 test('never trust a host-root or missing outer identity even with a namespace-looking token',async()=>{
  for(const outerUid of [0,undefined,-1,1.5,'1000'])
   await assert.rejects(inspectManaged(xml,'xml',{work:'/nonexistent',parentNamespace:'net:[123]',outerUid}),/INSPECT_ISOLATION_REQUIRED/);
+});
+
+test('ascended inputs do not silently acquire mutation capability',async()=>{
+ const selected=xml.replace('ascendancyInternalId=""','ascendancyInternalId="Witch1"');
+ const env={work:'/nonexistent',parentNamespace:'invalid',outerUid:1000};
+ await assert.rejects(inspectManaged(selected,'xml',env),/INSPECT_ISOLATION_REQUIRED/);
+ const op={type:'allocate_passive',nodeId:18845};
+ await assert.rejects(experimentManaged(selected,'xml',env,op),/POB2_EXPERIMENT_INVALID/);
+ await assert.rejects(inspectCandidateManaged(selected,'xml',env),/POB2_EXPERIMENT_INVALID/);
+ await assert.rejects(sequenceManaged(selected,'xml',env,[op,{type:'refund_passive',nodeId:18845}]),/POB2_EXPERIMENT_INVALID/);
 });

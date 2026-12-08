@@ -16,12 +16,12 @@ export const OBSERVATION_FIELDS=Object.freeze([
  'LifeCost','LifePerSecondCost','ESCost','ESPerSecondCost','CurrentShock'
 ]);
 export const OBSERVATION_CONTEXT_FIELDS=Object.freeze([
- 'version','targetVersion','tree','class','level','autoLevel','activeSpec','itemSet','configSet',
+ 'version','targetVersion','tree','class','primaryAscendancy','level','autoLevel','activeSpec','itemSet','configSet',
  'weaponSet','mainGroup','skill','skillPart','enemyLevel','boss','effective','buffs','combat',
  'configuredShock','configuredShockEffect','effectiveShock','enemyFireResist','enemyColdResist',
  'enemyLightningResist','enemyChaosResist'
 ]);
-const textFields=new Set(['version','targetVersion','tree','class','skill','boss']);
+const textFields=new Set(['version','targetVersion','tree','class','primaryAscendancy','skill','boss']);
 const flags=new Set(['autoLevel','effective','buffs','combat','configuredShock','effectiveShock']);
 const classes=new Set(['Ranger','Huntress','Warrior','Mercenary','Druid','Witch','Sorceress','Monk']);
 const reason=new Set(['MISSING','INVALID_TYPE','NONFINITE']);
@@ -61,7 +61,7 @@ export function readInspectionRecord(stdout,kind='actual'){
  for(const name of OBSERVATION_FIELDS)stats[name]=readField(parts[index++],name,'number');
  const v=name=>context[name].value;
  if(v('version')!=='0.23.1'||v('targetVersion')!=='0_1'||!/^0_[1-5]$/.test(v('tree')??'')||
-  !classes.has(v('class'))||!Number.isInteger(v('level'))||v('level')<1||v('level')>100||
+  !classes.has(v('class'))||!/^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(v('primaryAscendancy')??'')||!Number.isInteger(v('level'))||v('level')<1||v('level')>100||
   typeof v('autoLevel')!=='boolean'||!Number.isInteger(v('activeSpec'))||v('activeSpec')<1||v('activeSpec')>30||
   ![1,2].includes(v('weaponSet'))||typeof v('skill')!=='string'||
   (v('boss')!==null&&!['None','Boss','Pinnacle','Uber'].includes(v('boss')))||

@@ -66,8 +66,12 @@ export function decodeNativeDeclarations(input,format){
    if(spec!==null)unsupported(); // initial profile: one spec, one set of each kind
    // A new spec can have no initialized secondary class. Native Save
    // writes tostring(nil); the actual engine readback also checks none.
-   if(a.ascendancyInternalId!==''||!['0','nil'].includes(a.secondaryAscendClassId))unsupported();
-   spec={nodes:ids(a.nodes),masteries:masteryPairs(a.masteryEffects)};
+   if(typeof a.ascendancyInternalId!=='string'||a.ascendancyInternalId==='NONE'||
+    (a.ascendancyInternalId!==''&&!/^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(a.ascendancyInternalId))||
+    !['0','nil'].includes(a.secondaryAscendClassId))unsupported();
+   // Only the engine's actual class-local identity can establish membership.
+   // Legacy numeric fallback is never authority for a mismatching modern ID.
+   spec={primaryAscendancy:a.ascendancyInternalId||'NONE',nodes:ids(a.nodes),masteries:masteryPairs(a.masteryEffects)};
   }else if(path==='PathOfBuilding2/Tree/Spec'&&(name==='WeaponSet1'||name==='WeaponSet2')){
    if(modeSections.has(name))unsupported();modeSections.add(name);
    for(const n of ids(a.nodes)){
@@ -125,7 +129,7 @@ export function decodeNativeDeclarations(input,format){
   spec.masteries.some(([n])=>!spec.nodes.includes(n)))unsupported('TREE');
  if([...equipped.values()].some(n=>!inventory.has(n)))unsupported('ITEM');
  return {...decoded,declarations:{mainGroup,skillSet,itemSet,weaponSet,
-  nodes:spec.nodes.map(n=>[n,modes.get(n)??0]),masteries:spec.masteries,groups,
+  primaryAscendancy:spec.primaryAscendancy,nodes:spec.nodes.map(n=>[n,modes.get(n)??0]),masteries:spec.masteries,groups,
   inventory:sorted(inventory),equipped:Object.fromEntries([...equipped].sort((a,b)=>a[0].localeCompare(b[0])))}};
 }
 // Auxiliary native identities only, not user-supplied labels or raw item text.
@@ -159,7 +163,8 @@ export function verifyNativeDeclarations(expected,observation,structure,native){
   structure.omittedOccupiedSlots!==0)mismatch('SELECTION');
  // Native Save includes all non-free/non-granted allocated nodes; the initial
  // profile explicitly refuses any free/granted state rather than dropping it.
- if(structure.tree.allocatedNodes.some(n=>n.free||n.granted)||
+ if(value('primaryAscendancy')!==expected.primaryAscendancy||
+  structure.tree.allocatedNodes.some(n=>n.free||n.granted)||
   !isDeepStrictEqual(structure.tree.allocatedNodes.map(n=>[n.nodeId,n.mode]),expected.nodes)||
   !isDeepStrictEqual(structure.tree.masterySelections.map(n=>[n.nodeId,n.effectId]),expected.masteries))mismatch('TREE');
  if(!isDeepStrictEqual(native.inventory,expected.inventory)||

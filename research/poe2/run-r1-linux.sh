@@ -66,6 +66,10 @@ for trial in 1 2; do
         cp -- "$stage/src/$name" "$work/$name"
       done
     done
+    for name in primary-ascendancy.xml primary-ascendancy-expected.txt; do
+      [[ -f "$stage/src/$name" && ! -L "$stage/src/$name" ]]
+      cp -- "$stage/src/$name" "$work/$name"
+    done
     # Decode the real engine's XML through the exact proposed share-code preflight.
     # Original bytes remain unchanged; only the decoded copies enter trial 2.
     offline timeout --kill-after=5 30 "$node" --input-type=module - "$root" "$work" <<'JS'
@@ -89,7 +93,7 @@ done
 # Separate fresh managed inspection processes for the original R2 and a
 # controlled before/after attack pair. The trusted supervisor selects fixed
 # synthetic fixtures, never an external path or arbitrary command.
-for fixture in r2 weak strong bad-node bad-variant bad-item gem-level gem-illegal passive-allocate passive-refund passive-refuse equipment-replace equipment-illegal new-weapon new-weapon-roll new-weapon-requirement rare-weapon rare-weapon-roll rare-weapon-ilvl sequence-apply sequence-refuse sequence-restore sequence-weapon sequence-rare reimport-sequence-apply reimport-sequence-weapon reimport-sequence-rare reimport-divergent; do
+for fixture in r2 weak strong bad-node bad-variant bad-item gem-level gem-illegal passive-allocate passive-refund passive-refuse equipment-replace equipment-illegal new-weapon new-weapon-roll new-weapon-requirement rare-weapon rare-weapon-roll rare-weapon-ilvl sequence-apply sequence-refuse sequence-restore sequence-weapon sequence-rare reimport-sequence-apply reimport-sequence-weapon reimport-sequence-rare reimport-divergent ascendancy ascendancy-unknown ascendancy-cross; do
   stage="$work/inspect"
   mkdir "$stage"
   git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
@@ -102,6 +106,8 @@ for fixture in r2 weak strong bad-node bad-variant bad-item gem-level gem-illega
   elif [[ $fixture == equipment-replace ]]; then source="$work/compare-strong.xml"
   elif [[ $fixture == equipment-illegal ]]; then source="$work/equipment-illegal.xml"
   elif [[ $fixture == new-weapon* || $fixture == rare-weapon* || $fixture == sequence-weapon || $fixture == sequence-rare ]]; then source="$work/compare-weak.xml"
+  elif [[ $fixture == ascendancy ]]; then source="$work/primary-ascendancy.xml"
+  elif [[ $fixture == ascendancy-* ]]; then source="$work/$fixture.xml"
   elif [[ $fixture == reimport-divergent ]]; then source="$work/candidate-divergent.xml"
   elif [[ $fixture == reimport-sequence-* ]]; then source="$work/candidate-${fixture#reimport-}.xml"
   else source="$work/compare-$fixture.xml"; fi

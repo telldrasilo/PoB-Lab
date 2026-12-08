@@ -7,7 +7,7 @@ import {makeNativeNegative} from './native-negative-fixtures.mjs';
 const xml='<PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1" ascendancyInternalId="" secondaryAscendClassId="0" nodes="54447,4739"><WeaponSet2 nodes="4739"/><Sockets/><Overrides><AttributeOverride strNodes="" dexNodes="" intNodes=""/></Overrides></Spec></Tree><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="nil"><Gem skillId="SparkPlayer" gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark" level="2" quality="0" enabled="true"/></Skill></SkillSet></Skills><Items activeItemSet="1" useSecondWeaponSet="false"><Item id="1">synthetic item</Item><Item id="2">synthetic unequipped item</Item><ItemSet id="1" useSecondWeaponSet="false"><Slot name="Amulet" itemId="1"/><Slot name="Ring 1" itemId="0"/></ItemSet></Items></PathOfBuilding2>';
 const parsed=()=>decodeNativeDeclarations(xml,'xml').declarations;
 const native={inventory:[1,2],groups:[[false,[['Metadata/Items/Gems/SkillGemSpark','Spark']]]]};
-const observation={context:Object.fromEntries(Object.entries({mainGroup:1,itemSet:1,weaponSet:1}).map(([k,value])=>[k,{status:'OBSERVED',value}]))};
+const observation={context:Object.fromEntries(Object.entries({mainGroup:1,itemSet:1,weaponSet:1,primaryAscendancy:'NONE'}).map(([k,value])=>[k,{status:'OBSERVED',value}]))};
 const structure={activeSkillSet:1,omittedOccupiedSlots:0,tree:{allocatedNodes:[{nodeId:4739,mode:2},{nodeId:54447,mode:0}],masterySelections:[]},
  equipped:[{slot:'Amulet',itemId:1,base:'Bloodstone Amulet',type:'Amulet'}],
  skillGroups:[{enabled:true,mainActiveSkill:1,slot:null,slotKind:'UNBOUND',gems:[{effectId:'SparkPlayer',name:'Spark',level:2,quality:0,enabled:true}]}]};
@@ -36,6 +36,21 @@ test('detect silent dropped nodes, wrong modes, fallback gem variant, lost inven
   (s,n)=>s.skillGroups[0].gems[0].enabled=false,(s,n)=>s.omittedOccupiedSlots=1]){
   const s=structuredClone(structure),n=structuredClone(native);change(s,n);
   assert.throws(()=>verifyNativeDeclarations(parsed(),observation,s,n),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ }
+});
+test('primary ascendancy declarations must match actual class-local readback; reject malformed IDs',()=>{
+ const selected=decodeNativeDeclarations(xml.replace('ascendancyInternalId=""','ascendancyInternalId="Witch1"'),'xml').declarations;
+ assert.equal(selected.primaryAscendancy,'Witch1');
+ const observed=structuredClone(observation);
+ observed.context.primaryAscendancy.value='Witch1';
+ assert.equal(verifyNativeDeclarations(selected,observed,structure,native),'VERIFIED_NATIVE_ACTIVE_SUBSET');
+ for(const id of ['NONE','Witch2','Ranger1','UnknownAscendancy']){
+  observed.context.primaryAscendancy.value=id;
+  assert.throws(()=>verifyNativeDeclarations(selected,observed,structure,native),e=>
+   e.message==='POB2_IMPORT_STRUCTURE_MISMATCH'&&e.component==='TREE');
+ }
+ for(const id of ['NONE','Witch 1','Ranger/1','a'.repeat(81)]){
+  assert.throws(()=>decodeNativeDeclarations(xml.replace('ascendancyInternalId=""','ascendancyInternalId="'+id+'"'),'xml'),/POB2_NATIVE_STRUCTURE_UNSUPPORTED/);
  }
 });
 test('strict auxiliary record bounds and identity types',()=>{

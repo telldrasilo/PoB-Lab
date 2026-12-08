@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readInspectionRecord,verifyInspectionIdentity,verifySyntheticInspection} from './inspection-result.mjs';
 import {compareObservedInspections} from './compare-inspections.mjs';
 
-const ctx='version=0.23.1|targetVersion=0_1|tree=0_5|class=Witch|level=20|autoLevel=false|activeSpec=1|itemSet=1|configSet=1|weaponSet=1|mainGroup=1|skill=Spark|skillPart=!MISSING|enemyLevel=20|boss=None|effective=true|buffs=true|combat=true|configuredShock=false|configuredShockEffect=!MISSING|effectiveShock=false|enemyFireResist=0|enemyColdResist=0|enemyLightningResist=0|enemyChaosResist=0';
+const ctx='version=0.23.1|targetVersion=0_1|tree=0_5|class=Witch|primaryAscendancy=NONE|level=20|autoLevel=false|activeSpec=1|itemSet=1|configSet=1|weaponSet=1|mainGroup=1|skill=Spark|skillPart=!MISSING|enemyLevel=20|boss=None|effective=true|buffs=true|combat=true|configuredShock=false|configuredShockEffect=!MISSING|effectiveShock=false|enemyFireResist=0|enemyColdResist=0|enemyLightningResist=0|enemyChaosResist=0';
 const stats='Life=300|LifeUnreserved=300|Mana=100|ManaUnreserved=100|EnergyShield=0|Spirit=10|SpiritReserved=10|SpiritUnreserved=-20|Str=10|Dex=10|Int=20|Armour=0|Evasion=0|EvadeChance=0|BlockChance=0|SpellBlockChance=0|FireResist=-60|ColdResist=-60|LightningResist=-60|ChaosResist=0|PhysicalMaximumHitTaken=300|FireMaximumHitTaken=187|ColdMaximumHitTaken=187|LightningMaximumHitTaken=187|ChaosMaximumHitTaken=300|TotalEHP=!NONFINITE|NetLifeRegen=-1.5|NetManaRegen=2.1e+1|NetEnergyShieldRegen=!MISSING|TotalDPS=12.5|AverageDamage=8|Speed=1.5|HitChance=100|ManaCost=5|ManaPerSecondCost=7.5|LifeCost=0|LifePerSecondCost=!MISSING|ESCost=!INVALID_TYPE|ESPerSecondCost=!MISSING|CurrentShock=0';
 const row='POB2_INSPECT_V1\tpoe2|'+ctx+'|'+stats;
 const expected=row.replace('POB2_INSPECT_V1','POB2_INSPECT_EXPECTED_V1');
@@ -70,6 +70,14 @@ test('different enemy or skill set suppresses deltas; structural change remains 
  assert.equal(c.stats,null);assert.equal(c.structure.equipment[0].key,'Amulet');
  b.observation=a.observation;b.structure.activeSkillSet=2;
  assert.deepEqual(compareObservedInspections(a,b).context.differences,['activeSkillSet']);
+});
+test('different actual primary ascendancy is a different calculation context',()=>{
+ const a=inspected(),b=inspected(row.replace('primaryAscendancy=NONE','primaryAscendancy=Witch1'));
+ const c=compareObservedInspections(a,b);
+ assert.deepEqual(c.context.differences,['primaryAscendancy']);
+ assert.equal(c.stats,null);
+ for(const invalid of ['!MISSING','Witch 1','bad/value',''])assert.throws(
+  ()=>readInspectionRecord(row.replace('primaryAscendancy=NONE','primaryAscendancy='+invalid)),/SMOKE_/);
 });
 test('invalid provenance, missing field and nonfinite fabricated value refuse',()=>{
  const a=inspected();

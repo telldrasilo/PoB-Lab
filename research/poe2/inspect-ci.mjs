@@ -32,8 +32,44 @@ const safeCodes=new Set(['POB2_CANDIDATE_INVALID','POB2_CANDIDATE_REIMPORT_MISMA
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
- if(fixture.startsWith('reimport-')){
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent','ascendancy','ascendancy-unknown','ascendancy-cross'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture.startsWith('ascendancy')){
+  const original=await readFile(join(work,'primary-ascendancy.xml'));
+  const encode=bytes=>deflateSync(bytes).toString('base64url');
+  const expected=await readFile(join(work,'primary-ascendancy-expected.txt'),'utf8');
+  const baseline=decodeNativeDeclarations(encode(original),'code').declarations;
+  if(baseline.primaryAscendancy!=='Witch1')throw Error('R2_UNEXPECTED_FIXTURE');
+  let bytes=original;
+  if(fixture!=='ascendancy'){
+   // Keep the valid legacy numeric attribute, but declare a contradictory
+   // modern ID. Both unknown and other-class IDs must be rejected even
+   // when PoB's native fallback loads an otherwise valid build.
+   const xml=original.toString('utf8'),attribute='ascendancyInternalId="Witch1"';
+   if(xml.split(attribute).length!==2)throw Error('R2_UNEXPECTED_FIXTURE');
+   const id=fixture==='ascendancy-cross'?'Ranger1':'UnknownAscendancy';
+   bytes=Buffer.from(xml.replace(attribute,'ascendancyInternalId="'+id+'"'),'utf8');
+   if(!isDeepStrictEqual(decodeNativeDeclarations(encode(bytes),'code').declarations,
+    {...baseline,primaryAscendancy:id}))throw Error('R2_UNEXPECTED_FIXTURE');
+   await writeFile(join(work,fixture+'.xml'),bytes,{flag:'wx',mode:0o600});
+  }
+  if(fixture==='ascendancy'){
+   const result=await inspectManaged(encode(bytes),'code',{work,parentNamespace,outerUid});
+   const verified=verifySyntheticObservation(bytes,readInspectionRecord(expected,'expected'),result.observation);
+   verifySyntheticStructureValue(readStructureRecord(expected,'expected'),result.structure);
+   if(result.sourceSha256!==verified.sourceSha256||result.observation.context.primaryAscendancy.value!=='Witch1'||
+    result.structure.tree.counts.ascendancy!==1||result.structure.tree.counts.secondaryAscendancy!==0||
+    result.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET')throw Error('R2_UNEXPECTED_FIXTURE');
+  }else{
+   let error;
+   try{await inspectManaged(encode(bytes),'code',{work,parentNamespace,outerUid});}
+   catch(e){error=e;}
+   if(error?.message!=='POB2_IMPORT_STRUCTURE_MISMATCH'||error.component!=='TREE'){
+    if(error)throw error;
+    throw Error('R2_EXPECTED_REJECTION');
+   }
+  }
+  console.log('POB2_PRIMARY_ASCENDANCY_PASS '+fixture);
+ }else if(fixture.startsWith('reimport-')){
   const divergent=fixture==='reimport-divergent';
   const base=divergent?'sequence-rare':fixture.slice('reimport-'.length);
   const bytes=await readFile(join(work,'candidate-'+base+'.xml'));
