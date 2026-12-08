@@ -12,6 +12,7 @@ import {decodeNativeDeclarations,readNativeIdentityRecord,verifyNativeDeclaratio
 import {readInspectionRecord,verifyInspectionIdentity} from './inspection-result.mjs';
 import {readStructureRecord} from './structure-result.mjs';
 import {runInspectionChild} from './inspect-process.mjs';
+import {prepareGemExperiment,readExperimentOutcome,verifyGemExperiment} from './gem-experiment.mjs';
 import {protectedReadFlags,sameFileSnapshot} from '../../src/file-identity.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const err=code=>Error(code);
@@ -72,8 +73,16 @@ async function verifyInput(path,before,bytes){
 // One-shot per trusted prepared snapshot. Deliberately leaves the fixed input
 // to the supervisor for final byte/source invariance and scratch disposal.
 // An existing input (even the same bytes) refuses; never overwrite/reuse.
-export async function inspectManaged(input,format,{work,parentNamespace,outerUid}){
+export async function inspectManaged(input,format,environment){
+ return managed(input,format,environment,undefined);
+}
+export async function experimentManaged(input,format,environment,operation){
+ if(operation===undefined)throw err('POB2_EXPERIMENT_INVALID');
+ return managed(input,format,environment,operation);
+}
+async function managed(input,format,{work,parentNamespace,outerUid},operation){
  const prepared=decodeNativeDeclarations(input,format);
+ const plan=operation===undefined?null:prepareGemExperiment(prepared.declarations,operation);
  const bytes=Buffer.from(prepared.xml,'utf8');
  await assertPrivateWork(work,parentNamespace,outerUid);
  const stage=join(work,'inspect'),cwd=join(stage,'src');
@@ -85,6 +94,7 @@ export async function inspectManaged(input,format,{work,parentNamespace,outerUid
    join(stage,'runtime','lua','?','init.lua')].join(';'),
   LUA_CPATH:join(work,'modules','?.so'),LUA_INIT:'@'+join(root,'scripts','lua','headless-compat.lua')
  };
+ if(plan)env.POB2_GEM_LEVEL_EXPERIMENT=JSON.stringify(plan.wire);
  let stdout;
  try{stdout=await runInspectionChild(join(work,'jit','src','luajit'),
   [join(root,'research','poe2','inspect-once.lua')],{cwd,env});}
@@ -95,9 +105,17 @@ export async function inspectManaged(input,format,{work,parentNamespace,outerUid
   throw e;
  }
  await verifyInput(source,before,bytes);
- const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(stdout));
- const structure=readStructureRecord(stdout);
- const declaredActiveStructure=verifyNativeDeclarations(prepared.declarations,observation,structure,readNativeIdentityRecord(stdout));
- return {game:'poe2',sourceSha256:createHash('sha256').update(bytes).digest('hex'),
-  observation,structure,declaredActiveStructure,structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
+ const sourceSha256=createHash('sha256').update(bytes).digest('hex');
+ const read=(kind,declarations)=>{
+  const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(stdout,kind));
+  const structure=readStructureRecord(stdout,kind);
+  const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,readNativeIdentityRecord(stdout,kind));
+  return {game:'poe2',sourceSha256,observation,structure,declaredActiveStructure,
+   structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
+ };
+ if(!plan)return read('actual',prepared.declarations);
+ const before=read('expected',prepared.declarations);
+ const outcome=readExperimentOutcome(stdout);
+ const after=read('actual',outcome.status==='APPLIED'?plan.expected:prepared.declarations);
+ return verifyGemExperiment(plan,before,after,outcome);
 }

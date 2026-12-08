@@ -4,20 +4,40 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {isDeepStrictEqual} from 'node:util';
 import {join} from 'node:path';
 import {deflateSync} from 'node:zlib';
-import {inspectManaged} from './managed-inspect.mjs';
+import {inspectManaged,experimentManaged} from './managed-inspect.mjs';
 import {readInspectionRecord,verifySyntheticObservation} from './inspection-result.mjs';
 import {readStructureRecord,verifySyntheticStructureValue} from './structure-result.mjs';
 import {makeNativeNegative} from './native-negative-fixtures.mjs';
 const [work,parentNamespace,outerUidArg,fixture="r2",...extra]=process.argv.slice(2);
 const outerUid=Number(outerUidArg);
-const safeCodes=new Set(['R2_UNEXPECTED_FIXTURE','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH','R2_GEM_READBACK','R2_ITEM_READBACK','R2_MUTATION_RELOAD_MISMATCH','R2_EXPECTED_REJECTION','INVALID_POB2_IMPORT','INSPECT_ISOLATION_REQUIRED','INSPECT_SOURCE_UNSAFE','INSPECT_SOURCE_CHANGED',
+const safeCodes=new Set(['POB2_EXPERIMENT_INVALID','POB2_EXPERIMENT_MISMATCH','R2_UNEXPECTED_FIXTURE','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH','R2_GEM_READBACK','R2_ITEM_READBACK','R2_MUTATION_RELOAD_MISMATCH','R2_EXPECTED_REJECTION','INVALID_POB2_IMPORT','INSPECT_ISOLATION_REQUIRED','INSPECT_SOURCE_UNSAFE','INSPECT_SOURCE_CHANGED',
  'INSPECT_ENGINE_FAILED','INSPECT_SPAWN_FAILED','INSPECT_TIMEOUT','INSPECT_OUTPUT_LIMIT','INSPECT_CLOSE_UNCONFIRMED',
  'INSPECT_INVALID_UTF8','INSPECT_STREAM_FAILED','SMOKE_RECORD_INVALID','SMOKE_MARKER_COUNT','SMOKE_OUTPUT_LIMIT',
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
- if(fixture.startsWith('bad-')){
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture.startsWith('gem-')){
+  const bytes=await readFile(join(work,'r2-synthetic.xml'));
+  const code=deflateSync(bytes).toString('base64url');
+  const expected=await readFile(join(work,'out1'),'utf8');
+  const operation={type:'set_gem_level',groupIndex:1,gemIndex:1,effectId:'SparkPlayer',
+   expectedLevel:2,level:fixture==='gem-level'?3:20};
+  const result=await experimentManaged(code,'code',{work,parentNamespace,outerUid},operation);
+  const verified=verifySyntheticObservation(bytes,readInspectionRecord(expected,'expected'),result.before.observation);
+  verifySyntheticStructureValue(readStructureRecord(expected,'expected'),result.before.structure);
+  if(result.before.sourceSha256!==verified.sourceSha256||result.candidatePersistence!=='NOT_PERFORMED')
+   throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  if(fixture==='gem-level'){
+   const c=result.comparison;
+   if(result.status!=='APPLIED'||result.reason!==null||c.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||
+    !(c.stats.TotalDPS.absolute>0)||!(c.stats.ManaCost.absolute>0)||
+    c.stats.Life.absolute!==0||c.structure.nodes.length!==0||c.structure.equipment.length!==0||
+    c.structure.skillGroups.length!==1)throw Error('R2_GEM_READBACK');
+  }else if(result.status!=='REJECTED'||result.reason!=='R2_GEM_REQUIREMENT'||
+    !isDeepStrictEqual(result.before,result.after))throw Error('R2_EXPECTED_REJECTION');
+  console.log('POB2_MANAGED_GEM_EXPERIMENT_PASS '+fixture);
+ }else if(fixture.startsWith('bad-')){
   const original=await readFile(join(work,'r2-synthetic.xml'),'utf8');
   const negative=makeNativeNegative(original,fixture);
   await writeFile(join(work,fixture+'-synthetic.xml'),negative.xml,{flag:'wx',mode:0o600});

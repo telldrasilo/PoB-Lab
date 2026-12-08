@@ -2,7 +2,8 @@
 -- Internal one-shot engine entrypoint, not a registered MCP tool.
 -- Trusted parent MUST preflight XML, use a disposable offline source snapshot,
 -- provide the fixed regular input file, bound the child and verify readback.
--- No arbitrary path/URL, no edit, no SaveDB, no raw input echo.
+-- No arbitrary path/URL, SaveDB or raw input echo. Optional bounded native
+-- gem experiment is selected only by the trusted internal parent.
 local function phase(name)
   io.stderr:write("POB_CI_PHASE ENGINE_PHASE_",name,"\n")
   io.stderr:flush()
@@ -20,9 +21,21 @@ assert(#bytes > 0 and #bytes <= 5*1024*1024,"INVALID_SYNTHETIC_XML")
 loadBuildFromXML(bytes,"isolated-inspect")
 assert(main.mode == "BUILD" and not launch.promptMsg and build.targetVersion,
   "BUILD_NOT_READY: INSPECT_IMPORT")
-local snapshot = observation.capture(build)
+local wire=os.getenv("POB2_GEM_LEVEL_EXPERIMENT")
+local function emit(inspectionMarker,structureMarker,nativeMarker)
+  local snapshot=observation.capture(build)
+  local structuralSnapshot=structure.encode(structure.capture(build))
+  local nativeSnapshot=structure.encode(structure.nativeIdentity(build))
+  io.write(inspectionMarker,"\t",observation.key(snapshot),"\n")
+  io.write(structureMarker,"\t",structuralSnapshot,"\n")
+  io.write(nativeMarker,"\t",nativeSnapshot,"\n")
+end
+if wire then
+  emit("POB2_INSPECT_EXPECTED_V1","POB2_STRUCTURE_EXPECTED_V1","POB2_DECLARATIONS_BEFORE_V1")
+  local operations=dofile(scriptDir .. "r2-operations.lua")
+  local experiment=dofile(scriptDir .. "gem-experiment.lua")
+  local status,reason=experiment.run(build,wire,operations,observation,structure)
+  io.write("POB2_EXPERIMENT_V1\t",status,"\t",reason,"\n")
+end
 phase("EVIDENCE")
-local structuralSnapshot = structure.encode(structure.capture(build))
-io.write("POB2_INSPECT_V1\t",observation.key(snapshot),"\n")
-io.write("POB2_STRUCTURE_V1\t",structuralSnapshot,"\n")
-io.write("POB2_DECLARATIONS_V1\t",structure.encode(structure.nativeIdentity(build)),"\n")
+emit("POB2_INSPECT_V1","POB2_STRUCTURE_V1","POB2_DECLARATIONS_V1")

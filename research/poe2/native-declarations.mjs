@@ -129,10 +129,12 @@ export function decodeNativeDeclarations(input,format){
   inventory:sorted(inventory),equipped:Object.fromEntries([...equipped].sort((a,b)=>a[0].localeCompare(b[0])))}};
 }
 // Auxiliary native identities only, not user-supplied labels or raw item text.
-export function readNativeIdentityRecord(stdout){
+export function readNativeIdentityRecord(stdout,kind='actual'){
  if(typeof stdout!=='string'||Buffer.byteLength(stdout)>1024*1024)throw Error('SMOKE_OUTPUT_LIMIT');
- const marker='POB2_DECLARATIONS_V1\t';
- const rows=stdout.split(/\r?\n/).filter(x=>x.startsWith('POB2_DECLARATIONS_V1'));
+ const prefix=kind==='actual'?'POB2_DECLARATIONS_V1':kind==='expected'?'POB2_DECLARATIONS_BEFORE_V1':null;
+ if(!prefix)mismatch();
+ const marker=prefix+'\t';
+ const rows=stdout.split(/\r?\n/).filter(x=>x.startsWith(prefix));
  if(rows.length!==1||!rows[0].startsWith(marker)||Buffer.byteLength(rows[0])>256*1024)mismatch();
  let wire;
  try{wire=JSON.parse(rows[0].slice(marker.length));}catch{mismatch();}
