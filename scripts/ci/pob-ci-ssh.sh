@@ -5,6 +5,15 @@ set -euo pipefail
 umask 077
 export PATH=/usr/local/bin:/usr/bin:/bin
 [[ $(id -un) == pobrunner && $(id -u) != 0 ]] || exit 77
+# Readiness is not a test result. No build, checkout or privileged operation.
+if [[ ${SSH_ORIGINAL_COMMAND:-} == probe ]]; then
+  for tool in node git timeout flock tar; do
+    command -v "$tool" >/dev/null || { echo 'POB_CI_PROBE_MISSING_COMPONENT'; exit 78; }
+  done
+  node -e 'const [m,n]=process.versions.node.split(".").map(Number);if(m<22||(m===22&&n<13))process.exit(1)' || { echo 'POB_CI_PROBE_NODE_VERSION'; exit 78; }
+  printf 'POB_CI_PROBE_OK pobrunner\n'
+  exit 0
+fi
 [[ ${SSH_ORIGINAL_COMMAND:-} =~ ^run\ (linux-offline|linux-poe2-engine)\ ([a-f0-9]{40})$ ]] || exit 64
 recipe=${BASH_REMATCH[1]}
 revision=${BASH_REMATCH[2]}
