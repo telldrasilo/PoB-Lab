@@ -93,8 +93,17 @@ function M.craft(item,plan)
   item.crafted=true
   item.affixLimit=6
   item.itemLevel=plan.ilvl
-  item.prefixes={{modId=plan.prefix.modId,range=plan.prefix.range}}
-  item.suffixes={{modId=plan.suffix.modId,range=plan.suffix.range}}
+  -- Pinned Item.lua:1711-1715 assumes each affix slot already exists.
+  -- If missing, Craft writes list[i] but dereferences its stale local
+  -- affix (nil). ParseRaw:1313-1329 normally prepopulates these slots
+  -- for a crafted rare item. We constructed a normal item, so mirror
+  -- that exact native slot initialization before invoking Craft.
+  local function initializedSlots(selected)
+    return {{modId=selected.modId,range=selected.range},
+      {modId="None"},{modId="None"}}
+  end
+  item.prefixes=initializedSlots(plan.prefix)
+  item.suffixes=initializedSlots(plan.suffix)
   local ok=pcall(item.Craft,item)
   assert(ok,"R2_ITEM_FIXTURE")
   M.verify(item,plan)
