@@ -404,3 +404,8 @@ Owner chose GPL-3.0-only; license, notices and metadata from 3e8ae63 retained. T
 ## Isolated PoE 2 research handoff — 2026-12-08
 
 This section applies only to `research/poe2-engine` (#44); the historical PoE 1 release material above remains unchanged. Current actual PoE 1 integration draft #43 is independent. See [PoE 2 research roadmap](docs/POE2_RESEARCH_ROADMAP.md) for precise research scope and evidence. Last accepted bounded Linux engine research revision `ed36e98d4bc44bb250976b2a3a6235274afb148c`, local job `428cf3fb-8e39-421e-aa11-dcb27004c2bc` PASS: ordered 2–4-operation experiments and prior tests including rare weapon. Next candidate adds private synthetic scratch native export and independent cold reimport; fresh local CI required. Resolve actual HEAD and job evidence at entry. No full arbitrary-input/REIMPORT/WIN/GUI/LIVE/1.0, installed MCP, public persistence, main merge, pin or deployment claim. Next action: verify fixed cold reload and divergent evidence rejection, then address actual remaining R3 blockers.
+
+
+## PoE 2 research handoff — cold reload and parallel isolation (2026-12-08)
+
+Exact current accepted bounded Linux engine revision `6ad9686f42196e50539f191dff45bdfad5c2df33` job `aa740c94-ee0b-4744-9fe9-e9defb6192cf` PASS. Three fixed independent cold candidate imports and divergent private evidence rejection verified; full REIMPORT/WIN/GUI/LIVE/1.0 remain unverified. Next candidate adds concurrent private roots, one-shot contention, late refusal and cold reload of the concurrent winner. Fresh local `linux-poe2-engine` CI required; resolve actual HEAD and job evidence. See docs/POE2_RESEARCH_ROADMAP.md. PR #43, main, owner Builds, production MCP and other integrations unchanged.

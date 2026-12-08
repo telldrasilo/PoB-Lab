@@ -33,3 +33,17 @@ test('only one exact allowlisted child assertion marker survives failure sanitiz
   'prefix '+valid])
   await assert.rejects(failure(marker),e=>e.message==='INSPECT_ENGINE_FAILED'&&e.diagnostic===null);
 });
+
+test('concurrent actual children isolate partial failure output from successful response',async()=>{
+ const outcomes=await Promise.allSettled([
+  run("process.stdout.write('discarded partial output');process.stderr.write('POB_CI_PHASE ENGINE_PHASE_IMPORT\\nprivate diagnostic');process.exitCode=1",{timeoutMs:10000}),
+  run("process.stdout.write('independent success')",{timeoutMs:10000})
+ ]);
+ assert.equal(outcomes[0].status,'rejected');
+ assert.equal(outcomes[0].reason.message,'INSPECT_ENGINE_FAILED');
+ assert.equal(outcomes[0].reason.phase,'ENGINE_PHASE_IMPORT');
+ assert(!String(outcomes[0].reason).includes('discarded partial output'));
+ assert(!String(outcomes[0].reason).includes('private diagnostic'));
+ assert.deepEqual(outcomes[1],{status:'fulfilled',value:'independent success'});
+ assert.equal(await run("process.stdout.write('fresh after parallel failure')"),'fresh after parallel failure');
+});

@@ -109,6 +109,24 @@ for fixture in r2 weak strong bad-node bad-variant bad-item gem-level gem-illega
   git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
   rm -rf -- "$stage"
 done
+# R3: parallel requests with separate archived roots, one-shot contention,
+# rejected temporary mutation and cold reload of the actual concurrent winner.
+for name in accepted refused reload; do
+  parallel="$work/parallel-$name"
+  mkdir "$parallel"
+  mkdir -p "$parallel/inspect" "$parallel/home" "$parallel/tmp" "$parallel/jit/src" "$parallel/modules"
+  git -C "$work/pob" archive "$pob" | tar -xf - -C "$parallel/inspect"
+  cp -- "$cli" "$parallel/jit/src/luajit"
+  cp -- "$work/modules/lua-utf8.so" "$parallel/modules/lua-utf8.so"
+done
+(
+  ulimit -f 2048
+  offline timeout --kill-after=5 200 "$node" "$root/research/poe2/inspect-isolation-ci.mjs" "$work" "$offline_parent" "$(id -u)"
+) || { echo 'PoE2 parallel isolation failed; no PASS' >&2; exit 1; }
+for name in accepted refused reload; do
+  parallel="$work/parallel-$name"
+  git --git-dir="$work/pob/.git" --work-tree="$parallel/inspect" diff --quiet HEAD -- || { echo 'R3 tracked engine source changed' >&2; exit 1; }
+done
 "$node" --input-type=module - "$root" "$work" "$revision" "$pob" "$jit" "$utf" <<'JS'
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
