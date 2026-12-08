@@ -46,10 +46,17 @@ local function measure(expectedSkill)
   return table.concat({launch.versionNumber, tree, class, effect.name,
     string.format("%.17g", output.Life), string.format("%.17g", output.TotalDPS)}, "\t")
 end
+local function emitNativeIdentity(phase)
+  assert(main.mode == "BUILD" and build.targetVersion and not launch.promptMsg, "BUILD_NOT_READY")
+  io.write("POB2_NATIVE_IDENTITY_", phase, "\tpoe2\t", tostring(build.characterLevel),
+    "\t", build.spec.curClassName, "\t", build.targetVersion, "\t",
+    tostring(build.characterLevelAutoMode), "\t", tostring(build.treeTab.activeSpec),
+    "\t", build.spec.treeVersion, "\n")
+end
 local trial = os.getenv("POB2_R1_TRIAL")
 assert(trial == "1" or trial == "2", "UNEXPECTED_ARGUMENT")
 local transfer = "r1-synthetic.xml"
-local imported
+local imported, coldMutation
 if trial == "2" then
   -- This file was written by trial 1 in a different process and source snapshot.
   local f = assert(io.open(transfer, "rb"))
@@ -58,6 +65,24 @@ if trial == "2" then
   assert(#prior > 0 and #prior <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
   loadBuildFromXML(prior, "synthetic-r1-independent")
   imported = measure()
+  emitNativeIdentity("R1")
+  -- The mutated fixture must load in this fresh engine BEFORE recreating any R2 changes.
+  local m = assert(io.open("r2-synthetic.xml", "rb"))
+  local mutated = assert(m:read(1024 * 1024 + 1))
+  assert(m:close())
+  assert(#mutated > 0 and #mutated <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
+  loadBuildFromXML(mutated, "synthetic-r2-cold-import")
+  local measured = measure("Spark")
+  local gem = assert(build.skillsTab.socketGroupList[1].gemList[1], "BUILD_NOT_READY")
+  local tab = build.itemsTab
+  local id = tab.slots.Amulet.selItemId
+  local item = tab.items[id]
+  assert(build.characterLevel == 20 and not build.characterLevelAutoMode
+    and build.spec.curClassName == "Witch" and gem.level == 2 and gem.nameSpec == "Spark"
+    and id == tab.activeItemSet.Amulet.selItemId and item and item.baseName == "Bloodstone Amulet",
+    "SMOKE_REPEAT_MISMATCH")
+  coldMutation = {measured=measured, id=id}
+  emitNativeIdentity("R2")
 end
 newBuild()
 build.skillsTab:PasteSocketGroup("Chaos Bolt 1/0  1\n")
@@ -69,6 +94,7 @@ assert(#xml <= 5 * 1024 * 1024 and xml:find("<PathOfBuilding2", 1, true), "INVAL
 loadBuildFromXML(xml, "synthetic-r1")
 assert(measure() == baseline, "IN_MEMORY_IMPORT_MISMATCH")
 if trial == "1" then
+  emitNativeIdentity("R1")
   assert(#xml <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
   local f = assert(io.open(transfer, "wb"))
   assert(f:write(xml))
@@ -164,7 +190,7 @@ rejectItem("R2_ITEM_REQUIREMENT", function() operations.equipFixtureAmulet(build
 local function lifeTerms()
   local db = build.calcsTab.mainEnv.modDB
   assert(not db:Flag(nil, "ChaosInoculation") and db:Override(nil, "Life") == nil,
-    "R2_ITEM_POOL_CONTEXT")
+    "INVALID_STATS: R2_ITEM_POOL_CONTEXT")
   return {base=db:Sum("BASE", nil, "Life"), extra=db:Sum("BASE", nil, "ExtraLife"),
     total=db:Sum("BASE", nil, "LifeTotal"), inc=db:Sum("INC", nil, "Life"),
     more=db:More(nil, "Life"), conv=math.min(db:Sum("BASE", nil,
@@ -176,19 +202,19 @@ local function poolLife(t, added)
 end
 local unequippedLife = build.calcsTab.mainOutput.Life
 local beforeTerms = lifeTerms()
-assert(poolLife(beforeTerms, 0) == unequippedLife, "R2_ITEM_POOL_CONTEXT")
+assert(poolLife(beforeTerms, 0) == unequippedLife, "INVALID_STATS: R2_ITEM_POOL_CONTEXT")
 local expectedLife = poolLife(beforeTerms, 30)
-assert(expectedLife > unequippedLife, "R2_ITEM_POOL_CONTEXT")
+assert(expectedLife > unequippedLife, "INVALID_STATS: R2_ITEM_POOL_CONTEXT")
 local itemId = operations.equipFixtureAmulet(build, "Amulet", "Bloodstone Amulet")
 local equippedId, equipped = equippedAmulet()
 assert(equippedId == itemId and equipped.baseName == "Bloodstone Amulet", "R2_ITEM_READBACK")
 local afterTerms = lifeTerms()
-assert(build.calcsTab.mainEnv.player.itemList.Amulet == equipped, "R2_ITEM_CALC_SLOT")
-assert(afterTerms.base == beforeTerms.base + 30, "R2_ITEM_BASE_DELTA")
+assert(build.calcsTab.mainEnv.player.itemList.Amulet == equipped, "BUILD_NOT_READY: R2_ITEM_CALC_SLOT")
+assert(afterTerms.base == beforeTerms.base + 30, "INVALID_STATS: R2_ITEM_BASE_DELTA")
 for _, key in ipairs({"extra", "total", "inc", "more", "conv"}) do
-  assert(afterTerms[key] == beforeTerms[key], "R2_ITEM_POOL_CONTEXT")
+  assert(afterTerms[key] == beforeTerms[key], "INVALID_STATS: R2_ITEM_POOL_CONTEXT")
 end
-assert(build.calcsTab.mainOutput.Life == expectedLife, "R2_ITEM_LIFE_DELTA")
+assert(build.calcsTab.mainOutput.Life == expectedLife, "INVALID_STATS: R2_ITEM_LIFE_DELTA")
 rejectItem("R2_ITEM_SLOT_OCCUPIED", function() operations.equipFixtureAmulet(build, "Amulet", "Bloodstone Amulet") end)
 local changed = measure("Spark")
 local changedXml = assert(build:SaveDB("synthetic-r2"))
@@ -207,10 +233,14 @@ end
 checkMutation(changed)
 local mutationTransfer = "r2-synthetic.xml"
 if trial == "1" then
+  emitNativeIdentity("R2")
   local f = assert(io.open(mutationTransfer, "wb"))
   assert(f:write(changedXml))
   assert(f:close())
 else
+  assert(coldMutation and coldMutation.measured == changed and coldMutation.id == itemId,
+    "SMOKE_REPEAT_MISMATCH")
+  -- Retain the previous late independent import as a regression as well.
   local f = assert(io.open(mutationTransfer, "rb"))
   local prior = assert(f:read(1024 * 1024 + 1))
   assert(f:close())

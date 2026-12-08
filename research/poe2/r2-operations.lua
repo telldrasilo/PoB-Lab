@@ -95,7 +95,7 @@ function M.equipFixtureAmulet(b, slotName, baseName)
   local value = baseName == "Bloodstone Amulet" and 30 or 10
   assert(#item.implicitModLines == 1 and not item.implicitModLines[1].extra
     and #item.explicitModLines == 0 and item.modList
-    and item.modList:Sum("BASE", nil, stat) == value, "R2_ITEM_MOD_PARSE")
+    and item.modList:Sum("BASE", nil, stat) == value, "INVALID_STATS: R2_ITEM_MOD_PARSE")
   tab:AddItem(item, true)
   tab:EquipItemInSet(item, tab.activeItemSetId)
   recalculate(b)

@@ -40,8 +40,8 @@ for trial in 1 2; do
   mkdir "$stage"
   git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
   if [[ $trial == 2 ]]; then
-    cp -- "$work/r1-synthetic.xml" "$stage/src/r1-synthetic.xml"
-    cp -- "$work/r2-synthetic.xml" "$stage/src/r2-synthetic.xml"
+    cp -- "$work/decoded-r1-synthetic.xml" "$stage/src/r1-synthetic.xml"
+    cp -- "$work/decoded-r2-synthetic.xml" "$stage/src/r2-synthetic.xml"
   fi
   (
     cd "$stage/src"
@@ -58,6 +58,19 @@ for trial in 1 2; do
     cp -- "$stage/src/r1-synthetic.xml" "$work/r1-synthetic.xml"
     [[ -f "$stage/src/r2-synthetic.xml" && ! -L "$stage/src/r2-synthetic.xml" ]]
     cp -- "$stage/src/r2-synthetic.xml" "$work/r2-synthetic.xml"
+    # Decode the real engine's XML through the exact proposed share-code preflight.
+    # Original bytes remain unchanged; only the decoded copies enter trial 2.
+    offline timeout --kill-after=5 30 "$node" --input-type=module - "$root" "$work" <<'JS'
+import {readFileSync,writeFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const [root,work]=process.argv.slice(2);
+const {prepareNativeFixture}=await import(pathToFileURL(root+'/research/poe2/native-import-check.mjs'));
+for(const phase of ['r1','r2']){
+ const bytes=readFileSync(work+'/'+phase+'-synthetic.xml');
+ const prepared=prepareNativeFixture(bytes);
+ writeFileSync(work+'/decoded-'+phase+'-synthetic.xml',prepared.xml,{flag:'wx',mode:0o600});
+}
+JS
   else
     cmp -- "$work/r1-synthetic.xml" "$stage/src/r1-synthetic.xml"
     cmp -- "$work/r2-synthetic.xml" "$stage/src/r2-synthetic.xml"
@@ -69,6 +82,9 @@ import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const [root,work,revision,pob,jit,utf]=process.argv.slice(2);
 const {compareSmokeRecords}=await import(pathToFileURL(root+'/research/poe2/smoke-result.mjs'));
-const observed=compareSmokeRecords(readFileSync(work+'/out1','utf8'),readFileSync(work+'/out2','utf8'));
+const first=readFileSync(work+'/out1','utf8'),second=readFileSync(work+'/out2','utf8');
+const observed=compareSmokeRecords(first,second);
+const {verifyNativeFixture}=await import(pathToFileURL(root+'/research/poe2/native-import-check.mjs'));
+for(const phase of ['R1','R2'])verifyNativeFixture(readFileSync(work+'/'+phase.toLowerCase()+'-synthetic.xml'),first,second,phase);
 console.log(JSON.stringify({result:'R1_LINUX_SYNTHETIC_REPEAT_PASS',revision,pob,jit,utf,observed,independentReimport:'NOT_RUN',game1_0:'UNVERIFIED'}));
 JS
