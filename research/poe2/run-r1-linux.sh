@@ -43,7 +43,7 @@ for trial in 1 2; do
     cd "$stage/src"
     ulimit -f 2048
     offline timeout --kill-after=5 180 env CI=true \
-      "LUA_PATH=$stage/runtime/lua/?.lua;$stage/runtime/lua/?/init.lua" \
+      "LUA_PATH=$stage/src/?.lua;$stage/src/?/init.lua;$stage/runtime/lua/?.lua;$stage/runtime/lua/?/init.lua" \
       "LUA_CPATH=$work/modules/?.so" \
       "LUA_INIT=@$root/scripts/lua/headless-compat.lua" \
       "$cli" "$root/research/poe2/r1-startup.lua" </dev/null >"$work/out$trial" 2>"$work/err$trial"
