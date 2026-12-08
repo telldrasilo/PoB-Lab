@@ -424,3 +424,8 @@ Accepted bounded Linux primary ascendancy revision `a24858ebe9b3eefd53a8884200cc
 ## PoE 2 research handoff — explicit native attributes draft (2026-12-08)
 
 Current observed multi-set candidate `16f6b426962a7007d9bbd1dff1d9fbfb37153fca`, job `5502e9be-f6e9-4857-9e15-d8debfc5fc87` PASS complete exit0 (437.841s). Accepted multi-set active projection. Successor adds explicit native attribute choices/readback and fixed three-choice cold fixtures plus ordinary-node override refusal. Exact targeted parser UNIT 9/9 PASS; fresh exact local engine CI required. Keep read-only scope for expanded profiles. See docs/POE2_RESEARCH_ROADMAP.md. Full REIMPORT/WIN/GUI/LIVE/1.0 unqualified; no owner deployment or main merge.
+
+
+## PoE 2 practical-use priority and attribute UNIT repair (2026-12-08)
+
+Multi-set `16f6b426962a7007d9bbd1dff1d9fbfb37153fca` job `5502e9be-f6e9-4857-9e15-d8debfc5fc87` PASS. Attribute `4896f3131139ad547691e95997d0fa96b0e3fa0e` job `6fabf164-c3aa-434f-ad07-df37deec7f62` FAIL unit exit1 UNKNOWN. Reproduced self-closing Spec test no-op; repair adds actual override and explicit decoder assertion. Fresh full CI required; no acceptance claim yet. Public corpus diagnostic identifies tree jewels as main blocker for six endgame builds and two no-jewel early snapshots as first practical intake targets. See docs/POE2_PRACTICAL_ACCEPTANCE.md. Full REIMPORT/WIN/GUI/LIVE/1.0, installed MCP and arbitrary-input support remain unqualified. No owner deployment or main merge.

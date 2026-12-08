@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {decodeNativeDeclarations} from './native-declarations.mjs';
 import {inspectManaged,experimentManaged,sequenceManaged,inspectCandidateManaged} from './managed-inspect.mjs';
 const xml='<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1" ascendancyInternalId="" secondaryAscendClassId="0" nodes="4739,54447"/></Tree><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true"><Gem skillId="SparkPlayer" gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark" level="2" quality="0" enabled="true"/></Skill></SkillSet></Skills><Items activeItemSet="1" useSecondWeaponSet="false"><ItemSet id="1" useSecondWeaponSet="false"/></Items></PathOfBuilding2>';
 test('preflight rejects malformed/cross-game payload before any trusted launch path',async()=>{
@@ -37,7 +38,13 @@ test('multi-set imports remain inspection-only even with one selected active set
 });
 
 test('explicit attribute inputs remain inspection-only until mutation invariants are qualified',async()=>{
- const selected=xml.replace('</Spec>','<Overrides><AttributeOverride strNodes="4739" dexNodes="" intNodes=""/></Overrides></Spec>');
+ // The base fixture uses a self-closing Spec. Prove the intended change
+ // actually exists before testing the profile guard.
+ const anchor='nodes="4739,54447"/></Tree>';
+ assert.equal(xml.split(anchor).length,2);
+ const selected=xml.replace(anchor,'nodes="4739,54447"><Overrides><AttributeOverride strNodes="4739" dexNodes="" intNodes=""/></Overrides></Spec></Tree>');
+ assert.notEqual(selected,xml);
+ assert.deepEqual(decodeNativeDeclarations(selected,'xml').declarations.attributeChoices,[[4739,'Strength']]);
  const env={work:'/nonexistent',parentNamespace:'invalid',outerUid:1000};
  await assert.rejects(inspectManaged(selected,'xml',env),/INSPECT_ISOLATION_REQUIRED/);
  const op={type:'allocate_passive',nodeId:18845};
