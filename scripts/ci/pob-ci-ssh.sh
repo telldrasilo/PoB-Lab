@@ -32,41 +32,7 @@ diagnose() {
   local marker
   # Exact assertion token at the end of a Lua error line. Never return paths,
   # stack traces or arbitrary text; unknown diagnostics remain UNKNOWN.
-  marker=$(grep -Eom1 ': (EXPECTED_IMPORT_REJECTION|INDEPENDENT_SYNTHETIC_IMPORT_MISMATCH|R2_BASELINE_RESTORE_FAILED|R2_BUILD_NOT_READY|R2_CLASS_MISSING|R2_EXPECTED_LOW_INT|R2_EXPECTED_REJECTION|R2_GEM_IDENTITY|R2_GEM_NO_EFFECT|R2_GEM_READBACK|R2_GEM_REQUIREMENT|R2_GEM_REQUIREMENT_UNKNOWN|R2_INVALID_GEM_INDEX|R2_INVALID_GEM_LEVEL|R2_INVALID_LEVEL|R2_ITEM_BASE_DELTA|R2_ITEM_CALC_SLOT|R2_ITEM_FIXTURE|R2_ITEM_IDENTITY|R2_ITEM_LIFE_DELTA|R2_ITEM_MOD_PARSE|R2_ITEM_POOL_CONTEXT|R2_ITEM_READBACK|R2_ITEM_REQUIREMENT|R2_ITEM_REQUIREMENT_UNKNOWN|R2_ITEM_SLOT|R2_ITEM_SLOT_OCCUPIED|R2_LEVEL_NO_EFFECT|R2_LEVEL_READBACK|R2_MUTATION_RELOAD_MISMATCH|R2_POSITIVE_FIXTURE_REQUIREMENT|R2_REJECTED_MUTATION_CHANGED_BUILD|R2_SCRIPT_PATH|R2_UNEXPECTED_FIXTURE|R2_UNSUPPORTED_GEM|REJECTED_IMPORT_LEFT_BUILD_ACTIVE|REJECTION_RECOVERY_FAILED) 'CI_LOG_LIMIT|NON_DISPOSABLE_SOURCE|UNEXPECTED_ARGUMENT|EXPECTED_HEADLESS_CI_MODE|UNEXPECTED_INTERACTIVE_READ|WRONG_ENGINE|STARTUP_FAILED|UNREVIEWED_VERSION|BUILD_API_UNAVAILABLE|UNEXPECTED_USER_PATH|BUILD_NOT_READY|WRONG_SKILL|INVALID_CLASS|UNKNOWN_TREE|INVALID_STATS|INVALID_SYNTHETIC_XML|IN_MEMORY_IMPORT_MISMATCH|SMOKE_OUTPUT_LIMIT|SMOKE_MARKER_COUNT|SMOKE_RECORD_INVALID|SMOKE_REPEAT_MISMATCH' "$log" | head -n1 || true)
-  if [[ -n $marker ]]; then printf '%s' "$marker"
-  elif grep -q 'offline namespace unavailable' "$log"; then printf 'OFFLINE_NAMESPACE_UNAVAILABLE'
-  elif grep -Eq "module .* not found" "$log"; then printf 'LUA_MODULE_MISSING'
-  elif grep -Eq 'No such file or directory|command not found' "$log"; then printf 'COMPONENT_MISSING'
-  elif grep -Eq 'Could not resolve host|Connection timed out|Failed to connect' "$log"; then printf 'NETWORK_UNAVAILABLE'
-  else printf 'UNKNOWN'; fi
-}
-# Bound captured output, not Git packs or compiler artifacts.
-run() {
-  local out="$work/step.log" rc=0 limit=16777216
-  nice -n 10 timeout --kill-after=10 "$1" "${clean[@]}" "${@:2}" 2>&1 | head -c "$((limit+1))" > "$out" || rc=$?
-  if (( $(wc -c < "$out") > limit )); then
-    head -c "$limit" "$out"
-    printf '\nCI_LOG_LIMIT\n' >&2
-    return 125
-  fi
-  cat "$out"
-  return "$rc"
-}
-stage=fetch
-if run 120 git init -q "$work/repo" >>"$log" 2>&1; then :; else rc=$?; receipt "$stage" "$rc" "$(diagnose)"; exit 0; fi
-if run 180 git -C "$work/repo" -c credential.helper= -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/telldrasilo/PoB-Lab.git refs/heads/research/poe2-engine >>"$log" 2>&1; then :; else rc=$?; receipt "$stage" "$rc" "$(diagnose)"; exit 0; fi
-if [[ $(git -C "$work/repo" rev-parse FETCH_HEAD) != "$revision" ]]; then receipt revision 1; exit 0; fi
-if run 120 git -C "$work/repo" -c core.hooksPath=/dev/null checkout -q --detach "$revision" >>"$log" 2>&1; then :; else rc=$?; receipt "$stage" "$rc" "$(diagnose)"; exit 0; fi
-cd "$work/repo"
-if run 300 node scripts/check-source.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc" "$(diagnose)"; exit 0; fi
-if run 300 node --test tests/*.test.mjs research/poe2/*.test.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc" "$(diagnose)"; exit 0; fi
-if [[ $recipe == linux-offline ]]; then receipt unit-complete 0; exit 0; fi
-if run 1200 bash research/poe2/run-r1-linux.sh >"$work/engine.log" 2>&1; then :; else rc=$?; cat "$work/engine.log" >>"$log"; receipt engine "$rc" "$(diagnose)"; exit 0; fi
-cat "$work/engine.log" >>"$log"
-# Only the structured, synthetic success receipt crosses SSH. Host validates every field.
-grep '^\{"result":"R1_LINUX_SYNTHETIC_REPEAT_PASS"' "$work/engine.log" || { receipt evidence 1; exit 0; }
-receipt complete 0
- "$log" | head -n1 || true)
+  marker=$(grep -Eom1 ': (EXPECTED_IMPORT_REJECTION|INDEPENDENT_SYNTHETIC_IMPORT_MISMATCH|R2_BASELINE_RESTORE_FAILED|R2_BUILD_NOT_READY|R2_CLASS_MISSING|R2_EXPECTED_LOW_INT|R2_EXPECTED_REJECTION|R2_GEM_IDENTITY|R2_GEM_NO_EFFECT|R2_GEM_READBACK|R2_GEM_REQUIREMENT|R2_GEM_REQUIREMENT_UNKNOWN|R2_INVALID_GEM_INDEX|R2_INVALID_GEM_LEVEL|R2_INVALID_LEVEL|R2_ITEM_BASE_DELTA|R2_ITEM_CALC_SLOT|R2_ITEM_FIXTURE|R2_ITEM_IDENTITY|R2_ITEM_LIFE_DELTA|R2_ITEM_MOD_PARSE|R2_ITEM_POOL_CONTEXT|R2_ITEM_READBACK|R2_ITEM_REQUIREMENT|R2_ITEM_REQUIREMENT_UNKNOWN|R2_ITEM_SLOT|R2_ITEM_SLOT_OCCUPIED|R2_LEVEL_NO_EFFECT|R2_LEVEL_READBACK|R2_MUTATION_RELOAD_MISMATCH|R2_POSITIVE_FIXTURE_REQUIREMENT|R2_REJECTED_MUTATION_CHANGED_BUILD|R2_SCRIPT_PATH|R2_UNEXPECTED_FIXTURE|R2_UNSUPPORTED_GEM|REJECTED_IMPORT_LEFT_BUILD_ACTIVE|REJECTION_RECOVERY_FAILED)$' "$log" | head -n1 || true)
   if [[ -n $marker ]]; then printf '%s' "${marker#: }"; return; fi
   marker=$(grep -Eom1 'CI_LOG_LIMIT|NON_DISPOSABLE_SOURCE|UNEXPECTED_ARGUMENT|EXPECTED_HEADLESS_CI_MODE|UNEXPECTED_INTERACTIVE_READ|WRONG_ENGINE|STARTUP_FAILED|UNREVIEWED_VERSION|BUILD_API_UNAVAILABLE|UNEXPECTED_USER_PATH|BUILD_NOT_READY|WRONG_SKILL|INVALID_CLASS|UNKNOWN_TREE|INVALID_STATS|INVALID_SYNTHETIC_XML|IN_MEMORY_IMPORT_MISMATCH|SMOKE_OUTPUT_LIMIT|SMOKE_MARKER_COUNT|SMOKE_RECORD_INVALID|SMOKE_REPEAT_MISMATCH' "$log" | head -n1 || true)
   if [[ -n $marker ]]; then printf '%s' "$marker"
