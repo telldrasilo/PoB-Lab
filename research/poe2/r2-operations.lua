@@ -136,15 +136,25 @@ local function ordinary(spec, node)
     and not node.conqueredBy and not node.unknown and not node.extra
     and type(node.intuitiveLeapLikesAffecting) == "table" and #node.intuitiveLeapLikesAffecting == 0
 end
-local function passiveState(b)
+local function passiveState(b, permitWeaponSets)
   ready(b)
   local spec = b.spec
   assert(spec.allocMode == 0 and not b.characterLevelAutoMode
     and integer(b.characterLevel, 1, 100), "BUILD_NOT_READY: R2_PASSIVE_CONTEXT")
   local used, asc, secondary, sockets, ws1, ws2 = spec:CountAllocNodes()
-  assert(asc == 0 and secondary == 0 and sockets == 0 and ws1 == 0 and ws2 == 0
+  assert(asc == 0 and secondary == 0 and sockets == 0
+    and (permitWeaponSets or (ws1 == 0 and ws2 == 0))
     and used <= b.characterLevel - 1 and next(spec.hashOverrides) == nil,
     "BUILD_NOT_READY: R2_PASSIVE_CONTEXT")
+  if permitWeaponSets then
+    -- Fixed late-campaign synthetic context only. No inferred quest completion
+    -- from a low character level, no extra point conversions or special nodes.
+    assert(b.characterLevel == 100 and integer(b.maxWeaponSets, 1, 100)
+      and b.calcsTab.mainOutput.ExtraPoints == 0
+      and b.calcsTab.mainOutput.PassivePointsToWeaponSetPoints == 0
+      and ws1 <= b.maxWeaponSets and ws2 <= b.maxWeaponSets,
+      "BUILD_NOT_READY: R2_PASSIVE_CONTEXT")
+  end
   -- TreeTab:SetActiveSpec stores zero for empty jewel slots (and may leave
   -- these entries after switching/reloading). An empty slot is not a jewel.
   for _, itemId in pairs(spec.jewels) do
@@ -152,15 +162,22 @@ local function passiveState(b)
   end
   local state = {}
   for id, node in pairs(spec.allocNodes) do
-    assert(node.id == id and node.alloc and (node.allocMode or 0) == 0
-      and (node.type == "ClassStart" or ordinary(spec, node)), "BUILD_NOT_READY: R2_PASSIVE_CONTEXT")
-    state[id] = node.allocMode or 0
+    local mode = node.allocMode or 0
+    assert(node.id == id and node.alloc and integer(mode, 0, permitWeaponSets and 2 or 0)
+      and ((node.type == "ClassStart" and mode == 0)
+        or (ordinary(spec, node) and (mode == 0 or reviewedWitchStart(spec, node)))),
+      "BUILD_NOT_READY: R2_PASSIVE_CONTEXT")
+    state[id] = mode
   end
-  return spec, state, used
+  return spec, state, used, ws1, ws2
 end
-local function verifyPassiveState(b, expected, count)
-  local _, actual, used = passiveState(b)
-  assert(used == count, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK")
+local function verifyPassiveState(b, expected, count, permitWeaponSets)
+  local _, actual, used, ws1, ws2 = passiveState(b, permitWeaponSets)
+  local n1, n2 = 0, 0
+  for _, mode in pairs(expected) do
+    if mode == 1 then n1 = n1 + 1 elseif mode == 2 then n2 = n2 + 1 end
+  end
+  assert(used == count and ws1 == n1 and ws2 == n2, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK")
   for id, mode in pairs(expected) do assert(actual[id] == mode, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK") end
   for id, mode in pairs(actual) do assert(expected[id] == mode, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK") end
 end
@@ -254,14 +271,20 @@ function M.observeSpirit(b)
 end
 -- Narrow synthetic weapon swap only with an unbound main skill. No implicit
 -- selection of another skill, item set, or weapon-specific passive allocation.
-function M.setFixtureWeaponSet(b, set)
+function M.setFixtureWeaponSet(b, set, permitWeaponPassives)
   ready(b)
   assert(set == 1 or set == 2, "BUILD_NOT_READY: R2_WEAPON_SET")
   local tab = b.itemsTab
   local group = b.skillsTab.socketGroupList[b.mainSocketGroup]
   local _, _, _, _, ws1, ws2 = b.spec:CountAllocNodes()
-  assert(group and group.enabled and not group.slot and ws1 == 0 and ws2 == 0,
+  assert(group and group.enabled and not group.slot
+    and (permitWeaponPassives == true or (ws1 == 0 and ws2 == 0)),
     "BUILD_NOT_READY: R2_WEAPON_CONTEXT")
+  local expected, count
+  if permitWeaponPassives == true then
+    local _, state, used = passiveState(b, true)
+    expected, count = state, used
+  end
   local mainGroup, itemSet = b.mainSocketGroup, tab.activeItemSetId
   tab.activeItemSet.useSecondWeaponSet = set == 2
   tab:AddUndoState()
@@ -272,6 +295,7 @@ function M.setFixtureWeaponSet(b, set)
     and db:Flag(nil, "Condition:WeaponSet" .. set)
     and not db:Flag(nil, "Condition:WeaponSet" .. (3-set)),
     "SMOKE_REPEAT_MISMATCH: R2_WEAPON_READBACK")
+  if expected then verifyPassiveState(b, expected, count, true) end
 end
 -- Real base Spirit comes from the sceptre's item property, not an invented
 -- global modifier. The specific level6 base and granted skill are fixed.
@@ -307,5 +331,49 @@ function M.equipFixtureSpiritSceptre(b)
     and tab.items[item.id] == item and b.calcsTab.mainEnv.player.itemList["Weapon 1"] == item,
     "SMOKE_REPEAT_MISMATCH: R2_WEAPON_READBACK")
   return item.id
+end
+-- Deliberately narrow set-specific fixture: only the reviewed two
+-- Witch passives, directly adjacent to a global allocated root.
+-- Never allow a path promotion or a cross-set dependency.
+function M.allocateFixtureWeaponPassive(b, nodeId, mode)
+  local spec, expected, used, ws1, ws2 = passiveState(b, true)
+  assert(mode == 1 or mode == 2, "BUILD_NOT_READY: R2_PASSIVE_MODE")
+  local node = spec.nodes[nodeId]
+  assert(reviewedWitchStart(spec, node) and singlePath(spec, node),
+    "BUILD_NOT_READY: R2_PASSIVE_PATH")
+  local count = mode == 1 and ws1 or ws2
+  assert(used < b.characterLevel - 1 and count < b.maxWeaponSets,
+    "BUILD_NOT_READY: R2_PASSIVE_BUDGET")
+  spec.allocMode = mode
+  -- Same actual engine path, checked again under the target mode.
+  local path = spec:GetEffectiveAllocationPath(node)
+  if not path or #path ~= 1 or path[1] ~= node or (node.pathRoot.allocMode or 0) ~= 0 then
+    spec.allocMode = 0
+    error("BUILD_NOT_READY: R2_PASSIVE_PATH")
+  end
+  spec:AllocNode(node)
+  spec.allocMode = 0
+  spec:AddUndoState()
+  recalculate(b)
+  expected[nodeId] = mode
+  verifyPassiveState(b, expected, used + 1, true)
+end
+function M.refundFixtureWeaponPassive(b, nodeId, mode)
+  local spec, expected, used = passiveState(b, true)
+  local node = spec.nodes[nodeId]
+  assert((mode == 1 or mode == 2) and reviewedWitchStart(spec, node)
+    and node.alloc and expected[nodeId] == mode and #node.depends == 1
+    and node.depends[1] == node, "BUILD_NOT_READY: R2_PASSIVE_DEPENDENTS")
+  spec:DeallocNode(node)
+  spec:AddUndoState()
+  recalculate(b)
+  expected[nodeId] = nil
+  verifyPassiveState(b, expected, used - 1, true)
+end
+function M.verifyFixtureWeaponPassive(b, mode)
+  local spec, state, used, ws1, ws2 = passiveState(b, true)
+  assert(used == 2 and state[4739] == 0 and state[18845] == mode
+    and ws1 == (mode == 1 and 1 or 0) and ws2 == (mode == 2 and 1 or 0),
+    "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK")
 end
 return M

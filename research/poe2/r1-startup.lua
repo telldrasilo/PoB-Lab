@@ -452,7 +452,64 @@ operations.setFixtureWeaponSet(build, 1)
 assert(measure("Spark") == firstSetStats and spiritKey(operations.observeSpirit(build)) == firstSetSpirit
   and build.calcsTab.mainEnv.player.itemList["Weapon 1"] == build.itemsTab.items[spiritSceptreId],
   "SMOKE_REPEAT_MISMATCH: R2_WEAPON_RESTORE")
+-- Independent late-campaign fixture: identical empty weapons in both sets,
+-- one global connecting node, one set-exclusive damage node. Explicitly
+-- assume quest point entitlement only in this synthetic level100 scenario.
+phase("PASSIVE")
+newBuild()
+build.skillsTab:PasteSocketGroup("Spark 1/0  1\n")
+build.mainSocketGroup = 1
+runCallback("OnFrame")
+build.spec:SelectClass(assert(build.spec.tree.classNameMap["Witch"], "R2_CLASS_MISSING"))
+build.spec:AddUndoState()
+build.spec:SetWindowTitleWithBuildClass()
+build.treeTab.viewer.searchStrCached = ""
+build.buildFlag = true
+runCallback("OnFrame")
+operations.setCharacterLevel(build, 100)
+assert(build.maxWeaponSets >= 1 and build.spec:CountAllocNodes() == 0,
+  "BUILD_NOT_READY: R2_PASSIVE_CONTEXT")
+operations.allocateSinglePassive(build, 4739)
+operations.setFixtureWeaponSet(build, 1)
+local globalStats = measure("Spark")
+local globalDps = build.calcsTab.mainOutput.TotalDPS
+operations.setFixtureWeaponSet(build, 2)
+assert(measure("Spark") == globalStats, "SMOKE_REPEAT_MISMATCH: R2_WEAPON_READBACK")
+operations.setFixtureWeaponSet(build, 1)
+rejectPassive("R2_PASSIVE_MODE", function() operations.allocateFixtureWeaponPassive(build, 18845, 0) end)
+operations.allocateFixtureWeaponPassive(build, 18845, 1)
+operations.verifyFixtureWeaponPassive(build, 1)
+local set1Damage = measure("Spark")
+assert(build.calcsTab.mainOutput.TotalDPS > globalDps, "INVALID_STATS: R2_PASSIVE_NO_EFFECT")
+rejectPassive("R2_PASSIVE_DEPENDENTS", function() operations.refundFixtureWeaponPassive(build, 18845, 2) end)
+rejectPassive("R2_PASSIVE_PATH", function() operations.allocateFixtureWeaponPassive(build, 18845, 2) end)
+operations.setFixtureWeaponSet(build, 2, true)
+assert(measure("Spark") == globalStats, "SMOKE_REPEAT_MISMATCH: R2_WEAPON_READBACK")
+operations.verifyFixtureWeaponPassive(build, 1)
+operations.setFixtureWeaponSet(build, 1, true)
+assert(measure("Spark") == set1Damage, "SMOKE_REPEAT_MISMATCH: R2_WEAPON_RESTORE")
+operations.refundFixtureWeaponPassive(build, 18845, 1)
+assert(measure("Spark") == globalStats and operations.singleAllocatedPassive(build) == 4739,
+  "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_REFUND_MISMATCH")
+operations.allocateFixtureWeaponPassive(build, 18845, 2)
+operations.verifyFixtureWeaponPassive(build, 2)
+assert(measure("Spark") == globalStats, "SMOKE_REPEAT_MISMATCH: R2_WEAPON_READBACK")
+operations.setFixtureWeaponSet(build, 2, true)
+assert(measure("Spark") == set1Damage, "SMOKE_REPEAT_MISMATCH: R2_WEAPON_READBACK")
+-- Native serializer must retain set2-only membership even when set1 has no
+-- exclusive nodes. Do not repair an upstream serialization defect by hand.
 phase("REIMPORT")
+local weaponPassiveXml = assert(build:SaveDB("synthetic-weapon-passive"))
+assert(#weaponPassiveXml > 0 and #weaponPassiveXml <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
+loadBuildFromXML(weaponPassiveXml, "synthetic-weapon-passive-reload")
+operations.verifyFixtureWeaponPassive(build, 2)
+assert(build.itemsTab.activeItemSet.useSecondWeaponSet and measure("Spark") == set1Damage,
+  "SMOKE_REPEAT_MISMATCH: R2_WEAPON_REIMPORT")
+operations.setFixtureWeaponSet(build, 1, true)
+assert(measure("Spark") == globalStats, "SMOKE_REPEAT_MISMATCH: R2_WEAPON_READBACK")
+operations.refundFixtureWeaponPassive(build, 18845, 2)
+assert(measure("Spark") == globalStats and operations.singleAllocatedPassive(build) == 4739,
+  "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_REFUND_MISMATCH")
 loadBuildFromXML(xml, "synthetic-r1-restored")
 assert(measure() == baseline and equippedAmulet() == 0 and build.spec:CountAllocNodes() == 0,
   "R2_BASELINE_RESTORE_FAILED")
