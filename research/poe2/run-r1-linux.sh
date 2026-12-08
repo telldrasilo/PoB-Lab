@@ -115,13 +115,17 @@ const {compareObservedInspections}=await import(pathToFileURL(root+'/research/po
 const before=JSON.parse(readFileSync(work+'/compare-weak-result.json','utf8'));
 const after=JSON.parse(readFileSync(work+'/compare-strong-result.json','utf8'));
 const comparison=compareObservedInspections(before,after);
-if(comparison.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||comparison.beforeSha256===comparison.afterSha256||
- !(comparison.stats.TotalDPS.absolute>0)||!(comparison.stats.AverageDamage.absolute>0)||
- comparison.stats.Life.absolute!==0||comparison.stats.ManaCost.absolute!==0||
- comparison.structure.nodes.length!==0||comparison.structure.skillGroups.length!==0||
- comparison.structure.equipment.length!==1||comparison.structure.equipment[0].key!=='Weapon 1'||
- comparison.structure.equipment[0].before?.base!=='Felled Greatclub'||
- comparison.structure.equipment[0].after?.base!=='Oak Greathammer'||
- comparison.ranking!=='NOT_PERFORMED')throw Error('SMOKE_REPEAT_MISMATCH');
+function requireComparison(ok,code){
+ if(!ok){console.error('CI assertion: '+code);process.exit(1);}
+}
+requireComparison(comparison.context.status==='OBSERVED_CONTEXT_MATCH_PARTIAL'&&comparison.beforeSha256!==comparison.afterSha256,'SMOKE_REPEAT_MISMATCH');
+requireComparison(comparison.stats.TotalDPS.absolute>0&&comparison.stats.AverageDamage.absolute>0,'R2_ITEM_BASE_DELTA');
+requireComparison(comparison.stats.Life.absolute===0&&comparison.stats.ManaCost.absolute===0,'R2_ITEM_POOL_CONTEXT');
+requireComparison(comparison.structure.nodes.length===0,'SMOKE_REPEAT_MISMATCH');
+requireComparison(comparison.structure.skillGroups.length===0,'R2_GEM_READBACK');
+requireComparison(comparison.structure.equipment.length===1&&comparison.structure.equipment[0].key==='Weapon 1'&&
+ comparison.structure.equipment[0].before?.base==='Felled Greatclub'&&
+ comparison.structure.equipment[0].after?.base==='Oak Greathammer','R2_ITEM_READBACK');
+requireComparison(comparison.ranking==='NOT_PERFORMED','SMOKE_REPEAT_MISMATCH');
 console.log(JSON.stringify({result:'R1_LINUX_SYNTHETIC_REPEAT_PASS',revision,pob,jit,utf,observed,independentReimport:'NOT_RUN',game1_0:'UNVERIFIED'}));
 JS

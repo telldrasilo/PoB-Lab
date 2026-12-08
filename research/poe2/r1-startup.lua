@@ -38,6 +38,7 @@ end
 local operations = dofile(scriptDir .. "r2-operations.lua")
 local observation = dofile(scriptDir .. "observe-build.lua")
 local structure = dofile(scriptDir .. "observe-structure.lua")
+structure.checkSelectorProjection()
 observation.checkNumericProjection()
 local function observedNumber(snapshot, name)
   local field = snapshot.stats[name]
@@ -697,7 +698,7 @@ local weakMace = maceState(firstMace)
 local weakKey = observation.key(weakMace)
 if trial == "1" then
   writeComparisonFixture("weak",assert(build:SaveDB("synthetic-mace-before")))
-  assert(observation.key(maceState(firstMace)) == weakKey,"SMOKE_REPEAT_MISMATCH")
+  assert(observation.key(maceState(firstMace)) == weakKey,"R2_MUTATION_RELOAD_MISMATCH")
 end
 local function rejectMace(reason, fn)
   local tab = build.itemsTab

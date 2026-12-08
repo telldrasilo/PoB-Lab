@@ -28,6 +28,22 @@ local function flag(v)
 end
 local function array() return setmetatable({},{__jsontype="array"}) end
 local function ascending(a,b) return a[1]<b[1] end
+-- SkillsTab:LoadSkill reads tonumber(mainActiveSkill) or 1; CalcSetup
+-- and Build's selection controls also use group.mainActiveSkill or 1.
+-- Project the effective default, not whether the UI has stored it yet.
+-- Explicit non-default selectors remain distinct.
+local function selectedSkill(g)
+  if g.mainActiveSkill == nil then return 1 end
+  assert(integer(g.mainActiveSkill,1,1024),"INVALID_STATS: STRUCTURE_SKILL_SELECTOR")
+  return g.mainActiveSkill
+end
+function M.checkSelectorProjection()
+  assert(selectedSkill({})==1 and selectedSkill({mainActiveSkill=1})==1
+    and selectedSkill({mainActiveSkill=2})==2,"INVALID_STATS: STRUCTURE_SKILL_SELECTOR")
+  for _, value in ipairs({0,-1,1.5,"1",false}) do
+    assert(not pcall(selectedSkill,{mainActiveSkill=value}),"R2_EXPECTED_REJECTION")
+  end
+end
 function M.capture(b)
   assert(b and b.targetVersion and not launch.promptMsg and b.calcsTab.mainEnv,
     "BUILD_NOT_READY: STRUCTURE")
@@ -70,7 +86,7 @@ function M.capture(b)
         origin,flag(effect and not not effect.support)}
     end
     local slot=g.slot
-    groups[#groups+1]={index,flag(g.enabled),number(g.mainActiveSkill),
+    groups[#groups+1]={index,flag(g.enabled),selectedSkill(g),
       slotSet[slot] and slot or null,slot==nil and "UNBOUND" or (slotSet[slot] and "CORE" or "OTHER"),gems}
   end
   local omitted=0
