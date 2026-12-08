@@ -29,17 +29,22 @@ log="$state/last.log"
 : > "$log"
 clean=(env -i "PATH=$PATH" "HOME=$work/home" "TMPDIR=$work/tmp" LC_ALL=C GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0)
 diagnose() {
-  local marker
+  local marker input="${1:-$log}"
   # Exact assertion token at the end of a Lua error line. Never return paths,
   # stack traces or arbitrary text; unknown diagnostics remain UNKNOWN.
-  marker=$(grep -Eom1 ': (EXPECTED_IMPORT_REJECTION|INDEPENDENT_SYNTHETIC_IMPORT_MISMATCH|R2_BASELINE_RESTORE_FAILED|R2_BUILD_NOT_READY|R2_CLASS_MISSING|R2_EXPECTED_LOW_INT|R2_EXPECTED_REJECTION|R2_GEM_IDENTITY|R2_GEM_NO_EFFECT|R2_GEM_READBACK|R2_GEM_REQUIREMENT|R2_GEM_REQUIREMENT_UNKNOWN|R2_INVALID_GEM_INDEX|R2_INVALID_GEM_LEVEL|R2_INVALID_LEVEL|R2_ITEM_BASE_DELTA|R2_ITEM_CALC_SLOT|R2_ITEM_FIXTURE|R2_ITEM_IDENTITY|R2_ITEM_LIFE_DELTA|R2_ITEM_MOD_PARSE|R2_ITEM_POOL_CONTEXT|R2_ITEM_READBACK|R2_ITEM_REQUIREMENT|R2_ITEM_REQUIREMENT_UNKNOWN|R2_ITEM_SLOT|R2_ITEM_SLOT_OCCUPIED|R2_LEVEL_NO_EFFECT|R2_LEVEL_READBACK|R2_MUTATION_RELOAD_MISMATCH|R2_POSITIVE_FIXTURE_REQUIREMENT|R2_REJECTED_MUTATION_CHANGED_BUILD|R2_SCRIPT_PATH|R2_UNEXPECTED_FIXTURE|R2_UNSUPPORTED_GEM|REJECTED_IMPORT_LEFT_BUILD_ACTIVE|REJECTION_RECOVERY_FAILED)$' "$log" | head -n1 || true)
+  marker=$(grep -Eom1 ': (EXPECTED_IMPORT_REJECTION|INDEPENDENT_SYNTHETIC_IMPORT_MISMATCH|R2_BASELINE_RESTORE_FAILED|R2_BUILD_NOT_READY|R2_CLASS_MISSING|R2_EXPECTED_LOW_INT|R2_EXPECTED_REJECTION|R2_GEM_IDENTITY|R2_GEM_NO_EFFECT|R2_GEM_READBACK|R2_GEM_REQUIREMENT|R2_GEM_REQUIREMENT_UNKNOWN|R2_INVALID_GEM_INDEX|R2_INVALID_GEM_LEVEL|R2_INVALID_LEVEL|R2_ITEM_BASE_DELTA|R2_ITEM_CALC_SLOT|R2_ITEM_FIXTURE|R2_ITEM_IDENTITY|R2_ITEM_LIFE_DELTA|R2_ITEM_MOD_PARSE|R2_ITEM_POOL_CONTEXT|R2_ITEM_READBACK|R2_ITEM_REQUIREMENT|R2_ITEM_REQUIREMENT_UNKNOWN|R2_ITEM_SLOT|R2_ITEM_SLOT_OCCUPIED|R2_LEVEL_NO_EFFECT|R2_LEVEL_READBACK|R2_MUTATION_RELOAD_MISMATCH|R2_POSITIVE_FIXTURE_REQUIREMENT|R2_REJECTED_MUTATION_CHANGED_BUILD|R2_SCRIPT_PATH|R2_UNEXPECTED_FIXTURE|R2_UNSUPPORTED_GEM|REJECTED_IMPORT_LEFT_BUILD_ACTIVE|REJECTION_RECOVERY_FAILED)$' "$input" | head -n1 || true)
   if [[ -n $marker ]]; then printf '%s' "${marker#: }"; return; fi
-  marker=$(grep -Eom1 'CI_LOG_LIMIT|NON_DISPOSABLE_SOURCE|UNEXPECTED_ARGUMENT|EXPECTED_HEADLESS_CI_MODE|UNEXPECTED_INTERACTIVE_READ|WRONG_ENGINE|STARTUP_FAILED|UNREVIEWED_VERSION|BUILD_API_UNAVAILABLE|UNEXPECTED_USER_PATH|BUILD_NOT_READY|WRONG_SKILL|INVALID_CLASS|UNKNOWN_TREE|INVALID_STATS|INVALID_SYNTHETIC_XML|IN_MEMORY_IMPORT_MISMATCH|SMOKE_OUTPUT_LIMIT|SMOKE_MARKER_COUNT|SMOKE_RECORD_INVALID|SMOKE_REPEAT_MISMATCH' "$log" | head -n1 || true)
+  marker=$(grep -Eom1 'CI_LOG_LIMIT|NON_DISPOSABLE_SOURCE|UNEXPECTED_ARGUMENT|EXPECTED_HEADLESS_CI_MODE|UNEXPECTED_INTERACTIVE_READ|WRONG_ENGINE|STARTUP_FAILED|UNREVIEWED_VERSION|BUILD_API_UNAVAILABLE|UNEXPECTED_USER_PATH|BUILD_NOT_READY|WRONG_SKILL|INVALID_CLASS|UNKNOWN_TREE|INVALID_STATS|INVALID_SYNTHETIC_XML|IN_MEMORY_IMPORT_MISMATCH|SMOKE_OUTPUT_LIMIT|SMOKE_MARKER_COUNT|SMOKE_RECORD_INVALID|SMOKE_REPEAT_MISMATCH' "$input" | head -n1 || true)
   if [[ -n $marker ]]; then printf '%s' "$marker"
-  elif grep -q 'offline namespace unavailable' "$log"; then printf 'OFFLINE_NAMESPACE_UNAVAILABLE'
-  elif grep -Eq "module .* not found" "$log"; then printf 'LUA_MODULE_MISSING'
-  elif grep -Eq 'No such file or directory|command not found' "$log"; then printf 'COMPONENT_MISSING'
-  elif grep -Eq 'Could not resolve host|Connection timed out|Failed to connect' "$log"; then printf 'NETWORK_UNAVAILABLE'
+  elif grep -q 'offline namespace unavailable' "$input"; then printf 'OFFLINE_NAMESPACE_UNAVAILABLE'
+  elif grep -Eq "module .* not found" "$input"; then printf 'LUA_MODULE_MISSING'
+  elif grep -Eq 'No such file or directory|command not found' "$input"; then printf 'COMPONENT_MISSING'
+  elif grep -Eq 'Could not resolve host|Connection timed out|Failed to connect' "$input"; then printf 'NETWORK_UNAVAILABLE'
+  elif [[ $# == 1 ]]; then
+    # Only the engine failure path supplies its own captured engine log.
+    # Phase fallback is a location, not a claim about the underlying cause.
+    marker=$(grep -E '^POB_CI_PHASE (ENGINE_PHASE_BOOTSTRAP|ENGINE_PHASE_BASELINE|ENGINE_PHASE_IMPORT|ENGINE_PHASE_GEM|ENGINE_PHASE_EQUIPMENT|ENGINE_PHASE_PASSIVE|ENGINE_PHASE_REIMPORT|ENGINE_PHASE_EVIDENCE)$' "$input" | tail -n1 || true)
+    if [[ -n $marker ]]; then printf '%s' "${marker#POB_CI_PHASE }"; else printf 'UNKNOWN'; fi
   else printf 'UNKNOWN'; fi
 }
 # Bound captured output, not Git packs or compiler artifacts.
@@ -63,7 +68,7 @@ cd "$work/repo"
 if run 300 node scripts/check-source.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc" "$(diagnose)"; exit 0; fi
 if run 300 node --test tests/*.test.mjs research/poe2/*.test.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc" "$(diagnose)"; exit 0; fi
 if [[ $recipe == linux-offline ]]; then receipt unit-complete 0; exit 0; fi
-if run 1200 bash research/poe2/run-r1-linux.sh >"$work/engine.log" 2>&1; then :; else rc=$?; cat "$work/engine.log" >>"$log"; receipt engine "$rc" "$(diagnose)"; exit 0; fi
+if run 1200 bash research/poe2/run-r1-linux.sh >"$work/engine.log" 2>&1; then :; else rc=$?; cat "$work/engine.log" >>"$log"; receipt engine "$rc" "$(diagnose "$work/engine.log")"; exit 0; fi
 cat "$work/engine.log" >>"$log"
 # Only the structured, synthetic success receipt crosses SSH. Host validates every field.
 grep '^\{"result":"R1_LINUX_SYNTHETIC_REPEAT_PASS"' "$work/engine.log" || { receipt evidence 1; exit 0; }

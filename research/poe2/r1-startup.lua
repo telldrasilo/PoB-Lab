@@ -1,6 +1,13 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- R1 probe using owner-approved research pins in disposable offline CI. No owner XML.
 -- CWD: disposable official PoB2 src; LUA_INIT: reviewed headless-compat.lua.
+-- Fixed diagnostic breadcrumbs only; no raw data is projected by the dispatcher.
+-- New assertions can reuse these stable phases without changing the MCP contract.
+local function phase(name)
+  io.stderr:write("POB_CI_PHASE ENGINE_PHASE_", name, "\n")
+  io.stderr:flush()
+end
+phase("BOOTSTRAP")
 assert(not arg[1], "UNEXPECTED_ARGUMENT")
 assert(os.getenv("CI") == "true", "EXPECTED_HEADLESS_CI_MODE")
 for _, path in ipairs({"first.run", "installed.cfg", "Settings.xml"}) do
@@ -53,6 +60,7 @@ local function emitNativeIdentity(phase)
     tostring(build.characterLevelAutoMode), "\t", tostring(build.treeTab.activeSpec),
     "\t", build.spec.treeVersion, "\n")
 end
+phase("IMPORT")
 local trial = os.getenv("POB2_R1_TRIAL")
 assert(trial == "1" or trial == "2", "UNEXPECTED_ARGUMENT")
 local transfer = "r1-synthetic.xml"
@@ -84,6 +92,7 @@ if trial == "2" then
   coldMutation = {measured=measured, id=id}
   emitNativeIdentity("R2")
 end
+phase("BASELINE")
 newBuild()
 build.skillsTab:PasteSocketGroup("Chaos Bolt 1/0  1\n")
 build.mainSocketGroup = 1
@@ -103,6 +112,7 @@ else
   assert(imported == baseline, "INDEPENDENT_SYNTHETIC_IMPORT_MISMATCH")
 end
 
+phase("IMPORT")
 -- Exercise the actual public build import route, not a parser mock.
 -- Explicitly recognize the expected upstream prompt and return to LIST.
 local function rejects(input, expected)
@@ -118,6 +128,7 @@ local function rejects(input, expected)
 end
 rejects("<PathOfBuilding2><Build></PathOfBuilding2>", "trying to close <Build> with 'PathOfBuilding2'")
 rejects("<PathOfBuilding><Build/></PathOfBuilding>", "'PathOfBuilding2' root element missing")
+phase("GEM")
 -- R2 first bounded operations. Keep the R1 baseline and marker unchanged.
 local scriptDir = assert(arg[0]:match("^(.*[/\\])"), "R2_SCRIPT_PATH")
 local operations = dofile(scriptDir .. "r2-operations.lua")
@@ -168,6 +179,7 @@ measure("Spark")
 dpsBefore = build.calcsTab.mainOutput.TotalDPS
 operations.setGemLevel(build, 1, 1, "Spark", 2)
 assert(build.calcsTab.mainOutput.TotalDPS > dpsBefore, "R2_GEM_NO_EFFECT")
+phase("EQUIPMENT")
 local function equippedAmulet()
   local tab = build.itemsTab
   local id = tab.slots.Amulet.selItemId
@@ -216,6 +228,7 @@ for _, key in ipairs({"extra", "total", "inc", "more", "conv"}) do
 end
 assert(build.calcsTab.mainOutput.Life == expectedLife, "INVALID_STATS: R2_ITEM_LIFE_DELTA")
 rejectItem("R2_ITEM_SLOT_OCCUPIED", function() operations.equipFixtureAmulet(build, "Amulet", "Bloodstone Amulet") end)
+phase("REIMPORT")
 local changed = measure("Spark")
 local changedXml = assert(build:SaveDB("synthetic-r2"))
 assert(#changedXml <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
@@ -252,4 +265,5 @@ loadBuildFromXML(xml, "synthetic-r1-restored")
 assert(measure() == baseline and equippedAmulet() == 0, "R2_BASELINE_RESTORE_FAILED")
 -- The legacy receipt still reserves full REIMPORT for mutation/state parity.
 -- The exact candidate now additionally requires narrow fresh-process synthetic import.
+phase("EVIDENCE")
 io.write("POB2_R1_SYNTHETIC\t", baseline, "\n")

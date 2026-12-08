@@ -60,3 +60,30 @@ test('guest diagnostic classifier matches the host enum without returning log te
   for(const line of ['R2_ITEM_LIFE_DELTA\n','fixture: R2_ITEM_LIFE_DELTA extra\n','fixture: R2_ARBITRARY_SECRET\n','private data\n'])assert.equal(classify(line),'UNKNOWN');
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+const enginePhases=["ENGINE_PHASE_BOOTSTRAP","ENGINE_PHASE_BASELINE","ENGINE_PHASE_IMPORT","ENGINE_PHASE_GEM","ENGINE_PHASE_EQUIPMENT","ENGINE_PHASE_PASSIVE","ENGINE_PHASE_REIMPORT","ENGINE_PHASE_EVIDENCE"];
+test('stable phase diagnostics are bounded, existing failure receipts stay compatible',()=>{
+ for(const phase of enginePhases)assert.deepEqual(parseCiReceipt(sha,row('engine',1)+'\t'+phase),{state:'FAIL',stage:'engine',exitCode:1,diagnostic:phase});
+ assert.throws(()=>parseCiReceipt(sha,row('engine',1)+'\tENGINE_PHASE_PRIVATE_DATA'),/CI_EVIDENCE_INVALID/);
+ assert.equal(parseCiReceipt(sha,row('engine',1)+'\tUNKNOWN').diagnostic,'UNKNOWN');
+});
+test('engine-only phase fallback preserves specific error precedence and rejects arbitrary data',{skip:process.platform!=='linux'},()=>{
+ const source=readFileSync(new URL('../scripts/ci/pob-ci-ssh.sh',import.meta.url),'utf8');
+ const start=source.indexOf('diagnose() {'),end=source.indexOf('\n# Bound captured output',start);
+ assert.ok(start>=0&&end>start);
+ const dir=mkdtempSync(join(tmpdir(),'pob-ci-phase-'));
+ try{
+  const file=join(dir,'synthetic.log');
+  function classify(body,engine=true){
+   writeFileSync(file,body);
+   const p=spawnSync('/bin/bash',['-c',source.slice(start,end)+'\nlog="$1"; if [[ $2 == engine ]]; then diagnose "$log"; else diagnose; fi','fixture',file,engine?'engine':'unit'],{encoding:'utf8',timeout:5000});
+   assert.equal(p.status,0,p.stderr);return p.stdout;
+  }
+  for(const phase of enginePhases)assert.equal(classify('POB_CI_PHASE '+phase+'\nunknown runtime error\n'),phase);
+  assert.equal(classify('POB_CI_PHASE ENGINE_PHASE_GEM\nPOB_CI_PHASE ENGINE_PHASE_EQUIPMENT\nunknown runtime error\n'),'ENGINE_PHASE_EQUIPMENT');
+  assert.equal(classify('POB_CI_PHASE ENGINE_PHASE_EQUIPMENT\nfixture.lua:1: R2_ITEM_LIFE_DELTA\n'),'R2_ITEM_LIFE_DELTA');
+  assert.equal(classify('POB_CI_PHASE ENGINE_PHASE_EQUIPMENT\nfixture.lua:1: INVALID_STATS\n'),'INVALID_STATS');
+  assert.equal(classify('POB_CI_PHASE ENGINE_PHASE_EQUIPMENT\n',false),'UNKNOWN');
+  for(const body of ['POB_CI_PHASE ENGINE_PHASE_PRIVATE_DATA\n','POB_CI_PHASE ENGINE_PHASE_EQUIPMENT secret\n','private POB_CI_PHASE ENGINE_PHASE_GEM\n'])assert.equal(classify(body),'UNKNOWN');
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

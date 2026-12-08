@@ -51,7 +51,7 @@ for trial in 1 2; do
       "LUA_CPATH=$work/modules/?.so" \
       "LUA_INIT=@$root/scripts/lua/headless-compat.lua" \
       "$cli" "$root/research/poe2/r1-startup.lua" </dev/null >"$work/out$trial" 2>"$work/err$trial"
-  ) || { echo "R1 engine process failed (trial $trial); no PASS" >&2; tail -c 4096 "$work/err$trial" >&2; tail -c 4096 "$work/out$trial" >&2; exit 1; }
+  ) || { echo "R1 engine process failed (trial $trial); no PASS" >&2; tail -c 4096 "$work/err$trial" >&2; tail -c 4096 "$work/out$trial" >&2; grep -E '^POB_CI_PHASE (ENGINE_PHASE_BOOTSTRAP|ENGINE_PHASE_BASELINE|ENGINE_PHASE_IMPORT|ENGINE_PHASE_GEM|ENGINE_PHASE_EQUIPMENT|ENGINE_PHASE_PASSIVE|ENGINE_PHASE_REIMPORT|ENGINE_PHASE_EVIDENCE)$' "$work/err$trial" | tail -n1 >&2 || true; exit 1; }
   git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
   if [[ $trial == 1 ]]; then
     [[ -f "$stage/src/r1-synthetic.xml" && ! -L "$stage/src/r1-synthetic.xml" ]]
