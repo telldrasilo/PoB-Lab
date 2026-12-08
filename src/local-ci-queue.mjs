@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Project-scoped synthetic CI. A durable single-slot queue, not a remote shell.
 import {randomUUID} from 'node:crypto';
-import {parseCiReceipt,validRevision,validJobId} from './local-ci.mjs';
+import {parseCiReceipt,validRevision,validJobId,CiNotDispatched} from './local-ci.mjs';
 export const CI_RECIPES=Object.freeze(['linux-offline','linux-poe2-engine','windows-targeted']);
 const refused=reason=>({status:'REFUSED',reason});
 const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===keys;
@@ -34,8 +34,8 @@ export function createCiService({db,adapters,now=Date.now}){
       return byId(r.id);
     });
     if(!job)return;
-    running=Promise.resolve().then(()=>adapters[job.recipe](job.revision)).then(stdout=>parseJobReceipt(job.recipe,job.revision,stdout)).catch(()=>({state:'UNVERIFIED',stage:'transport_or_evidence'})).then(e=>{
-      const reason=e.state==='PASS'?'VERIFIED_STAGES':e.state==='FAIL'?'PROCESS_FAILED':'EVIDENCE_UNVERIFIED';
+    running=Promise.resolve().then(()=>adapters[job.recipe](job.revision)).then(stdout=>parseJobReceipt(job.recipe,job.revision,stdout)).catch(error=>error instanceof CiNotDispatched?{state:'FAIL',stage:'preflight',dispatched:false}:{state:'UNVERIFIED',stage:'transport_or_evidence'}).then(e=>{
+      const reason=e.state==='PASS'?'VERIFIED_STAGES':e.state==='FAIL'?(e.dispatched===false?'NOT_DISPATCHED':'PROCESS_FAILED'):'EVIDENCE_UNVERIFIED';
       db.prepare("UPDATE pob_ci_jobs SET state=?,reason=?,finished=?,evidence=? WHERE id=? AND state='CLAIMED'").run(e.state,reason,now(),JSON.stringify(e),job.id);
     }).catch(()=>{/* A durable CLAIMED row blocks recovery until independently reconciled. */}).finally(()=>{running=null;});
   }
@@ -46,9 +46,14 @@ export function createCiService({db,adapters,now=Date.now}){
       if(!exact(args,'recipe,revision')||!CI_RECIPES.includes(args.recipe)||!validRevision(args.revision))return refused('REQUEST_SCHEMA');
       const result=tx(()=>{
         const old=db.prepare('SELECT * FROM pob_ci_jobs WHERE recipe=? AND revision=?').get(args.recipe,args.revision);
-        if(old)return {status:'EXISTS',job:project(old)};
+        if(old&&!(old.state==='FAIL'&&old.reason==='NOT_DISPATCHED'))return {status:'EXISTS',job:project(old)};
         if(typeof adapters[args.recipe]!=='function')return refused('RECIPE_NOT_ENROLLED');
         if(busy())return refused('BUSY_OR_RECOVERY');
+        if(old){
+          // Explicit retry is allowed only when the previous adapter never dispatched.
+          db.prepare("UPDATE pob_ci_jobs SET state='QUEUED',claimed=NULL,finished=NULL,reason=NULL,evidence=NULL WHERE id=?").run(old.id);
+          return {status:'QUEUED',job:project(byId(old.id))};
+        }
         const id=randomUUID();
         db.prepare("INSERT INTO pob_ci_jobs(id,recipe,revision,state,submitted) VALUES(?,?,?,'QUEUED',?)").run(id,args.recipe,args.revision,now());
         return {status:'QUEUED',job:project(byId(id))};

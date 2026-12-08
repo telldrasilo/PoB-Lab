@@ -5,6 +5,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createCiService,parseJobReceipt} from '../src/local-ci-queue.mjs';
+import {CiNotDispatched} from '../src/local-ci.mjs';
 const sha='a'.repeat(40),other='b'.repeat(40);
 const request=(revision=sha,recipe='linux-offline')=>({recipe,revision});
 const pass=revision=>`POB_CI_RESULT\t${revision}\tunit-complete\t0`;
@@ -36,4 +37,8 @@ test('unit receipt cannot be substituted for engine or Windows, wrong SHA reject
 });
 test('restart resumes only an unclaimed queued record exactly once',async()=>{
  const db=new DatabaseSync(':memory:');try{let calls=0;const adapters={'linux-offline':async rev=>{calls++;return pass(rev);}};createCiService({db,adapters});const id='b'.repeat(8)+'-bbbb-bbbb-bbbb-'+'b'.repeat(12);db.prepare("INSERT INTO pob_ci_jobs(id,recipe,revision,state,submitted) VALUES(?,?,?,'QUEUED',1)").run(id,'linux-offline',sha);const fresh=createCiService({db,adapters});const second=createCiService({db,adapters});await fresh.idle();assert.equal(second.result(id).job.state,'PASS');assert.equal(calls,1);}finally{db.close();}
+});
+
+test('preflight refusal does not lock queue; only explicit retry of undelivered job',async()=>{
+ const db=new DatabaseSync(':memory:');try{let calls=0;const svc=createCiService({db,adapters:{'linux-offline':async rev=>{if(++calls===1)throw new CiNotDispatched('private');return pass(rev);}}});const job=svc.submit(request()).job;await svc.idle();const failed=svc.result(job.job_id).job;assert.equal(failed.reason,'NOT_DISPATCHED');assert.equal(failed.evidence.dispatched,false);assert.equal(svc.status().recovery_or_busy,false);assert.equal(calls,1);assert.ok(!JSON.stringify(failed).includes('private'));const retry=svc.submit(request());assert.equal(retry.status,'QUEUED');assert.equal(retry.job.job_id,job.job_id);await svc.idle();assert.equal(svc.result(job.job_id).job.state,'PASS');assert.equal(svc.submit(request()).status,'EXISTS');assert.equal(calls,2);}finally{db.close();}
 });

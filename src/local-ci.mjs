@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Fixed PoE2 engine result parser.
+// Raised exclusively before the adapter dispatches a test.
+export class CiNotDispatched extends Error {}
 export const validRevision = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 export const validJobId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 const pins = {pob:'7d6f530cbdab20389ff8bc6ba97a37ac27f74e41',jit:'2460b3ff93a1c955de3d62cfc825de7d68dc272e',utf:'1bb70d45208d4033dcc75efee968be70534dd3ab'};
