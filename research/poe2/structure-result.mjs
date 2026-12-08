@@ -64,7 +64,9 @@ export function readStructureRecord(stdout,kind='actual'){
   coverage:'ACTIVE_STRUCTURE_CORE_SLOTS_ONLY'};
 }
 export function verifySyntheticStructure(expectedOutput,actualOutput){
- const a=readStructureRecord(expectedOutput,'expected'),b=readStructureRecord(actualOutput);
+ return verifySyntheticStructureValue(readStructureRecord(expectedOutput,'expected'),readStructureRecord(actualOutput));
+}
+export function verifySyntheticStructureValue(a,b){
  if(!isDeepStrictEqual(a,b))throw Error('SMOKE_REPEAT_MISMATCH');
  // Fixed R2 fixture: positive proof of actual node, gem and equipped item.
  if(b.tree.counts.ordinary!==1||!b.tree.allocatedNodes.some(n=>n.nodeId===4739&&n.mode===0)||

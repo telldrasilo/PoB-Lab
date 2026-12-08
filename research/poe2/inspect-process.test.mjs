@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {runInspectionChild} from './inspect-process.mjs';
+const run=(source,opts={})=>runInspectionChild(process.execPath,['-e',source],{
+ cwd:process.cwd(),env:{},timeoutMs:5000,...opts});
+test('actual child gets EOF, scrubbed environment and returns only stdout',async()=>{
+ const result=await run("process.stdin.resume();process.stdin.on('end',()=>{process.stderr.write('private diagnostic');process.stdout.write(String(Object.hasOwn(process.env,'POB_TEST_SECRET'))+' ok')})");
+ assert.equal(result,'false ok');
+});
+test('actual child failure returns only fixed error and allowlisted phase',async()=>{
+ await assert.rejects(run("process.stderr.write('POB_CI_PHASE ENGINE_PHASE_IMPORT\\nsecret text');process.exitCode=3"),e=>
+  e.message==='INSPECT_ENGINE_FAILED'&&e.phase==='ENGINE_PHASE_IMPORT'&&!String(e).includes('secret'));
+});
+test('bounded combined output, fatal UTF-8 and absolute deadline',async()=>{
+ await assert.rejects(run("process.stdout.write('a'.repeat(800));process.stderr.write('b'.repeat(800))",{outputLimit:1024}),/INSPECT_OUTPUT_LIMIT/);
+ await assert.rejects(run("process.stdout.write(Buffer.from([255]))"),/INSPECT_INVALID_UTF8/);
+ await assert.rejects(run("setInterval(()=>process.stderr.write('.'),20)",{timeoutMs:1000}),/INSPECT_TIMEOUT/);
+});
+test('spawn failure, invalid bounds and subsequent fresh child',async()=>{
+ await assert.rejects(runInspectionChild('/not-an-existing-executable',[],{cwd:process.cwd(),env:{},timeoutMs:5000}),/INSPECT_SPAWN_FAILED/);
+ assert.throws(()=>run('',{timeoutMs:90001}),/INSPECT_INVALID_LIMIT/);
+ assert.equal(await run("process.stdout.write('fresh')"),'fresh');
+});

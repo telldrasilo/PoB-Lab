@@ -81,7 +81,12 @@ export function verifyInspectionIdentity(expected,record){
 export function verifySyntheticInspection(bytes,expectedOutput,actualOutput){
  const {expected}=prepareNativeFixture(bytes);
  const a=verifyInspectionIdentity(expected,readInspectionRecord(expectedOutput,'expected'));
- const b=verifyInspectionIdentity(expected,readInspectionRecord(actualOutput));
+ return verifySyntheticObservation(bytes,a,readInspectionRecord(actualOutput));
+}
+export function verifySyntheticObservation(bytes,expectedRecord,actualRecord){
+ const {expected}=prepareNativeFixture(bytes);
+ const a=verifyInspectionIdentity(expected,expectedRecord);
+ const b=verifyInspectionIdentity(expected,actualRecord);
  if(!isDeepStrictEqual(a,b)||b.stats.TotalDPS.value===null||b.stats.TotalDPS.value<=0)
   throw Error('SMOKE_REPEAT_MISMATCH');
  return {sourceSha256:createHash('sha256').update(bytes).digest('hex'),

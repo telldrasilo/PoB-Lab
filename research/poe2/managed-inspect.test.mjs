@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {inspectManaged} from './managed-inspect.mjs';
+const xml='<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1"/></Tree><Skills/></PathOfBuilding2>';
+test('preflight rejects malformed/cross-game payload before any trusted launch path',async()=>{
+ for(const value of ['<PathOfBuilding2/>',xml.replaceAll('PathOfBuilding2','PathOfBuilding'),'https://pobb.in/example'])
+  await assert.rejects(inspectManaged(value,'xml',{work:'/nonexistent',parentNamespace:'invalid',outerUid:1000}),/INVALID_POB2_IMPORT/);
+});
+test('valid XML cannot launch without verified isolated environment',async()=>{
+ await assert.rejects(inspectManaged(xml,'xml',{work:'/nonexistent',parentNamespace:'invalid',outerUid:1000}),/INSPECT_ISOLATION_REQUIRED/);
+});
+
+test('never trust a host-root or missing outer identity even with a namespace-looking token',async()=>{
+ for(const outerUid of [0,undefined,-1,1.5,'1000'])
+  await assert.rejects(inspectManaged(xml,'xml',{work:'/nonexistent',parentNamespace:'net:[123]',outerUid}),/INSPECT_ISOLATION_REQUIRED/);
+});

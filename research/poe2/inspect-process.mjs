@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Internal child lifecycle only. All executable/argv/env inputs belong to a
+// trusted local adapter, never an RPC or a supplied build. No shell invocation.
+import {spawn} from 'node:child_process';
+import {TextDecoder} from 'node:util';
+const MAX=1024*1024;
+const CLOSE_MS=5000;
+const phasePattern=/^POB_CI_PHASE (ENGINE_PHASE_BOOTSTRAP|ENGINE_PHASE_IMPORT|ENGINE_PHASE_EVIDENCE)$/;
+const error=(code,phase)=>Object.assign(Error(code),{phase:phase??null});
+export function runInspectionChild(executable,args,{cwd,env,timeoutMs=90000,outputLimit=MAX}){
+ if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>90000||
+  !Number.isSafeInteger(outputLimit)||outputLimit<1||outputLimit>MAX)
+  throw error('INSPECT_INVALID_LIMIT');
+ return new Promise((resolve,reject)=>{
+  let child;
+  try{child=spawn(executable,args,{cwd,env,shell:false,stdio:['ignore','pipe','pipe']});}
+  catch{reject(error('INSPECT_SPAWN_FAILED'));return;}
+  let total=0,stdout=[],stderr=[],fault=null,closed=false,settled=false,closeTimer;
+  const phase=()=>{
+   const lines=Buffer.concat(stderr).toString('utf8').split(/\r?\n/);
+   return lines.map(x=>phasePattern.exec(x)?.[1]).filter(Boolean).at(-1)??null;
+  };
+  const finish=(err,value)=>{
+   if(settled)return;
+   settled=true;clearTimeout(timer);clearTimeout(closeTimer);
+   stdout=[];stderr=[];
+   if(err)reject(err);else resolve(value);
+  };
+  const stop=code=>{
+   if(closed||fault)return;
+   fault=code;
+   try{child.kill('SIGKILL');}catch{}
+   // Do not claim termination or successful cleanup if close is unconfirmed.
+   closeTimer=setTimeout(()=>finish(error('INSPECT_CLOSE_UNCONFIRMED',phase())),CLOSE_MS);
+  };
+  const timer=setTimeout(()=>stop('INSPECT_TIMEOUT'),timeoutMs);
+  const collect=(chunk,parts)=>{
+   if(fault||closed)return;
+   total+=chunk.length;
+   if(total>outputLimit){stop('INSPECT_OUTPUT_LIMIT');return;}
+   parts.push(chunk);
+  };
+  child.stdout.on('data',c=>collect(c,stdout));
+  child.stderr.on('data',c=>collect(c,stderr));
+  child.stdout.on('error',()=>stop('INSPECT_STREAM_FAILED'));
+  child.stderr.on('error',()=>stop('INSPECT_STREAM_FAILED'));
+  child.on('error',()=>stop('INSPECT_SPAWN_FAILED'));
+  child.once('close',(code,signal)=>{
+   closed=true;
+   if(fault){finish(error(fault,phase()));return;}
+   if(code!==0||signal){finish(error('INSPECT_ENGINE_FAILED',phase()));return;}
+   let result;
+   try{result=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Buffer.concat(stdout));}
+   catch{finish(error('INSPECT_INVALID_UTF8',phase()));return;}
+   finish(null,result);
+  });
+ });
+}
