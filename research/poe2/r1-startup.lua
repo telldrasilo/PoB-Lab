@@ -122,6 +122,24 @@ rejected("R2_GEM_IDENTITY", function() operations.setGemLevel(build, 1, 1, "Chao
 rejected("R2_INVALID_GEM_INDEX", function() operations.setGemLevel(build, 0, 1, "Spark", 2) end)
 rejected("R2_INVALID_GEM_LEVEL", function() operations.setGemLevel(build, 1, 1, "Spark", 0) end)
 rejected("R2_GEM_REQUIREMENT", function() operations.setGemLevel(build, 1, 1, "Spark", 20) end)
+-- The default Ranger has insufficient Int for Spark 2, even at character level 20.
+-- Keep this actual negative case, then use a fresh-class fixture with sufficient Int.
+assert(build.spec.curClassName == "Ranger" and build.spec:CountAllocNodes() == 0,
+  "R2_UNEXPECTED_FIXTURE")
+local _, _, sparkData, sparkEffect = operations.getGem(build, 1, 1, "Spark")
+local reqInt = calcLib.getGemStatRequirement(sparkEffect.levels[2].levelRequirement, sparkData.reqInt, false)
+assert(build.calcsTab.mainOutput.Int < reqInt, "R2_EXPECTED_LOW_INT")
+rejected("R2_GEM_REQUIREMENT", function() operations.setGemLevel(build, 1, 1, "Spark", 2) end)
+build.spec:SelectClass(assert(build.spec.tree.classNameMap["Witch"], "R2_CLASS_MISSING"))
+build.spec:AddUndoState()
+build.spec:SetWindowTitleWithBuildClass()
+build.treeTab.viewer.searchStrCached = ""
+build.buildFlag = true
+runCallback("OnFrame")
+assert(build.spec.curClassName == "Witch" and build.characterLevel == 20
+  and build.calcsTab.mainOutput.Int >= reqInt, "R2_POSITIVE_FIXTURE_REQUIREMENT")
+measure("Spark")
+dpsBefore = build.calcsTab.mainOutput.TotalDPS
 operations.setGemLevel(build, 1, 1, "Spark", 2)
 assert(build.calcsTab.mainOutput.TotalDPS > dpsBefore, "R2_GEM_NO_EFFECT")
 local changed = measure("Spark")
