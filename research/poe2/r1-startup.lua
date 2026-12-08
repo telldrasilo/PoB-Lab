@@ -364,14 +364,47 @@ build.treeTab.viewer.searchStrCached = ""
 build.buildFlag = true
 runCallback("OnFrame")
 operations.setCharacterLevel(build, 30)
+-- The native new-build config enables all three campaign Spirit rewards by
+-- default, even at level 30. Use an explicitly pre-reward synthetic scenario.
+-- No custom modifiers and no change to the original engine's defaults.
+local config = build.configTab
+local input = config.configSets[config.activeConfigSetId].input
+local spiritRewards = {
+  {"questAct 1FreythornKing In The Mists", 30},
+  {"questAct 3Azak BogIgnagduk", 30},
+  {"questInterlude 3Kriar VillageLythara", 40},
+}
+local defaultSpirit = operations.observeSpirit(build)
+local beforeRewardBase = build.calcsTab.mainEnv.modDB:Sum("BASE", nil, "Spirit")
+assert(defaultSpirit.demand == 0 and beforeRewardBase == 100
+  and config.modList:Sum("BASE", {source="Quest"}, "Spirit") == 100,
+  "BUILD_NOT_READY: R2_SPIRIT_DEFAULT_REWARDS")
+for _, reward in ipairs(spiritRewards) do
+  assert(input[reward[1]] == true and config.varControls[reward[1]],
+    "BUILD_NOT_READY: R2_SPIRIT_DEFAULT_REWARDS")
+end
+for _, reward in ipairs(spiritRewards) do
+  input[reward[1]] = false
+  config.varControls[reward[1]].state = false
+  config:AddUndoState()
+  config:BuildModList()
+  build.buildFlag = true
+  runCallback("OnFrame")
+  beforeRewardBase = beforeRewardBase - reward[2]
+  assert(build.calcsTab.mainEnv.modDB:Sum("BASE", nil, "Spirit") == beforeRewardBase
+    and config.modList:Sum("BASE", {source="Quest"}, "Spirit") == beforeRewardBase,
+    "R2_ITEM_BASE_DELTA")
+end
 local emptySpirit = operations.observeSpirit(build)
-assert(emptySpirit.demand == 0, "INVALID_STATS: R2_SPIRIT_FIXTURE")
+assert(emptySpirit.demand == 0 and emptySpirit.total < 20
+  and beforeRewardBase == 0, "BUILD_NOT_READY: R2_SPIRIT_FIXTURE")
 local spiritBaseBefore = build.calcsTab.mainEnv.modDB:Sum("BASE", nil, "Spirit")
 local solarId = operations.equipFixtureAmulet(build, "Amulet", "Solar Amulet")
 local solar = operations.observeSpirit(build)
-assert(build.calcsTab.mainEnv.modDB:Sum("BASE", nil, "Spirit") == spiritBaseBefore + 10
-  and solar.total > emptySpirit.total and solar.demand == 0
-  and solar.total < 30, "INVALID_STATS: R2_SPIRIT_FIXTURE")
+assert(build.calcsTab.mainEnv.modDB:Sum("BASE", nil, "Spirit") == spiritBaseBefore + 10,
+  "R2_ITEM_BASE_DELTA")
+assert(solar.total > emptySpirit.total and solar.demand == 0 and solar.total < 30,
+  "R2_ITEM_POOL_CONTEXT")
 build.skillsTab:PasteSocketGroup("Arctic Armour 1/0  1\n")
 build.mainSocketGroup = 1
 runCallback("OnFrame")
@@ -379,8 +412,9 @@ local group, _, _, arctic = operations.getGem(build, 2, 1, "Arctic Armour")
 assert(arctic.levels[1].spiritReservationFlat == 30 and group.enabled and not group.slot,
   "BUILD_NOT_READY: R2_SPIRIT_SKILL")
 local insufficient = operations.observeSpirit(build)
-assert(insufficient.total == solar.total and insufficient.demand == 30
-  and insufficient.free < 0 and insufficient.deficit > 0, "INVALID_STATS: R2_SPIRIT_DEFICIT")
+assert(insufficient.total == solar.total, "R2_ITEM_POOL_CONTEXT")
+assert(insufficient.demand == 30, "R2_GEM_NO_EFFECT")
+assert(insufficient.free < 0 and insufficient.deficit > 0, "INVALID_STATS: R2_SPIRIT_DEFICIT")
 local spiritSceptreId = operations.equipFixtureSpiritSceptre(build)
 local sufficient = operations.observeSpirit(build)
 assert(sufficient.total == insufficient.total + 100 and sufficient.free >= 0
@@ -410,6 +444,10 @@ assert(build.itemsTab.activeItemSet.useSecondWeaponSet and measure("Spark") == s
   and build.itemsTab.slots["Weapon 1"].selItemId == spiritSceptreId
   and build.itemsTab.slots.Amulet.selItemId == solarId,
   "SMOKE_REPEAT_MISMATCH: R2_WEAPON_REIMPORT")
+for _, reward in ipairs(spiritRewards) do
+  assert(build.configTab.configSets[build.configTab.activeConfigSetId].input[reward[1]] == false,
+    "SMOKE_REPEAT_MISMATCH: R2_SPIRIT_REWARD_REIMPORT")
+end
 operations.setFixtureWeaponSet(build, 1)
 assert(measure("Spark") == firstSetStats and spiritKey(operations.observeSpirit(build)) == firstSetSpirit
   and build.calcsTab.mainEnv.player.itemList["Weapon 1"] == build.itemsTab.items[spiritSceptreId],
