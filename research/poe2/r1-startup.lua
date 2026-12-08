@@ -243,6 +243,7 @@ phase("PASSIVE")
 local beforePassive = measure("Spark")
 local passiveDpsBefore = build.calcsTab.mainOutput.TotalDPS
 local passiveId = operations.findSparkPassive(build)
+assert(passiveId == 4739, "BUILD_NOT_READY: R2_PASSIVE_FIXTURE_UNAVAILABLE")
 local function rejectPassive(expected, fn)
   local before = measure("Spark")
   local state = {}
@@ -281,6 +282,17 @@ assert(build.spec:CountAllocNodes() == 0 and measure("Spark") == beforePassive,
 operations.allocateSinglePassive(build, passiveId)
 assert(operations.singleAllocatedPassive(build) == passiveId and measure("Spark") == allocated,
   "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_REPEAT_MISMATCH")
+-- The second reviewed Witch start node is connected only through 4739
+-- in this fixture. Refunding 4739 now must refuse, not prune both.
+local firstOnlyDps = build.calcsTab.mainOutput.TotalDPS
+operations.allocateSinglePassive(build, 18845)
+assert(build.spec:CountAllocNodes() == 2 and build.spec.allocNodes[4739]
+  and build.spec.allocNodes[18845] and build.calcsTab.mainOutput.TotalDPS > firstOnlyDps,
+  "INVALID_STATS: R2_PASSIVE_NO_EFFECT")
+rejectPassive("R2_PASSIVE_DEPENDENTS", function() operations.refundSinglePassive(build, 4739) end)
+operations.refundSinglePassive(build, 18845)
+assert(operations.singleAllocatedPassive(build) == passiveId and measure("Spark") == allocated,
+  "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_REFUND_MISMATCH")
 phase("REIMPORT")
 local changed = measure("Spark")
 local changedXml = assert(build:SaveDB("synthetic-r2"))
@@ -315,6 +327,30 @@ else
   loadBuildFromXML(prior, "synthetic-r2-independent")
   checkMutation(changed)
 end
+-- Independent low-level fixture proves point-budget refusal without changing
+-- the already verified equipped level20 build or using illegal level2 gems.
+phase("PASSIVE")
+newBuild()
+build.skillsTab:PasteSocketGroup("Spark 1/0  1\n")
+build.mainSocketGroup = 1
+runCallback("OnFrame")
+build.spec:SelectClass(assert(build.spec.tree.classNameMap["Witch"], "R2_CLASS_MISSING"))
+build.spec:AddUndoState()
+build.spec:SetWindowTitleWithBuildClass()
+build.treeTab.viewer.searchStrCached = ""
+build.buildFlag = true
+runCallback("OnFrame")
+operations.setCharacterLevel(build, 2)
+assert(build.spec:CountAllocNodes() == 0 and build.characterLevel == 2
+  and operations.findSparkPassive(build) == 4739, "BUILD_NOT_READY: R2_PASSIVE_FIXTURE_UNAVAILABLE")
+local budgetBaseline = measure("Spark")
+operations.allocateSinglePassive(build, 4739)
+assert(operations.singleAllocatedPassive(build) == 4739, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK")
+rejectPassive("R2_PASSIVE_BUDGET", function() operations.allocateSinglePassive(build, 18845) end)
+operations.refundSinglePassive(build, 4739)
+assert(build.spec:CountAllocNodes() == 0 and measure("Spark") == budgetBaseline,
+  "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_REFUND_MISMATCH")
+phase("REIMPORT")
 loadBuildFromXML(xml, "synthetic-r1-restored")
 assert(measure() == baseline and equippedAmulet() == 0 and build.spec:CountAllocNodes() == 0,
   "R2_BASELINE_RESTORE_FAILED")

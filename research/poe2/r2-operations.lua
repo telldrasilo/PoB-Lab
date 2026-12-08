@@ -110,15 +110,17 @@ function M.equipFixtureAmulet(b, slotName, baseName)
 end
 -- Ordinary global passives only. No attribute choice, ascendancy, free
 -- allocations, jewels, alternate starts, weapon-set paths or compound paths.
--- The one reviewed class-resolved Witch start passive is permitted only
--- when its exact native variant is observed; this is not generic switching.
+-- Only the two reviewed class-resolved Witch start passives are permitted
+-- when their exact native variants are observed; this is not generic switching.
+local witchStartVariants = {[4739] = 17306, [18845] = 27384}
 local function reviewedWitchStart(spec, node)
-  if not node or node.id ~= 4739 or spec.treeVersion ~= "0_5"
+  local variantId = node and witchStartVariants[node.id]
+  if not variantId or spec.treeVersion ~= "0_5"
     or spec.curClassName ~= "Witch" or spec.curClass.startNodeId ~= 54447
     or not node.isSwitchable or node.dn ~= "Spell and Minion Damage" then return false end
-  local base = spec.tree.nodes[4739]
+  local base = spec.tree.nodes[node.id]
   local variant = base and base.options and base.options.Witch
-  return variant and variant.id == 17306 and spec.switchableNodes[17306] == node
+  return variant and variant.id == variantId and spec.switchableNodes[variantId] == node
     and type(node.sd) == "table" and #node.sd == 2
     and node.sd[1] == "10% increased Spell Damage"
     and node.sd[2] == "Minions deal 10% increased Damage"
