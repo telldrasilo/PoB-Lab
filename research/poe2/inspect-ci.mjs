@@ -1,24 +1,72 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Fixed synthetic CI entrypoint, no owner data or arbitrary user path.
 import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {join} from 'node:path';
 import {deflateSync} from 'node:zlib';
-import {inspectManaged,experimentManaged,sequenceManaged} from './managed-inspect.mjs';
+import {inspectManaged,experimentManaged,sequenceManaged,captureSequenceManaged,inspectCandidateManaged} from './managed-inspect.mjs';
+import {verifyCandidateReimport} from './candidate-fidelity.mjs';
 import {readInspectionRecord,verifySyntheticObservation} from './inspection-result.mjs';
 import {readStructureRecord,verifySyntheticStructureValue} from './structure-result.mjs';
 import {makeNativeNegative} from './native-negative-fixtures.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
 const [work,parentNamespace,outerUidArg,fixture="r2",...extra]=process.argv.slice(2);
 const outerUid=Number(outerUidArg);
-const safeCodes=new Set(['R2_ITEM_FIXTURE','R2_ITEM_MOD_PARSE','R2_ITEM_IDENTITY','R2_ITEM_BASE_DELTA','R2_ITEM_REQUIREMENT','R2_ITEM_REQUIREMENT_UNKNOWN','R2_SCRIPT_PATH','R2_GEM_IDENTITY','POB2_EXPERIMENT_INVALID','POB2_EXPERIMENT_MISMATCH','R2_UNEXPECTED_FIXTURE','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH','R2_GEM_READBACK','R2_ITEM_READBACK','R2_MUTATION_RELOAD_MISMATCH','R2_EXPECTED_REJECTION','INVALID_POB2_IMPORT','INSPECT_ISOLATION_REQUIRED','INSPECT_SOURCE_UNSAFE','INSPECT_SOURCE_CHANGED',
+const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
+async function recordCandidate(captured){
+ const {result,candidate}=captured;
+ if(result.status!=='APPLIED'||!candidate||candidate.sha256!==sha256(candidate.bytes))
+  throw Error('R2_MUTATION_RELOAD_MISMATCH');
+ // Fixed synthetic supervisor names, exclusive temporary artifacts. The
+ // second independent engine starts only after this process has exited.
+ await writeFile(join(work,'candidate-'+fixture+'.xml'),candidate.bytes,{flag:'wx',mode:0o600});
+ await writeFile(join(work,'candidate-'+fixture+'-expected.json'),JSON.stringify({
+  result,candidateSha256:candidate.sha256,evidenceSha256:candidate.evidenceSha256
+ }),{flag:'wx',mode:0o600});
+}
+
+const safeCodes=new Set(['POB2_CANDIDATE_INVALID','POB2_CANDIDATE_REIMPORT_MISMATCH','R2_ITEM_FIXTURE','R2_ITEM_MOD_PARSE','R2_ITEM_IDENTITY','R2_ITEM_BASE_DELTA','R2_ITEM_REQUIREMENT','R2_ITEM_REQUIREMENT_UNKNOWN','R2_SCRIPT_PATH','R2_GEM_IDENTITY','POB2_EXPERIMENT_INVALID','POB2_EXPERIMENT_MISMATCH','R2_UNEXPECTED_FIXTURE','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH','R2_GEM_READBACK','R2_ITEM_READBACK','R2_MUTATION_RELOAD_MISMATCH','R2_EXPECTED_REJECTION','INVALID_POB2_IMPORT','INSPECT_ISOLATION_REQUIRED','INSPECT_SOURCE_UNSAFE','INSPECT_SOURCE_CHANGED',
  'INSPECT_ENGINE_FAILED','INSPECT_SPAWN_FAILED','INSPECT_TIMEOUT','INSPECT_OUTPUT_LIMIT','INSPECT_CLOSE_UNCONFIRMED',
  'INSPECT_INVALID_UTF8','INSPECT_STREAM_FAILED','SMOKE_RECORD_INVALID','SMOKE_MARKER_COUNT','SMOKE_OUTPUT_LIMIT',
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
- if(fixture==='sequence-weapon'){
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture.startsWith('reimport-')){
+  const divergent=fixture==='reimport-divergent';
+  const base=divergent?'sequence-rare':fixture.slice('reimport-'.length);
+  const bytes=await readFile(join(work,'candidate-'+base+'.xml'));
+  const receipt=JSON.parse(await readFile(join(work,'candidate-'+base+'-expected.json'),'utf8'));
+  if(sha256(bytes)!==receipt.candidateSha256)throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  let loadedBytes=bytes;
+  if(divergent){
+   // Same core item identity and combat projection, changed native implicit.
+   // It must be rejected even when the candidate SHA matches those bytes.
+   const xml=bytes.toString('utf8'),line='Causes 30% increased Stun Buildup';
+   if(xml.split(line).length!==2)throw Error('R2_UNEXPECTED_FIXTURE');
+   loadedBytes=Buffer.from(xml.replace(line,'Causes 31% increased Stun Buildup'),'utf8');
+   await writeFile(join(work,'candidate-divergent.xml'),loadedBytes,{flag:'wx',mode:0o600});
+  }
+  const reloaded=await inspectCandidateManaged(deflateSync(loadedBytes).toString('base64url'),'code',
+   {work,parentNamespace,outerUid});
+  if(divergent){
+   const {sourceSha256:beforeSha,...expected}=receipt.result.after;
+   const {sourceSha256:loadedSha,...observed}=reloaded.result;
+   if(beforeSha===loadedSha||loadedSha!==sha256(loadedBytes)||!isDeepStrictEqual(expected,observed)||
+    receipt.evidenceSha256===reloaded.evidenceSha256)throw Error('R2_MUTATION_RELOAD_MISMATCH');
+   let refused=false;
+   try{verifyCandidateReimport({...receipt,candidateSha256:loadedSha},reloaded.result,reloaded.evidenceSha256);}
+   catch(e){refused=e.message==='POB2_CANDIDATE_REIMPORT_MISMATCH';}
+   if(!refused)throw Error('R2_EXPECTED_REJECTION');
+  }else{
+   const proof=verifyCandidateReimport(receipt,reloaded.result,reloaded.evidenceSha256);
+   if(proof.independentReimport!=='VERIFIED_SYNTHETIC_LINUX_SUBSET'||
+    proof.candidatePersistence!=='NOT_PERFORMED')throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  }
+  console.log('POB2_SYNTHETIC_CANDIDATE_REIMPORT_PASS '+fixture);
+ }else if(fixture==='sequence-weapon'||fixture==='sequence-rare'){
+  const rare=fixture==='sequence-rare';
   const baseline=JSON.parse(await readFile(join(work,'compare-weak-result.json'),'utf8'));
   const strong=JSON.parse(await readFile(join(work,'compare-strong-result.json'),'utf8'));
   const bytes=await readFile(join(work,'compare-weak.xml'));
@@ -27,11 +75,16 @@ try{
   const gem=group?.gems.find(g=>g.effectId==='LeapSlamPlayer'&&g.level===1&&g.enabled===true&&g.origin==='GEM');
   if(old?.base!=='Felled Greatclub'||baseline.inventory.length!==1||!gem)
    throw Error('R2_UNEXPECTED_FIXTURE');
-  const operations=[{type:'add_equip_weapon',slot:'Weapon 1',expectedItemId:old.itemId,
-    baseName:'Oak Greathammer',quality:20,implicitRoll:30},
+  const normal={type:'add_equip_weapon',slot:'Weapon 1',expectedItemId:old.itemId,
+    baseName:'Oak Greathammer',quality:20,implicitRoll:30};
+  const weaponOp=rare?{...normal,type:'add_equip_rare_weapon',itemLevel:20,
+   prefix:{modId:'LocalIncreasedPhysicalDamagePercent2',value:57},
+   suffix:{modId:'LocalIncreasedAttackSpeed2',value:9}}:normal;
+  const operations=[weaponOp,
    {type:'set_gem_level',groupIndex:group.index,gemIndex:gem.index,effectId:gem.effectId,expectedLevel:1,level:2}];
-  const result=await sequenceManaged(deflateSync(bytes).toString('base64url'),'code',
+  const captured=await captureSequenceManaged(deflateSync(bytes).toString('base64url'),'code',
    {work,parentNamespace,outerUid},operations);
+  const {result}=captured;
   if(result.status!=='APPLIED'||!isDeepStrictEqual(result.baseline,baseline)||
    !isDeepStrictEqual(result.steps.map(s=>s.operation),operations)||
    result.candidatePersistence!=='NOT_PERFORMED'||result.steps.length!==2||
@@ -40,13 +93,23 @@ try{
   const weapon=result.steps[0].comparison,skill=result.steps[1].comparison;
   if(weapon.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||
    skill.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||
-   !isDeepStrictEqual(Object.fromEntries(Object.entries(weapon.stats).map(([k,v])=>[k,v.after])),strong.observation.stats)||
+   (!rare&&!isDeepStrictEqual(Object.fromEntries(Object.entries(weapon.stats).map(([k,v])=>[k,v.after])),strong.observation.stats))||
    !(weapon.stats.TotalDPS.absolute>0)||!(skill.stats.TotalDPS.absolute>0)||!(skill.stats.ManaCost.absolute>0)||
-   !isDeepStrictEqual(result.after.inventory,strong.inventory)||
-   !isDeepStrictEqual(result.after.structure.equipped,strong.structure.equipped)||
+   (!rare&&(!isDeepStrictEqual(result.after.inventory,strong.inventory)||
+   !isDeepStrictEqual(result.after.structure.equipped,strong.structure.equipped)))||
    result.comparison.stats.Life.absolute!==0||result.comparison.structure.nodes.length!==0||
    result.comparison.structure.skillGroups.length!==1||result.comparison.structure.equipment.length!==1)
    throw Error('R2_ITEM_READBACK');
+  if(rare){
+   const proof=result.steps[0].weaponAffixes;
+   const item=result.after.structure.equipped.find(e=>e.slot==='Weapon 1');
+   if(!proof||proof.requiredLevel!==8||proof.physicalMin!==30||proof.physicalMax!==57||proof.attackRate!==1.09||
+    item?.itemId!==proof.itemId||item.rarity!=='RARE'||
+    !(weapon.stats.TotalDPS.after.value>strong.observation.stats.TotalDPS.value)||
+    result.steps[1].weaponAffixes!==undefined)
+    throw Error('R2_ITEM_READBACK');
+  }
+  await recordCandidate(captured);
   console.log('POB2_MANAGED_SEQUENCE_PASS '+fixture);
  }else if(fixture.startsWith('sequence-')){
   const bytes=await readFile(join(work,'r2-synthetic.xml'));
@@ -57,14 +120,17 @@ try{
   const gem={type:'set_gem_level',groupIndex:1,gemIndex:1,effectId:'SparkPlayer',expectedLevel:2,level:3};
   const operations=fixture==='sequence-refuse'?[allocate,{...gem,level:20},refund]:
    fixture==='sequence-restore'?[allocate,gem,refund,{...gem,expectedLevel:3,level:2}]:[allocate,gem];
-  const result=await sequenceManaged(code,'code',{work,parentNamespace,outerUid},operations);
+  const captured=fixture==='sequence-restore'?null:
+   await captureSequenceManaged(code,'code',{work,parentNamespace,outerUid},operations);
+  const result=captured?captured.result:await sequenceManaged(code,'code',{work,parentNamespace,outerUid},operations);
   const verified=verifySyntheticObservation(bytes,readInspectionRecord(expected,'expected'),result.baseline.observation);
   verifySyntheticStructureValue(readStructureRecord(expected,'expected'),result.baseline.structure);
   if(result.baseline.sourceSha256!==verified.sourceSha256||result.candidatePersistence!=='NOT_PERFORMED')
    throw Error('R2_MUTATION_RELOAD_MISMATCH');
   if(fixture==='sequence-refuse'){
    if(result.status!=='REJECTED'||result.failedStep!==2||result.reason!=='R2_GEM_REQUIREMENT'||
-    result.appliedStepsBeforeRefusal!==1||result.steps.length!==0||result.after!==null||result.comparison!==null)
+    result.appliedStepsBeforeRefusal!==1||result.steps.length!==0||result.after!==null||result.comparison!==null||
+    captured?.candidate!==null)
     throw Error('R2_EXPECTED_REJECTION');
   }else{
    if(result.status!=='APPLIED'||result.steps.length!==operations.length||
@@ -83,6 +149,7 @@ try{
     result.comparison.structure.skillGroups.length!==1||result.comparison.structure.equipment.length!==0)
     throw Error('R2_MUTATION_RELOAD_MISMATCH');
   }
+  if(fixture==='sequence-apply')await recordCandidate(captured);
   console.log('POB2_MANAGED_SEQUENCE_PASS '+fixture);
  }else if(fixture.startsWith('rare-weapon')){
   const baseline=JSON.parse(await readFile(join(work,'compare-weak-result.json'),'utf8'));
@@ -277,7 +344,8 @@ try{
   console.error('POB_CI_PHASE '+e.phase);
  // Existing dispatcher recognizes exact R2 assertion tokens with ': ' prefix.
  const componentCode={TREE:'R2_UNEXPECTED_FIXTURE',GEM:'R2_GEM_READBACK',ITEM:'R2_ITEM_READBACK',SELECTION:'R2_MUTATION_RELOAD_MISMATCH'};
- const code=e?.message==='INSPECT_ENGINE_FAILED'&&safeCodes.has(e?.diagnostic)?e.diagnostic:
+ const code=['POB2_CANDIDATE_INVALID','POB2_CANDIDATE_REIMPORT_MISMATCH'].includes(e?.message)?
+  'R2_MUTATION_RELOAD_MISMATCH':e?.message==='INSPECT_ENGINE_FAILED'&&safeCodes.has(e?.diagnostic)?e.diagnostic:
   ['POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH'].includes(e?.message)?
   (Object.hasOwn(componentCode,e.component)?componentCode[e.component]:'R2_MUTATION_RELOAD_MISMATCH'):
   safeCodes.has(e?.message)?e.message:'BUILD_NOT_READY: INSPECT_FAILED';

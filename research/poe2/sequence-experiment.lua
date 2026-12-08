@@ -27,9 +27,10 @@ function M.run(b,wire,operations,observation,structure,scriptDir,emit)
     emit(prefix)
     if status=="REJECTED" then
       io.write("POB2_SEQUENCE_END_V1\t",index,"\tREJECTED\n")
-      return
+      return "REJECTED"
     end
   end
   io.write("POB2_SEQUENCE_END_V1\t",#plan,"\tAPPLIED\n")
+  return "APPLIED"
 end
 return M

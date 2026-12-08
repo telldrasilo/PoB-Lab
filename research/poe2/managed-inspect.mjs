@@ -14,6 +14,7 @@ import {readStructureRecord,readInventoryRecord,verifyInventory} from './structu
 import {runInspectionChild} from './inspect-process.mjs';
 import {prepareOperation,verifyOperation,prepareSequence,verifySequence} from './sequence-experiment.mjs';
 import {readExperimentOutcome} from './experiment-result.mjs';
+import {readCapturedFile,prepareCapturedCandidate,privateEvidenceDigest,MAX_CANDIDATE_BYTES,MAX_EVIDENCE_BYTES} from './candidate-fidelity.mjs';
 import {protectedReadFlags,sameFileSnapshot} from '../../src/file-identity.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const err=code=>Error(code);
@@ -85,7 +86,16 @@ export async function sequenceManaged(input,format,environment,operations){
  if(!Array.isArray(operations))throw err('POB2_EXPERIMENT_INVALID');
  return managed(input,format,environment,undefined,operations);
 }
-async function managed(input,format,{work,parentNamespace,outerUid},operation,sequenceOperations){
+// Internal synthetic CI only. No candidate bytes/evidence leave the local
+// supervisor. Ordinary inspect/experiment/sequence APIs never enable capture.
+export async function captureSequenceManaged(input,format,environment,operations){
+ if(!Array.isArray(operations))throw err('POB2_EXPERIMENT_INVALID');
+ return managed(input,format,environment,undefined,operations,'export');
+}
+export async function inspectCandidateManaged(input,format,environment){
+ return managed(input,format,environment,undefined,undefined,'inspect');
+}
+async function managed(input,format,{work,parentNamespace,outerUid},operation,sequenceOperations,captureMode){
  const prepared=decodeNativeDeclarations(input,format);
  const sequence=sequenceOperations===undefined?null:prepareSequence(prepared.declarations,sequenceOperations);
  const plan=operation===undefined?null:prepareOperation(prepared.declarations,operation);
@@ -96,6 +106,9 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
  const stage=join(work,'inspect'),cwd=join(stage,'src');
  const source=join(cwd,'pob2-inspect.xml');
  const sourceBefore=await stageInput(source,bytes);
+ const candidatePath=join(cwd,'pob2-candidate.xml'),evidencePath=join(cwd,'pob2-candidate-evidence.json');
+ const candidateInitial=captureMode==='export'?await stageInput(candidatePath,Buffer.alloc(0)):null;
+ const evidenceInitial=captureMode?await stageInput(evidencePath,Buffer.alloc(0)):null;
  const env={
   PATH:'/usr/bin:/bin',HOME:join(work,'home'),TMPDIR:join(work,'tmp'),LC_ALL:'C',CI:'true',
   LUA_PATH:[join(cwd,'?.lua'),join(cwd,'?','init.lua'),join(stage,'runtime','lua','?.lua'),
@@ -104,6 +117,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
  };
  if(plan)env[gemOperation?'POB2_GEM_LEVEL_EXPERIMENT':equipmentOperation?'POB2_EQUIPMENT_EXPERIMENT':'POB2_PASSIVE_EXPERIMENT']=JSON.stringify(plan.wire);
  if(sequence)env.POB2_SEQUENCE_EXPERIMENT=JSON.stringify(sequence.wire);
+ if(captureMode)env.POB2_CANDIDATE_CAPTURE=captureMode;
  let stdout;
  try{stdout=await runInspectionChild(join(work,'jit','src','luajit'),
   [join(root,'research','poe2','inspect-once.lua')],{cwd,env});}
@@ -123,8 +137,24 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
   return {game:'poe2',sourceSha256,observation,structure,inventory,declaredActiveStructure,
    structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
  };
- if(sequence)return verifySequence(sequence,prepared.declarations,stdout,(source,declarations)=>read('actual',declarations,source));
- if(!plan)return read('actual',prepared.declarations);
+ if(sequence){
+  const result=verifySequence(sequence,prepared.declarations,stdout,(source,declarations)=>read('actual',declarations,source));
+  if(!captureMode)return result;
+  const candidate=await readCapturedFile(candidatePath,candidateInitial,MAX_CANDIDATE_BYTES);
+  const evidence=await readCapturedFile(evidencePath,evidenceInitial,MAX_EVIDENCE_BYTES);
+  if(result.status==='REJECTED'){
+   if(candidate.length||evidence.length)throw err('POB2_CANDIDATE_INVALID');
+   return {result,candidate:null};
+  }
+  const identity=prepareCapturedCandidate(candidate,prepared.expected,sequence.plans.at(-1).expected);
+  return {result,candidate:{bytes:candidate,...identity,evidenceSha256:privateEvidenceDigest(evidence)}};
+ }
+ if(!plan){
+  const result=read('actual',prepared.declarations);
+  if(!captureMode)return result;
+  const evidence=await readCapturedFile(evidencePath,evidenceInitial,MAX_EVIDENCE_BYTES);
+  return {result,evidenceSha256:privateEvidenceDigest(evidence)};
+ }
  const before=read('expected',prepared.declarations);
  const outcome=readExperimentOutcome(stdout,plan.operation.type);
  const after=read('actual',outcome.status==='APPLIED'?plan.expected:prepared.declarations);

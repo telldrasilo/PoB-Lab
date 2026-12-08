@@ -2,8 +2,8 @@
 -- Internal one-shot engine entrypoint, not a registered MCP tool.
 -- Trusted parent MUST preflight XML, use a disposable offline source snapshot,
 -- provide the fixed regular input file, bound the child and verify readback.
--- No arbitrary path/URL, SaveDB or raw input echo. Optional bounded native
--- gem experiment is selected only by the trusted internal parent.
+-- No arbitrary path/URL or raw input echo. Only a trusted synthetic CI
+-- adapter may request bounded candidate capture into fixed private files.
 local function phase(name)
   io.stderr:write("POB_CI_PHASE ENGINE_PHASE_",name,"\n")
   io.stderr:flush()
@@ -27,6 +27,9 @@ local equipmentWire=os.getenv("POB2_EQUIPMENT_EXPERIMENT")
 local sequenceWire=os.getenv("POB2_SEQUENCE_EXPERIMENT")
 assert((gemWire and 1 or 0)+(passiveWire and 1 or 0)+(equipmentWire and 1 or 0)+(sequenceWire and 1 or 0)<=1,"R2_UNEXPECTED_FIXTURE")
 local wire=gemWire or passiveWire or equipmentWire
+local captureMode=os.getenv("POB2_CANDIDATE_CAPTURE")
+assert(not captureMode or (captureMode=="export" and sequenceWire) or
+  (captureMode=="inspect" and not wire and not sequenceWire),"R2_UNEXPECTED_FIXTURE")
 local function emit(inspectionMarker,structureMarker,nativeMarker,inventoryMarker,prefix)
   prefix=prefix or ""
   local snapshot=observation.capture(build)
@@ -57,9 +60,13 @@ end
 if sequenceWire then
   local operations=dofile(scriptDir.."r2-operations.lua")
   local sequence=dofile(scriptDir.."sequence-experiment.lua")
-  invoke(sequence.run,build,sequenceWire,operations,observation,structure,scriptDir,function(prefix)
+  local result=invoke(sequence.run,build,sequenceWire,operations,observation,structure,scriptDir,function(prefix)
     emit("POB2_INSPECT_V1","POB2_STRUCTURE_V1","POB2_DECLARATIONS_V1","POB2_INVENTORY_V1",prefix)
   end)
+  if captureMode=="export" and result=="APPLIED" then
+    local capture=dofile(scriptDir.."candidate-fidelity.lua")
+    invoke(capture.export,build,observation,structure)
+  end
   phase("EVIDENCE")
   return
 end
@@ -70,6 +77,10 @@ if wire then
   local status,reason,proof=invoke(experiment.run,build,wire,operations,observation,structure,scriptDir)
   io.write("POB2_EXPERIMENT_V1\t",status,"\t",reason,"\n")
   if proof then io.write("POB2_WEAPON_AFFIX_V1\t",structure.encode(proof),"\n") end
+end
+if captureMode=="inspect" then
+  local capture=dofile(scriptDir.."candidate-fidelity.lua")
+  invoke(capture.inspect,build,structure)
 end
 phase("EVIDENCE")
 emit("POB2_INSPECT_V1","POB2_STRUCTURE_V1","POB2_DECLARATIONS_V1","POB2_INVENTORY_V1")
