@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createCiService,parseJobReceipt} from '../src/local-ci-queue.mjs';
+const sha='a'.repeat(40),other='b'.repeat(40);
+const request=(revision=sha,recipe='linux-offline')=>({recipe,revision});
+const pass=revision=>`POB_CI_RESULT\t${revision}\tunit-complete\t0`;
+const tick=()=>new Promise(r=>setImmediate(r));
+test('durable result and idempotent submission across restart',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'pob-ci-queue-')),path=join(dir,'ci.sqlite');let db;
+ try{let calls=0;db=new DatabaseSync(path);let svc=createCiService({db,adapters:{'linux-offline':async rev=>{calls++;return pass(rev);}}});
+ const queued=svc.submit(request());assert.equal(queued.status,'QUEUED');assert.equal(svc.submit(request()).status,'EXISTS');await svc.idle();assert.equal(svc.result(queued.job.job_id).job.state,'PASS');db.close();
+ db=new DatabaseSync(path);svc=createCiService({db,adapters:{'linux-offline':async()=>{calls++;}}});assert.equal(svc.submit(request()).job.state,'PASS');assert.equal(svc.result(queued.job.job_id).job.evidence.stage,'unit-complete');assert.equal(calls,1);
+ }finally{db?.close();rmSync(dir,{recursive:true,force:true});}
+});
+test('single slot enforced across independent connections; uncertain result survives restart',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'pob-ci-queue-')),path=join(dir,'ci.sqlite');let a,b;
+ try{a=new DatabaseSync(path);b=new DatabaseSync(path);let reject;let calls=0;
+ const first=createCiService({db:a,adapters:{'linux-offline':()=>{calls++;return new Promise((_,r)=>reject=r);}}});
+ const second=createCiService({db:b,adapters:{'linux-offline':async()=>{calls++;}}});const job=first.submit(request()).job;
+ assert.equal(second.status().active.state,'CLAIMED');assert.equal(second.submit(request(other)).reason,'BUSY_OR_RECOVERY');await tick();reject(Error('private'));await first.idle();
+ assert.equal(second.result(job.job_id).job.state,'UNVERIFIED');assert.equal(second.submit(request(other)).reason,'BUSY_OR_RECOVERY');assert.equal(calls,1);assert.ok(!JSON.stringify(second.status()).includes('private'));
+ }finally{a?.close();b?.close();rmSync(dir,{recursive:true,force:true});}
+});
+test('claimed job is never replayed on new service; no implicit dispatch from status',()=>{
+ const db=new DatabaseSync(':memory:');try{let calls=0;const adapters={'linux-offline':async()=>{calls++;}};const svc=createCiService({db,adapters});db.prepare("INSERT INTO pob_ci_jobs(id,recipe,revision,state,submitted,claimed) VALUES(?,?,?,'CLAIMED',1,2)").run('a'.repeat(8)+'-aaaa-aaaa-aaaa-'+'a'.repeat(12),'linux-offline',sha);const fresh=createCiService({db,adapters});assert.equal(fresh.status().active.state,'CLAIMED');assert.equal(fresh.submit(request(other)).reason,'BUSY_OR_RECOVERY');assert.equal(calls,0);}finally{db.close();}
+});
+test('fixed recipe, no arbitrary fields, unenrolled Windows refused',()=>{
+ const db=new DatabaseSync(':memory:');try{const svc=createCiService({db,adapters:{'linux-offline':async()=>{throw Error('must not run')}}});for(const args of [{...request(),command:'id'},request('main'),request(sha,'other'),null])assert.equal(svc.submit(args).reason,'REQUEST_SCHEMA');assert.equal(svc.submit(request(sha,'windows-targeted')).reason,'RECIPE_NOT_ENROLLED');assert.deepEqual(svc.status().recipes,['linux-offline']);}finally{db.close();}
+});
+test('unit receipt cannot be substituted for engine or Windows, wrong SHA rejected',()=>{
+ assert.equal(parseJobReceipt('linux-offline',sha,pass(sha)).state,'PASS');assert.throws(()=>parseJobReceipt('linux-poe2-engine',sha,pass(sha)));assert.throws(()=>parseJobReceipt('windows-targeted',sha,pass(sha)));assert.throws(()=>parseJobReceipt('linux-offline',sha,pass(other)));assert.equal(parseJobReceipt('linux-offline',sha,`POB_CI_RESULT\t${sha}\tunit\t1`).state,'FAIL');
+});
+test('restart resumes only an unclaimed queued record exactly once',async()=>{
+ const db=new DatabaseSync(':memory:');try{let calls=0;const adapters={'linux-offline':async rev=>{calls++;return pass(rev);}};createCiService({db,adapters});const id='b'.repeat(8)+'-bbbb-bbbb-bbbb-'+'b'.repeat(12);db.prepare("INSERT INTO pob_ci_jobs(id,recipe,revision,state,submitted) VALUES(?,?,?,'QUEUED',1)").run(id,'linux-offline',sha);const fresh=createCiService({db,adapters});const second=createCiService({db,adapters});await fresh.idle();assert.equal(second.result(id).job.state,'PASS');assert.equal(calls,1);}finally{db.close();}
+});

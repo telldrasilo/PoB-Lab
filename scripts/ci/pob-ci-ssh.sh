@@ -5,8 +5,9 @@ set -euo pipefail
 umask 077
 export PATH=/usr/local/bin:/usr/bin:/bin
 [[ $(id -un) == pobrunner && $(id -u) != 0 ]] || exit 77
-[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^run\ ([a-f0-9]{40})$ ]] || exit 64
-revision=${BASH_REMATCH[1]}
+[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^run\ (linux-offline|linux-poe2-engine)\ ([a-f0-9]{40})$ ]] || exit 64
+recipe=${BASH_REMATCH[1]}
+revision=${BASH_REMATCH[2]}
 state="$HOME/.pob-ci"
 mkdir -p "$state"
 receipt() { printf 'POB_CI_RESULT\t%s\t%s\t%s' "$revision" "$1" "$2"; if [[ $# == 3 ]]; then printf '\t%s' "$3"; fi; printf '\n'; }
@@ -46,7 +47,9 @@ if run 180 git -C "$work/repo" -c credential.helper= -c core.hooksPath=/dev/null
 if [[ $(git -C "$work/repo" rev-parse FETCH_HEAD) != "$revision" ]]; then receipt revision 1; exit 0; fi
 if run 120 git -C "$work/repo" -c core.hooksPath=/dev/null checkout -q --detach "$revision" >>"$log" 2>&1; then :; else rc=$?; receipt "$stage" "$rc" "$(diagnose)"; exit 0; fi
 cd "$work/repo"
-if run 120 node --test research/poe2/*.test.mjs tests/local-ci.test.mjs tests/local-ci-rpc.test.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc" "$(diagnose)"; exit 0; fi
+if run 300 node scripts/check-source.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc" "$(diagnose)"; exit 0; fi
+if run 300 node --test tests/*.test.mjs research/poe2/*.test.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc" "$(diagnose)"; exit 0; fi
+if [[ $recipe == linux-offline ]]; then receipt unit-complete 0; exit 0; fi
 if run 1200 bash research/poe2/run-r1-linux.sh >"$work/engine.log" 2>&1; then :; else rc=$?; cat "$work/engine.log" >>"$log"; receipt engine "$rc" "$(diagnose)"; exit 0; fi
 cat "$work/engine.log" >>"$log"
 # Only the structured, synthetic success receipt crosses SSH. Host validates every field.

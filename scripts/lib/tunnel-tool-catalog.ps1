@@ -4,7 +4,7 @@ function Assert-PobTunnelToolCatalog {
   $expected=@('pob_status','pob_list_builds','pob_inspect_build')
   if($EnableExperiments){$expected+='pob_simulate'}
   if($EnableImports){$expected+='pob_import_build'}
-  if($EnableLocalCi){$expected+=@('pob_ci_submit','pob_ci_status','pob_ci_result')}
+  if($EnableLocalCi){$expected+=@('get_ci_status','get_ci_result','submit_ci_job')}
   if($Names.Count -ne $expected.Count){throw 'PoB MCP tool allowlist mismatch'}
   for($i=0;$i -lt $expected.Count;$i++){
     if($Names[$i] -cne $expected[$i]){throw 'PoB MCP tool allowlist mismatch'}

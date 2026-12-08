@@ -3,19 +3,20 @@
 // Never accepts an arbitrary upstream MCP tool, filesystem path or mutations.
 import http from 'node:http';
 import {fileURLToPath} from 'node:url';
-import {resolve} from 'node:path';
+import {resolve,join,isAbsolute} from 'node:path';
+import {lstatSync} from 'node:fs';
 import {Lab} from './lab.mjs';
 import {MAX_IMPORT_INPUT_BYTES} from './import-build.mjs';
 import {querySchema,validateQuery} from './research.mjs';
 import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
-import {createLocalCi,validRevision,validJobId} from './local-ci.mjs';
+import {validRevision,validJobId} from './local-ci.mjs';
+import {CI_RECIPES,createCiService} from './local-ci-queue.mjs';
 import {createSshExecutor} from './local-ci-ssh.mjs';
 
 const ciTools=[
-  {name:'pob_ci_submit',description:'Run the fixed PoE2 Linux research recipe on the current exact research branch revision. Returns a job ID; does not deploy or access owner builds.',
-    annotations:{readOnlyHint:false,destructiveHint:false},inputSchema:{type:'object',properties:{revision:{type:'string',pattern:'^[a-f0-9]{40}$'}},required:['revision'],additionalProperties:false}},
-  {name:'pob_ci_status',description:'Read the status of the last local PoE2 CI job.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
-  {name:'pob_ci_result',description:'Read the compact result of the last local PoE2 CI job by ID.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['job_id'],additionalProperties:false}}
+  {name:'get_ci_status',description:'Read local PoB synthetic CI status and enrolled recipes. Does not start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
+  {name:'get_ci_result',description:'Read compact result of an exact local PoB CI job by ID.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['job_id'],additionalProperties:false}},
+  {name:'submit_ci_job',description:'Queue one exact revision of the enrolled PoB research branch for a fixed synthetic test recipe. Never deploys or reads owner builds.',annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},inputSchema:{type:'object',properties:{recipe:{type:'string',enum:CI_RECIPES},revision:{type:'string',pattern:'^[a-f0-9]{40}$'}},required:['recipe','revision'],additionalProperties:false}}
 ];
 
 export const tools=[
@@ -119,11 +120,11 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         return err(-32602,'INVALID_TOOL_PARAMETERS_ENVELOPE');
       const {name}=msg.params, args=msg.params.arguments??{};
       if(!activeTools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
-      if(name==='pob_ci_submit'){
-        if(!noExtra(args,['revision'])||!validRevision(args.revision))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
-      }else if(name==='pob_ci_result'){
+      if(name==='submit_ci_job'){
+        if(!noExtra(args,['recipe','revision'])||!CI_RECIPES.includes(args.recipe)||!validRevision(args.revision))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='get_ci_result'){
         if(!noExtra(args,['job_id'])||!validJobId(args.job_id))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
-      }else if(name==='pob_status'||name==='pob_list_builds'||name==='pob_ci_status'){
+      }else if(name==='pob_status'||name==='pob_list_builds'||name==='get_ci_status'){
         if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_import_build'){
         if(!noExtra(args,experimentsEnabled?['input','format','query','changes']:['input','format','query'])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
@@ -136,9 +137,9 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       }
       try{
         let result;
-        if(name==='pob_ci_submit')result=localCi.submit(args.revision);
-        else if(name==='pob_ci_status')result=localCi.status();
-        else if(name==='pob_ci_result')result=localCi.result(args.job_id);
+        if(name==='submit_ci_job')result=localCi.submit(args);
+        else if(name==='get_ci_status')result=localCi.status();
+        else if(name==='get_ci_result')result=localCi.result(args.job_id);
         else if(name==='pob_status')result=lab.status();
         else if(name==='pob_list_builds')result={builds:await lab.list()};
         else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
@@ -180,7 +181,24 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const port=Number(process.env.POBLAB_PORT||8765);
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
-  const localCi=process.env.POBLAB_ENABLE_LOCAL_CI==='true'?createLocalCi(createSshExecutor()):null;
+  let localCi=null;
+  if(process.env.POBLAB_ENABLE_LOCAL_CI==='true'){
+    const execute=createSshExecutor();
+    if(!process.env.LOCALAPPDATA||!isAbsolute(process.env.LOCALAPPDATA))throw Error('CI_STATE_DIR_REQUIRED');
+    const dir=join(process.env.LOCALAPPDATA,'PoB-CI-Host');
+    const state=lstatSync(dir);
+    if(!state.isDirectory()||state.isSymbolicLink())throw Error('CI_STATE_DIR_REVIEW');
+    const path=join(dir,'ci.sqlite');
+    for(const suffix of ['','-journal','-wal','-shm']){
+      try{const f=lstatSync(path+suffix);if(!f.isFile()||f.isSymbolicLink())throw Error('CI_STATE_FILE_REVIEW');}
+      catch(e){if(e.code!=='ENOENT')throw e;}
+    }
+    const {DatabaseSync}=await import('node:sqlite');
+    localCi=createCiService({db:new DatabaseSync(path),adapters:{
+      'linux-offline':revision=>execute(revision,'linux-offline'),
+      'linux-poe2-engine':revision=>execute(revision,'linux-poe2-engine')
+    }});
+  }
   // Bound incomplete headers and bodies at the actual loopback server too.
   // requestTimeout covers reception, not the duration of a PoB calculation.
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,

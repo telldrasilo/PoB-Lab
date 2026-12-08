@@ -103,7 +103,7 @@ Remove-Item Env:\POB_ARGS -ErrorAction SilentlyContinue
 Write-Host '=== PoB Lab secure read-only MCP ==='
 Write-Host "Loopback endpoint: http://127.0.0.1:$Port/mcp"
 Write-Host 'MCP tools: pob_status, pob_list_builds, pob_inspect_build'
-if($EnableLocalCi){Write-Host 'Local PoE2 CI ENABLED (fixed research recipe, no deployment).'}
+if($EnableLocalCi){Write-Host 'Local PoB CI ENABLED (fixed synthetic recipes, no deployment).'}
 if($EnableImports){Write-Host 'Offline supplied build import ENABLED (pob_import_build); no saving or URLs.'}
 if($EnableExperiments){Write-Host 'Isolated experiments ENABLED; source writes and raw XML export DISABLED.'}else{Write-Host 'Simulations, item mutations and raw XML export are DISABLED.'}
 Write-Host 'Authentication secret remains local in workspace\secrets (ignored by Git).'

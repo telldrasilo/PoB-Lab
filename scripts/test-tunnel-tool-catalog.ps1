@@ -26,7 +26,7 @@ foreach($experiments in @($false,$true)){
   }
 }
 Expect-Rejection @('pob_status,pob_list_builds','pob_inspect_build') $false $false
-$ci=@('pob_ci_submit','pob_ci_status','pob_ci_result')
+$ci=@('get_ci_status','get_ci_result','submit_ci_job')
 foreach($experiments in @($false,$true)){
   foreach($imports in @($false,$true)){
     $names=@($base)
