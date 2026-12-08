@@ -20,7 +20,7 @@ log="$state/last.log"
 clean=(env -i "PATH=$PATH" "HOME=$work/home" "TMPDIR=$work/tmp" LC_ALL=C GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0)
 diagnose() {
   local marker
-  marker=$(grep -Eom1 'NON_DISPOSABLE_SOURCE|UNEXPECTED_ARGUMENT|EXPECTED_HEADLESS_CI_MODE|UNEXPECTED_INTERACTIVE_READ|WRONG_ENGINE|STARTUP_FAILED|UNREVIEWED_VERSION|BUILD_API_UNAVAILABLE|UNEXPECTED_USER_PATH|BUILD_NOT_READY|WRONG_SKILL|INVALID_CLASS|UNKNOWN_TREE|INVALID_STATS|INVALID_SYNTHETIC_XML|IN_MEMORY_IMPORT_MISMATCH|SMOKE_OUTPUT_LIMIT|SMOKE_MARKER_COUNT|SMOKE_RECORD_INVALID|SMOKE_REPEAT_MISMATCH' "$log" | head -n1 || true)
+  marker=$(grep -Eom1 'CI_LOG_LIMIT|NON_DISPOSABLE_SOURCE|UNEXPECTED_ARGUMENT|EXPECTED_HEADLESS_CI_MODE|UNEXPECTED_INTERACTIVE_READ|WRONG_ENGINE|STARTUP_FAILED|UNREVIEWED_VERSION|BUILD_API_UNAVAILABLE|UNEXPECTED_USER_PATH|BUILD_NOT_READY|WRONG_SKILL|INVALID_CLASS|UNKNOWN_TREE|INVALID_STATS|INVALID_SYNTHETIC_XML|IN_MEMORY_IMPORT_MISMATCH|SMOKE_OUTPUT_LIMIT|SMOKE_MARKER_COUNT|SMOKE_RECORD_INVALID|SMOKE_REPEAT_MISMATCH' "$log" | head -n1 || true)
   if [[ -n $marker ]]; then printf '%s' "$marker"
   elif grep -q 'offline namespace unavailable' "$log"; then printf 'OFFLINE_NAMESPACE_UNAVAILABLE'
   elif grep -Eq "module .* not found" "$log"; then printf 'LUA_MODULE_MISSING'
@@ -28,7 +28,18 @@ diagnose() {
   elif grep -Eq 'Could not resolve host|Connection timed out|Failed to connect' "$log"; then printf 'NETWORK_UNAVAILABLE'
   else printf 'UNKNOWN'; fi
 }
-run() { (ulimit -f 16384; nice -n 10 timeout --kill-after=10 "$1" "${clean[@]}" "${@:2}"); }
+# Bound captured output, not Git packs or compiler artifacts.
+run() {
+  local out="$work/step.log" rc=0 limit=16777216
+  nice -n 10 timeout --kill-after=10 "$1" "${clean[@]}" "${@:2}" 2>&1 | head -c "$((limit+1))" > "$out" || rc=$?
+  if (( $(wc -c < "$out") > limit )); then
+    head -c "$limit" "$out"
+    printf '\nCI_LOG_LIMIT\n' >&2
+    return 125
+  fi
+  cat "$out"
+  return "$rc"
+}
 stage=fetch
 if run 120 git init -q "$work/repo" >>"$log" 2>&1; then :; else rc=$?; receipt "$stage" "$rc" "$(diagnose)"; exit 0; fi
 if run 180 git -C "$work/repo" -c credential.helper= -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/telldrasilo/PoB-Lab.git refs/heads/research/poe2-engine >>"$log" 2>&1; then :; else rc=$?; receipt "$stage" "$rc" "$(diagnose)"; exit 0; fi
