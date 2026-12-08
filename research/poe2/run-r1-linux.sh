@@ -107,6 +107,9 @@ const observed=compareSmokeRecords(first,second);
 const {verifyNativeFixture}=await import(pathToFileURL(root+'/research/poe2/native-import-check.mjs'));
 for(const phase of ['R1','R2','R3S','R3W'])verifyNativeFixture(readFileSync(work+'/'+phase.toLowerCase()+'-synthetic.xml'),first,second,phase);
 const {verifySyntheticInspection}=await import(pathToFileURL(root+'/research/poe2/inspection-result.mjs'));
-verifySyntheticInspection(readFileSync(work+'/r2-synthetic.xml'),first,readFileSync(work+'/inspect-out','utf8'));
+const inspectionOutput=readFileSync(work+'/inspect-out','utf8');
+verifySyntheticInspection(readFileSync(work+'/r2-synthetic.xml'),first,inspectionOutput);
+const {verifySyntheticStructure}=await import(pathToFileURL(root+'/research/poe2/structure-result.mjs'));
+verifySyntheticStructure(first,inspectionOutput);
 console.log(JSON.stringify({result:'R1_LINUX_SYNTHETIC_REPEAT_PASS',revision,pob,jit,utf,observed,independentReimport:'NOT_RUN',game1_0:'UNVERIFIED'}));
 JS

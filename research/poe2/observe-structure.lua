@@ -1,0 +1,108 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- Bounded active-build structure. No raw item mods, titles, notes, labels,
+-- account fields, URLs or arbitrary text from XML.
+local M = {}
+local json = require("dkjson")
+local null = json.null
+local slots = {"Weapon 1","Weapon 2","Weapon 1 Swap","Weapon 2 Swap",
+  "Helmet","Body Armour","Gloves","Boots","Amulet","Ring 1","Ring 2","Ring 3","Belt",
+  "Charm 1","Charm 2","Charm 3","Flask 1","Flask 2","Arm 1","Arm 2","Leg 1","Leg 2"}
+local slotSet = {}
+for _, s in ipairs(slots) do slotSet[s]=true end
+local function integer(n,lo,hi)
+  return type(n)=="number" and n==math.floor(n) and n>=lo and n<=hi
+end
+local function id(n)
+  assert(integer(n,1,2147483647),"INVALID_STATS: STRUCTURE_ID")
+  return n
+end
+local function number(n)
+  return type(n)=="number" and n==n and math.abs(n)<math.huge and n or null
+end
+local function text(s)
+  return type(s)=="string" and #s>0 and #s<=120 and not s:find("%c") and s or null
+end
+local function flag(v)
+  if type(v)=="boolean" then return v end
+  return null
+end
+local function array() return setmetatable({},{__jsontype="array"}) end
+local function ascending(a,b) return a[1]<b[1] end
+function M.capture(b)
+  assert(b and b.targetVersion and not launch.promptMsg and b.calcsTab.mainEnv,
+    "BUILD_NOT_READY: STRUCTURE")
+  local spec, tab, skills = b.spec,b.itemsTab,b.skillsTab
+  local nodes,masteries,groups,equipped=array(),array(),array(),array()
+  local used,asc,secondary,sockets,ws1,ws2=spec:CountAllocNodes()
+  local counts={used,asc,secondary,sockets,ws1,ws2}
+  for i=1,6 do assert(integer(counts[i],0,4096),"INVALID_STATS: STRUCTURE_COUNTS") end
+  local mode1,mode2=0,0
+  for nodeId,node in pairs(spec.allocNodes) do
+    assert(#nodes<4096 and node.id==nodeId and node.alloc and spec.nodes[nodeId]==node,
+      "INVALID_STATS: STRUCTURE_NODE")
+    local mode=node.allocMode or 0
+    assert(integer(mode,0,2),"INVALID_STATS: STRUCTURE_NODE")
+    if mode==1 then mode1=mode1+1 elseif mode==2 then mode2=mode2+1 end
+    nodes[#nodes+1]={id(nodeId),mode,text(node.type),node.isFreeAllocate~=nil,
+      not not node.isGrantedPassive}
+  end
+  assert(mode1==ws1 and mode2==ws2,"INVALID_STATS: STRUCTURE_COUNTS")
+  table.sort(nodes,ascending)
+  for nodeId,effectId in pairs(spec.masterySelections or {}) do
+    assert(#masteries<128,"INVALID_STATS: STRUCTURE_MASTERY")
+    masteries[#masteries+1]={id(nodeId),id(effectId)}
+  end
+  table.sort(masteries,ascending)
+  assert(#skills.socketGroupList<=128,"INVALID_STATS: STRUCTURE_GROUP_LIMIT")
+  for index,g in ipairs(skills.socketGroupList) do
+    local gems=array()
+    assert(type(g.gemList)=="table" and #g.gemList<=32,"INVALID_STATS: STRUCTURE_GEM_LIMIT")
+    for gi,gem in ipairs(g.gemList) do
+      local gd=gem.gemData
+      local effect=gem.grantedEffect or (gd and gd.grantedEffect)
+      local origin="UNKNOWN"
+      if gem.fromItem or (effect and effect.fromItem) then origin="ITEM"
+      elseif gem.fromTree or (effect and effect.fromTree) then origin="TREE"
+      elseif gd and effect then origin="GEM" end
+      -- Use only resolved engine identities. Never echo unresolved nameSpec.
+      gems[#gems+1]={gi,text(gd and gd.name or (effect and effect.name)),
+        text(effect and effect.id),number(gem.level),number(gem.quality),flag(gem.enabled),
+        origin,flag(effect and not not effect.support)}
+    end
+    local slot=g.slot
+    groups[#groups+1]={index,flag(g.enabled),number(g.mainActiveSkill),
+      slotSet[slot] and slot or null,slot==nil and "UNBOUND" or (slotSet[slot] and "CORE" or "OTHER"),gems}
+  end
+  local omitted=0
+  for name,slot in pairs(tab.slots) do
+    if not slotSet[name] and slot.selItemId and slot.selItemId~=0 then
+      omitted=omitted+1
+      assert(omitted<=4096,"INVALID_STATS: STRUCTURE_SLOT_LIMIT")
+    end
+  end
+  for _,name in ipairs(slots) do
+    local slot=assert(tab.slots[name],"BUILD_NOT_READY: STRUCTURE_SLOT")
+    local setSlot=assert(tab.activeItemSet[name],"BUILD_NOT_READY: STRUCTURE_SLOT")
+    local itemId=slot.selItemId
+    assert(integer(itemId,0,2147483647) and itemId==setSlot.selItemId,
+      "SMOKE_REPEAT_MISMATCH: STRUCTURE_SLOT")
+    if itemId~=0 then
+      local item=assert(tab.items[itemId],"BUILD_NOT_READY: STRUCTURE_ITEM")
+      local req=item.requirements or {}
+      assert(item.id==itemId,"SMOKE_REPEAT_MISMATCH: STRUCTURE_ITEM")
+      -- Only known base identities, not the rare/unique display name.
+      local base=item.base and item.baseName
+      equipped[#equipped+1]={name,id(itemId),text(base),text(item.base and item.base.type),
+        text(item.rarity),number(item.quality),number(req.level),
+        number(req.strMod),number(req.dexMod),number(req.intMod)}
+    end
+  end
+  return {1,id(skills.activeSkillSetId),counts,nodes,masteries,groups,equipped,omitted}
+end
+function M.encode(snapshot)
+  local result=json.encode(snapshot)
+  assert(type(result)=="string" and #result<=256*1024 and not result:find("[\r\n]"),
+    "INVALID_STATS: STRUCTURE_OUTPUT")
+  return result
+end
+return M

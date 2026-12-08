@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Fixed wire arrays avoid ambiguous object keys; convert to typed private result.
+import {isDeepStrictEqual} from 'node:util';
+const slots=['Weapon 1','Weapon 2','Weapon 1 Swap','Weapon 2 Swap','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Ring 3','Belt','Charm 1','Charm 2','Charm 3','Flask 1','Flask 2','Arm 1','Arm 2','Leg 1','Leg 2'];
+const fail=()=>{throw Error('SMOKE_RECORD_INVALID');};
+const exact=(v,n)=>Array.isArray(v)&&v.length===n;
+const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+const id=v=>integer(v,1,2147483647);
+const number=v=>v===null||(typeof v==='number'&&Number.isFinite(v));
+const flag=v=>v===null||typeof v==='boolean';
+const text=v=>v===null||(typeof v==='string'&&v.length>0&&Buffer.byteLength(v)<=120&&!/[\x00-\x1f\x7f]/.test(v));
+const bounded=(v,max)=>Array.isArray(v)&&v.length<=max;
+export function readStructureRecord(stdout,kind='actual'){
+ if(typeof stdout!=='string'||Buffer.byteLength(stdout)>1024*1024)throw Error('SMOKE_OUTPUT_LIMIT');
+ const marker=kind==='actual'?'POB2_STRUCTURE_V1':kind==='expected'?'POB2_STRUCTURE_EXPECTED_V1':null;
+ if(!marker)fail();
+ const rows=stdout.split(/\r?\n/).filter(s=>s.startsWith(marker));
+ if(rows.length!==1)throw Error('SMOKE_MARKER_COUNT');
+ if(!rows[0].startsWith(marker+'\t')||Buffer.byteLength(rows[0])>256*1024+marker.length+1)fail();
+ let wire;
+ try{wire=JSON.parse(rows[0].slice(marker.length+1));}catch{fail();}
+ if(!exact(wire,8))fail();
+ const [version,skillSet,counts,nodes,masteries,groups,equipment,omitted]=wire;
+ if(version!==1||!id(skillSet)||!exact(counts,6)||!counts.every(v=>integer(v,0,4096))||
+  !bounded(nodes,4096)||!bounded(masteries,128)||!bounded(groups,128)||!bounded(equipment,slots.length)||!integer(omitted,0,4096))fail();
+ let previous=0,ws1=0,ws2=0;
+ const allocatedNodes=nodes.map(row=>{
+  if(!exact(row,5)||!id(row[0])||row[0]<=previous||!integer(row[1],0,2)||
+   !text(row[2])||typeof row[3]!=='boolean'||typeof row[4]!=='boolean')fail();
+  const [nodeId,mode,type,free,granted]=row;
+  previous=nodeId;if(mode===1)ws1++;if(mode===2)ws2++;
+  return {nodeId,mode,type,free,granted};
+ });
+ if(ws1!==counts[4]||ws2!==counts[5])fail();
+ previous=0;
+ const masterySelections=masteries.map(row=>{
+  if(!exact(row,2)||!id(row[0])||row[0]<=previous||!id(row[1]))fail();
+  previous=row[0];return {nodeId:row[0],effectId:row[1]};
+ });
+ const skillGroups=groups.map((row,i)=>{
+  if(!exact(row,6)||row[0]!==i+1||!flag(row[1])||!number(row[2])||
+   !['UNBOUND','CORE','OTHER'].includes(row[4])||
+   (row[4]==='CORE'?!slots.includes(row[3]):row[3]!==null)||!bounded(row[5],32))fail();
+  const gems=row[5].map((g,j)=>{
+   if(!exact(g,8)||g[0]!==j+1||!text(g[1])||!text(g[2])||!number(g[3])||
+    !number(g[4])||!flag(g[5])||!['GEM','ITEM','TREE','UNKNOWN'].includes(g[6])||!flag(g[7]))fail();
+   return {index:g[0],name:g[1],effectId:g[2],level:g[3],quality:g[4],enabled:g[5],origin:g[6],support:g[7]};
+  });
+  return {index:row[0],enabled:row[1],mainActiveSkill:row[2],slot:row[3],slotKind:row[4],gems};
+ });
+ previous=-1;
+ const equipped=equipment.map(row=>{
+  if(!exact(row,10))fail();
+  const index=slots.indexOf(row[0]);
+  if(index<=previous||!id(row[1])||!text(row[2])||!text(row[3])||!text(row[4])||
+   !row.slice(5).every(number))fail();
+  previous=index;
+  return {slot:row[0],itemId:row[1],base:row[2],type:row[3],rarity:row[4],quality:row[5],
+   requirements:{level:row[6],str:row[7],dex:row[8],int:row[9]}};
+ });
+ return {schemaVersion:1,activeSkillSet:skillSet,tree:{
+  counts:{ordinary:counts[0],ascendancy:counts[1],secondaryAscendancy:counts[2],sockets:counts[3],weaponSet1:counts[4],weaponSet2:counts[5]},
+  allocatedNodes,masterySelections},skillGroups,equipped,omittedOccupiedSlots:omitted,
+  coverage:'ACTIVE_STRUCTURE_CORE_SLOTS_ONLY'};
+}
+export function verifySyntheticStructure(expectedOutput,actualOutput){
+ const a=readStructureRecord(expectedOutput,'expected'),b=readStructureRecord(actualOutput);
+ if(!isDeepStrictEqual(a,b))throw Error('SMOKE_REPEAT_MISMATCH');
+ // Fixed R2 fixture: positive proof of actual node, gem and equipped item.
+ if(b.tree.counts.ordinary!==1||!b.tree.allocatedNodes.some(n=>n.nodeId===4739&&n.mode===0)||
+  !b.skillGroups.some(g=>g.gems.some(x=>x.name==='Spark'&&x.level===2&&x.enabled===true))||
+  !b.equipped.some(e=>e.slot==='Amulet'&&e.base==='Bloodstone Amulet')||
+  b.omittedOccupiedSlots!==0)throw Error('SMOKE_REPEAT_MISMATCH');
+ return b;
+}
