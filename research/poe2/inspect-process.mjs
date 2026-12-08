@@ -6,7 +6,8 @@ import {TextDecoder} from 'node:util';
 const MAX=1024*1024;
 const CLOSE_MS=5000;
 const phasePattern=/^POB_CI_PHASE (ENGINE_PHASE_BOOTSTRAP|ENGINE_PHASE_IMPORT|ENGINE_PHASE_EVIDENCE)$/;
-const error=(code,phase)=>Object.assign(Error(code),{phase:phase??null});
+const assertPattern=/^POB2_ENGINE_ASSERT_V1\t(R2_ITEM_MOD_PARSE|R2_ITEM_IDENTITY|R2_ITEM_BASE_DELTA|R2_ITEM_READBACK|R2_ITEM_REQUIREMENT|R2_ITEM_REQUIREMENT_UNKNOWN|R2_EXPECTED_REJECTION|R2_SCRIPT_PATH|R2_UNEXPECTED_FIXTURE|R2_GEM_READBACK|R2_GEM_IDENTITY|R2_MUTATION_RELOAD_MISMATCH)$/;
+const error=(code,phase,diagnostic)=>Object.assign(Error(code),{phase:phase??null,diagnostic:diagnostic??null});
 export function runInspectionChild(executable,args,{cwd,env,timeoutMs=90000,outputLimit=MAX}){
  if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>90000||
   !Number.isSafeInteger(outputLimit)||outputLimit<1||outputLimit>MAX)
@@ -48,7 +49,11 @@ export function runInspectionChild(executable,args,{cwd,env,timeoutMs=90000,outp
   child.once('close',(code,signal)=>{
    closed=true;
    if(fault){finish(error(fault,phase()));return;}
-   if(code!==0||signal){finish(error('INSPECT_ENGINE_FAILED',phase()));return;}
+   if(code!==0||signal){
+    const diagnostics=Buffer.concat(stderr).toString('utf8').split(/\r?\n/)
+     .map(line=>assertPattern.exec(line)?.[1]).filter(Boolean);
+    finish(error('INSPECT_ENGINE_FAILED',phase(),diagnostics.length===1?diagnostics[0]:null));return;
+   }
    let result;
    try{result=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Buffer.concat(stdout));}
    catch{finish(error('INSPECT_INVALID_UTF8',phase()));return;}

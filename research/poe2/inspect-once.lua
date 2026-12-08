@@ -39,7 +39,20 @@ if wire then
   emit("POB2_INSPECT_EXPECTED_V1","POB2_STRUCTURE_EXPECTED_V1","POB2_DECLARATIONS_BEFORE_V1","POB2_INVENTORY_BEFORE_V1")
   local operations=dofile(scriptDir .. "r2-operations.lua")
   local experiment=dofile(scriptDir .. (gemWire and "gem-experiment.lua" or equipmentWire and "equipment-experiment.lua" or "passive-experiment.lua"))
-  local status,reason,proof=experiment.run(build,wire,operations,observation,structure)
+  -- Translate only reviewed assertion identifiers; no exception text,
+  -- paths or input-dependent values may leave the child as diagnostics.
+  local ok,status,reason,proof=pcall(experiment.run,build,wire,operations,observation,structure,scriptDir)
+  if not ok then
+    local code=tostring(status):match(": (R2_[A-Z_]+)$") or tostring(status)
+    local safe={R2_ITEM_MOD_PARSE=true,R2_ITEM_IDENTITY=true,R2_ITEM_BASE_DELTA=true,
+      R2_ITEM_READBACK=true,R2_ITEM_REQUIREMENT=true,R2_ITEM_REQUIREMENT_UNKNOWN=true,
+      R2_EXPECTED_REJECTION=true,R2_SCRIPT_PATH=true,R2_UNEXPECTED_FIXTURE=true,
+      R2_GEM_READBACK=true,R2_GEM_IDENTITY=true,R2_MUTATION_RELOAD_MISMATCH=true}
+    if not safe[code] then code="R2_UNEXPECTED_FIXTURE" end
+    io.stderr:write("POB2_ENGINE_ASSERT_V1\t",code,"\n")
+    io.stderr:flush()
+    error("BUILD_NOT_READY: INSPECT_EXPERIMENT_FAILED",0)
+  end
   io.write("POB2_EXPERIMENT_V1\t",status,"\t",reason,"\n")
   if proof then io.write("POB2_WEAPON_AFFIX_V1\t",structure.encode(proof),"\n") end
 end

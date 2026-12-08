@@ -74,7 +74,7 @@ local function requirements(b,item)
     assert(math.max(req[low.."Mod"],base[low] or 0)<=effective,"R2_ITEM_REQUIREMENT")
   end
 end
-function M.run(b,wire,operations,observation,structure)
+function M.run(b,wire,operations,observation,structure,scriptDir)
   assert(type(wire)=="string" and #wire<=512,"R2_UNEXPECTED_FIXTURE")
   local plan,pos,err=json.decode(wire,1,json.null)
   assert(not err and type(plan)=="table" and (#plan==2 or #plan==5 or #plan==10) and pos==#wire+1,
@@ -83,7 +83,10 @@ function M.run(b,wire,operations,observation,structure)
   local creating=#plan>=5
   local oldId,newId,baseName,quality,roll,ilvl,prefixId,prefixValue,suffixId,suffixValue=unpack(plan)
   local rare,affixPlan
-  if crafting then rare=dofile(assert(arg[0]:match("^(.*[/\\])")).."rare-weapon.lua") end
+  if crafting then
+    assert(type(scriptDir)=="string" and #scriptDir>0,"R2_SCRIPT_PATH")
+    rare=dofile(scriptDir.."rare-weapon.lua")
+  end
   local function candidateValid(item,tab)
     if not crafting then return normalWeapon(item,tab) end
     return weaponShape(item,tab) and item.rarity=="RARE" and #item.explicitModLines==2
@@ -170,6 +173,10 @@ function M.run(b,wire,operations,observation,structure)
   end)
   if not ok then
     local rejected=tostring(reason):match(": (R2_[A-Z_]+)$")
+    -- A failed native craft/readback is not a user guard rejection, even
+    -- though the inventory has not been written. Preserve only fixed codes.
+    if crafting and (rejected=="R2_ITEM_MOD_PARSE" or rejected=="R2_ITEM_IDENTITY"
+      or rejected=="R2_ITEM_BASE_DELTA") then error(rejected,0) end
     assert((rejected=="R2_ITEM_SLOT" or rejected=="R2_ITEM_REQUIREMENT"
       or rejected=="R2_ITEM_REQUIREMENT_UNKNOWN" or (creating and
       (rejected=="R2_ITEM_BASE" or rejected=="R2_ITEM_IMPLICIT" or

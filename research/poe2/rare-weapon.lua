@@ -34,9 +34,9 @@ function M.plan(item,ilvl,prefixId,prefixValue,suffixId,suffixValue)
 end
 local function actualAffix(item,list,expected)
   assert(type(list)=="table" and #list==3 and list[1].modId==expected.modId
-    and list[2].modId=="None" and list[3].modId=="None","R2_ITEM_AFFIX")
+    and list[2].modId=="None" and list[3].modId=="None","R2_ITEM_MOD_PARSE")
   assert(type(list[1].range)=="number" and list[1].range>=0 and list[1].range<=1
-    and itemLib.applyRange(item.affixes[list[1].modId][1],list[1].range,1)==expected.line,"R2_ITEM_AFFIX")
+    and itemLib.applyRange(item.affixes[list[1].modId][1],list[1].range,1)==expected.line,"R2_ITEM_MOD_PARSE")
   return list[1].modId
 end
 function M.verify(item,plan)
@@ -45,19 +45,19 @@ function M.verify(item,plan)
     and item.itemLevel==plan.ilvl and item.requirements.level==plan.requiredLevel
     and #item.explicitModLines==2 and #item.classRequirementModLines==0
     and item.itemSocketCount==0 and item.jewelSocketCount==0
-    and #item.implicitModLines==(plan.implicit and 1 or 0),"R2_ITEM_AFFIX")
+    and #item.implicitModLines==(plan.implicit and 1 or 0),"R2_ITEM_IDENTITY")
   if plan.implicit then
     local implicit=item.implicitModLines[1]
-    assert(implicit.line==plan.implicit and not implicit.extra and #implicit.modList>0,"R2_ITEM_AFFIX")
+    assert(implicit.line==plan.implicit and not implicit.extra and #implicit.modList>0,"R2_ITEM_MOD_PARSE")
   end
   local p=actualAffix(item,item.prefixes,plan.prefix)
   local s=actualAffix(item,item.suffixes,plan.suffix)
   local first,second=item.explicitModLines[1],item.explicitModLines[2]
   assert(first.line==plan.prefix.line and second.line==plan.suffix.line
-    and not first.extra and not second.extra and #first.modList>0 and #second.modList>0,"R2_ITEM_AFFIX")
+    and not first.extra and not second.extra and #first.modList>0 and #second.modList>0,"R2_ITEM_MOD_PARSE")
   local damage=tonumber(first.line:match("^(%d+)%% increased Physical Damage$"))
   local speed=tonumber(second.line:match("^(%d+)%% increased Attack Speed$"))
-  assert(damage==plan.prefix.value and speed==plan.suffix.value,"R2_ITEM_AFFIX")
+  assert(damage==plan.prefix.value and speed==plan.suffix.value,"R2_ITEM_MOD_PARSE")
   -- Independent check of actual native local weaponData against its pinned
   -- base and parsed local modifiers. Combat DPS stays engine-only.
   local w=item.weaponData and item.weaponData[1]
@@ -65,7 +65,7 @@ function M.verify(item,plan)
   assert(w and w.AttackSpeedInc==speed
     and w.PhysicalMin==round(base.PhysicalMin*(1+damage/100)*(1+plan.quality/100))
     and w.PhysicalMax==round(base.PhysicalMax*(1+damage/100)*(1+plan.quality/100))
-    and w.AttackRate==round(base.AttackRateBase*(1+speed/100),2),"R2_ITEM_AFFIX")
+    and w.AttackRate==round(base.AttackRateBase*(1+speed/100),2),"R2_ITEM_BASE_DELTA")
   -- Before AddItem the object has no ID; only emit a proof after assignment.
   if item.id then
     return {item.id,item.itemLevel,p,damage,s,speed,item.requirements.level,w.PhysicalMin,w.PhysicalMax,w.AttackRate}
@@ -79,7 +79,8 @@ function M.craft(item,plan)
   item.itemLevel=plan.ilvl
   item.prefixes={{modId=plan.prefix.modId,range=plan.prefix.range}}
   item.suffixes={{modId=plan.suffix.modId,range=plan.suffix.range}}
-  item:Craft()
+  local ok=pcall(item.Craft,item)
+  assert(ok,"R2_ITEM_MOD_PARSE")
   M.verify(item,plan)
   return item
 end

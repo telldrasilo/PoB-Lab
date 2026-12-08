@@ -22,3 +22,13 @@ test('spawn failure, invalid bounds and subsequent fresh child',async()=>{
  assert.throws(()=>run('',{timeoutMs:90001}),/INSPECT_INVALID_LIMIT/);
  assert.equal(await run("process.stdout.write('fresh')"),'fresh');
 });
+
+test('only one exact allowlisted child assertion marker survives failure sanitization',async()=>{
+ const failure=diagnostic=>run("process.stderr.write("+JSON.stringify(diagnostic)+");process.exitCode=1");
+ const valid='POB2_ENGINE_ASSERT_V1\tR2_ITEM_MOD_PARSE';
+ await assert.rejects(failure(valid+'\nsecret path'),e=>e.message==='INSPECT_ENGINE_FAILED'&&
+  e.diagnostic==='R2_ITEM_MOD_PARSE'&&!String(e).includes('secret'));
+ for(const marker of [valid+'\n'+valid,valid+' extra','POB2_ENGINE_ASSERT_V1\tR2_PRIVATE_SECRET',
+  'prefix '+valid])
+  await assert.rejects(failure(marker),e=>e.message==='INSPECT_ENGINE_FAILED'&&e.diagnostic===null);
+});
