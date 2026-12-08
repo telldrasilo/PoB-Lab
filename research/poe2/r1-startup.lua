@@ -810,6 +810,76 @@ if trial=="1" then
     "POB2_INSPECT_EXPECTED_V1\t"..before.."\n"..
     "POB2_STRUCTURE_EXPECTED_V1\t"..beforeStructure.."\n")
 end
+-- Build three native choices of the SAME allocated attribute node and
+-- independently prove their actual attribute effects. Fixed synthetic only.
+if trial=="1" then
+  loadBuildFromXML(readFixture("r2-synthetic.xml"),"synthetic-attribute")
+  operations.setCharacterLevel(build,40)
+  local spec=build.spec
+  local candidates={}
+  for _,node in pairs(spec.nodes) do
+    if node.isAttribute and not node.alloc and node.path and not node.ascendancyName then
+      local path=spec:GetEffectiveAllocationPath(node)
+      if path and #path>=1 and #path<=8 then
+        local supported=true
+        for _,p in ipairs(path) do
+          if p.alloc or p.type~="Normal" or p.ascendancyName or
+            p.isMultipleChoice or p.isMultipleChoiceOption or p.containJewelSocket or
+            p.isJewelSocket or p.isGrantedPassive or p.isFreeAllocate~=nil or
+            p.unlockConstraint or (p.isAttribute and p~=node) then supported=false end
+        end
+        if supported then candidates[#candidates+1]={node.id,#path} end
+      end
+    end
+  end
+  table.sort(candidates,function(a,b) return a[2]==b[2] and a[1]<b[1] or a[2]<b[2] end)
+  local selected=assert(candidates[1],"R2_UNEXPECTED_FIXTURE")
+  local node=assert(spec.nodes[selected[1]],"R2_UNEXPECTED_FIXTURE")
+  local paid=spec:CountAllocNodes()
+  spec.attributeIndex=1
+  spec:SwitchAttributeNode(node.id,1)
+  spec:AllocNode(node)
+  assert(spec.allocNodes[node.id]==node and spec:CountAllocNodes()==paid+selected[2],
+    "R2_UNEXPECTED_FIXTURE")
+  local results={}
+  local names={"Strength","Dexterity","Intelligence"}
+  local suffixes={"str","dex","int"}
+  for index,name in ipairs(names) do
+    spec.attributeIndex=index
+    spec:SwitchAttributeNode(node.id,index)
+    spec:BuildAllDependsAndPaths()
+    spec:AddUndoState()
+    build.buildFlag=true
+    runCallback("OnFrame")
+    local choices=structure.attributeChoices(build)
+    assert(#choices==1 and choices[1][1]==node.id and choices[1][2]==name,"R2_UNEXPECTED_FIXTURE")
+    measure("Spark")
+    local snapshot=observation.capture(build)
+    results[index]={observedNumber(snapshot,"Str"),observedNumber(snapshot,"Dex"),observedNumber(snapshot,"Int")}
+    local key=observation.key(snapshot)
+    local shape=structure.encode(structure.capture(build))
+    local native=structure.encode(structure.nativeIdentity(build))
+    local bytes=assert(build:SaveDB("synthetic-attribute-"..suffixes[index]),"INVALID_SYNTHETIC_XML")
+    build.buildFlag=true
+    runCallback("OnFrame")
+    assert(observation.key(observation.capture(build))==key and
+      structure.encode(structure.capture(build))==shape and
+      structure.encode(structure.nativeIdentity(build))==native,
+      "R2_MUTATION_RELOAD_MISMATCH")
+    local fixtureName="attribute-"..suffixes[index]
+    writeFixture(fixtureName..".xml",bytes)
+    writeFixture(fixtureName.."-expected.txt",
+      "POB2_INSPECT_EXPECTED_V1\t"..key.."\n"..
+      "POB2_STRUCTURE_EXPECTED_V1\t"..shape.."\n")
+  end
+  -- No assumed attribute value or combat formula: the actual native
+  -- calculation must show the selected stat rising relative to both others.
+  for i=1,3 do
+    for j=1,3 do
+      if i~=j then assert(results[i][i]>results[j][i],"R2_UNEXPECTED_FIXTURE") end
+    end
+  end
+end
 -- The legacy receipt still reserves full REIMPORT for mutation/state parity.
 -- The exact candidate now additionally requires narrow fresh-process synthetic import.
 phase("EVIDENCE")

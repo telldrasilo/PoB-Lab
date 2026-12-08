@@ -87,3 +87,13 @@ test('invalid provenance, missing field and nonfinite fabricated value refuse',(
   assert.throws(()=>compareObservedInspections(a,b),/INSPECT_COMPARISON_INVALID/);
  }
 });
+
+test('same allocated node IDs can have different native attribute choices',()=>{
+ const a=inspected(),b=inspected(row.replace('Str=10','Str=15').replace('Int=20','Int=15'));
+ a.attributeChoices=[[123,'Intelligence']];b.attributeChoices=[[123,'Strength']];
+ const c=compareObservedInspections(a,b);
+ assert.deepEqual(c.structure.attributeChoices,[{key:123,before:'Intelligence',after:'Strength'}]);
+ assert.equal(c.stats.Str.absolute,5);
+ delete b.attributeChoices;
+ assert.equal(compareObservedInspections(a,b).structure.attributeChoices,null);
+});

@@ -57,10 +57,13 @@ export function compareObservedInspections(before,after){
  const stats=differences.length?null:Object.fromEntries(OBSERVATION_FIELDS.map(k=>[k,delta(a.stats[k],b.stats[k],k)]));
  const nodes=s=>new Map(s.tree.allocatedNodes.map(n=>[n.nodeId,n]));
  const groups=s=>new Map(s.skillGroups.map(g=>[g.index,g]));
+ // A missing projection is unknown, not an empty set of choices.
+ const choices=Array.isArray(before.attributeChoices)&&Array.isArray(after.attributeChoices)?
+  difference(new Map(before.attributeChoices),new Map(after.attributeChoices)):null;
  return {game:'poe2',beforeSha256:before.sourceSha256,afterSha256:after.sourceSha256,
   context:{status,differences,unknown,fullEquivalence:'NOT_ESTABLISHED'},stats,
   structure:{coverage:'PARTIAL',nodes:difference(nodes(before.structure),nodes(after.structure)),
-   skillGroups:difference(groups(before.structure),groups(after.structure)),
+   attributeChoices:choices,skillGroups:difference(groups(before.structure),groups(after.structure)),
    equipment:difference(equipmentProjection(before.structure),equipmentProjection(after.structure))},
   ranking:'NOT_PERFORMED',game1_0:'UNVERIFIED'};
 }

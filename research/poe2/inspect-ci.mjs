@@ -32,8 +32,42 @@ const safeCodes=new Set(['POB2_CANDIDATE_INVALID','POB2_CANDIDATE_REIMPORT_MISMA
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent','ascendancy','ascendancy-unknown','ascendancy-cross','multi-set'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
- if(fixture==='multi-set'){
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent','ascendancy','ascendancy-unknown','ascendancy-cross','multi-set','attribute-str','attribute-dex','attribute-int','attribute-invalid'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture.startsWith('attribute-')){
+  const encode=bytes=>deflateSync(bytes).toString('base64url');
+  if(fixture==='attribute-invalid'){
+   const original=await readFile(join(work,'r2-synthetic.xml'));
+   const xml=original.toString('utf8');
+   if(xml.split('strNodes=""').length!==2)throw Error('R2_UNEXPECTED_FIXTURE');
+   const bytes=Buffer.from(xml.replace('strNodes=""','strNodes="4739"'),'utf8');
+   const base=decodeNativeDeclarations(encode(original),'code').declarations;
+   if(!isDeepStrictEqual(decodeNativeDeclarations(encode(bytes),'code').declarations,
+    {...base,attributeChoices:[[4739,'Strength']]}))throw Error('R2_UNEXPECTED_FIXTURE');
+   await writeFile(join(work,fixture+'.xml'),bytes,{flag:'wx',mode:0o600});
+   let error;
+   try{await inspectManaged(encode(bytes),'code',{work,parentNamespace,outerUid});}
+   catch(e){error=e;}
+   // Pinned SwitchAttributeNode ignores non-attribute nodes. The declaration
+   // must not be accepted merely because the rest of the build loads.
+   if(error?.message!=='POB2_IMPORT_STRUCTURE_MISMATCH'||error.component!=='TREE'){
+    if(error)throw error;
+    throw Error('R2_EXPECTED_REJECTION');
+   }
+  }else{
+   const choice={ 'attribute-str':'Strength','attribute-dex':'Dexterity','attribute-int':'Intelligence'}[fixture];
+   const bytes=await readFile(join(work,fixture+'.xml'));
+   const expected=await readFile(join(work,fixture+'-expected.txt'),'utf8');
+   const declared=decodeNativeDeclarations(encode(bytes),'code').declarations;
+   const result=await inspectManaged(encode(bytes),'code',{work,parentNamespace,outerUid});
+   const verified=verifySyntheticObservation(bytes,readInspectionRecord(expected,'expected'),result.observation);
+   if(result.sourceSha256!==verified.sourceSha256||
+    !isDeepStrictEqual(readStructureRecord(expected,'expected'),result.structure)||
+    result.attributeChoices.length!==1||result.attributeChoices[0][1]!==choice||
+    !isDeepStrictEqual(result.attributeChoices,declared.attributeChoices)||
+    result.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET')throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  }
+  console.log('POB2_ATTRIBUTE_INSPECTION_PASS '+fixture);
+ }else if(fixture==='multi-set'){
   const original=await readFile(join(work,'r2-synthetic.xml'));
   const candidate=await readFile(join(work,'candidate-sequence-apply.xml'));
   const receipt=JSON.parse(await readFile(join(work,'candidate-sequence-apply-expected.json'),'utf8'));

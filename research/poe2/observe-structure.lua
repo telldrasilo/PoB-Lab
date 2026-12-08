@@ -125,6 +125,42 @@ function M.capture(b)
   end
   return {1,id(skills.activeSkillSetId),counts,nodes,masteries,groups,equipped,omitted}
 end
+-- Verify both the saved native override and the actual allocated node.
+-- Only explicit selections of native attribute nodes are covered. Never
+-- infer Strength from a missing override, or trust a user-supplied label.
+function M.attributeChoices(b)
+  local spec=b.spec
+  local choices=array()
+  local seen={}
+  local names={"Strength","Dexterity","Intelligence"}
+  for nodeId,override in pairs(spec.hashOverrides) do
+    local base=assert(spec.tree.nodes[nodeId],"R2_UNEXPECTED_FIXTURE")
+    local node=assert(spec.allocNodes[nodeId],"R2_UNEXPECTED_FIXTURE")
+    assert(#choices<4096 and base.isAttribute and node.isAttribute and override.isAttribute
+      and node==spec.nodes[nodeId] and node.alloc and node.id==nodeId and override.id==nodeId
+      and not node.isGrantedPassive and node.isFreeAllocate==nil and not node.conqueredBy,
+      "R2_UNEXPECTED_FIXTURE")
+    local index
+    for i,name in ipairs(names) do if override.dn==name then index=i end end
+    local option=index and base.options[index]
+    assert(option and option.dn==names[index] and node.dn==option.dn and
+      type(option.modKey)=="string" and #option.modKey>0 and
+      override.modKey==option.modKey and node.modKey==option.modKey,
+      "R2_UNEXPECTED_FIXTURE")
+    assert(type(option.sd)=="table" and type(node.sd)=="table" and type(override.sd)=="table"
+      and #option.sd==#node.sd and #option.sd==#override.sd and #option.sd>0,"R2_UNEXPECTED_FIXTURE")
+    for i,line in ipairs(option.sd) do
+      assert(node.sd[i]==line and override.sd[i]==line,"R2_UNEXPECTED_FIXTURE")
+    end
+    seen[nodeId]=true
+    choices[#choices+1]={id(nodeId),names[index]}
+  end
+  for nodeId,node in pairs(spec.allocNodes) do
+    if node.isAttribute then assert(seen[nodeId],"R2_UNEXPECTED_FIXTURE") end
+  end
+  table.sort(choices,ascending)
+  return choices
+end
 -- Actual identities that distinguish missing item bases or silent gem variant
 -- fallback. Only trusted data identifiers; never emit raw item content.
 function M.nativeIdentity(b)
@@ -176,7 +212,7 @@ function M.nativeIdentity(b)
   assert(activeSkills.socketGroupList==skills.socketGroupList,"R2_GEM_READBACK")
   return {inventory,groups,{#tree.specList,
     catalog(skills.skillSetOrderList,skills.skillSets,skills.activeSkillSetId,activeSkills),
-    catalog(items.itemSetOrderList,items.itemSets,items.activeItemSetId,items.activeItemSet)}}
+    catalog(items.itemSetOrderList,items.itemSets,items.activeItemSetId,items.activeItemSet)},M.attributeChoices(b)}
 end
 function M.encode(snapshot)
   local result=json.encode(snapshot)

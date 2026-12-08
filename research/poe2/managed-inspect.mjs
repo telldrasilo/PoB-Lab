@@ -100,7 +100,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
  // Expanded input profiles are inspection-only until inactive-state and
  // mutation invariants pass independent real tests.
  const catalog=prepared.declarations.setCatalog;
- const inspectionOnly=prepared.declarations.primaryAscendancy!=='NONE'||
+ const inspectionOnly=prepared.declarations.primaryAscendancy!=='NONE'||prepared.declarations.attributeChoices.length!==0||
   catalog.specCount!==1||catalog.skillSetIds.length!==1||catalog.itemSetIds.length!==1;
  if(inspectionOnly&&(operation!==undefined||sequenceOperations!==undefined||captureMode!==undefined))
   throw err('POB2_EXPERIMENT_INVALID');
@@ -142,7 +142,8 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
   const native=readNativeIdentityRecord(source,kind);
   const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,native);
   const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure);
-  return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,declaredActiveStructure,
+  return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,
+   attributeChoices:native.attributeChoices,declaredActiveStructure,
    structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
  };
  if(sequence){

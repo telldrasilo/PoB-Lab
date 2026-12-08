@@ -419,3 +419,8 @@ Accepted bounded Linux engine revision `4f2a3298f8c5270c4091548700cc67e3a9c4e123
 ## PoE 2 research handoff — multi-set active inspection draft (2026-12-08)
 
 Accepted bounded Linux primary ascendancy revision `a24858ebe9b3eefd53a8884200ccc68d245a0430`, exact local job `f47c2945-7248-4692-924a-cf444ac6f0e6` PASS VERIFIED_STAGES complete exit0 (417.968s). Multi-set successor candidate: exact Node22.16.0 parser/negative controls 8/8 PASS; full local CI required. Exact active ordinal/IDs/catalog and active declaration checks; inactive numerical fidelity, switching and multi-set mutations remain unsupported. Read live CI for the exact multi-set successor; repair observed failures. Full REIMPORT/WIN/GUI/LIVE/1.0 remain unqualified. See docs/POE2_RESEARCH_ROADMAP.md. No deployment, owner Builds change or main merge.
+
+
+## PoE 2 research handoff — explicit native attributes draft (2026-12-08)
+
+Current observed multi-set candidate `16f6b426962a7007d9bbd1dff1d9fbfb37153fca`, job `5502e9be-f6e9-4857-9e15-d8debfc5fc87` PASS complete exit0 (437.841s). Accepted multi-set active projection. Successor adds explicit native attribute choices/readback and fixed three-choice cold fixtures plus ordinary-node override refusal. Exact targeted parser UNIT 9/9 PASS; fresh exact local engine CI required. Keep read-only scope for expanded profiles. See docs/POE2_RESEARCH_ROADMAP.md. Full REIMPORT/WIN/GUI/LIVE/1.0 unqualified; no owner deployment or main merge.

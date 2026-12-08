@@ -32,7 +32,8 @@ export function readExperimentOutcome(stdout,type='set_gem_level'){
 export function finishExperiment(plan,before,after,outcome,checkApplied,checkInventory){
  if(before.sourceSha256!==after.sourceSha256||
   before.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET'||
-  after.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET')mismatch();
+  after.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET'||
+  !isDeepStrictEqual(before.attributeChoices,after.attributeChoices)||!isDeepStrictEqual(before.setCatalog,after.setCatalog))mismatch();
  if(['add_equip_weapon','add_equip_rare_weapon'].includes(plan.operation.type)&&outcome.status==='APPLIED'){
   if(typeof checkInventory!=='function')mismatch();
   checkInventory();
