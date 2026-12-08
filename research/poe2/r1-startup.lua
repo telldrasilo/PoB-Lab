@@ -46,6 +46,19 @@ local function measure()
   return table.concat({launch.versionNumber, tree, class, effect.name,
     string.format("%.17g", output.Life), string.format("%.17g", output.TotalDPS)}, "\t")
 end
+local trial = os.getenv("POB2_R1_TRIAL")
+assert(trial == "1" or trial == "2", "UNEXPECTED_ARGUMENT")
+local transfer = "r1-synthetic.xml"
+local imported
+if trial == "2" then
+  -- This file was written by trial 1 in a different process and source snapshot.
+  local f = assert(io.open(transfer, "rb"))
+  local prior = assert(f:read(1024 * 1024 + 1))
+  assert(f:close())
+  assert(#prior > 0 and #prior <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
+  loadBuildFromXML(prior, "synthetic-r1-independent")
+  imported = measure()
+end
 newBuild()
 build.skillsTab:PasteSocketGroup("Chaos Bolt 1/0  1\n")
 build.mainSocketGroup = 1
@@ -55,6 +68,30 @@ local xml = assert(build:SaveDB("synthetic-r1"))
 assert(#xml <= 5 * 1024 * 1024 and xml:find("<PathOfBuilding2", 1, true), "INVALID_SYNTHETIC_XML")
 loadBuildFromXML(xml, "synthetic-r1")
 assert(measure() == baseline, "IN_MEMORY_IMPORT_MISMATCH")
--- This is not independent REIMPORT. A supervisor must check exit, limits,
--- exact runtime identity, separate-process repeat and source invariance.
+if trial == "1" then
+  assert(#xml <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
+  local f = assert(io.open(transfer, "wb"))
+  assert(f:write(xml))
+  assert(f:close())
+else
+  assert(imported == baseline, "INDEPENDENT_SYNTHETIC_IMPORT_MISMATCH")
+end
+
+-- Exercise the actual public build import route, not a parser mock.
+-- Explicitly recognize the expected upstream prompt and return to LIST.
+local function rejects(input, expected)
+  assert(not launch.promptMsg, "BUILD_NOT_READY")
+  loadBuildFromXML(input, "synthetic-r1-invalid")
+  assert(type(launch.promptMsg) == "string" and launch.promptMsg:find(expected, 1, true),
+    "EXPECTED_IMPORT_REJECTION")
+  assert(main.mode == "LIST", "REJECTED_IMPORT_LEFT_BUILD_ACTIVE")
+  launch:RunPromptFunc("ESCAPE")
+  assert(not launch.promptMsg, "REJECTION_RECOVERY_FAILED")
+  loadBuildFromXML(xml, "synthetic-r1-recovery")
+  assert(measure() == baseline, "REJECTION_RECOVERY_FAILED")
+end
+rejects("<PathOfBuilding2><Build></PathOfBuilding2>", "trying to close <Build> with 'PathOfBuilding2'")
+rejects("<PathOfBuilding><Build/></PathOfBuilding>", "'PathOfBuilding2' root element missing")
+-- The legacy receipt still reserves full REIMPORT for mutation/state parity.
+-- The exact candidate now additionally requires narrow fresh-process synthetic import.
 io.write("POB2_R1_SYNTHETIC\t", baseline, "\n")

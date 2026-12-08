@@ -39,16 +39,23 @@ for trial in 1 2; do
   stage="$work/trial$trial"
   mkdir "$stage"
   git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
+  if [[ $trial == 2 ]]; then cp -- "$work/r1-synthetic.xml" "$stage/src/r1-synthetic.xml"; fi
   (
     cd "$stage/src"
     ulimit -f 2048
-    offline timeout --kill-after=5 180 env CI=true \
+    offline timeout --kill-after=5 180 env CI=true "POB2_R1_TRIAL=$trial" \
       "LUA_PATH=$stage/src/?.lua;$stage/src/?/init.lua;$stage/runtime/lua/?.lua;$stage/runtime/lua/?/init.lua" \
       "LUA_CPATH=$work/modules/?.so" \
       "LUA_INIT=@$root/scripts/lua/headless-compat.lua" \
       "$cli" "$root/research/poe2/r1-startup.lua" </dev/null >"$work/out$trial" 2>"$work/err$trial"
   ) || { echo "R1 engine process failed (trial $trial); no PASS" >&2; tail -c 4096 "$work/err$trial" >&2; tail -c 4096 "$work/out$trial" >&2; exit 1; }
   git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
+  if [[ $trial == 1 ]]; then
+    [[ -f "$stage/src/r1-synthetic.xml" && ! -L "$stage/src/r1-synthetic.xml" ]]
+    cp -- "$stage/src/r1-synthetic.xml" "$work/r1-synthetic.xml"
+  else
+    cmp -- "$work/r1-synthetic.xml" "$stage/src/r1-synthetic.xml"
+  fi
   rm -rf -- "$stage"
 done
 "$node" --input-type=module - "$root" "$work" "$revision" "$pob" "$jit" "$utf" <<'JS'
