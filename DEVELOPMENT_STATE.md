@@ -459,3 +459,8 @@ Owner requests implementation of a common updater based on LF. Preserve exact pu
 ## 2026-12-09 — replacement launcher U2b/U3 candidate
 
 Owner chose a new launcher rather than uploading old script. Implemented standalone Windows program, lifecycle/contained worker, reviewed local runtime update with safe rollback and bounded local receipt, explicit install/shortcut rollback and synthetic native test entry. Actual exact local Node22.16.0 queue/admission tests 15/15 PASS; native Windows/C#/PowerShell tests authored, NOT_RUN. New checkout/program not installed. Keep research/poe2-engine at 15da6d73b9e311e2e95e291eade3b5197affc6cb pending public-CI activation; use feat/mcp-managed-lifecycle for this source only. Next execute fixed Windows synthetic Check and review; reconcile and approve exact runtime/program bootstrap separately. No old launcher source needed, no remote installer or new service. See docs/MCP_MANAGED_LIFECYCLE.md.
+
+
+## 2026-12-09 — combined managed launcher / public CI candidate
+
+Owner requested one prepared installation. Managed topic direct descendant of accepted public-CI revision 15da6d7; reviewed guest forced-command and public fixture runner/receipt unchanged. Source consolidation into existing research for fixed offline CI only; previous standalone package no longer suitable after HEAD advances. Staged native synthetic Check, exact owner-local checkout/program transition, existing interactive guest update, then host opt-in and actual public calculation remain required. See docs/MCP_MANAGED_LIFECYCLE.md and issue #3/#44. No installed changes or new permissions.

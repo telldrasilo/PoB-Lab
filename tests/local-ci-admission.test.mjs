@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {mkdtempSync,rmSync,writeFileSync,unlinkSync,readFileSync,symlinkSync,linkSync} from 'node:fs';
+import {mkdtempSync,rmSync,writeFileSync,unlinkSync,readFileSync,symlinkSync,linkSync,realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {bindLifecycleAdmission,changeLifecycleAdmission,assertLifecycleQueueIdle} from '../src/local-ci-admission.mjs';
@@ -13,7 +13,7 @@ const sha='a'.repeat(40),other='b'.repeat(40);
 const request=(revision=sha)=>({revision,recipe:'linux-offline'});
 const pass=revision=>'POB_CI_RESULT\t'+revision+'\tunit-complete\t0';
 function fixture(t){
- const root=mkdtempSync(join(tmpdir(),'pob-managed-')),path=join(root,'ci.sqlite');
+ const root=mkdtempSync(join(realpathSync.native(tmpdir()),'pob-managed-')),path=join(root,'ci.sqlite');
  const a=new DatabaseSync(path),b=new DatabaseSync(path);
  // Exact existing queue schema is initialized by the actual service.
  createCiService({db:a,adapters:{}});

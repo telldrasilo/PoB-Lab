@@ -400,3 +400,8 @@ Actual `5435843f91de6d9e87574a84dc8fa30ed48ac22b` job `c9a2430f-048f-4695-81af-1
 ### Exact source preparation acceptance
 
 `fe7274ded06eee6508fbfc5359d535227ef4e446`, local offline job `c2be16fa-2662-4469-b29c-5b74f14bec46`: PASS VERIFIED_STAGES, unit-complete, exit 0 (15.956s). New fixed public receipt, queue, host opt-in/transport, fixture digest and Bash syntax tests included. [Issue evidence](https://github.com/telldrasilo/PoB-Lab/issues/44#issuecomment-7529396991). Current installed CI is idle and still exposes only linux-offline and linux-poe2-engine; no public engine run, host/guest update, configuration or deployment. Next action: separate approval of coordinated opt-in activation; preserve previous accepted synthetic gate. This documentation-only checkpoint does not alter the accepted source, permissions or deployment state.
+
+
+## 2026-12-09 — combined managed launcher / fixed public CI preparation (#3 #44)
+
+Owner requested one prepared transition. Integrate managed topic descendant of 15da6d7 into research after scoped review, preserving the already accepted public recipe and exact guest blob. Existing local synthetic CI only; fresh exact offline acceptance. New bootstrap will stage native Windows checks before the one-time stop of legacy processes; program/runtime/guest transitions and verified public engine results remain separate evidence. Old activation package superseded for combined rollout. See docs/MCP_MANAGED_LIFECYCLE.md. No deployment, new rights, pins, main/PR43 or other project changes.

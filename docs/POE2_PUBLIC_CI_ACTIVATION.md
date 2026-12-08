@@ -27,3 +27,8 @@ Exact new public receipt vs old synthetic receipts, exact fixture digests, dupli
 ### Exact source preparation acceptance
 
 `fe7274ded06eee6508fbfc5359d535227ef4e446`, local offline job `c2be16fa-2662-4469-b29c-5b74f14bec46`: PASS VERIFIED_STAGES, unit-complete, exit 0 (15.956s). New fixed public receipt, queue, host opt-in/transport, fixture digest and Bash syntax tests included. [Issue evidence](https://github.com/telldrasilo/PoB-Lab/issues/44#issuecomment-7529396991). Current installed CI is idle and still exposes only linux-offline and linux-poe2-engine; no public engine run, host/guest update, configuration or deployment. Next action: separate approval of coordinated opt-in activation; preserve previous accepted synthetic gate. This documentation-only checkpoint does not alter the accepted source, permissions or deployment state.
+
+
+### Combined launcher transition
+
+The owner has requested the combined managed launcher preparation; the prior exact public-CI-only package is superseded once the combined candidate advances research HEAD. Existing public runner/receipt and approved guest forced-command blob remain unchanged. See docs/MCP_MANAGED_LIFECYCLE.md for the staged native checks, local migration, explicit guest completion and rollback. Source integration/CI is not local activation or public numeric proof.

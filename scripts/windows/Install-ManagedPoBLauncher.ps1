@@ -22,7 +22,7 @@ function Same-File([string]$A,[string]$B){
     return (Get-FileHash -LiteralPath $A -Algorithm SHA256).Hash -ceq (Get-FileHash -LiteralPath $B -Algorithm SHA256).Hash
 }
 function Invoke-Checks{
-    & $ps -NoProfile -File (Join-Path $PSScriptRoot 'Test-ManagedPoBLauncher.ps1')
+    & $ps -NoProfile -ExecutionPolicy RemoteSigned -File (Join-Path $PSScriptRoot 'Test-ManagedPoBLauncher.ps1')
     if($LASTEXITCODE -ne 0){throw 'MANAGED_NATIVE_TEST_FAILED'}
     Write-Host 'POB_MANAGED_NATIVE_CHECKS_PASS'
 }
@@ -56,7 +56,7 @@ try{
         if($link.Arguments -notmatch $newPattern){throw 'MANAGED_SHORTCUT_REQUIRED'}
         $original=$wsh.CreateShortcut($backup)
         if($original.TargetPath -ine $ps -or $original.Arguments -notmatch $oldPattern){throw 'SHORTCUT_BACKUP_REVIEW'}
-        & $ps -NoProfile -File $newLauncher -Action Unenroll -ApprovedRevision $ApprovedRevision
+        & $ps -NoProfile -ExecutionPolicy RemoteSigned -File $newLauncher -Action Unenroll -ApprovedRevision $ApprovedRevision
         if($LASTEXITCODE -ne 0){throw 'MANAGED_UNENROLL_FAILED'}
         $temp=Join-Path (Split-Path -Parent $shortcut) ('PoB Lab.restore-'+[guid]::NewGuid().ToString('N')+'.lnk')
         [IO.File]::Copy($backup,$temp,$false)
@@ -65,7 +65,8 @@ try{
         Write-Host 'POB_MANAGED_SHORTCUT_ROLLED_BACK; runtime unchanged'
         return
     }
-    if($link.Arguments -notmatch $oldPattern){throw 'EXISTING_SHORTCUT_REVIEW'}
+    $alreadyManaged=$link.Arguments -match $newPattern
+    if(-not $alreadyManaged -and $link.Arguments -notmatch $oldPattern){throw 'EXISTING_SHORTCUT_REVIEW'}
     Invoke-Checks
     if(-not(Test-Path -LiteralPath $program)){New-Item -ItemType Directory -Path $program | Out-Null}
     Assert-Ordinary $program $true
@@ -75,18 +76,27 @@ try{
         if(-not(Test-Path -LiteralPath $dest)){[IO.File]::Copy($src,$dest,$false)}
         if(-not(Same-File $src $dest)){throw 'PROGRAM_EXISTING_BYTES_REVIEW'}
     }
+    if($alreadyManaged){
+        Assert-Ordinary $backup
+        $original=$wsh.CreateShortcut($backup)
+        if($original.TargetPath -ine $ps -or $original.Arguments -notmatch $oldPattern){throw 'SHORTCUT_BACKUP_REVIEW'}
+        & $ps -NoProfile -ExecutionPolicy RemoteSigned -File $newLauncher -Action Enroll -ApprovedRevision $ApprovedRevision
+        if($LASTEXITCODE -ne 0){throw 'MANAGED_ENROLL_FAILED'}
+        Write-Host 'POB_MANAGED_LAUNCHER_INSTALLED; exact program already installed; runtime not started'
+        return
+    }
     if(-not(Test-Path -LiteralPath $backup)){[IO.File]::Copy($shortcut,$backup,$false)}
     if(-not(Same-File $shortcut $backup)){throw 'SHORTCUT_BACKUP_REVIEW'}
     # All legacy gateway/tunnel windows must be stopped just once before
     # enrolling. The installed controller checks the actual listener and DB.
-    & $ps -NoProfile -File $newLauncher -Action Enroll -ApprovedRevision $ApprovedRevision
+    & $ps -NoProfile -ExecutionPolicy RemoteSigned -File $newLauncher -Action Enroll -ApprovedRevision $ApprovedRevision
     if($LASTEXITCODE -ne 0){throw 'MANAGED_ENROLL_FAILED'}
     $temp=Join-Path (Split-Path -Parent $shortcut) ('PoB Lab.managed-'+[guid]::NewGuid().ToString('N')+'.lnk')
     try{
         [IO.File]::Copy($backup,$temp,$false)
         $next=$wsh.CreateShortcut($temp)
         $next.TargetPath=$ps
-        $next.Arguments='-NoProfile -File "'+$newLauncher+'" -Action Menu'
+        $next.Arguments='-NoProfile -ExecutionPolicy RemoteSigned -File "'+$newLauncher+'" -Action Menu'
         $next.WorkingDirectory=$program
         $next.Description='PoB Lab managed local launcher'
         $next.Save()
@@ -98,7 +108,7 @@ try{
     }catch{
         # Existing backup is retained. Only if the new worker is safely
         # stopped may enrollment be removed. Never start or kill a worker.
-        & $ps -NoProfile -File $newLauncher -Action Unenroll -ApprovedRevision $ApprovedRevision
+        & $ps -NoProfile -ExecutionPolicy RemoteSigned -File $newLauncher -Action Unenroll -ApprovedRevision $ApprovedRevision
         if($LASTEXITCODE -ne 0){throw 'PROGRAM_RECOVERY_REQUIRED'}
         $restore=Join-Path (Split-Path -Parent $shortcut) ('PoB Lab.restore-'+[guid]::NewGuid().ToString('N')+'.lnk')
         [IO.File]::Copy($backup,$restore,$false)

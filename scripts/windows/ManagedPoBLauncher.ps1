@@ -342,7 +342,7 @@ function Start-PobWorker{
     $newEpoch=Invoke-PobAdmission 'open'
     $p=$null
     try{
-        $arg='-NoProfile -File "'+$scriptFile+'" -Action Worker -Epoch '+$newEpoch
+        $arg='-NoProfile -ExecutionPolicy RemoteSigned -File "'+$scriptFile+'" -Action Worker -Epoch '+$newEpoch
         $p=Start-Process -FilePath $ps -ArgumentList $arg -WorkingDirectory $repo -WindowStyle Minimized -PassThru
     }catch{Assert-PobStopped;throw 'UPDATE_START_FAILED'}
     try{
@@ -387,7 +387,7 @@ function Invoke-PobWorker{
         foreach($n in @('CONTROL_PLANE_API_KEY','POBLAB_TUNNEL_ID','GRAPHITE_LOCAL_MCP_TOKEN','GRAPHITE_LOCAL_MCP_URL','NODE_OPTIONS','NODE_PATH')){
             [Environment]::SetEnvironmentVariable($n,$null,'Process')
         }
-        $arg='-NoProfile -File "'+$serverScript+'" -EnableExperiments -EnableImports -EnableLocalCi -LifecycleEpoch '+$Epoch
+        $arg='-NoProfile -ExecutionPolicy RemoteSigned -File "'+$serverScript+'" -EnableExperiments -EnableImports -EnableLocalCi -LifecycleEpoch '+$Epoch
         $gateway=Start-Process -FilePath $ps -ArgumentList $arg -WorkingDirectory $repo -NoNewWindow -PassThru
         $clock=[Diagnostics.Stopwatch]::StartNew()
         do{
@@ -407,7 +407,7 @@ function Invoke-PobWorker{
             $secret=[Net.NetworkCredential]::new('',$secure).Password
             if($secret -cnotmatch '^sk-\S{30,}$'){throw 'CONTROL_KEY_REVIEW'}
             $env:CONTROL_PLANE_API_KEY=$secret;$env:POBLAB_TUNNEL_ID=Get-PobTunnelId
-            $arg='-NoProfile -File "'+$tunnelScript+'" -EnableExperiments -EnableImports -EnableLocalCi'
+            $arg='-NoProfile -ExecutionPolicy RemoteSigned -File "'+$tunnelScript+'" -EnableExperiments -EnableImports -EnableLocalCi'
             $transport=Start-Process -FilePath $ps -ArgumentList $arg -WorkingDirectory $repo -NoNewWindow -PassThru
             $r.phase='TRANSPORT_STARTED'
         }catch{$r.phase='LOCAL_ONLY'}
