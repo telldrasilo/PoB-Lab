@@ -17,7 +17,7 @@ test('fixed host transport, no inherited MCP secrets or forwarding, strict host 
  const options={platform:'win32',env:{SystemRoot:'C:/Windows',USERPROFILE:'C:/Users/test',COMPUTERNAME:'host',CONTROL_PLANE_API_KEY:'secret',POBLAB_API_TOKEN:'secret'},read:()=>JSON.stringify({vmId:'a'.repeat(8)+'-aaaa-aaaa-aaaa-'+ 'a'.repeat(12),mac:'00155D000001',hostKeyAlias:'pob-ci'}),exists:()=>true,run:async(file,args,opts)=>{calls.push({file,args,opts});return {stdout:calls.length===1?'172.20.1.5\n':success()};}};
  const exec=createSshExecutor(options);
  assert.equal(await exec(sha),success());assert.equal(calls.length,2);
- assert.ok(calls[1].args.includes('StrictHostKeyChecking=yes'));assert.ok(calls[1].args.includes('pobrunner@172.20.1.5'));assert.deepEqual(calls[1].args.slice(-2),['run',sha]);assert.equal(calls[1].opts.env.CONTROL_PLANE_API_KEY,undefined);assert.equal(calls[1].opts.env.POBLAB_API_TOKEN,undefined);
+ assert.ok(calls[1].args.includes('StrictHostKeyChecking=yes'));assert.ok(calls[1].args.includes('IdentityAgent=none'));assert.ok(calls[1].args.includes('ServerAliveCountMax=2'));assert.deepEqual(calls[1].args.slice(0,4),['-F','none','-T','-n']);assert.ok(calls[1].args.includes('pobrunner@172.20.1.5'));assert.deepEqual(calls[1].args.slice(-2),['run',sha]);assert.equal(calls[1].opts.env.CONTROL_PLANE_API_KEY,undefined);assert.equal(calls[1].opts.env.POBLAB_API_TOKEN,undefined);
  await assert.rejects(exec('main'));assert.equal(calls.length,2);
  const bad=createSshExecutor({...options,run:async()=>({stdout:'127.0.0.1'})});await assert.rejects(bad(sha),/CI_ADDRESS_INVALID/);
 });
