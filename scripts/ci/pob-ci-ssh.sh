@@ -9,7 +9,7 @@ export PATH=/usr/local/bin:/usr/bin:/bin
 revision=${BASH_REMATCH[1]}
 state="$HOME/.pob-ci"
 mkdir -p "$state"
-receipt() { printf 'POB_CI_RESULT\t%s\t%s\t%s\n' "$revision" "$1" "$2"; }
+receipt() { printf 'POB_CI_RESULT\t%s\t%s\t%s' "$revision" "$1" "$2"; if [[ $# == 3 ]]; then printf '\t%s' "$3"; fi; printf '\n'; }
 exec 9>"$state/run.lock"
 if ! flock -n 9; then receipt busy 75; exit 0; fi
 work=$(mktemp -d)
@@ -18,15 +18,25 @@ mkdir "$work/home" "$work/tmp"
 log="$state/last.log"
 : > "$log"
 clean=(env -i "PATH=$PATH" "HOME=$work/home" "TMPDIR=$work/tmp" LC_ALL=C GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0)
+diagnose() {
+  local marker
+  marker=$(grep -Eom1 'NON_DISPOSABLE_SOURCE|UNEXPECTED_ARGUMENT|EXPECTED_HEADLESS_CI_MODE|UNEXPECTED_INTERACTIVE_READ|WRONG_ENGINE|STARTUP_FAILED|UNREVIEWED_VERSION|BUILD_API_UNAVAILABLE|UNEXPECTED_USER_PATH|BUILD_NOT_READY|WRONG_SKILL|INVALID_CLASS|UNKNOWN_TREE|INVALID_STATS|INVALID_SYNTHETIC_XML|IN_MEMORY_IMPORT_MISMATCH|SMOKE_OUTPUT_LIMIT|SMOKE_MARKER_COUNT|SMOKE_RECORD_INVALID|SMOKE_REPEAT_MISMATCH' "$log" | head -n1 || true)
+  if [[ -n $marker ]]; then printf '%s' "$marker"
+  elif grep -q 'offline namespace unavailable' "$log"; then printf 'OFFLINE_NAMESPACE_UNAVAILABLE'
+  elif grep -Eq "module .* not found" "$log"; then printf 'LUA_MODULE_MISSING'
+  elif grep -Eq 'No such file or directory|command not found' "$log"; then printf 'COMPONENT_MISSING'
+  elif grep -Eq 'Could not resolve host|Connection timed out|Failed to connect' "$log"; then printf 'NETWORK_UNAVAILABLE'
+  else printf 'UNKNOWN'; fi
+}
 run() { (ulimit -f 16384; nice -n 10 timeout --kill-after=10 "$1" "${clean[@]}" "${@:2}"); }
 stage=fetch
-if ! run 120 git init -q "$work/repo" >>"$log" 2>&1; then receipt "$stage" 1; exit 0; fi
-if ! run 180 git -C "$work/repo" -c credential.helper= -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/telldrasilo/PoB-Lab.git refs/heads/research/poe2-engine >>"$log" 2>&1; then receipt "$stage" 1; exit 0; fi
+if run 120 git init -q "$work/repo" >>"$log" 2>&1; then :; else rc=$?; receipt "$stage" "$rc" "$(diagnose)"; exit 0; fi
+if run 180 git -C "$work/repo" -c credential.helper= -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/telldrasilo/PoB-Lab.git refs/heads/research/poe2-engine >>"$log" 2>&1; then :; else rc=$?; receipt "$stage" "$rc" "$(diagnose)"; exit 0; fi
 if [[ $(git -C "$work/repo" rev-parse FETCH_HEAD) != "$revision" ]]; then receipt revision 1; exit 0; fi
-if ! run 120 git -C "$work/repo" -c core.hooksPath=/dev/null checkout -q --detach "$revision" >>"$log" 2>&1; then receipt "$stage" 1; exit 0; fi
+if run 120 git -C "$work/repo" -c core.hooksPath=/dev/null checkout -q --detach "$revision" >>"$log" 2>&1; then :; else rc=$?; receipt "$stage" "$rc" "$(diagnose)"; exit 0; fi
 cd "$work/repo"
-if run 120 node --test research/poe2/*.test.mjs tests/local-ci.test.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc"; exit 0; fi
-if run 1200 bash research/poe2/run-r1-linux.sh >"$work/engine.log" 2>&1; then :; else rc=$?; cat "$work/engine.log" >>"$log"; receipt engine "$rc"; exit 0; fi
+if run 120 node --test research/poe2/*.test.mjs tests/local-ci.test.mjs tests/local-ci-rpc.test.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc" "$(diagnose)"; exit 0; fi
+if run 1200 bash research/poe2/run-r1-linux.sh >"$work/engine.log" 2>&1; then :; else rc=$?; cat "$work/engine.log" >>"$log"; receipt engine "$rc" "$(diagnose)"; exit 0; fi
 cat "$work/engine.log" >>"$log"
 # Only the structured, synthetic success receipt crosses SSH. Host validates every field.
 grep '^\{"result":"R1_LINUX_SYNTHETIC_REPEAT_PASS"' "$work/engine.log" || { receipt evidence 1; exit 0; }

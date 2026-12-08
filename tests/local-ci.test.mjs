@@ -21,3 +21,4 @@ test('fixed host transport, no inherited MCP secrets or forwarding, strict host 
  await assert.rejects(exec('main'));assert.equal(calls.length,2);
  const bad=createSshExecutor({...options,run:async()=>({stdout:'127.0.0.1'})});await assert.rejects(bad(sha),/CI_ADDRESS_INVALID/);
 });
+test('bounded diagnostic enum only; no raw remote error',()=>{assert.equal(parseCiReceipt(sha,row('engine',1)+'\tLUA_MODULE_MISSING').diagnostic,'LUA_MODULE_MISSING');assert.throws(()=>parseCiReceipt(sha,row('engine',1)+'\t/home/private/key'),/CI_EVIDENCE_INVALID/);assert.throws(()=>parseCiReceipt(sha,success()+'\tUNKNOWN'),/CI_EVIDENCE_INVALID/);});
