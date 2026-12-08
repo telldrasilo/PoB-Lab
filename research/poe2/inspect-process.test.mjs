@@ -28,6 +28,7 @@ test('only one exact allowlisted child assertion marker survives failure sanitiz
  const valid='POB2_ENGINE_ASSERT_V1\tR2_ITEM_MOD_PARSE';
  await assert.rejects(failure(valid+'\nsecret path'),e=>e.message==='INSPECT_ENGINE_FAILED'&&
   e.diagnostic==='R2_ITEM_MOD_PARSE'&&!String(e).includes('secret'));
+ await assert.rejects(failure('POB2_ENGINE_ASSERT_V1\tR2_ITEM_FIXTURE'),e=>e.message==='INSPECT_ENGINE_FAILED'&&e.diagnostic==='R2_ITEM_FIXTURE');
  for(const marker of [valid+'\n'+valid,valid+' extra','POB2_ENGINE_ASSERT_V1\tR2_PRIVATE_SECRET',
   'prefix '+valid])
   await assert.rejects(failure(marker),e=>e.message==='INSPECT_ENGINE_FAILED'&&e.diagnostic===null);

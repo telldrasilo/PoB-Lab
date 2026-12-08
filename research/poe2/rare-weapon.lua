@@ -34,9 +34,9 @@ function M.plan(item,ilvl,prefixId,prefixValue,suffixId,suffixValue)
 end
 local function actualAffix(item,list,expected)
   assert(type(list)=="table" and #list==3 and list[1].modId==expected.modId
-    and list[2].modId=="None" and list[3].modId=="None","R2_ITEM_MOD_PARSE")
+    and list[2].modId=="None" and list[3].modId=="None","R2_ITEM_IDENTITY")
   assert(type(list[1].range)=="number" and list[1].range>=0 and list[1].range<=1
-    and itemLib.applyRange(item.affixes[list[1].modId][1],list[1].range,1)==expected.line,"R2_ITEM_MOD_PARSE")
+    and itemLib.applyRange(item.affixes[list[1].modId][1],list[1].range,1)==expected.line,"R2_ITEM_READBACK")
   return list[1].modId
 end
 function M.verify(item,plan)
@@ -52,11 +52,27 @@ function M.verify(item,plan)
   end
   local p=actualAffix(item,item.prefixes,plan.prefix)
   local s=actualAffix(item,item.suffixes,plan.suffix)
-  local first,second=item.explicitModLines[1],item.explicitModLines[2]
-  assert(first.line==plan.prefix.line and second.line==plan.suffix.line
-    and not first.extra and not second.extra and #first.modList>0 and #second.modList>0,"R2_ITEM_MOD_PARSE")
-  local damage=tonumber(first.line:match("^(%d+)%% increased Physical Damage$"))
-  local speed=tonumber(second.line:match("^(%d+)%% increased Attack Speed$"))
+  -- ParseRaw can retain a ranged line and a separate selected fraction.
+  -- BuildModList resolves that line through itemLib.applyRange. Verify the
+  -- same exact two resolved native lines, independent of display order.
+  local resolved={}
+  for _,mod in ipairs(item.explicitModLines) do
+    assert(type(mod.line)=="string" and not mod.extra and type(mod.modList)=="table"
+      and #mod.modList>0 and not mod.custom and not mod.rune and not mod.enchant
+      and not mod.variantList and not mod.corruptedRange,"R2_ITEM_MOD_PARSE")
+    local line=mod.line
+    if line:find("%(") then
+      assert(type(mod.range)=="number" and mod.range>=0 and mod.range<=1
+        and (mod.valueScalar==nil or mod.valueScalar==1),"R2_ITEM_MOD_PARSE")
+      line=itemLib.applyRange(line,mod.range,1)
+    end
+    assert(line==plan.prefix.line or line==plan.suffix.line,"R2_ITEM_MOD_PARSE")
+    assert(not resolved[line],"R2_ITEM_MOD_PARSE")
+    resolved[line]=true
+  end
+  assert(resolved[plan.prefix.line] and resolved[plan.suffix.line],"R2_ITEM_MOD_PARSE")
+  local damage=tonumber(plan.prefix.line:match("^(%d+)%% increased Physical Damage$"))
+  local speed=tonumber(plan.suffix.line:match("^(%d+)%% increased Attack Speed$"))
   assert(damage==plan.prefix.value and speed==plan.suffix.value,"R2_ITEM_MOD_PARSE")
   -- Independent check of actual native local weaponData against its pinned
   -- base and parsed local modifiers. Combat DPS stays engine-only.
@@ -80,7 +96,7 @@ function M.craft(item,plan)
   item.prefixes={{modId=plan.prefix.modId,range=plan.prefix.range}}
   item.suffixes={{modId=plan.suffix.modId,range=plan.suffix.range}}
   local ok=pcall(item.Craft,item)
-  assert(ok,"R2_ITEM_MOD_PARSE")
+  assert(ok,"R2_ITEM_FIXTURE")
   M.verify(item,plan)
   return item
 end

@@ -176,7 +176,8 @@ function M.run(b,wire,operations,observation,structure,scriptDir)
     -- A failed native craft/readback is not a user guard rejection, even
     -- though the inventory has not been written. Preserve only fixed codes.
     if crafting and (rejected=="R2_ITEM_MOD_PARSE" or rejected=="R2_ITEM_IDENTITY"
-      or rejected=="R2_ITEM_BASE_DELTA") then error(rejected,0) end
+      or rejected=="R2_ITEM_BASE_DELTA" or rejected=="R2_ITEM_FIXTURE"
+      or rejected=="R2_ITEM_READBACK") then error(rejected,0) end
     assert((rejected=="R2_ITEM_SLOT" or rejected=="R2_ITEM_REQUIREMENT"
       or rejected=="R2_ITEM_REQUIREMENT_UNKNOWN" or (creating and
       (rejected=="R2_ITEM_BASE" or rejected=="R2_ITEM_IMPLICIT" or

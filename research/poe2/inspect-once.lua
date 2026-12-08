@@ -44,7 +44,7 @@ if wire then
   local ok,status,reason,proof=pcall(experiment.run,build,wire,operations,observation,structure,scriptDir)
   if not ok then
     local code=tostring(status):match(": (R2_[A-Z_]+)$") or tostring(status)
-    local safe={R2_ITEM_MOD_PARSE=true,R2_ITEM_IDENTITY=true,R2_ITEM_BASE_DELTA=true,
+    local safe={R2_ITEM_FIXTURE=true,R2_ITEM_MOD_PARSE=true,R2_ITEM_IDENTITY=true,R2_ITEM_BASE_DELTA=true,
       R2_ITEM_READBACK=true,R2_ITEM_REQUIREMENT=true,R2_ITEM_REQUIREMENT_UNKNOWN=true,
       R2_EXPECTED_REJECTION=true,R2_SCRIPT_PATH=true,R2_UNEXPECTED_FIXTURE=true,
       R2_GEM_READBACK=true,R2_GEM_IDENTITY=true,R2_MUTATION_RELOAD_MISMATCH=true}
