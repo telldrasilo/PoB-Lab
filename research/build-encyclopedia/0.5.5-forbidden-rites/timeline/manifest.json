@@ -1,0 +1,386 @@
+{
+  "league": "Forbidden Rites",
+  "patchFamily": "0.5.5",
+  "mode": "Softcore Trade",
+  "captureDate": "2026-12-08",
+  "source": "poe.ninja character Time Machine",
+  "stages": [
+    "hour-3",
+    "hour-6",
+    "hour-12",
+    "day-1",
+    "week-1"
+  ],
+  "snapshots": [
+    {
+      "build": "01-gemling-twister",
+      "stage": "hour-3",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/heygyus-0416/ResurrectForbidden?timemachine=hour-3",
+      "character": "ResurrectForbidden",
+      "level": 41,
+      "baseClass": "Mercenary",
+      "ascendancy": null,
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Twister",
+        "Salvo",
+        "Projectile Acceleration I",
+        "Elemental Armament II"
+      ],
+      "sha256CodeExcludingFinalLF": "71cbd46192f56a6d17fd1cb4eb816d6d63edc498580317310e07f51203c8c107",
+      "pob": "pob/01-gemling-twister/hour-3.pob.txt"
+    },
+    {
+      "build": "01-gemling-twister",
+      "stage": "hour-6",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/heygyus-0416/ResurrectForbidden?timemachine=hour-6",
+      "character": "ResurrectForbidden",
+      "level": 71,
+      "baseClass": "Mercenary",
+      "ascendancy": null,
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Twister",
+        "Salvo",
+        "Projectile Acceleration III",
+        "Elemental Armament II",
+        "Retreat II"
+      ],
+      "sha256CodeExcludingFinalLF": "c1f3ca651ea83d1d3952dc63e65440f6cec2d6ace28f82594535699bfdd0ec6a",
+      "pob": "pob/01-gemling-twister/hour-6.pob.txt"
+    },
+    {
+      "build": "01-gemling-twister",
+      "stage": "hour-12",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/heygyus-0416/ResurrectForbidden?timemachine=hour-12",
+      "character": "ResurrectForbidden",
+      "level": 89,
+      "baseClass": "Mercenary",
+      "ascendancy": "Gemling Legionnaire",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Twister",
+        "Salvo",
+        "Projectile Acceleration III",
+        "Elemental Armament II",
+        "Retreat II",
+        "Pinpoint Critical"
+      ],
+      "sha256CodeExcludingFinalLF": "8031cc139648453e04f770363f82af860104b8d0bc518eb2767c48230117b719",
+      "pob": "pob/01-gemling-twister/hour-12.pob.txt"
+    },
+    {
+      "build": "01-gemling-twister",
+      "stage": "day-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/heygyus-0416/ResurrectForbidden?timemachine=day-1",
+      "character": "ResurrectForbidden",
+      "level": 97,
+      "baseClass": "Mercenary",
+      "ascendancy": "Gemling Legionnaire",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Twister",
+        "Salvo",
+        "Projectile Acceleration III",
+        "Elemental Armament II",
+        "Retreat II",
+        "Pinpoint Critical"
+      ],
+      "sha256CodeExcludingFinalLF": "a4a0472a9d95569ec39298ea7cb8f32d475dbb8509989d70d4d5d2f8c3638416",
+      "pob": "pob/01-gemling-twister/day-1.pob.txt"
+    },
+    {
+      "build": "01-gemling-twister",
+      "stage": "week-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/heygyus-0416/ResurrectForbidden?timemachine=week-1",
+      "character": "ResurrectForbidden",
+      "level": 100,
+      "baseClass": "Mercenary",
+      "ascendancy": "Gemling Legionnaire",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Twister",
+        "Salvo",
+        "Projectile Acceleration III",
+        "Elemental Armament II",
+        "Garukhan's Resolve",
+        "Rakiata's Flow"
+      ],
+      "sha256CodeExcludingFinalLF": "77f1487428bf7c74a399bd87eee07654d70e95d3bc66ba8751144f7f40f7405d",
+      "pob": "../pob/01-gemling-twister.pob.txt",
+      "identicalTo": "latest"
+    },
+    {
+      "build": "04-oracle-grim-pillars",
+      "stage": "hour-3",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/brazwv-1435/ArkkFR?timemachine=hour-3",
+      "character": "ArkkFR",
+      "level": 25,
+      "baseClass": "Druid",
+      "ascendancy": "Oracle",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Bonestorm",
+        "Burgeon I",
+        "Zenith I",
+        "Considered Casting"
+      ],
+      "sha256CodeExcludingFinalLF": "e34be7180aee1292d686288c8c231c087b48a91342283eb22439b61458a266b8",
+      "pob": "pob/04-oracle-grim-pillars/hour-3.pob.txt"
+    },
+    {
+      "build": "04-oracle-grim-pillars",
+      "stage": "hour-6",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/brazwv-1435/ArkkFR?timemachine=hour-6",
+      "character": "ArkkFR",
+      "level": 25,
+      "baseClass": "Druid",
+      "ascendancy": "Oracle",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Bonestorm",
+        "Burgeon I",
+        "Zenith I",
+        "Considered Casting"
+      ],
+      "sha256CodeExcludingFinalLF": "e34be7180aee1292d686288c8c231c087b48a91342283eb22439b61458a266b8",
+      "pob": "pob/04-oracle-grim-pillars/hour-3.pob.txt",
+      "identicalTo": "hour-3"
+    },
+    {
+      "build": "04-oracle-grim-pillars",
+      "stage": "hour-12",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/brazwv-1435/ArkkFR?timemachine=hour-12",
+      "character": "ArkkFR",
+      "level": 25,
+      "baseClass": "Druid",
+      "ascendancy": "Oracle",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Bonestorm",
+        "Burgeon I",
+        "Zenith I",
+        "Considered Casting"
+      ],
+      "sha256CodeExcludingFinalLF": "e34be7180aee1292d686288c8c231c087b48a91342283eb22439b61458a266b8",
+      "pob": "pob/04-oracle-grim-pillars/hour-3.pob.txt",
+      "identicalTo": "hour-3"
+    },
+    {
+      "build": "04-oracle-grim-pillars",
+      "stage": "day-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/brazwv-1435/ArkkFR?timemachine=day-1",
+      "character": "ArkkFR",
+      "level": 83,
+      "baseClass": "Druid",
+      "ascendancy": "Oracle",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Spell Totem",
+        "Grim Pillars",
+        "Magnified Area II",
+        "Urgent Totems III",
+        "Efficiency II",
+        "Cold Mastery"
+      ],
+      "sha256CodeExcludingFinalLF": "7f3bee41fbacc367b42749ca131a388cad617264492d69293ef67f12e591d081",
+      "pob": "pob/04-oracle-grim-pillars/day-1.pob.txt"
+    },
+    {
+      "build": "04-oracle-grim-pillars",
+      "stage": "week-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/brazwv-1435/ArkkFR?timemachine=week-1",
+      "character": "ArkkFR",
+      "level": 98,
+      "baseClass": "Druid",
+      "ascendancy": "Oracle",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Spell Totem",
+        "Grim Pillars",
+        "Rakiata's Flow",
+        "Vorana's Siege",
+        "Urgent Totems III",
+        "Cold Mastery"
+      ],
+      "sha256CodeExcludingFinalLF": "62e2840e4e0ab8a6a68b5c12f8c92d9a8071a1954ac060c9e7a67ede99328163",
+      "pob": "pob/04-oracle-grim-pillars/week-1.pob.txt"
+    },
+    {
+      "build": "05-infernalist-ailment-comet",
+      "stage": "hour-12",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/LEVEY-3488/%E4%BA%BA%E9%AD%9A%E8%B2%B3?timemachine=hour-12",
+      "character": "人魚貳",
+      "level": 53,
+      "baseClass": "Witch",
+      "ascendancy": "Infernalist",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Essence Drain",
+        "Chain II",
+        "Swift Affliction I",
+        "Considered Casting",
+        "Intense Agony"
+      ],
+      "sha256CodeExcludingFinalLF": "13912698233d4a31092f896ad96833365a630f3d817ea88b6b106b896cab60a4",
+      "pob": "pob/05-infernalist-ailment-comet/hour-12.pob.txt"
+    },
+    {
+      "build": "05-infernalist-ailment-comet",
+      "stage": "day-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/LEVEY-3488/%E4%BA%BA%E9%AD%9A%E8%B2%B3?timemachine=day-1",
+      "character": "人魚貳",
+      "level": 80,
+      "baseClass": "Witch",
+      "ascendancy": "Infernalist",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Thrashing Vines",
+        "Heft",
+        "Considered Casting",
+        "Physical Mastery",
+        "Concentrated Area"
+      ],
+      "sha256CodeExcludingFinalLF": "827a2798710cfb99e63b80ac286f01503236983e1495111df93e65fd1fb4604c",
+      "pob": "pob/05-infernalist-ailment-comet/day-1.pob.txt"
+    },
+    {
+      "build": "05-infernalist-ailment-comet",
+      "stage": "week-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/LEVEY-3488/%E4%BA%BA%E9%AD%9A%E8%B2%B3?timemachine=week-1",
+      "character": "人魚貳",
+      "level": 98,
+      "baseClass": "Witch",
+      "ascendancy": "Infernalist",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Cast on Elemental Ailment",
+        "Living Bomb",
+        "Elemental Focus",
+        "Arbiter's Ignition",
+        "Boundless Energy II",
+        "Ignite III"
+      ],
+      "sha256CodeExcludingFinalLF": "4820f53374d1b360a158a75badd8dd7093a1cf2c5728f4f5bb47787e8dbd6b3c",
+      "pob": "pob/05-infernalist-ailment-comet/week-1.pob.txt"
+    },
+    {
+      "build": "06-deadeye-ice-shot",
+      "stage": "week-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/godlygoose101-4007/Asleeem?timemachine=week-1",
+      "character": "Asleeem",
+      "level": 98,
+      "baseClass": "Ranger",
+      "ascendancy": "Deadeye",
+      "treeVersion": "0_5",
+      "mainSocketGroup": [
+        "Ice Shot",
+        "Elemental Armament II",
+        "Ice Bite II",
+        "Fork",
+        "Garukhan's Resolve",
+        "Rakiata's Flow"
+      ],
+      "sha256CodeExcludingFinalLF": "4787031e27ecbdc77e447eb237ce63d04cab5496e3c8973dd5d3565a4b95305e",
+      "pob": "pob/06-deadeye-ice-shot/week-1.pob.txt"
+    }
+  ],
+  "absent": [
+    {
+      "build": "02-martial-artist-flicker-strike",
+      "stage": "hour-3",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/%EB%B0%95%ED%83%9C%EC%A4%80-2959/%ED%95%98%EB%8D%B0%EC%8A%A4%EC%9D%BC%EC%A3%BC%EB%85%84?timemachine=hour-3",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "02-martial-artist-flicker-strike",
+      "stage": "hour-6",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/%EB%B0%95%ED%83%9C%EC%A4%80-2959/%ED%95%98%EB%8D%B0%EC%8A%A4%EC%9D%BC%EC%A3%BC%EB%85%84?timemachine=hour-6",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "02-martial-artist-flicker-strike",
+      "stage": "hour-12",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/%EB%B0%95%ED%83%9C%EC%A4%80-2959/%ED%95%98%EB%8D%B0%EC%8A%A4%EC%9D%BC%EC%A3%BC%EB%85%84?timemachine=hour-12",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "02-martial-artist-flicker-strike",
+      "stage": "day-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/%EB%B0%95%ED%83%9C%EC%A4%80-2959/%ED%95%98%EB%8D%B0%EC%8A%A4%EC%9D%BC%EC%A3%BC%EB%85%84?timemachine=day-1",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "02-martial-artist-flicker-strike",
+      "stage": "week-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/%EB%B0%95%ED%83%9C%EC%A4%80-2959/%ED%95%98%EB%8D%B0%EC%8A%A4%EC%9D%BC%EC%A3%BC%EB%85%84?timemachine=week-1",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "03-varashta-navira-fracturing",
+      "stage": "hour-3",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/KingFud-1121/KingFud_Djinn_FR?timemachine=hour-3",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "03-varashta-navira-fracturing",
+      "stage": "hour-6",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/KingFud-1121/KingFud_Djinn_FR?timemachine=hour-6",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "03-varashta-navira-fracturing",
+      "stage": "hour-12",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/KingFud-1121/KingFud_Djinn_FR?timemachine=hour-12",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "03-varashta-navira-fracturing",
+      "stage": "day-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/KingFud-1121/KingFud_Djinn_FR?timemachine=day-1",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "03-varashta-navira-fracturing",
+      "stage": "week-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/KingFud-1121/KingFud_Djinn_FR?timemachine=week-1",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "05-infernalist-ailment-comet",
+      "stage": "hour-3",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/LEVEY-3488/%E4%BA%BA%E9%AD%9A%E8%B2%B3?timemachine=hour-3",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "05-infernalist-ailment-comet",
+      "stage": "hour-6",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/LEVEY-3488/%E4%BA%BA%E9%AD%9A%E8%B2%B3?timemachine=hour-6",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "06-deadeye-ice-shot",
+      "stage": "hour-3",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/godlygoose101-4007/Asleeem?timemachine=hour-3",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "06-deadeye-ice-shot",
+      "stage": "hour-6",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/godlygoose101-4007/Asleeem?timemachine=hour-6",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "06-deadeye-ice-shot",
+      "stage": "hour-12",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/godlygoose101-4007/Asleeem?timemachine=hour-12",
+      "status": "character-not-in-snapshot"
+    },
+    {
+      "build": "06-deadeye-ice-shot",
+      "stage": "day-1",
+      "source": "https://poe.ninja/poe2/builds/forbiddenrites/character/godlygoose101-4007/Asleeem?timemachine=day-1",
+      "status": "character-not-in-snapshot"
+    }
+  ]
+}
