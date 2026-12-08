@@ -29,12 +29,12 @@ local function optionalFlag(v)
 end
 local function text(v)
   if v == nil then return {status="MISSING"} end
-  if type(v) ~= "string" or #v == 0 or #v > 120 or v:find("[%c|]") then
+  if type(v) ~= "string" or #v == 0 or #v > 120 or v:find("[%c|]") or v:sub(1,1) == "!" then
     return {status="INVALID_TYPE"}
   end
   return {status="OBSERVED",value=v}
 end
-local contextFields = {"version","tree","class","level","autoLevel","activeSpec",
+local contextFields = {"version","targetVersion","tree","class","level","autoLevel","activeSpec",
   "itemSet","configSet","weaponSet","mainGroup","skill","skillPart","enemyLevel",
   "boss","effective","buffs","combat","configuredShock","configuredShockEffect",
   "effectiveShock","enemyFireResist","enemyColdResist","enemyLightningResist","enemyChaosResist"}
@@ -49,7 +49,7 @@ function M.capture(b)
   local enemy = assert(env.enemy and env.enemy.output, "BUILD_NOT_READY: OBSERVATION")
   local boss = cfg.enemyIsBoss
   local context = {
-    version=text(launch.versionNumber),tree=text(b.spec.treeVersion),class=text(b.spec.curClassName),
+    version=text(launch.versionNumber),targetVersion=text(b.targetVersion),tree=text(b.spec.treeVersion),class=text(b.spec.curClassName),
     level=numeric(b.characterLevel),autoLevel=optionalFlag(b.characterLevelAutoMode),
     activeSpec=numeric(b.treeTab.activeSpec),itemSet=numeric(b.itemsTab.activeItemSetId),
     configSet=numeric(b.configTab.activeConfigSetId),

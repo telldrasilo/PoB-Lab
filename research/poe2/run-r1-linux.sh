@@ -79,6 +79,24 @@ JS
   fi
   rm -rf -- "$stage"
 done
+# Separate fresh one-shot inspection, with no test-fixture construction in
+# the engine entrypoint. Fixed synthetic input from the accepted R2 fixture.
+stage="$work/inspect"
+mkdir "$stage"
+git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
+cp -- "$work/decoded-r2-synthetic.xml" "$stage/src/pob2-inspect.xml"
+(
+  cd "$stage/src"
+  ulimit -f 2048
+  offline timeout --kill-after=5 90 env CI=true \
+    "LUA_PATH=$stage/src/?.lua;$stage/src/?/init.lua;$stage/runtime/lua/?.lua;$stage/runtime/lua/?/init.lua" \
+    "LUA_CPATH=$work/modules/?.so" \
+    "LUA_INIT=@$root/scripts/lua/headless-compat.lua" \
+    "$cli" "$root/research/poe2/inspect-once.lua" </dev/null >"$work/inspect-out" 2>"$work/inspect-err"
+) || { echo 'PoE2 isolated inspection failed; no PASS' >&2; tail -c 4096 "$work/inspect-err" >&2; grep -E '^POB_CI_PHASE (ENGINE_PHASE_BOOTSTRAP|ENGINE_PHASE_IMPORT|ENGINE_PHASE_EVIDENCE)$' "$work/inspect-err" | tail -n1 >&2 || true; exit 1; }
+cmp -- "$work/r2-synthetic.xml" "$stage/src/pob2-inspect.xml"
+git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
+rm -rf -- "$stage"
 "$node" --input-type=module - "$root" "$work" "$revision" "$pob" "$jit" "$utf" <<'JS'
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -88,5 +106,7 @@ const first=readFileSync(work+'/out1','utf8'),second=readFileSync(work+'/out2','
 const observed=compareSmokeRecords(first,second);
 const {verifyNativeFixture}=await import(pathToFileURL(root+'/research/poe2/native-import-check.mjs'));
 for(const phase of ['R1','R2','R3S','R3W'])verifyNativeFixture(readFileSync(work+'/'+phase.toLowerCase()+'-synthetic.xml'),first,second,phase);
+const {verifySyntheticInspection}=await import(pathToFileURL(root+'/research/poe2/inspection-result.mjs'));
+verifySyntheticInspection(readFileSync(work+'/r2-synthetic.xml'),first,readFileSync(work+'/inspect-out','utf8'));
 console.log(JSON.stringify({result:'R1_LINUX_SYNTHETIC_REPEAT_PASS',revision,pob,jit,utf,observed,independentReimport:'NOT_RUN',game1_0:'UNVERIFIED'}));
 JS
