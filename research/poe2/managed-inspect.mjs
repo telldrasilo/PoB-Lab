@@ -87,7 +87,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation){
  await assertPrivateWork(work,parentNamespace,outerUid);
  const stage=join(work,'inspect'),cwd=join(stage,'src');
  const source=join(cwd,'pob2-inspect.xml');
- const before=await stageInput(source,bytes);
+ const sourceBefore=await stageInput(source,bytes);
  const env={
   PATH:'/usr/bin:/bin',HOME:join(work,'home'),TMPDIR:join(work,'tmp'),LC_ALL:'C',CI:'true',
   LUA_PATH:[join(cwd,'?.lua'),join(cwd,'?','init.lua'),join(stage,'runtime','lua','?.lua'),
@@ -101,10 +101,10 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation){
  catch(e){
   // A confirmed child failure cannot produce a result. Do not touch an
   // uncertain live process's input; the outer fixed namespace owns cleanup.
-  if(e.message!=='INSPECT_CLOSE_UNCONFIRMED')await verifyInput(source,before,bytes);
+  if(e.message!=='INSPECT_CLOSE_UNCONFIRMED')await verifyInput(source,sourceBefore,bytes);
   throw e;
  }
- await verifyInput(source,before,bytes);
+ await verifyInput(source,sourceBefore,bytes);
  const sourceSha256=createHash('sha256').update(bytes).digest('hex');
  const read=(kind,declarations)=>{
   const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(stdout,kind));
