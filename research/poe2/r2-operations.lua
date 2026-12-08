@@ -110,9 +110,24 @@ function M.equipFixtureAmulet(b, slotName, baseName)
 end
 -- Ordinary global passives only. No attribute choice, ascendancy, free
 -- allocations, jewels, alternate starts, weapon-set paths or compound paths.
+-- The one reviewed class-resolved Witch start passive is permitted only
+-- when its exact native variant is observed; this is not generic switching.
+local function reviewedWitchStart(spec, node)
+  if not node or node.id ~= 4739 or spec.treeVersion ~= "0_5"
+    or spec.curClassName ~= "Witch" or spec.curClass.startNodeId ~= 54447
+    or not node.isSwitchable or node.dn ~= "Spell and Minion Damage" then return false end
+  local base = spec.tree.nodes[4739]
+  local variant = base and base.options and base.options.Witch
+  return variant and variant.id == 17306 and spec.switchableNodes[17306] == node
+    and type(node.sd) == "table" and #node.sd == 2
+    and node.sd[1] == "10% increased Spell Damage"
+    and node.sd[2] == "Minions deal 10% increased Damage"
+    and node.modKey == variant.modKey
+end
 local function ordinary(spec, node)
   return node and spec.tree.nodes[node.id] and node.type == "Normal"
-    and not node.ascendancyName and not node.isAttribute and not node.isSwitchable
+    and not node.ascendancyName and not node.isAttribute
+    and (not node.isSwitchable or reviewedWitchStart(spec, node))
     and not node.isMultipleChoice and not node.isMultipleChoiceOption
     and not node.containJewelSocket and not node.isJewelSocket and not node.expansionJewel
     and not node.unlockConstraint and not node.isGrantedPassive and node.isFreeAllocate == nil
@@ -179,18 +194,18 @@ function M.refundSinglePassive(b, nodeId)
   expected[nodeId] = nil
   verifyPassiveState(b, expected, used - 1)
 end
--- Choose a deterministic real connected normal passive with a single
--- unconditional damage/cast-speed line useful to the Spark fixture.
+-- Choose a deterministic real connected normal passive with a reviewed
+-- unconditional damage/cast-speed contribution useful to the Spark fixture.
 -- Never select a node by trying mutations and observing a favorable result.
 function M.findSparkPassive(b)
   local spec = passiveState(b)
   local candidate
   for id, node in pairs(spec.nodes) do
-    if integer(id, 1, 65535) and singlePath(spec, node) and node.sd and #node.sd == 1 then
+    if integer(id, 1, 65535) and singlePath(spec, node) and node.sd then
       local line = node.sd[1]
-      if line:match("^%d+%% increased Spell Damage$") or line:match("^%d+%% increased Lightning Damage$")
+      if reviewedWitchStart(spec, node) or (#node.sd == 1 and (line:match("^%d+%% increased Spell Damage$") or line:match("^%d+%% increased Lightning Damage$")
         or line:match("^%d+%% increased Elemental Damage$") or line:match("^%d+%% increased Cast Speed$")
-        or line:match("^%d+%% increased Damage$") or line:match("^%d+%% increased Projectile Damage$") then
+        or line:match("^%d+%% increased Damage$") or line:match("^%d+%% increased Projectile Damage$"))) then
         if not candidate or id < candidate then candidate = id end
       end
     end
