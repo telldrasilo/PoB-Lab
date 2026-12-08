@@ -6,7 +6,7 @@ import {assertPob2Identity} from './import-build.mjs';
 import {prepareNativeFixture} from './native-import-check.mjs';
 
 const MAX=1024*1024;
-const fields=Object.freeze([
+export const OBSERVATION_FIELDS=Object.freeze([
  'Life','LifeUnreserved','Mana','ManaUnreserved','EnergyShield',
  'Spirit','SpiritReserved','SpiritUnreserved','Str','Dex','Int','Armour','Evasion',
  'EvadeChance','BlockChance','SpellBlockChance','FireResist','ColdResist','LightningResist','ChaosResist',
@@ -15,7 +15,7 @@ const fields=Object.freeze([
  'TotalDPS','AverageDamage','Speed','HitChance','ManaCost','ManaPerSecondCost',
  'LifeCost','LifePerSecondCost','ESCost','ESPerSecondCost','CurrentShock'
 ]);
-const contextFields=Object.freeze([
+export const OBSERVATION_CONTEXT_FIELDS=Object.freeze([
  'version','targetVersion','tree','class','level','autoLevel','activeSpec','itemSet','configSet',
  'weaponSet','mainGroup','skill','skillPart','enemyLevel','boss','effective','buffs','combat',
  'configuredShock','configuredShockEffect','effectiveShock','enemyFireResist','enemyColdResist',
@@ -54,11 +54,11 @@ export function readInspectionRecord(stdout,kind='actual'){
  const rows=stdout.split(/\r?\n/).filter(s=>s.startsWith(marker));
  if(rows.length!==1)throw Error('SMOKE_MARKER_COUNT');
  const parts=rows[0].split('|');
- if(parts.shift()!==marker+'\tpoe2'||parts.length!==contextFields.length+fields.length)fail();
+ if(parts.shift()!==marker+'\tpoe2'||parts.length!==OBSERVATION_CONTEXT_FIELDS.length+OBSERVATION_FIELDS.length)fail();
  let index=0;
  const context={},stats={};
- for(const name of contextFields)context[name]=readField(parts[index++],name,textFields.has(name)?'text':flags.has(name)?'flag':'number');
- for(const name of fields)stats[name]=readField(parts[index++],name,'number');
+ for(const name of OBSERVATION_CONTEXT_FIELDS)context[name]=readField(parts[index++],name,textFields.has(name)?'text':flags.has(name)?'flag':'number');
+ for(const name of OBSERVATION_FIELDS)stats[name]=readField(parts[index++],name,'number');
  const v=name=>context[name].value;
  if(v('version')!=='0.23.1'||v('targetVersion')!=='0_1'||!/^0_[1-5]$/.test(v('tree')??'')||
   !classes.has(v('class'))||!Number.isInteger(v('level'))||v('level')<1||v('level')>100||

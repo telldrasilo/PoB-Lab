@@ -59,6 +59,13 @@ for trial in 1 2; do
       [[ -f "$stage/src/$fixture-synthetic.xml" && ! -L "$stage/src/$fixture-synthetic.xml" ]]
       cp -- "$stage/src/$fixture-synthetic.xml" "$work/$fixture-synthetic.xml"
     done
+    for fixture in weak strong; do
+      for suffix in .xml -expected.txt; do
+        name="compare-$fixture$suffix"
+        [[ -f "$stage/src/$name" && ! -L "$stage/src/$name" ]]
+        cp -- "$stage/src/$name" "$work/$name"
+      done
+    done
     # Decode the real engine's XML through the exact proposed share-code preflight.
     # Original bytes remain unchanged; only the decoded copies enter trial 2.
     offline timeout --kill-after=5 30 "$node" --input-type=module - "$root" "$work" <<'JS'
@@ -79,20 +86,22 @@ JS
   fi
   rm -rf -- "$stage"
 done
-# Separate fresh one-shot inspection, with no test-fixture construction in
-# the engine entrypoint. Fixed synthetic input from the accepted R2 fixture.
-stage="$work/inspect"
-mkdir "$stage"
-git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
-# Managed Node parent runs inside the same checked offline namespace.
-# Keep the outer deadline and file-size limit, in addition to child limits.
-(
-  ulimit -f 2048
-  offline timeout --kill-after=5 110 "$node" "$root/research/poe2/inspect-ci.mjs" "$work" "$offline_parent" "$(id -u)"
-) || { echo 'PoE2 managed inspection failed; no PASS' >&2; exit 1; }
-cmp -- "$work/r2-synthetic.xml" "$stage/src/pob2-inspect.xml"
-git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
-rm -rf -- "$stage"
+# Separate fresh managed inspection processes for the original R2 and a
+# controlled before/after attack pair. The trusted supervisor selects fixed
+# synthetic fixtures, never an external path or arbitrary command.
+for fixture in r2 weak strong; do
+  stage="$work/inspect"
+  mkdir "$stage"
+  git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
+  (
+    ulimit -f 2048
+    offline timeout --kill-after=5 110 "$node" "$root/research/poe2/inspect-ci.mjs" "$work" "$offline_parent" "$(id -u)" "$fixture"
+  ) || { echo 'PoE2 managed inspection failed; no PASS' >&2; exit 1; }
+  if [[ $fixture == r2 ]]; then source="$work/r2-synthetic.xml"; else source="$work/compare-$fixture.xml"; fi
+  cmp -- "$source" "$stage/src/pob2-inspect.xml"
+  git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
+  rm -rf -- "$stage"
+done
 "$node" --input-type=module - "$root" "$work" "$revision" "$pob" "$jit" "$utf" <<'JS'
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -102,5 +111,17 @@ const first=readFileSync(work+'/out1','utf8'),second=readFileSync(work+'/out2','
 const observed=compareSmokeRecords(first,second);
 const {verifyNativeFixture}=await import(pathToFileURL(root+'/research/poe2/native-import-check.mjs'));
 for(const phase of ['R1','R2','R3S','R3W'])verifyNativeFixture(readFileSync(work+'/'+phase.toLowerCase()+'-synthetic.xml'),first,second,phase);
+const {compareObservedInspections}=await import(pathToFileURL(root+'/research/poe2/compare-inspections.mjs'));
+const before=JSON.parse(readFileSync(work+'/compare-weak-result.json','utf8'));
+const after=JSON.parse(readFileSync(work+'/compare-strong-result.json','utf8'));
+const comparison=compareObservedInspections(before,after);
+if(comparison.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||comparison.beforeSha256===comparison.afterSha256||
+ !(comparison.stats.TotalDPS.absolute>0)||!(comparison.stats.AverageDamage.absolute>0)||
+ comparison.stats.Life.absolute!==0||comparison.stats.ManaCost.absolute!==0||
+ comparison.structure.nodes.length!==0||comparison.structure.skillGroups.length!==0||
+ comparison.structure.equipment.length!==1||comparison.structure.equipment[0].key!=='Weapon 1'||
+ comparison.structure.equipment[0].before?.base!=='Felled Greatclub'||
+ comparison.structure.equipment[0].after?.base!=='Oak Greathammer'||
+ comparison.ranking!=='NOT_PERFORMED')throw Error('SMOKE_REPEAT_MISMATCH');
 console.log(JSON.stringify({result:'R1_LINUX_SYNTHETIC_REPEAT_PASS',revision,pob,jit,utf,observed,independentReimport:'NOT_RUN',game1_0:'UNVERIFIED'}));
 JS

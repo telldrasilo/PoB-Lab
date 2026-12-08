@@ -58,6 +58,13 @@ local function writeFixture(name, bytes)
   assert(f:write(bytes))
   assert(f:close())
 end
+local function writeComparisonFixture(label, bytes)
+  assert(label == "weak" or label == "strong","INVALID_SYNTHETIC_XML")
+  writeFixture("compare-" .. label .. ".xml",bytes)
+  writeFixture("compare-" .. label .. "-expected.txt",
+    "POB2_INSPECT_EXPECTED_V1\t" .. observation.key(observation.capture(build)) .. "\n" ..
+    "POB2_STRUCTURE_EXPECTED_V1\t" .. structure.encode(structure.capture(build)) .. "\n")
+end
 local spiritRewards = {
   {"questAct 1FreythornKing In The Mists", 30},
   {"questAct 3Azak BogIgnagduk", 30},
@@ -688,6 +695,10 @@ local function maceState(id)
 end
 local weakMace = maceState(firstMace)
 local weakKey = observation.key(weakMace)
+if trial == "1" then
+  writeComparisonFixture("weak",assert(build:SaveDB("synthetic-mace-before")))
+  assert(observation.key(maceState(firstMace)) == weakKey,"SMOKE_REPEAT_MISMATCH")
+end
 local function rejectMace(reason, fn)
   local tab = build.itemsTab
   local beforeId = tab.slots["Weapon 1"].selItemId
@@ -717,6 +728,7 @@ rejectMace("R2_MACE_CONTEXT",function() operations.selectFixtureMace(build,"Oak 
 phase("REIMPORT")
 local maceXml = assert(build:SaveDB("synthetic-mace-replacement"))
 assert(#maceXml > 0 and #maceXml <= 1024*1024,"INVALID_SYNTHETIC_XML")
+if trial == "1" then writeComparisonFixture("strong",maceXml) end
 loadBuildFromXML(maceXml,"synthetic-mace-reload")
 assert(observation.key(maceState(secondMace)) == strongKey
   and build.itemsTab.items[firstMace] and #build.itemsTab.itemOrderList == 2,

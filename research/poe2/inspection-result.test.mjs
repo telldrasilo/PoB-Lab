@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readInspectionRecord,verifyInspectionIdentity,verifySyntheticInspection} from './inspection-result.mjs';
+import {compareObservedInspections} from './compare-inspections.mjs';
 
 const ctx='version=0.23.1|targetVersion=0_1|tree=0_5|class=Witch|level=20|autoLevel=false|activeSpec=1|itemSet=1|configSet=1|weaponSet=1|mainGroup=1|skill=Spark|skillPart=!MISSING|enemyLevel=20|boss=None|effective=true|buffs=true|combat=true|configuredShock=false|configuredShockEffect=!MISSING|effectiveShock=false|enemyFireResist=0|enemyColdResist=0|enemyLightningResist=0|enemyChaosResist=0';
 const stats='Life=300|LifeUnreserved=300|Mana=100|ManaUnreserved=100|EnergyShield=0|Spirit=10|SpiritReserved=10|SpiritUnreserved=-20|Str=10|Dex=10|Int=20|Armour=0|Evasion=0|EvadeChance=0|BlockChance=0|SpellBlockChance=0|FireResist=-60|ColdResist=-60|LightningResist=-60|ChaosResist=0|PhysicalMaximumHitTaken=300|FireMaximumHitTaken=187|ColdMaximumHitTaken=187|LightningMaximumHitTaken=187|ChaosMaximumHitTaken=300|TotalEHP=!NONFINITE|NetLifeRegen=-1.5|NetManaRegen=2.1e+1|NetEnergyShieldRegen=!MISSING|TotalDPS=12.5|AverageDamage=8|Speed=1.5|HitChance=100|ManaCost=5|ManaPerSecondCost=7.5|LifeCost=0|LifePerSecondCost=!MISSING|ESCost=!INVALID_TYPE|ESPerSecondCost=!MISSING|CurrentShock=0';
@@ -39,4 +40,42 @@ test('actual engine identity and all observed fields must agree with preflight a
   row.replace('SpiritUnreserved=-20','SpiritUnreserved=-19'),row.replace('ESCost=!INVALID_TYPE','ESCost=0')])
   assert.throws(()=>verifySyntheticInspection(xml,expected,altered),/SMOKE_REPEAT_MISMATCH/);
  assert.throws(()=>verifyInspectionIdentity({game:'poe1'},readInspectionRecord(row)),/SMOKE_REPEAT_MISMATCH/);
+});
+
+function inspected(record=row,itemId=1){
+ return {game:'poe2',sourceSha256:'a'.repeat(64),observation:readInspectionRecord(record),
+  structure:{schemaVersion:1,activeSkillSet:1,coverage:'ACTIVE_STRUCTURE_CORE_SLOTS_ONLY',
+   tree:{allocatedNodes:[]},skillGroups:[],equipped:[{slot:'Amulet',itemId,base:'Bloodstone Amulet',type:'Amulet'}]},
+  structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
+}
+test('comparison keeps partial context, native deltas, unknowns and local item identity separate',()=>{
+ const a=inspected(),b=inspected(row.replace('TotalDPS=12.5','TotalDPS=25').replace('FireResist=-60','FireResist=-50'),2);
+ const c=compareObservedInspections(a,b);
+ assert.equal(c.context.status,'OBSERVED_CONTEXT_MATCH_PARTIAL');
+ assert.equal(c.context.fullEquivalence,'NOT_ESTABLISHED');
+ assert.ok(c.context.unknown.includes('skillPart'));
+ assert.equal(c.stats.TotalDPS.absolute,12.5);assert.equal(c.stats.TotalDPS.percent,100);
+ assert.equal(c.stats.FireResist.absolute,10);assert.equal(c.stats.FireResist.percent,null);
+ assert.equal(c.stats.TotalEHP.status,'UNAVAILABLE');assert.equal(c.stats.TotalEHP.absolute,null);
+ assert.equal(c.stats.EnergyShield.absolute,0);assert.equal(c.stats.EnergyShield.percent,null);
+ assert.equal(c.structure.equipment.length,0);
+ assert.equal(c.ranking,'NOT_PERFORMED');
+});
+test('different enemy or skill set suppresses deltas; structural change remains visible',()=>{
+ const a=inspected(),b=inspected(row.replace('enemyLevel=20','enemyLevel=21'));
+ b.structure.equipped[0].base='Solar Amulet';
+ const c=compareObservedInspections(a,b);
+ assert.equal(c.context.status,'OBSERVED_CONTEXT_MISMATCH');
+ assert.deepEqual(c.context.differences,['enemyLevel']);
+ assert.equal(c.stats,null);assert.equal(c.structure.equipment[0].key,'Amulet');
+ b.observation=a.observation;b.structure.activeSkillSet=2;
+ assert.deepEqual(compareObservedInspections(a,b).context.differences,['activeSkillSet']);
+});
+test('invalid provenance, missing field and nonfinite fabricated value refuse',()=>{
+ const a=inspected();
+ for(const mutate of [x=>x.game='poe1',x=>x.sourceSha256='bad',x=>delete x.observation.stats.Life,
+  x=>x.observation.stats.TotalDPS.value=Infinity,x=>x.game1_0='VERIFIED']){
+  const b=structuredClone(a);mutate(b);
+  assert.throws(()=>compareObservedInspections(a,b),/INSPECT_COMPARISON_INVALID/);
+ }
 });
