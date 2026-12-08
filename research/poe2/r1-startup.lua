@@ -159,11 +159,36 @@ local function rejectItem(expected, fn)
 end
 rejectItem("R2_ITEM_SLOT", function() operations.equipFixtureAmulet(build, "Helmet", "Bloodstone Amulet") end)
 rejectItem("R2_ITEM_REQUIREMENT", function() operations.equipFixtureAmulet(build, "Amulet", "Solar Amulet") end)
+-- Source-pinned CalcDefence.lua doActorLifeManaSpirit formula. Independently
+-- retain pre-equip pool terms; only the BASE term may change.
+local function lifeTerms()
+  local db = build.calcsTab.mainEnv.modDB
+  assert(not db:Flag(nil, "ChaosInoculation") and db:Override(nil, "Life") == nil,
+    "R2_ITEM_POOL_CONTEXT")
+  return {base=db:Sum("BASE", nil, "Life"), extra=db:Sum("BASE", nil, "ExtraLife"),
+    total=db:Sum("BASE", nil, "LifeTotal"), inc=db:Sum("INC", nil, "Life"),
+    more=db:More(nil, "Life"), conv=math.min(db:Sum("BASE", nil,
+      "LifeConvertToEnergyShield", "LifeConvertToArmour", "LifeConvertToEvasion"), 100)}
+end
+local function poolLife(t, added)
+  return math.max(round(((t.base + added) * (1 - t.conv / 100) + t.extra)
+    * (1 + t.inc / 100) * t.more + t.total), 1)
+end
 local unequippedLife = build.calcsTab.mainOutput.Life
+local beforeTerms = lifeTerms()
+assert(poolLife(beforeTerms, 0) == unequippedLife, "R2_ITEM_POOL_CONTEXT")
+local expectedLife = poolLife(beforeTerms, 30)
+assert(expectedLife > unequippedLife, "R2_ITEM_POOL_CONTEXT")
 local itemId = operations.equipFixtureAmulet(build, "Amulet", "Bloodstone Amulet")
 local equippedId, equipped = equippedAmulet()
 assert(equippedId == itemId and equipped.baseName == "Bloodstone Amulet", "R2_ITEM_READBACK")
-assert(build.calcsTab.mainOutput.Life == unequippedLife + 30, "R2_ITEM_LIFE_DELTA")
+local afterTerms = lifeTerms()
+assert(build.calcsTab.mainEnv.player.itemList.Amulet == equipped, "R2_ITEM_CALC_SLOT")
+assert(afterTerms.base == beforeTerms.base + 30, "R2_ITEM_BASE_DELTA")
+for _, key in ipairs({"extra", "total", "inc", "more", "conv"}) do
+  assert(afterTerms[key] == beforeTerms[key], "R2_ITEM_POOL_CONTEXT")
+end
+assert(build.calcsTab.mainOutput.Life == expectedLife, "R2_ITEM_LIFE_DELTA")
 rejectItem("R2_ITEM_SLOT_OCCUPIED", function() operations.equipFixtureAmulet(build, "Amulet", "Bloodstone Amulet") end)
 local changed = measure("Spark")
 local changedXml = assert(build:SaveDB("synthetic-r2"))

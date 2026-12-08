@@ -76,9 +76,9 @@ function M.equipFixtureAmulet(b, slotName, baseName)
   local tab = b.itemsTab
   local slot = assert(tab.slots[slotName], "R2_ITEM_SLOT")
   assert(slot.selItemId == 0 and tab.activeItemSet[slotName].selItemId == 0, "R2_ITEM_SLOT_OCCUPIED")
+  -- Use the native BuildRaw representation, with an explicit implicit count.
   local item = new("Item", "Rarity: NORMAL\n" .. baseName ..
-    "\n--------\nRequires: Level " .. fixture[1] ..
-    "\n--------\n" .. fixture[2] .. " (implicit)\n")
+    "\nLevelReq: " .. fixture[1] .. "\nImplicits: 1\n" .. fixture[2] .. "\n")
   assert(item.base and item.baseName == baseName and item:GetPrimarySlot() == slotName
     and item.type == "Amulet" and tab:IsItemValidForSlot(item, slotName), "R2_ITEM_IDENTITY")
   local req = item.requirements
@@ -90,6 +90,12 @@ function M.equipFixtureAmulet(b, slotName, baseName)
     assert(type(n) == "number" and type(b.calcsTab.mainOutput[stat]) == "number", "R2_ITEM_REQUIREMENT_UNKNOWN")
     assert(n <= b.calcsTab.mainOutput[stat], "R2_ITEM_REQUIREMENT")
   end
+  -- Verify the actual parsed modifier before mutating inventory.
+  local stat = baseName == "Bloodstone Amulet" and "Life" or "Spirit"
+  local value = baseName == "Bloodstone Amulet" and 30 or 10
+  assert(#item.implicitModLines == 1 and not item.implicitModLines[1].extra
+    and #item.explicitModLines == 0 and item.modList
+    and item.modList:Sum("BASE", nil, stat) == value, "R2_ITEM_MOD_PARSE")
   tab:AddItem(item, true)
   tab:EquipItemInSet(item, tab.activeItemSetId)
   recalculate(b)

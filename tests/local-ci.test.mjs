@@ -34,3 +34,29 @@ test('readiness-only probe never dispatches; bounded stage-specific failures',as
    await assert.rejects(executor.probe(),e=>e instanceof CiNotDispatched&&e.message===expected);assert.equal(n,stage==='vm'?1:2);
  }
 });
+
+import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+const researchDiagnostics=["EXPECTED_IMPORT_REJECTION","INDEPENDENT_SYNTHETIC_IMPORT_MISMATCH","R2_BASELINE_RESTORE_FAILED","R2_BUILD_NOT_READY","R2_CLASS_MISSING","R2_EXPECTED_LOW_INT","R2_EXPECTED_REJECTION","R2_GEM_IDENTITY","R2_GEM_NO_EFFECT","R2_GEM_READBACK","R2_GEM_REQUIREMENT","R2_GEM_REQUIREMENT_UNKNOWN","R2_INVALID_GEM_INDEX","R2_INVALID_GEM_LEVEL","R2_INVALID_LEVEL","R2_ITEM_BASE_DELTA","R2_ITEM_CALC_SLOT","R2_ITEM_FIXTURE","R2_ITEM_IDENTITY","R2_ITEM_LIFE_DELTA","R2_ITEM_MOD_PARSE","R2_ITEM_POOL_CONTEXT","R2_ITEM_READBACK","R2_ITEM_REQUIREMENT","R2_ITEM_REQUIREMENT_UNKNOWN","R2_ITEM_SLOT","R2_ITEM_SLOT_OCCUPIED","R2_LEVEL_NO_EFFECT","R2_LEVEL_READBACK","R2_MUTATION_RELOAD_MISMATCH","R2_POSITIVE_FIXTURE_REQUIREMENT","R2_REJECTED_MUTATION_CHANGED_BUILD","R2_SCRIPT_PATH","R2_UNEXPECTED_FIXTURE","R2_UNSUPPORTED_GEM","REJECTED_IMPORT_LEFT_BUILD_ACTIVE","REJECTION_RECOVERY_FAILED"];
+test('fixed R1/R2 diagnostic codes are accepted but arbitrary suffixes are not',()=>{
+ for(const code of researchDiagnostics)assert.equal(parseCiReceipt(sha,row('engine',1)+'\t'+code).diagnostic,code);
+ for(const code of ['R2_ARBITRARY_SECRET','R2_ITEM_LIFE_DELTA extra','R2_ITEM_LIFE_DELTA\nprivate'])assert.throws(()=>parseCiReceipt(sha,row('engine',1)+'\t'+code),/CI_EVIDENCE_INVALID/);
+});
+test('guest diagnostic classifier matches the host enum without returning log text',{skip:process.platform!=='linux'},()=>{
+ const source=readFileSync(new URL('../scripts/ci/pob-ci-ssh.sh',import.meta.url),'utf8');
+ const start=source.indexOf('diagnose() {'),end=source.indexOf('\n# Bound captured output',start);
+ assert.ok(start>=0&&end>start);
+ const dir=mkdtempSync(join(tmpdir(),'pob-ci-diag-'));
+ try{
+  const file=join(dir,'synthetic.log');
+  const classify=line=>{
+   writeFileSync(file,line);
+   const p=spawnSync('/bin/bash',['-c',source.slice(start,end)+'\nlog="$1"; diagnose','fixture',file],{encoding:'utf8',timeout:5000});
+   assert.equal(p.status,0,p.stderr);return p.stdout;
+  };
+  for(const code of researchDiagnostics)assert.equal(classify('/tmp/synthetic/fixture.lua:1: '+code+'\nstack traceback:\n'),code);
+  for(const line of ['R2_ITEM_LIFE_DELTA\n','fixture: R2_ITEM_LIFE_DELTA extra\n','fixture: R2_ARBITRARY_SECRET\n','private data\n'])assert.equal(classify(line),'UNKNOWN');
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});
