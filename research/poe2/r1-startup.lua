@@ -89,7 +89,18 @@ if trial == "2" then
     and build.spec.curClassName == "Witch" and gem.level == 2 and gem.nameSpec == "Spark"
     and id == tab.activeItemSet.Amulet.selItemId and item and item.baseName == "Bloodstone Amulet",
     "SMOKE_REPEAT_MISMATCH")
-  coldMutation = {measured=measured, id=id}
+  local paid, asc, secondary, sockets, ws1, ws2 = build.spec:CountAllocNodes()
+  assert(paid == 1 and asc == 0 and secondary == 0 and sockets == 0
+    and ws1 == 0 and ws2 == 0, "SMOKE_REPEAT_MISMATCH")
+  local allocatedId
+  for nodeId, node in pairs(build.spec.allocNodes) do
+    if node.type ~= "ClassStart" then
+      assert(not allocatedId and (node.allocMode or 0) == 0, "SMOKE_REPEAT_MISMATCH")
+      allocatedId = nodeId
+    end
+  end
+  assert(allocatedId, "SMOKE_REPEAT_MISMATCH")
+  coldMutation = {measured=measured, id=id, passiveId=allocatedId}
   emitNativeIdentity("R2")
 end
 phase("BASELINE")
@@ -228,6 +239,48 @@ for _, key in ipairs({"extra", "total", "inc", "more", "conv"}) do
 end
 assert(build.calcsTab.mainOutput.Life == expectedLife, "INVALID_STATS: R2_ITEM_LIFE_DELTA")
 rejectItem("R2_ITEM_SLOT_OCCUPIED", function() operations.equipFixtureAmulet(build, "Amulet", "Bloodstone Amulet") end)
+phase("PASSIVE")
+local beforePassive = measure("Spark")
+local passiveDpsBefore = build.calcsTab.mainOutput.TotalDPS
+local passiveId = operations.findSparkPassive(build)
+local function rejectPassive(expected, fn)
+  local before = measure("Spark")
+  local state = {}
+  for id, node in pairs(build.spec.allocNodes) do state[id] = node.allocMode or 0 end
+  local count = build.spec:CountAllocNodes()
+  local ok, err = pcall(fn)
+  assert(not ok and type(err) == "string" and err:find(expected, 1, true),
+    "R2_EXPECTED_REJECTION")
+  assert(build.spec:CountAllocNodes() == count and measure("Spark") == before,
+    "R2_REJECTED_MUTATION_CHANGED_BUILD")
+  for id, mode in pairs(state) do
+    assert(build.spec.allocNodes[id] and (build.spec.allocNodes[id].allocMode or 0) == mode,
+      "R2_REJECTED_MUTATION_CHANGED_BUILD")
+  end
+  for id in pairs(build.spec.allocNodes) do assert(state[id] ~= nil, "R2_REJECTED_MUTATION_CHANGED_BUILD") end
+end
+rejectPassive("R2_PASSIVE_ID", function() operations.allocateSinglePassive(build, 0) end)
+rejectPassive("R2_PASSIVE_DEPENDENTS", function() operations.refundSinglePassive(build, passiveId) end)
+local distantId
+for id, node in pairs(build.spec.nodes) do
+  if type(id) == "number" and id >= 1 and id <= 65535 and node.type == "Normal"
+    and not node.alloc and node.path and #node.path > 1 then
+    if not distantId or id < distantId then distantId = id end
+  end
+end
+assert(distantId, "R2_PASSIVE_FIXTURE_UNAVAILABLE")
+rejectPassive("R2_PASSIVE_PATH", function() operations.allocateSinglePassive(build, distantId) end)
+operations.allocateSinglePassive(build, passiveId)
+assert(operations.singleAllocatedPassive(build) == passiveId
+  and build.calcsTab.mainOutput.TotalDPS > passiveDpsBefore, "R2_PASSIVE_NO_EFFECT")
+local allocated = measure("Spark")
+rejectPassive("R2_PASSIVE_PATH", function() operations.allocateSinglePassive(build, passiveId) end)
+operations.refundSinglePassive(build, passiveId)
+assert(build.spec:CountAllocNodes() == 0 and measure("Spark") == beforePassive,
+  "R2_PASSIVE_REFUND_MISMATCH")
+operations.allocateSinglePassive(build, passiveId)
+assert(operations.singleAllocatedPassive(build) == passiveId and measure("Spark") == allocated,
+  "R2_PASSIVE_REPEAT_MISMATCH")
 phase("REIMPORT")
 local changed = measure("Spark")
 local changedXml = assert(build:SaveDB("synthetic-r2"))
@@ -241,7 +294,7 @@ local function checkMutation(expected)
   local id, item = equippedAmulet()
   assert(build.characterLevel == 20 and not build.characterLevelAutoMode
     and gem.level == 2 and id == itemId and item and item.baseName == "Bloodstone Amulet"
-    and measure("Spark") == expected, "R2_MUTATION_RELOAD_MISMATCH")
+    and operations.singleAllocatedPassive(build) == passiveId and measure("Spark") == expected, "R2_MUTATION_RELOAD_MISMATCH")
 end
 checkMutation(changed)
 local mutationTransfer = "r2-synthetic.xml"
@@ -251,7 +304,8 @@ if trial == "1" then
   assert(f:write(changedXml))
   assert(f:close())
 else
-  assert(coldMutation and coldMutation.measured == changed and coldMutation.id == itemId,
+  assert(coldMutation and coldMutation.measured == changed and coldMutation.id == itemId
+    and coldMutation.passiveId == passiveId,
     "SMOKE_REPEAT_MISMATCH")
   -- Retain the previous late independent import as a regression as well.
   local f = assert(io.open(mutationTransfer, "rb"))
@@ -262,7 +316,8 @@ else
   checkMutation(changed)
 end
 loadBuildFromXML(xml, "synthetic-r1-restored")
-assert(measure() == baseline and equippedAmulet() == 0, "R2_BASELINE_RESTORE_FAILED")
+assert(measure() == baseline and equippedAmulet() == 0 and build.spec:CountAllocNodes() == 0,
+  "R2_BASELINE_RESTORE_FAILED")
 -- The legacy receipt still reserves full REIMPORT for mutation/state parity.
 -- The exact candidate now additionally requires narrow fresh-process synthetic import.
 phase("EVIDENCE")
