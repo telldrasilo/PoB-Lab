@@ -118,6 +118,10 @@ end
 -- Actual identities that distinguish missing item bases or silent gem variant
 -- fallback. Only trusted data identifiers; never emit raw item content.
 function M.nativeIdentity(b)
+  -- Managed native profile is deliberately limited to no ascendancy.
+  assert(b.spec.curAscendClassId==0 and
+    (b.spec.curSecondaryAscendClassId==nil or b.spec.curSecondaryAscendClassId==0),
+    "R2_UNEXPECTED_FIXTURE")
   local inventory,groups=array(),array()
   local seen={}
   for itemId,item in pairs(b.itemsTab.items) do

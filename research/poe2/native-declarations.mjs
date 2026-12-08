@@ -5,8 +5,8 @@
 import {isDeepStrictEqual} from 'node:util';
 import {decodePob2Import} from './import-build.mjs';
 const slots=new Set(['Weapon 1','Weapon 2','Weapon 1 Swap','Weapon 2 Swap','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Ring 3','Belt','Charm 1','Charm 2','Charm 3','Flask 1','Flask 2','Arm 1','Arm 2','Leg 1','Leg 2']);
-const unsupported=()=>{throw Error('POB2_NATIVE_STRUCTURE_UNSUPPORTED');};
-const mismatch=()=>{throw Error('POB2_IMPORT_STRUCTURE_MISMATCH');};
+const unsupported=component=>{throw Object.assign(Error('POB2_NATIVE_STRUCTURE_UNSUPPORTED'),{component:component??'DECLARATION'});};
+const mismatch=component=>{throw Object.assign(Error('POB2_IMPORT_STRUCTURE_MISMATCH'),{component:component??'RECORD'});};
 const int=(s,min,max)=>{
  if(typeof s!=='string'||!/^(?:0|[1-9]\d*)$/.test(s)||!Number.isSafeInteger(Number(s))||
   Number(s)<min||Number(s)>max)unsupported();
@@ -18,6 +18,10 @@ const flag=(s,defaultValue)=>{
  if(s!=='true'&&s!=='false')unsupported();
  return s==='true';
 };
+// CreateItemSet leaves useSecondWeaponSet unset; Save stringifies it.
+// ItemsTab:Load treats only "true" as the second set. Accept only the
+// native serialized nil/false/true spellings, not arbitrary strings.
+const weaponSetId=s=>s==='nil'?1:flag(s)?2:1;
 const token=s=>{
  if(typeof s!=='string'||!/^[A-Za-z0-9_./:-]{1,120}$/.test(s))unsupported();
  return s;
@@ -56,11 +60,13 @@ export function decodeNativeDeclarations(input,format){
    }else if(name==='Items'){
     if(seenItems)unsupported();seenItems=true;
     itemSetId=id(a.activeItemSet);
-    weaponSet=flag(a.useSecondWeaponSet)?2:1;
+    weaponSet=weaponSetId(a.useSecondWeaponSet);
    }
   }else if(path==='PathOfBuilding2/Tree'&&name==='Spec'){
    if(spec!==null)unsupported(); // initial profile: one spec, one set of each kind
-   if(a.ascendancyInternalId!==''||a.secondaryAscendClassId!=='0')unsupported();
+   // A new spec can have no initialized secondary class. Native Save
+   // writes tostring(nil); the actual engine readback also checks none.
+   if(a.ascendancyInternalId!==''||!['0','nil'].includes(a.secondaryAscendClassId))unsupported();
    spec={nodes:ids(a.nodes),masteries:masteryPairs(a.masteryEffects)};
   }else if(path==='PathOfBuilding2/Tree/Spec'&&(name==='WeaponSet1'||name==='WeaponSet2')){
    if(modeSections.has(name))unsupported();modeSections.add(name);
@@ -93,7 +99,7 @@ export function decodeNativeDeclarations(input,format){
    }else if(name==='Slot')unsupported();
    else if(name==='ItemSet'){
     if(itemSet!==null)unsupported();itemSet=id(a.id);
-    if((flag(a.useSecondWeaponSet)?2:1)!==weaponSet)unsupported();
+    if(weaponSetId(a.useSecondWeaponSet)!==weaponSet)unsupported();
    }
   }else if(path==='PathOfBuilding2/Items/ItemSet'&&name==='Slot'){
    const n=int(a.itemId,0,2147483647);
@@ -102,12 +108,22 @@ export function decodeNativeDeclarations(input,format){
    if(n!==0){if(!slots.has(a.name))unsupported();equipped.set(a.name,n);}
   }
  }
- const decoded=decodePob2Import(input,format,visit);
- if(!spec||decoded.expected.activeSpec!==1||!seenItems||itemSet!==itemSetId||skillSet!==skillSetId||
-  !itemSet||!skillSet||!mainGroup||!groups[mainGroup-1]||!groups[mainGroup-1].gems.length)unsupported();
+ const decoded=decodePob2Import(input,format,(stack,name,a)=>{
+  try{visit(stack,name,a);}
+  catch(e){
+   if(e?.message==='POB2_NATIVE_STRUCTURE_UNSUPPORTED'){
+    const section=stack.length===1?name:stack[1];
+    e.component=section==='Tree'?'TREE':section==='Skills'?'GEM':section==='Items'?'ITEM':'SELECTION';
+   }
+   throw e;
+  }
+ });
+ if(!spec||decoded.expected.activeSpec!==1)unsupported('TREE');
+ if(!seenItems||itemSet!==itemSetId||!itemSet)unsupported('ITEM');
+ if(skillSet!==skillSetId||!skillSet||!mainGroup||!groups[mainGroup-1]||!groups[mainGroup-1].gems.length)unsupported('GEM');
  if([...modes.keys()].some(n=>!spec.nodes.includes(n))||
-  spec.masteries.some(([n])=>!spec.nodes.includes(n))||
-  [...equipped.values()].some(n=>!inventory.has(n)))unsupported();
+  spec.masteries.some(([n])=>!spec.nodes.includes(n)))unsupported('TREE');
+ if([...equipped.values()].some(n=>!inventory.has(n)))unsupported('ITEM');
  return {...decoded,declarations:{mainGroup,skillSet,itemSet,weaponSet,
   nodes:spec.nodes.map(n=>[n,modes.get(n)??0]),masteries:spec.masteries,groups,
   inventory:sorted(inventory),equipped:Object.fromEntries([...equipped].sort((a,b)=>a[0].localeCompare(b[0])))}};
@@ -138,25 +154,25 @@ export function verifyNativeDeclarations(expected,observation,structure,native){
  const value=k=>c?.[k]?.status==='OBSERVED'?c[k].value:null;
  if(value('mainGroup')!==expected.mainGroup||value('itemSet')!==expected.itemSet||
   value('weaponSet')!==expected.weaponSet||structure.activeSkillSet!==expected.skillSet||
-  structure.omittedOccupiedSlots!==0)mismatch();
+  structure.omittedOccupiedSlots!==0)mismatch('SELECTION');
  // Native Save includes all non-free/non-granted allocated nodes; the initial
  // profile explicitly refuses any free/granted state rather than dropping it.
  if(structure.tree.allocatedNodes.some(n=>n.free||n.granted)||
   !isDeepStrictEqual(structure.tree.allocatedNodes.map(n=>[n.nodeId,n.mode]),expected.nodes)||
-  !isDeepStrictEqual(structure.tree.masterySelections.map(n=>[n.nodeId,n.effectId]),expected.masteries))mismatch();
+  !isDeepStrictEqual(structure.tree.masterySelections.map(n=>[n.nodeId,n.effectId]),expected.masteries))mismatch('TREE');
  if(!isDeepStrictEqual(native.inventory,expected.inventory)||
   !isDeepStrictEqual(Object.fromEntries(structure.equipped.map(e=>[e.slot,e.itemId])),expected.equipped)||
-  structure.equipped.some(e=>!e.base||!e.type))mismatch();
- if(structure.skillGroups.length!==expected.groups.length||native.groups.length!==expected.groups.length)mismatch();
+  structure.equipped.some(e=>!e.base||!e.type))mismatch('ITEM');
+ if(structure.skillGroups.length!==expected.groups.length||native.groups.length!==expected.groups.length)mismatch('GEM');
  for(let i=0;i<expected.groups.length;i++){
   const g=expected.groups[i],a=structure.skillGroups[i],n=native.groups[i];
   if(a.enabled!==g.enabled||a.mainActiveSkill!==g.selector||a.slot!==g.slot||
    a.slotKind!==(g.slot===null?'UNBOUND':'CORE')||n[0]!==g.provided||
-   a.gems.length!==g.gems.length||n[1].length!==g.gems.length)mismatch();
+   a.gems.length!==g.gems.length||n[1].length!==g.gems.length)mismatch('GEM');
   for(let j=0;j<g.gems.length;j++){
    const e=g.gems[j],gem=a.gems[j],ids=n[1][j];
    if(gem.effectId!==e.effectId||!gem.name||gem.level!==e.level||gem.quality!==e.quality||
-    gem.enabled!==e.enabled||ids[0]!==e.gameId||ids[1]!==e.variantId)mismatch();
+    gem.enabled!==e.enabled||ids[0]!==e.gameId||ids[1]!==e.variantId)mismatch('GEM');
   }
  }
  return 'VERIFIED_NATIVE_ACTIVE_SUBSET';

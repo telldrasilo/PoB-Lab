@@ -7,15 +7,31 @@ import {deflateSync} from 'node:zlib';
 import {inspectManaged} from './managed-inspect.mjs';
 import {readInspectionRecord,verifySyntheticObservation} from './inspection-result.mjs';
 import {readStructureRecord,verifySyntheticStructureValue} from './structure-result.mjs';
+import {makeNativeNegative} from './native-negative-fixtures.mjs';
 const [work,parentNamespace,outerUidArg,fixture="r2",...extra]=process.argv.slice(2);
 const outerUid=Number(outerUidArg);
-const safeCodes=new Set(['POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH','R2_GEM_READBACK','R2_ITEM_READBACK','R2_MUTATION_RELOAD_MISMATCH','R2_EXPECTED_REJECTION','INVALID_POB2_IMPORT','INSPECT_ISOLATION_REQUIRED','INSPECT_SOURCE_UNSAFE','INSPECT_SOURCE_CHANGED',
+const safeCodes=new Set(['R2_UNEXPECTED_FIXTURE','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH','R2_GEM_READBACK','R2_ITEM_READBACK','R2_MUTATION_RELOAD_MISMATCH','R2_EXPECTED_REJECTION','INVALID_POB2_IMPORT','INSPECT_ISOLATION_REQUIRED','INSPECT_SOURCE_UNSAFE','INSPECT_SOURCE_CHANGED',
  'INSPECT_ENGINE_FAILED','INSPECT_SPAWN_FAILED','INSPECT_TIMEOUT','INSPECT_OUTPUT_LIMIT','INSPECT_CLOSE_UNCONFIRMED',
  'INSPECT_INVALID_UTF8','INSPECT_STREAM_FAILED','SMOKE_RECORD_INVALID','SMOKE_MARKER_COUNT','SMOKE_OUTPUT_LIMIT',
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+  !['r2','weak','strong','bad-node','bad-variant','bad-item'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture.startsWith('bad-')){
+  const original=await readFile(join(work,'r2-synthetic.xml'),'utf8');
+  const negative=makeNativeNegative(original,fixture);
+  await writeFile(join(work,fixture+'-synthetic.xml'),negative.xml,{flag:'wx',mode:0o600});
+  let error;
+  try{await inspectManaged(deflateSync(negative.xml).toString('base64url'),'code',{work,parentNamespace,outerUid});}
+  catch(e){error=e;}
+  // A preflight refusal, loader crash, timeout or unrelated mismatch is not
+  // evidence that the actual post-load declaration check caught the change.
+  if(error?.message!=='POB2_IMPORT_STRUCTURE_MISMATCH'||error.component!==negative.component){
+   if(error)throw error;
+   throw Error('R2_EXPECTED_REJECTION');
+  }
+  console.log('POB2_NATIVE_NEGATIVE_PASS '+fixture);
+ }else{
  const bytes=await readFile(join(work,fixture==='r2'?'r2-synthetic.xml':'compare-'+fixture+'.xml'));
  const expected=await readFile(join(work,fixture==='r2'?'out1':'compare-'+fixture+'-expected.txt'),'utf8');
  const code=deflateSync(bytes).toString('base64url');
@@ -43,13 +59,15 @@ try{
  if(!refused)throw Error('R2_EXPECTED_REJECTION');
  if(fixture!=='r2')await writeFile(join(work,'compare-'+fixture+'-result.json'),JSON.stringify(result),{flag:'wx',mode:0o600});
  console.log('POB2_MANAGED_INSPECTION_PASS');
+ }
 }catch(e){
  // Never emit raw child output, paths, exception stack or supplied XML.
  if(['ENGINE_PHASE_BOOTSTRAP','ENGINE_PHASE_IMPORT','ENGINE_PHASE_EVIDENCE'].includes(e?.phase))
   console.error('POB_CI_PHASE '+e.phase);
  // Existing dispatcher recognizes exact R2 assertion tokens with ': ' prefix.
- const code=e?.message==='POB2_NATIVE_STRUCTURE_UNSUPPORTED'?'BUILD_NOT_READY: POB2_NATIVE_STRUCTURE_UNSUPPORTED':
-  e?.message==='POB2_IMPORT_STRUCTURE_MISMATCH'?'R2_MUTATION_RELOAD_MISMATCH':
+ const componentCode={TREE:'R2_UNEXPECTED_FIXTURE',GEM:'R2_GEM_READBACK',ITEM:'R2_ITEM_READBACK',SELECTION:'R2_MUTATION_RELOAD_MISMATCH'};
+ const code=['POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH'].includes(e?.message)?
+  (Object.hasOwn(componentCode,e.component)?componentCode[e.component]:'R2_MUTATION_RELOAD_MISMATCH'):
   safeCodes.has(e?.message)?e.message:'BUILD_NOT_READY: INSPECT_FAILED';
  console.error('CI assertion: '+code);
  process.exitCode=1;

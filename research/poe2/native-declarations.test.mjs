@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {deflateSync} from 'node:zlib';
 import {decodeNativeDeclarations,verifyNativeDeclarations,readNativeIdentityRecord} from './native-declarations.mjs';
+import {makeNativeNegative} from './native-negative-fixtures.mjs';
 const xml='<PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1" ascendancyInternalId="" secondaryAscendClassId="0" nodes="54447,4739"><WeaponSet2 nodes="4739"/><Sockets/><Overrides><AttributeOverride strNodes="" dexNodes="" intNodes=""/></Overrides></Spec></Tree><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="nil"><Gem skillId="SparkPlayer" gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark" level="2" quality="0" enabled="true"/></Skill></SkillSet></Skills><Items activeItemSet="1" useSecondWeaponSet="false"><Item id="1">synthetic item</Item><Item id="2">synthetic unequipped item</Item><ItemSet id="1" useSecondWeaponSet="false"><Slot name="Amulet" itemId="1"/><Slot name="Ring 1" itemId="0"/></ItemSet></Items></PathOfBuilding2>';
 const parsed=()=>decodeNativeDeclarations(xml,'xml').declarations;
 const native={inventory:[1,2],groups:[[false,[['Metadata/Items/Gems/SkillGemSpark','Spark']]]]};
@@ -44,4 +45,22 @@ test('strict auxiliary record bounds and identity types',()=>{
  for(const v of ['',row+'\n'+row,marker+'[[2,1],[]]',marker+'[[1,1],[]]',
   marker+'[[],[[false,[[{},null]]]]]',marker+'[[],[[false,[[null,"invalid space"]]]]]'])
   assert.throws(()=>readNativeIdentityRecord(v),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+});
+
+test('native serialized unset weapon set and secondary ascendancy preserve no-selection semantics',()=>{
+ const normalized=xml.replaceAll('useSecondWeaponSet="false"','useSecondWeaponSet="nil"')
+  .replace('secondaryAscendClassId="0"','secondaryAscendClassId="nil"');
+ assert.deepEqual(decodeNativeDeclarations(normalized,'xml').declarations,parsed());
+ for(const altered of [xml.replace('secondaryAscendClassId="0"','secondaryAscendClassId="7"'),
+  xml.replaceAll('useSecondWeaponSet="false"','useSecondWeaponSet="garbage"')])
+  assert.throws(()=>decodeNativeDeclarations(altered,'xml'),/POB2_NATIVE_STRUCTURE_UNSUPPORTED/);
+});
+test('fixed negative fixture transformations change only the designated native declaration',()=>{
+ for(const [kind,component] of [['bad-node','TREE'],['bad-variant','GEM'],['bad-item','ITEM']]){
+  const fixture=makeNativeNegative(xml,kind);
+  assert.equal(fixture.component,component);
+  const expected=decodeNativeDeclarations(fixture.xml,'xml').declarations;
+  assert.throws(()=>verifyNativeDeclarations(expected,observation,structure,native),
+   e=>e.message==='POB2_IMPORT_STRUCTURE_MISMATCH'&&e.component===component);
+ }
 });
