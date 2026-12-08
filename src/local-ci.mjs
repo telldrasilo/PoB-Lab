@@ -2,6 +2,8 @@
 // Fixed PoE2 engine result parser.
 // Raised exclusively before the adapter dispatches a test.
 export class CiNotDispatched extends Error {}
+const preflightCodes=new Set('CI_ADDRESS_INVALID CI_VM_TIMEOUT CI_SSH_TIMEOUT CI_VM_ID_REQUIRED CI_VM_IDENTITY_CHANGED CI_HOST_MEMORY_RESERVE CI_VM_STATE_REVIEW CI_VM_ADDRESS_AMBIGUOUS CI_VM_ADDRESS_UNAVAILABLE CI_VM_MODULE_UNAVAILABLE CI_VM_ACCESS_DENIED CI_VM_RESOLVER_FAILED CI_PROBE_COMPONENT_MISSING CI_PROBE_NODE_VERSION CI_SSH_HOST_KEY_FAILED CI_SSH_AUTH_FAILED CI_SSH_CONNECTION_FAILED CI_PROBE_FAILED CI_PROBE_UNVERIFIED'.split(' '));
+export const preflightDiagnostic=error=>preflightCodes.has(error.message)?error.message:'CI_PREFLIGHT_FAILED';
 export const validRevision = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 export const validJobId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 const pins = {pob:'7d6f530cbdab20389ff8bc6ba97a37ac27f74e41',jit:'2460b3ff93a1c955de3d62cfc825de7d68dc272e',utf:'1bb70d45208d4033dcc75efee968be70534dd3ab'};

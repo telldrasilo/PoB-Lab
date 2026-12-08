@@ -11,10 +11,10 @@ test('failure and uncertain receipt are distinct',()=>{assert.equal(parseCiRecei
 import {createSshExecutor} from '../src/local-ci-ssh.mjs';
 test('fixed host transport, no inherited MCP secrets or forwarding, strict host key',async()=>{
  const calls=[];
- const options={platform:'win32',env:{SystemRoot:'C:/Windows',USERPROFILE:'C:/Users/test',COMPUTERNAME:'host',CONTROL_PLANE_API_KEY:'secret',POBLAB_API_TOKEN:'secret'},read:()=>JSON.stringify({vmId:'a'.repeat(8)+'-aaaa-aaaa-aaaa-'+ 'a'.repeat(12),mac:'00155D000001',hostKeyAlias:'pob-ci'}),exists:()=>true,run:async(file,args,opts)=>{calls.push({file,args,opts});return {stdout:calls.length===1?'172.20.1.5\n':calls.length===2?'POB_CI_PROBE_OK pobrunner\n':success()};}};
+ const options={platform:'win32',env:{SystemRoot:'C:/Windows',USERPROFILE:'C:/Users/test',COMPUTERNAME:'host',PROGRAMFILES:'C:/Program Files',SYSTEMROOT:'C:/Windows',PSModulePath:'C:/untrusted/module',PATH:'C:/untrusted/bin',POBLAB_BUILDS_DIR:'secret',CONTROL_PLANE_API_KEY:'secret',POBLAB_API_TOKEN:'secret'},read:()=>JSON.stringify({vmId:'a'.repeat(8)+'-aaaa-aaaa-aaaa-'+ 'a'.repeat(12),mac:'00155D000001',hostKeyAlias:'pob-ci'}),exists:()=>true,run:async(file,args,opts)=>{calls.push({file,args,opts});return {stdout:calls.length===1?'172.20.1.5\n':calls.length===2?'POB_CI_PROBE_OK pobrunner\n':success()};}};
  const exec=createSshExecutor(options);
  assert.equal(await exec(sha,'linux-poe2-engine'),success());assert.equal(calls.length,3);
- assert.ok(calls[1].args.includes('StrictHostKeyChecking=yes'));assert.ok(calls[1].args.includes('IdentityAgent=none'));assert.ok(calls[1].args.includes('ServerAliveCountMax=2'));assert.deepEqual(calls[1].args.slice(0,4),['-F','none','-T','-n']);assert.ok(calls[1].args.includes('pobrunner@172.20.1.5'));assert.deepEqual(calls[2].args.slice(-3),['run','linux-poe2-engine',sha]);assert.equal(calls[1].opts.env.CONTROL_PLANE_API_KEY,undefined);assert.equal(calls[1].opts.env.POBLAB_API_TOKEN,undefined);assert.equal(calls[1].args.at(-1),'probe');assert.equal(calls[2].opts.timeout,2400000);
+ assert.ok(calls[1].args.includes('StrictHostKeyChecking=yes'));assert.ok(calls[1].args.includes('IdentityAgent=none'));assert.ok(calls[1].args.includes('ServerAliveCountMax=2'));assert.deepEqual(calls[1].args.slice(0,4),['-F','none','-T','-n']);assert.ok(calls[1].args.includes('pobrunner@172.20.1.5'));assert.deepEqual(calls[2].args.slice(-3),['run','linux-poe2-engine',sha]);assert.equal(calls[1].opts.env.CONTROL_PLANE_API_KEY,undefined);assert.equal(calls[1].opts.env.POBLAB_API_TOKEN,undefined);assert.equal(calls[1].args.at(-1),'probe');assert.equal(calls[0].opts.env.ProgramFiles,'C:/Program Files');assert.ok(calls[0].opts.env.PSModulePath.includes('WindowsPowerShell'));assert.ok(!calls[0].opts.env.PSModulePath.includes('untrusted'));assert.ok(!calls[0].opts.env.Path.includes('untrusted'));assert.equal(calls[0].opts.env.POBLAB_BUILDS_DIR,undefined);assert.equal(calls[2].opts.timeout,2400000);
  await assert.rejects(exec('main','linux-offline'));assert.equal(calls.length,3);
  let refusedCalls=0; const refused=createSshExecutor({...options,run:async()=>({stdout:++refusedCalls===1?'172.20.1.5':'UNKNOWN'})});await assert.rejects(refused(sha,'linux-offline'),e=>e instanceof CiNotDispatched&&e.message==='CI_PROBE_UNVERIFIED');assert.equal(refusedCalls,2);
  const bad=createSshExecutor({...options,run:async()=>({stdout:'127.0.0.1'})});await assert.rejects(bad(sha,'linux-offline'),e=>e instanceof CiNotDispatched&&e.message==='CI_ADDRESS_INVALID');
@@ -23,3 +23,14 @@ test('fixed host transport, no inherited MCP secrets or forwarding, strict host 
 test('bounded diagnostic enum only; no raw remote error',()=>{assert.equal(parseCiReceipt(sha,row('engine',1)+'\tLUA_MODULE_MISSING').diagnostic,'LUA_MODULE_MISSING');assert.throws(()=>parseCiReceipt(sha,row('engine',1)+'\t/home/private/key'),/CI_EVIDENCE_INVALID/);assert.throws(()=>parseCiReceipt(sha,success()+'\tUNKNOWN'),/CI_EVIDENCE_INVALID/);});
 
 test('log overflow has a bounded diagnostic',()=>{assert.equal(parseCiReceipt(sha,row('engine',125)+'\tCI_LOG_LIMIT').diagnostic,'CI_LOG_LIMIT');});
+
+test('readiness-only probe never dispatches; bounded stage-specific failures',async()=>{
+ const base={platform:'win32',env:{SYSTEMROOT:'C:/Windows',USERPROFILE:'C:/Users/test'},read:()=>JSON.stringify({vmId:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',mac:'00155D000001',hostKeyAlias:'pob-ci'}),exists:()=>true};
+ let calls=[];
+ const ready=createSshExecutor({...base,run:async(file,args)=>{calls.push(args);return {stdout:calls.length===1?'172.20.1.5':'POB_CI_PROBE_OK pobrunner'};}});
+ assert.equal(await ready.probe(),'POB_CI_PREFLIGHT_OK');assert.equal(calls.length,2);assert.equal(calls[1].at(-1),'probe');
+ for(const [stage,stderr,stdout,expected] of [['vm','CommandNotFoundException private path','','CI_VM_MODULE_UNAVAILABLE'],['vm','VM_ADDRESS_AMBIGUOUS','','CI_VM_ADDRESS_AMBIGUOUS'],['ssh','Permission denied (publickey).','','CI_SSH_AUTH_FAILED'],['ssh','Host key verification failed.','','CI_SSH_HOST_KEY_FAILED'],['ssh','','POB_CI_PROBE_MISSING_COMPONENT','CI_PROBE_COMPONENT_MISSING']]){
+   let n=0;const executor=createSshExecutor({...base,run:async()=>{n++;if(stage==='ssh'&&n===1)return {stdout:'172.20.1.5'};throw Object.assign(Error('private'),{stderr,stdout});}});
+   await assert.rejects(executor.probe(),e=>e instanceof CiNotDispatched&&e.message===expected);assert.equal(n,stage==='vm'?1:2);
+ }
+});

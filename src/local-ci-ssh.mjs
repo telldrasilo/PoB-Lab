@@ -6,11 +6,36 @@ import {join,resolve} from 'node:path';
 import {isIPv4} from 'node:net';
 import {fileURLToPath} from 'node:url';
 import {validRevision,CiNotDispatched} from './local-ci.mjs';
-const exec=promisify(execFile);
+const execAsync=promisify(execFile);
+const exec=(...args)=>{const pending=execAsync(...args);pending.child?.stdin?.end();return pending;};
+// Keep normal Windows OS/module discovery, not the gateway's secrets or executable paths.
+const systemEnvNames=['SystemRoot','WINDIR','SystemDrive','USERPROFILE','LOCALAPPDATA','APPDATA','TEMP','TMP','COMPUTERNAME','ProgramFiles','ProgramFiles(x86)','ProgramW6432','ProgramData','ALLUSERSPROFILE','HOMEDRIVE','HOMEPATH','USERNAME','USERDOMAIN','OS','ComSpec','PATHEXT','PROCESSOR_ARCHITECTURE','PROCESSOR_ARCHITEW6432','NUMBER_OF_PROCESSORS','PUBLIC'];
+function systemEnvironment(env){
+  const entries=new Map(Object.entries(env).map(([k,v])=>[k.toUpperCase(),v]));
+  return Object.fromEntries(systemEnvNames.flatMap(k=>typeof entries.get(k.toUpperCase())==='string'?[[k,entries.get(k.toUpperCase())]]:[]));
+}
+function failure(stage,error){
+  const stderr=typeof error?.stderr==='string'?error.stderr:'';
+  const stdout=typeof error?.stdout==='string'?error.stdout.trim():'';
+  if(error?.killed||error?.code==='ETIMEDOUT')return new CiNotDispatched(stage==='vm'?'CI_VM_TIMEOUT':'CI_SSH_TIMEOUT');
+  if(stage==='vm'){
+    for(const code of ['VM_ID_REQUIRED','VM_IDENTITY_CHANGED','HOST_MEMORY_RESERVE','VM_STATE_REVIEW','VM_ADDRESS_AMBIGUOUS','VM_ADDRESS_UNAVAILABLE'])if(stderr.includes(code))return new CiNotDispatched('CI_'+code);
+    if(/CommandNotFoundException|CouldNotAutoloadMatchingModule|ModuleNotFound/i.test(stderr))return new CiNotDispatched('CI_VM_MODULE_UNAVAILABLE');
+    if(/AccessDenied|UnauthorizedAccess|Access is denied/i.test(stderr))return new CiNotDispatched('CI_VM_ACCESS_DENIED');
+    return new CiNotDispatched('CI_VM_RESOLVER_FAILED');
+  }
+  if(stdout==='POB_CI_PROBE_MISSING_COMPONENT')return new CiNotDispatched('CI_PROBE_COMPONENT_MISSING');
+  if(stdout==='POB_CI_PROBE_NODE_VERSION')return new CiNotDispatched('CI_PROBE_NODE_VERSION');
+  if(/Host key verification failed|REMOTE HOST IDENTIFICATION HAS CHANGED|No .* host key is known/i.test(stderr))return new CiNotDispatched('CI_SSH_HOST_KEY_FAILED');
+  if(/Permission denied|no such identity|Load key/i.test(stderr))return new CiNotDispatched('CI_SSH_AUTH_FAILED');
+  if(/Connection timed out|Connection refused|No route to host|Connection reset/i.test(stderr))return new CiNotDispatched('CI_SSH_CONNECTION_FAILED');
+  return new CiNotDispatched('CI_PROBE_FAILED');
+}
 const root=fileURLToPath(new URL('../',import.meta.url));
 export function createSshExecutor({platform=process.platform,env=process.env,run=exec,read=readFileSync,exists=existsSync,project=root}={}) {
   if(platform!=='win32')throw Error('CI_WINDOWS_HOST_REQUIRED');
-  const {SystemRoot,USERPROFILE}=env;
+  const childEnv=systemEnvironment(env);
+  const {SystemRoot,USERPROFILE}=childEnv;
   if(!SystemRoot||!USERPROFILE)throw Error('CI_HOST_CONFIG_MISSING');
   const config=JSON.parse(read(join(project,'workspace','secrets','pob-ci-host.json'),'utf8').replace(/^\uFEFF/,''));
   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(config?.vmId)||!/^[A-F0-9]{12}$/.test(config?.mac)||typeof config?.hostKeyAlias!=='string'||!/^([A-Za-z0-9][A-Za-z0-9.-]{0,127})$/.test(config.hostKeyAlias))throw Error('CI_HOST_CONFIG_INVALID');
@@ -20,23 +45,29 @@ export function createSshExecutor({platform=process.platform,env=process.env,run
   const known=join(USERPROFILE,'.ssh','known_hosts');
   const resolver=resolve(project,'scripts','ci','resolve-pob-ci.ps1');
   if(![ps,ssh,key,known,resolver].every(exists))throw Error('CI_HOST_COMPONENT_MISSING');
-  const childEnv=Object.fromEntries(['SystemRoot','WINDIR','SystemDrive','USERPROFILE','LOCALAPPDATA','APPDATA','TEMP','TMP','COMPUTERNAME'].filter(k=>typeof env[k]==='string').map(k=>[k,env[k]]));
-  childEnv.Path=join(SystemRoot,'System32')+';'+join(SystemRoot,'System32','WindowsPowerShell','v1.0')+';'+join(SystemRoot,'System32','OpenSSH');
+  const psHome=join(SystemRoot,'System32','WindowsPowerShell','v1.0');
+  childEnv.Path=[join(SystemRoot,'System32'),SystemRoot,join(SystemRoot,'System32','Wbem'),psHome,join(SystemRoot,'System32','OpenSSH')].join(';');
+  childEnv.PSModulePath=[...(childEnv.ProgramFiles?[join(childEnv.ProgramFiles,'WindowsPowerShell','Modules')]:[]),join(psHome,'Modules')].join(';');
   const options={env:childEnv,windowsHide:true,maxBuffer:16384,encoding:'utf8'};
-  return async (revision,recipe)=>{
-    if(!validRevision(revision)||!['linux-offline','linux-poe2-engine'].includes(recipe))throw Error('CI_INVALID_REQUEST');
-    let sshArgs;
-    try {
-    const ip=(await run(ps,['-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned','-File',resolver,'-VmId',config.vmId,'-Mac',config.mac],{...options,timeout:120000})).stdout.trim();
+  async function preflight(){
+    let ip;
+    try {ip=(await run(ps,['-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned','-File',resolver,'-VmId',config.vmId,'-Mac',config.mac],{...options,timeout:120000})).stdout.trim();}
+    catch(error){throw failure('vm',error);}
     if(!isIPv4(ip)||!/^172\.(1[6-9]|2[0-9]|3[01])\./.test(ip))throw new CiNotDispatched('CI_ADDRESS_INVALID');
-    sshArgs=['-F','none','-T','-n','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','HostKeyAlias='+config.hostKeyAlias,'-o','CheckHostIP=no','-o','UpdateHostKeys=no','-o','GlobalKnownHostsFile=none','-o','IdentityAgent=none','-o','ForwardAgent=no','-o','ForwardX11=no','-o','ClearAllForwardings=yes','-o','IdentitiesOnly=yes','-o','PasswordAuthentication=no','-o','KbdInteractiveAuthentication=no','-o','PreferredAuthentications=publickey','-o','ConnectTimeout=5','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=2','-o','UserKnownHostsFile=~/.ssh/known_hosts','-i',key,'pobrunner@'+ip];
-    const probe=await run(ssh,[...sshArgs,'probe'],{...options,timeout:15000});
+    const sshArgs=['-F','none','-T','-n','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','HostKeyAlias='+config.hostKeyAlias,'-o','CheckHostIP=no','-o','UpdateHostKeys=no','-o','GlobalKnownHostsFile=none','-o','IdentityAgent=none','-o','ForwardAgent=no','-o','ForwardX11=no','-o','ClearAllForwardings=yes','-o','IdentitiesOnly=yes','-o','PasswordAuthentication=no','-o','KbdInteractiveAuthentication=no','-o','PreferredAuthentications=publickey','-o','ConnectTimeout=5','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=2','-o','UserKnownHostsFile=~/.ssh/known_hosts','-i',key,'pobrunner@'+ip];
+    let probe;
+    try{probe=await run(ssh,[...sshArgs,'probe'],{...options,timeout:15000});}
+    catch(error){throw failure('ssh',error);}
     if(probe.stdout.trim()!=='POB_CI_PROBE_OK pobrunner')throw new CiNotDispatched('CI_PROBE_UNVERIFIED');
-    } catch(e) {
-      if(e instanceof CiNotDispatched)throw e;
-      throw new CiNotDispatched('CI_PREFLIGHT_FAILED');
-    }
+    return sshArgs;
+  }
+  const execute=async (revision,recipe)=>{
+    if(!validRevision(revision)||!['linux-offline','linux-poe2-engine'].includes(recipe))throw Error('CI_INVALID_REQUEST');
+    const sshArgs=await preflight();
     const {stdout}=await run(ssh,[...sshArgs,'run',recipe,revision],{...options,timeout:2400000});
     return stdout;
   };
+  // Operator-local readiness check only, not an MCP command or a CI result.
+  execute.probe=async()=>{await preflight();return 'POB_CI_PREFLIGHT_OK';};
+  return execute;
 }
