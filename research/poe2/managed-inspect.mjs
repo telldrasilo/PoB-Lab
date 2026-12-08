@@ -12,7 +12,9 @@ import {decodeNativeDeclarations,readNativeIdentityRecord,verifyNativeDeclaratio
 import {readInspectionRecord,verifyInspectionIdentity} from './inspection-result.mjs';
 import {readStructureRecord} from './structure-result.mjs';
 import {runInspectionChild} from './inspect-process.mjs';
-import {prepareGemExperiment,readExperimentOutcome,verifyGemExperiment} from './gem-experiment.mjs';
+import {prepareGemExperiment,verifyGemExperiment} from './gem-experiment.mjs';
+import {preparePassiveExperiment,verifyPassiveExperiment} from './passive-experiment.mjs';
+import {readExperimentOutcome} from './experiment-result.mjs';
 import {protectedReadFlags,sameFileSnapshot} from '../../src/file-identity.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const err=code=>Error(code);
@@ -82,7 +84,8 @@ export async function experimentManaged(input,format,environment,operation){
 }
 async function managed(input,format,{work,parentNamespace,outerUid},operation){
  const prepared=decodeNativeDeclarations(input,format);
- const plan=operation===undefined?null:prepareGemExperiment(prepared.declarations,operation);
+ const gemOperation=operation?.type==='set_gem_level';
+ const plan=operation===undefined?null:(gemOperation?prepareGemExperiment:preparePassiveExperiment)(prepared.declarations,operation);
  const bytes=Buffer.from(prepared.xml,'utf8');
  await assertPrivateWork(work,parentNamespace,outerUid);
  const stage=join(work,'inspect'),cwd=join(stage,'src');
@@ -94,7 +97,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation){
    join(stage,'runtime','lua','?','init.lua')].join(';'),
   LUA_CPATH:join(work,'modules','?.so'),LUA_INIT:'@'+join(root,'scripts','lua','headless-compat.lua')
  };
- if(plan)env.POB2_GEM_LEVEL_EXPERIMENT=JSON.stringify(plan.wire);
+ if(plan)env[gemOperation?'POB2_GEM_LEVEL_EXPERIMENT':'POB2_PASSIVE_EXPERIMENT']=JSON.stringify(plan.wire);
  let stdout;
  try{stdout=await runInspectionChild(join(work,'jit','src','luajit'),
   [join(root,'research','poe2','inspect-once.lua')],{cwd,env});}
@@ -115,7 +118,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation){
  };
  if(!plan)return read('actual',prepared.declarations);
  const before=read('expected',prepared.declarations);
- const outcome=readExperimentOutcome(stdout);
+ const outcome=readExperimentOutcome(stdout,plan.operation.type);
  const after=read('actual',outcome.status==='APPLIED'?plan.expected:prepared.declarations);
- return verifyGemExperiment(plan,before,after,outcome);
+ return (gemOperation?verifyGemExperiment:verifyPassiveExperiment)(plan,before,after,outcome);
 }

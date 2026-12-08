@@ -21,7 +21,10 @@ assert(#bytes > 0 and #bytes <= 5*1024*1024,"INVALID_SYNTHETIC_XML")
 loadBuildFromXML(bytes,"isolated-inspect")
 assert(main.mode == "BUILD" and not launch.promptMsg and build.targetVersion,
   "BUILD_NOT_READY: INSPECT_IMPORT")
-local wire=os.getenv("POB2_GEM_LEVEL_EXPERIMENT")
+local gemWire=os.getenv("POB2_GEM_LEVEL_EXPERIMENT")
+local passiveWire=os.getenv("POB2_PASSIVE_EXPERIMENT")
+assert(not (gemWire and passiveWire),"R2_UNEXPECTED_FIXTURE")
+local wire=gemWire or passiveWire
 local function emit(inspectionMarker,structureMarker,nativeMarker)
   local snapshot=observation.capture(build)
   local structuralSnapshot=structure.encode(structure.capture(build))
@@ -33,7 +36,7 @@ end
 if wire then
   emit("POB2_INSPECT_EXPECTED_V1","POB2_STRUCTURE_EXPECTED_V1","POB2_DECLARATIONS_BEFORE_V1")
   local operations=dofile(scriptDir .. "r2-operations.lua")
-  local experiment=dofile(scriptDir .. "gem-experiment.lua")
+  local experiment=dofile(scriptDir .. (gemWire and "gem-experiment.lua" or "passive-experiment.lua"))
   local status,reason=experiment.run(build,wire,operations,observation,structure)
   io.write("POB2_EXPERIMENT_V1\t",status,"\t",reason,"\n")
 end

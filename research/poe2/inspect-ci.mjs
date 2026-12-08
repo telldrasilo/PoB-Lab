@@ -16,8 +16,33 @@ const safeCodes=new Set(['POB2_EXPERIMENT_INVALID','POB2_EXPERIMENT_MISMATCH','R
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
- if(fixture.startsWith('gem-')){
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture.startsWith('passive-')){
+  const bytes=await readFile(join(work,'r2-synthetic.xml'));
+  const code=deflateSync(bytes).toString('base64url');
+  const expected=await readFile(join(work,'out1'),'utf8');
+  const allocate=fixture==='passive-allocate';
+  const refused=fixture==='passive-refuse';
+  const operation={type:allocate?'allocate_passive':'refund_passive',nodeId:allocate?18845:refused?54447:4739};
+  const result=await experimentManaged(code,'code',{work,parentNamespace,outerUid},operation);
+  const verified=verifySyntheticObservation(bytes,readInspectionRecord(expected,'expected'),result.before.observation);
+  verifySyntheticStructureValue(readStructureRecord(expected,'expected'),result.before.structure);
+  if(result.before.sourceSha256!==verified.sourceSha256||result.candidatePersistence!=='NOT_PERFORMED')
+   throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  if(refused){
+   if(result.status!=='REJECTED'||result.reason!=='R2_PASSIVE_DEPENDENTS'||
+    !isDeepStrictEqual(result.before,result.after))throw Error('R2_EXPECTED_REJECTION');
+  }else{
+   const c=result.comparison;
+   if(result.status!=='APPLIED'||result.reason!==null||c.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||
+    !(allocate?c.stats.TotalDPS.absolute>0:c.stats.TotalDPS.absolute<0)||
+    c.stats.Life.absolute!==0||c.stats.ManaCost.absolute!==0||
+    c.structure.nodes.length!==1||c.structure.nodes[0].key!==operation.nodeId||
+    c.structure.skillGroups.length!==0||c.structure.equipment.length!==0)
+    throw Error('SMOKE_REPEAT_MISMATCH');
+  }
+  console.log('POB2_MANAGED_PASSIVE_EXPERIMENT_PASS '+fixture);
+ }else if(fixture.startsWith('gem-')){
   const bytes=await readFile(join(work,'r2-synthetic.xml'));
   const code=deflateSync(bytes).toString('base64url');
   const expected=await readFile(join(work,'out1'),'utf8');
