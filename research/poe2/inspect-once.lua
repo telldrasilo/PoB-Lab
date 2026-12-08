@@ -23,22 +23,24 @@ assert(main.mode == "BUILD" and not launch.promptMsg and build.targetVersion,
   "BUILD_NOT_READY: INSPECT_IMPORT")
 local gemWire=os.getenv("POB2_GEM_LEVEL_EXPERIMENT")
 local passiveWire=os.getenv("POB2_PASSIVE_EXPERIMENT")
-assert(not (gemWire and passiveWire),"R2_UNEXPECTED_FIXTURE")
-local wire=gemWire or passiveWire
-local function emit(inspectionMarker,structureMarker,nativeMarker)
+local equipmentWire=os.getenv("POB2_EQUIPMENT_EXPERIMENT")
+assert((gemWire and 1 or 0)+(passiveWire and 1 or 0)+(equipmentWire and 1 or 0)<=1,"R2_UNEXPECTED_FIXTURE")
+local wire=gemWire or passiveWire or equipmentWire
+local function emit(inspectionMarker,structureMarker,nativeMarker,inventoryMarker)
   local snapshot=observation.capture(build)
   local structuralSnapshot=structure.encode(structure.capture(build))
   local nativeSnapshot=structure.encode(structure.nativeIdentity(build))
   io.write(inspectionMarker,"\t",observation.key(snapshot),"\n")
   io.write(structureMarker,"\t",structuralSnapshot,"\n")
   io.write(nativeMarker,"\t",nativeSnapshot,"\n")
+  io.write(inventoryMarker,"\t",structure.encode(structure.inventory(build)),"\n")
 end
 if wire then
-  emit("POB2_INSPECT_EXPECTED_V1","POB2_STRUCTURE_EXPECTED_V1","POB2_DECLARATIONS_BEFORE_V1")
+  emit("POB2_INSPECT_EXPECTED_V1","POB2_STRUCTURE_EXPECTED_V1","POB2_DECLARATIONS_BEFORE_V1","POB2_INVENTORY_BEFORE_V1")
   local operations=dofile(scriptDir .. "r2-operations.lua")
-  local experiment=dofile(scriptDir .. (gemWire and "gem-experiment.lua" or "passive-experiment.lua"))
+  local experiment=dofile(scriptDir .. (gemWire and "gem-experiment.lua" or equipmentWire and "equipment-experiment.lua" or "passive-experiment.lua"))
   local status,reason=experiment.run(build,wire,operations,observation,structure)
   io.write("POB2_EXPERIMENT_V1\t",status,"\t",reason,"\n")
 end
 phase("EVIDENCE")
-emit("POB2_INSPECT_V1","POB2_STRUCTURE_V1","POB2_DECLARATIONS_V1")
+emit("POB2_INSPECT_V1","POB2_STRUCTURE_V1","POB2_DECLARATIONS_V1","POB2_INVENTORY_V1")

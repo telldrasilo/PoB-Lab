@@ -44,6 +44,21 @@ function M.checkSelectorProjection()
     assert(not pcall(selectedSkill,{mainActiveSkill=value}),"R2_EXPECTED_REJECTION")
   end
 end
+local function itemIdentity(item)
+  local req=item.requirements or {}
+  return {id(item.id),text(item.base and item.baseName),text(item.base and item.base.type),
+    text(item.rarity),number(item.quality),number(req.level),number(req.strMod),
+    number(req.dexMod),number(req.intMod)}
+end
+function M.inventory(b)
+  local items=array()
+  for itemId,item in pairs(b.itemsTab.items) do
+    assert(#items<4096 and item.id==itemId and item.base,"R2_ITEM_READBACK")
+    items[#items+1]=itemIdentity(item)
+  end
+  table.sort(items,ascending)
+  return items
+end
 function M.capture(b)
   assert(b and b.targetVersion and not launch.promptMsg and b.calcsTab.mainEnv,
     "BUILD_NOT_READY: STRUCTURE")
@@ -104,13 +119,8 @@ function M.capture(b)
       "SMOKE_REPEAT_MISMATCH: STRUCTURE_SLOT")
     if itemId~=0 then
       local item=assert(tab.items[itemId],"BUILD_NOT_READY: STRUCTURE_ITEM")
-      local req=item.requirements or {}
       assert(item.id==itemId,"SMOKE_REPEAT_MISMATCH: STRUCTURE_ITEM")
-      -- Only known base identities, not the rare/unique display name.
-      local base=item.base and item.baseName
-      equipped[#equipped+1]={name,id(itemId),text(base),text(item.base and item.base.type),
-        text(item.rarity),number(item.quality),number(req.level),
-        number(req.strMod),number(req.dexMod),number(req.intMod)}
+      equipped[#equipped+1]={name,unpack(itemIdentity(item))}
     end
   end
   return {1,id(skills.activeSkillSetId),counts,nodes,masteries,groups,equipped,omitted}

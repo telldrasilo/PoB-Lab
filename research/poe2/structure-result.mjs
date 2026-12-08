@@ -10,6 +10,36 @@ const number=v=>v===null||(typeof v==='number'&&Number.isFinite(v));
 const flag=v=>v===null||typeof v==='boolean';
 const text=v=>v===null||(typeof v==='string'&&v.length>0&&Buffer.byteLength(v)<=120&&!/[\x00-\x1f\x7f]/.test(v));
 const bounded=(v,max)=>Array.isArray(v)&&v.length<=max;
+function itemIdentity(row){
+ if(!exact(row,9)||!id(row[0])||!text(row[1])||!text(row[2])||!text(row[3])||
+  !row.slice(4).every(number))fail();
+ return {itemId:row[0],base:row[1],type:row[2],rarity:row[3],quality:row[4],
+  requirements:{level:row[5],str:row[6],dex:row[7],int:row[8]}};
+}
+export function readInventoryRecord(stdout,kind='actual'){
+ if(typeof stdout!=='string'||Buffer.byteLength(stdout)>1024*1024)throw Error('SMOKE_OUTPUT_LIMIT');
+ const marker=kind==='actual'?'POB2_INVENTORY_V1':kind==='expected'?'POB2_INVENTORY_BEFORE_V1':null;
+ if(!marker)fail();
+ const rows=stdout.split(/\r?\n/).filter(s=>s.startsWith(marker));
+ if(rows.length!==1)throw Error('SMOKE_MARKER_COUNT');
+ if(!rows[0].startsWith(marker+'\t')||Buffer.byteLength(rows[0])>256*1024+marker.length+1)fail();
+ let wire;try{wire=JSON.parse(rows[0].slice(marker.length+1));}catch{fail();}
+ if(!bounded(wire,4096))fail();
+ let previous=0;
+ return wire.map(row=>{
+  const item=itemIdentity(row);
+  if(item.itemId<=previous||!item.base||!item.type)fail();
+  previous=item.itemId;return item;
+ });
+}
+export function verifyInventory(inventory,expectedIds,structure){
+ if(!isDeepStrictEqual(inventory.map(x=>x.itemId),expectedIds))throw Error('R2_ITEM_READBACK');
+ const byId=new Map(inventory.map(x=>[x.itemId,x]));
+ for(const {slot,...item} of structure.equipped){
+  if(!isDeepStrictEqual(byId.get(item.itemId),item))throw Error('R2_ITEM_READBACK');
+ }
+ return inventory;
+}
 export function readStructureRecord(stdout,kind='actual'){
  if(typeof stdout!=='string'||Buffer.byteLength(stdout)>1024*1024)throw Error('SMOKE_OUTPUT_LIMIT');
  const marker=kind==='actual'?'POB2_STRUCTURE_V1':kind==='expected'?'POB2_STRUCTURE_EXPECTED_V1':null;
@@ -52,11 +82,9 @@ export function readStructureRecord(stdout,kind='actual'){
  const equipped=equipment.map(row=>{
   if(!exact(row,10))fail();
   const index=slots.indexOf(row[0]);
-  if(index<=previous||!id(row[1])||!text(row[2])||!text(row[3])||!text(row[4])||
-   !row.slice(5).every(number))fail();
+  if(index<=previous)fail();
   previous=index;
-  return {slot:row[0],itemId:row[1],base:row[2],type:row[3],rarity:row[4],quality:row[5],
-   requirements:{level:row[6],str:row[7],dex:row[8],int:row[9]}};
+  return {slot:row[0],...itemIdentity(row.slice(1))};
  });
  return {schemaVersion:1,activeSkillSet:skillSet,tree:{
   counts:{ordinary:counts[0],ascendancy:counts[1],secondaryAscendancy:counts[2],sockets:counts[3],weaponSet1:counts[4],weaponSet2:counts[5]},

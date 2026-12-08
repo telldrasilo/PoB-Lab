@@ -8,6 +8,7 @@ import {inspectManaged,experimentManaged} from './managed-inspect.mjs';
 import {readInspectionRecord,verifySyntheticObservation} from './inspection-result.mjs';
 import {readStructureRecord,verifySyntheticStructureValue} from './structure-result.mjs';
 import {makeNativeNegative} from './native-negative-fixtures.mjs';
+import {decodeNativeDeclarations} from './native-declarations.mjs';
 const [work,parentNamespace,outerUidArg,fixture="r2",...extra]=process.argv.slice(2);
 const outerUid=Number(outerUidArg);
 const safeCodes=new Set(['POB2_EXPERIMENT_INVALID','POB2_EXPERIMENT_MISMATCH','R2_UNEXPECTED_FIXTURE','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH','R2_GEM_READBACK','R2_ITEM_READBACK','R2_MUTATION_RELOAD_MISMATCH','R2_EXPECTED_REJECTION','INVALID_POB2_IMPORT','INSPECT_ISOLATION_REQUIRED','INSPECT_SOURCE_UNSAFE','INSPECT_SOURCE_CHANGED',
@@ -16,8 +17,50 @@ const safeCodes=new Set(['POB2_EXPERIMENT_INVALID','POB2_EXPERIMENT_MISMATCH','R
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
- if(fixture.startsWith('passive-')){
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture.startsWith('equipment-')){
+  const baseline=JSON.parse(await readFile(join(work,'compare-strong-result.json'),'utf8'));
+  const weak=JSON.parse(await readFile(join(work,'compare-weak-result.json'),'utf8'));
+  const source=await readFile(join(work,'compare-strong.xml'),'utf8');
+  const encode=x=>deflateSync(x).toString('base64url');
+  const original=decodeNativeDeclarations(encode(source),'code').declarations;
+  const old=baseline.structure.equipped.find(e=>e.slot==='Weapon 1');
+  const weaker=baseline.inventory.find(e=>e.base==='Felled Greatclub');
+  if(old?.base!=='Oak Greathammer'||!weaker||old.itemId===weaker.itemId)
+   throw Error('R2_UNEXPECTED_FIXTURE');
+  let xml=source,itemId=weaker.itemId;
+  if(fixture==='equipment-illegal'){
+   itemId=2147483647;
+   if(original.inventory.includes(itemId)||[...source.matchAll(/<Items\b[^>]*>/g)].length!==1)
+    throw Error('R2_UNEXPECTED_FIXTURE');
+   xml=source.replace(/<Items\b[^>]*>/,tag=>tag+'\n<Item id="'+itemId+'">\nRarity: NORMAL\nTemple Maul\nQuality: 20\nLevelReq: 28\nImplicits: 0\n</Item>\n');
+   const expected=structuredClone(original);expected.inventory.push(itemId);
+   if(!isDeepStrictEqual(decodeNativeDeclarations(encode(xml),'code').declarations,expected))
+    throw Error('R2_UNEXPECTED_FIXTURE');
+   await writeFile(join(work,'equipment-illegal.xml'),xml,{flag:'wx',mode:0o600});
+  }
+  const operation={type:'equip_inventory_item',slot:'Weapon 1',expectedItemId:old.itemId,itemId};
+  const result=await experimentManaged(encode(xml),'code',{work,parentNamespace,outerUid},operation);
+  if(!isDeepStrictEqual(result.before.observation,baseline.observation)||
+   !isDeepStrictEqual(result.before.structure,baseline.structure)||result.candidatePersistence!=='NOT_PERFORMED')
+   throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  if(fixture==='equipment-illegal'){
+   if(result.status!=='REJECTED'||result.reason!=='R2_ITEM_REQUIREMENT'||
+    !isDeepStrictEqual(result.before,result.after)||
+    result.before.inventory.find(e=>e.itemId===itemId)?.base!=='Temple Maul')
+    throw Error('R2_EXPECTED_REJECTION');
+  }else{
+   const c=result.comparison;
+   if(result.status!=='APPLIED'||c.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||
+    !isDeepStrictEqual(result.before,baseline)||
+    !isDeepStrictEqual(result.after.observation,weak.observation)||
+    !(c.stats.TotalDPS.absolute<0)||!(c.stats.AverageDamage.absolute<0)||
+    c.structure.nodes.length!==0||c.structure.skillGroups.length!==0||
+    c.structure.equipment.length!==1||c.structure.equipment[0].key!=='Weapon 1'||
+    c.structure.equipment[0].after?.base!=='Felled Greatclub')throw Error('R2_ITEM_READBACK');
+  }
+  console.log('POB2_MANAGED_EQUIPMENT_EXPERIMENT_PASS '+fixture);
+ }else if(fixture.startsWith('passive-')){
   const bytes=await readFile(join(work,'r2-synthetic.xml'));
   const code=deflateSync(bytes).toString('base64url');
   const expected=await readFile(join(work,'out1'),'utf8');

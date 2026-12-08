@@ -89,7 +89,7 @@ done
 # Separate fresh managed inspection processes for the original R2 and a
 # controlled before/after attack pair. The trusted supervisor selects fixed
 # synthetic fixtures, never an external path or arbitrary command.
-for fixture in r2 weak strong bad-node bad-variant bad-item gem-level gem-illegal passive-allocate passive-refund passive-refuse; do
+for fixture in r2 weak strong bad-node bad-variant bad-item gem-level gem-illegal passive-allocate passive-refund passive-refuse equipment-replace equipment-illegal; do
   stage="$work/inspect"
   mkdir "$stage"
   git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
@@ -99,6 +99,8 @@ for fixture in r2 weak strong bad-node bad-variant bad-item gem-level gem-illega
   ) || { echo 'PoE2 managed inspection failed; no PASS' >&2; exit 1; }
   if [[ $fixture == r2 || $fixture == gem-* || $fixture == passive-* ]]; then source="$work/r2-synthetic.xml"
   elif [[ $fixture == bad-* ]]; then source="$work/$fixture-synthetic.xml"
+  elif [[ $fixture == equipment-replace ]]; then source="$work/compare-strong.xml"
+  elif [[ $fixture == equipment-illegal ]]; then source="$work/equipment-illegal.xml"
   else source="$work/compare-$fixture.xml"; fi
   cmp -- "$source" "$stage/src/pob2-inspect.xml"
   git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
