@@ -94,8 +94,13 @@ function M.equipFixtureAmulet(b, slotName, baseName)
   local stat = baseName == "Bloodstone Amulet" and "Life" or "Spirit"
   local value = baseName == "Bloodstone Amulet" and 30 or 10
   assert(#item.implicitModLines == 1 and not item.implicitModLines[1].extra
-    and #item.explicitModLines == 0 and item.modList
-    and item.modList:Sum("BASE", nil, stat) == value, "INVALID_STATS: R2_ITEM_MOD_PARSE")
+    and #item.explicitModLines == 0 and type(item.modList) == "table",
+    "INVALID_STATS: R2_ITEM_MOD_PARSE")
+  -- Pinned Item:BuildModListForSlotNum returns { unpack(modList) }, not
+  -- a ModStore instance. Rebuild a native queryable list without mutating item.
+  local parsedMods = new("ModList")
+  parsedMods:AddList(item.modList)
+  assert(parsedMods:Sum("BASE", nil, stat) == value, "INVALID_STATS: R2_ITEM_MOD_PARSE")
   tab:AddItem(item, true)
   tab:EquipItemInSet(item, tab.activeItemSetId)
   recalculate(b)
