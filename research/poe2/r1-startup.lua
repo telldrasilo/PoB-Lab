@@ -32,14 +32,14 @@ main.disableDevAutoSave = true
 local function positive(n)
   return type(n) == "number" and n > 0 and n < math.huge
 end
-local function measure()
+local function measure(expectedSkill)
   assert(not launch.promptMsg and build.targetVersion, "BUILD_NOT_READY")
   local output = assert(build.calcsTab.mainOutput)
   local player = assert(build.calcsTab.mainEnv.player)
   local effect = assert(player.mainSkill.activeEffect.grantedEffect)
   local class = assert(build.spec.curClassName)
   local tree = assert(build.spec.treeVersion)
-  assert(effect.name == "Chaos Bolt", "WRONG_SKILL")
+  assert(effect.name == (expectedSkill or "Chaos Bolt"), "WRONG_SKILL")
   assert(type(class) == "string" and class:match("^[A-Za-z][A-Za-z ]*$"), "INVALID_CLASS")
   assert(type(tree) == "string" and tree:match("^0_[1-5]$"), "UNKNOWN_TREE")
   assert(positive(output.Life) and positive(output.TotalDPS), "INVALID_STATS")
@@ -92,6 +92,47 @@ local function rejects(input, expected)
 end
 rejects("<PathOfBuilding2><Build></PathOfBuilding2>", "trying to close <Build> with 'PathOfBuilding2'")
 rejects("<PathOfBuilding><Build/></PathOfBuilding>", "'PathOfBuilding2' root element missing")
+-- R2 first bounded operations. Keep the R1 baseline and marker unchanged.
+local scriptDir = assert(arg[0]:match("^(.*[/\\])"), "R2_SCRIPT_PATH")
+local operations = dofile(scriptDir .. "r2-operations.lua")
+newBuild()
+build.skillsTab:PasteSocketGroup("Spark 1/0  1\n")
+build.mainSocketGroup = 1
+runCallback("OnFrame")
+local sparkBaseline = measure("Spark")
+local originalLevel = build.characterLevel
+local lifeBefore = build.calcsTab.mainOutput.Life
+local function rejected(expected, fn)
+  local before = measure("Spark")
+  local level = build.characterLevel
+  local _, gem = operations.getGem(build, 1, 1, "Spark")
+  local gemLevel = gem.level
+  local ok, err = pcall(fn)
+  assert(not ok and type(err) == "string" and err:find(expected, 1, true), "R2_EXPECTED_REJECTION")
+  local _, afterGem = operations.getGem(build, 1, 1, "Spark")
+  assert(build.characterLevel == level and afterGem.level == gemLevel and measure("Spark") == before,
+    "R2_REJECTED_MUTATION_CHANGED_BUILD")
+end
+rejected("R2_INVALID_LEVEL", function() operations.setCharacterLevel(build, 101) end)
+assert(build.characterLevel == originalLevel and measure("Spark") == sparkBaseline)
+operations.setCharacterLevel(build, 20)
+assert(build.calcsTab.mainOutput.Life > lifeBefore, "R2_LEVEL_NO_EFFECT")
+local dpsBefore = build.calcsTab.mainOutput.TotalDPS
+rejected("R2_GEM_IDENTITY", function() operations.setGemLevel(build, 1, 1, "Chaos Bolt", 2) end)
+rejected("R2_INVALID_GEM_INDEX", function() operations.setGemLevel(build, 0, 1, "Spark", 2) end)
+rejected("R2_INVALID_GEM_LEVEL", function() operations.setGemLevel(build, 1, 1, "Spark", 0) end)
+rejected("R2_GEM_REQUIREMENT", function() operations.setGemLevel(build, 1, 1, "Spark", 20) end)
+operations.setGemLevel(build, 1, 1, "Spark", 2)
+assert(build.calcsTab.mainOutput.TotalDPS > dpsBefore, "R2_GEM_NO_EFFECT")
+local changed = measure("Spark")
+local changedXml = assert(build:SaveDB("synthetic-r2"))
+assert(#changedXml <= 1024 * 1024, "INVALID_SYNTHETIC_XML")
+loadBuildFromXML(changedXml, "synthetic-r2-reload")
+local _, changedGem = operations.getGem(build, 1, 1, "Spark")
+assert(build.characterLevel == 20 and not build.characterLevelAutoMode
+  and changedGem.level == 2 and measure("Spark") == changed, "R2_MUTATION_RELOAD_MISMATCH")
+loadBuildFromXML(xml, "synthetic-r1-restored")
+assert(measure() == baseline, "R2_BASELINE_RESTORE_FAILED")
 -- The legacy receipt still reserves full REIMPORT for mutation/state parity.
 -- The exact candidate now additionally requires narrow fresh-process synthetic import.
 io.write("POB2_R1_SYNTHETIC\t", baseline, "\n")
