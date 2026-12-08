@@ -449,3 +449,8 @@ Exact operator runner predecessor `5435843f91de6d9e87574a84dc8fa30ed48ac22b`, of
 ### Exact source preparation acceptance
 
 `fe7274ded06eee6508fbfc5359d535227ef4e446`, local offline job `c2be16fa-2662-4469-b29c-5b74f14bec46`: PASS VERIFIED_STAGES, unit-complete, exit 0 (15.956s). New fixed public receipt, queue, host opt-in/transport, fixture digest and Bash syntax tests included. [Issue evidence](https://github.com/telldrasilo/PoB-Lab/issues/44#issuecomment-7529396991). Current installed CI is idle and still exposes only linux-offline and linux-poe2-engine; no public engine run, host/guest update, configuration or deployment. Next action: separate approval of coordinated opt-in activation; preserve previous accepted synthetic gate. This documentation-only checkpoint does not alter the accepted source, permissions or deployment state.
+
+
+## 2026-12-09 — managed MCP lifecycle U1/U2a (isolated topic)
+
+Owner requests implementation of a common updater based on LF. Preserve exact public-CI activation branch 15da6d73b9e311e2e95e291eade3b5197affc6cb and PoE1 PR43. New topic `feat/mcp-managed-lifecycle` contains local generation-bound CI admission interlock, active RPC drain and authenticated health observation, and explicit local startup binding. Actual targeted Node22.16.0 14/14 PASS on Git-verified exact blobs (7 new + 7 existing queue tests); actual full HTTP/UNIT/native Windows and launcher update/rollback NOT_RUN. No installed changes. See docs/MCP_MANAGED_LIFECYCLE.md for next native adapter work; current installed launcher exact source unavailable, old v3 alone insufficient. Existing local CI only accepts the frozen research branch; do not repurpose it. No merge, new permissions, remote updater or deployment.

@@ -9,8 +9,12 @@
   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-readonly-mcp.ps1
 #>
 [CmdletBinding()]
-param([string]$BuildsDir = '',[int]$Port = 8765,[switch]$EnableExperiments,[switch]$EnableImports,[switch]$EnableLocalCi)
+param([string]$BuildsDir = '',[int]$Port = 8765,[switch]$EnableExperiments,[switch]$EnableImports,[switch]$EnableLocalCi,[string]$LifecycleEpoch='')
 $ErrorActionPreference = 'Stop'
+if ($LifecycleEpoch -and (-not $EnableLocalCi -or $LifecycleEpoch -cnotmatch '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$')) { throw 'INVALID_LIFECYCLE_EPOCH' }
+# Only a local launcher can bind its own process generation; no inherited epoch.
+Remove-Item Env:\POBLAB_LIFECYCLE_EPOCH -ErrorAction SilentlyContinue
+if ($LifecycleEpoch) { $env:POBLAB_LIFECYCLE_EPOCH=$LifecycleEpoch }
 $project=Split-Path -Parent $PSScriptRoot
 if($Port -lt 1024 -or $Port -gt 65535){throw 'Invalid local-only port'}
 if(-not $BuildsDir){

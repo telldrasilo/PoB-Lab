@@ -22,7 +22,8 @@ export function parseJobReceipt(recipe,revision,stdout){
   if(r.state==='PASS'||r.stage==='engine')throw Error('CI_EVIDENCE_INVALID');
   return r;
 }
-export function createCiService({db,adapters,now=Date.now}){
+export function createCiService({db,adapters,now=Date.now,admissionOpen=()=>true}){
+  const isOpen=()=>{try{return admissionOpen()===true;}catch{return false;}};
   db.exec(`PRAGMA busy_timeout=5000;
     CREATE TABLE IF NOT EXISTS pob_ci_jobs(
       id TEXT PRIMARY KEY, recipe TEXT NOT NULL, revision TEXT NOT NULL,
@@ -38,6 +39,7 @@ export function createCiService({db,adapters,now=Date.now}){
   function kick(){
     if(running)return;
     const job=tx(()=>{
+      if(!isOpen())return null;
       const r=busy();if(r?.state!=='QUEUED'||typeof adapters[r.recipe]!=='function')return null;
       db.prepare("UPDATE pob_ci_jobs SET state='CLAIMED',claimed=? WHERE id=? AND state='QUEUED'").run(now(),r.id);
       return byId(r.id);
@@ -54,6 +56,7 @@ export function createCiService({db,adapters,now=Date.now}){
     submit(args){
       if(!exact(args,'recipe,revision')||!CI_RECIPES.includes(args.recipe)||!validRevision(args.revision))return refused('REQUEST_SCHEMA');
       const result=tx(()=>{
+        if(!isOpen())return refused('ADMISSION_CLOSED');
         const old=db.prepare('SELECT * FROM pob_ci_jobs WHERE recipe=? AND revision=?').get(args.recipe,args.revision);
         if(old&&!(old.state==='FAIL'&&old.reason==='NOT_DISPATCHED'))return {status:'EXISTS',job:project(old)};
         if(typeof adapters[args.recipe]!=='function')return refused('RECIPE_NOT_ENROLLED');

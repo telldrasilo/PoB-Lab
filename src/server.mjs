@@ -13,6 +13,8 @@ import {validRevision,validJobId} from './local-ci.mjs';
 import {CI_RECIPES,createCiService} from './local-ci-queue.mjs';
 import {PUBLIC_CAMPAIGN_RECIPE} from './public-ci-receipt.mjs';
 import {createSshExecutor} from './local-ci-ssh.mjs';
+import {bindLifecycleAdmission} from './local-ci-admission.mjs';
+import {createRequestDrain} from './request-drain.mjs';
 
 const ciTools=[
   {name:'get_ci_status',description:'Read local PoB fixed CI status and enrolled recipes. Does not start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
@@ -42,7 +44,7 @@ export const MAX_ACTIVE_RPC=8;
 export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
-  importsEnabled=false,localCi=null,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
+  importsEnabled=false,localCi=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
      !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
     throw Error('INVALID_RPC_LIMITS');
@@ -52,9 +54,9 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       ...(experimentsEnabled?{changes:experimentTool.inputSchema.properties.changes}:{})
     },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{})}};
   const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[])];
-  let activeRpc=0;
+  const drain=createRequestDrain({admissionOpen:lifecycleAdmission??(()=>true),maxActive:maxActiveRpc});
   return async(req,res)=>{
-    let admitted=false;
+    let release=null;
     const send=(status,body,headers={})=>{
       if(res.destroyed||res.writableEnded)return;
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8',
@@ -63,7 +65,8 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
     };
     try{
       if(req.method==='GET'&&req.url==='/health')
-        return send(200,{status:'alive',engine:'not_probed',tool_mode:experimentsEnabled?'isolated_experiments':'read_only'});
+        return send(200,{status:'alive',engine:'not_probed',tool_mode:experimentsEnabled?'isolated_experiments':'read_only',
+          ...(lifecycleAdmission&&authorized(req.headers.authorization,token)?{maintenance:drain.status()}:{})});
       if(req.url!=='/mcp')return send(404,{error:'NOT_FOUND'});
       if(req.method!=='POST')return send(405,{error:'METHOD_NOT_ALLOWED'},{Allow:'POST'});
       if(!authorized(req.headers.authorization,token))return send(401,{error:'UNAUTHORIZED'});
@@ -73,8 +76,9 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         return send(403,{error:'ORIGIN_NOT_ALLOWED'});
       // Bound the number of accepted bodies and in-flight operations together.
       // A disconnected client does not release admission until its work ends.
-      if(activeRpc>=maxActiveRpc)return send(503,{error:'RPC_BUSY'},{Connection:'close'});
-      activeRpc++;admitted=true;
+      const entry=drain.enter();
+      if(entry.error)return send(503,{error:entry.error},{Connection:'close'});
+      release=entry.release;
       if(Number(req.headers['content-length'])>MAX_RPC_BYTES)
         return send(413,{error:'BODY_TOO_LARGE'},{Connection:'close'});
       let bytes=0;
@@ -158,7 +162,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       if(res.destroyed||req.aborted)return;
       if(!res.headersSent)return send(500,{error:'SERVER_ERROR'});
       res.end();
-    }finally{if(admitted)activeRpc--;}
+    }finally{release?.();}
   };
 }
 export function configFromEnv(env=process.env){
@@ -182,7 +186,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const port=Number(process.env.POBLAB_PORT||8765);
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
-  let localCi=null;
+  let localCi=null,lifecycleAdmission=null;
   if(process.env.POBLAB_ENABLE_LOCAL_CI==='true'){
     const execute=createSshExecutor();
     if(!process.env.LOCALAPPDATA||!isAbsolute(process.env.LOCALAPPDATA))throw Error('CI_STATE_DIR_REQUIRED');
@@ -194,18 +198,27 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
       try{const f=lstatSync(path+suffix);if(!f.isFile()||f.isSymbolicLink())throw Error('CI_STATE_FILE_REVIEW');}
       catch(e){if(e.code!=='ENOENT')throw e;}
     }
+    lifecycleAdmission=bindLifecycleAdmission(dir,process.env.POBLAB_LIFECYCLE_EPOCH);
     const {DatabaseSync}=await import('node:sqlite');
-    localCi=createCiService({db:new DatabaseSync(path),adapters:{
+    localCi=createCiService({db:new DatabaseSync(path),admissionOpen:lifecycleAdmission,adapters:{
       'linux-offline':revision=>execute(revision,'linux-offline'),
       'linux-poe2-engine':revision=>execute(revision,'linux-poe2-engine'),
       ...(execute.publicCampaignEnabled?{[PUBLIC_CAMPAIGN_RECIPE]:revision=>execute(revision,PUBLIC_CAMPAIGN_RECIPE)}:{})
     }});
+  }else if(process.env.POBLAB_LIFECYCLE_EPOCH!==undefined){
+    throw Error('CI_LIFECYCLE_PROFILE_REQUIRED');
+  }else if(process.platform==='win32'&&process.env.LOCALAPPDATA&&isAbsolute(process.env.LOCALAPPDATA)){
+    // A new read-only profile must not reopen an already enrolled managed
+    // gateway. First-time enrollment still requires all legacy workers stopped.
+    const dir=join(process.env.LOCALAPPDATA,'PoB-CI-Host');
+    try{lstatSync(dir);lifecycleAdmission=bindLifecycleAdmission(dir);}
+    catch(e){if(e.code!=='ENOENT')throw Error('CI_LIFECYCLE_STATE_REVIEW');}
   }
   // Bound incomplete headers and bodies at the actual loopback server too.
   // requestTimeout covers reception, not the duration of a PoB calculation.
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
-    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi
+    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,lifecycleAdmission
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
