@@ -21,3 +21,13 @@ test('refuse malformed, wrong-game or unbounded native fixture bytes',()=>{
  for(const bytes of [Buffer.alloc(0),Buffer.alloc(1024*1024+1),Buffer.from([255,254]),Buffer.from(xml.toString().replaceAll('PathOfBuilding2','PathOfBuilding')),Buffer.from('<PathOfBuilding2/>')])
   assert.throws(()=>prepareNativeFixture(bytes),/INVALID_SYNTHETIC_XML/);
 });
+
+test('fixed richer fixtures require their own observed identities, not the old R2 marker',()=>{
+ for(const phase of ['R3S','R3W']){
+  const tagged=row.replace('R2',phase);
+  assert.deepEqual(verifyNativeFixture(xml,tagged,tagged,phase),prepareNativeFixture(xml).expected);
+  assert.throws(()=>verifyNativeFixture(xml,tagged,row,phase),/SMOKE_REPEAT_MISMATCH/);
+  assert.throws(()=>readNativeIdentity(tagged+'\n'+tagged,phase),/SMOKE_MARKER_COUNT/);
+ }
+ assert.throws(()=>readNativeIdentity(row,'R3X'),/INVALID_SYNTHETIC_XML/);
+});

@@ -5,7 +5,7 @@ import {TextDecoder} from 'node:util';
 import {decodePob2Import,assertPob2Identity} from './import-build.mjs';
 const maxBytes=1024*1024;
 const marker=phase=>{
- if(!['R1','R2'].includes(phase))throw Error('INVALID_SYNTHETIC_XML');
+ if(!['R1','R2','R3S','R3W'].includes(phase))throw Error('INVALID_SYNTHETIC_XML');
  return 'POB2_NATIVE_IDENTITY_'+phase;
 };
 export function prepareNativeFixture(bytes){
