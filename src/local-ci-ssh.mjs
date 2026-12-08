@@ -6,6 +6,7 @@ import {join,resolve} from 'node:path';
 import {isIPv4} from 'node:net';
 import {fileURLToPath} from 'node:url';
 import {validRevision,CiNotDispatched} from './local-ci.mjs';
+import {PUBLIC_CAMPAIGN_RECIPE} from './public-ci-receipt.mjs';
 const execAsync=promisify(execFile);
 const exec=(...args)=>{const pending=execAsync(...args);pending.child?.stdin?.end();return pending;};
 // Keep normal Windows OS/module discovery, not the gateway's secrets or executable paths.
@@ -61,13 +62,16 @@ export function createSshExecutor({platform=process.platform,env=process.env,run
     if(probe.stdout.trim()!=='POB_CI_PROBE_OK pobrunner')throw new CiNotDispatched('CI_PROBE_UNVERIFIED');
     return sshArgs;
   }
+  const publicCampaignEnabled=config.publicCampaignEnabled===true;
   const execute=async (revision,recipe)=>{
-    if(!validRevision(revision)||!['linux-offline','linux-poe2-engine'].includes(recipe))throw Error('CI_INVALID_REQUEST');
+    if(!validRevision(revision)||!['linux-offline','linux-poe2-engine',PUBLIC_CAMPAIGN_RECIPE].includes(recipe)||
+       (recipe===PUBLIC_CAMPAIGN_RECIPE&&!publicCampaignEnabled))throw Error('CI_INVALID_REQUEST');
     const sshArgs=await preflight();
     const {stdout}=await run(ssh,[...sshArgs,'run',recipe,revision],{...options,timeout:2400000});
     return stdout;
   };
   // Operator-local readiness check only, not an MCP command or a CI result.
   execute.probe=async()=>{await preflight();return 'POB_CI_PREFLIGHT_OK';};
+  Object.defineProperty(execute,'publicCampaignEnabled',{value:publicCampaignEnabled});
   return execute;
 }

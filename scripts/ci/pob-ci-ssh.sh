@@ -14,7 +14,7 @@ if [[ ${SSH_ORIGINAL_COMMAND:-} == probe ]]; then
   printf 'POB_CI_PROBE_OK pobrunner\n'
   exit 0
 fi
-[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^run\ (linux-offline|linux-poe2-engine)\ ([a-f0-9]{40})$ ]] || exit 64
+[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^run\ (linux-offline|linux-poe2-engine|linux-poe2-public-campaign)\ ([a-f0-9]{40})$ ]] || exit 64
 recipe=${BASH_REMATCH[1]}
 revision=${BASH_REMATCH[2]}
 state="$HOME/.pob-ci"
@@ -68,6 +68,21 @@ cd "$work/repo"
 if run 300 node scripts/check-source.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc" "$(diagnose)"; exit 0; fi
 if run 300 node --test tests/*.test.mjs research/poe2/*.test.mjs >>"$log" 2>&1; then :; else rc=$?; receipt unit "$rc" "$(diagnose)"; exit 0; fi
 if [[ $recipe == linux-offline ]]; then receipt unit-complete 0; exit 0; fi
+if [[ $recipe == linux-poe2-public-campaign ]]; then
+  # Explicit fixed recipe; no user-supplied command, path, input or fixture ID.
+  rc=0
+  run 1200 bash research/poe2/run-public-campaign-linux.sh >"$work/engine.log" 2>&1 || rc=$?
+  cat "$work/engine.log" >>"$log"
+  if [[ $rc != 0 && $rc != 1 ]]; then receipt engine "$rc" "$(diagnose "$work/engine.log")"; exit 0; fi
+  # Only a single final typed envelope may cross SSH. Host checks the exact
+  # revision, pins, both known fixtures, numeric fields and exit semantics.
+  marker_count=$(grep -c '^{"result":"POB2_PUBLIC_CAMPAIGN_RECEIPT_V1",' "$work/engine.log" || true)
+  if [[ $marker_count != 1 ]]; then receipt evidence 1; exit 0; fi
+  if [[ $rc == 0 ]] && ! grep -qx 'POB2_PUBLIC_CAMPAIGN_QUALIFICATION_PASS_PARTIAL' "$work/engine.log"; then receipt evidence 1; exit 0; fi
+  grep '^{"result":"POB2_PUBLIC_CAMPAIGN_RECEIPT_V1",' "$work/engine.log"
+  receipt public-complete "$rc"
+  exit 0
+fi
 if run 1200 bash research/poe2/run-r1-linux.sh >"$work/engine.log" 2>&1; then :; else rc=$?; cat "$work/engine.log" >>"$log"; receipt engine "$rc" "$(diagnose "$work/engine.log")"; exit 0; fi
 cat "$work/engine.log" >>"$log"
 # Only the structured, synthetic success receipt crosses SSH. Host validates every field.

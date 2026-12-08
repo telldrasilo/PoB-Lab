@@ -11,12 +11,13 @@ import {querySchema,validateQuery} from './research.mjs';
 import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
 import {validRevision,validJobId} from './local-ci.mjs';
 import {CI_RECIPES,createCiService} from './local-ci-queue.mjs';
+import {PUBLIC_CAMPAIGN_RECIPE} from './public-ci-receipt.mjs';
 import {createSshExecutor} from './local-ci-ssh.mjs';
 
 const ciTools=[
-  {name:'get_ci_status',description:'Read local PoB synthetic CI status and enrolled recipes. Does not start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
+  {name:'get_ci_status',description:'Read local PoB fixed CI status and enrolled recipes. Does not start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
   {name:'get_ci_result',description:'Read compact result of an exact local PoB CI job by ID.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['job_id'],additionalProperties:false}},
-  {name:'submit_ci_job',description:'Queue one exact revision of the enrolled PoB research branch for a fixed synthetic test recipe. Never deploys or reads owner builds.',annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},inputSchema:{type:'object',properties:{recipe:{type:'string',enum:CI_RECIPES},revision:{type:'string',pattern:'^[a-f0-9]{40}$'}},required:['recipe','revision'],additionalProperties:false}}
+  {name:'submit_ci_job',description:'Queue one exact revision for an enrolled fixed test recipe (synthetic or opt-in two public campaign fixtures). Never deploys, accepts build payloads or reads owner builds.',annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},inputSchema:{type:'object',properties:{recipe:{type:'string',enum:CI_RECIPES},revision:{type:'string',pattern:'^[a-f0-9]{40}$'}},required:['recipe','revision'],additionalProperties:false}}
 ];
 
 export const tools=[
@@ -196,7 +197,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
     const {DatabaseSync}=await import('node:sqlite');
     localCi=createCiService({db:new DatabaseSync(path),adapters:{
       'linux-offline':revision=>execute(revision,'linux-offline'),
-      'linux-poe2-engine':revision=>execute(revision,'linux-poe2-engine')
+      'linux-poe2-engine':revision=>execute(revision,'linux-poe2-engine'),
+      ...(execute.publicCampaignEnabled?{[PUBLIC_CAMPAIGN_RECIPE]:revision=>execute(revision,PUBLIC_CAMPAIGN_RECIPE)}:{})
     }});
   }
   // Bound incomplete headers and bodies at the actual loopback server too.

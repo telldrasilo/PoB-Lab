@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-only
-# Fixed public campaign qualification, intentionally NOT registered in CI.
-# Run only in a separately reviewed, non-root dedicated research environment.
+# Fixed two-public-fixture qualification. Separate opt-in CI recipe or
+# approved operator-local run; never an arbitrary-input engine service.
 set -euo pipefail
 umask 077
 [[ $# == 0 && $(id -u) != 0 ]] || { echo 'Public qualification requires an isolated non-root user and no arguments' >&2; exit 1; }
@@ -48,12 +48,13 @@ for fixture in oracle25 mercenary41; do
     cp -- "$cli" "$private/jit/src/luajit"
     cp -- "$work/modules/lua-utf8.so" "$private/modules/lua-utf8.so"
   done
-  if (
+  rc=0
+  (
     ulimit -f 2048
     offline timeout --kill-after=5 200 "$node" "$root/research/poe2/public-campaign-engine-check.mjs" "$work" "$offline_parent" "$(id -u)" "$fixture"
-  ); then
-    :
-  else
+  ) >"$work/$fixture-case.json" 2>&1 || rc=$?
+  printf '%s\n' "$rc" >"$work/$fixture-exit"
+  if [[ $rc != 0 ]]; then
     printf 'POB2_PUBLIC_CASE_FAILED %s\n' "$fixture" >&2
     failed=1
   fi
@@ -71,5 +72,29 @@ done
   echo 'Public qualification: tracked repository changed' >&2
   exit 1
 }
+# Only after both case runs and all source/runtime invariance checks, emit
+# one compact typed envelope. No raw case logs ever leave this process.
+"$node" --input-type=module - "$root" "$work" "$revision" "$pob" "$jit" "$utf" <<'JS'
+import {readFileSync,statSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const [root,work,revision,pob,jit,utf]=process.argv.slice(2);
+const {PUBLIC_CAMPAIGN_PINS,createPublicCampaignEnvelope}=await import(pathToFileURL(root+'/src/public-ci-receipt.mjs'));
+try{
+ if(pob!==PUBLIC_CAMPAIGN_PINS.pob||jit!==PUBLIC_CAMPAIGN_PINS.jit||utf!==PUBLIC_CAMPAIGN_PINS.utf)throw Error();
+ const cases=['oracle25','mercenary41'].map(key=>{
+  const path=work+'/'+key+'-case.json';
+  if(statSync(path).size>8192)throw Error();
+  const line=readFileSync(path,'utf8').trim(),row=JSON.parse(line);
+  if(JSON.stringify(row)!==line)throw Error();
+  const rc=readFileSync(work+'/'+key+'-exit','utf8').trim();
+  if(!['0','1'].includes(rc)||(rc==='0')!==(row.result==='VERIFIED_PUBLIC_CAMPAIGN_REPEAT_PARTIAL'))throw Error();
+  return row;
+ });
+ console.log(JSON.stringify(createPublicCampaignEnvelope(revision,cases)));
+}catch{
+ console.error('POB2_PUBLIC_EVIDENCE_UNVERIFIED');
+ process.exitCode=1;
+}
+JS
 [[ $failed == 0 ]] || exit 1
 echo 'POB2_PUBLIC_CAMPAIGN_QUALIFICATION_PASS_PARTIAL'

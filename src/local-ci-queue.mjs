@@ -2,11 +2,20 @@
 // Project-scoped synthetic CI. A durable single-slot queue, not a remote shell.
 import {randomUUID} from 'node:crypto';
 import {parseCiReceipt,validRevision,validJobId,CiNotDispatched,preflightDiagnostic} from './local-ci.mjs';
-export const CI_RECIPES=Object.freeze(['linux-offline','linux-poe2-engine','windows-targeted']);
+import {PUBLIC_CAMPAIGN_RECIPE,parsePublicCiReceipt} from './public-ci-receipt.mjs';
+export const CI_RECIPES=Object.freeze(['linux-offline','linux-poe2-engine','windows-targeted',PUBLIC_CAMPAIGN_RECIPE]);
 const refused=reason=>({status:'REFUSED',reason});
 const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===keys;
 export function parseJobReceipt(recipe,revision,stdout){
   if(recipe==='linux-poe2-engine')return parseCiReceipt(revision,stdout);
+  if(recipe===PUBLIC_CAMPAIGN_RECIPE){
+    // Public evidence has a separate receipt; never accept synthetic PASS.
+    if(typeof stdout==='string'&&stdout.startsWith('{"result":"POB2_PUBLIC_CAMPAIGN_RECEIPT_V1",'))
+      return parsePublicCiReceipt(revision,stdout);
+    const failed=parseCiReceipt(revision,stdout);
+    if(failed.state==='PASS')throw Error('CI_EVIDENCE_INVALID');
+    return failed;
+  }
   if(recipe!=='linux-offline'||!validRevision(revision)||typeof stdout!=='string'||Buffer.byteLength(stdout)>16384)throw Error('CI_EVIDENCE_INVALID');
   if(stdout.trim()===`POB_CI_RESULT\t${revision}\tunit-complete\t0`)return {state:'PASS',stage:'unit-complete',exitCode:0};
   const r=parseCiReceipt(revision,stdout);
@@ -61,8 +70,8 @@ export function createCiService({db,adapters,now=Date.now}){
       if(result.job?.state==='QUEUED')kick();
       return result;
     },
-    status(){const r=busy();return {status:'OK',queued:r?.state==='QUEUED'?1:0,active:r&&r.state!=='QUEUED'?project(r):null,recovery_or_busy:!!r,scope:'LOCAL_SYNTHETIC_CI_ONLY',recipes:CI_RECIPES.filter(x=>typeof adapters[x]==='function')};},
-    result(id){if(!validJobId(id))return refused('REQUEST_SCHEMA');const r=byId(id);return r?{status:'OK',job:project(r),scope:'LOCAL_SYNTHETIC_CI_ONLY'}:{status:'NOT_FOUND'};},
+    status(){const r=busy();return {status:'OK',queued:r?.state==='QUEUED'?1:0,active:r&&r.state!=='QUEUED'?project(r):null,recovery_or_busy:!!r,scope:typeof adapters[PUBLIC_CAMPAIGN_RECIPE]==='function'?'LOCAL_FIXED_CI_ONLY':'LOCAL_SYNTHETIC_CI_ONLY',recipes:CI_RECIPES.filter(x=>typeof adapters[x]==='function')};},
+    result(id){if(!validJobId(id))return refused('REQUEST_SCHEMA');const r=byId(id);return r?{status:'OK',job:project(r),scope:r.recipe===PUBLIC_CAMPAIGN_RECIPE?'LOCAL_FIXED_PUBLIC_CAMPAIGN_ONLY':'LOCAL_SYNTHETIC_CI_ONLY'}:{status:'NOT_FOUND'};},
     idle:()=>running??Promise.resolve()
   };
 }
