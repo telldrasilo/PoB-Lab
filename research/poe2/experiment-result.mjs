@@ -41,7 +41,7 @@ export function finishExperiment(plan,before,after,outcome,checkApplied,checkInv
   if(!knownReason(plan.operation.type,outcome.reason)||!isDeepStrictEqual(before,after))mismatch();
  }else if(outcome.status==='APPLIED'&&outcome.reason===null){
   checkApplied();
-  for(const key of ['version','targetVersion','tree','class','level','autoLevel','activeSpec','itemSet',
+  for(const key of ['version','targetVersion','tree','class','primaryAscendancy','level','autoLevel','activeSpec','itemSet',
    'configSet','weaponSet','mainGroup','skill','skillPart','enemyLevel','boss','effective','buffs','combat',
    'configuredShock','configuredShockEffect']){
    if(!isDeepStrictEqual(before.observation.context[key],after.observation.context[key]))mismatch();

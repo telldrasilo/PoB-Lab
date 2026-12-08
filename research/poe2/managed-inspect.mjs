@@ -97,9 +97,12 @@ export async function inspectCandidateManaged(input,format,environment){
 }
 async function managed(input,format,{work,parentNamespace,outerUid},operation,sequenceOperations,captureMode){
  const prepared=decodeNativeDeclarations(input,format);
- // Ascended builds are inspection-only until their mutation invariants pass
- // independent real tests; no implicit expansion of existing operation scope.
- if(prepared.declarations.primaryAscendancy!=='NONE'&&(operation!==undefined||sequenceOperations!==undefined||captureMode!==undefined))
+ // Expanded input profiles are inspection-only until inactive-state and
+ // mutation invariants pass independent real tests.
+ const catalog=prepared.declarations.setCatalog;
+ const inspectionOnly=prepared.declarations.primaryAscendancy!=='NONE'||
+  catalog.specCount!==1||catalog.skillSetIds.length!==1||catalog.itemSetIds.length!==1;
+ if(inspectionOnly&&(operation!==undefined||sequenceOperations!==undefined||captureMode!==undefined))
   throw err('POB2_EXPERIMENT_INVALID');
  const sequence=sequenceOperations===undefined?null:prepareSequence(prepared.declarations,sequenceOperations);
  const plan=operation===undefined?null:prepareOperation(prepared.declarations,operation);
@@ -136,9 +139,10 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
  const read=(kind,declarations,source=stdout)=>{
   const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(source,kind));
   const structure=readStructureRecord(source,kind);
-  const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,readNativeIdentityRecord(source,kind));
+  const native=readNativeIdentityRecord(source,kind);
+  const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,native);
   const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure);
-  return {game:'poe2',sourceSha256,observation,structure,inventory,declaredActiveStructure,
+  return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,declaredActiveStructure,
    structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
  };
  if(sequence){

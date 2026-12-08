@@ -32,8 +32,68 @@ const safeCodes=new Set(['POB2_CANDIDATE_INVALID','POB2_CANDIDATE_REIMPORT_MISMA
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent','ascendancy','ascendancy-unknown','ascendancy-cross'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
- if(fixture.startsWith('ascendancy')){
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent','ascendancy','ascendancy-unknown','ascendancy-cross','multi-set'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture==='multi-set'){
+  const original=await readFile(join(work,'r2-synthetic.xml'));
+  const candidate=await readFile(join(work,'candidate-sequence-apply.xml'));
+  const receipt=JSON.parse(await readFile(join(work,'candidate-sequence-apply-expected.json'),'utf8'));
+  const encode=bytes=>deflateSync(bytes).toString('base64url');
+  const first=decodeNativeDeclarations(encode(original),'code'),second=decodeNativeDeclarations(encode(candidate),'code');
+  const single={specCount:1,skillSetIds:[1],itemSetIds:[1]};
+  if(sha256(original)!==receipt.result.baseline.sourceSha256||sha256(candidate)!==receipt.candidateSha256||
+   !isDeepStrictEqual(first.declarations.setCatalog,single)||!isDeepStrictEqual(second.declarations.setCatalog,single)||
+   first.expected.activeSpec!==1||second.expected.activeSpec!==1||
+   first.declarations.skillSet!==1||second.declarations.skillSet!==1||
+   first.declarations.itemSet!==1||second.declarations.itemSet!==1||
+   !first.declarations.equipped.Amulet||first.declarations.equipped.Amulet!==second.declarations.equipped.Amulet)
+   throw Error('R2_UNEXPECTED_FIXTURE');
+  // These are only fixed native engine-generated synthetic fixtures, never
+  // a generic XML editing utility. Verify each unique substitution.
+  function unique(xml,pattern){
+   const rows=[...xml.matchAll(pattern)];
+   if(rows.length!==1)throw Error('R2_UNEXPECTED_FIXTURE');
+   return rows[0][0];
+  }
+  function section(xml,name){return unique(xml,new RegExp('<'+name+'\\b[^>]*>[\\s\\S]*?<\\/'+name+'>','g'));}
+  function change(text,from,to){
+   if(text.split(from).length!==2)throw Error('R2_UNEXPECTED_FIXTURE');
+   return text.replace(from,to);
+  }
+  function retag(set,name,id){
+   const tag=unique(set,new RegExp('<'+name+'\\b[^>]*>','g'));
+   return change(set,tag,change(tag,'id="1"','id="'+id+'"'));
+  }
+  const spec1=section(first.xml,'Spec'),spec2=section(second.xml,'Spec');
+  const skill1=section(first.xml,'SkillSet'),skill2=section(second.xml,'SkillSet');
+  const item1=section(first.xml,'ItemSet'),item2=section(second.xml,'ItemSet');
+  const amulet=[...item1.matchAll(/<Slot\b[^>]*>/g)].filter(m=>m[0].includes('name="Amulet"'));
+  if(amulet.length!==1)throw Error('R2_UNEXPECTED_FIXTURE');
+  const inactiveItem=change(item1,amulet[0][0],change(amulet[0][0],
+   'itemId="'+first.declarations.equipped.Amulet+'"','itemId="0"'));
+  let xml=change(second.xml,spec2,spec1+spec2);
+  xml=change(xml,skill2,skill1+retag(skill2,'SkillSet',7));
+  xml=change(xml,item2,inactiveItem+retag(item2,'ItemSet',9));
+  xml=change(xml,'activeSpec="1"','activeSpec="2"');
+  xml=change(xml,'activeSkillSet="1"','activeSkillSet="7"');
+  xml=change(xml,'activeItemSet="1"','activeItemSet="9"');
+  const bytes=Buffer.from(xml,'utf8'),expanded=decodeNativeDeclarations(encode(bytes),'code');
+  const catalog={specCount:2,skillSetIds:[1,7],itemSetIds:[1,9]};
+  if(!isDeepStrictEqual(expanded.expected,{...second.expected,activeSpec:2})||
+   !isDeepStrictEqual(expanded.declarations,{...second.declarations,skillSet:7,itemSet:9,setCatalog:catalog}))
+   throw Error('R2_UNEXPECTED_FIXTURE');
+  await writeFile(join(work,'multi-set.xml'),bytes,{flag:'wx',mode:0o600});
+  const result=await inspectManaged(encode(bytes),'code',{work,parentNamespace,outerUid});
+  const expected=structuredClone(receipt.result.after);
+  expected.sourceSha256=sha256(bytes);
+  expected.observation.context.activeSpec.value=2;
+  expected.observation.context.itemSet.value=9;
+  expected.structure.activeSkillSet=7;
+  expected.setCatalog=catalog;
+  if(!isDeepStrictEqual(result,expected)||
+   !(result.observation.stats.TotalDPS.value>receipt.result.baseline.observation.stats.TotalDPS.value))
+   throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  console.log('POB2_MULTI_SET_ACTIVE_INSPECTION_PASS');
+ }else if(fixture.startsWith('ascendancy')){
   const original=await readFile(join(work,'primary-ascendancy.xml'));
   const encode=bytes=>deflateSync(bytes).toString('base64url');
   const expected=await readFile(join(work,'primary-ascendancy-expected.txt'),'utf8');

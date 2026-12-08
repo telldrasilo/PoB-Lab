@@ -155,7 +155,28 @@ function M.nativeIdentity(b)
     end
     groups[#groups+1]={g.source~=nil,gems}
   end
-  return {inventory,groups}
+  -- Exact catalog cardinality/order and active object identity. Do not
+  -- expose saved titles or claim inactive-set numerical/semantic parity.
+  local function catalog(list,byId,activeId,active)
+    assert(#list>=1 and #list<=30,"R2_UNEXPECTED_FIXTURE")
+    local ids,seen=array(),{}
+    for _,key in ipairs(list) do
+      assert(byId[key] and byId[key].id==key and not seen[key],"R2_UNEXPECTED_FIXTURE")
+      ids[#ids+1]=id(key)
+      seen[key]=true
+    end
+    for key in pairs(byId) do assert(seen[key],"R2_UNEXPECTED_FIXTURE") end
+    assert(seen[activeId] and byId[activeId]==active,"R2_UNEXPECTED_FIXTURE")
+    return ids
+  end
+  local tree,skills,items=b.treeTab,b.skillsTab,b.itemsTab
+  assert(#tree.specList>=1 and #tree.specList<=30 and tree.specList[tree.activeSpec]==b.spec,
+    "R2_UNEXPECTED_FIXTURE")
+  local activeSkills=assert(skills.skillSets[skills.activeSkillSetId],"R2_GEM_READBACK")
+  assert(activeSkills.socketGroupList==skills.socketGroupList,"R2_GEM_READBACK")
+  return {inventory,groups,{#tree.specList,
+    catalog(skills.skillSetOrderList,skills.skillSets,skills.activeSkillSetId,activeSkills),
+    catalog(items.itemSetOrderList,items.itemSets,items.activeItemSetId,items.activeItemSet)}}
 end
 function M.encode(snapshot)
   local result=json.encode(snapshot)

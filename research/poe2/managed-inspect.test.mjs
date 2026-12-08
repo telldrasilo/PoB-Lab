@@ -25,3 +25,13 @@ test('ascended inputs do not silently acquire mutation capability',async()=>{
  await assert.rejects(inspectCandidateManaged(selected,'xml',env),/POB2_EXPERIMENT_INVALID/);
  await assert.rejects(sequenceManaged(selected,'xml',env,[op,{type:'refund_passive',nodeId:18845}]),/POB2_EXPERIMENT_INVALID/);
 });
+
+test('multi-set imports remain inspection-only even with one selected active set',async()=>{
+ const expanded=xml.replace('</Skills>','<SkillSet id="9"/></Skills>');
+ const env={work:'/nonexistent',parentNamespace:'invalid',outerUid:1000};
+ await assert.rejects(inspectManaged(expanded,'xml',env),/INSPECT_ISOLATION_REQUIRED/);
+ const op={type:'allocate_passive',nodeId:18845};
+ await assert.rejects(experimentManaged(expanded,'xml',env,op),/POB2_EXPERIMENT_INVALID/);
+ await assert.rejects(sequenceManaged(expanded,'xml',env,[op,{type:'refund_passive',nodeId:18845}]),/POB2_EXPERIMENT_INVALID/);
+ await assert.rejects(inspectCandidateManaged(expanded,'xml',env),/POB2_EXPERIMENT_INVALID/);
+});

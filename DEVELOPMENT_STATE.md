@@ -414,3 +414,8 @@ Exact current accepted bounded Linux engine revision `6ad9686f42196e50539f191dff
 ## PoE 2 research handoff — primary ascendancy inspection (2026-12-08)
 
 Accepted bounded Linux engine revision `4f2a3298f8c5270c4091548700cc67e3a9c4e123`, job `148379b6-2b3b-4643-869f-d96c25d801d5` PASS; parallel scratch isolation, late refusal and cold reload verified. New candidate adds primary ascendancy inspection and exact class-local ID/paid/start node checks; mutations deliberately refused on ascended imports. Fresh exact CI required. See docs/POE2_RESEARCH_ROADMAP.md. Full REIMPORT/WIN/GUI/LIVE/1.0 remain unqualified. No owner deployment or main merge.
+
+
+## PoE 2 research handoff — multi-set active inspection draft (2026-12-08)
+
+Accepted bounded Linux primary ascendancy revision `a24858ebe9b3eefd53a8884200ccc68d245a0430`, exact local job `f47c2945-7248-4692-924a-cf444ac6f0e6` PASS VERIFIED_STAGES complete exit0 (417.968s). Multi-set successor candidate: exact Node22.16.0 parser/negative controls 8/8 PASS; full local CI required. Exact active ordinal/IDs/catalog and active declaration checks; inactive numerical fidelity, switching and multi-set mutations remain unsupported. Read live CI for the exact multi-set successor; repair observed failures. Full REIMPORT/WIN/GUI/LIVE/1.0 remain unqualified. See docs/POE2_RESEARCH_ROADMAP.md. No deployment, owner Builds change or main merge.

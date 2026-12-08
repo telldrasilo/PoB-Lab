@@ -48,7 +48,9 @@ function masteryPairs(s){
 export function decodeNativeDeclarations(input,format){
  let spec=null,skillSet=null,itemSet=null,mainGroup=null,skillSetId=null,itemSetId=null,weaponSet=null;
  let group=null,seenItems=false;
- const inventory=new Set(),groups=[],equipped=new Map(),modes=new Map(),modeSections=new Set(),seenSlots=new Set();
+ const inventory=new Set(),specs=[],skillSets=new Map(),itemSets=new Map();
+ const MAX_SETS=30;
+ let totalNodes=0,totalGroups=0,totalGems=0,totalSlots=0;
  function visit(stack,name,a){
   const path=stack.join('/');
   if(path==='PathOfBuilding2'){
@@ -63,7 +65,7 @@ export function decodeNativeDeclarations(input,format){
     weaponSet=weaponSetId(a.useSecondWeaponSet);
    }
   }else if(path==='PathOfBuilding2/Tree'&&name==='Spec'){
-   if(spec!==null)unsupported(); // initial profile: one spec, one set of each kind
+   if(specs.length>=MAX_SETS)unsupported();
    // A new spec can have no initialized secondary class. Native Save
    // writes tostring(nil); the actual engine readback also checks none.
    if(typeof a.ascendancyInternalId!=='string'||a.ascendancyInternalId==='NONE'||
@@ -71,11 +73,15 @@ export function decodeNativeDeclarations(input,format){
     !['0','nil'].includes(a.secondaryAscendClassId))unsupported();
    // Only the engine's actual class-local identity can establish membership.
    // Legacy numeric fallback is never authority for a mismatching modern ID.
-   spec={primaryAscendancy:a.ascendancyInternalId||'NONE',nodes:ids(a.nodes),masteries:masteryPairs(a.masteryEffects)};
+   spec={primaryAscendancy:a.ascendancyInternalId||'NONE',nodes:ids(a.nodes),masteries:masteryPairs(a.masteryEffects),
+    modes:new Map(),modeSections:new Set()};
+   totalNodes+=spec.nodes.length;
+   if(totalNodes>16384)unsupported();
+   specs.push(spec);
   }else if(path==='PathOfBuilding2/Tree/Spec'&&(name==='WeaponSet1'||name==='WeaponSet2')){
-   if(modeSections.has(name))unsupported();modeSections.add(name);
+   if(!spec||spec.modeSections.has(name))unsupported();spec.modeSections.add(name);
    for(const n of ids(a.nodes)){
-    if(modes.has(n))unsupported();modes.set(n,name==='WeaponSet1'?1:2);
+    if(spec.modes.has(n))unsupported();spec.modes.set(n,name==='WeaponSet1'?1:2);
    }
   }else if(path==='PathOfBuilding2/Tree/Spec/Sockets'&&name==='Socket'){
    unsupported(); // jewel identities not in the core-slot projection
@@ -83,15 +89,19 @@ export function decodeNativeDeclarations(input,format){
    if(name!=='AttributeOverride'||['strNodes','dexNodes','intNodes'].some(k=>a[k]!==''))unsupported();
   }else if(path==='PathOfBuilding2/Skills'){
    if(name==='Skill')unsupported(); // old format
-   if(name==='SkillSet'){if(skillSet!==null)unsupported();skillSet=id(a.id);}
+   if(name==='SkillSet'){
+    const n=id(a.id);
+    if(skillSets.size>=MAX_SETS||skillSets.has(n))unsupported();
+    skillSet={id:n,groups:[]};skillSets.set(n,skillSet);group=null;
+   }
   }else if(path==='PathOfBuilding2/Skills/SkillSet'&&name==='Skill'){
-   if(groups.length>=128||a.active!==undefined)unsupported();
+   if(!skillSet||skillSet.groups.length>=128||++totalGroups>512||a.active!==undefined)unsupported();
    const slot=a.slot??null;
    if(slot!==null&&!slots.has(slot))unsupported();
    group={enabled:flag(a.enabled),selector:a.mainActiveSkill===undefined||a.mainActiveSkill==='nil'?1:int(a.mainActiveSkill,1,1024),
-    slot,provided:a.source!==undefined,gems:[]};groups.push(group);
+    slot,provided:a.source!==undefined,gems:[]};skillSet.groups.push(group);
   }else if(path==='PathOfBuilding2/Skills/SkillSet/Skill'&&name==='Gem'){
-   if(!group||group.gems.length>=32)unsupported();
+   if(!group||group.gems.length>=32||++totalGems>4096)unsupported();
    const gameId=optionalToken(a.gemId),variantId=optionalToken(a.variantId);
    if((gameId===null)!==(variantId===null))unsupported();
    if(gameId===null&&!group.provided)unsupported(); // no name-only fallback
@@ -102,14 +112,16 @@ export function decodeNativeDeclarations(input,format){
     const n=id(a.id);if(inventory.size>=4096||inventory.has(n))unsupported();inventory.add(n);
    }else if(name==='Slot')unsupported();
    else if(name==='ItemSet'){
-    if(itemSet!==null)unsupported();itemSet=id(a.id);
-    if(weaponSetId(a.useSecondWeaponSet)!==weaponSet)unsupported();
+    const n=id(a.id);
+    if(itemSets.size>=MAX_SETS||itemSets.has(n))unsupported();
+    itemSet={id:n,weaponSet:weaponSetId(a.useSecondWeaponSet),equipped:new Map(),seenSlots:new Set()};
+    itemSets.set(n,itemSet);
    }
   }else if(path==='PathOfBuilding2/Items/ItemSet'&&name==='Slot'){
    const n=int(a.itemId,0,2147483647);
-   if(typeof a.name!=='string'||seenSlots.has(a.name)||seenSlots.size>=4096)unsupported();
-   seenSlots.add(a.name);
-   if(n!==0){if(!slots.has(a.name))unsupported();equipped.set(a.name,n);}
+   if(!itemSet||typeof a.name!=='string'||itemSet.seenSlots.has(a.name)||itemSet.seenSlots.size>=4096||++totalSlots>16384)unsupported();
+   itemSet.seenSlots.add(a.name);
+   if(n!==0){if(!slots.has(a.name))unsupported();itemSet.equipped.set(a.name,n);}
   }
  }
  const decoded=decodePob2Import(input,format,(stack,name,a)=>{
@@ -122,15 +134,25 @@ export function decodeNativeDeclarations(input,format){
    throw e;
   }
  });
- if(!spec||decoded.expected.activeSpec!==1)unsupported('TREE');
- if(!seenItems||itemSet!==itemSetId||!itemSet)unsupported('ITEM');
- if(skillSet!==skillSetId||!skillSet||!mainGroup||!groups[mainGroup-1]||!groups[mainGroup-1].gems.length)unsupported('GEM');
- if([...modes.keys()].some(n=>!spec.nodes.includes(n))||
-  spec.masteries.some(([n])=>!spec.nodes.includes(n)))unsupported('TREE');
- if([...equipped.values()].some(n=>!inventory.has(n)))unsupported('ITEM');
- return {...decoded,declarations:{mainGroup,skillSet,itemSet,weaponSet,
-  primaryAscendancy:spec.primaryAscendancy,nodes:spec.nodes.map(n=>[n,modes.get(n)??0]),masteries:spec.masteries,groups,
-  inventory:sorted(inventory),equipped:Object.fromEntries([...equipped].sort((a,b)=>a[0].localeCompare(b[0])))}};
+ // Native tree selection is an ordinal; skill/item selections are IDs.
+ // Parse and bound all declarations, but claim semantic parity only for the
+ // active spec, active skill/item sets and the exact loaded set catalog.
+ spec=specs[decoded.expected.activeSpec-1];
+ itemSet=itemSets.get(itemSetId);skillSet=skillSets.get(skillSetId);
+ if(!spec)unsupported('TREE');
+ if(!seenItems||!itemSet||itemSet.weaponSet!==weaponSet)unsupported('ITEM');
+ const groups=skillSet?.groups;
+ if(!groups||!mainGroup||!groups[mainGroup-1]?.gems.length)unsupported('GEM');
+ for(const s of specs){
+  const allocated=new Set(s.nodes);
+  if([...s.modes.keys()].some(n=>!allocated.has(n))||
+   s.masteries.some(([n])=>!allocated.has(n)))unsupported('TREE');
+ }
+ for(const s of itemSets.values())if([...s.equipped.values()].some(n=>!inventory.has(n)))unsupported('ITEM');
+ const setCatalog={specCount:specs.length,skillSetIds:[...skillSets.keys()],itemSetIds:[...itemSets.keys()]};
+ return {...decoded,declarations:{mainGroup,skillSet:skillSetId,itemSet:itemSetId,weaponSet,setCatalog,
+  primaryAscendancy:spec.primaryAscendancy,nodes:spec.nodes.map(n=>[n,spec.modes.get(n)??0]),masteries:spec.masteries,groups,
+  inventory:sorted(inventory),equipped:Object.fromEntries([...itemSet.equipped].sort((a,b)=>a[0].localeCompare(b[0])))}};
 }
 // Auxiliary native identities only, not user-supplied labels or raw item text.
 export function readNativeIdentityRecord(stdout,kind='actual'){
@@ -142,7 +164,7 @@ export function readNativeIdentityRecord(stdout,kind='actual'){
  if(rows.length!==1||!rows[0].startsWith(marker)||Buffer.byteLength(rows[0])>256*1024)mismatch();
  let wire;
  try{wire=JSON.parse(rows[0].slice(marker.length));}catch{mismatch();}
- if(!Array.isArray(wire)||wire.length!==2||!Array.isArray(wire[0])||wire[0].length>4096||
+ if(!Array.isArray(wire)||wire.length!==3||!Array.isArray(wire[0])||wire[0].length>4096||
   !Array.isArray(wire[1])||wire[1].length>128)mismatch();
  const nativeId=x=>x===null||(typeof x==='string'&&/^[A-Za-z0-9_./:-]{1,120}$/.test(x));
  let previous=0;
@@ -153,14 +175,19 @@ export function readNativeIdentityRecord(stdout,kind='actual'){
   if(!Array.isArray(g)||g.length!==2||typeof g[0]!=='boolean'||!Array.isArray(g[1])||g[1].length>32)mismatch();
   for(const pair of g[1])if(!Array.isArray(pair)||pair.length!==2||!pair.every(nativeId))mismatch();
  }
- return {inventory:wire[0],groups:wire[1]};
+ const catalog=wire[2];
+ const validList=values=>Array.isArray(values)&&values.length>=1&&values.length<=30&&
+  values.every(n=>Number.isSafeInteger(n)&&n>=1&&n<=2147483647)&&new Set(values).size===values.length;
+ if(!Array.isArray(catalog)||catalog.length!==3||!Number.isInteger(catalog[0])||
+  catalog[0]<1||catalog[0]>30||!validList(catalog[1])||!validList(catalog[2]))mismatch('SELECTION');
+ return {inventory:wire[0],groups:wire[1],setCatalog:{specCount:catalog[0],skillSetIds:catalog[1],itemSetIds:catalog[2]}};
 }
 export function verifyNativeDeclarations(expected,observation,structure,native){
  const c=observation?.context;
  const value=k=>c?.[k]?.status==='OBSERVED'?c[k].value:null;
  if(value('mainGroup')!==expected.mainGroup||value('itemSet')!==expected.itemSet||
   value('weaponSet')!==expected.weaponSet||structure.activeSkillSet!==expected.skillSet||
-  structure.omittedOccupiedSlots!==0)mismatch('SELECTION');
+  structure.omittedOccupiedSlots!==0||!isDeepStrictEqual(native.setCatalog,expected.setCatalog))mismatch('SELECTION');
  // Native Save includes all non-free/non-granted allocated nodes; the initial
  // profile explicitly refuses any free/granted state rather than dropping it.
  if(value('primaryAscendancy')!==expected.primaryAscendancy||

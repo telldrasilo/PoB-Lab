@@ -6,7 +6,8 @@ import {decodeNativeDeclarations,verifyNativeDeclarations,readNativeIdentityReco
 import {makeNativeNegative} from './native-negative-fixtures.mjs';
 const xml='<PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1" ascendancyInternalId="" secondaryAscendClassId="0" nodes="54447,4739"><WeaponSet2 nodes="4739"/><Sockets/><Overrides><AttributeOverride strNodes="" dexNodes="" intNodes=""/></Overrides></Spec></Tree><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="nil"><Gem skillId="SparkPlayer" gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark" level="2" quality="0" enabled="true"/></Skill></SkillSet></Skills><Items activeItemSet="1" useSecondWeaponSet="false"><Item id="1">synthetic item</Item><Item id="2">synthetic unequipped item</Item><ItemSet id="1" useSecondWeaponSet="false"><Slot name="Amulet" itemId="1"/><Slot name="Ring 1" itemId="0"/></ItemSet></Items></PathOfBuilding2>';
 const parsed=()=>decodeNativeDeclarations(xml,'xml').declarations;
-const native={inventory:[1,2],groups:[[false,[['Metadata/Items/Gems/SkillGemSpark','Spark']]]]};
+const native={inventory:[1,2],groups:[[false,[['Metadata/Items/Gems/SkillGemSpark','Spark']]]],
+ setCatalog:{specCount:1,skillSetIds:[1],itemSetIds:[1]}};
 const observation={context:Object.fromEntries(Object.entries({mainGroup:1,itemSet:1,weaponSet:1,primaryAscendancy:'NONE'}).map(([k,value])=>[k,{status:'OBSERVED',value}]))};
 const structure={activeSkillSet:1,omittedOccupiedSlots:0,tree:{allocatedNodes:[{nodeId:4739,mode:2},{nodeId:54447,mode:0}],masterySelections:[]},
  equipped:[{slot:'Amulet',itemId:1,base:'Bloodstone Amulet',type:'Amulet'}],
@@ -55,10 +56,12 @@ test('primary ascendancy declarations must match actual class-local readback; re
 });
 test('strict auxiliary record bounds and identity types',()=>{
  const marker='POB2_DECLARATIONS_V1\t';
- const row=marker+JSON.stringify([native.inventory,native.groups]);
+ const row=marker+JSON.stringify([native.inventory,native.groups,[1,[1],[1]]]);
  assert.deepEqual(readNativeIdentityRecord(row),native);
- for(const v of ['',row+'\n'+row,marker+'[[2,1],[]]',marker+'[[1,1],[]]',
-  marker+'[[],[[false,[[{},null]]]]]',marker+'[[],[[false,[[null,"invalid space"]]]]]'])
+ for(const v of ['',row+'\n'+row,marker+'[[2,1],[],[1,[1],[1]]]',marker+'[[1,1],[],[1,[1],[1]]]',
+  marker+'[[],[[false,[[{},null]]]],[1,[1],[1]]]',marker+'[[],[[false,[[null,"invalid space"]]]],[1,[1],[1]]]',
+  marker+'[[],[],[1,[1,1],[1]]]',marker+'[[],[],[0,[1],[1]]]',marker+'[[],[],[1,[],[1]]]',
+  marker+'[[],[],[1,[1],[0]]]','POB2_DECLARATIONS_V1\t[[],[]]'])
   assert.throws(()=>readNativeIdentityRecord(v),/POB2_IMPORT_STRUCTURE_MISMATCH/);
 });
 
@@ -78,4 +81,38 @@ test('fixed negative fixture transformations change only the designated native d
   assert.throws(()=>verifyNativeDeclarations(expected,observation,structure,native),
    e=>e.message==='POB2_IMPORT_STRUCTURE_MISMATCH'&&e.component===component);
  }
+});
+
+test('multiple sets preserve declared catalog order, active ordinal and distinct native IDs',()=>{
+ const spec=xml.match(/<Spec\b[^>]*>[\s\S]*?<\/Spec>/)[0];
+ const skills=xml.match(/<SkillSet\b[^>]*>[\s\S]*?<\/SkillSet>/)[0];
+ const items=xml.match(/<ItemSet\b[^>]*>[\s\S]*?<\/ItemSet>/)[0];
+ const multi=xml.replace(spec,spec+spec.replace('54447,4739','54447').replace('<WeaponSet2 nodes="4739"/>',''))
+  .replace(skills,skills+skills.replace('id="1"','id="7"').replace('level="2"','level="3"'))
+  .replace(items,items+items.replace('id="1"','id="9"').replace('itemId="1"','itemId="2"'))
+  .replace('activeSpec="1"','activeSpec="2"').replace('activeSkillSet="1"','activeSkillSet="7"')
+  .replace('activeItemSet="1"','activeItemSet="9"');
+ const e=decodeNativeDeclarations(multi,'xml');
+ assert.equal(e.expected.activeSpec,2);
+ assert.deepEqual(e.declarations.setCatalog,{specCount:2,skillSetIds:[1,7],itemSetIds:[1,9]});
+ assert.deepEqual(e.declarations.nodes,[[54447,0]]);
+ assert.equal(e.declarations.groups[0].gems[0].level,3);
+ assert.deepEqual(e.declarations.equipped,{Amulet:2});
+ const o=structuredClone(observation),s=structuredClone(structure),n=structuredClone(native);
+ o.context.itemSet.value=9;s.activeSkillSet=7;s.tree.allocatedNodes.shift();
+ s.skillGroups[0].gems[0].level=3;s.equipped[0].itemId=2;
+ n.setCatalog=e.declarations.setCatalog;
+ assert.equal(verifyNativeDeclarations(e.declarations,o,s,n),'VERIFIED_NATIVE_ACTIVE_SUBSET');
+ for(const catalog of [{...n.setCatalog,specCount:1},{...n.setCatalog,skillSetIds:[7,1]},
+  {...n.setCatalog,itemSetIds:[1]}]){
+  assert.throws(()=>verifyNativeDeclarations(e.declarations,o,s,{...n,setCatalog:catalog}),err=>
+   err.message==='POB2_IMPORT_STRUCTURE_MISMATCH'&&err.component==='SELECTION');
+ }
+ for(const bad of [multi.replace('activeSkillSet="7"','activeSkillSet="8"'),
+  multi.replace('activeItemSet="9"','activeItemSet="8"'),multi.replace('<SkillSet id="7"','<SkillSet id="1"'),
+  multi.replace('<ItemSet id="9"','<ItemSet id="1"'),multi.replace('itemId="1"','itemId="99"'),
+  multi.replace('<WeaponSet2 nodes="4739"/>','<WeaponSet2 nodes="999"/>')]){
+  assert.throws(()=>decodeNativeDeclarations(bad,'xml'),/POB2_NATIVE_STRUCTURE_UNSUPPORTED/);
+ }
+ assert.throws(()=>decodeNativeDeclarations(multi.replace('activeSpec="2"','activeSpec="3"'),'xml'),/INVALID_POB2_IMPORT/);
 });
