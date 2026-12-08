@@ -444,3 +444,8 @@ Observed predecessor `a60d9c5627e8496e5e5051330bd6e3f034a3dc84`, job `3347fba1-1
 ## PoE 2 practical-use checkpoint — fixed-public CI opt-in candidate (2026-12-08)
 
 Exact operator runner predecessor `5435843f91de6d9e87574a84dc8fa30ed48ac22b`, offline job `c9a2430f-048f-4695-81af-1c8eae9ad2f4` PASS unit-complete exit0 (15.025s). Prepared separate fixed recipe through existing infrastructure; disabled default, no installed change. Exact offline UNIT for successor required. Current live scope still synthetic only. See docs/POE2_PUBLIC_CI_ACTIVATION.md. Next: verify exact offline job, then obtain separate approval of coordinated guest/gateway opt-in (no installation via CI), verify enrollment and run fixed public recipe. Public engine/WIN/GUI/LIVE/1.0/full REIMPORT unqualified. PoE1/main unaffected.
+
+
+### Exact source preparation acceptance
+
+`fe7274ded06eee6508fbfc5359d535227ef4e446`, local offline job `c2be16fa-2662-4469-b29c-5b74f14bec46`: PASS VERIFIED_STAGES, unit-complete, exit 0 (15.956s). New fixed public receipt, queue, host opt-in/transport, fixture digest and Bash syntax tests included. [Issue evidence](https://github.com/telldrasilo/PoB-Lab/issues/44#issuecomment-7529396991). Current installed CI is idle and still exposes only linux-offline and linux-poe2-engine; no public engine run, host/guest update, configuration or deployment. Next action: separate approval of coordinated opt-in activation; preserve previous accepted synthetic gate. This documentation-only checkpoint does not alter the accepted source, permissions or deployment state.

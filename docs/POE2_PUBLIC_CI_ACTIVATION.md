@@ -22,3 +22,8 @@ Verify existing probe, three CI tool names and status before dispatch; no arbitr
 ## Acceptance criteria for source preparation
 
 Exact new public receipt vs old synthetic receipts, exact fixture digests, duplicate/missing/wrong-case/wrong-pin/wrong-revision and private extra field refusal, explicit missing vs zero, known failure vs uncertainty, disabled-by-default adapter and host preflight, no extra caller fields, idempotent queue, old tests unchanged. Linux offline CI must pass; actual guest/host activation and real public engine are separate, NOT RUN until authorized. No production release or deployment approval from this document.
+
+
+### Exact source preparation acceptance
+
+`fe7274ded06eee6508fbfc5359d535227ef4e446`, local offline job `c2be16fa-2662-4469-b29c-5b74f14bec46`: PASS VERIFIED_STAGES, unit-complete, exit 0 (15.956s). New fixed public receipt, queue, host opt-in/transport, fixture digest and Bash syntax tests included. [Issue evidence](https://github.com/telldrasilo/PoB-Lab/issues/44#issuecomment-7529396991). Current installed CI is idle and still exposes only linux-offline and linux-poe2-engine; no public engine run, host/guest update, configuration or deployment. Next action: separate approval of coordinated opt-in activation; preserve previous accepted synthetic gate. This documentation-only checkpoint does not alter the accepted source, permissions or deployment state.
