@@ -9,7 +9,7 @@
   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-readonly-mcp.ps1
 #>
 [CmdletBinding()]
-param([string]$BuildsDir = '',[int]$Port = 8765,[switch]$EnableExperiments,[switch]$EnableImports)
+param([string]$BuildsDir = '',[int]$Port = 8765,[switch]$EnableExperiments,[switch]$EnableImports,[switch]$EnableLocalCi)
 $ErrorActionPreference = 'Stop'
 $project=Split-Path -Parent $PSScriptRoot
 if($Port -lt 1024 -or $Port -gt 65535){throw 'Invalid local-only port'}
@@ -84,6 +84,7 @@ $env:POBLAB_READONLY_MODE='true'
 # Explicit process-local opt-in; normal launcher remains read-only.
 $env:POBLAB_ENABLE_EXPERIMENTS=if($EnableExperiments){'true'}else{'false'}
 $env:POBLAB_ENABLE_IMPORTS=if($EnableImports){'true'}else{'false'}
+$env:POBLAB_ENABLE_LOCAL_CI=if($EnableLocalCi){'true'}else{'false'}
 $env:POBLAB_BUILDS_DIR=$BuildsDir
 $env:POBLAB_UPSTREAM_ROOT=$upstream
 $env:POB_PATH=Join-Path $engine 'src'
@@ -102,6 +103,7 @@ Remove-Item Env:\POB_ARGS -ErrorAction SilentlyContinue
 Write-Host '=== PoB Lab secure read-only MCP ==='
 Write-Host "Loopback endpoint: http://127.0.0.1:$Port/mcp"
 Write-Host 'MCP tools: pob_status, pob_list_builds, pob_inspect_build'
+if($EnableLocalCi){Write-Host 'Local PoE2 CI ENABLED (fixed research recipe, no deployment).'}
 if($EnableImports){Write-Host 'Offline supplied build import ENABLED (pob_import_build); no saving or URLs.'}
 if($EnableExperiments){Write-Host 'Isolated experiments ENABLED; source writes and raw XML export DISABLED.'}else{Write-Host 'Simulations, item mutations and raw XML export are DISABLED.'}
 Write-Host 'Authentication secret remains local in workspace\secrets (ignored by Git).'

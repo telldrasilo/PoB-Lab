@@ -8,6 +8,15 @@ import {Lab} from './lab.mjs';
 import {MAX_IMPORT_INPUT_BYTES} from './import-build.mjs';
 import {querySchema,validateQuery} from './research.mjs';
 import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
+import {createLocalCi,validRevision,validJobId} from './local-ci.mjs';
+import {createSshExecutor} from './local-ci-ssh.mjs';
+
+const ciTools=[
+  {name:'pob_ci_submit',description:'Run the fixed PoE2 Linux research recipe on the current exact research branch revision. Returns a job ID; does not deploy or access owner builds.',
+    annotations:{readOnlyHint:false,destructiveHint:false},inputSchema:{type:'object',properties:{revision:{type:'string',pattern:'^[a-f0-9]{40}$'}},required:['revision'],additionalProperties:false}},
+  {name:'pob_ci_status',description:'Read the status of the last local PoE2 CI job.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
+  {name:'pob_ci_result',description:'Read the compact result of the last local PoE2 CI job by ID.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['job_id'],additionalProperties:false}}
+];
 
 export const tools=[
   {name:'pob_status',description:'Read-only PoB Lab readiness and known limitations (no calculation).',
@@ -31,7 +40,7 @@ export const MAX_ACTIVE_RPC=8;
 export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
-  importsEnabled=false,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
+  importsEnabled=false,localCi=null,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
      !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
     throw Error('INVALID_RPC_LIMITS');
@@ -40,7 +49,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       input:{type:'string',minLength:1,maxLength:MAX_IMPORT_INPUT_BYTES},format:{enum:['xml','code']},query:querySchema,
       ...(experimentsEnabled?{changes:experimentTool.inputSchema.properties.changes}:{})
     },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{})}};
-  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[])];
+  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[])];
   let activeRpc=0;
   return async(req,res)=>{
     let admitted=false;
@@ -110,7 +119,11 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         return err(-32602,'INVALID_TOOL_PARAMETERS_ENVELOPE');
       const {name}=msg.params, args=msg.params.arguments??{};
       if(!activeTools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
-      if(name==='pob_status'||name==='pob_list_builds'){
+      if(name==='pob_ci_submit'){
+        if(!noExtra(args,['revision'])||!validRevision(args.revision))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='pob_ci_result'){
+        if(!noExtra(args,['job_id'])||!validJobId(args.job_id))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='pob_status'||name==='pob_list_builds'||name==='pob_ci_status'){
         if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_import_build'){
         if(!noExtra(args,experimentsEnabled?['input','format','query','changes']:['input','format','query'])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
@@ -123,7 +136,10 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       }
       try{
         let result;
-        if(name==='pob_status')result=lab.status();
+        if(name==='pob_ci_submit')result=localCi.submit(args.revision);
+        else if(name==='pob_ci_status')result=localCi.status();
+        else if(name==='pob_ci_result')result=localCi.result(args.job_id);
+        else if(name==='pob_status')result=lab.status();
         else if(name==='pob_list_builds')result={builds:await lab.list()};
         else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
         else if(name==='pob_import_build')result=await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
@@ -164,11 +180,12 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const port=Number(process.env.POBLAB_PORT||8765);
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
+  const localCi=process.env.POBLAB_ENABLE_LOCAL_CI==='true'?createLocalCi(createSshExecutor()):null;
   // Bound incomplete headers and bodies at the actual loopback server too.
   // requestTimeout covers reception, not the duration of a PoB calculation.
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
-    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled
+    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));

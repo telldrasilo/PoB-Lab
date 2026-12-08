@@ -14,7 +14,8 @@ param(
   [string]$BridgeScript = 'D:\Graphite\plot-architect\site\scripts\mcp-local-stdio.mjs',
   [int]$Port = 8765,
   [switch]$EnableExperiments,
-  [switch]$EnableImports
+  [switch]$EnableImports,
+  [switch]$EnableLocalCi
 )
 $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
@@ -53,7 +54,7 @@ try {
   $result=Invoke-RestMethod -Uri $url -Method Post -ContentType 'application/json' -Headers @{Authorization=$tokenLine} -Body $payload -TimeoutSec 10 -ErrorAction Stop
   $names=@($result.result.tools | ForEach-Object {$_.name})
   . (Join-Path $PSScriptRoot 'lib\tunnel-tool-catalog.ps1')
-  $expected=Assert-PobTunnelToolCatalog -Names $names -EnableExperiments:$EnableExperiments -EnableImports:$EnableImports
+  $expected=Assert-PobTunnelToolCatalog -Names $names -EnableExperiments:$EnableExperiments -EnableImports:$EnableImports -EnableLocalCi:$EnableLocalCi
 }catch{
   throw 'PoB loopback MCP preflight failed; confirm read-only server is running'
 }

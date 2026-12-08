@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {createHandler} from '../src/server.mjs';
+import {createLocalCi} from '../src/local-ci.mjs';
+test('authenticated local CI is opt-in; strict arguments and existing tools retained',async t=>{
+  const token='x'.repeat(32),revision='a'.repeat(40);
+  const ci=createLocalCi(async sha=>'POB_CI_RESULT\t'+sha+'\tunit\t1');
+  const server=http.createServer(createHandler({lab:{status:()=>({ok:true})},token,experimentsEnabled:true,importsEnabled:true,localCi:ci}));
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  t.after(()=>{server.closeAllConnections();server.close();});
+  const call=async(method,params,auth=true)=>{
+    const response=await fetch('http://127.0.0.1:'+server.address().port+'/mcp',{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+    return {status:response.status,body:await response.json()};
+  };
+  const list=await call('tools/list',{});
+  assert.deepEqual(list.body.result.tools.map(t=>t.name),['pob_status','pob_list_builds','pob_inspect_build','pob_simulate','pob_import_build','pob_ci_submit','pob_ci_status','pob_ci_result']);
+  assert.equal(list.body.result.tools.at(-3).annotations.readOnlyHint,false);
+  assert.equal((await call('tools/call',{name:'pob_ci_submit',arguments:{revision}},false)).status,401);
+  assert.equal((await call('tools/call',{name:'pob_ci_submit',arguments:{revision,command:'id'}})).body.error.code,-32602);
+  assert.equal((await call('tools/call',{name:'pob_ci_submit',arguments:{revision:'main'}})).body.error.code,-32602);
+  const result=await call('tools/call',{name:'pob_ci_submit',arguments:{revision}});
+  const job=JSON.parse(result.body.result.content[0].text);
+  assert.equal(job.state,'RUNNING');
+  const status=JSON.parse((await call('tools/call',{name:'pob_ci_result',arguments:{job_id:job.jobId}})).body.result.content[0].text);
+  assert.equal(status.state,'FAIL');assert.equal(status.stage,'unit');
+  const base=http.createServer(createHandler({lab:{},token}));
+  await new Promise(r=>base.listen(0,'127.0.0.1',r));
+  t.after(()=>{base.closeAllConnections();base.close();});
+  const disabled=await fetch('http://127.0.0.1:'+base.address().port+'/mcp',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})});
+  assert.equal((await disabled.json()).result.tools.length,3);
+});

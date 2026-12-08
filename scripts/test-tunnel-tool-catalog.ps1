@@ -26,4 +26,20 @@ foreach($experiments in @($false,$true)){
   }
 }
 Expect-Rejection @('pob_status,pob_list_builds','pob_inspect_build') $false $false
+$ci=@('pob_ci_submit','pob_ci_status','pob_ci_result')
+foreach($experiments in @($false,$true)){
+  foreach($imports in @($false,$true)){
+    $names=@($base)
+    if($experiments){$names+='pob_simulate'}
+    if($imports){$names+='pob_import_build'}
+    Expect-Rejection ($names+$ci) $experiments $imports
+    $expected=$names+$ci
+    $actual=Assert-PobTunnelToolCatalog -Names $expected -EnableExperiments:$experiments -EnableImports:$imports -EnableLocalCi
+    if($actual -cne ($expected -join ',')){throw 'CI catalog not accepted'}
+    $rejected=$false
+    try{Assert-PobTunnelToolCatalog -Names $names -EnableExperiments:$experiments -EnableImports:$imports -EnableLocalCi | Out-Null}
+    catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
+    if(-not $rejected){throw 'Missing CI tools accepted'}
+  }
+}
 Write-Host 'WINDOWS_TUNNEL_EXACT_CATALOG_MATRIX_PASSED'
