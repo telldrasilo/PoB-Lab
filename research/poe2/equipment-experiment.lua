@@ -9,13 +9,16 @@ end
 local function finite(n)
   return type(n)=="number" and n==n and math.abs(n)<math.huge
 end
-local function normalWeapon(item,tab)
+local function weaponShape(item,tab)
   return item and item.base and item.base.tags.twohand and item.base.tags.two_hand_weapon
-    and item.base.weapon and item.rarity=="NORMAL" and item:GetPrimarySlot()=="Weapon 1"
+    and item.base.weapon and item:GetPrimarySlot()=="Weapon 1"
     and item.weaponData and item.weaponData[1] and item.weaponData[1].type==item.base.type
-    and #item.explicitModLines==0 and #item.runeModLines==0 and #item.enchantModLines==0
+    and #item.runeModLines==0 and #item.enchantModLines==0
     and #item.buffModLines==0 and (item.jewelSocketCount or 0)==0
     and tab:IsItemValidForSlot(item,"Weapon 1")
+end
+local function normalWeapon(item,tab)
+  return weaponShape(item,tab) and item.rarity=="NORMAL" and #item.explicitModLines==0
 end
 -- Build from actual pinned base data, never from caller-supplied item text.
 -- A single native implicit line with at most one integer range is supported.
@@ -74,10 +77,17 @@ end
 function M.run(b,wire,operations,observation,structure)
   assert(type(wire)=="string" and #wire<=512,"R2_UNEXPECTED_FIXTURE")
   local plan,pos,err=json.decode(wire,1,json.null)
-  assert(not err and type(plan)=="table" and (#plan==2 or #plan==5) and pos==#wire+1,
+  assert(not err and type(plan)=="table" and (#plan==2 or #plan==5 or #plan==10) and pos==#wire+1,
     "R2_UNEXPECTED_FIXTURE")
-  local creating=#plan==5
-  local oldId,newId,baseName,quality,roll=unpack(plan)
+  local crafting=#plan==10
+  local creating=#plan>=5
+  local oldId,newId,baseName,quality,roll,ilvl,prefixId,prefixValue,suffixId,suffixValue=unpack(plan)
+  local rare,affixPlan
+  if crafting then rare=dofile(assert(arg[0]:match("^(.*[/\\])")).."rare-weapon.lua") end
+  local function candidateValid(item,tab)
+    if not crafting then return normalWeapon(item,tab) end
+    return weaponShape(item,tab) and item.rarity=="RARE" and #item.explicitModLines==2
+  end
   assert(id(oldId) and id(newId) and oldId~=newId,"R2_UNEXPECTED_FIXTURE")
   local tab=b.itemsTab
   local set=tab.activeItemSet
@@ -111,7 +121,7 @@ function M.run(b,wire,operations,observation,structure)
       for _, row in ipairs(observed) do
         if row[1]==newId then
           newCount=newCount+1
-          assert(row[2]==baseName and row[3]==original.base.type and row[4]=="NORMAL"
+          assert(row[2]==baseName and row[3]==original.base.type and row[4]==(crafting and "RARE" or "NORMAL")
             and row[5]==quality,"R2_ITEM_READBACK")
         else filtered[#filtered+1]=row end
       end
@@ -142,7 +152,11 @@ function M.run(b,wire,operations,observation,structure)
       assert(equipped.selItemId~=newId,"R2_ITEM_SLOT")
     end
     if creating then candidate=createWeapon(b,tab,baseName,quality,roll) end
-    assert(normalWeapon(original,tab) and normalWeapon(candidate,tab)
+    if crafting then
+      affixPlan=rare.plan(candidate,ilvl,prefixId,prefixValue,suffixId,suffixValue)
+      rare.craft(candidate,affixPlan)
+    end
+    assert(normalWeapon(original,tab) and candidateValid(candidate,tab)
       and original.base.type==candidate.base.type,"R2_ITEM_SLOT")
     local skill=actor.mainSkill
     local group=b.skillsTab.socketGroupList[b.mainSocketGroup]
@@ -158,7 +172,8 @@ function M.run(b,wire,operations,observation,structure)
     local rejected=tostring(reason):match(": (R2_[A-Z_]+)$")
     assert((rejected=="R2_ITEM_SLOT" or rejected=="R2_ITEM_REQUIREMENT"
       or rejected=="R2_ITEM_REQUIREMENT_UNKNOWN" or (creating and
-      (rejected=="R2_ITEM_BASE" or rejected=="R2_ITEM_IMPLICIT")))
+      (rejected=="R2_ITEM_BASE" or rejected=="R2_ITEM_IMPLICIT" or
+       (crafting and rejected=="R2_ITEM_AFFIX"))))
       and before==observation.key(observation.capture(b))
       and structuralBefore==structure.encode(structure.capture(b)),"R2_EXPECTED_REJECTION")
     sameInventory()
@@ -173,7 +188,7 @@ function M.run(b,wire,operations,observation,structure)
     tab:AddItem(candidate,true)
     assert(candidate.id==newId and tab.items[newId]==candidate,"R2_ITEM_READBACK")
     -- AddItem rebuilds mod lists. Recheck parsed identity and implicit after it.
-    assert(normalWeapon(candidate,tab) and candidate.baseName==baseName and candidate.quality==quality
+    assert(candidateValid(candidate,tab) and candidate.baseName==baseName and candidate.quality==quality
       and candidate.raw==candidateRaw and #candidate.implicitModLines==(implicitBefore and 1 or 0),
       "R2_ITEM_READBACK")
     if implicitBefore then
@@ -197,6 +212,7 @@ function M.run(b,wire,operations,observation,structure)
   -- Post-write failures abort the whole isolated request, never a clean refusal.
   requirements(b,candidate)
   sameInventory(creating)
-  return "APPLIED","NONE"
+  local proof=crafting and rare.verify(candidate,affixPlan) or nil
+  return "APPLIED","NONE",proof
 end
 return M

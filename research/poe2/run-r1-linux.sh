@@ -89,7 +89,7 @@ done
 # Separate fresh managed inspection processes for the original R2 and a
 # controlled before/after attack pair. The trusted supervisor selects fixed
 # synthetic fixtures, never an external path or arbitrary command.
-for fixture in r2 weak strong bad-node bad-variant bad-item gem-level gem-illegal passive-allocate passive-refund passive-refuse equipment-replace equipment-illegal new-weapon new-weapon-roll new-weapon-requirement; do
+for fixture in r2 weak strong bad-node bad-variant bad-item gem-level gem-illegal passive-allocate passive-refund passive-refuse equipment-replace equipment-illegal new-weapon new-weapon-roll new-weapon-requirement rare-weapon rare-weapon-roll rare-weapon-ilvl; do
   stage="$work/inspect"
   mkdir "$stage"
   git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
@@ -101,7 +101,7 @@ for fixture in r2 weak strong bad-node bad-variant bad-item gem-level gem-illega
   elif [[ $fixture == bad-* ]]; then source="$work/$fixture-synthetic.xml"
   elif [[ $fixture == equipment-replace ]]; then source="$work/compare-strong.xml"
   elif [[ $fixture == equipment-illegal ]]; then source="$work/equipment-illegal.xml"
-  elif [[ $fixture == new-weapon* ]]; then source="$work/compare-weak.xml"
+  elif [[ $fixture == new-weapon* || $fixture == rare-weapon* ]]; then source="$work/compare-weak.xml"
   else source="$work/compare-$fixture.xml"; fi
   cmp -- "$source" "$stage/src/pob2-inspect.xml"
   git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }

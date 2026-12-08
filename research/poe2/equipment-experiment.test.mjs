@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareEquipmentExperiment,verifyEquipmentExperiment,prepareNewWeaponExperiment,verifyNewWeaponExperiment} from './equipment-experiment.mjs';
+import {prepareEquipmentExperiment,verifyEquipmentExperiment,prepareNewWeaponExperiment,verifyNewWeaponExperiment,prepareRareWeaponExperiment,readRareWeaponProof} from './equipment-experiment.mjs';
 import {readExperimentOutcome} from './experiment-result.mjs';
 import {readInventoryRecord,verifyInventory} from './structure-result.mjs';
 import {OBSERVATION_FIELDS,OBSERVATION_CONTEXT_FIELDS} from './inspection-result.mjs';
@@ -95,4 +95,39 @@ test('new weapon requires exactly one new identity and exact new occupied slot',
  assert.equal(verifyNewWeaponExperiment(p,before,structuredClone(before),rejected).status,'REJECTED');
  assert.throws(()=>verifyNewWeaponExperiment(p,before,after,rejected),/POB2_EXPERIMENT_MISMATCH/);
  assert.throws(()=>readExperimentOutcome('POB2_EXPERIMENT_V1\tREJECTED\tR2_ITEM_IMPLICIT','equip_inventory_item'),/POB2_EXPERIMENT_MISMATCH/);
+});
+
+const rareOperation={...newOperation,type:'add_equip_rare_weapon',baseName:'Oak Greathammer',
+ implicitRoll:30,itemLevel:20,prefix:{modId:'LocalIncreasedPhysicalDamagePercent1',value:49},
+ suffix:{modId:'LocalIncreasedAttackSpeed1',value:7}};
+test('rare weapon requires exact bounded native affix IDs, rolls and item level',()=>{
+ const p=prepareRareWeaponExperiment(declarations,rareOperation);
+ assert.deepEqual(p.wire,[2,3,'Oak Greathammer',20,30,20,
+  'LocalIncreasedPhysicalDamagePercent1',49,'LocalIncreasedAttackSpeed1',7]);
+ assert.deepEqual(p.expected.inventory,[1,2,3]);
+ for(const op of [{...rareOperation,itemLevel:0},{...rareOperation,itemLevel:101},
+  {...rareOperation,prefix:{...rareOperation.prefix,value:1.5}},
+  {...rareOperation,prefix:{...rareOperation.prefix,modId:'LocalIncreasedPhysicalDamagePercentAndAccuracyRating1'}},
+  {...rareOperation,prefix:{...rareOperation.prefix,modId:'LocalIncreasedPhysicalDamagePercent1'+'_'.repeat(100)}},
+  {...rareOperation,suffix:rareOperation.prefix},{...rareOperation,prefix:{...rareOperation.prefix,line:'custom'}},
+  {...rareOperation,affixes:[]}])
+  assert.throws(()=>prepareRareWeaponExperiment(declarations,op),/POB2_EXPERIMENT_INVALID/);
+});
+test('rare result requires actual affix identity proof and exact added rare item',()=>{
+ const p=prepareRareWeaponExperiment(declarations,rareOperation),before=result(),after=structuredClone(before);
+ const item={...inventory[1],itemId:3,rarity:'RARE',requirements:{...inventory[1].requirements,level:1}};
+ after.inventory.push(item);after.structure.equipped[0]={slot:'Weapon 1',...item};
+ const row=[3,20,rareOperation.prefix.modId,49,rareOperation.suffix.modId,7,1,29,54,1.07];
+ const marker='POB2_WEAPON_AFFIX_V1\t';
+ const proof=readRareWeaponProof(marker+JSON.stringify(row),p,applied);
+ assert.equal(verifyNewWeaponExperiment(p,before,after,applied,proof).weaponAffixes.physicalMax,54);
+ for(const changed of [row.map((v,i)=>i===3?50:v),row.map((v,i)=>i===9?0:v),
+  row.map((v,i)=>i===7?55:v),row.slice(0,9)])
+  assert.throws(()=>readRareWeaponProof(marker+JSON.stringify(changed),p,applied),/POB2_EXPERIMENT_MISMATCH/);
+ assert.throws(()=>readRareWeaponProof('',p,applied),/POB2_EXPERIMENT_MISMATCH/);
+ assert.throws(()=>verifyNewWeaponExperiment(p,before,after,applied),/POB2_EXPERIMENT_MISMATCH/);
+ const rejected=readExperimentOutcome('POB2_EXPERIMENT_V1\tREJECTED\tR2_ITEM_AFFIX','add_equip_rare_weapon');
+ assert.equal(readRareWeaponProof('',p,rejected),null);
+ assert.equal(verifyNewWeaponExperiment(p,before,structuredClone(before),rejected).status,'REJECTED');
+ assert.throws(()=>readRareWeaponProof(marker+JSON.stringify(row),p,rejected),/POB2_EXPERIMENT_MISMATCH/);
 });

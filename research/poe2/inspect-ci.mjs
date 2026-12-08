@@ -17,8 +17,38 @@ const safeCodes=new Set(['POB2_EXPERIMENT_INVALID','POB2_EXPERIMENT_MISMATCH','R
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
- if(fixture.startsWith('new-weapon')){
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture.startsWith('rare-weapon')){
+  const baseline=JSON.parse(await readFile(join(work,'compare-weak-result.json'),'utf8'));
+  const strong=JSON.parse(await readFile(join(work,'compare-strong-result.json'),'utf8'));
+  const bytes=await readFile(join(work,'compare-weak.xml'));
+  const old=baseline.structure.equipped.find(e=>e.slot==='Weapon 1');
+  if(old?.base!=='Felled Greatclub'||baseline.inventory.length!==1)throw Error('R2_UNEXPECTED_FIXTURE');
+  const operation={type:'add_equip_rare_weapon',slot:'Weapon 1',expectedItemId:old.itemId,
+   baseName:'Oak Greathammer',quality:20,implicitRoll:30,itemLevel:fixture==='rare-weapon-ilvl'?7:20,
+   prefix:{modId:'LocalIncreasedPhysicalDamagePercent2',value:fixture==='rare-weapon-roll'?65:57},
+   suffix:{modId:'LocalIncreasedAttackSpeed2',value:9}};
+  const result=await experimentManaged(deflateSync(bytes).toString('base64url'),'code',
+   {work,parentNamespace,outerUid},operation);
+  if(!isDeepStrictEqual(result.before,baseline)||result.candidatePersistence!=='NOT_PERFORMED')
+   throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  if(fixture==='rare-weapon'){
+   const c=result.comparison,proof=result.weaponAffixes;
+   const val=(observation,name)=>observation.stats[name].status==='OBSERVED'?observation.stats[name].value:null;
+   if(result.status!=='APPLIED'||result.reason!==null||c.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||
+    !proof||proof.requiredLevel!==8||proof.physicalMin!==30||proof.physicalMax!==57||proof.attackRate!==1.09||
+    !(c.stats.TotalDPS.absolute>0)||!(c.stats.AverageDamage.absolute>0)||
+    !(val(result.after.observation,'TotalDPS')>val(strong.observation,'TotalDPS'))||
+    !(val(result.after.observation,'AverageDamage')>val(strong.observation,'AverageDamage'))||
+    !(val(result.after.observation,'Speed')>val(strong.observation,'Speed'))||
+    c.stats.Life.absolute!==0||c.stats.ManaCost.absolute!==0||
+    c.structure.nodes.length!==0||c.structure.skillGroups.length!==0||
+    c.structure.equipment.length!==1||c.structure.equipment[0].key!=='Weapon 1'||
+    c.structure.equipment[0].after?.rarity!=='RARE')throw Error('R2_ITEM_READBACK');
+  }else if(result.status!=='REJECTED'||result.reason!=='R2_ITEM_AFFIX'||
+    result.weaponAffixes!==null||!isDeepStrictEqual(result.before,result.after))throw Error('R2_EXPECTED_REJECTION');
+  console.log('POB2_MANAGED_RARE_WEAPON_PASS '+fixture);
+ }else if(fixture.startsWith('new-weapon')){
   const baseline=JSON.parse(await readFile(join(work,'compare-weak-result.json'),'utf8'));
   const strong=JSON.parse(await readFile(join(work,'compare-strong-result.json'),'utf8'));
   const bytes=await readFile(join(work,'compare-weak.xml'));

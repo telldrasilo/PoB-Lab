@@ -39,8 +39,9 @@ if wire then
   emit("POB2_INSPECT_EXPECTED_V1","POB2_STRUCTURE_EXPECTED_V1","POB2_DECLARATIONS_BEFORE_V1","POB2_INVENTORY_BEFORE_V1")
   local operations=dofile(scriptDir .. "r2-operations.lua")
   local experiment=dofile(scriptDir .. (gemWire and "gem-experiment.lua" or equipmentWire and "equipment-experiment.lua" or "passive-experiment.lua"))
-  local status,reason=experiment.run(build,wire,operations,observation,structure)
+  local status,reason,proof=experiment.run(build,wire,operations,observation,structure)
   io.write("POB2_EXPERIMENT_V1\t",status,"\t",reason,"\n")
+  if proof then io.write("POB2_WEAPON_AFFIX_V1\t",structure.encode(proof),"\n") end
 end
 phase("EVIDENCE")
 emit("POB2_INSPECT_V1","POB2_STRUCTURE_V1","POB2_DECLARATIONS_V1","POB2_INVENTORY_V1")

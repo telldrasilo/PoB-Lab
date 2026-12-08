@@ -14,6 +14,8 @@ function knownReason(type,reason){
  if(type==='equip_inventory_item')return ['R2_ITEM_SLOT','R2_ITEM_REQUIREMENT','R2_ITEM_REQUIREMENT_UNKNOWN'].includes(reason);
  if(type==='add_equip_weapon')return ['R2_ITEM_SLOT','R2_ITEM_REQUIREMENT','R2_ITEM_REQUIREMENT_UNKNOWN',
   'R2_ITEM_BASE','R2_ITEM_IMPLICIT'].includes(reason);
+ if(type==='add_equip_rare_weapon')return ['R2_ITEM_SLOT','R2_ITEM_REQUIREMENT','R2_ITEM_REQUIREMENT_UNKNOWN',
+  'R2_ITEM_BASE','R2_ITEM_IMPLICIT','R2_ITEM_AFFIX'].includes(reason);
  return false;
 }
 export function readExperimentOutcome(stdout,type='set_gem_level'){
@@ -31,7 +33,7 @@ export function finishExperiment(plan,before,after,outcome,checkApplied,checkInv
  if(before.sourceSha256!==after.sourceSha256||
   before.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET'||
   after.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET')mismatch();
- if(plan.operation.type==='add_equip_weapon'&&outcome.status==='APPLIED'){
+ if(['add_equip_weapon','add_equip_rare_weapon'].includes(plan.operation.type)&&outcome.status==='APPLIED'){
   if(typeof checkInventory!=='function')mismatch();
   checkInventory();
  }else if(!isDeepStrictEqual(before.inventory,after.inventory))mismatch();

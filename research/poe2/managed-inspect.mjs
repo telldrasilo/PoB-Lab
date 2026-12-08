@@ -15,7 +15,7 @@ import {runInspectionChild} from './inspect-process.mjs';
 import {prepareGemExperiment,verifyGemExperiment} from './gem-experiment.mjs';
 import {preparePassiveExperiment,verifyPassiveExperiment} from './passive-experiment.mjs';
 import {readExperimentOutcome} from './experiment-result.mjs';
-import {prepareEquipmentExperiment,verifyEquipmentExperiment,prepareNewWeaponExperiment,verifyNewWeaponExperiment} from './equipment-experiment.mjs';
+import {prepareEquipmentExperiment,verifyEquipmentExperiment,prepareNewWeaponExperiment,verifyNewWeaponExperiment,prepareRareWeaponExperiment,readRareWeaponProof} from './equipment-experiment.mjs';
 import {protectedReadFlags,sameFileSnapshot} from '../../src/file-identity.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const err=code=>Error(code);
@@ -86,9 +86,10 @@ export async function experimentManaged(input,format,environment,operation){
 async function managed(input,format,{work,parentNamespace,outerUid},operation){
  const prepared=decodeNativeDeclarations(input,format);
  const gemOperation=operation?.type==='set_gem_level';
- const newWeapon=operation?.type==='add_equip_weapon';
+ const rareWeapon=operation?.type==='add_equip_rare_weapon';
+ const newWeapon=operation?.type==='add_equip_weapon'||rareWeapon;
  const equipmentOperation=operation?.type==='equip_inventory_item'||newWeapon;
- const prepare=gemOperation?prepareGemExperiment:newWeapon?prepareNewWeaponExperiment:equipmentOperation?prepareEquipmentExperiment:preparePassiveExperiment;
+ const prepare=gemOperation?prepareGemExperiment:rareWeapon?prepareRareWeaponExperiment:newWeapon?prepareNewWeaponExperiment:equipmentOperation?prepareEquipmentExperiment:preparePassiveExperiment;
  const plan=operation===undefined?null:prepare(prepared.declarations,operation);
  const bytes=Buffer.from(prepared.xml,'utf8');
  await assertPrivateWork(work,parentNamespace,outerUid);
@@ -125,5 +126,6 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation){
  const before=read('expected',prepared.declarations);
  const outcome=readExperimentOutcome(stdout,plan.operation.type);
  const after=read('actual',outcome.status==='APPLIED'?plan.expected:prepared.declarations);
+ if(rareWeapon)return verifyNewWeaponExperiment(plan,before,after,outcome,readRareWeaponProof(stdout,plan,outcome));
  return (gemOperation?verifyGemExperiment:newWeapon?verifyNewWeaponExperiment:equipmentOperation?verifyEquipmentExperiment:verifyPassiveExperiment)(plan,before,after,outcome);
 }
