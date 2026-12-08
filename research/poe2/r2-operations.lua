@@ -138,24 +138,29 @@ local function passiveState(b)
   ready(b)
   local spec = b.spec
   assert(spec.allocMode == 0 and not b.characterLevelAutoMode
-    and integer(b.characterLevel, 1, 100), "R2_PASSIVE_CONTEXT")
+    and integer(b.characterLevel, 1, 100), "BUILD_NOT_READY: R2_PASSIVE_CONTEXT")
   local used, asc, secondary, sockets, ws1, ws2 = spec:CountAllocNodes()
   assert(asc == 0 and secondary == 0 and sockets == 0 and ws1 == 0 and ws2 == 0
-    and used <= b.characterLevel - 1 and next(spec.jewels) == nil
-    and next(spec.hashOverrides) == nil, "R2_PASSIVE_CONTEXT")
+    and used <= b.characterLevel - 1 and next(spec.hashOverrides) == nil,
+    "BUILD_NOT_READY: R2_PASSIVE_CONTEXT")
+  -- TreeTab:SetActiveSpec stores zero for empty jewel slots (and may leave
+  -- these entries after switching/reloading). An empty slot is not a jewel.
+  for _, itemId in pairs(spec.jewels) do
+    assert(itemId == 0, "BUILD_NOT_READY: R2_PASSIVE_CONTEXT")
+  end
   local state = {}
   for id, node in pairs(spec.allocNodes) do
     assert(node.id == id and node.alloc and (node.allocMode or 0) == 0
-      and (node.type == "ClassStart" or ordinary(spec, node)), "R2_PASSIVE_CONTEXT")
+      and (node.type == "ClassStart" or ordinary(spec, node)), "BUILD_NOT_READY: R2_PASSIVE_CONTEXT")
     state[id] = node.allocMode or 0
   end
   return spec, state, used
 end
 local function verifyPassiveState(b, expected, count)
   local _, actual, used = passiveState(b)
-  assert(used == count, "R2_PASSIVE_READBACK")
-  for id, mode in pairs(expected) do assert(actual[id] == mode, "R2_PASSIVE_READBACK") end
-  for id, mode in pairs(actual) do assert(expected[id] == mode, "R2_PASSIVE_READBACK") end
+  assert(used == count, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK")
+  for id, mode in pairs(expected) do assert(actual[id] == mode, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK") end
+  for id, mode in pairs(actual) do assert(expected[id] == mode, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK") end
 end
 local function singlePath(spec, node)
   if not ordinary(spec, node) or node.alloc or not node.path then return false end
@@ -171,11 +176,11 @@ local function singlePath(spec, node)
 end
 function M.allocateSinglePassive(b, nodeId)
   local spec, expected, used = passiveState(b)
-  assert(integer(nodeId, 1, 65535) and spec.nodes[nodeId], "R2_PASSIVE_ID")
+  assert(integer(nodeId, 1, 65535) and spec.nodes[nodeId], "INVALID_SYNTHETIC_XML: R2_PASSIVE_ID")
   local node = spec.nodes[nodeId]
-  assert(not node.alloc and singlePath(spec, node), "R2_PASSIVE_PATH")
+  assert(not node.alloc and singlePath(spec, node), "BUILD_NOT_READY: R2_PASSIVE_PATH")
   -- Deliberately conservative: only level-earned points, no quest credits.
-  assert(used < b.characterLevel - 1, "R2_PASSIVE_BUDGET")
+  assert(used < b.characterLevel - 1, "BUILD_NOT_READY: R2_PASSIVE_BUDGET")
   spec:AllocNode(node)
   spec:AddUndoState()
   recalculate(b)
@@ -184,10 +189,10 @@ function M.allocateSinglePassive(b, nodeId)
 end
 function M.refundSinglePassive(b, nodeId)
   local spec, expected, used = passiveState(b)
-  assert(integer(nodeId, 1, 65535) and spec.nodes[nodeId], "R2_PASSIVE_ID")
+  assert(integer(nodeId, 1, 65535) and spec.nodes[nodeId], "INVALID_SYNTHETIC_XML: R2_PASSIVE_ID")
   local node = spec.nodes[nodeId]
   assert(ordinary(spec, node) and node.alloc and expected[nodeId] == 0
-    and #node.depends == 1 and node.depends[1] == node, "R2_PASSIVE_DEPENDENTS")
+    and #node.depends == 1 and node.depends[1] == node, "BUILD_NOT_READY: R2_PASSIVE_DEPENDENTS")
   spec:DeallocNode(node)
   spec:AddUndoState()
   recalculate(b)
@@ -210,18 +215,18 @@ function M.findSparkPassive(b)
       end
     end
   end
-  return assert(candidate, "R2_PASSIVE_FIXTURE_UNAVAILABLE")
+  return assert(candidate, "BUILD_NOT_READY: R2_PASSIVE_FIXTURE_UNAVAILABLE")
 end
 function M.singleAllocatedPassive(b)
   local spec, state, used = passiveState(b)
-  assert(used == 1, "R2_PASSIVE_READBACK")
+  assert(used == 1, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK")
   local id
   for allocated in pairs(state) do
     if spec.nodes[allocated].type ~= "ClassStart" then
-      assert(not id, "R2_PASSIVE_READBACK")
+      assert(not id, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK")
       id = allocated
     end
   end
-  return assert(id, "R2_PASSIVE_READBACK")
+  return assert(id, "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_READBACK")
 end
 return M

@@ -268,19 +268,19 @@ for id, node in pairs(build.spec.nodes) do
     if not distantId or id < distantId then distantId = id end
   end
 end
-assert(distantId, "R2_PASSIVE_FIXTURE_UNAVAILABLE")
+assert(distantId, "BUILD_NOT_READY: R2_PASSIVE_FIXTURE_UNAVAILABLE")
 rejectPassive("R2_PASSIVE_PATH", function() operations.allocateSinglePassive(build, distantId) end)
 operations.allocateSinglePassive(build, passiveId)
 assert(operations.singleAllocatedPassive(build) == passiveId
-  and build.calcsTab.mainOutput.TotalDPS > passiveDpsBefore, "R2_PASSIVE_NO_EFFECT")
+  and build.calcsTab.mainOutput.TotalDPS > passiveDpsBefore, "INVALID_STATS: R2_PASSIVE_NO_EFFECT")
 local allocated = measure("Spark")
 rejectPassive("R2_PASSIVE_PATH", function() operations.allocateSinglePassive(build, passiveId) end)
 operations.refundSinglePassive(build, passiveId)
 assert(build.spec:CountAllocNodes() == 0 and measure("Spark") == beforePassive,
-  "R2_PASSIVE_REFUND_MISMATCH")
+  "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_REFUND_MISMATCH")
 operations.allocateSinglePassive(build, passiveId)
 assert(operations.singleAllocatedPassive(build) == passiveId and measure("Spark") == allocated,
-  "R2_PASSIVE_REPEAT_MISMATCH")
+  "SMOKE_REPEAT_MISMATCH: R2_PASSIVE_REPEAT_MISMATCH")
 phase("REIMPORT")
 local changed = measure("Spark")
 local changedXml = assert(build:SaveDB("synthetic-r2"))
