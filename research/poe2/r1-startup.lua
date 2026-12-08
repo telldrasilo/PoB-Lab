@@ -1,6 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- DRAFT R1 probe, not an approved runner. Execute only after separate pin
--- approval and reviewed disposable offline VM preparation. No owner XML.
+-- R1 probe using owner-approved research pins in disposable offline CI. No owner XML.
 -- CWD: disposable official PoB2 src; LUA_INIT: reviewed headless-compat.lua.
 assert(not arg[1], "UNEXPECTED_ARGUMENT")
 assert(os.getenv("CI") == "true", "EXPECTED_HEADLESS_CI_MODE")
@@ -10,11 +9,25 @@ for _, path in ipairs({"first.run", "installed.cfg", "Settings.xml"}) do
 end
 -- The stock wrapper otherwise prompts on initialization errors.
 io.read = function() error("UNEXPECTED_INTERACTIVE_READ") end
+-- Stock wrapper returns "" for path getters, making Main.lua userPath "/".
+-- Set relative paths before Launch initializes, without editing upstream.
+local originalDofile = dofile
+function dofile(path, ...)
+  if path == "Launch.lua" then
+    GetScriptPath = function() return "." end
+    GetUserPath = function() return "." end
+    GetRuntimePath = function() return "../runtime" end
+    GetWorkDir = function() return "." end
+  end
+  return originalDofile(path, ...)
+end
 dofile("HeadlessWrapper.lua")
+dofile = originalDofile
 assert(APP_NAME == "Path of Building (PoE2)", "WRONG_ENGINE")
 assert(launch and launch.devMode and not launch.promptMsg, "STARTUP_FAILED")
 assert(launch.versionNumber == "0.23.1", "UNREVIEWED_VERSION")
 assert(main and build and newBuild and loadBuildFromXML, "BUILD_API_UNAVAILABLE")
+assert(main.userPath == "./", "UNEXPECTED_USER_PATH")
 main.disableDevAutoSave = true
 local function positive(n)
   return type(n) == "number" and n > 0 and n < math.huge

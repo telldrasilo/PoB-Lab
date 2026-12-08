@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Fixed PoE2 R1 research recipe. Run only as an unprivileged, isolated CI user.
+set -euo pipefail
+umask 077
+[[ $# == 0 && $(id -u) != 0 ]] || { echo 'R1 requires an isolated non-root user and no arguments' >&2; exit 1; }
+root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
+node=$(command -v node)
+revision=$(git -C "$root" rev-parse HEAD)
+[[ -z $(git -C "$root" status --porcelain) ]] || { echo 'R1 requires a clean research checkout' >&2; exit 1; }
+for cmd in git make cc unshare timeout tar; do command -v "$cmd" >/dev/null; done
+unshare -Urn true || { echo 'R1 offline namespace unavailable' >&2; exit 1; }
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+mkdir "$work/home" "$work/tmp"
+baseenv=(env -i "PATH=/usr/bin:/bin" "HOME=$work/home" "TMPDIR=$work/tmp" LC_ALL=C)
+fetch() {
+  local dest=$1 url=$2 pin=$3
+  "${baseenv[@]}" git init -q "$dest"
+  "${baseenv[@]}" GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 git -C "$dest" -c credential.helper= fetch -q --depth=1 "$url" "$pin"
+  "${baseenv[@]}" git -C "$dest" checkout -q --detach FETCH_HEAD
+  [[ $(git -C "$dest" rev-parse HEAD) == "$pin" ]]
+}
+pob=7d6f530cbdab20389ff8bc6ba97a37ac27f74e41
+jit=2460b3ff93a1c955de3d62cfc825de7d68dc272e
+utf=1bb70d45208d4033dcc75efee968be70534dd3ab
+fetch "$work/pob" https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git "$pob"
+fetch "$work/jit" https://github.com/LuaJIT/LuaJIT.git "$jit"
+fetch "$work/utf" https://github.com/starwing/luautf8.git "$utf"
+# Build and run without networking. The dedicated VM/user is the filesystem boundary.
+# The namespace alone is not a filesystem sandbox.
+offline() { unshare -Urn "${baseenv[@]}" "$@"; }
+offline timeout --kill-after=5 300 make -C "$work/jit" -j2
+mkdir "$work/modules"
+offline timeout --kill-after=5 60 cc -O2 -shared -fPIC -I"$work/jit/src" "$work/utf/lutf8lib.c" -o "$work/modules/lua-utf8.so"
+cli="$work/jit/src/luajit"
+offline "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua/?/init.lua" "LUA_CPATH=$work/modules/?.so" "$cli" -e 'local u=require("lua-utf8");assert(u.len("\195\169x")==2)'
+for trial in 1 2; do
+  stage="$work/trial$trial"
+  mkdir "$stage"
+  git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
+  (
+    cd "$stage/src"
+    ulimit -f 2048
+    offline timeout --kill-after=5 180 env CI=true \
+      "LUA_PATH=$stage/runtime/lua/?.lua;$stage/runtime/lua/?/init.lua" \
+      "LUA_CPATH=$work/modules/?.so" \
+      "LUA_INIT=@$root/scripts/lua/headless-compat.lua" \
+      "$cli" "$root/research/poe2/r1-startup.lua" </dev/null >"$work/out$trial" 2>"$work/err$trial"
+  ) || { echo "R1 engine process failed (trial $trial); no PASS" >&2; tail -c 4096 "$work/err$trial" >&2; tail -c 4096 "$work/out$trial" >&2; exit 1; }
+  git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
+  rm -rf -- "$stage"
+done
+"$node" --input-type=module - "$root" "$work" "$revision" "$pob" "$jit" "$utf" <<'JS'
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const [root,work,revision,pob,jit,utf]=process.argv.slice(2);
+const {compareSmokeRecords}=await import(pathToFileURL(root+'/research/poe2/smoke-result.mjs'));
+const observed=compareSmokeRecords(readFileSync(work+'/out1','utf8'),readFileSync(work+'/out2','utf8'));
+console.log(JSON.stringify({result:'R1_LINUX_SYNTHETIC_REPEAT_PASS',revision,pob,jit,utf,observed,independentReimport:'NOT_RUN',game1_0:'UNVERIFIED'}));
+JS
