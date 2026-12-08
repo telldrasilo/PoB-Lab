@@ -24,24 +24,23 @@ assert(main.mode == "BUILD" and not launch.promptMsg and build.targetVersion,
 local gemWire=os.getenv("POB2_GEM_LEVEL_EXPERIMENT")
 local passiveWire=os.getenv("POB2_PASSIVE_EXPERIMENT")
 local equipmentWire=os.getenv("POB2_EQUIPMENT_EXPERIMENT")
-assert((gemWire and 1 or 0)+(passiveWire and 1 or 0)+(equipmentWire and 1 or 0)<=1,"R2_UNEXPECTED_FIXTURE")
+local sequenceWire=os.getenv("POB2_SEQUENCE_EXPERIMENT")
+assert((gemWire and 1 or 0)+(passiveWire and 1 or 0)+(equipmentWire and 1 or 0)+(sequenceWire and 1 or 0)<=1,"R2_UNEXPECTED_FIXTURE")
 local wire=gemWire or passiveWire or equipmentWire
-local function emit(inspectionMarker,structureMarker,nativeMarker,inventoryMarker)
+local function emit(inspectionMarker,structureMarker,nativeMarker,inventoryMarker,prefix)
+  prefix=prefix or ""
   local snapshot=observation.capture(build)
   local structuralSnapshot=structure.encode(structure.capture(build))
   local nativeSnapshot=structure.encode(structure.nativeIdentity(build))
-  io.write(inspectionMarker,"\t",observation.key(snapshot),"\n")
-  io.write(structureMarker,"\t",structuralSnapshot,"\n")
-  io.write(nativeMarker,"\t",nativeSnapshot,"\n")
-  io.write(inventoryMarker,"\t",structure.encode(structure.inventory(build)),"\n")
+  io.write(prefix,inspectionMarker,"\t",observation.key(snapshot),"\n")
+  io.write(prefix,structureMarker,"\t",structuralSnapshot,"\n")
+  io.write(prefix,nativeMarker,"\t",nativeSnapshot,"\n")
+  io.write(prefix,inventoryMarker,"\t",structure.encode(structure.inventory(build)),"\n")
 end
-if wire then
-  emit("POB2_INSPECT_EXPECTED_V1","POB2_STRUCTURE_EXPECTED_V1","POB2_DECLARATIONS_BEFORE_V1","POB2_INVENTORY_BEFORE_V1")
-  local operations=dofile(scriptDir .. "r2-operations.lua")
-  local experiment=dofile(scriptDir .. (gemWire and "gem-experiment.lua" or equipmentWire and "equipment-experiment.lua" or "passive-experiment.lua"))
+local function invoke(callback,...)
   -- Translate only reviewed assertion identifiers; no exception text,
   -- paths or input-dependent values may leave the child as diagnostics.
-  local ok,status,reason,proof=pcall(experiment.run,build,wire,operations,observation,structure,scriptDir)
+  local ok,status,reason,proof=pcall(callback,...)
   if not ok then
     local code=tostring(status):match(": (R2_[A-Z_]+)$") or tostring(status)
     local safe={R2_ITEM_FIXTURE=true,R2_ITEM_MOD_PARSE=true,R2_ITEM_IDENTITY=true,R2_ITEM_BASE_DELTA=true,
@@ -53,6 +52,22 @@ if wire then
     io.stderr:flush()
     error("BUILD_NOT_READY: INSPECT_EXPERIMENT_FAILED",0)
   end
+  return status,reason,proof
+end
+if sequenceWire then
+  local operations=dofile(scriptDir.."r2-operations.lua")
+  local sequence=dofile(scriptDir.."sequence-experiment.lua")
+  invoke(sequence.run,build,sequenceWire,operations,observation,structure,scriptDir,function(prefix)
+    emit("POB2_INSPECT_V1","POB2_STRUCTURE_V1","POB2_DECLARATIONS_V1","POB2_INVENTORY_V1",prefix)
+  end)
+  phase("EVIDENCE")
+  return
+end
+if wire then
+  emit("POB2_INSPECT_EXPECTED_V1","POB2_STRUCTURE_EXPECTED_V1","POB2_DECLARATIONS_BEFORE_V1","POB2_INVENTORY_BEFORE_V1")
+  local operations=dofile(scriptDir .. "r2-operations.lua")
+  local experiment=dofile(scriptDir .. (gemWire and "gem-experiment.lua" or equipmentWire and "equipment-experiment.lua" or "passive-experiment.lua"))
+  local status,reason,proof=invoke(experiment.run,build,wire,operations,observation,structure,scriptDir)
   io.write("POB2_EXPERIMENT_V1\t",status,"\t",reason,"\n")
   if proof then io.write("POB2_WEAPON_AFFIX_V1\t",structure.encode(proof),"\n") end
 end

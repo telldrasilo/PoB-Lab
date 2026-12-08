@@ -12,10 +12,8 @@ import {decodeNativeDeclarations,readNativeIdentityRecord,verifyNativeDeclaratio
 import {readInspectionRecord,verifyInspectionIdentity} from './inspection-result.mjs';
 import {readStructureRecord,readInventoryRecord,verifyInventory} from './structure-result.mjs';
 import {runInspectionChild} from './inspect-process.mjs';
-import {prepareGemExperiment,verifyGemExperiment} from './gem-experiment.mjs';
-import {preparePassiveExperiment,verifyPassiveExperiment} from './passive-experiment.mjs';
+import {prepareOperation,verifyOperation,prepareSequence,verifySequence} from './sequence-experiment.mjs';
 import {readExperimentOutcome} from './experiment-result.mjs';
-import {prepareEquipmentExperiment,verifyEquipmentExperiment,prepareNewWeaponExperiment,verifyNewWeaponExperiment,prepareRareWeaponExperiment,readRareWeaponProof} from './equipment-experiment.mjs';
 import {protectedReadFlags,sameFileSnapshot} from '../../src/file-identity.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const err=code=>Error(code);
@@ -83,14 +81,16 @@ export async function experimentManaged(input,format,environment,operation){
  if(operation===undefined)throw err('POB2_EXPERIMENT_INVALID');
  return managed(input,format,environment,operation);
 }
-async function managed(input,format,{work,parentNamespace,outerUid},operation){
+export async function sequenceManaged(input,format,environment,operations){
+ if(!Array.isArray(operations))throw err('POB2_EXPERIMENT_INVALID');
+ return managed(input,format,environment,undefined,operations);
+}
+async function managed(input,format,{work,parentNamespace,outerUid},operation,sequenceOperations){
  const prepared=decodeNativeDeclarations(input,format);
- const gemOperation=operation?.type==='set_gem_level';
- const rareWeapon=operation?.type==='add_equip_rare_weapon';
- const newWeapon=operation?.type==='add_equip_weapon'||rareWeapon;
- const equipmentOperation=operation?.type==='equip_inventory_item'||newWeapon;
- const prepare=gemOperation?prepareGemExperiment:rareWeapon?prepareRareWeaponExperiment:newWeapon?prepareNewWeaponExperiment:equipmentOperation?prepareEquipmentExperiment:preparePassiveExperiment;
- const plan=operation===undefined?null:prepare(prepared.declarations,operation);
+ const sequence=sequenceOperations===undefined?null:prepareSequence(prepared.declarations,sequenceOperations);
+ const plan=operation===undefined?null:prepareOperation(prepared.declarations,operation);
+ const gemOperation=plan?.operation.type==='set_gem_level';
+ const equipmentOperation=['equip_inventory_item','add_equip_weapon','add_equip_rare_weapon'].includes(plan?.operation.type);
  const bytes=Buffer.from(prepared.xml,'utf8');
  await assertPrivateWork(work,parentNamespace,outerUid);
  const stage=join(work,'inspect'),cwd=join(stage,'src');
@@ -103,6 +103,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation){
   LUA_CPATH:join(work,'modules','?.so'),LUA_INIT:'@'+join(root,'scripts','lua','headless-compat.lua')
  };
  if(plan)env[gemOperation?'POB2_GEM_LEVEL_EXPERIMENT':equipmentOperation?'POB2_EQUIPMENT_EXPERIMENT':'POB2_PASSIVE_EXPERIMENT']=JSON.stringify(plan.wire);
+ if(sequence)env.POB2_SEQUENCE_EXPERIMENT=JSON.stringify(sequence.wire);
  let stdout;
  try{stdout=await runInspectionChild(join(work,'jit','src','luajit'),
   [join(root,'research','poe2','inspect-once.lua')],{cwd,env});}
@@ -114,18 +115,18 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation){
  }
  await verifyInput(source,sourceBefore,bytes);
  const sourceSha256=createHash('sha256').update(bytes).digest('hex');
- const read=(kind,declarations)=>{
-  const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(stdout,kind));
-  const structure=readStructureRecord(stdout,kind);
-  const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,readNativeIdentityRecord(stdout,kind));
-  const inventory=verifyInventory(readInventoryRecord(stdout,kind),declarations.inventory,structure);
+ const read=(kind,declarations,source=stdout)=>{
+  const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(source,kind));
+  const structure=readStructureRecord(source,kind);
+  const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,readNativeIdentityRecord(source,kind));
+  const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure);
   return {game:'poe2',sourceSha256,observation,structure,inventory,declaredActiveStructure,
    structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
  };
+ if(sequence)return verifySequence(sequence,prepared.declarations,stdout,(source,declarations)=>read('actual',declarations,source));
  if(!plan)return read('actual',prepared.declarations);
  const before=read('expected',prepared.declarations);
  const outcome=readExperimentOutcome(stdout,plan.operation.type);
  const after=read('actual',outcome.status==='APPLIED'?plan.expected:prepared.declarations);
- if(rareWeapon)return verifyNewWeaponExperiment(plan,before,after,outcome,readRareWeaponProof(stdout,plan,outcome));
- return (gemOperation?verifyGemExperiment:newWeapon?verifyNewWeaponExperiment:equipmentOperation?verifyEquipmentExperiment:verifyPassiveExperiment)(plan,before,after,outcome);
+ return verifyOperation(plan,before,after,outcome,stdout);
 }

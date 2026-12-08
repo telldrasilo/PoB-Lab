@@ -4,7 +4,7 @@ import {readFile,writeFile} from 'node:fs/promises';
 import {isDeepStrictEqual} from 'node:util';
 import {join} from 'node:path';
 import {deflateSync} from 'node:zlib';
-import {inspectManaged,experimentManaged} from './managed-inspect.mjs';
+import {inspectManaged,experimentManaged,sequenceManaged} from './managed-inspect.mjs';
 import {readInspectionRecord,verifySyntheticObservation} from './inspection-result.mjs';
 import {readStructureRecord,verifySyntheticStructureValue} from './structure-result.mjs';
 import {makeNativeNegative} from './native-negative-fixtures.mjs';
@@ -17,8 +17,74 @@ const safeCodes=new Set(['R2_ITEM_FIXTURE','R2_ITEM_MOD_PARSE','R2_ITEM_IDENTITY
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
- if(fixture.startsWith('rare-weapon')){
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture==='sequence-weapon'){
+  const baseline=JSON.parse(await readFile(join(work,'compare-weak-result.json'),'utf8'));
+  const strong=JSON.parse(await readFile(join(work,'compare-strong-result.json'),'utf8'));
+  const bytes=await readFile(join(work,'compare-weak.xml'));
+  const old=baseline.structure.equipped.find(e=>e.slot==='Weapon 1');
+  const group=baseline.structure.skillGroups.find(g=>g.index===baseline.observation.context.mainGroup.value);
+  const gem=group?.gems.find(g=>g.effectId==='LeapSlamPlayer'&&g.level===1&&g.enabled===true&&g.origin==='GEM');
+  if(old?.base!=='Felled Greatclub'||baseline.inventory.length!==1||!gem)
+   throw Error('R2_UNEXPECTED_FIXTURE');
+  const operations=[{type:'add_equip_weapon',slot:'Weapon 1',expectedItemId:old.itemId,
+    baseName:'Oak Greathammer',quality:20,implicitRoll:30},
+   {type:'set_gem_level',groupIndex:group.index,gemIndex:gem.index,effectId:gem.effectId,expectedLevel:1,level:2}];
+  const result=await sequenceManaged(deflateSync(bytes).toString('base64url'),'code',
+   {work,parentNamespace,outerUid},operations);
+  if(result.status!=='APPLIED'||!isDeepStrictEqual(result.baseline,baseline)||
+   !isDeepStrictEqual(result.steps.map(s=>s.operation),operations)||
+   result.candidatePersistence!=='NOT_PERFORMED'||result.steps.length!==2||
+   result.comparison.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL')
+   throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  const weapon=result.steps[0].comparison,skill=result.steps[1].comparison;
+  if(weapon.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||
+   skill.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||
+   !isDeepStrictEqual(Object.fromEntries(Object.entries(weapon.stats).map(([k,v])=>[k,v.after])),strong.observation.stats)||
+   !(weapon.stats.TotalDPS.absolute>0)||!(skill.stats.TotalDPS.absolute>0)||!(skill.stats.ManaCost.absolute>0)||
+   !isDeepStrictEqual(result.after.inventory,strong.inventory)||
+   !isDeepStrictEqual(result.after.structure.equipped,strong.structure.equipped)||
+   result.comparison.stats.Life.absolute!==0||result.comparison.structure.nodes.length!==0||
+   result.comparison.structure.skillGroups.length!==1||result.comparison.structure.equipment.length!==1)
+   throw Error('R2_ITEM_READBACK');
+  console.log('POB2_MANAGED_SEQUENCE_PASS '+fixture);
+ }else if(fixture.startsWith('sequence-')){
+  const bytes=await readFile(join(work,'r2-synthetic.xml'));
+  const code=deflateSync(bytes).toString('base64url');
+  const expected=await readFile(join(work,'out1'),'utf8');
+  const allocate={type:'allocate_passive',nodeId:18845};
+  const refund={type:'refund_passive',nodeId:18845};
+  const gem={type:'set_gem_level',groupIndex:1,gemIndex:1,effectId:'SparkPlayer',expectedLevel:2,level:3};
+  const operations=fixture==='sequence-refuse'?[allocate,{...gem,level:20},refund]:
+   fixture==='sequence-restore'?[allocate,gem,refund,{...gem,expectedLevel:3,level:2}]:[allocate,gem];
+  const result=await sequenceManaged(code,'code',{work,parentNamespace,outerUid},operations);
+  const verified=verifySyntheticObservation(bytes,readInspectionRecord(expected,'expected'),result.baseline.observation);
+  verifySyntheticStructureValue(readStructureRecord(expected,'expected'),result.baseline.structure);
+  if(result.baseline.sourceSha256!==verified.sourceSha256||result.candidatePersistence!=='NOT_PERFORMED')
+   throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  if(fixture==='sequence-refuse'){
+   if(result.status!=='REJECTED'||result.failedStep!==2||result.reason!=='R2_GEM_REQUIREMENT'||
+    result.appliedStepsBeforeRefusal!==1||result.steps.length!==0||result.after!==null||result.comparison!==null)
+    throw Error('R2_EXPECTED_REJECTION');
+  }else{
+   if(result.status!=='APPLIED'||result.steps.length!==operations.length||
+    result.comparison.context.status!=='OBSERVED_CONTEXT_MATCH_PARTIAL'||
+    !isDeepStrictEqual(result.steps.map(s=>s.operation),operations)||
+    !(result.steps[0].comparison.stats.TotalDPS.absolute>0)||
+    !(result.steps[1].comparison.stats.TotalDPS.absolute>0)||
+    !(result.steps[1].comparison.stats.ManaCost.absolute>0))
+    throw Error('R2_MUTATION_RELOAD_MISMATCH');
+   if(fixture==='sequence-restore'){
+    if(!isDeepStrictEqual(result.baseline,result.after)||
+     !(result.steps[2].comparison.stats.TotalDPS.absolute<0)||
+     !(result.steps[3].comparison.stats.TotalDPS.absolute<0))throw Error('R2_MUTATION_RELOAD_MISMATCH');
+   }else if(!(result.comparison.stats.TotalDPS.absolute>0)||result.comparison.stats.Life.absolute!==0||
+    result.comparison.structure.nodes.length!==1||result.comparison.structure.nodes[0].key!==18845||
+    result.comparison.structure.skillGroups.length!==1||result.comparison.structure.equipment.length!==0)
+    throw Error('R2_MUTATION_RELOAD_MISMATCH');
+  }
+  console.log('POB2_MANAGED_SEQUENCE_PASS '+fixture);
+ }else if(fixture.startsWith('rare-weapon')){
   const baseline=JSON.parse(await readFile(join(work,'compare-weak-result.json'),'utf8'));
   const strong=JSON.parse(await readFile(join(work,'compare-strong-result.json'),'utf8'));
   const bytes=await readFile(join(work,'compare-weak.xml'));
