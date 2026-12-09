@@ -10,7 +10,7 @@ Snapshot 2026-12-09, factual, not policy. Resolve actual refs/CI/issues/runtime 
 
 ## Priorities and remaining acceptance
 - #31/#32 P0, #34 storage, #35 release, #13/#23 upstream/measurement, #3/#4 owner GUI/LIVE, #39/#40 practical transforms, #37/#41 conditions, #36 optimizer, #38/#42 game data/craft/stash, #44 PoE2 remain open as applicable. Read original checklists; no ranking/acceptance waiver.
-- Next shared focus: compact CI profiling/optimization and batching, then practical PoE2 Windows read-only runtime and integration preparation, independent PoE1 correctness work as relevant. No repeat of accepted fixed tests absent meaningful change; no arbitrary production inputs to CI.
+- Next shared focus: owner-approved A–F program in PRODUCT_ROADMAP.md; prioritize first useful PoE2 import with immediate CI/delivery blockers, preserve all PoE1 applicable gates. Candidate preparation only; new standing execution and deployment not activated.
 
 ## This line
 PoE1 integration draft #43 feat/030-product-roadmap. Prior observed 9f5a33685d3218197c00b040deceb15def2a2803; resolve actual new HEAD. Reconcile exact predecessor logs and remaining owner workflow/GUI acceptance, preserve conditional, compound cluster and stash criteria. See full archive; no unrelated branch write/main merge.
