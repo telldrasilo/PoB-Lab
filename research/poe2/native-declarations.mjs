@@ -180,16 +180,24 @@ export function decodeNativeDeclarations(input,format){
   ...(treeJewels.length?{treeJewels}:{})}};
 }
 // Internal additional native proof; no raw item text or affix names.
-// Preserve the ordinary wire shape and admit only one fixed unique marker.
+// Preserve older wire shapes; admit one fixed unique and one radius profile.
 function checkedJewelRows(rows){
  if(!Array.isArray(rows)||rows.length>64)mismatch('TREE');
- let previous=0,hearts=0;const items=new Set();
+ let previous=0,hearts=0,radii=0;const items=new Set();
  for(const row of rows){
   if(!Array.isArray(row)||!Number.isSafeInteger(row[0])||row[0]<=previous||row[0]>2147483647||
    !Number.isSafeInteger(row[1])||row[1]<1||row[1]>2147483647||items.has(row[1]))mismatch('TREE');
   const ordinary=row.length===4&&['Ruby','Emerald','Sapphire'].includes(row[2])&&['MAGIC','RARE'].includes(row[3]);
   const heart=row.length===5&&row[2]==='Diamond'&&row[3]==='UNIQUE'&&row[4]==='HEART_OF_THE_WELL';
-  if(!ordinary&&!heart||heart&&++hearts>1)mismatch('TREE');
+  const radius=row.length===7&&row[2]==='Time-Lost Emerald'&&row[3]==='RARE'&&row[4]==='TIME_LOST_EMERALD_VERY_LARGE';
+  if((!ordinary&&!heart&&!radius)||(heart&&++hearts>1)||(radius&&++radii>1))mismatch('TREE');
+  if(radius){
+   const ids=row[5],rolls=row[6],ranges=[[3,7],[2,3],[5,10],[5,10]];
+   if(!Array.isArray(ids)||ids.length<1||ids.length>128||
+    ids.some((n,j)=>!Number.isSafeInteger(n)||n<1||n>2147483647||n===row[0]||(j>0&&n<=ids[j-1]))||
+    !Array.isArray(rolls)||rolls.length!==4||
+    rolls.some((n,j)=>!Number.isSafeInteger(n)||n<ranges[j][0]||n>ranges[j][1]))mismatch('TREE');
+  }
   previous=row[0];items.add(row[1]);
  }
  return rows;
@@ -238,6 +246,10 @@ export function verifyNativeDeclarations(expected,observation,structure,native){
  const declaredJewels=expected.treeJewels??[];
  if(!isDeepStrictEqual(treeJewels.map(r=>r.slice(0,2)),declaredJewels)||
   treeJewels.some(([n,i])=>!native.inventory.includes(i)||!structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Socket'&&x.mode===0&&!x.free&&!x.granted)))mismatch('TREE');
+ for(const row of treeJewels){
+  if(row[4]==='TIME_LOST_EMERALD_VERY_LARGE'&&row[5].some(n=>
+   !structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Notable'&&x.mode===0&&!x.free&&!x.granted)))mismatch('TREE');
+ }
  const c=observation?.context;
  const value=k=>c?.[k]?.status==='OBSERVED'?c[k].value:null;
  if(value('mainGroup')!==expected.mainGroup||value('itemSet')!==expected.itemSet||

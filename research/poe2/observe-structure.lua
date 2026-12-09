@@ -197,13 +197,137 @@ local function verifyHeartMods(item)
   end
   assert(next(expected)==nil,"R2_ITEM_MOD_PARSE")
 end
--- Ordinary numeric jewels and one narrowly qualified unique identity.
+-- One uncorrupted Time-Lost Emerald with the four numeric notable lines
+-- and Very Large override used by the original Gemling Twister. Verify the
+-- nested parsed mods AND the actual MAIN node/DB projection, not geometry.
+local function timeLostRules()
+  return {
+    {"^(%d+)%% increased Critical Hit Chance for Attacks$","CritChance",ModFlag.Attack,3,7},
+    {"^(%d+)%% increased Projectile Speed$","ProjectileSpeed",0,2,3},
+    {"^(%d+)%% increased Critical Damage Bonus for Attack Damage$","CritMultiplier",ModFlag.Attack,5,10},
+    {"^(%d+)%% increased Critical Damage Bonus with Spears$","CritMultiplier",bit.bor(ModFlag.Spear,ModFlag.Hit),5,10},
+  }
+end
+local function verifyTimeLost(b,env,node,item)
+  local rules=timeLostRules()
+  local rolls=array()
+  local callbacks={}
+  local override=false
+  assert(not item.variantList and not item.mutated and not item.doubleCorrupted
+    and #item.explicitModLines==5 and #item.modList==5
+    and item.jewelData.timeLostJewelRadiusOverride==4
+    and type(item.jewelData.funcList)=="table" and #item.jewelData.funcList==4,"R2_ITEM_MOD_PARSE")
+  for _,line in ipairs(item.explicitModLines) do
+    assert(#line.modList==1 and not line.custom and not line.fractured
+      and not line.mutated and not line.desecrated,"R2_ITEM_MOD_PARSE")
+    local mod=line.modList[1]
+    if line.line=="Upgrades Radius to Very Large" then
+      assert(not override and mod.name=="JewelData" and mod.type=="LIST"
+        and type(mod.value)=="table" and mod.value.key=="timeLostJewelRadiusOverride"
+        and mod.value.value==4,"R2_ITEM_MOD_PARSE")
+      override=true
+    else
+      assert(not line.crafted and mod.name=="JewelFunc" and mod.type=="LIST"
+        and type(mod.value)=="table" and mod.value.type=="Other"
+        and type(mod.value.func)=="function" and not callbacks[mod.value.func],"R2_ITEM_MOD_PARSE")
+      local inner=line.line:match("^Notable Passive Skills in Radius also grant (.+)$")
+      local matched=false
+      for i,rule in ipairs(rules) do
+        local roll=inner and tonumber(inner:match(rule[1]))
+        if roll then
+          local parsed,extra=modLib.parseMod(inner)
+          assert(not rolls[i] and roll>=rule[4] and roll<=rule[5]
+            and not extra and type(parsed)=="table" and #parsed==1,"R2_ITEM_MOD_PARSE")
+          local m=parsed[1]
+          assert(m.name==rule[2] and m.type=="INC" and m.flags==rule[3]
+            and m.keywordFlags==0 and m.value==roll and #m==0,"R2_ITEM_MOD_PARSE")
+          rolls[i]=roll
+          callbacks[mod.value.func]=i
+          matched=true;break
+        end
+      end
+      assert(matched,"R2_ITEM_MOD_PARSE")
+    end
+  end
+  assert(override and #rolls==4,"R2_ITEM_MOD_PARSE")
+  local finalFuncs,finalOverride={},0
+  for _,mod in ipairs(item.modList) do
+    assert(mod.type=="LIST" and type(mod.value)=="table","R2_ITEM_MOD_PARSE")
+    if mod.name=="JewelData" then
+      assert(mod.value.key=="timeLostJewelRadiusOverride" and mod.value.value==4,"R2_ITEM_MOD_PARSE")
+      finalOverride=finalOverride+1
+    else
+      assert(mod.name=="JewelFunc" and mod.value.type=="Other"
+        and callbacks[mod.value.func] and not finalFuncs[mod.value.func],"R2_ITEM_MOD_PARSE")
+      finalFuncs[mod.value.func]=true
+    end
+  end
+  assert(finalOverride==1,"R2_ITEM_MOD_PARSE")
+  local nativeFuncs={}
+  for _,func in ipairs(item.jewelData.funcList) do
+    assert(func.type=="Other" and finalFuncs[func.func] and not nativeFuncs[func.func],"R2_ITEM_MOD_PARSE")
+    nativeFuncs[func.func]=true
+  end
+  local calcSocket=env.spec.nodes[node.id]
+  local inRadius=calcSocket and calcSocket.nodesInRadius and calcSocket.nodesInRadius[4]
+  assert(type(inRadius)=="table" and next(inRadius) and type(env.radiusJewelList)=="table"
+    and #env.radiusJewelList==4,"R2_ITEM_CALC_SLOT")
+  local activeFuncs={}
+  for _,rad in ipairs(env.radiusJewelList) do
+    assert(rad.nodeId==node.id and rad.item==item and rad.nodes==inRadius and rad.type=="Other"
+      and nativeFuncs[rad.func] and not activeFuncs[rad.func]
+      and (rad.effectScale==nil or rad.effectScale==1),"R2_ITEM_CALC_SLOT")
+    activeFuncs[rad.func]=true
+  end
+  local source="Tree:"..node.id
+  local function countMod(mod,counts)
+    if mod.source~=source then return end
+    for i,rule in ipairs(rules) do
+      if mod.name==rule[2] and mod.flags==rule[3] then
+        assert(mod.type=="INC" and mod.keywordFlags==0 and mod.value==rolls[i]
+          and #mod==0,"R2_ITEM_MOD_PARSE")
+        counts[i]=counts[i]+1
+        return
+      end
+    end
+    assert(false,"R2_ITEM_MOD_PARSE")
+  end
+  local affected=array()
+  for nid,n in pairs(env.allocNodes) do
+    local isAffected=inRadius[nid] and n.type=="Notable"
+    if isAffected then
+      local actual=b.spec.allocNodes[nid]
+      -- The target uses common allocation only. Do not silently sum weapon
+      -- set conditions or unsupported scaling/special-node mechanics.
+      assert(actual and actual.type=="Notable" and (actual.allocMode or 0)==0
+        and (n.allocMode or 0)==0 and not actual.ascendancyName and not actual.conqueredBy
+        and not actual.isGrantedPassive and actual.isFreeAllocate==nil
+        and #affected<128,"R2_ITEM_CALC_SLOT")
+      affected[#affected+1]=id(nid)
+    end
+    assert(type(n.finalModList)=="table","R2_ITEM_CALC_SLOT")
+    local counts={0,0,0,0}
+    for _,mod in ipairs(n.finalModList) do countMod(mod,counts) end
+    for i=1,4 do assert(counts[i]==(isAffected and 1 or 0),"R2_ITEM_BASE_DELTA") end
+  end
+  assert(#affected>0,"R2_ITEM_CALC_SLOT")
+  -- Display-only unallocated radius nodes must never enter the main DB.
+  -- Source-specific counts prove exactly the allocated notable intersection.
+  local total={0,0,0,0}
+  for _,mods in pairs(env.modDB.mods) do
+    for _,mod in ipairs(mods) do countMod(mod,total) end
+  end
+  for i=1,4 do assert(total[i]==#affected,"R2_ITEM_BASE_DELTA") end
+  table.sort(affected)
+  return affected,rolls
+end
+-- Narrow ordinary, Heart, and single Time-Lost profiles.
 -- Actual inclusion in the main calculation is mandatory; refusal yields no stats.
 function M.treeJewels(b)
   local spec,tab=b.spec,b.itemsTab
   local env=b.calcsTab.mainEnv
   local rows,seen,used=array(),{},{}
-  local heartCount=0
+  local heartCount,radiusCount=0,0
   local active={}
   for _,nodeId in ipairs(tab.activeSocketList or {}) do active[nodeId]=true end
   for nodeId,itemId in pairs(spec.jewels) do
@@ -222,14 +346,20 @@ function M.treeJewels(b)
         and slot.nodeId==nodeId and slot.slotName=="Jewel "..nodeId and tab.slots[slot.slotName]==slot
         and slot.selItemId==itemId,"R2_ITEM_SLOT")
       assert(item and item.id==itemId and item.base and item.base.type=="Jewel" and item.type=="Jewel"
-        and not item.base.subType and not item.jewelRadiusIndex and not item.clusterJewel
-        and not item.corrupted and not item.mirrored and not item.sanctified
+        and not item.clusterJewel and not item.corrupted and not item.mirrored and not item.sanctified
         and tab:IsItemValidForSlot(item,slot.slotName),"R2_ITEM_IDENTITY")
-      local ordinary=(item.baseName=="Ruby" or item.baseName=="Emerald" or item.baseName=="Sapphire")
+      local plain=not item.base.subType and not item.jewelRadiusIndex
+      local ordinary=plain and (item.baseName=="Ruby" or item.baseName=="Emerald" or item.baseName=="Sapphire")
         and (item.rarity=="MAGIC" or item.rarity=="RARE") and not item.limit
-      local heart=item.baseName=="Diamond" and item.rarity=="UNIQUE"
+      local heart=plain and item.baseName=="Diamond" and item.rarity=="UNIQUE"
         and item.title=="Heart of the Well" and item.limit==1
-      assert(ordinary or heart,"R2_ITEM_IDENTITY")
+      local radius=item.baseName=="Time-Lost Emerald" and item.rarity=="RARE"
+        and item.base.subType=="Radius" and item.jewelRadiusIndex==4 and not item.limit
+      assert(ordinary or heart or radius,"R2_ITEM_IDENTITY")
+      if radius then
+        radiusCount=radiusCount+1
+        assert(radiusCount==1,"R2_ITEM_IDENTITY")
+      end
       if heart then
         heartCount=heartCount+1
         assert(heartCount==1 and not env.configInput.ignoreJewelLimits
@@ -241,7 +371,8 @@ function M.treeJewels(b)
         and #item.grantedSkills==0 and type(item.modList)=="table"
         and #item.modList>0 and #item.modList<=128,"R2_ITEM_MOD_PARSE")
       for k,v in pairs(item.jewelData) do
-        assert(k=="fromNothingKeystones" and type(v)=="table" and next(v)==nil,"R2_ITEM_MOD_PARSE")
+        assert((k=="fromNothingKeystones" and type(v)=="table" and next(v)==nil)
+          or (radius and (k=="funcList" or k=="timeLostJewelRadiusOverride")),"R2_ITEM_MOD_PARSE")
       end
       -- Initial narrow numeric-only, non-corrupted profile. No claim that
       -- this is full item legality or semantic support for every affix.
@@ -255,15 +386,21 @@ function M.treeJewels(b)
         assert(not line.extra and type(line.modList)=="table" and #line.modList>0
           and not line.variantList,"R2_ITEM_MOD_PARSE")
       end
-      for _,mod in ipairs(item.modList) do
-        assert((mod.type=="BASE" or mod.type=="INC" or mod.type=="MORE")
-          and type(mod.value)=="number" and mod.value==mod.value and math.abs(mod.value)<math.huge
-          and mod.name~="GrantedPassive","R2_ITEM_MOD_PARSE")
+      if not radius then
+        for _,mod in ipairs(item.modList) do
+          assert((mod.type=="BASE" or mod.type=="INC" or mod.type=="MORE")
+            and type(mod.value)=="number" and mod.value==mod.value and math.abs(mod.value)<math.huge
+            and mod.name~="GrantedPassive","R2_ITEM_MOD_PARSE")
+        end
       end
       if heart then verifyHeartMods(item) end
       seen[nodeId]=itemId;used[itemId]=true
       local row={id(nodeId),id(itemId),item.baseName,item.rarity}
       if heart then row[5]="HEART_OF_THE_WELL" end
+      if radius then
+        row[5]="TIME_LOST_EMERALD_VERY_LARGE"
+        row[6],row[7]=verifyTimeLost(b,env,node,item)
+      end
       rows[#rows+1]=row
     end
   end

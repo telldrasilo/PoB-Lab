@@ -1017,6 +1017,144 @@ if trial=="1" then
   assert(not ok and tostring(why):find("R2_ITEM_IDENTITY",1,true),"R2_EXPECTED_REJECTION")
   writeFixture("jewel-heart-duplicate.xml",assert(build:SaveDB("synthetic-heart-duplicate"),"INVALID_SYNTHETIC_XML"))
 end
+-- Fixed spear/projectile test: original Time-Lost numeric rolls. Native
+-- allocation paths, a real socket, allocated in/out-radius notables and
+-- unallocated display nodes. Compare the actual skill modifier sums/DPS
+-- against exactly the same tree and skill with an empty socket.
+if trial=="1" then
+  newBuild()
+  build.spec:SelectClass(assert(build.spec.tree.classNameMap["Mercenary"],"R2_ITEM_FIXTURE"))
+  build.spec:AddUndoState()
+  build.spec:SetWindowTitleWithBuildClass()
+  build.treeTab.viewer.searchStrCached=""
+  build.viewMode="TREE"
+  build.buildFlag=true
+  runCallback("OnFrame")
+  operations.setCharacterLevel(build,100)
+  local spec,tab=build.spec,build.itemsTab
+  local function plain(n)
+    return n and spec.tree.nodes[n.id] and not n.ascendancyName and not n.isMultipleChoice
+      and not n.isMultipleChoiceOption and not n.containJewelSocket and not n.charmSocket
+      and not n.sinister and not n.isGrantedPassive and n.isFreeAllocate==nil
+      and not n.unlockConstraint and not n.conqueredBy
+      and not (n.expansionJewel and n.expansionJewel.parent)
+  end
+  local function choose(pred)
+    local candidates={}
+    for _,n in pairs(spec.nodes) do
+      if plain(n) and not n.alloc and n.path and pred(n) then
+        local path=spec:GetEffectiveAllocationPath(n)
+        if path and #path>=1 and #path<=24 then
+          local supported=true
+          for _,p in ipairs(path) do
+            if not plain(p) or p.alloc or (p~=n and p.type~="Normal" and p.type~="Notable") then supported=false end
+          end
+          if supported then candidates[#candidates+1]={n.id,#path} end
+        end
+      end
+    end
+    table.sort(candidates,function(a,b) return a[2]==b[2] and a[1]<b[1] or a[2]<b[2] end)
+    return assert(spec.nodes[assert(candidates[1],"R2_ITEM_FIXTURE")[1]],"R2_ITEM_FIXTURE")
+  end
+  local socket=choose(function(n)
+    if n.type~="Socket" or not n.nodesInRadius or not n.nodesInRadius[4] then return false end
+    local count=0
+    for nid in pairs(n.nodesInRadius[4]) do
+      local target=spec.nodes[nid]
+      if plain(target) and target.type=="Notable" then count=count+1 end
+    end
+    return count>=3
+  end)
+  spec:AllocNode(socket)
+  local radius=socket.nodesInRadius[4]
+  local function hasAllocated(inside)
+    for nid,n in pairs(spec.allocNodes) do
+      if plain(n) and n.type=="Notable" and (not not radius[nid])==inside then return true end
+    end
+    return false
+  end
+  if not hasAllocated(true) then
+    spec:AllocNode(choose(function(n) return n.type=="Notable" and radius[n.id]~=nil end))
+  end
+  if not hasAllocated(false) then
+    spec:AllocNode(choose(function(n) return n.type=="Notable" and radius[n.id]==nil end))
+  end
+  spec:AddUndoState()
+  tab:UpdateSockets()
+  local displayOnly=false
+  for nid in pairs(radius) do
+    local n=spec.nodes[nid]
+    if plain(n) and n.type=="Notable" and not n.alloc then displayOnly=true end
+  end
+  assert(spec.allocNodes[socket.id]==socket and hasAllocated(true) and hasAllocated(false)
+    and displayOnly and spec:CountAllocNodes()<=90,"R2_ITEM_FIXTURE")
+  local spear=new("Item","Rarity: NORMAL\nHardwood Spear\nLevelReq: 1\nImplicits: 1\nGrants Skill: Spear Throw\n")
+  assert(spear.baseName=="Hardwood Spear" and spear.type=="Spear"
+    and tab:IsItemValidForSlot(spear,"Weapon 1"),"R2_ITEM_IDENTITY")
+  tab:AddItem(spear,true)
+  tab:EquipItemInSet(spear,tab.activeItemSetId)
+  build.skillsTab:PasteSocketGroup("Twister 1/0  1\n")
+  runCallback("OnFrame")
+  local selected
+  for i,g in ipairs(build.skillsTab.socketGroupList) do
+    local gem=g.gemList and g.gemList[1]
+    if gem and gem.gemData and gem.gemData.name=="Twister" and not gem.fromItem then
+      assert(not selected,"R2_ITEM_FIXTURE")
+      selected=i
+    end
+  end
+  build.mainSocketGroup=assert(selected,"R2_ITEM_FIXTURE")
+  build.viewMode="TREE"
+  build.buildFlag=true
+  runCallback("OnFrame")
+  local slot=assert(tab.sockets[socket.id],"R2_ITEM_SLOT")
+  assert(slot.selItemId==0 and #structure.treeJewels(build)==0,"R2_ITEM_SLOT")
+  local function skillTerms()
+    measure("Twister")
+    local actor=build.calcsTab.mainEnv.player
+    local skill=actor.mainSkill
+    assert(actor.itemList["Weapon 1"]==spear and not actor.itemList["Weapon 2"]
+      and skill.skillTypes[SkillType.Attack] and skill.skillTypes[SkillType.Projectile]
+      and skill.skillTypes[SkillType.Spear],"R2_ITEM_FIXTURE")
+    local db,cfg=skill.skillModList,skill.skillCfg
+    return {db:Sum("INC",cfg,"CritChance"),db:Sum("INC",cfg,"ProjectileSpeed"),db:Sum("INC",cfg,"CritMultiplier")}
+  end
+  local empty=skillTerms()
+  local baseline=observation.capture(build)
+  local raw="Rarity: RARE\nSynthetic Time-Lost Stone\nTime-Lost Emerald\nRadius: Very Large\nImplicits: 0\nNotable Passive Skills in Radius also grant 7% increased Critical Hit Chance for Attacks\nNotable Passive Skills in Radius also grant 2% increased Projectile Speed\nNotable Passive Skills in Radius also grant 10% increased Critical Damage Bonus for Attack Damage\nNotable Passive Skills in Radius also grant 8% increased Critical Damage Bonus with Spears\nUpgrades Radius to Very Large\n"
+  local jewel=new("Item",raw)
+  assert(jewel.baseName=="Time-Lost Emerald" and jewel.jewelRadiusIndex==4
+    and tab:IsItemValidForSlot(jewel,slot.slotName),"R2_ITEM_IDENTITY")
+  tab:AddItem(jewel,true)
+  slot:SetSelItemId(jewel.id)
+  tab:PopulateSlots()
+  tab:UpdateSockets()
+  build.buildFlag=true
+  runCallback("OnFrame")
+  local rows=structure.treeJewels(build)
+  local row=assert(rows[1],"R2_ITEM_SLOT")
+  assert(#rows==1 and row[1]==socket.id and row[2]==jewel.id
+    and row[5]=="TIME_LOST_EMERALD_VERY_LARGE" and #row[6]>0
+    and row[7][1]==7 and row[7][2]==2 and row[7][3]==10 and row[7][4]==8,"R2_ITEM_IDENTITY")
+  local actual=skillTerms()
+  local count=#row[6]
+  local deltas={7*count,2*count,18*count}
+  for i=1,3 do assert(math.abs(actual[i]-empty[i]-deltas[i])<1e-8,"R2_ITEM_BASE_DELTA") end
+  local snapshot=observation.capture(build)
+  assert(observation.contextKey(snapshot)==observation.contextKey(baseline)
+    and observedNumber(snapshot,"TotalDPS")>observedNumber(baseline,"TotalDPS")
+    and observedNumber(snapshot,"Life")==observedNumber(baseline,"Life"),"R2_ITEM_BASE_DELTA")
+  local key,shape,native=observation.key(snapshot),structure.encode(structure.capture(build)),
+    structure.encode(structure.nativeIdentity(build))
+  local bytes=assert(build:SaveDB("synthetic-time-lost"),"INVALID_SYNTHETIC_XML")
+  build.buildFlag=true
+  runCallback("OnFrame")
+  assert(observation.key(observation.capture(build))==key and structure.encode(structure.capture(build))==shape
+    and structure.encode(structure.nativeIdentity(build))==native,"R2_MUTATION_RELOAD_MISMATCH")
+  writeFixture("jewel-radius.xml",bytes)
+  writeFixture("jewel-radius-expected.txt","POB2_INSPECT_EXPECTED_V1\t"..key.."\n"..
+    "POB2_STRUCTURE_EXPECTED_V1\t"..shape.."\n".."POB2_DECLARATIONS_BEFORE_V1\t"..native.."\n")
+end
 -- The legacy receipt still reserves full REIMPORT for mutation/state parity.
 -- The exact candidate now additionally requires narrow fresh-process synthetic import.
 phase("EVIDENCE")

@@ -32,10 +32,26 @@ const safeCodes=new Set(['POB2_CANDIDATE_INVALID','POB2_CANDIDATE_REIMPORT_MISMA
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent','ascendancy','ascendancy-unknown','ascendancy-cross','multi-set','attribute-str','attribute-dex','attribute-int','attribute-invalid','jewel-magic','jewel-rare','jewel-non-socket','jewel-heart','jewel-heart-duplicate','jewel-heart-bad-roll','jewel-heart-bad-limit'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent','ascendancy','ascendancy-unknown','ascendancy-cross','multi-set','attribute-str','attribute-dex','attribute-int','attribute-invalid','jewel-magic','jewel-rare','jewel-non-socket','jewel-heart','jewel-heart-duplicate','jewel-heart-bad-roll','jewel-heart-bad-limit','jewel-radius','jewel-radius-bad-roll','jewel-radius-bad-upgrade'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
  if(fixture.startsWith('jewel-')){
   const encode=bytes=>deflateSync(bytes).toString('base64url');
-  if(['jewel-heart-duplicate','jewel-heart-bad-roll','jewel-heart-bad-limit'].includes(fixture)){
+  if(['jewel-radius-bad-roll','jewel-radius-bad-upgrade'].includes(fixture)){
+   const original=await readFile(join(work,'jewel-radius.xml'));
+   const declaration=decodeNativeDeclarations(encode(original),'code').declarations;
+   const [from,to,diagnostic]=fixture==='jewel-radius-bad-roll'?
+    ['Notable Passive Skills in Radius also grant 7% increased Critical Hit Chance for Attacks',
+     'Notable Passive Skills in Radius also grant 8% increased Critical Hit Chance for Attacks','R2_ITEM_MOD_PARSE']:
+    ['Upgrades Radius to Very Large','Upgrades Radius to Large','R2_ITEM_IDENTITY'];
+   const xml=original.toString('utf8');
+   if(declaration.treeJewels.length!==1||xml.split(from).length!==2)throw Error('R2_ITEM_FIXTURE');
+   const bytes=Buffer.from(xml.replace(from,to),'utf8');
+   if(!isDeepStrictEqual(decodeNativeDeclarations(encode(bytes),'code').declarations,declaration))throw Error('R2_ITEM_FIXTURE');
+   await writeFile(join(work,fixture+'.xml'),bytes,{flag:'wx',mode:0o600});
+   let e;try{await inspectManaged(encode(bytes),'code',{work,parentNamespace,outerUid});}catch(error){e=error;}
+   if(!e||e.message!=='INSPECT_ENGINE_FAILED'||e.phase!=='ENGINE_PHASE_EVIDENCE'||e.diagnostic!==diagnostic){
+    if(e)throw e;throw Error('R2_EXPECTED_REJECTION');
+   }
+  }else if(['jewel-heart-duplicate','jewel-heart-bad-roll','jewel-heart-bad-limit'].includes(fixture)){
    const original=await readFile(join(work,fixture==='jewel-heart-duplicate'?fixture+'.xml':'jewel-heart.xml'));
    let bytes=original,diagnostic='R2_ITEM_IDENTITY';
    const declaration=decodeNativeDeclarations(encode(original),'code').declarations;
@@ -88,12 +104,19 @@ try{
     result.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET')throw Error('R2_MUTATION_RELOAD_MISMATCH');
    if(!isDeepStrictEqual(result.treeJewels,native.treeJewels)||result.treeJewels?.length!==1||
     !isDeepStrictEqual(result.treeJewels.map(x=>x.slice(0,2)),declared.treeJewels))throw Error('R2_ITEM_SLOT');
-   const heart=fixture==='jewel-heart';
-   const profile=heart?['Diamond','UNIQUE','HEART_OF_THE_WELL']:['Sapphire',fixture==='jewel-magic'?'MAGIC':'RARE'];
-   if(!isDeepStrictEqual(result.treeJewels[0].slice(2),profile)||
-    result.treeJewelVerification!==(heart?'ORDINARY_NUMERIC_AND_HEART_OF_THE_WELL':'ORDINARY_NUMERIC_ONLY'))throw Error('R2_ITEM_IDENTITY');
+   const heart=fixture==='jewel-heart',radius=fixture==='jewel-radius';
+   if(radius){
+    const row=result.treeJewels[0];
+    if(!isDeepStrictEqual(row.slice(2,5),['Time-Lost Emerald','RARE','TIME_LOST_EMERALD_VERY_LARGE'])||
+     !isDeepStrictEqual(row[6],[7,2,10,8])||row[5].length<1||
+     result.treeJewelVerification!=='SINGLE_TIME_LOST_EMERALD_NUMERIC')throw Error('R2_ITEM_IDENTITY');
+   }else{
+    const profile=heart?['Diamond','UNIQUE','HEART_OF_THE_WELL']:['Sapphire',fixture==='jewel-magic'?'MAGIC':'RARE'];
+    if(!isDeepStrictEqual(result.treeJewels[0].slice(2),profile)||
+     result.treeJewelVerification!==(heart?'ORDINARY_NUMERIC_AND_HEART_OF_THE_WELL':'ORDINARY_NUMERIC_ONLY'))throw Error('R2_ITEM_IDENTITY');
+   }
   }
-  console.log((fixture.startsWith('jewel-heart')?'POB2_HEART_JEWEL_INSPECTION_PASS ':'POB2_ORDINARY_JEWEL_INSPECTION_PASS ')+fixture);
+  console.log((fixture.startsWith('jewel-radius')?'POB2_RADIUS_JEWEL_INSPECTION_PASS ':fixture.startsWith('jewel-heart')?'POB2_HEART_JEWEL_INSPECTION_PASS ':'POB2_ORDINARY_JEWEL_INSPECTION_PASS ')+fixture);
  }else if(fixture.startsWith('attribute-')){
   const encode=bytes=>deflateSync(bytes).toString('base64url');
   if(fixture==='attribute-invalid'){

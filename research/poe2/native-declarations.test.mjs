@@ -195,3 +195,28 @@ test('bounded Heart identity is distinct from ordinary and all other unique jewe
   [[55555,2,'Sapphire','MAGIC','HEART_OF_THE_WELL']]
  ])assert.throws(()=>readNativeIdentityRecord(wire(rows)),/POB2_IMPORT_STRUCTURE_MISMATCH/);
 });
+
+test('single radius jewel proof requires bounded sorted allocated common notables and exact numeric rolls',()=>{
+ const marker='POB2_DECLARATIONS_V1\t';
+ const radius=[55555,2,'Time-Lost Emerald','RARE','TIME_LOST_EMERALD_VERY_LARGE',[54447],[7,2,10,8]];
+ const wire=rows=>marker+JSON.stringify([native.inventory,native.groups,[1,[1],[1]],[],rows]);
+ assert.deepEqual(readNativeIdentityRecord(wire([radius])).treeJewels,[radius]);
+ for(const alter of [
+  row=>row[5]=[],row=>row[5]=[54447,54447],row=>row[5]=[54448,54447],row=>row[5]=[55555],
+  row=>row[6]=[8,2,10,8],row=>row[6]=[7,2,10],row=>row[6]=[7,2,10,8.5],
+  row=>row[3]='UNIQUE',row=>row[4]='UNKNOWN',row=>row[2]='Time-Lost Ruby',
+ ]){const row=structuredClone(radius);alter(row);assert.throws(()=>readNativeIdentityRecord(wire([row])),/POB2_IMPORT_STRUCTURE_MISMATCH/);}
+ assert.throws(()=>readNativeIdentityRecord(wire([radius,[55556,3,...radius.slice(2)]])),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ const input=xml.replace('54447,4739','54447,4739,55555').replace('<Sockets/>','<Sockets><Socket nodeId="55555" itemId="2"/></Sockets>');
+ const e=decodeNativeDeclarations(input,'xml').declarations;
+ const s=structuredClone(structure);
+ s.tree.allocatedNodes[1]={nodeId:54447,mode:0,type:'Notable',free:false,granted:false};
+ s.tree.allocatedNodes.push({nodeId:55555,mode:0,type:'Socket',free:false,granted:false});
+ s.omittedOccupiedSlots=1;
+ const n={...native,treeJewels:[radius]};
+ assert.equal(verifyNativeDeclarations(e,observation,s,n),'VERIFIED_NATIVE_ACTIVE_SUBSET');
+ for(const alter of [x=>x.type='Normal',x=>x.mode=1,x=>x.granted=true,x=>x.free=true]){
+  const bad=structuredClone(s);alter(bad.tree.allocatedNodes[1]);
+  assert.throws(()=>verifyNativeDeclarations(e,observation,bad,n),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ }
+});

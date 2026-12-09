@@ -146,6 +146,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
   return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,
    attributeChoices:native.attributeChoices,declaredActiveStructure,
    ...(native.treeJewels?{treeJewels:native.treeJewels,treeJewelVerification:
+     native.treeJewels.some(row=>row[4]==='TIME_LOST_EMERALD_VERY_LARGE')?'SINGLE_TIME_LOST_EMERALD_NUMERIC':
      native.treeJewels.some(row=>row[4]==='HEART_OF_THE_WELL')?'ORDINARY_NUMERIC_AND_HEART_OF_THE_WELL':'ORDINARY_NUMERIC_ONLY'}:{}),
    structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
  };
