@@ -39,6 +39,11 @@ offline /usr/bin/env "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua
 # Reuse the identical approved upstream pins and offline preparation above.
 # Only these two already published fixed fixtures; no caller inputs or URLs.
 printf 'POB2_PUBLIC_QUALIFICATION_REVISION %s %s %s %s\n' "$revision" "$pob" "$jit" "$utf"
+# Fixed immutable project release for the isolated worker, without a .git
+# checkout, owner data or ambient dependencies. Test admission comes from this
+# clean exact revision; production admission remains independently enrolled.
+mkdir "$work/project" "$work/oracle25-scratch" "$work/oracle25-state"
+git -C "$root" archive "$revision" LICENSE THIRD_PARTY_NOTICES.md package.json docs research/poe2 scripts/lua src | tar -xf - -C "$work/project"
 failed=0
 for fixture in oracle25 mercenary41; do
   trials=(first second)

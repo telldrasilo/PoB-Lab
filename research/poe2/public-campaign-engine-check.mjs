@@ -7,9 +7,8 @@ import {CAMPAIGN_KEYS,preparePublicCampaign} from './public-campaign-fixture.mjs
 import {inspectManaged} from './managed-inspect.mjs';
 import {verifyCandidateProjection} from './check-import-candidate.mjs';
 import {createReadonlyWorkerClient} from './readonly-worker.mjs';
-import {runInspectionChild} from './inspect-process.mjs';
-import {inspectPreparedArtifact,createReadonlySnapshotSupervisor} from './readonly-snapshot-supervisor.mjs';
-import {fileURLToPath} from 'node:url';
+import {inspectPreparedArtifact} from './readonly-snapshot-supervisor.mjs';
+import {createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
 import {isDeepStrictEqual as same} from 'node:util';
 const inspectThroughCandidate=(input,environment)=>verifyCandidateProjection(input,(code,format)=>inspectManaged(code,format,environment));
 import {verifyPublicCampaignRepeat} from './public-campaign-result.mjs';
@@ -44,16 +43,12 @@ try{
  // process transport. Preserve the existing two full baseline receipts.
  if(key==='oracle25'){
   const isolated=environment('worker');
-  const entry=fileURLToPath(new URL('./linux-readonly-worker.mjs',import.meta.url));
   const accepted=await inspectPreparedArtifact(isolated.work);
-  const exchange=await createReadonlySnapshotSupervisor({artifactRoot:isolated.work,scratchRoot:work,expectedDigest:accepted.digest,
-   stageSnapshot:async(_artifact,dest)=>rename(environment('worker-staged').work,dest),
-   // Fixed public qualification only: surrounding offline namespace retains
-   // its original responsibility. Production descendant proof is separate.
-   execute:async(snapshot,input)=>Buffer.from(await runInspectionChild(process.execPath,
-    [entry,parentNamespace,String(outerUid)],{cwd:snapshot,input,env:{
-     PATH:'/usr/bin:/bin',HOME:join(snapshot,'home'),TMPDIR:join(snapshot,'tmp'),LC_ALL:'C',CI:'true'
-    }}),'utf8')});
+  const codeRoot=join(work,'project'),acceptedCode=await inspectPreparedArtifact(codeRoot,{profile:'project'});
+  const exchange=await createLinuxReadonlyRuntime({artifactRoot:isolated.work,
+   scratchRoot:join(work,'oracle25-scratch'),stateRoot:join(work,'oracle25-state'),expectedDigest:accepted.digest,
+   codeRoot,expectedCodeDigest:acceptedCode.digest,outerUid,
+   stageSnapshot:async(_artifact,dest)=>rename(environment('worker-staged').work,dest)});
   // Preserve the actual bounded failure category in the fixed test rather
   // than replacing preparation/verification errors with client quarantine.
   let supervisorFailure;
@@ -73,6 +68,7 @@ try{
  const component=['TREE','GEM','ITEM','SELECTION','DECLARATION','RECORD'].includes(e?.component)?e.component:null;
  const phase=['ENGINE_PHASE_BOOTSTRAP','ENGINE_PHASE_IMPORT','ENGINE_PHASE_EVIDENCE'].includes(e?.phase)?e.phase:null;
  console.error(JSON.stringify({fixture:fixture?.key??null,result:'FAIL',
-  reason:safeErrors.has(e?.message)?e.message:e?.message==='POB2_SNAPSHOT_INVALID'?'INSPECT_SOURCE_UNSAFE':'POB2_PUBLIC_CHECK_FAILED',component,phase}));
+  reason:safeErrors.has(e?.message)?e.message:['POB2_SNAPSHOT_INVALID','POB2_CODE_RELEASE_INVALID'].includes(e?.message)?
+   'INSPECT_SOURCE_UNSAFE':e?.message==='POB2_SANDBOX_CONFIG_INVALID'?'INSPECT_ISOLATION_REQUIRED':'POB2_PUBLIC_CHECK_FAILED',component,phase}));
  process.exitCode=1;
 }

@@ -95,7 +95,9 @@ export async function captureSequenceManaged(input,format,environment,operations
 export async function inspectCandidateManaged(input,format,environment){
  return managed(input,format,environment,undefined,undefined,'inspect');
 }
-async function managed(input,format,{work,parentNamespace,outerUid},operation,sequenceOperations,captureMode){
+async function managed(input,format,{work,parentNamespace,outerUid,preparedInput=false},operation,sequenceOperations,captureMode){
+ if(typeof preparedInput!=='boolean'||(preparedInput&&(operation!==undefined||sequenceOperations!==undefined||captureMode!==undefined)))
+  throw err('INSPECT_ISOLATION_REQUIRED');
  const prepared=decodeNativeDeclarations(input,format);
  // Expanded input profiles are inspection-only until inactive-state and
  // mutation invariants pass independent real tests.
@@ -115,7 +117,15 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
  await assertPrivateWork(work,parentNamespace,outerUid);
  const stage=join(work,'inspect'),cwd=join(stage,'src');
  const source=join(cwd,'pob2-inspect.xml');
- const sourceBefore=await stageInput(source,bytes);
+ // The composed read-only Linux runtime stages the exact input before the
+ // entire engine snapshot is mounted read-only. This option is trusted
+ // launch configuration, never a request field. Legacy CI still creates a
+ // fresh file itself and keeps its original no-reuse behavior.
+ let sourceBefore;
+ if(preparedInput){
+  try{sourceBefore=await lstat(source,{bigint:true});await verifyInput(source,sourceBefore,bytes);}
+  catch{throw err('INSPECT_SOURCE_UNSAFE');}
+ }else sourceBefore=await stageInput(source,bytes);
  const candidatePath=join(cwd,'pob2-candidate.xml'),evidencePath=join(cwd,'pob2-candidate-evidence.json');
  const candidateInitial=captureMode==='export'?await stageInput(candidatePath,Buffer.alloc(0)):null;
  const evidenceInitial=captureMode?await stageInput(evidencePath,Buffer.alloc(0)):null;

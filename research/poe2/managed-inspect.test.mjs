@@ -12,6 +12,17 @@ test('valid XML cannot launch without verified isolated environment',async()=>{
  await assert.rejects(inspectManaged(xml,'xml',{work:'/nonexistent',parentNamespace:'invalid',outerUid:1000}),/INSPECT_ISOLATION_REQUIRED/);
 });
 
+test('pre-staged read-only input mode is trusted boolean configuration and cannot enable mutations',async()=>{
+ const env={work:'/nonexistent',parentNamespace:'invalid',outerUid:1000};
+ for(const preparedInput of ['true',1,null])
+  await assert.rejects(inspectManaged(xml,'xml',{...env,preparedInput}),/INSPECT_ISOLATION_REQUIRED/);
+ const fixed={...env,preparedInput:true};
+ await assert.rejects(inspectManaged(xml,'xml',fixed),/INSPECT_ISOLATION_REQUIRED/);
+ await assert.rejects(experimentManaged(xml,'xml',fixed,{type:'allocate_passive',nodeId:18845}),/INSPECT_ISOLATION_REQUIRED/);
+ await assert.rejects(sequenceManaged(xml,'xml',fixed,[]),/INSPECT_ISOLATION_REQUIRED/);
+ await assert.rejects(inspectCandidateManaged(xml,'xml',fixed),/INSPECT_ISOLATION_REQUIRED/);
+});
+
 test('never trust a host-root or missing outer identity even with a namespace-looking token',async()=>{
  for(const outerUid of [0,undefined,-1,1.5,'1000'])
   await assert.rejects(inspectManaged(xml,'xml',{work:'/nonexistent',parentNamespace:'net:[123]',outerUid}),/INSPECT_ISOLATION_REQUIRED/);

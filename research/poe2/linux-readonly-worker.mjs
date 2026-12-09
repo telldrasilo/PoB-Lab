@@ -7,7 +7,8 @@ import {createReadonlyWorker,MAX_WORKER_REQUEST} from './readonly-worker.mjs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 export function createPreparedLinuxReadonlyWorker(environment){
- const trusted=Object.freeze({work:environment.work,parentNamespace:environment.parentNamespace,outerUid:environment.outerUid});
+ const trusted=Object.freeze({work:environment.work,parentNamespace:environment.parentNamespace,outerUid:environment.outerUid,
+  preparedInput:environment.preparedInput===true});
  return createReadonlyWorker({inspect:(input,format)=>inspectManaged(input,format,trusted)});
 }
 
@@ -28,10 +29,11 @@ async function readOne(stream){
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  try{
-  const [parentNamespace,uid,...extra]=process.argv.slice(2);
+  const [parentNamespace,uid,mode,...extra]=process.argv.slice(2);
   if(process.platform!=='linux'||!/^net:\[\d+\]$/.test(parentNamespace??'')||
-     !/^[1-9][0-9]{0,9}$/.test(uid??'')||extra.length)throw Error('POB2_WORKER_PROTOCOL_INVALID');
-  const worker=createPreparedLinuxReadonlyWorker({work:process.cwd(),parentNamespace,outerUid:Number(uid)});
+     !/^[1-9][0-9]{0,9}$/.test(uid??'')||extra.length||
+     (mode!==undefined&&mode!=='--readonly-input'))throw Error('POB2_WORKER_PROTOCOL_INVALID');
+  const worker=createPreparedLinuxReadonlyWorker({work:process.cwd(),parentNamespace,outerUid:Number(uid),preparedInput:mode==='--readonly-input'});
   const reply=await worker(await readOne(process.stdin));
   await new Promise((ok,bad)=>process.stdout.write(reply,e=>e?bad(e):ok()));
  }catch{

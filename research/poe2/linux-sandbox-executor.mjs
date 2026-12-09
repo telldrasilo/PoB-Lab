@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Fixed local PoE2 worker executor candidate. Only a trusted supervisor supplies
+// these paths, after independently admitting immutable project/runtime bytes.
+// No request can select a command, argument, environment, path or mount.
+import {spawn,execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {lstat,realpath,readlink,readFile} from 'node:fs/promises';
+import {isAbsolute,join,relative,resolve,sep} from 'node:path';
+import {decodeWorkerRequest,MAX_WORKER_REPLY} from './readonly-worker.mjs';
+
+const tools={deadline:'/usr/bin/timeout',limit:'/usr/bin/prlimit',unshare:'/usr/bin/unshare',sandbox:'/usr/bin/bwrap'};
+const entry='research/poe2/linux-readonly-worker.mjs';
+const CLOSE_MS=5000,STATUS_LIMIT=4096;
+const inside=(root,p)=>{const r=relative(root,p);return !r||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));};
+const namespace=kind=>new RegExp('^'+kind+':\\[(\\d+)\\]$');
+const invalid=()=>{throw Error('POB2_SANDBOX_CONFIG_INVALID');};
+const uncertain=reason=>Object.assign(Error('INSPECT_CLOSE_UNCONFIRMED'),{diagnostic:reason});
+const unavailable=reason=>Object.assign(Error('INSPECT_ISOLATION_REQUIRED'),{diagnostic:reason});
+async function checkSandboxCapabilities(){
+ // These flags are present in upstream bubblewrap 0.8.0 and later. Probe
+ // actual capabilities (including backports); never install or fall back.
+ let result;
+ try{
+  const pending=promisify(execFile)(tools.sandbox,['--help'],{
+   env:{PATH:'/usr/bin:/bin',LC_ALL:'C'},encoding:'utf8',timeout:5000,killSignal:'SIGKILL',maxBuffer:16384});
+  pending.child.stdin.on('error',()=>{});pending.child.stdin.end();
+  result=await pending;
+ }catch{throw unavailable('SANDBOX_CAPABILITY_PROBE_FAILED');}
+ for(const flag of ['--json-status-fd','--disable-userns','--as-pid-1','--size','--perms','--remount-ro','--unshare-all','--unshare-user','--share-net'])
+  if(!result.stdout.includes(flag+' '))throw unavailable('SANDBOX_CAPABILITY_MISSING');
+}
+async function verifiedOuterUid(expected){
+ let observed=process.getuid();
+ if(observed===0){
+  // The accepted CI network helper maps one ordinary host user to namespace
+  // root. Inspect the actual mapping rather than accept caller-supplied uid.
+  // A host-root map, a broad map or another nested ambiguous map refuses.
+  const map=(await readFile('/proc/self/uid_map','utf8')).trim();
+  const match=/^0\s+([1-9][0-9]{0,9})\s+1$/.exec(map);
+  if(!match)invalid();
+  observed=Number(match[1]);
+ }
+ if(!Number.isSafeInteger(observed)||observed<1||observed>4294967294||
+    (expected!==undefined&&expected!==observed))invalid();
+ return observed;
+}
+async function directory(path,{privateToUser=false}={}){
+ if(typeof path!=='string'||!isAbsolute(path))invalid();
+ const stat=await lstat(path);
+ if(!stat.isDirectory()||stat.isSymbolicLink()||await realpath(path)!==resolve(path))invalid();
+ if(privateToUser&&((stat.mode&0o077)!==0||stat.uid!==process.getuid()))invalid();
+ return resolve(path);
+}
+async function executable(path){
+ if(typeof path!=='string'||!isAbsolute(path))invalid();
+ const stat=await lstat(path);
+ if(!stat.isFile()||stat.isSymbolicLink()||stat.nlink!==1||(stat.mode&0o111)===0||await realpath(path)!==resolve(path))invalid();
+ return resolve(path);
+}
+function confirmedScope(bytes,parentPidNamespace){
+ // This FD belongs to bubblewrap, not the worker's stdout protocol. With
+ // --as-pid-1 its supervised command is namespace init. A normal wait result
+ // for that init follows kernel termination of every remaining descendant.
+ let rows;
+ try{rows=bytes.toString('utf8').trim().split('\n').map(x=>JSON.parse(x));}catch{return false;}
+ if(rows.length!==2)return false;
+ const [start,end]=rows;
+ const keys=new Set(['child-pid','user-namespace','cgroup-namespace','ipc-namespace','mnt-namespace','pid-namespace','uts-namespace','net-namespace']);
+ if(!start||typeof start!=='object'||Array.isArray(start)||Object.keys(start).some(k=>!keys.has(k))||
+    !Object.values(start).every(v=>Number.isSafeInteger(v)&&v>0)||
+    !Object.hasOwn(start,'child-pid')||!Object.hasOwn(start,'pid-namespace')||
+    !Object.hasOwn(start,'mnt-namespace')||String(start['pid-namespace'])===parentPidNamespace)return false;
+ return end!==null&&typeof end==='object'&&!Array.isArray(end)&&Object.keys(end).length===1&&end['exit-code']===0;
+}
+
+// Successful return means the fixed worker's PID namespace init exited zero,
+// bubblewrap reported that exit and closed all pipes. Nonzero exit, timeout,
+// incomplete status, stream failure or excessive output is uncertain: never
+// release the reply or claim cleanup. The caller must persist quarantine.
+export async function createLinuxSandboxExecutor({codeRoot,nodeExecutable=process.execPath,timeoutMs=120000,outerUid}={}){
+ if(process.platform!=='linux'||typeof process.getuid!=='function'||
+    !Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>120000)invalid();
+ outerUid=await verifiedOuterUid(outerUid);
+ codeRoot=await directory(codeRoot);
+ nodeExecutable=await executable(nodeExecutable);
+ try{for(const path of Object.values(tools))await executable(path);}
+ catch{throw unavailable('SANDBOX_COMPONENT_MISSING');}
+ await checkSandboxCapabilities();
+ const worker=await lstat(join(codeRoot,entry));
+ if(!worker.isFile()||worker.isSymbolicLink()||worker.nlink!==1)invalid();
+ // Dedicated VM's OS libraries are read-only; no /, /home, /etc, owner data,
+ // credentials, CI state or host process filesystem is mounted.
+ const libraries=[];
+ for(const path of ['/usr','/lib','/lib64']){
+  try{if((await lstat(path)).isDirectory()||(await lstat(path)).isSymbolicLink())libraries.push(path);else invalid();}
+  catch(e){if(e.code!=='ENOENT'||path==='/usr')throw e;}
+ }
+ return async(snapshot,input)=>{
+  decodeWorkerRequest(input);
+  const request=Buffer.from(input);
+  snapshot=await directory(snapshot,{privateToUser:true});
+  if(inside(codeRoot,snapshot)||inside(snapshot,codeRoot)||inside(snapshot,nodeExecutable))invalid();
+  const parentNet=await readlink('/proc/self/ns/net'),parentPid=await readlink('/proc/self/ns/pid');
+  if(!namespace('net').test(parentNet)||!namespace('pid').test(parentPid))invalid();
+  await verifiedOuterUid(outerUid);
+  // Bounds below are inherited per-process limits, NOT aggregate cgroup or
+  // filesystem-quota claims. Writable worker files are restricted to three
+  // separate 16 MiB tmpfs mounts. The supervisor admits one request and bounds
+  // retained source snapshots; their preparation precedes these limits.
+  // Establish the dedicated user namespace before setting NPROC. Otherwise
+  // its inherited user-accounting ceiling can count unrelated concurrent
+  // host UID threads and reject namespace creation despite an empty request.
+  // The external watcher survives controller death and bounds bootstrap too.
+  const args=['--signal=TERM','--kill-after=5s',String(timeoutMs/1000)+'s',
+   tools.unshare,'-Urn','--',tools.limit,
+   '--as=4294967296','--cpu=120','--fsize=2097152','--nofile=256','--nproc=64','--core=0','--',tools.sandbox,
+   '--unshare-all','--unshare-user','--share-net','--as-pid-1','--die-with-parent','--new-session','--cap-drop','ALL',
+   '--disable-userns','--hostname','pob2-readonly','--clearenv',
+   ...libraries.flatMap(p=>['--ro-bind',p,p]),
+   '--proc','/proc','--dev','/dev','--perms','0700','--size','16777216','--tmpfs','/tmp',
+   '--dir','/runtime','--ro-bind',nodeExecutable,'/runtime/node',
+   '--ro-bind',codeRoot,'/project','--ro-bind',snapshot,'/work',
+   '--perms','0700','--size','16777216','--tmpfs','/work/home',
+   '--perms','0700','--size','16777216','--tmpfs','/work/tmp',
+   '--remount-ro','/proc','--remount-ro','/dev/pts','--remount-ro','/dev','--remount-ro','/',
+   '--setenv','PATH','/usr/bin:/bin','--setenv','HOME','/work/home','--setenv','TMPDIR','/work/tmp',
+   '--setenv','LC_ALL','C','--setenv','CI','true','--chdir','/work','--json-status-fd','3','--',
+   '/runtime/node','--max-old-space-size=256','/project/'+entry,parentNet,String(outerUid),'--readonly-input'];
+  // unshare creates an empty network namespace. bwrap retains precisely that
+  // fresh namespace, avoiding its optional loopback setup; no fallback to
+  // the host network exists. The fixed native worker also checks parentNet.
+  return new Promise((ok,bad)=>{
+   let child;
+   try{child=spawn(tools.deadline,args,{env:{PATH:'/usr/bin:/bin',LC_ALL:'C'},shell:false,stdio:['pipe','pipe','pipe','pipe']});}
+   catch{bad(uncertain('SANDBOX_SPAWN_FAILED'));return;}
+   let total=0,statusSize=0,stdout=[],status=[],fault=null,settled=false,closed=false,closeTimer;
+   const finish=(error,value)=>{
+    if(settled)return;
+    settled=true;clearTimeout(timer);clearTimeout(closeTimer);stdout=[];status=[];
+    if(error)bad(error);else ok(value);
+   };
+   const stop=reason=>{
+    if(closed||fault)return;
+    fault=reason;
+    // Ask the watcher to forward termination to its process group. Keep its
+    // independent KILL escalation alive instead of killing the watcher first.
+    try{child.kill('SIGTERM');}catch{}
+    closeTimer=setTimeout(()=>finish(uncertain('SANDBOX_CLOSE_UNCONFIRMED')),CLOSE_MS);
+   };
+   const timer=setTimeout(()=>stop('SANDBOX_TIMEOUT'),timeoutMs);
+   child.stdout.on('data',bytes=>{
+    if(fault||closed)return;
+    total+=bytes.length;
+    if(total>MAX_WORKER_REPLY){stop('SANDBOX_OUTPUT_LIMIT');return;}
+    stdout.push(bytes);
+   });
+   child.stderr.on('data',bytes=>{
+    if(fault||closed)return;
+    total+=bytes.length;
+    if(total>MAX_WORKER_REPLY)stop('SANDBOX_OUTPUT_LIMIT');
+   });
+   child.stdio[3].on('data',bytes=>{
+    if(fault||closed)return;
+    statusSize+=bytes.length;
+    if(statusSize>STATUS_LIMIT){stop('SANDBOX_STATUS_LIMIT');return;}
+    status.push(bytes);
+   });
+   for(const stream of [child.stdin,child.stdout,child.stderr,child.stdio[3]])stream.on('error',()=>stop('SANDBOX_STREAM_FAILED'));
+   child.on('error',()=>stop('SANDBOX_SPAWN_FAILED'));
+   child.once('close',(code,signal)=>{
+    closed=true;
+    if(fault){finish(uncertain(fault));return;}
+    if(code!==0||signal){finish(uncertain(code===124?'SANDBOX_TIMEOUT':'SANDBOX_PROCESS_FAILED'));return;}
+    const reply=Buffer.concat(stdout);
+    if(!reply.length||!confirmedScope(Buffer.concat(status),namespace('pid').exec(parentPid)[1])){
+     finish(uncertain('SANDBOX_SCOPE_UNCONFIRMED'));return;
+    }
+    finish(null,reply);
+   });
+   child.stdin.end(request);
+  });
+ };
+}
