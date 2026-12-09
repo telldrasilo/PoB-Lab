@@ -145,7 +145,8 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
   const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure,native.treeJewels??[]);
   return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,
    attributeChoices:native.attributeChoices,declaredActiveStructure,
-   ...(native.treeJewels?{treeJewels:native.treeJewels,treeJewelVerification:'ORDINARY_NUMERIC_ONLY'}:{}),
+   ...(native.treeJewels?{treeJewels:native.treeJewels,treeJewelVerification:
+     native.treeJewels.some(row=>row[4]==='HEART_OF_THE_WELL')?'ORDINARY_NUMERIC_AND_HEART_OF_THE_WELL':'ORDINARY_NUMERIC_ONLY'}:{}),
    structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
  };
  if(sequence){

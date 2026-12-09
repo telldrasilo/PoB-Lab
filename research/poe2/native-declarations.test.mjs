@@ -182,3 +182,16 @@ test('ordinary tree jewel declarations need unique active allocated sockets and 
  for(const rows of [[],[[55555,2,'Sapphire','UNIQUE']],[[55555,2,'Sapphire','MAGIC'],[55556,2,'Ruby','RARE']]])
   assert.throws(()=>readNativeIdentityRecord(marker+JSON.stringify([n.inventory,n.groups,[1,[1],[1]],[],rows])),/POB2_IMPORT_STRUCTURE_MISMATCH/);
 });
+
+test('bounded Heart identity is distinct from ordinary and all other unique jewels',()=>{
+ const marker='POB2_DECLARATIONS_V1\t';
+ const heart=[55555,2,'Diamond','UNIQUE','HEART_OF_THE_WELL'];
+ const wire=rows=>marker+JSON.stringify([native.inventory,native.groups,[1,[1],[1]],[],rows]);
+ assert.deepEqual(readNativeIdentityRecord(wire([heart])).treeJewels,[heart]);
+ for(const rows of [
+  [[55555,2,'Diamond','UNIQUE']],[[55555,2,'Diamond','RARE','HEART_OF_THE_WELL']],
+  [[55555,2,'Sapphire','UNIQUE','HEART_OF_THE_WELL']],[[55555,2,'Diamond','UNIQUE','OTHER']],
+  [heart,[55556,3,'Diamond','UNIQUE','HEART_OF_THE_WELL']],
+  [[55555,2,'Sapphire','MAGIC','HEART_OF_THE_WELL']]
+ ])assert.throws(()=>readNativeIdentityRecord(wire(rows)),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+});

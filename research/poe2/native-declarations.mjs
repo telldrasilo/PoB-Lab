@@ -179,15 +179,17 @@ export function decodeNativeDeclarations(input,format){
   inventory:sorted(inventory),equipped:Object.fromEntries([...itemSet.equipped].sort((a,b)=>a[0].localeCompare(b[0]))),
   ...(treeJewels.length?{treeJewels}:{})}};
 }
-// Internal additional native proof for the ordinary tree-jewel subset.
-// Rows contain only IDs, fixed base/rarity; no item text or affix names.
+// Internal additional native proof; no raw item text or affix names.
+// Preserve the ordinary wire shape and admit only one fixed unique marker.
 function checkedJewelRows(rows){
  if(!Array.isArray(rows)||rows.length>64)mismatch('TREE');
- let previous=0;const items=new Set();
+ let previous=0,hearts=0;const items=new Set();
  for(const row of rows){
-  if(!Array.isArray(row)||row.length!==4||!Number.isSafeInteger(row[0])||row[0]<=previous||row[0]>2147483647||
-   !Number.isSafeInteger(row[1])||row[1]<1||row[1]>2147483647||items.has(row[1])||
-   !['Ruby','Emerald','Sapphire'].includes(row[2])||!['MAGIC','RARE'].includes(row[3]))mismatch('TREE');
+  if(!Array.isArray(row)||!Number.isSafeInteger(row[0])||row[0]<=previous||row[0]>2147483647||
+   !Number.isSafeInteger(row[1])||row[1]<1||row[1]>2147483647||items.has(row[1]))mismatch('TREE');
+  const ordinary=row.length===4&&['Ruby','Emerald','Sapphire'].includes(row[2])&&['MAGIC','RARE'].includes(row[3]);
+  const heart=row.length===5&&row[2]==='Diamond'&&row[3]==='UNIQUE'&&row[4]==='HEART_OF_THE_WELL';
+  if(!ordinary&&!heart||heart&&++hearts>1)mismatch('TREE');
   previous=row[0];items.add(row[1]);
  }
  return rows;

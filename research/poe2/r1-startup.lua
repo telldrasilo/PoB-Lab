@@ -891,6 +891,7 @@ if trial=="1" then
   build.viewMode="TREE"
   operations.setCharacterLevel(build,60)
   local spec,tab=build.spec,build.itemsTab
+  local function findOrdinarySocket()
   local candidates={}
   for _,node in pairs(spec.nodes) do
     if node.type=="Socket" and not node.alloc and node.path and spec.tree.nodes[node.id]
@@ -909,7 +910,9 @@ if trial=="1" then
     end
   end
   table.sort(candidates,function(a,b) return a[2]==b[2] and a[1]<b[1] or a[2]<b[2] end)
-  local node=assert(spec.nodes[assert(candidates[1],"R2_ITEM_FIXTURE")[1]],"R2_ITEM_FIXTURE")
+  return assert(spec.nodes[assert(candidates[1],"R2_ITEM_FIXTURE")[1]],"R2_ITEM_FIXTURE")
+  end
+  local node=findOrdinarySocket()
   spec:AllocNode(node)
   spec:AddUndoState()
   tab:UpdateSockets()
@@ -920,18 +923,35 @@ if trial=="1" then
     "R2_ITEM_SLOT")
   local baseline=observation.capture(build)
   local baselineDps=observedNumber(baseline,"TotalDPS")
+  local heartRaw="Rarity: UNIQUE\nHeart of the Well\nDiamond\nLimited to: 1\nImplicits: 0\nGain 14% of Damage as Extra Fire Damage\nGain 15% of Damage as Extra Lightning Damage\n7% increased Critical Damage Bonus\n5% increased Skill Effect Duration\n"
+  local function heartTerms()
+    local db=build.calcsTab.mainEnv.modDB
+    return {db:Sum("BASE",nil,"DamageGainAsFire"),db:Sum("BASE",nil,"DamageGainAsLightning"),
+      db:Sum("INC",nil,"CritMultiplier"),db:Sum("INC",nil,"Duration")}
+  end
+  local emptyTerms=heartTerms()
   local fixtures={
     {"magic","MAGIC","Rarity: MAGIC\nSapphire of Enchanting\nImplicits: 0\n4% increased Cast Speed\n"},
     {"rare","RARE","Rarity: RARE\nSynthetic Stone\nSapphire\nImplicits: 0\n10% increased Spell Damage\n4% increased Cast Speed\n10% increased Critical Hit Chance\n"},
+    {"heart","UNIQUE",heartRaw},
   }
   for _,fixture in ipairs(fixtures) do
     local suffix,rarity,raw=unpack(fixture)
     local item=new("Item",raw)
-    assert(item.baseName=="Sapphire" and item.rarity==rarity and tab:IsItemValidForSlot(item,slot.slotName),
-      "R2_ITEM_IDENTITY")
+    local heart=suffix=="heart"
+    assert(item.baseName==(heart and "Diamond" or "Sapphire") and item.rarity==rarity
+      and tab:IsItemValidForSlot(item,slot.slotName),"R2_ITEM_IDENTITY")
     local parsedMods=new("ModList")
     parsedMods:AddList(item.modList)
-    assert(parsedMods:Sum("INC",{flags=ModFlag.Cast},"Speed")==4,"R2_ITEM_MOD_PARSE")
+    if heart then
+      assert(item.title=="Heart of the Well" and item.limit==1
+        and parsedMods:Sum("BASE",nil,"DamageGainAsFire")==14
+        and parsedMods:Sum("BASE",nil,"DamageGainAsLightning")==15
+        and parsedMods:Sum("INC",nil,"CritMultiplier")==7
+        and parsedMods:Sum("INC",nil,"Duration")==5,"R2_ITEM_MOD_PARSE")
+    else
+      assert(parsedMods:Sum("INC",{flags=ModFlag.Cast},"Speed")==4,"R2_ITEM_MOD_PARSE")
+    end
     tab:AddItem(item,true)
     slot:SetSelItemId(item.id)
     tab:PopulateSlots()
@@ -941,7 +961,13 @@ if trial=="1" then
     local snapshot=observation.capture(build)
     local jewels=structure.treeJewels(build)
     assert(#jewels==1 and jewels[1][1]==node.id and jewels[1][2]==item.id,"R2_ITEM_SLOT")
-    assert(jewels[1][3]=="Sapphire" and jewels[1][4]==rarity,"R2_ITEM_IDENTITY")
+    assert(jewels[1][3]==(heart and "Diamond" or "Sapphire") and jewels[1][4]==rarity
+      and jewels[1][5]==(heart and "HEART_OF_THE_WELL" or nil),"R2_ITEM_IDENTITY")
+    if heart then
+      local terms=heartTerms()
+      local deltas={14,15,7,5}
+      for i=1,4 do assert(math.abs(terms[i]-emptyTerms[i]-deltas[i])<1e-8,"R2_ITEM_BASE_DELTA") end
+    end
     assert(observedNumber(snapshot,"TotalDPS")>baselineDps,"R2_ITEM_BASE_DELTA")
     assert(observedNumber(snapshot,"Life")==observedNumber(baseline,"Life"),"R2_ITEM_POOL_CONTEXT")
     local key=observation.key(snapshot)
@@ -958,6 +984,38 @@ if trial=="1" then
       "POB2_STRUCTURE_EXPECTED_V1\t"..shape.."\n"..
       "POB2_DECLARATIONS_BEFORE_V1\t"..native.."\n")
   end
+  -- Two real allocated sockets and two distinct item IDs. The native limit
+  -- must disable exactly one, and managed inspection must refuse.
+  local other=findOrdinarySocket()
+  spec:AllocNode(other)
+  spec:AddUndoState()
+  tab:UpdateSockets()
+  build.buildFlag=true
+  runCallback("OnFrame")
+  local otherSlot=assert(tab.sockets[other.id],"R2_ITEM_SLOT")
+  assert(other.id~=node.id and spec.allocNodes[other.id]==other and otherSlot.selItemId==0,"R2_ITEM_SLOT")
+  local first=assert(tab.items[slot.selItemId],"R2_ITEM_IDENTITY")
+  local duplicate=new("Item",heartRaw)
+  tab:AddItem(duplicate,true)
+  otherSlot:SetSelItemId(duplicate.id)
+  tab:PopulateSlots()
+  tab:UpdateSockets()
+  build.buildFlag=true
+  runCallback("OnFrame")
+  local env=build.calcsTab.mainEnv
+  local included=0
+  for _,s in ipairs({slot,otherSlot}) do
+    local item=assert(tab.items[s.selItemId],"R2_ITEM_IDENTITY")
+    assert(item.title=="Heart of the Well" and item.limit==1,"R2_ITEM_IDENTITY")
+    if env.player.itemList[s.slotName]==item then included=included+1 end
+  end
+  assert(first~=duplicate and first.id~=duplicate.id and included==1
+    and ((first.jewelData.limitDisabled and not duplicate.jewelData.limitDisabled) or
+      (duplicate.jewelData.limitDisabled and not first.jewelData.limitDisabled))
+    and env.itemWarnings.jewelLimitWarning,"R2_ITEM_FIXTURE")
+  local ok,why=pcall(structure.treeJewels,build)
+  assert(not ok and tostring(why):find("R2_ITEM_IDENTITY",1,true),"R2_EXPECTED_REJECTION")
+  writeFixture("jewel-heart-duplicate.xml",assert(build:SaveDB("synthetic-heart-duplicate"),"INVALID_SYNTHETIC_XML"))
 end
 -- The legacy receipt still reserves full REIMPORT for mutation/state parity.
 -- The exact candidate now additionally requires narrow fresh-process synthetic import.

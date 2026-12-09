@@ -161,13 +161,49 @@ function M.attributeChoices(b)
   table.sort(choices,ascending)
   return choices
 end
--- Ordinary tree-jewel identity and actual inclusion in the main calculation.
--- Anything special remains outside this profile. The native engine has
--- already loaded the input in a disposable root; refusal yields no stats.
+-- Exact four plain rolled numeric affix types of the original Gemling Twister.
+-- Other unique, variant, radius and corrupted profiles remain unsupported.
+local heartRules={
+  {"^Gain (%d+)%% of Damage as Extra Fire Damage$","DamageGainAsFire","BASE",9,15},
+  {"^Gain (%d+)%% of Damage as Extra Lightning Damage$","DamageGainAsLightning","BASE",9,15},
+  {"^(%d+)%% increased Critical Damage Bonus$","CritMultiplier","INC",6,12},
+  {"^(%d+)%% increased Skill Effect Duration$","Duration","INC",3,8},
+}
+local function verifyHeartMods(item)
+  assert(not item.variantList and not item.mutated and not item.doubleCorrupted
+    and #item.explicitModLines==#heartRules and #item.modList==#heartRules,"R2_ITEM_MOD_PARSE")
+  local expected={}
+  for _,line in ipairs(item.explicitModLines) do
+    local matched=false
+    for _,rule in ipairs(heartRules) do
+      local roll=tonumber(line.line:match(rule[1]))
+      if roll then
+        local name,kind=rule[2],rule[3]
+        assert(not expected[name] and roll>=rule[4] and roll<=rule[5]
+          and not line.custom and not line.crafted and not line.fractured and not line.mutated
+          and #line.modList==1,"R2_ITEM_MOD_PARSE")
+        local mod=line.modList[1]
+        assert(mod.name==name and mod.type==kind and mod.value==roll,"R2_ITEM_MOD_PARSE")
+        expected[name]={kind,roll}
+        matched=true;break
+      end
+    end
+    assert(matched,"R2_ITEM_MOD_PARSE")
+  end
+  for _,mod in ipairs(item.modList) do
+    local e=expected[mod.name]
+    assert(e and mod.type==e[1] and mod.value==e[2],"R2_ITEM_MOD_PARSE")
+    expected[mod.name]=nil
+  end
+  assert(next(expected)==nil,"R2_ITEM_MOD_PARSE")
+end
+-- Ordinary numeric jewels and one narrowly qualified unique identity.
+-- Actual inclusion in the main calculation is mandatory; refusal yields no stats.
 function M.treeJewels(b)
   local spec,tab=b.spec,b.itemsTab
   local env=b.calcsTab.mainEnv
   local rows,seen,used=array(),{},{}
+  local heartCount=0
   local active={}
   for _,nodeId in ipairs(tab.activeSocketList or {}) do active[nodeId]=true end
   for nodeId,itemId in pairs(spec.jewels) do
@@ -186,11 +222,20 @@ function M.treeJewels(b)
         and slot.nodeId==nodeId and slot.slotName=="Jewel "..nodeId and tab.slots[slot.slotName]==slot
         and slot.selItemId==itemId,"R2_ITEM_SLOT")
       assert(item and item.id==itemId and item.base and item.base.type=="Jewel" and item.type=="Jewel"
-        and (item.baseName=="Ruby" or item.baseName=="Emerald" or item.baseName=="Sapphire")
-        and (item.rarity=="MAGIC" or item.rarity=="RARE") and not item.base.subType
-        and not item.jewelRadiusIndex and not item.clusterJewel and not item.limit
+        and not item.base.subType and not item.jewelRadiusIndex and not item.clusterJewel
         and not item.corrupted and not item.mirrored and not item.sanctified
         and tab:IsItemValidForSlot(item,slot.slotName),"R2_ITEM_IDENTITY")
+      local ordinary=(item.baseName=="Ruby" or item.baseName=="Emerald" or item.baseName=="Sapphire")
+        and (item.rarity=="MAGIC" or item.rarity=="RARE") and not item.limit
+      local heart=item.baseName=="Diamond" and item.rarity=="UNIQUE"
+        and item.title=="Heart of the Well" and item.limit==1
+      assert(ordinary or heart,"R2_ITEM_IDENTITY")
+      if heart then
+        heartCount=heartCount+1
+        assert(heartCount==1 and not env.configInput.ignoreJewelLimits
+          and type(item.jewelData)=="table" and not item.jewelData.limitDisabled
+          and not (env.itemWarnings and env.itemWarnings.jewelLimitWarning),"R2_ITEM_IDENTITY")
+      end
       assert(env.allocNodes[nodeId] and env.player.itemList[slot.slotName]==item,"R2_ITEM_CALC_SLOT")
       assert(type(item.jewelData)=="table" and type(item.grantedSkills)=="table"
         and #item.grantedSkills==0 and type(item.modList)=="table"
@@ -215,8 +260,11 @@ function M.treeJewels(b)
           and type(mod.value)=="number" and mod.value==mod.value and math.abs(mod.value)<math.huge
           and mod.name~="GrantedPassive","R2_ITEM_MOD_PARSE")
       end
+      if heart then verifyHeartMods(item) end
       seen[nodeId]=itemId;used[itemId]=true
-      rows[#rows+1]={id(nodeId),id(itemId),item.baseName,item.rarity}
+      local row={id(nodeId),id(itemId),item.baseName,item.rarity}
+      if heart then row[5]="HEART_OF_THE_WELL" end
+      rows[#rows+1]=row
     end
   end
   for nodeId,slot in pairs(tab.sockets) do
