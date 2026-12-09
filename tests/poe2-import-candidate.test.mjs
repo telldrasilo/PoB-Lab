@@ -35,6 +35,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {decodeNativeDeclarations} from '../research/poe2/native-declarations.mjs';
 import {OBSERVATION_FIELDS,OBSERVATION_CONTEXT_FIELDS} from '../research/poe2/inspection-result.mjs';
+import {readStructureRecord} from '../research/poe2/structure-result.mjs';
 const input=await readFile(new URL('../research/poe2/fixtures/public/oracle25.pob.txt',import.meta.url),'utf8');
 const p=decodeNativeDeclarations(input,'code'),obs=value=>({value,status:'OBSERVED'});
 function fixture(){
@@ -42,13 +43,15 @@ function fixture(){
  for(const [k,v] of Object.entries({version:'0.23.1',targetVersion:p.expected.targetVersion,tree:p.expected.treeVersion,class:p.expected.className,level:p.expected.level,autoLevel:p.expected.autoLevel,activeSpec:p.expected.activeSpec,weaponSet:p.declarations.weaponSet,effective:true}))context[k]=obs(v);
  const stats=Object.fromEntries(OBSERVATION_FIELDS.map(k=>[k,{value:null,status:'MISSING'}]));
  stats.Life=obs(472);stats.TotalDPS=obs(284.89726637756576);
- return {game:'poe2',sourceSha256:createHash('sha256').update(p.xml,'utf8').digest('hex'),observation:{game:'poe2',schemaVersion:1,context,stats},structuralVerification:'PARTIAL',declaredActiveStructure:'VERIFIED_NATIVE_ACTIVE_SUBSET',game1_0:'UNVERIFIED',raw:'not returned'};
+ const structure=readStructureRecord('POB2_STRUCTURE_V1\t'+JSON.stringify([1,p.declarations.skillSet,[1,0,0,0,0,0],[[4739,0,'Normal',false,false]],[],[[1,true,1,null,'UNBOUND',[[1,'Spark','SparkPlayer',2,0,true,'GEM',false]]]], [['Amulet',1,'Bloodstone Amulet','Amulet','NORMAL',0,18,0,0,0]],0]));
+ structure.raw='not returned';
+ return {structure,game:'poe2',sourceSha256:createHash('sha256').update(p.xml,'utf8').digest('hex'),observation:{game:'poe2',schemaVersion:1,context,stats},structuralVerification:'PARTIAL',declaredActiveStructure:'VERIFIED_NATIVE_ACTIVE_SUBSET',game1_0:'UNVERIFIED',raw:'not returned'};
 }
 test('bounded projection rejects wrong identity, source and nonfinite values; hides extras',async()=>{
  const good=createPoe2ImportAdapter({inspect:async()=>fixture()});
  const result=await good(input,'code');
- assert.equal(result.observation.stats.Life.value,472);assert.equal(result.raw,undefined);
- for(const change of [r=>r.game='poe1',r=>r.sourceSha256='wrong',r=>r.observation.context.class.value='Witch',r=>r.observation.stats.Life.value=Infinity,r=>r.declaredActiveStructure='UNKNOWN']){
+ assert.equal(result.observation.stats.Life.value,472);assert.equal(result.raw,undefined);assert.equal(result.structure.raw,undefined);assert.equal(result.structure.skillGroups[0].gems[0].name,'Spark');assert.equal(result.structure.equipped[0].base,'Bloodstone Amulet');
+ for(const change of [r=>r.game='poe1',r=>r.sourceSha256='wrong',r=>r.observation.context.class.value='Witch',r=>r.observation.stats.Life.value=Infinity,r=>r.declaredActiveStructure='UNKNOWN',r=>r.structure.activeSkillSet=999,r=>r.structure.tree.allocatedNodes[0].mode=9,r=>r.structure.equipped[0].requirements.level=Infinity]){
   const bad=createPoe2ImportAdapter({inspect:async()=>{const r=fixture();change(r);return r;}});
   await assert.rejects(bad(input,'code'),/POB2_IMPORT_FAILED/);
  }

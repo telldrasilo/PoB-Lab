@@ -5,21 +5,8 @@ import {readFile} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 import {preparePublicEndgame,verifyPublicEndgameRepeat,GEMLING} from './public-endgame-result.mjs';
 import {inspectManaged} from './managed-inspect.mjs';
-import {createPoe2ImportAdapter} from './import-adapter.mjs';
-import {isDeepStrictEqual} from 'node:util';
-// Exercise the candidate against the same actual fixed native observation;
-// retain every existing full receipt and independent repeat assertion.
-async function inspectThroughCandidate(input,environment){
- let native,error;
- const adapter=createPoe2ImportAdapter({inspect:async(code,format)=>{
-  try{return native=await inspectManaged(code,format,environment);}
-  catch(e){error=e;throw e;}
- }});
- let projected;
- try{projected=await adapter(input,'code');}catch(e){throw error??e;}
- if(projected.sourceSha256!==native.sourceSha256||!isDeepStrictEqual(projected.observation,native.observation))throw Error('POB2_IMPORT_FAILED');
- return native;
-}
+import {verifyCandidateProjection} from './check-import-candidate.mjs';
+const inspectThroughCandidate=(input,environment)=>verifyCandidateProjection(input,(code,format)=>inspectManaged(code,format,environment));
 import {verifyAcceptedEndgameBaseline} from './public-main-skill-proof.mjs';
 const [work,parentNamespace,outerUidArg,...extra]=process.argv.slice(2);
 const outerUid=Number(outerUidArg);
