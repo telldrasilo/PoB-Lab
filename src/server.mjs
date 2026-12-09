@@ -12,6 +12,7 @@ import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
 import {validRevision,validJobId} from './local-ci.mjs';
 import {CI_RECIPES,createCiService} from './local-ci-queue.mjs';
 import {PUBLIC_CAMPAIGN_RECIPE} from './public-ci-receipt.mjs';
+import {PUBLIC_ENDGAME_RECIPE} from './public-endgame-ci-receipt.mjs';
 import {createSshExecutor} from './local-ci-ssh.mjs';
 import {bindLifecycleAdmission} from './local-ci-admission.mjs';
 import {createRequestDrain} from './request-drain.mjs';
@@ -19,7 +20,7 @@ import {createRequestDrain} from './request-drain.mjs';
 const ciTools=[
   {name:'get_ci_status',description:'Read local PoB fixed CI status and enrolled recipes. Does not start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
   {name:'get_ci_result',description:'Read compact result of an exact local PoB CI job by ID.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['job_id'],additionalProperties:false}},
-  {name:'submit_ci_job',description:'Queue one exact revision for an enrolled fixed test recipe (synthetic or opt-in two public campaign fixtures). Never deploys, accepts build payloads or reads owner builds.',annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},inputSchema:{type:'object',properties:{recipe:{type:'string',enum:CI_RECIPES},revision:{type:'string',pattern:'^[a-f0-9]{40}$'}},required:['recipe','revision'],additionalProperties:false}}
+  {name:'submit_ci_job',description:'Queue one exact revision for an enrolled fixed test recipe (synthetic, opt-in two public campaign fixtures, or opt-in fixed Gemling endgame fixture). Never deploys, accepts build payloads or reads owner builds.',annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},inputSchema:{type:'object',properties:{recipe:{type:'string',enum:CI_RECIPES},revision:{type:'string',pattern:'^[a-f0-9]{40}$'}},required:['recipe','revision'],additionalProperties:false}}
 ];
 
 export const tools=[
@@ -203,7 +204,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
     localCi=createCiService({db:new DatabaseSync(path),admissionOpen:lifecycleAdmission,adapters:{
       'linux-offline':revision=>execute(revision,'linux-offline'),
       'linux-poe2-engine':revision=>execute(revision,'linux-poe2-engine'),
-      ...(execute.publicCampaignEnabled?{[PUBLIC_CAMPAIGN_RECIPE]:revision=>execute(revision,PUBLIC_CAMPAIGN_RECIPE)}:{})
+      ...(execute.publicCampaignEnabled?{[PUBLIC_CAMPAIGN_RECIPE]:revision=>execute(revision,PUBLIC_CAMPAIGN_RECIPE)}:{}),
+      ...(execute.publicEndgameEnabled?{[PUBLIC_ENDGAME_RECIPE]:revision=>execute(revision,PUBLIC_ENDGAME_RECIPE)}:{})
     }});
   }else if(process.env.POBLAB_LIFECYCLE_EPOCH!==undefined){
     throw Error('CI_LIFECYCLE_PROFILE_REQUIRED');

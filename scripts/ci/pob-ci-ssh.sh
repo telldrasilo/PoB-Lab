@@ -6,15 +6,19 @@ umask 077
 export PATH=/usr/local/bin:/usr/bin:/bin
 [[ $(id -un) == pobrunner && $(id -u) != 0 ]] || exit 77
 # Readiness is not a test result. No build, checkout or privileged operation.
-if [[ ${SSH_ORIGINAL_COMMAND:-} == probe ]]; then
+if [[ ${SSH_ORIGINAL_COMMAND:-} == probe || ${SSH_ORIGINAL_COMMAND:-} == probe-endgame ]]; then
   for tool in node git timeout flock tar; do
     command -v "$tool" >/dev/null || { echo 'POB_CI_PROBE_MISSING_COMPONENT'; exit 78; }
   done
   node -e 'const [m,n]=process.versions.node.split(".").map(Number);if(m<22||(m===22&&n<13))process.exit(1)' || { echo 'POB_CI_PROBE_NODE_VERSION'; exit 78; }
-  printf 'POB_CI_PROBE_OK pobrunner\n'
+  if [[ $SSH_ORIGINAL_COMMAND == probe-endgame ]]; then
+    printf 'POB_CI_PROBE_ENDGAME_OK pobrunner\n'
+  else
+    printf 'POB_CI_PROBE_OK pobrunner\n'
+  fi
   exit 0
 fi
-[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^run\ (linux-offline|linux-poe2-engine|linux-poe2-public-campaign)\ ([a-f0-9]{40})$ ]] || exit 64
+[[ ${SSH_ORIGINAL_COMMAND:-} =~ ^run\ (linux-offline|linux-poe2-engine|linux-poe2-public-campaign|linux-poe2-public-endgame)\ ([a-f0-9]{40})$ ]] || exit 64
 recipe=${BASH_REMATCH[1]}
 revision=${BASH_REMATCH[2]}
 state="$HOME/.pob-ci"
@@ -81,6 +85,30 @@ if [[ $recipe == linux-poe2-public-campaign ]]; then
   if [[ $rc == 0 ]] && ! grep -qx 'POB2_PUBLIC_CAMPAIGN_QUALIFICATION_PASS_PARTIAL' "$work/engine.log"; then receipt evidence 1; exit 0; fi
   grep '^{"result":"POB2_PUBLIC_CAMPAIGN_RECEIPT_V1",' "$work/engine.log"
   receipt public-complete "$rc"
+  exit 0
+fi
+if [[ $recipe == linux-poe2-public-endgame ]]; then
+  # One exact already published fixture; fixed path and no request arguments.
+  rc=0
+  run 1200 bash research/poe2/run-public-endgame-linux.sh >"$work/engine.log" 2>&1 || rc=$?
+  cat "$work/engine.log" >>"$log"
+  if [[ $rc != 0 && $rc != 1 ]]; then receipt engine "$rc" "$(diagnose "$work/engine.log")"; exit 0; fi
+  marker_count=$(grep -c '^{"result":"POB2_PUBLIC_ENDGAME_RECEIPT_V1",' "$work/engine.log" || true)
+  if [[ $marker_count != 1 ]]; then receipt evidence 1; exit 0; fi
+  pass_count=$(grep -c '^POB2_PUBLIC_ENDGAME_QUALIFICATION_PASS_PARTIAL$' "$work/engine.log" || true)
+  if [[ ( $rc == 0 && $pass_count != 1 ) || ( $rc != 0 && $pass_count != 0 ) ]]; then receipt evidence 1; exit 0; fi
+  # Strict bounded envelope validation before forwarding; the installed
+  # Windows host independently checks the same contract with its own code.
+  if ! grep '^{"result":"POB2_PUBLIC_ENDGAME_RECEIPT_V1",' "$work/engine.log" > "$work/endgame-envelope.json" ||
+     (( $(wc -c < "$work/endgame-envelope.json") > 8192 )); then receipt evidence 1; exit 0; fi
+  if ! run 30 node --input-type=module -e '
+    import {readFileSync} from "node:fs";
+    import {parsePublicEndgameCiReceipt} from "./src/public-endgame-ci-receipt.mjs";
+    const [path,revision,rc]=process.argv.slice(1);
+    parsePublicEndgameCiReceipt(revision,readFileSync(path,"utf8").trim()+"\nPOB_CI_RESULT\t"+revision+"\tendgame-complete\t"+rc);
+  ' "$work/endgame-envelope.json" "$revision" "$rc" >>"$log" 2>&1; then receipt evidence 1; exit 0; fi
+  cat "$work/endgame-envelope.json"
+  receipt endgame-complete "$rc"
   exit 0
 fi
 if run 1200 bash research/poe2/run-r1-linux.sh >"$work/engine.log" 2>&1; then :; else rc=$?; cat "$work/engine.log" >>"$log"; receipt engine "$rc" "$(diagnose "$work/engine.log")"; exit 0; fi

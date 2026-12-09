@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Operator-only fixed one-public-endgame check; no enrolled recipe or tool.
-// Run only within the separately approved dedicated offline environment.
+// Fixed one-public-endgame check; never registered as a direct MCP tool.
+// Run only within the approved dedicated offline CI environment.
 import {readFile} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 import {preparePublicEndgame,verifyPublicEndgameRepeat,GEMLING} from './public-endgame-result.mjs';

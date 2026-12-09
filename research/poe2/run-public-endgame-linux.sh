@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-only
-# Fixed one-public-endgame qualification proposal. NOT an enrolled recipe.
-# Separate approval required before an operator-local run.
+# Fixed one-public-endgame qualification. Only the opt-in dedicated recipe
+# or explicitly approved isolated operator run; no caller payloads.
 set -euo pipefail
 umask 077
 [[ $# == 0 && $(id -u) != 0 ]] || { echo 'Public qualification requires an isolated non-root user and no arguments' >&2; exit 1; }
@@ -64,7 +64,7 @@ done
 import {readFileSync,statSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const [root,work,revision,pob,jit,utf,rc]=process.argv.slice(2);
-const {validatePublicEndgameCase}=await import(pathToFileURL(root+'/research/poe2/public-endgame-result.mjs'));
+const {createPublicEndgameEnvelope}=await import(pathToFileURL(root+'/src/public-endgame-ci-receipt.mjs'));
 const {PUBLIC_CAMPAIGN_PINS}=await import(pathToFileURL(root+'/src/public-ci-receipt.mjs'));
 try{
  const path=work+'/endgame-case.json';
@@ -72,9 +72,9 @@ try{
   pob!==PUBLIC_CAMPAIGN_PINS.pob||jit!==PUBLIC_CAMPAIGN_PINS.jit||utf!==PUBLIC_CAMPAIGN_PINS.utf)throw Error();
  const line=readFileSync(path,'utf8').trim(),row=JSON.parse(line);
  if(JSON.stringify(row)!==line)throw Error();
- validatePublicEndgameCase(row);
+ const envelope=createPublicEndgameEnvelope(revision,row);
  if(rc==='0'?row.result!=='VERIFIED_PUBLIC_ENDGAME_REPEAT_PARTIAL':row.result!=='FAIL')throw Error();
- console.log(JSON.stringify({result:'POB2_PUBLIC_ENDGAME_RECEIPT_V1',revision,pob,jit,utf,case:row}));
+ console.log(JSON.stringify(envelope));
 }catch{
  console.error('POB2_PUBLIC_ENDGAME_EVIDENCE_UNVERIFIED');
  process.exitCode=1;

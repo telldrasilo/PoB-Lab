@@ -17,6 +17,10 @@ test('authenticated local CI is opt-in; strict arguments and existing tools reta
     return {status:response.status,body:await response.json()};
   };
   const list=await call('tools/list',{});
+  assert.ok(list.body.result.tools.at(-1).inputSchema.properties.recipe.enum.includes('linux-poe2-public-endgame'));
+  const absent=await call('tools/call',{name:'submit_ci_job',arguments:{recipe:'linux-poe2-public-endgame',revision}});
+  assert.equal(JSON.parse(absent.body.result.content[0].text).reason,'RECIPE_NOT_ENROLLED');
+  assert.equal((await call('tools/call',{name:'submit_ci_job',arguments:{recipe:'linux-poe2-public-endgame',revision,fixture:'other'}})).body.error.code,-32602);
   assert.deepEqual(list.body.result.tools.map(t=>t.name),['pob_status','pob_list_builds','pob_inspect_build','pob_simulate','pob_import_build','get_ci_status','get_ci_result','submit_ci_job']);
   assert.equal(list.body.result.tools.at(-1).annotations.readOnlyHint,false);
   assert.equal((await call('tools/call',{name:'submit_ci_job',arguments:{recipe:'linux-offline',revision}},false)).status,401);

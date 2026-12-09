@@ -6,12 +6,8 @@ import {isDeepStrictEqual as same} from 'node:util';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
 import {decodePob2Import} from './import-build.mjs';
 
-export const GEMLING=Object.freeze({
- key:'gemling100',blob:'639c15f38f18ea42d1b3bb19aba6ea654388ec64',
- codeSha256:'77f1487428bf7c74a399bd87eee07654d70e95d3bc66ba8751144f7f40f7405d',
- xmlSha256:'38c5338bf478cc44f587726b59a8c39f5e0d462deeb55ac1ebabef6c8eb397c0',
- xmlBytes:49830
-});
+import {GEMLING,validatePublicEndgameCase as validateWireCase} from '../../src/public-endgame-ci-receipt.mjs';
+export {GEMLING};
 const fail=()=>{throw Error('POB2_PUBLIC_ENDGAME_REPEAT_MISMATCH');};
 const fixtureFail=()=>{throw Error('POB2_PUBLIC_ENDGAME_FIXTURE_MISMATCH');};
 const requireFixture=x=>{if(!x)fixtureFail();};
@@ -143,35 +139,6 @@ export function verifyPublicEndgameRepeat(prepared,first,second){
 
 // Independent bounded output validation for the operator wrapper. A successful
 // result exposes only fixed public IDs and the explicitly typed observations.
-const safeFailures=new Set(['POB2_PUBLIC_ENDGAME_FIXTURE_MISMATCH','POB2_PUBLIC_ENDGAME_REPEAT_MISMATCH',
- 'POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH','INVALID_POB2_IMPORT',
- 'SMOKE_RECORD_INVALID','SMOKE_MARKER_COUNT','SMOKE_REPEAT_MISMATCH','SMOKE_OUTPUT_LIMIT',
- 'R2_ITEM_READBACK','INSPECT_ISOLATION_REQUIRED','INSPECT_SOURCE_UNSAFE','INSPECT_SOURCE_CHANGED',
- 'INSPECT_ENGINE_FAILED','INSPECT_SPAWN_FAILED','INSPECT_TIMEOUT','INSPECT_OUTPUT_LIMIT',
- 'INSPECT_CLOSE_UNCONFIRMED','INSPECT_INVALID_UTF8','INSPECT_STREAM_FAILED','POB2_PUBLIC_ENDGAME_CHECK_FAILED']);
 export function validatePublicEndgameCase(row){
- if(row?.fixture!==GEMLING.key)fail();
- if(row.result==='FAIL'){
-  if(!exact(row,['fixture','result','reason','component','phase','diagnostic'])||!safeFailures.has(row.reason)||
-   ![null,'TREE','GEM','ITEM','SELECTION','DECLARATION','RECORD'].includes(row.component)||
-   ![null,'ENGINE_PHASE_BOOTSTRAP','ENGINE_PHASE_IMPORT','ENGINE_PHASE_EVIDENCE'].includes(row.phase)||
-   ![null,'R2_ITEM_READBACK','R2_ITEM_SLOT','R2_ITEM_CALC_SLOT','R2_ITEM_IDENTITY','R2_ITEM_MOD_PARSE'].includes(row.diagnostic))fail();
-  return row;
- }
- const fixed={fixture:GEMLING.key,sourceSha256:GEMLING.xmlSha256,result:'VERIFIED_PUBLIC_ENDGAME_REPEAT_PARTIAL',
-  version:'0.23.1',tree:'0_5',className:'Mercenary',level:100,primaryAscendancy:'Mercenary3',skill:'Twister',
-  effectiveEquipmentParity:'NOT_ESTABLISHED',effectiveGemSupportParity:'NOT_ESTABLISHED',
-  windows:'NOT_RUN',gui:'NOT_RUN',live:'NOT_RUN',independentReimport:'NOT_RUN',game1_0:'UNVERIFIED'};
- const declared={flags:Object.fromEntries(scenarioKeys.map(k=>[k,true])),explicitInputs:21,questChoices:8,
-  activeConsumableSlots:selectedActive,enemyLevelInput:null,enemyLevelPlaceholder:82,
-  twisterBaseLevel:20,twisterCorruptLevel:1,effectiveParity:'NOT_ESTABLISHED'};
- if(!exact(row,[...Object.keys(fixed),'context','stats','treeJewels','declaredScenario'])||
-  Object.entries(fixed).some(([k,v])=>row[k]!==v)||!same(row.treeJewels,jewelRows)||
-  !same(row.declaredScenario,declared)||!exact(row.context,Object.keys(contextFields))||
-  !Object.entries(contextFields).every(([k,v])=>field(row.context[k],v))||
-  observed(row.context.configSet)!==1||observed(row.context.weaponSet)!==2||observed(row.context.effective)!==true||
-  !Number.isInteger(observed(row.context.enemyLevel))||!exact(row.stats,stats)||
-  !stats.every(k=>field(row.stats[k],finite))||!positive(row.stats.Life)||
-  !(positive(row.stats.TotalDPS)||positive(row.stats.AverageDamage)))fail();
- return row;
+ try{return validateWireCase(row);}catch{fail();}
 }

@@ -3,7 +3,8 @@
 import {randomUUID} from 'node:crypto';
 import {parseCiReceipt,validRevision,validJobId,CiNotDispatched,preflightDiagnostic} from './local-ci.mjs';
 import {PUBLIC_CAMPAIGN_RECIPE,parsePublicCiReceipt} from './public-ci-receipt.mjs';
-export const CI_RECIPES=Object.freeze(['linux-offline','linux-poe2-engine','windows-targeted',PUBLIC_CAMPAIGN_RECIPE]);
+import {PUBLIC_ENDGAME_RECIPE,parsePublicEndgameCiReceipt} from './public-endgame-ci-receipt.mjs';
+export const CI_RECIPES=Object.freeze(['linux-offline','linux-poe2-engine','windows-targeted',PUBLIC_CAMPAIGN_RECIPE,PUBLIC_ENDGAME_RECIPE]);
 const refused=reason=>({status:'REFUSED',reason});
 const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===keys;
 export function parseJobReceipt(recipe,revision,stdout){
@@ -12,6 +13,13 @@ export function parseJobReceipt(recipe,revision,stdout){
     // Public evidence has a separate receipt; never accept synthetic PASS.
     if(typeof stdout==='string'&&stdout.startsWith('{"result":"POB2_PUBLIC_CAMPAIGN_RECEIPT_V1",'))
       return parsePublicCiReceipt(revision,stdout);
+    const failed=parseCiReceipt(revision,stdout);
+    if(failed.state==='PASS')throw Error('CI_EVIDENCE_INVALID');
+    return failed;
+  }
+  if(recipe===PUBLIC_ENDGAME_RECIPE){
+    if(typeof stdout==='string'&&stdout.startsWith('{"result":"POB2_PUBLIC_ENDGAME_RECEIPT_V1",'))
+      return parsePublicEndgameCiReceipt(revision,stdout);
     const failed=parseCiReceipt(revision,stdout);
     if(failed.state==='PASS')throw Error('CI_EVIDENCE_INVALID');
     return failed;
@@ -73,8 +81,8 @@ export function createCiService({db,adapters,now=Date.now,admissionOpen=()=>true
       if(result.job?.state==='QUEUED')kick();
       return result;
     },
-    status(){const r=busy();return {status:'OK',queued:r?.state==='QUEUED'?1:0,active:r&&r.state!=='QUEUED'?project(r):null,recovery_or_busy:!!r,scope:typeof adapters[PUBLIC_CAMPAIGN_RECIPE]==='function'?'LOCAL_FIXED_CI_ONLY':'LOCAL_SYNTHETIC_CI_ONLY',recipes:CI_RECIPES.filter(x=>typeof adapters[x]==='function')};},
-    result(id){if(!validJobId(id))return refused('REQUEST_SCHEMA');const r=byId(id);return r?{status:'OK',job:project(r),scope:r.recipe===PUBLIC_CAMPAIGN_RECIPE?'LOCAL_FIXED_PUBLIC_CAMPAIGN_ONLY':'LOCAL_SYNTHETIC_CI_ONLY'}:{status:'NOT_FOUND'};},
+    status(){const r=busy();return {status:'OK',queued:r?.state==='QUEUED'?1:0,active:r&&r.state!=='QUEUED'?project(r):null,recovery_or_busy:!!r,scope:[PUBLIC_CAMPAIGN_RECIPE,PUBLIC_ENDGAME_RECIPE].some(k=>typeof adapters[k]==='function')?'LOCAL_FIXED_CI_ONLY':'LOCAL_SYNTHETIC_CI_ONLY',recipes:CI_RECIPES.filter(x=>typeof adapters[x]==='function')};},
+    result(id){if(!validJobId(id))return refused('REQUEST_SCHEMA');const r=byId(id);return r?{status:'OK',job:project(r),scope:r.recipe===PUBLIC_ENDGAME_RECIPE?'LOCAL_FIXED_PUBLIC_ENDGAME_ONLY':r.recipe===PUBLIC_CAMPAIGN_RECIPE?'LOCAL_FIXED_PUBLIC_CAMPAIGN_ONLY':'LOCAL_SYNTHETIC_CI_ONLY'}:{status:'NOT_FOUND'};},
     idle:()=>running??Promise.resolve()
   };
 }
