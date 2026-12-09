@@ -886,6 +886,9 @@ end
 -- and of Annihilation (5-15% crit chance) are pinned ModJewel entries.
 if trial=="1" then
   loadBuildFromXML(readFixture("r2-synthetic.xml"),"synthetic-tree-jewel")
+  -- Require the fresh managed importer to work without drawing ItemsTab.
+  -- Native SaveDB stores viewMode; TREE is deliberately used by both cases.
+  build.viewMode="TREE"
   operations.setCharacterLevel(build,60)
   local spec,tab=build.spec,build.itemsTab
   local candidates={}

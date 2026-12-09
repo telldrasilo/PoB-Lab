@@ -21,6 +21,48 @@ assert(#bytes > 0 and #bytes <= 5*1024*1024,"INVALID_SYNTHETIC_XML")
 loadBuildFromXML(bytes,"isolated-inspect")
 assert(main.mode == "BUILD" and not launch.promptMsg and build.targetVersion,
   "BUILD_NOT_READY: INSPECT_IMPORT")
+-- The pinned ItemsTab:UpdateSockets derives its UI socket list/inactive
+-- flags from spec.allocNodes. A cold import in TREE view need not draw
+-- ItemsTab, and CalcSetup calls this method only on a granted-node change.
+-- Refresh that derived state, not allocation, socket selection or stats.
+-- An invalid saved selection must still fail the independent readback.
+local hasTreeJewel=false
+for _,itemId in pairs(build.spec.jewels) do
+  if itemId~=0 then hasTreeJewel=true;break end
+end
+if hasTreeJewel then
+  local spec,tab=build.spec,build.itemsTab
+  local before=observation.key(observation.capture(build))
+  local shape=structure.encode(structure.capture(build))
+  local mainEnv,view=build.calcsTab.mainEnv,build.viewMode
+  local jewels,selections,nodes={},{},{}
+  for nodeId,itemId in pairs(spec.jewels) do jewels[nodeId]=itemId end
+  for nodeId,slot in pairs(tab.sockets) do selections[nodeId]={slot,slot.selItemId} end
+  for nodeId,node in pairs(spec.allocNodes) do nodes[nodeId]=node end
+  tab:UpdateSockets()
+  assert(build.spec==spec and build.itemsTab==tab and build.calcsTab.mainEnv==mainEnv
+    and build.viewMode==view and observation.key(observation.capture(build))==before
+    and structure.encode(structure.capture(build))==shape,"R2_MUTATION_RELOAD_MISMATCH")
+  for nodeId,itemId in pairs(spec.jewels) do
+    assert(jewels[nodeId]==itemId,"R2_MUTATION_RELOAD_MISMATCH")
+  end
+  for nodeId,itemId in pairs(jewels) do
+    assert(spec.jewels[nodeId]==itemId,"R2_MUTATION_RELOAD_MISMATCH")
+  end
+  for nodeId,slot in pairs(tab.sockets) do
+    local prior=selections[nodeId]
+    assert(prior and prior[1]==slot and prior[2]==slot.selItemId,"R2_MUTATION_RELOAD_MISMATCH")
+  end
+  for nodeId,prior in pairs(selections) do
+    assert(tab.sockets[nodeId]==prior[1],"R2_MUTATION_RELOAD_MISMATCH")
+  end
+  for nodeId,node in pairs(spec.allocNodes) do
+    assert(nodes[nodeId]==node,"R2_MUTATION_RELOAD_MISMATCH")
+  end
+  for nodeId,node in pairs(nodes) do
+    assert(spec.allocNodes[nodeId]==node,"R2_MUTATION_RELOAD_MISMATCH")
+  end
+end
 local gemWire=os.getenv("POB2_GEM_LEVEL_EXPERIMENT")
 local passiveWire=os.getenv("POB2_PASSIVE_EXPERIMENT")
 local equipmentWire=os.getenv("POB2_EQUIPMENT_EXPERIMENT")

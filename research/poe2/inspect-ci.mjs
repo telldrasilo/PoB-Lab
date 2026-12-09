@@ -54,7 +54,12 @@ try{
   }else{
    const bytes=await readFile(join(work,fixture+'.xml'));
    const expected=await readFile(join(work,fixture+'-expected.txt'),'utf8');
-   const declared=decodeNativeDeclarations(encode(bytes),'code').declarations;
+   const prepared=decodeNativeDeclarations(encode(bytes),'code');
+   const declared=prepared.declarations;
+   // The native generator must actually have serialized a TREE view,
+   // not accidentally refreshed the Items tab during the fresh load.
+   const buildTags=[...prepared.xml.matchAll(/<Build\b[^>]*>/g)];
+   if(buildTags.length!==1||!buildTags[0][0].includes('viewMode="TREE"'))throw Error('R2_ITEM_FIXTURE');
    const result=await inspectManaged(encode(bytes),'code',{work,parentNamespace,outerUid});
    const verified=verifySyntheticObservation(bytes,readInspectionRecord(expected,'expected'),result.observation);
    const native=readNativeIdentityRecord(expected,'expected');
