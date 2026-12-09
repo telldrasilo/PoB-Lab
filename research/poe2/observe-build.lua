@@ -36,8 +36,49 @@ local function text(v)
 end
 -- Resolve the native class-local ascendancy identity, not a saved display
 -- label or the globally indexed numeric fallback used by the loader.
--- Initial inspection profile excludes secondary, free/granted and multiple
--- choice ascendancy allocations. Native counts must agree with the nodes.
+-- Only the fixed reviewed Gemling choice graph is admitted in addition to
+-- ordinary primary allocations. Native AllocNode enforces a single option;
+-- ImportFromNodeList can bypass that rule, so prove it from actual readback.
+local function verifyGemlingChoice(spec, internal, selected)
+  local err="R2_ASCENDANCY_CHOICE"
+  assert(spec.treeVersion=="0_5" and internal=="Mercenary3"
+    and selected.id=="Gemling Legionnaire" and selected.startNodeId==55536,err)
+  local options={[32952]="Bolstering Implants",[37397]="Neurological Implants",[63259]="Motoric Implants"}
+  local function checked(id,name,kind,choice,option,allocated)
+    local node=assert(spec.nodes[id],err)
+    local base=assert(spec.tree.nodes[id],err)
+    assert(getmetatable(node)==base and node.id==id and node.dn==name
+      and base.dn==name and node.type==kind and base.type==kind
+      and node.ascendancyName==selected.id and base.ascendancyName==selected.id
+      and (not not node.isMultipleChoice)==choice and (not not base.isMultipleChoice)==choice
+      and (not not node.isMultipleChoiceOption)==option and (not not base.isMultipleChoiceOption)==option
+      and node.isFreeAllocate==nil and not node.isGrantedPassive,err)
+    if allocated then
+      assert(spec.allocNodes[id]==node and node.alloc and (node.allocMode or 0)==0,err)
+    else
+      assert(spec.allocNodes[id]==nil and not node.alloc,err)
+    end
+    return node
+  end
+  local parent=checked(60287,"Implanted Gems","Notable",true,false,true)
+  local seen={}
+  for _,node in ipairs(parent.linked) do
+    if node.isMultipleChoiceOption then
+      assert(options[node.id] and node==spec.nodes[node.id] and not seen[node.id],err)
+      seen[node.id]=true
+    end
+  end
+  for id,name in pairs(options) do
+    local option=checked(id,name,"Normal",false,true,id==63259)
+    assert(seen[id] and #option.linked==1 and option.linked[1]==parent,err)
+    if id==63259 then
+      local line="+2 to Level of all Skills with a Dexterity requirement"
+      assert(type(option.sd)=="table" and #option.sd==1 and option.sd[1]==line,err)
+    end
+  end
+end
+-- Secondary/free/granted allocations and all other choice profiles remain
+-- excluded. Native counts must agree with the paid nodes, not the options.
 local function primaryAscendancy(spec)
   assert(spec.curSecondaryAscendClassId==nil or spec.curSecondaryAscendClassId==0,
     "R2_UNEXPECTED_FIXTURE")
@@ -60,22 +101,80 @@ local function primaryAscendancy(spec)
     assert(start.type=="AscendClassStart" and start.alloc and (start.allocMode or 0)==0,
       "R2_UNEXPECTED_FIXTURE")
   end
-  local paid=0
+  local paid,hasChoice=0,false
   for nodeId,node in pairs(spec.allocNodes) do
     if node.type=="AscendClassStart" then
       assert(id~=0 and nodeId==selected.startNodeId,"R2_UNEXPECTED_FIXTURE")
     elseif node.ascendancyName then
       assert(id~=0 and node.ascendancyName==selected.id and (node.allocMode or 0)==0
-        and not node.isMultipleChoice and not node.isMultipleChoiceOption
         and node.isFreeAllocate==nil and not node.isGrantedPassive
         and (node.type=="Normal" or node.type=="Notable" or node.type=="Keystone"),
         "R2_UNEXPECTED_FIXTURE")
-      paid=paid+1
+      if node.isMultipleChoice or node.isMultipleChoiceOption then
+        assert((nodeId==60287 and node.isMultipleChoice and not node.isMultipleChoiceOption)
+          or (nodeId==63259 and node.isMultipleChoiceOption and not node.isMultipleChoice),
+          "R2_ASCENDANCY_CHOICE")
+        hasChoice=true
+      end
+      -- PassiveSpec:CountAllocNodes counts the paid parent, not the option.
+      if not node.isMultipleChoiceOption then paid=paid+1 end
     end
   end
+  if hasChoice then verifyGemlingChoice(spec,internal,selected) end
   local _,asc,secondary=spec:CountAllocNodes()
-  assert(asc==paid and secondary==0,"R2_UNEXPECTED_FIXTURE")
+  assert(asc==paid and secondary==0,"R2_ASCENDANCY_COUNT")
   return internal
+end
+-- Model-level tests for this exact predicate, not native engine evidence.
+-- The fixed original endgame fixture supplies the independent native test.
+function M.checkAscendancyChoiceProjection()
+  local function fixture()
+    local selected={internalId="Mercenary3",id="Gemling Legionnaire",startNodeId=55536}
+    local class={classes={[3]=selected}}
+    local spec={treeVersion="0_5",curClassId=9,curClass=class,curAscendClassId=3,curAscendClass=selected,
+      tree={classes={[9]=class},internalAscendNameMap={Mercenary3={classId=9,ascendClassId=3,ascendClass=selected}},nodes={}},
+      nodes={},allocNodes={}}
+    local function add(id,name,kind,choice,option,alloc,sd)
+      local base={id=id,dn=name,type=kind,ascendancyName=selected.id,isMultipleChoice=choice,
+        isMultipleChoiceOption=option,sd=sd}
+      base.__index=base
+      local node=setmetatable({alloc=alloc,allocMode=0,linked={}},base)
+      spec.tree.nodes[id]=base
+      spec.nodes[id]=node
+      if alloc then spec.allocNodes[id]=node end
+      return node
+    end
+    add(55536,"Gemling Legionnaire","AscendClassStart",false,false,true)
+    local parent=add(60287,"Implanted Gems","Notable",true,false,true)
+    for id,name in pairs({[32952]="Bolstering Implants",[37397]="Neurological Implants",[63259]="Motoric Implants"}) do
+      local node=add(id,name,"Normal",false,true,id==63259,{"+2 to Level of all Skills with a Dexterity requirement"})
+      node.linked={parent}
+      parent.linked[#parent.linked+1]=node
+    end
+    spec.paid=1
+    function spec:CountAllocNodes() return 0,self.paid,0 end
+    return spec
+  end
+  assert(primaryAscendancy(fixture())=="Mercenary3")
+  local function reject(edit)
+    local spec=fixture()
+    edit(spec)
+    local ok=pcall(primaryAscendancy,spec)
+    assert(not ok,"R2_ASCENDANCY_CHOICE")
+  end
+  reject(function(s) s.allocNodes[60287]=nil; s.nodes[60287].alloc=false end)
+  reject(function(s) s.allocNodes[63259]=nil; s.nodes[63259].alloc=false end)
+  reject(function(s) s.allocNodes[32952]=s.nodes[32952]; s.nodes[32952].alloc=true end)
+  reject(function(s) s.allocNodes[63259]=nil; s.nodes[63259].alloc=false
+    s.allocNodes[37397]=s.nodes[37397]; s.nodes[37397].alloc=true end)
+  reject(function(s) s.nodes[63259].linked={} end)
+  reject(function(s) s.nodes[63259].sd={"+3 to Level of all Skills with a Dexterity requirement"} end)
+  reject(function(s) s.nodes[63259].ascendancyName="Other" end)
+  reject(function(s) s.nodes[63259].allocMode=2 end)
+  reject(function(s) s.nodes[63259].isGrantedPassive=true end)
+  reject(function(s) s.nodes[60287].isFreeAllocate=true end)
+  reject(function(s) s.treeVersion="0_4" end)
+  reject(function(s) s.paid=2 end)
 end
 local contextFields = {"version","targetVersion","tree","class","primaryAscendancy","level","autoLevel","activeSpec",
   "itemSet","configSet","weaponSet","mainGroup","skill","skillPart","enemyLevel",

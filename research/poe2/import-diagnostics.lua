@@ -23,6 +23,8 @@ function M.nativeComponent(message)
   return sourceComponents[source]
 end
 local projectionComponents = {
+  ["R2_ASCENDANCY_CHOICE"]="TREE",
+  ["R2_ASCENDANCY_COUNT"]="TREE",
   ["INVALID_STATS: STRUCTURE_COUNTS"]="TREE",
   ["INVALID_STATS: STRUCTURE_NODE"]="TREE",
   ["INVALID_STATS: STRUCTURE_MASTERY"]="TREE",
@@ -66,6 +68,8 @@ function M.selfCheck()
   assert(M.projectionComponent("INVALID_STATS: STRUCTURE_GEM_LIMIT")=="GEM")
   assert(M.projectionComponent("BUILD_NOT_READY: STRUCTURE_SLOT")=="ITEM")
   assert(M.projectionComponent("private text: INVALID_STATS: STRUCTURE_COUNTS")==nil)
+  assert(M.projectionComponent("R2_ASCENDANCY_CHOICE")=="TREE")
+  assert(M.projectionComponent("R2_ASCENDANCY_COUNT")=="TREE")
   assert(M.projectionComponent({})==nil)
   local a,b=M.guard("RECORD",function()return 1,2 end)
   assert(a==1 and b==2)
