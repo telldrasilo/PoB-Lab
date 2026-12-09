@@ -24,7 +24,7 @@ test('fixed full suite retains every original case exactly once and producer dep
  assert.ok(['sequence-apply','sequence-weapon','sequence-rare'].every(x=>groups[1].includes(x)));
  assert.ok(['multi-set','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent'].every(x=>groups[2].includes(x)));
  const script=readFileSync(runner,'utf8');
- assert.equal((script.match(/git -C "\\$work\\/pob" archive "\\$pob"/g)||[]).length,1);
+ assert.equal(script.split('git -C "$work/pob" archive "$pob"').length-1,1);
  for(const path of [helper,runner]){
   const syntax=spawnSync('/bin/bash',['-n',path],{encoding:'utf8'});
   assert.equal(syntax.status,0,syntax.stderr);
