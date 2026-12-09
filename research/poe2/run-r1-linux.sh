@@ -14,6 +14,11 @@ trap 'rm -rf -- "$work"' EXIT
 mkdir "$work/home" "$work/tmp"
 baseenv=(env -i "PATH=/usr/bin:/bin" "HOME=$work/home" "TMPDIR=$work/tmp" LC_ALL=C)
 source "$root/research/poe2/offline-network.sh"
+source "$root/research/poe2/ci-batch.sh"
+# Local timing only: existing dispatcher still forwards only the fixed
+# typed result. All durations are elapsed whole seconds.
+profile_end() { printf 'POB2_CI_TIMING %s %s\n' "$1" "$((SECONDS-$2))" >&2; }
+phase_start=$SECONDS
 offline_init || { echo 'R1 offline namespace unavailable' >&2; exit 1; }
 fetch() {
   local dest=$1 url=$2 pin=$3
@@ -25,9 +30,13 @@ fetch() {
 pob=7d6f530cbdab20389ff8bc6ba97a37ac27f74e41
 jit=2460b3ff93a1c955de3d62cfc825de7d68dc272e
 utf=1bb70d45208d4033dcc75efee968be70534dd3ab
+profile_end isolation "$phase_start"
+phase_start=$SECONDS
 fetch "$work/pob" https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git "$pob"
 fetch "$work/jit" https://github.com/LuaJIT/LuaJIT.git "$jit"
 fetch "$work/utf" https://github.com/starwing/luautf8.git "$utf"
+profile_end pinned-fetch "$phase_start"
+phase_start=$SECONDS
 # Build and run only in a separate verified network namespace.
 # The dedicated VM/user remains the primary filesystem boundary.
 offline timeout --kill-after=5 300 make -C "$work/jit" -j2
@@ -35,10 +44,25 @@ mkdir "$work/modules"
 offline timeout --kill-after=5 60 cc -O2 -shared -fPIC -I"$work/jit/src" "$work/utf/lutf8lib.c" -o "$work/modules/lua-utf8.so"
 cli="$work/jit/src/luajit"
 offline /usr/bin/env "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua/?/init.lua" "LUA_CPATH=$work/modules/?.so" "$cli" -e 'local u=require("lua-utf8");assert(u.len("\195\169x")==2)'
+profile_end runtime-build "$phase_start"
+# One complete, private per-job template from the exact pinned Git archive.
+# No persistent cache, hardlinks, shared mutable build or skipped source checks.
+phase_start=$SECONDS
+template="$work/engine-template"
+mkdir "$template"
+git -C "$work/pob" archive "$pob" | tar -xf - -C "$template"
+git --git-dir="$work/pob/.git" --work-tree="$template" diff --quiet HEAD --
+stage_engine() {
+  [[ -d $1 && ! -L $1 && -z $(ls -A -- "$1") ]]
+  # CoW when available, ordinary independent copies otherwise.
+  cp -a --reflink=auto -- "$template/." "$1/"
+}
+profile_end source-template "$phase_start"
+phase_start=$SECONDS
 for trial in 1 2; do
   stage="$work/trial$trial"
   mkdir "$stage"
-  git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
+  stage_engine "$stage"
   if [[ $trial == 2 ]]; then
     for fixture in r1 r2 r3s r3w; do
       cp -- "$work/decoded-$fixture-synthetic.xml" "$stage/src/$fixture-synthetic.xml"
@@ -90,17 +114,37 @@ JS
   fi
   rm -rf -- "$stage"
 done
-# Separate fresh managed inspection processes for the original R2 and a
-# controlled before/after attack pair. The trusted supervisor selects fixed
-# synthetic fixtures, never an external path or arbitrary command.
-for fixture in jewel-magic jewel-rare jewel-non-socket jewel-heart jewel-heart-duplicate jewel-heart-bad-roll jewel-heart-bad-limit jewel-radius jewel-radius-bad-roll jewel-radius-bad-upgrade jewel-mixed jewel-mixed-bad-heart r2 weak strong bad-node bad-variant bad-item gem-level gem-illegal passive-allocate passive-refund passive-refuse equipment-replace equipment-illegal new-weapon new-weapon-roll new-weapon-requirement rare-weapon rare-weapon-roll rare-weapon-ilvl sequence-apply sequence-refuse sequence-restore sequence-weapon sequence-rare reimport-sequence-apply reimport-sequence-weapon reimport-sequence-rare reimport-divergent ascendancy ascendancy-unknown ascendancy-cross multi-set attribute-str attribute-dex attribute-int attribute-invalid; do
-  stage="$work/inspect"
-  mkdir "$stage"
-  git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
+profile_end initial-native-trials "$phase_start"
+phase_start=$SECONDS
+# Each case owns a private mutable root, input copies, interpreter/module
+# copies and scratch. Original checks and one-shot behavior stay inside it.
+mkdir "$work/cases"
+run_managed_case() {
+  local fixture=$1 master=$work
+  local work="$master/cases/$fixture"
+  local stage="$work/inspect" source f start
+  local -a baseenv=(env -i "PATH=/usr/bin:/bin" "HOME=$work/home" "TMPDIR=$work/tmp" LC_ALL=C)
+  mkdir "$work"
+  mkdir -p "$stage" "$work/home" "$work/tmp" "$work/jit/src" "$work/modules"
+  shopt -s nullglob
+  local -a seeds=("$master/out1" "$master"/*.xml "$master"/*-expected.txt
+    "$master"/compare-*-result.json "$master"/candidate-*-expected.json)
+  start=$SECONDS
+  for f in "${seeds[@]}"; do
+    [[ -f $f && ! -L $f ]]
+    cp -- "$f" "$work/"
+  done
+  stage_engine "$stage"
+  cp -- "$master/jit/src/luajit" "$work/jit/src/luajit"
+  cp -- "$master/modules/lua-utf8.so" "$work/modules/lua-utf8.so"
+  profile_end "$fixture-stage" "$start"
+  start=$SECONDS
   (
     ulimit -f 2048
     offline timeout --kill-after=5 110 "$node" "$root/research/poe2/inspect-ci.mjs" "$work" "$offline_parent" "$(id -u)" "$fixture"
-  ) || { echo 'PoE2 managed inspection failed; no PASS' >&2; exit 1; }
+  )
+  profile_end "$fixture-engine" "$start"
+  start=$SECONDS
   if [[ $fixture == r2 || $fixture == gem-* || $fixture == passive-* || ( $fixture == sequence-* && $fixture != sequence-weapon && $fixture != sequence-rare ) ]]; then source="$work/r2-synthetic.xml"
   elif [[ $fixture == bad-* ]]; then source="$work/$fixture-synthetic.xml"
   elif [[ $fixture == equipment-replace ]]; then source="$work/compare-strong.xml"
@@ -114,16 +158,38 @@ for fixture in jewel-magic jewel-rare jewel-non-socket jewel-heart jewel-heart-d
   elif [[ $fixture == reimport-sequence-* ]]; then source="$work/candidate-${fixture#reimport-}.xml"
   else source="$work/compare-$fixture.xml"; fi
   cmp -- "$source" "$stage/src/pob2-inspect.xml"
-  git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
-  rm -rf -- "$stage"
-done
+  git --git-dir="$master/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; return 1; }
+  for f in "${seeds[@]}"; do cmp -- "$f" "$work/${f##*/}"; done
+  cmp -- "$master/jit/src/luajit" "$work/jit/src/luajit"
+  cmp -- "$master/modules/lua-utf8.so" "$work/modules/lua-utf8.so"
+  profile_end "$fixture-verify" "$start"
+}
+harvest_managed_case() {
+  local fixture=$1 private="$work/cases/$1" f
+  local -a outputs=()
+  case "$fixture" in
+    weak|strong) outputs=("compare-$fixture-result.json");;
+    sequence-apply|sequence-weapon|sequence-rare)
+      outputs=("candidate-$fixture.xml" "candidate-$fixture-expected.json");;
+  esac
+  # Only the exact predecessor artifacts consumed by later cases survive.
+  for f in "${outputs[@]}"; do
+    [[ -f "$private/$f" && ! -L "$private/$f" && ! -e "$work/$f" && ! -L "$work/$f" ]]
+    cp -- "$private/$f" "$work/$f"
+    cmp -- "$private/$f" "$work/$f"
+  done
+  rm -rf -- "$private"
+}
+run_managed_batches
+profile_end managed-batches "$phase_start"
+phase_start=$SECONDS
 # R3: parallel requests with separate archived roots, one-shot contention,
 # rejected temporary mutation and cold reload of the actual concurrent winner.
 for name in accepted refused reload; do
   parallel="$work/parallel-$name"
   mkdir "$parallel"
   mkdir -p "$parallel/inspect" "$parallel/home" "$parallel/tmp" "$parallel/jit/src" "$parallel/modules"
-  git -C "$work/pob" archive "$pob" | tar -xf - -C "$parallel/inspect"
+  stage_engine "$parallel/inspect"
   cp -- "$cli" "$parallel/jit/src/luajit"
   cp -- "$work/modules/lua-utf8.so" "$parallel/modules/lua-utf8.so"
 done
@@ -135,6 +201,10 @@ for name in accepted refused reload; do
   parallel="$work/parallel-$name"
   git --git-dir="$work/pob/.git" --work-tree="$parallel/inspect" diff --quiet HEAD -- || { echo 'R3 tracked engine source changed' >&2; exit 1; }
 done
+profile_end parallel-isolation "$phase_start"
+phase_start=$SECONDS
+# Verify the reusable template itself is still exactly the pinned tree.
+git --git-dir="$work/pob/.git" --work-tree="$template" diff --quiet HEAD --
 "$node" --input-type=module - "$root" "$work" "$revision" "$pob" "$jit" "$utf" <<'JS'
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -162,3 +232,4 @@ requireComparison(comparison.structure.equipment.length===1&&comparison.structur
 requireComparison(comparison.ranking==='NOT_PERFORMED','SMOKE_REPEAT_MISMATCH');
 console.log(JSON.stringify({result:'R1_LINUX_SYNTHETIC_REPEAT_PASS',revision,pob,jit,utf,observed,independentReimport:'NOT_RUN',game1_0:'UNVERIFIED'}));
 JS
+profile_end final-evidence "$phase_start"
