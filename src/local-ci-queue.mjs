@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Project-scoped synthetic CI. A durable single-slot queue, not a remote shell.
 import {randomUUID} from 'node:crypto';
-import {parseCiReceipt,validRevision,validJobId,CiNotDispatched,preflightDiagnostic} from './local-ci.mjs';
+import {parseCiReceipt,validRevision,validJobId,CiNotDispatched,preflightDiagnostic,isOrdinaryCiFailureCode} from './local-ci.mjs';
 import {PUBLIC_CAMPAIGN_RECIPE,parsePublicCiReceipt} from './public-ci-receipt.mjs';
 import {PUBLIC_ENDGAME_RECIPE,parsePublicEndgameCiReceipt} from './public-endgame-ci-receipt.mjs';
 export const CI_RECIPES=Object.freeze(['linux-offline','linux-poe2-engine','windows-targeted',PUBLIC_CAMPAIGN_RECIPE,PUBLIC_ENDGAME_RECIPE]);
@@ -57,7 +57,7 @@ export function createCiService({db,adapters,now=Date.now,admissionOpen=()=>true
     if(r?.state!=='FAIL'||!Number.isSafeInteger(r.finished)||r.finished<0||!r.evidence)return false;
     const e=JSON.parse(r.evidence);
     return e.state==='FAIL'&&((r.reason==='NOT_DISPATCHED'&&e.stage==='preflight'&&e.dispatched===false)||
-      (r.reason==='PROCESS_FAILED'&&Number.isInteger(e.exitCode)&&e.exitCode>0&&![124,137].includes(e.exitCode)&&['fetch','revision','unit','engine','public-complete','endgame-complete'].includes(e.stage)));
+      (r.reason==='PROCESS_FAILED'&&isOrdinaryCiFailureCode(e.exitCode)&&['fetch','revision','unit','engine','public-complete','endgame-complete'].includes(e.stage)));
   }
   let running=null;
   function kick(){
@@ -116,6 +116,18 @@ export function createCiService({db,adapters,now=Date.now,admissionOpen=()=>true
       const job=JSON.parse(past[0].receipt);
       return {status:'OK',job,scope:scope(job.recipe),superseded_by:past[0].next_job_id,
         ...(past.length>1?{previous_attempts:past.slice(1).map(x=>JSON.parse(x.receipt))}:{})};
+    },
+    isLatestAttempt(job){
+      // Read-only diagnostic eligibility, not a receipt or a retry decision.
+      // Compare the captured row again after an asynchronous observation so a
+      // same-id preflight retry cannot silently reuse its previous snapshot.
+      if(!job||!validJobId(job.job_id))return false;
+      const r=byId(job.job_id);
+      if(!r||!Number.isSafeInteger(r.submitted)||r.submitted<0||JSON.stringify(project(r))!==JSON.stringify(job))return false;
+      const active=busy();
+      if(active&&active.id!==r.id)return false;
+      const latest=db.prepare('SELECT id,submitted FROM pob_ci_jobs ORDER BY submitted DESC LIMIT 2').all();
+      return latest[0]?.id===r.id&&(latest.length===1||latest[0].submitted>latest[1].submitted);
     },
     idle:()=>running??Promise.resolve()
   };

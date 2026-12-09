@@ -88,7 +88,7 @@ function Invoke-Recovery([ValidateSet('preview','preview-receipt','apply')][stri
         while(-not $process.HasExited -or -not $outDone -or -not $errDone -or -not $inputClosed){
             if($watch.ElapsedMilliseconds -ge 20000){throw 'CI_RECOVERY_OUTCOME_UNVERIFIED'}
             if(-not $inputClosed -and $inputTask.IsCompleted){
-                $inputTask.GetAwaiter().GetResult();$process.StandardInput.Close();$inputClosed=$true
+                $null=$inputTask.GetAwaiter().GetResult();$process.StandardInput.Close();$inputClosed=$true
             }
             if(-not $outDone -and $outTask.IsCompleted){
                 $n=$outTask.GetAwaiter().GetResult()

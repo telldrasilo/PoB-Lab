@@ -6,6 +6,11 @@ const preflightCodes=new Set('CI_ADDRESS_INVALID CI_VM_TIMEOUT CI_SSH_TIMEOUT CI
 export const preflightDiagnostic=error=>preflightCodes.has(error.message)?error.message:'CI_PREFLIGHT_FAILED';
 export const validRevision = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 export const validJobId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+// Timeout/output-limit statuses and the shell's signal-derived range do not
+// establish a confirmed closed scope. Apply this to old saved rows as well as
+// new receipts; a previous FAIL label cannot make an uncertain exit retryable.
+export const isOrdinaryCiFailureCode = value => Number.isInteger(value) && value > 0 &&
+  value < 128 && value !== 124 && value !== 125;
 const pins = {pob:'7d6f530cbdab20389ff8bc6ba97a37ac27f74e41',jit:'2460b3ff93a1c955de3d62cfc825de7d68dc272e',utf:'1bb70d45208d4033dcc75efee968be70534dd3ab'};
 const diagnostics = new Set("CI_LOG_LIMIT NON_DISPOSABLE_SOURCE UNEXPECTED_ARGUMENT EXPECTED_HEADLESS_CI_MODE UNEXPECTED_INTERACTIVE_READ WRONG_ENGINE STARTUP_FAILED UNREVIEWED_VERSION BUILD_API_UNAVAILABLE UNEXPECTED_USER_PATH BUILD_NOT_READY WRONG_SKILL INVALID_CLASS UNKNOWN_TREE INVALID_STATS INVALID_SYNTHETIC_XML IN_MEMORY_IMPORT_MISMATCH SMOKE_OUTPUT_LIMIT SMOKE_MARKER_COUNT SMOKE_RECORD_INVALID SMOKE_REPEAT_MISMATCH OFFLINE_NAMESPACE_UNAVAILABLE LUA_MODULE_MISSING COMPONENT_MISSING NETWORK_UNAVAILABLE UNKNOWN EXPECTED_IMPORT_REJECTION INDEPENDENT_SYNTHETIC_IMPORT_MISMATCH R2_BASELINE_RESTORE_FAILED R2_BUILD_NOT_READY R2_CLASS_MISSING R2_EXPECTED_LOW_INT R2_EXPECTED_REJECTION R2_GEM_IDENTITY R2_GEM_NO_EFFECT R2_GEM_READBACK R2_GEM_REQUIREMENT R2_GEM_REQUIREMENT_UNKNOWN R2_INVALID_GEM_INDEX R2_INVALID_GEM_LEVEL R2_INVALID_LEVEL R2_ITEM_BASE_DELTA R2_ITEM_CALC_SLOT R2_ITEM_FIXTURE R2_ITEM_IDENTITY R2_ITEM_LIFE_DELTA R2_ITEM_MOD_PARSE R2_ITEM_POOL_CONTEXT R2_ITEM_READBACK R2_ITEM_REQUIREMENT R2_ITEM_REQUIREMENT_UNKNOWN R2_ITEM_SLOT R2_ITEM_SLOT_OCCUPIED R2_LEVEL_NO_EFFECT R2_LEVEL_READBACK R2_MUTATION_RELOAD_MISMATCH R2_POSITIVE_FIXTURE_REQUIREMENT R2_REJECTED_MUTATION_CHANGED_BUILD R2_SCRIPT_PATH R2_UNEXPECTED_FIXTURE R2_UNSUPPORTED_GEM REJECTED_IMPORT_LEFT_BUILD_ACTIVE REJECTION_RECOVERY_FAILED ENGINE_PHASE_BOOTSTRAP ENGINE_PHASE_BASELINE ENGINE_PHASE_IMPORT ENGINE_PHASE_GEM ENGINE_PHASE_EQUIPMENT ENGINE_PHASE_PASSIVE ENGINE_PHASE_REIMPORT ENGINE_PHASE_EVIDENCE".split(" "));
 const positive = n => typeof n === 'number' && Number.isFinite(n) && n > 0;
@@ -17,7 +22,7 @@ export function parseCiReceipt(revision, stdout) {
   if(![4,5].includes(receipt.length) || tag!=='POB_CI_RESULT' || sha!==revision || !/^(0|[1-9]\d{0,2})$/.test(code) || Number(code)>255) throw Error('CI_EVIDENCE_INVALID');
   if(stage!=='complete') {
     if(lines.length!==1 || (receipt.length===5&&!diagnostics.has(diagnostic)) || !['busy','fetch','revision','unit','engine','evidence'].includes(stage) || code==='0') throw Error('CI_EVIDENCE_INVALID');
-    return {state:stage==='busy'||stage==='evidence'||[124,137].includes(Number(code))?'UNVERIFIED':'FAIL',stage,exitCode:Number(code),...(diagnostic?{diagnostic}:{})};
+    return {state:stage==='busy'||stage==='evidence'||!isOrdinaryCiFailureCode(Number(code))?'UNVERIFIED':'FAIL',stage,exitCode:Number(code),...(diagnostic?{diagnostic}:{})};
   }
   if(lines.length!==2 || receipt.length!==4 || code!=='0') throw Error('CI_EVIDENCE_INVALID');
   let e; try { e=JSON.parse(lines[0]); } catch { throw Error('CI_EVIDENCE_INVALID'); }

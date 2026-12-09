@@ -1,5 +1,42 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Local transaction core; adapters are internal launcher functions, never RPC.
+function Get-PobPoE2Profile($Record) {
+    $property=$Record.PSObject.Properties['poe2Imports']
+    # Records written by the previous controller describe the PoE1 profile.
+    if($null -eq $property){return $false}
+    if($property.Value -isnot [bool]){throw 'WORKER_PROFILE_REVIEW'}
+    return $property.Value
+}
+function Resolve-PobRequestedProfile([bool]$Requested,$Record) {
+    if($null -eq $Record){return $Requested}
+    $active=Get-PobPoE2Profile $Record
+    # A different opt-in requires an explicit stopped transition. Ordinary
+    # Start/Restart/Update keeps an already enabled profile, including rollback.
+    if($Requested -and -not $active){throw 'WORKER_PROFILE_MISMATCH'}
+    return $active
+}
+function Wait-PobRpcDrain(
+    [scriptblock]$Observe,
+    [bool]$PoE2Imports,
+    [scriptblock]$Now={ [double][Diagnostics.Stopwatch]::GetTimestamp()/[Diagnostics.Stopwatch]::Frequency },
+    [scriptblock]$Pause={ Start-Sleep -Milliseconds 250 }
+) {
+    # The opt-in transport has fixed bounds: body 15s + VM 120s + probe 15s
+    # + inspection 240s + close grace 5s = 395s. Reserve 25s for local work.
+    # No request, config file or RPC can supply a timeout or cancel a scope.
+    $limit=if($PoE2Imports){420}else{60}
+    $started=& $Now
+    while($true){
+        $elapsed=(& $Now)-$started
+        if([double]::IsNaN($elapsed) -or [double]::IsInfinity($elapsed) -or $elapsed -lt 0){throw 'RPC_DRAIN_CLOCK_UNVERIFIED'}
+        if($elapsed -ge $limit){throw 'RPC_DRAIN_TIMEOUT'}
+        $h=& $Observe
+        if($null -eq $h -or $h.admission -cnotin @('OPEN','CLOSED') -or
+           ($h.activeRpc -isnot [int] -and $h.activeRpc -isnot [long]) -or $h.activeRpc -lt 0 -or $h.activeRpc -gt 8){throw 'POB_MAINTENANCE_UNVERIFIED'}
+        if($h.admission -ceq 'CLOSED' -and $h.activeRpc -eq 0){return}
+        & $Pause
+    }
+}
 function Invoke-PobReviewedUpdate([string]$Target) {
     if($Target -cnotmatch '^[a-f0-9]{40}$'){throw 'APPROVED_FULL_SHA_REQUIRED'}
     $old=Get-PobRevision

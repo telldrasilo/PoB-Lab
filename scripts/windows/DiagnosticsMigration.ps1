@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Internal transaction core for one reviewed diagnostics migration. The fixed
+# Windows entrypoint supplies these local adapters; none are RPC parameters.
+function Assert-Ordinary([string]$Path,[bool]$Directory=$false){
+    $item=Get-Item -LiteralPath $Path -Force
+    if([bool]$item.PSIsContainer -ne $Directory -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'DIAGNOSTICS_PATH_REVIEW'}
+    $parent=Split-Path -Parent $item.FullName
+    while($parent){
+        $p=Get-Item -LiteralPath $parent -Force
+        if(-not $p.PSIsContainer -or ($p.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'DIAGNOSTICS_PATH_REVIEW'}
+        $next=Split-Path -Parent $parent;if($next -eq $parent){break};$parent=$next
+    }
+}
+function Assert-Private([string]$Path,[bool]$Directory=$false){
+    Assert-Ordinary $Path $Directory
+    $acl=Get-Acl -LiteralPath $Path
+    $trusted=@($sid,'S-1-5-18','S-1-5-32-544')
+    if($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -cnotin $trusted){throw 'DIAGNOSTICS_PRIVATE_PATH_REQUIRED'}
+    foreach($rule in $acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])){
+        if($rule.AccessControlType -eq [Security.AccessControl.AccessControlType]::Allow -and
+           ($rule.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly) -eq 0 -and
+           $rule.IdentityReference.Value -cnotin $trusted){throw 'DIAGNOSTICS_PRIVATE_PATH_REQUIRED'}
+    }
+}
+function Read-Bytes([string]$Path,[int]$Limit=16384){
+    Assert-Ordinary $Path
+    $stream=[IO.File]::Open($Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+    try{
+        if($stream.Length -lt 0 -or $stream.Length -gt $Limit){throw 'DIAGNOSTICS_FILE_LIMIT'}
+        $bytes=New-Object byte[] ([int]$stream.Length);$offset=0
+        while($offset -lt $bytes.Length){$n=$stream.Read($bytes,$offset,$bytes.Length-$offset);if($n -le 0){throw 'DIAGNOSTICS_FILE_UNVERIFIED'};$offset+=$n}
+        if($stream.ReadByte() -ne -1){throw 'DIAGNOSTICS_FILE_UNVERIFIED'}
+        return ,$bytes
+    }finally{$stream.Dispose()}
+}
+function Sha([byte[]]$Bytes){
+    $h=[Security.Cryptography.SHA256]::Create()
+    try{return ([BitConverter]::ToString($h.ComputeHash($Bytes))).Replace('-','').ToLowerInvariant()}finally{$h.Dispose()}
+}
+function File-Hash([string]$Path){
+    if(-not(Test-Path -LiteralPath $Path)){return 'ABSENT'}
+    Assert-Ordinary $Path
+    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+function Write-Bytes([string]$Path,[byte[]]$Bytes,[string]$Expected='ABSENT'){
+    $parent=Split-Path -Parent $Path;Assert-Private $parent $true
+    if((File-Hash $Path) -cne $Expected){throw 'DIAGNOSTICS_FILE_CAS_FAILED'}
+    $temporary=Join-Path $parent ('dx-write-'+[guid]::NewGuid().ToString('N')+'.tmp')
+    try{
+        $stream=[IO.File]::Open($temporary,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try{$stream.Write($Bytes,0,$Bytes.Length);$stream.Flush($true)}finally{$stream.Dispose()}
+        Assert-Private $temporary
+        if((File-Hash $Path) -cne $Expected){throw 'DIAGNOSTICS_FILE_CAS_FAILED'}
+        if($Expected -ceq 'ABSENT'){[IO.File]::Move($temporary,$Path)}else{[IO.File]::Replace($temporary,$Path,$null)}
+        if((File-Hash $Path) -cne (Sha $Bytes)){throw 'DIAGNOSTICS_FILE_WRITE_UNVERIFIED'}
+    }finally{if(Test-Path -LiteralPath $temporary){Remove-Item -LiteralPath $temporary -Force}}
+}
+function Json-Bytes($Value){return ,$utf8.GetBytes(($Value | ConvertTo-Json -Compress -Depth 8))}
+function Read-Json([string]$Path,[int]$Limit=16384){
+    $text=$utf8.GetString((Read-Bytes $Path $Limit))
+    if($text.Length -and $text[0] -eq [char]0xfeff){$text=$text.Substring(1)}
+    return $text | ConvertFrom-Json
+}
+function Read-Configuration{
+    $text=$utf8.GetString((Read-Bytes $configPath 16384))
+    if($text.Length -and $text[0] -eq [char]0xfeff){$text=$text.Substring(1)}
+    # Only the existing scalar configuration is supported. Do not round-trip
+    # unknown/deep values or silently accept duplicate/escaped property names.
+    $names='vmId|mac|hostKeyAlias|publicCampaignEnabled|publicEndgameEnabled|readDiagnosticsEnabled'
+    $member='"(?:'+$names+')"\s*:\s*(?:"[A-Za-z0-9.-]+"|true|false)'
+    if($text -cnotmatch ('\A\s*\{\s*'+$member+'(?:\s*,\s*'+$member+')*\s*\}\s*\z')){throw 'DIAGNOSTICS_HOST_CONFIG_REVIEW'}
+    $keys=@([regex]::Matches($text,('"('+ $names +')"\s*:')) | ForEach-Object {$_.Groups[1].Value})
+    if(@($keys | Sort-Object -Unique).Count -ne $keys.Count){throw 'DIAGNOSTICS_HOST_CONFIG_REVIEW'}
+    $value=$text | ConvertFrom-Json
+    foreach($key in @('vmId','mac','hostKeyAlias')){if(-not $value.PSObject.Properties[$key]){throw 'DIAGNOSTICS_HOST_CONFIG_REVIEW'}}
+    if($value.vmId -cnotmatch '^[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$' -or $value.mac -cnotmatch '^[A-F0-9]{12}$' -or $value.hostKeyAlias -cnotmatch '^[A-Za-z0-9][A-Za-z0-9.-]{0,127}$'){throw 'DIAGNOSTICS_HOST_CONFIG_REVIEW'}
+    foreach($key in @('publicCampaignEnabled','publicEndgameEnabled','readDiagnosticsEnabled')){
+        if($value.PSObject.Properties[$key] -and $value.$key -isnot [bool]){throw 'DIAGNOSTICS_HOST_CONFIG_REVIEW'}
+    }
+    return $value
+}
+function Assert-GuestReceipt([string]$Text){
+    if($utf8.GetByteCount($Text) -gt 1024){throw 'DIAGNOSTICS_GUEST_RECEIPT_INVALID'}
+    try{$r=$Text | ConvertFrom-Json}catch{throw 'DIAGNOSTICS_GUEST_RECEIPT_INVALID'}
+    if($null -eq $r -or $r -is [array]){throw 'DIAGNOSTICS_GUEST_RECEIPT_INVALID'}
+    $keys=@('schema','state','dispatcherSha256','helperSha256','previousDispatcherSha256','recordedUtcMs','changed','operation','hostRuntimeChanged')
+    if(@($r.PSObject.Properties).Count -ne $keys.Count -or @($keys | Where-Object {-not $r.PSObject.Properties[$_]}).Count -ne 0 -or
+       $r.schema -cne 'POB_CI_DIAGNOSTICS_GUEST_INSTALL_V1' -or $r.state -cne 'VERIFIED_INSTALLED' -or
+       $r.dispatcherSha256 -cne $guestNew -or $r.helperSha256 -cne $guestHelper -or $r.previousDispatcherSha256 -cne $guestOld -or
+       $r.operation -cne 'DIAGNOSTICS_ONLY' -or $r.changed -isnot [bool] -or $r.hostRuntimeChanged -isnot [bool] -or $r.hostRuntimeChanged -ne $false -or
+       ($r.recordedUtcMs -isnot [long] -and $r.recordedUtcMs -isnot [int]) -or $r.recordedUtcMs -lt 0 -or $r.recordedUtcMs -gt 9007199254740991){throw 'DIAGNOSTICS_GUEST_RECEIPT_INVALID'}
+    $age=(Get-PobDiagnosticsNow)-$r.recordedUtcMs
+    if($age -lt -300000 -or $age -gt 1800000){throw 'DIAGNOSTICS_GUEST_RECEIPT_STALE'}
+    return $r
+}
+
+function Invoke-PobDiagnosticsCommit([string]$Target,$Plan) {
+    if($Target -cnotmatch '^[a-f0-9]{40}$' -or $Plan.previousRevision -cnotmatch '^[a-f0-9]{40}$'){
+        throw 'DIAGNOSTICS_SOURCE_REVIEW'
+    }
+    Assert-PobDiagnosticsStoppedIdle
+    Assert-PobDiagnosticsProtected $false
+    $r=[ordered]@{
+        schema='POB_CI_DIAGNOSTICS_HOST_MIGRATION_V1'
+        attemptId=$Plan.attemptId
+        sourceRevision=$Target
+        previousRevision=$Plan.previousRevision
+        stage='PREFLIGHT'
+        state='IN_PROGRESS'
+        reason=$null
+        configBeforeSha256=$Plan.configBeforeSha256
+        configAfterSha256=$null
+        programSha256=$Plan.programSha256
+        guestReceiptSha256=$Plan.guestReceiptSha256
+        hostRollback='NOT_RUN'
+        guestDispatcher='ADDITIVE_INSTALL_RETAINED'
+        requestedHostCapabilities=@('CI_DIAGNOSTICS_V1','CI_EXPLICIT_RETRY','MANAGED_REVISION_METADATA')
+        installedProgramChanged=$false
+        queueChanged=$false
+        tests=$null
+        startedUtcMs=$Plan.startedUtcMs
+        finishedUtcMs=$null
+    }
+    Write-PobDiagnosticsJournal $r
+    # Old launchers already refuse an IN_PROGRESS ordinary update receipt.
+    # Its exact original bytes/absence are retained in the private plan. This
+    # sentinel is never converted into a fabricated ordinary OFFLINE_PASS.
+    Install-PobDiagnosticsSentinel
+    $changed=$false;$enabled=$false
+    try{
+        $r.stage='CHECKOUT';Write-PobDiagnosticsJournal $r
+        $changed=$true
+        Set-PobDiagnosticsRevision $Target
+        if((Get-PobDiagnosticsRevision) -cne $Target){throw 'DIAGNOSTICS_HEAD_UNVERIFIED'}
+        $r.stage='TESTS';Write-PobDiagnosticsJournal $r
+        $r.tests=Test-PobDiagnosticsRuntime
+        Assert-PobDiagnosticsProtected $false
+        $r.stage='CONFIG';Write-PobDiagnosticsJournal $r
+        $enabled=$true
+        $r.configAfterSha256=Enable-PobDiagnosticsConfiguration
+        Assert-PobDiagnosticsProtected $true
+        $r.stage='GUEST';Write-PobDiagnosticsJournal $r
+        Assert-PobDiagnosticsGuest
+        Assert-PobDiagnosticsStoppedIdle
+        Assert-PobDiagnosticsProtected $true
+        if((Get-PobDiagnosticsRevision) -cne $Target){throw 'DIAGNOSTICS_HEAD_UNVERIFIED'}
+        # Durable evidence precedes restoring the existing launcher's gate.
+        # A crash before the exact CAS restore leaves its sentinel closed.
+        $r.stage='COMPLETE';$r.state='VERIFIED_STOPPED'
+        $r.finishedUtcMs=Get-PobDiagnosticsNow
+        Write-PobDiagnosticsJournal $r
+        Restore-PobDiagnosticsSentinel
+        return [pscustomobject]$r
+    }catch{
+        $message=$_.Exception.Message
+        $r.reason=if($message -cmatch '^[A-Z_]{1,80}$'){$message}else{'DIAGNOSTICS_OPERATION_FAILED'}
+        $r.state='RECOVERY_REQUIRED';$r.finishedUtcMs=Get-PobDiagnosticsNow
+        # Unknown process/file outcome cannot authorize a rollback or reopening.
+        # A failed CAS also preserves the other writer's receipt unchanged.
+        if($message -notmatch 'TIMEOUT|UNVERIFIED|PROTECTED|CAS|RECOVERY'){
+            try{
+                Assert-PobDiagnosticsStoppedIdle
+                Assert-PobDiagnosticsProtected $enabled
+                $head=Get-PobDiagnosticsRevision
+                if($head -cnotin @($Target,$Plan.previousRevision)){throw 'DIAGNOSTICS_HEAD_UNVERIFIED'}
+                $r.stage='ROLLBACK';Write-PobDiagnosticsJournal $r
+                if($enabled){Restore-PobDiagnosticsConfiguration}
+                if($changed -and $head -cne $Plan.previousRevision){Set-PobDiagnosticsRevision $Plan.previousRevision}
+                if((Get-PobDiagnosticsRevision) -cne $Plan.previousRevision){throw 'DIAGNOSTICS_HEAD_UNVERIFIED'}
+                Assert-PobDiagnosticsStoppedIdle
+                Assert-PobDiagnosticsProtected $false
+                $r.hostRollback='RESTORED';$r.state='ROLLED_BACK_STOPPED'
+                $r.finishedUtcMs=Get-PobDiagnosticsNow
+                Write-PobDiagnosticsJournal $r
+                Restore-PobDiagnosticsSentinel
+            }catch{
+                $r.hostRollback='UNVERIFIED';$r.state='RECOVERY_REQUIRED'
+            }
+        }
+        $r.finishedUtcMs=Get-PobDiagnosticsNow
+        Write-PobDiagnosticsJournal $r
+        return [pscustomobject]$r
+    }
+}

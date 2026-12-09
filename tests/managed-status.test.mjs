@@ -38,6 +38,21 @@ test('invalid, absent, oversized and linked metadata remains diagnostic only',()
   writeFileSync(f.head,'ref: refs/heads/main\n');assert.equal(f.observe().current_checkout.state,'UNVERIFIED');
  }finally{rmSync(f.root,{recursive:true,force:true});}
 });
+test('private PoE2 worker profile preserves legacy status output and refuses ambiguous records',()=>{
+ const f=fixture();try{
+  const legacy=f.observe();
+  for(const poe2Imports of [false,true]){
+   f.write(f.worker,{...f.w,poe2Imports});
+   assert.deepEqual(f.observe(),legacy);
+  }
+  for(const poe2Imports of ['true','false',0,1,null,[],{}]){
+   f.write(f.worker,{...f.w,poe2Imports});
+   assert.equal(f.observe().worker_record.state,'UNVERIFIED');
+  }
+  f.write(f.worker,{...f.w,poe2Imports:true,unexpected:'must not be accepted'});
+  assert.equal(f.observe().worker_record.state,'UNVERIFIED');
+ }finally{rmSync(f.root,{recursive:true,force:true});}
+});
 test('existing authenticated status returns bounded additive data, legacy output unchanged',async()=>{
  const f=fixture(),token='synthetic-status-token-123456789';
  try{

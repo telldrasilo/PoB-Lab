@@ -47,7 +47,14 @@ function worker(root,epoch,pid){
  const raw=readSmall(root,'managed-worker.json',8192);
  if(raw===null)return {state:'ABSENT'};
  const w=JSON.parse(raw);
- if(!exact(w,['version','pid','ticks','epoch','revision','phase','listenerPid','listenerTicks'])||
+ const keys=['version','pid','ticks','epoch','revision','phase','listenerPid','listenerTicks'];
+ // New controllers retain a private requested profile for bounded drain and
+ // rollback. Legacy absent means PoE1; do not add this field to public output.
+ if(w&&typeof w==='object'&&Object.hasOwn(w,'poe2Imports')){
+  if(typeof w.poe2Imports!=='boolean')fail();
+  keys.push('poe2Imports');
+ }
+ if(!exact(w,keys)||
     w.version!==1||w.epoch!==epoch||!validRevision(w.revision)||
     !Number.isSafeInteger(w.pid)||w.pid<1||
     !/^[0-9]{1,20}$/.test(w.ticks)||!one(w.phase,['STARTING','LOCAL_READY','LOCAL_ONLY','TRANSPORT_STARTED'])||

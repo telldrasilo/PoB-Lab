@@ -83,6 +83,32 @@ test('retry respects closed admission and active job',async()=>{
  }finally{db.close();}
 });
 
+test('signal and output-limit results cannot retry even when an older service stored FAIL',async()=>{
+ for(const code of [124,125,128,130,137,143,255]){
+  const db=new DatabaseSync(':memory:');
+  try{
+   let calls=0;const svc=createCiService({db,adapters:{'linux-offline':async rev=>{
+    calls++;return `POB_CI_RESULT\t${rev}\tunit\t${code}`;
+   }}});
+   const job=svc.submit(request()).job;await svc.idle();
+   assert.equal(svc.result(job.job_id).job.state,'UNVERIFIED');
+   const retry={...request(),retry_job_id:job.job_id};
+   assert.equal(svc.submit(retry).reason,'RETRY_NOT_TERMINAL_FAILURE');
+   assert.equal(svc.submit(request(other)).reason,'BUSY_OR_RECOVERY');
+   // Reconstruct a previously recorded ordinary FAIL without changing code
+   // or consulting any owner database. Refusal must survive such an upgrade.
+   db.prepare("UPDATE pob_ci_jobs SET state='FAIL',reason='PROCESS_FAILED',evidence=? WHERE id=?")
+    .run(JSON.stringify({state:'FAIL',stage:'unit',exitCode:code}),job.job_id);
+   const before=db.prepare('SELECT * FROM pob_ci_jobs WHERE id=?').get(job.job_id);
+   assert.equal(svc.submit(retry).reason,'RETRY_NOT_TERMINAL_FAILURE');
+   assert.equal(svc.submit(request()).status,'EXISTS');
+   assert.deepEqual(db.prepare('SELECT * FROM pob_ci_jobs WHERE id=?').get(job.job_id),before);
+   assert.equal(db.prepare("SELECT count(*) n FROM sqlite_schema WHERE name='pob_ci_attempt_history'").get().n,0);
+   assert.equal(calls,1);
+  }finally{db.close();}
+ }
+});
+
 test('idle upgrade and status do not migrate existing database before first actual retry',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'pob-ci-compat-')),path=join(dir,'ci.sqlite');let db;
  try{

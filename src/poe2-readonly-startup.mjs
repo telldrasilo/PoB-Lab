@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Optional local composition only. Enrolled identity is outside the checkout;
+// no RPC selects a file, account, command, release or expected digest here.
+import {lstatSync,realpathSync,openSync,fstatSync,readSync,closeSync} from 'node:fs';
+import {join,resolve,dirname,isAbsolute} from 'node:path';
+import {protectedReadFlags,sameFileSnapshot,sameFileIdentity} from './file-identity.mjs';
+import {assertPrivateDirectory,assertPrivateFile} from './private-directory.mjs';
+import {createWindowsReadonlyImport} from '../research/poe2/windows-readonly-transport.mjs';
+
+const CONFIG_NAME='poe2-readonly.json',MAX_CONFIG_BYTES=2048;
+const reasons=new Set(['POB2_WINDOWS_HOST_REQUIRED','POB2_HOST_CONFIG_MISSING','POB2_HOST_CONFIG_INVALID',
+ 'POB2_HOST_CONFIG_UNVERIFIED','POB2_HOST_COMPONENT_MISSING']);
+const invalid=()=>{throw Error('POB2_HOST_CONFIG_INVALID');};
+const unverified=()=>{throw Error('POB2_HOST_CONFIG_UNVERIFIED');};
+
+function ordinary(path,directory){
+ const stat=lstatSync(path,{bigint:true});
+ if(stat.isSymbolicLink()||(directory?!stat.isDirectory():!stat.isFile()))unverified();
+ const named=resolve(path),actual=resolve(realpathSync.native(path));
+ if(process.platform==='win32'?named.toLowerCase()!==actual.toLowerCase():named!==actual)unverified();
+ return stat;
+}
+function parents(path){
+ for(let current=resolve(path);;){
+  ordinary(current,true);const parent=dirname(current);if(parent===current)break;current=parent;
+ }
+}
+const allowed=stat=>stat.isFile()&&!stat.isSymbolicLink()&&stat.nlink===1n&&
+ stat.size>0n&&stat.size<=BigInt(MAX_CONFIG_BYTES);
+
+// Root is trusted controller/test configuration, never a request parameter.
+// Windows ACLs are checked without changing them. POSIX tests establish the
+// bounded ordinary-file contract, not Windows owner/ACL/reparse acceptance.
+export async function readPoe2StartupConfiguration(stateRoot){
+ let fd;
+ try{
+  if(typeof stateRoot!=='string'||!isAbsolute(stateRoot)||resolve(stateRoot)!==stateRoot)invalid();
+  parents(stateRoot);const rootBefore=ordinary(stateRoot,true);
+  const path=join(stateRoot,CONFIG_NAME),before=ordinary(path,false);
+  if(!allowed(before))invalid();
+  // Existing fixed helpers each have a 15-second bound. Settle both before
+  // returning, without serially delaying the unrelated PoE1 listener.
+  const checks=await Promise.allSettled([assertPrivateDirectory(stateRoot),assertPrivateFile(path)]);
+  if(checks.some(check=>check.status!=='fulfilled'))unverified();
+  parents(stateRoot);
+  if(!sameFileIdentity(rootBefore,ordinary(stateRoot,true))||!sameFileSnapshot(before,ordinary(path,false)))unverified();
+  fd=openSync(path,protectedReadFlags());const opened=fstatSync(fd,{bigint:true});
+  if(!allowed(opened)||!sameFileSnapshot(before,opened))unverified();
+  const bytes=Buffer.alloc(MAX_CONFIG_BYTES+1);let length=0;
+  while(length<bytes.length){const n=readSync(fd,bytes,length,bytes.length-length,length);if(!n)break;length+=n;}
+  const after=fstatSync(fd,{bigint:true}),named=ordinary(path,false);
+  if(length!==Number(opened.size)||!allowed(after)||!allowed(named)||
+     !sameFileSnapshot(opened,after)||!sameFileSnapshot(after,named)||
+     !sameFileIdentity(rootBefore,ordinary(stateRoot,true)))unverified();
+  let config;
+  try{config=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,length)));}
+  catch{invalid();}
+  // The transport below owns the exact six-field/value admission. A file
+  // read, even with protected ACLs, is not an independent deployment permit.
+  return Object.freeze(config);
+ }catch(error){
+  if(error?.code==='ENOENT')throw Error('POB2_HOST_CONFIG_MISSING');
+  throw Error(reasons.has(error?.message)?error.message:'POB2_HOST_CONFIG_UNVERIFIED');
+ }finally{if(fd!==undefined)closeSync(fd);}
+}
+
+// Pure trusted composition, also used by fixture tests. The production entry
+// below supplies its own Windows admission/reader/factory unconditionally.
+export async function preparePoe2ReadonlyStartup({enabled=false,importsEnabled=false,loadImport}={}){
+ const result=(poe2Import,state,reason=null)=>Object.freeze({poe2Import,state,reason});
+ if(enabled!==true)return result(null,'DISABLED');
+ if(importsEnabled!==true)return result(null,'DISABLED','POB2_IMPORTS_DISABLED');
+ try{
+  if(typeof loadImport!=='function')throw Error();
+  const importer=await loadImport();
+  if(typeof importer!=='function')throw Error();
+  return result(importer,'CANDIDATE_BOUND');
+ }catch(error){
+  return result(null,'UNAVAILABLE',reasons.has(error?.message)?error.message:'POB2_STARTUP_UNVERIFIED');
+ }
+}
+
+export function createPoe2ReadonlyStartup({enabled=false,importsEnabled=false,env=process.env}={}){
+ return preparePoe2ReadonlyStartup({enabled,importsEnabled,loadImport:async()=>{
+  if(process.platform!=='win32')throw Error('POB2_WINDOWS_HOST_REQUIRED');
+  if(typeof env.LOCALAPPDATA!=='string'||!isAbsolute(env.LOCALAPPDATA))invalid();
+  const config=await readPoe2StartupConfiguration(join(env.LOCALAPPDATA,'PoB-CI-Host'));
+  // Construction validates the fixed host/key/component contract, but never
+  // probes or starts a VM. SSH ACL/native/managed activation gates remain.
+  return createWindowsReadonlyImport({config,env});
+ }});
+}

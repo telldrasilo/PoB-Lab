@@ -22,7 +22,16 @@ test('fixed host transport, no inherited MCP secrets or forwarding, strict host 
 });
 test('bounded diagnostic enum only; no raw remote error',()=>{assert.equal(parseCiReceipt(sha,row('engine',1)+'\tLUA_MODULE_MISSING').diagnostic,'LUA_MODULE_MISSING');assert.throws(()=>parseCiReceipt(sha,row('engine',1)+'\t/home/private/key'),/CI_EVIDENCE_INVALID/);assert.throws(()=>parseCiReceipt(sha,success()+'\tUNKNOWN'),/CI_EVIDENCE_INVALID/);});
 
-test('log overflow has a bounded diagnostic',()=>{assert.equal(parseCiReceipt(sha,row('engine',125)+'\tCI_LOG_LIMIT').diagnostic,'CI_LOG_LIMIT');});
+test('log overflow has a bounded diagnostic without confirming scope closure',()=>{const result=parseCiReceipt(sha,row('engine',125)+'\tCI_LOG_LIMIT');assert.equal(result.diagnostic,'CI_LOG_LIMIT');assert.equal(result.state,'UNVERIFIED');});
+test('timeout, output-limit and signal-derived statuses stay uncertain across fixed failure stages',()=>{
+ for(const stage of ['fetch','revision','unit','engine']){
+  for(const code of [124,125,128,130,137,143,255]){
+   const result=parseCiReceipt(sha,row(stage,code));
+   assert.equal(result.state,'UNVERIFIED',stage+':'+code);assert.equal(result.exitCode,code);
+  }
+  for(const code of [1,2,126,127])assert.equal(parseCiReceipt(sha,row(stage,code)).state,'FAIL');
+ }
+});
 
 test('readiness-only probe never dispatches; bounded stage-specific failures',async()=>{
  const base={platform:'win32',env:{SYSTEMROOT:'C:/Windows',USERPROFILE:'C:/Users/test'},read:()=>JSON.stringify({vmId:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',mac:'00155D000001',hostKeyAlias:'pob-ci'}),exists:()=>true};

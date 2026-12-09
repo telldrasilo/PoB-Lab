@@ -5,6 +5,12 @@ set -euo pipefail
 umask 077
 export PATH=/usr/local/bin:/usr/bin:/bin
 [[ $(id -un) == pobrunner && $(id -u) != 0 ]] || exit 77
+# Optional owner-enrolled read-only observation. Fixed helper is installed
+# outside candidate checkouts; it never locks the runner or changes CI state.
+if [[ ${SSH_ORIGINAL_COMMAND:-} == diagnostics-v1 ]]; then
+  exec env -i PATH=/usr/bin:/bin LC_ALL=C /usr/bin/timeout --signal=TERM --kill-after=2s 10s \
+    /usr/bin/python3 -I -B /usr/local/libexec/pob-ci-diagnostics.py
+fi
 # Readiness is not a test result. No build, checkout or privileged operation.
 if [[ ${SSH_ORIGINAL_COMMAND:-} == probe || ${SSH_ORIGINAL_COMMAND:-} == probe-endgame ]]; then
   for tool in node git timeout flock tar; do
@@ -31,6 +37,8 @@ trap 'rm -rf -- "$work"' EXIT
 mkdir "$work/home" "$work/tmp"
 log="$state/last.log"
 : > "$log"
+# Revision/recipe observation only, not a unique attempt or acceptance proof.
+printf 'POB_CI_ATTEMPT_V1\t%s\t%s\n' "$recipe" "$revision" >> "$log"
 clean=(env -i "PATH=$PATH" "HOME=$work/home" "TMPDIR=$work/tmp" LC_ALL=C GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0)
 diagnose() {
   local marker input="${1:-$log}"

@@ -20,7 +20,7 @@ if($FixtureWorker){
     }
     [Environment]::Exit(0)
 }
-foreach($name in @('ManagedPoBLauncher.ps1','ManagedUpdate.ps1','Install-ManagedPoBLauncher.ps1','Test-ManagedPoBLauncher.ps1')){
+foreach($name in @('ManagedPoBLauncher.ps1','ManagedUpdate.ps1','Install-ManagedPoBLauncher.ps1','Test-ManagedPoBLauncher.ps1','Recover-PobCiUnitTimeout.ps1','..\start-readonly-mcp.ps1','..\ci\resolve-pob-ci.ps1')){
     $tokens=$null;$errors=$null
     $null=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $name),[ref]$tokens,[ref]$errors)
     if($errors.Count -ne 0){throw ('MANAGED_SYNTAX_FAILED '+$name)}
@@ -30,6 +30,50 @@ $old='a'*40;$target='b'*40
 function Assert-Equal($Actual,$Expected){
     if($Actual -cne $Expected){throw 'MANAGED_TRANSACTION_ASSERTION_FAILED'}
 }
+function Assert-Refused([scriptblock]$Run,[string]$Reason){
+    $observed=$null
+    try{& $Run}catch{$observed=$_.Exception.Message}
+    Assert-Equal $observed $Reason
+}
+# Profile remains an internal worker record. An ordinary restart/update keeps
+# an existing opt-in; raising the profile on a running worker must refuse.
+$legacy=[pscustomobject]@{version=1}
+Assert-Equal (Resolve-PobRequestedProfile $false $legacy) $false
+Assert-Equal (Resolve-PobRequestedProfile $false ([pscustomobject]@{poe2Imports=$true})) $true
+Assert-Equal (Resolve-PobRequestedProfile $true $null) $true
+Assert-Refused {Resolve-PobRequestedProfile $true $legacy} 'WORKER_PROFILE_MISMATCH'
+foreach($bad in @('true',0,1)){
+    Assert-Refused {Get-PobPoE2Profile ([pscustomobject]@{poe2Imports=$bad})} 'WORKER_PROFILE_REVIEW'
+}
+# Virtual monotonic time exercises the real drain loop without a seven-minute
+# fixture. The callbacks are test adapters, never a launcher/RPC parameter.
+$script:drainNow=0;$script:drainPolls=0
+$clock={return $script:drainNow}
+$pause={$script:drainNow+=30}
+Wait-PobRpcDrain -PoE2Imports $true -Now $clock -Pause $pause -Observe {
+    $script:drainPolls++
+    return [pscustomobject]@{admission='CLOSED';activeRpc=$(if($script:drainNow -lt 375){1}else{0})}
+}
+Assert-Equal $script:drainNow 390
+Assert-Equal $script:drainPolls 14
+$script:drainNow=0
+Assert-Refused {
+    Wait-PobRpcDrain -PoE2Imports $false -Now $clock -Pause $pause -Observe {[pscustomobject]@{admission='CLOSED';activeRpc=1}}
+} 'RPC_DRAIN_TIMEOUT'
+Assert-Equal $script:drainNow 60
+$script:drainNow=0
+Assert-Refused {
+    Wait-PobRpcDrain -PoE2Imports $true -Now $clock -Pause $pause -Observe {[pscustomobject]@{admission='CLOSED';activeRpc=1}}
+} 'RPC_DRAIN_TIMEOUT'
+Assert-Equal $script:drainNow 420
+$script:drainNow=0
+Assert-Refused {
+    Wait-PobRpcDrain -PoE2Imports $true -Now $clock -Pause $pause -Observe {[pscustomobject]@{admission='OPEN';activeRpc=0}}
+} 'RPC_DRAIN_TIMEOUT'
+Assert-Refused {
+    Wait-PobRpcDrain -PoE2Imports $true -Now $clock -Pause $pause -Observe {[pscustomobject]@{admission='CLOSED';activeRpc='0'}}
+} 'POB_MAINTENANCE_UNVERIFIED'
+Write-Host 'POB_MANAGED_PROFILE_DRAIN_FIXTURES_OK'
 function Reset-Fixture([string]$Mode,[bool]$Running=$true){
     $script:head=$old;$script:mode=$Mode;$script:running=$Running
     $script:snapshot='unchanged';$script:changes=0;$script:last=$null;$script:starts=0
