@@ -1078,7 +1078,8 @@ if trial=="1" then
   spec.attributeIndex=2 -- same native choice index as TreeTab's Dexterity UI
   local route={59915,7741,42500,59881,54417,49657,63526,48635,21755,54127,62051,17340,44605}
   local expected={[50986]=true}
-  for _,nid in ipairs(route) do
+  local function allocateAdjacent(path)
+  for _,nid in ipairs(path) do
     local n=spec.nodes[nid]
     assert(plain(n) and not n.alloc and (n.type=="Normal" or n.type=="Notable" or n.type=="Socket"),"R2_ITEM_FIXTURE")
     local adjacent=false
@@ -1096,6 +1097,8 @@ if trial=="1" then
     end
     for id in pairs(expected) do assert(spec.allocNodes[id],"R2_ITEM_SLOT") end
   end
+  end
+  allocateAdjacent(route)
   local socket=assert(spec.nodes[54127],"R2_ITEM_SLOT")
   assert(socket.type=="Socket" and spec.allocNodes[socket.id]==socket
     and socket.nodesInRadius and type(socket.nodesInRadius[4])=="table","R2_ITEM_SLOT")
@@ -1223,6 +1226,119 @@ if trial=="1" then
   writeFixture("jewel-radius.xml",bytes)
   writeFixture("jewel-radius-expected.txt","POB2_INSPECT_EXPECTED_V1\t"..key.."\n"..
     "POB2_STRUCTURE_EXPECTED_V1\t"..shape.."\n".."POB2_DECLARATIONS_BEFORE_V1\t"..native.."\n")
+  -- Retain the accepted single-radius fixture above unchanged. On the same
+  -- native build, open two ordinary sockets before the new empty baseline.
+  -- Both source-checked branches consist only of attributes and the socket,
+  -- and add no affected notable. All comparison stages use this exact tree.
+  phase("PASSIVE")
+  category="R2_ITEM_FIXTURE"
+  slot:SetSelItemId(0)
+  allocateAdjacent({54282,52125,2847,54099,8493,64471,28175,2491})
+  allocateAdjacent({55802,58814,51048,17702,46882})
+  spec:AddUndoState()
+  tab:PopulateSlots()
+  tab:UpdateSockets()
+  assert(spec:CountAllocNodes()==26 and spec.allocNodes[2491].type=="Socket"
+    and spec.allocNodes[46882].type=="Socket","R2_ITEM_FIXTURE")
+  local emeraldSlot=assert(tab.sockets[2491],"R2_ITEM_SLOT")
+  local heartSlot=assert(tab.sockets[46882],"R2_ITEM_SLOT")
+  assert(slot.selItemId==0 and emeraldSlot.selItemId==0 and heartSlot.selItemId==0
+    and #structure.treeJewels(build)==0,"R2_ITEM_SLOT")
+  category="R2_ITEM_IDENTITY"
+  local emerald=new("Item","Rarity: RARE\nSynthetic Emerald\nEmerald\nImplicits: 0\n6% increased Projectile Speed\n13% increased Critical Hit Chance for Attacks\n12% increased Elemental Damage\n4% increased Attack Speed\n")
+  local heart=new("Item","Rarity: UNIQUE\nHeart of the Well\nDiamond\nLimited to: 1\nImplicits: 0\nGain 14% of Damage as Extra Fire Damage\nGain 15% of Damage as Extra Lightning Damage\n7% increased Critical Damage Bonus\n5% increased Skill Effect Duration\n")
+  assert(emerald.baseName=="Emerald" and emerald.rarity=="RARE" and heart.baseName=="Diamond"
+    and heart.rarity=="UNIQUE" and heart.title=="Heart of the Well" and heart.limit==1
+    and tab:IsItemValidForSlot(emerald,emeraldSlot.slotName)
+    and tab:IsItemValidForSlot(heart,heartSlot.slotName),"R2_ITEM_IDENTITY")
+  tab:AddItem(emerald,true)
+  tab:AddItem(heart,true)
+  build.buildFlag=true
+  runCallback("OnFrame")
+  assert(not launch.promptMsg and #structure.treeJewels(build)==0,"R2_ITEM_CALC_SLOT")
+  local function mixedTerms()
+    local terms=skillTerms()
+    local skill=build.calcsTab.mainEnv.player.mainSkill
+    local db,cfg=skill.skillModList,skill.skillCfg
+    terms[4]=db:Sum("INC",cfg,"Speed")
+    terms[5]=db:Sum("INC",cfg,"ElementalDamage")
+    terms[6]=db:Sum("BASE",cfg,"DamageGainAsFire")
+    terms[7]=db:Sum("BASE",cfg,"DamageGainAsLightning")
+    terms[8]=db:Sum("INC",cfg,"Duration")
+    return terms
+  end
+  local function invariantShape(occupied)
+    local s=structure.capture(build)
+    assert(s[8]==occupied,"R2_ITEM_SLOT")
+    -- Omitted occupied tree sockets are the only intended shape change.
+    -- All inventory objects already exist at the empty baseline.
+    s[8]=nil
+    local n=structure.nativeIdentity(build)
+    return structure.encode(s).."\n"..structure.encode({n[1],n[2],n[3],n[4]})
+      .."\n"..structure.encode(structure.inventory(build))
+  end
+  local baseShape=invariantShape(0)
+  local baseTerms=mixedTerms()
+  local previousTerms=baseTerms
+  local emptyMixed=observation.capture(build)
+  local previous=emptyMixed
+  local function placeMixed(item,target,occupied,expectedDelta)
+    category="R2_ITEM_SLOT"
+    assert(target.selItemId==0 and tab:IsItemValidForSlot(item,target.slotName),"R2_ITEM_SLOT")
+    target:SetSelItemId(item.id)
+    tab:PopulateSlots()
+    tab:UpdateSockets()
+    build.buildFlag=true
+    category="R2_ITEM_CALC_SLOT"
+    runCallback("OnFrame")
+    assert(not launch.promptMsg,"R2_ITEM_CALC_SLOT")
+    local actualRows=structure.treeJewels(build)
+    assert(#actualRows==occupied and invariantShape(occupied)==baseShape,"R2_ITEM_READBACK")
+    local found=false
+    for _,r in ipairs(actualRows) do
+      if r[1]==target.nodeId and r[2]==item.id then found=true end
+      if r[1]==54127 then
+        assert(r[5]=="TIME_LOST_EMERALD_VERY_LARGE" and #r[6]==1 and r[6][1]==17340,
+          "R2_ITEM_CALC_SLOT")
+      end
+    end
+    assert(found,"R2_ITEM_SLOT")
+    category="R2_ITEM_BASE_DELTA"
+    local currentTerms=mixedTerms()
+    for i=1,8 do assert(math.abs(currentTerms[i]-previousTerms[i]-expectedDelta[i])<1e-8,"R2_ITEM_BASE_DELTA") end
+    local current=observation.capture(build)
+    assert(observation.contextKey(current)==observation.contextKey(emptyMixed)
+      and observedNumber(current,"TotalDPS")>observedNumber(previous,"TotalDPS")
+      and observedNumber(current,"Life")==observedNumber(emptyMixed,"Life"),"R2_ITEM_BASE_DELTA")
+    previousTerms,previous=currentTerms,current
+  end
+  phase("EQUIPMENT")
+  placeMixed(jewel,slot,1,{7,2,18,0,0,0,0,0})
+  placeMixed(heart,heartSlot,2,{0,0,7,0,0,14,15,5})
+  placeMixed(emerald,emeraldSlot,3,{13,6,0,4,12,0,0,0})
+  local combined={20,8,25,4,12,14,15,5}
+  for i=1,8 do assert(math.abs(previousTerms[i]-baseTerms[i]-combined[i])<1e-8,"R2_ITEM_BASE_DELTA") end
+  local allRows=structure.treeJewels(build)
+  assert(#allRows==3 and allRows[1][1]==2491 and allRows[1][2]==emerald.id
+    and allRows[1][3]=="Emerald" and allRows[1][4]=="RARE" and #allRows[1]==4
+    and allRows[2][1]==46882 and allRows[2][2]==heart.id and allRows[2][5]=="HEART_OF_THE_WELL"
+    and allRows[3][1]==54127 and allRows[3][2]==jewel.id and allRows[3][5]=="TIME_LOST_EMERALD_VERY_LARGE",
+    "R2_ITEM_IDENTITY")
+  phase("REIMPORT")
+  category="R2_MUTATION_RELOAD_MISMATCH"
+  local mixedKey=observation.key(previous)
+  local mixedShape=structure.encode(structure.capture(build))
+  local mixedNative=structure.encode(structure.nativeIdentity(build))
+  local mixedXml=assert(build:SaveDB("synthetic-three-jewels"),"INVALID_SYNTHETIC_XML")
+  build.buildFlag=true
+  runCallback("OnFrame")
+  assert(not launch.promptMsg and observation.key(observation.capture(build))==mixedKey
+    and structure.encode(structure.capture(build))==mixedShape
+    and structure.encode(structure.nativeIdentity(build))==mixedNative
+    and invariantShape(3)==baseShape,"R2_MUTATION_RELOAD_MISMATCH")
+  writeFixture("jewel-mixed.xml",mixedXml)
+  writeFixture("jewel-mixed-expected.txt","POB2_INSPECT_EXPECTED_V1\t"..mixedKey.."\n"..
+    "POB2_STRUCTURE_EXPECTED_V1\t"..mixedShape.."\n".."POB2_DECLARATIONS_BEFORE_V1\t"..mixedNative.."\n")
   end)
   if not ok then error(safeRadiusFailure(why,category),0) end
 end

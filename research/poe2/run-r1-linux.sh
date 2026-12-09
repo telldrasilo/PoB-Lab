@@ -66,7 +66,7 @@ for trial in 1 2; do
         cp -- "$stage/src/$name" "$work/$name"
       done
     done
-    for name in primary-ascendancy.xml primary-ascendancy-expected.txt attribute-{str,dex,int}.xml attribute-{str,dex,int}-expected.txt jewel-{magic,rare,heart}.xml jewel-{magic,rare,heart}-expected.txt jewel-heart-duplicate.xml jewel-radius.xml jewel-radius-expected.txt; do
+    for name in primary-ascendancy.xml primary-ascendancy-expected.txt attribute-{str,dex,int}.xml attribute-{str,dex,int}-expected.txt jewel-{magic,rare,heart}.xml jewel-{magic,rare,heart}-expected.txt jewel-heart-duplicate.xml jewel-radius.xml jewel-radius-expected.txt jewel-mixed.xml jewel-mixed-expected.txt; do
       [[ -f "$stage/src/$name" && ! -L "$stage/src/$name" ]]
       cp -- "$stage/src/$name" "$work/$name"
     done
@@ -93,7 +93,7 @@ done
 # Separate fresh managed inspection processes for the original R2 and a
 # controlled before/after attack pair. The trusted supervisor selects fixed
 # synthetic fixtures, never an external path or arbitrary command.
-for fixture in jewel-magic jewel-rare jewel-non-socket jewel-heart jewel-heart-duplicate jewel-heart-bad-roll jewel-heart-bad-limit jewel-radius jewel-radius-bad-roll jewel-radius-bad-upgrade r2 weak strong bad-node bad-variant bad-item gem-level gem-illegal passive-allocate passive-refund passive-refuse equipment-replace equipment-illegal new-weapon new-weapon-roll new-weapon-requirement rare-weapon rare-weapon-roll rare-weapon-ilvl sequence-apply sequence-refuse sequence-restore sequence-weapon sequence-rare reimport-sequence-apply reimport-sequence-weapon reimport-sequence-rare reimport-divergent ascendancy ascendancy-unknown ascendancy-cross multi-set attribute-str attribute-dex attribute-int attribute-invalid; do
+for fixture in jewel-magic jewel-rare jewel-non-socket jewel-heart jewel-heart-duplicate jewel-heart-bad-roll jewel-heart-bad-limit jewel-radius jewel-radius-bad-roll jewel-radius-bad-upgrade jewel-mixed jewel-mixed-bad-heart r2 weak strong bad-node bad-variant bad-item gem-level gem-illegal passive-allocate passive-refund passive-refuse equipment-replace equipment-illegal new-weapon new-weapon-roll new-weapon-requirement rare-weapon rare-weapon-roll rare-weapon-ilvl sequence-apply sequence-refuse sequence-restore sequence-weapon sequence-rare reimport-sequence-apply reimport-sequence-weapon reimport-sequence-rare reimport-divergent ascendancy ascendancy-unknown ascendancy-cross multi-set attribute-str attribute-dex attribute-int attribute-invalid; do
   stage="$work/inspect"
   mkdir "$stage"
   git -C "$work/pob" archive "$pob" | tar -xf - -C "$stage"
