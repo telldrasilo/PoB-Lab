@@ -1,5 +1,7 @@
 # One-incident CI recovery candidate
 
+**Completed 2026-12-09:** the owner applied the corrected a6abd99 guest helper and the reviewed Windows reconciliation. Independent MCP readback confirms **FAIL / OWNER_RECOVERY_CONFIRMED**, preserved original timeout evidence/timestamps, **OWNER_ATTESTATION**, `scopeStopped: true` and an idle queue. The procedure below retains the reviewed operation and its failure history; do not rerun it. Exact records are in [issue #44](https://github.com/telldrasilo/PoB-Lab/issues/44).
+
 This is source preparation for the specific failed local CI attempt below. It is not an installed capability, an MCP method, an SSH forced command, or permission to clear a quarantine. AGENTS.md requires separate explicit owner approval of the reviewed package before applying this protected-state recovery. The implementation preserves the original evidence and never issues a PASS or automatically retries a job.
 
 | Identity | Fixed value |
@@ -11,7 +13,7 @@ This is source preparation for the specific failed local CI attempt below. It is
 | Submitted / claimed / finished UTC milliseconds | `1796838239134` / `1796838239141` / `1796838551241` |
 | Guest account / observed orphan namespace-init PIDs | `pobrunner`, UID 1001 / 131299 and 132876 |
 
-Actual owner logs show that the new ordinary-host isolation tests passed, but the timeout and controller-death tests did not terminate their scopes. The numeric campaign stage did not run. The existing single-slot queue correctly remains blocked. Detailed results and the exact reviewed repair/recovery revision belong in [issue #44](https://github.com/telldrasilo/PoB-Lab/issues/44), rather than treating this procedure as acceptance evidence.
+Original owner logs showed that ordinary-host isolation tests passed, but the timeout and controller-death tests did not terminate their scopes. The numeric campaign stage did not run, and the single-slot queue remained blocked until the approved recovery above. Detailed results and the exact reviewed repair/recovery revision belong in [issue #44](https://github.com/telldrasilo/PoB-Lab/issues/44), rather than treating this procedure as native acceptance evidence.
 
 ## Review and approval boundary
 

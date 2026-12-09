@@ -186,7 +186,12 @@ for(const action of ['death','stall'])test('guardian stops busy worker and detac
   try{
    const raw=await readFile('/proc/'+pid+'/stat','utf8'),end=raw.lastIndexOf(')'),fields=raw.slice(end+2).trim().split(/\s+/);
    return {pid,name:raw.slice(raw.indexOf('(')+1,end),state:fields[0],start:fields[19]};
-  }catch(e){if(e.code==='ENOENT')return null;throw e;}
+  }catch(e){
+   // A task can disappear after /proc/<pid>/stat was opened: Linux then
+   // returns ESRCH on read. Both disappearance cases mean this PID is gone;
+   // permission and all other read failures remain unconfirmed.
+   if(e.code==='ENOENT'||e.code==='ESRCH')return null;throw e;
+  }
  }
  async function allStopped(excludeController=false){
   for(const previous of tracked.filter(x=>!excludeController||x.pid!==controller?.pid)){
