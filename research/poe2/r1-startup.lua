@@ -1031,7 +1031,7 @@ if trial=="1" then
     R2_ITEM_FIXTURE=true,R2_ITEM_IDENTITY=true,R2_ITEM_SLOT=true,
     R2_ITEM_READBACK=true,R2_ITEM_CALC_SLOT=true,R2_ITEM_MOD_PARSE=true,
     R2_ITEM_BASE_DELTA=true,R2_ITEM_POOL_CONTEXT=true,
-    R2_MUTATION_RELOAD_MISMATCH=true,R2_INVALID_LEVEL=true,R2_GEM_READBACK=true,
+    R2_MUTATION_RELOAD_MISMATCH=true,R2_INVALID_LEVEL=true,R2_GEM_READBACK=true,R2_GEM_IDENTITY=true,
     R2_BUILD_NOT_READY=true,R2_CLASS_MISSING=true,R2_LEVEL_READBACK=true,R2_LEVEL_NO_EFFECT=true,
     BUILD_NOT_READY=true,WRONG_SKILL=true,INVALID_STATS=true,
     INVALID_SYNTHETIC_XML=true,
@@ -1125,19 +1125,36 @@ if trial=="1" then
   assert(not launch.promptMsg and build.calcsTab.mainEnv.player.itemList["Weapon 1"]==spear
     and tab.slots["Weapon 1"].selItemId==spear.id,"R2_ITEM_READBACK")
   phase("GEM")
-  build.skillsTab:PasteSocketGroup("skillId:TwisterPlayer Twister 1/0  1\n")
-  runCallback("OnFrame")
-  assert(not launch.promptMsg,"R2_ITEM_READBACK")
+  category="R2_GEM_IDENTITY"
+  -- PasteSocketGroup's explicit skillId takes ProcessSocketGroup's string
+  -- lookup into gemForSkill, which is indexed by grantedEffect OBJECTS.
+  -- Use the real native XML skill loader instead, with exact public game
+  -- ID and variant (the internal data key is intentionally different).
+  local skills=build.skillsTab
+  local gameId="Metadata/Items/Gem/SkillGemTwister"
+  local internalId="Metadata/Items/Gems/SkillGemTwister"
+  local gd=assert(build.data.gems[internalId],"R2_GEM_IDENTITY")
+  local effect=assert(build.data.skills.TwisterPlayer,"R2_GEM_IDENTITY")
+  assert(gd.gameId==gameId and gd.variantId=="Twister" and gd.grantedEffect==effect
+    and build.data.gemsByGameId[gameId].Twister==gd
+    and build.data.gemForSkill[effect]==internalId,"R2_GEM_IDENTITY")
+  local groups=skills.socketGroupList
+  assert(skills.skillSets[skills.activeSkillSetId].socketGroupList==groups,"R2_GEM_IDENTITY")
+  local selected=#groups+1
+  skills:LoadSkill({elem="Skill",attrib={enabled="true",label="",mainActiveSkill="1",mainActiveSkillCalcs="1"},
+    {elem="Gem",attrib={gemId=gameId,variantId="Twister",skillId="TwisterPlayer",
+      nameSpec="Twister",level="1",quality="0",enabled="true",enableGlobal1="true",
+      enableGlobal2="true",count="1"}}},skills.activeSkillSetId)
+  assert(#groups==selected,"R2_GEM_IDENTITY")
+  local group=groups[selected]
+  local gem=assert(group.gemList[1],"R2_GEM_IDENTITY")
+  assert(not group.source and group.enabled and #group.gemList==1
+    and gem.gemData==gd and gem.gemId==internalId and gem.skillId=="TwisterPlayer"
+    and not gem.fromItem and not gem.fromTree and gem.level==1 and gem.quality==0
+    and gem.enabled and not gem.errMsg,"R2_GEM_IDENTITY")
+  skills:AddUndoState()
   category="R2_GEM_READBACK"
-  local selected
-  for i,g in ipairs(build.skillsTab.socketGroupList) do
-    local gem=g.gemList and g.gemList[1]
-    if gem and gem.gemData and gem.gemData.name=="Twister" and not gem.fromItem then
-      assert(not selected,"R2_GEM_READBACK")
-      selected=i
-    end
-  end
-  build.mainSocketGroup=assert(selected,"R2_GEM_READBACK")
+  build.mainSocketGroup=selected
   build.viewMode="TREE"
   build.buildFlag=true
   runCallback("OnFrame")
@@ -1150,9 +1167,14 @@ if trial=="1" then
     local actor=build.calcsTab.mainEnv.player
     local skill=actor.mainSkill
     assert(actor.itemList["Weapon 1"]==spear and not actor.itemList["Weapon 2"]
-      and skill.skillTypes[SkillType.Attack] and skill.skillTypes[SkillType.Projectile]
-      and skill.skillTypes[SkillType.Spear],"R2_GEM_READBACK")
+      and build.mainSocketGroup==selected and skills.socketGroupList[selected]==group
+      and skill.activeEffect.grantedEffect==effect and skill.activeEffect.gemData==gd
+      and skill.activeEffect.srcInstance==gem and skill.activeEffect.level==1
+      and skill.activeEffect.quality==0 and skill.skillTypes[SkillType.Attack]
+      and skill.skillTypes[SkillType.Projectile] and skill.skillTypes[SkillType.Spear],"R2_GEM_READBACK")
     local db,cfg=skill.skillModList,skill.skillCfg
+    local needed=bit.bor(ModFlag.Attack,ModFlag.Projectile,ModFlag.Hit,ModFlag.Spear)
+    assert(cfg and bit.band(cfg.flags,needed)==needed,"R2_GEM_READBACK")
     return {db:Sum("INC",cfg,"CritChance"),db:Sum("INC",cfg,"ProjectileSpeed"),db:Sum("INC",cfg,"CritMultiplier")}
   end
   category="R2_ITEM_READBACK"
