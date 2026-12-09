@@ -1022,7 +1022,31 @@ end
 -- unallocated display nodes. Compare the actual skill modifier sums/DPS
 -- against exactly the same tree and skill with an empty socket.
 if trial=="1" then
+  -- This fixed synthetic block previously failed with only the outer
+  -- REIMPORT breadcrumb. Classify unexpected exceptions by the active
+  -- test stage, preserving exact existing assertion tokens when available.
+  -- No upstream text or stack trace is returned by this adapter.
+  local category="R2_ITEM_FIXTURE"
+  local known={
+    R2_ITEM_FIXTURE=true,R2_ITEM_IDENTITY=true,R2_ITEM_SLOT=true,
+    R2_ITEM_READBACK=true,R2_ITEM_CALC_SLOT=true,R2_ITEM_MOD_PARSE=true,
+    R2_ITEM_BASE_DELTA=true,R2_ITEM_POOL_CONTEXT=true,
+    R2_MUTATION_RELOAD_MISMATCH=true,R2_INVALID_LEVEL=true,
+    R2_BUILD_NOT_READY=true,R2_LEVEL_READBACK=true,R2_LEVEL_NO_EFFECT=true,
+    BUILD_NOT_READY=true,WRONG_SKILL=true,INVALID_STATS=true,
+    INVALID_SYNTHETIC_XML=true,
+  }
+  local function safeRadiusFailure(err,stage)
+    local token=type(err)=="string" and (err:match(": ([A-Z0-9_]+)$") or err:match("^([A-Z0-9_]+)$"))
+    return token and known[token] and token or stage
+  end
+  assert(safeRadiusFailure("fixture.lua:42: R2_ITEM_MOD_PARSE","R2_ITEM_FIXTURE")=="R2_ITEM_MOD_PARSE"
+    and safeRadiusFailure("fixture.lua:42: unexpected detail","R2_ITEM_FIXTURE")=="R2_ITEM_FIXTURE"
+    and safeRadiusFailure({},"R2_ITEM_READBACK")=="R2_ITEM_READBACK","R2_ITEM_FIXTURE")
+  local ok,why=pcall(function()
+  phase("BASELINE")
   newBuild()
+  assert(not launch.promptMsg and main.mode=="BUILD" and build.targetVersion,"R2_ITEM_FIXTURE")
   build.spec:SelectClass(assert(build.spec.tree.classNameMap["Mercenary"],"R2_ITEM_FIXTURE"))
   build.spec:AddUndoState()
   build.spec:SetWindowTitleWithBuildClass()
@@ -1030,7 +1054,9 @@ if trial=="1" then
   build.viewMode="TREE"
   build.buildFlag=true
   runCallback("OnFrame")
+  assert(not launch.promptMsg and build.spec.curClassName=="Mercenary","R2_ITEM_FIXTURE")
   operations.setCharacterLevel(build,100)
+  phase("PASSIVE")
   local spec,tab=build.spec,build.itemsTab
   local function plain(n)
     return n and spec.tree.nodes[n.id] and not n.ascendancyName and not n.isMultipleChoice
@@ -1088,13 +1114,24 @@ if trial=="1" then
   end
   assert(spec.allocNodes[socket.id]==socket and hasAllocated(true) and hasAllocated(false)
     and displayOnly and spec:CountAllocNodes()<=90,"R2_ITEM_FIXTURE")
+  phase("EQUIPMENT")
+  category="R2_ITEM_IDENTITY"
   local spear=new("Item","Rarity: NORMAL\nHardwood Spear\nLevelReq: 1\nImplicits: 1\nGrants Skill: Spear Throw\n")
   assert(spear.baseName=="Hardwood Spear" and spear.type=="Spear"
     and tab:IsItemValidForSlot(spear,"Weapon 1"),"R2_ITEM_IDENTITY")
   tab:AddItem(spear,true)
   tab:EquipItemInSet(spear,tab.activeItemSetId)
-  build.skillsTab:PasteSocketGroup("Twister 1/0  1\n")
+  category="R2_ITEM_READBACK"
+  -- Native EquipItemInSet schedules a recalculation; resolve its granted
+  -- Spear Throw group before inserting and selecting a separate gem group.
+  build.buildFlag=true
   runCallback("OnFrame")
+  assert(not launch.promptMsg and build.calcsTab.mainEnv.player.itemList["Weapon 1"]==spear
+    and tab.slots["Weapon 1"].selItemId==spear.id,"R2_ITEM_READBACK")
+  phase("GEM")
+  build.skillsTab:PasteSocketGroup("skillId:TwisterPlayer Twister 1/0  1\n")
+  runCallback("OnFrame")
+  assert(not launch.promptMsg,"R2_ITEM_READBACK")
   local selected
   for i,g in ipairs(build.skillsTab.socketGroupList) do
     local gem=g.gemList and g.gemList[1]
@@ -1107,6 +1144,8 @@ if trial=="1" then
   build.viewMode="TREE"
   build.buildFlag=true
   runCallback("OnFrame")
+  assert(not launch.promptMsg,"R2_ITEM_READBACK")
+  category="R2_ITEM_SLOT"
   local slot=assert(tab.sockets[socket.id],"R2_ITEM_SLOT")
   assert(slot.selItemId==0 and #structure.treeJewels(build)==0,"R2_ITEM_SLOT")
   local function skillTerms()
@@ -1119,23 +1158,31 @@ if trial=="1" then
     local db,cfg=skill.skillModList,skill.skillCfg
     return {db:Sum("INC",cfg,"CritChance"),db:Sum("INC",cfg,"ProjectileSpeed"),db:Sum("INC",cfg,"CritMultiplier")}
   end
+  category="R2_ITEM_READBACK"
   local empty=skillTerms()
   local baseline=observation.capture(build)
+  phase("EQUIPMENT")
+  category="R2_ITEM_MOD_PARSE"
   local raw="Rarity: RARE\nSynthetic Time-Lost Stone\nTime-Lost Emerald\nRadius: Very Large\nImplicits: 0\nNotable Passive Skills in Radius also grant 7% increased Critical Hit Chance for Attacks\nNotable Passive Skills in Radius also grant 2% increased Projectile Speed\nNotable Passive Skills in Radius also grant 10% increased Critical Damage Bonus for Attack Damage\nNotable Passive Skills in Radius also grant 8% increased Critical Damage Bonus with Spears\nUpgrades Radius to Very Large\n"
   local jewel=new("Item",raw)
   assert(jewel.baseName=="Time-Lost Emerald" and jewel.jewelRadiusIndex==4
     and tab:IsItemValidForSlot(jewel,slot.slotName),"R2_ITEM_IDENTITY")
+  category="R2_ITEM_SLOT"
   tab:AddItem(jewel,true)
   slot:SetSelItemId(jewel.id)
   tab:PopulateSlots()
   tab:UpdateSockets()
   build.buildFlag=true
+  category="R2_ITEM_CALC_SLOT"
   runCallback("OnFrame")
+  assert(not launch.promptMsg,"R2_ITEM_CALC_SLOT")
+  phase("EVIDENCE")
   local rows=structure.treeJewels(build)
   local row=assert(rows[1],"R2_ITEM_SLOT")
   assert(#rows==1 and row[1]==socket.id and row[2]==jewel.id
     and row[5]=="TIME_LOST_EMERALD_VERY_LARGE" and #row[6]>0
     and row[7][1]==7 and row[7][2]==2 and row[7][3]==10 and row[7][4]==8,"R2_ITEM_IDENTITY")
+  category="R2_ITEM_BASE_DELTA"
   local actual=skillTerms()
   local count=#row[6]
   local deltas={7*count,2*count,18*count}
@@ -1144,16 +1191,21 @@ if trial=="1" then
   assert(observation.contextKey(snapshot)==observation.contextKey(baseline)
     and observedNumber(snapshot,"TotalDPS")>observedNumber(baseline,"TotalDPS")
     and observedNumber(snapshot,"Life")==observedNumber(baseline,"Life"),"R2_ITEM_BASE_DELTA")
+  phase("REIMPORT")
+  category="R2_MUTATION_RELOAD_MISMATCH"
   local key,shape,native=observation.key(snapshot),structure.encode(structure.capture(build)),
     structure.encode(structure.nativeIdentity(build))
   local bytes=assert(build:SaveDB("synthetic-time-lost"),"INVALID_SYNTHETIC_XML")
   build.buildFlag=true
   runCallback("OnFrame")
+  assert(not launch.promptMsg,"R2_MUTATION_RELOAD_MISMATCH")
   assert(observation.key(observation.capture(build))==key and structure.encode(structure.capture(build))==shape
     and structure.encode(structure.nativeIdentity(build))==native,"R2_MUTATION_RELOAD_MISMATCH")
   writeFixture("jewel-radius.xml",bytes)
   writeFixture("jewel-radius-expected.txt","POB2_INSPECT_EXPECTED_V1\t"..key.."\n"..
     "POB2_STRUCTURE_EXPECTED_V1\t"..shape.."\n".."POB2_DECLARATIONS_BEFORE_V1\t"..native.."\n")
+  end)
+  if not ok then error(safeRadiusFailure(why,category),0) end
 end
 -- The legacy receipt still reserves full REIMPORT for mutation/state parity.
 -- The exact candidate now additionally requires narrow fresh-process synthetic import.
