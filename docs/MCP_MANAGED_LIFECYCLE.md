@@ -1,5 +1,7 @@
 # Managed MCP lifecycle — common launcher contract (U1/U2)
 
+> **Status (2026-12-09):** Historical implementation and activation evidence, not a current freeze. Managed Update to 4f3fee6 succeeded; confirm actual runtime/CI status. Current operation: CI_INFRASTRUCTURE.md and DEVELOPMENT_STATE.md.
+
 2026-12-09 | Scope: local Windows launcher development, not runtime activation or remote update authorization.
 
 ## Existing evidence and choice

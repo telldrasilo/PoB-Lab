@@ -1,5 +1,7 @@
 # PoB Lab — лаборатория билдов Path of Exile 1
 
+> **Status (2026-12-09):** Unified PoE1/PoE2 strategy: docs/PRODUCT_ROADMAP.md; current state: DEVELOPMENT_STATE.md; CI: docs/CI_INFRASTRUCTURE.md. Below is retained historical PoE1 reference, not current task queue or deployment authorization.
+
 **Статус 29.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), режим стабилизации релиза 0.2.0, граница функциональности `208a2f2`. Последняя завершённая полная Linux-регрессия `a31fbb5`: [165/165 UNIT](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457570/job/141366852255), [реальный PoB и независимый реимпорт PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457683/job/141366853020). Windows на текущем коде ещё не проверен; исторический Windows PASS `11566e3` не переносится на новую ревизию. GUI/LIVE остаются отдельными этапами. [Релизная приёмка](docs/RELEASE_STABILIZATION.md), [состояние](DEVELOPMENT_STATE.md). Не сливать и не развёртывать без отдельного разрешения.
 
 Ранее, 12.11.2026, на прежней версии были проверены основные GUI/headless показатели Hierophant 97 и локальные эксперименты. Приведённые ниже исторические операторские инструкции не являются разрешением на обновление установленного сервера.

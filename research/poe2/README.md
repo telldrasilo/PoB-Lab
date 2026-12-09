@@ -1,5 +1,7 @@
 # PoE 2 independent local MCP research process
 
+> **Status (2026-12-09):** Original status-only stdio prototype, not complete current engine capabilities. Current native evidence: ../../DEVELOPMENT_STATE.md and ../../docs/POE2_RESEARCH_ROADMAP.md. Production PoE2 calculation tool remains unavailable.
+
 Issue #44, branch research/poe2-engine. Owner approved independent local servers with eventual unified Gateway and plugin. No changes to PoE 1 server, launcher, tunnel or existing tool contracts.
 
 ## Run in an isolated checkout (Node >=22)

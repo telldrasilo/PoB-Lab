@@ -1,12 +1,8 @@
 ---
 name: pob-lab-review
-description: Independently audit PoB-Lab changes, instruction compliance, security, evidence and acceptance. Use for read-only review of a specified revision or deliverable, not for implementation or deployment.
+description: Independently review PoB-Lab governance, code, security, evidence and acceptance for either game/platform. Read-only unless separately authorized.
 ---
 
-# Read-only review workflow
+# Read-only review
 
-Read AGENTS.md, roadmap, state and relevant contracts at the reviewed revision. Obtain original task, parent and candidate SHAs, actual diff and required evidence independently of the implementation report.
-
-Check scope and protected paths first; then behavior against acceptance, root-cause reasoning, failure cases, test adequacy, and semantic invariants. Trace actual CI run/jobs/steps to tested SHA; inspect positive markers when necessary and identify skips. Verify no unsupported GUI/LIVE, security or numerical claims. For instruction audits use docs/AGENT_EVALUATION.md; distinguish static consistency from observed agent behavior.
-
-Report findings by severity with file/line or run evidence, criterion affected, concrete remediation and PASS/FAIL/UNVERIFIED per criterion. A material missing check prevents acceptance. Do not infer independence from self-review: use a separate chat/session for an independent evaluation. Do not modify code, PRs, policy, builds or settings unless separately authorized.
+Read AGENTS.md, PRODUCT_ROADMAP.md, relevant branch state, original technical criteria, repository and CI policy at exact reviewed revision. Resolve original task, actual parent/candidate/diff, live refs and required evidence independently of implementation reports. Check scope, protected paths, dependencies, root cause, positive/negative tests, invariants and actual exact-revision local/hosted evidence. Distinguish intermediate sufficiency from final acceptance, skips from PASS, source from installed runtime, WIN/REIMPORT/GUI/LIVE from Linux. For policy audit check common-blob agreement, one priority source, retained criteria and clear historical references. Report severity, source/line or job evidence, affected criteria, remediation and PASS/FAIL/UNVERIFIED. Material missing checks block affected acceptance. Static consistency is not behavioral proof; self-review is not independent review. Use unchanged AGENT_EVALUATION.md and separate session for independent evaluation. No writes to code, rules, PRs, issues, builds or settings without separate authorization.

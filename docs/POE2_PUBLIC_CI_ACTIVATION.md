@@ -1,5 +1,7 @@
 # Fixed public campaign CI — opt-in activation candidate (#44)
 
+> **Status (2026-12-09):** Historical recipe activation record. Four recipes now observed enrolled; earlier disabled/not-executed status is historical. No new activation required from this text.
+
 ## Decision
 
 Owner requested preparation of the simplest repeatable numerical qualification of the two existing public PoE2 campaign builds, with maximum autonomy. Reuse the existing private plugin, three CI tool names, authenticated gateway, durable single-slot queue, existing VM and restricted SSH user/command. The smallest *repeatable and correctly labelled* extension is one separate fixed recipe `linux-poe2-public-campaign`; do not silently add public engine execution to the synthetic recipe or conflate its receipt with synthetic acceptance. No new tool names, public listener, VM, keys, generic remote execution, arbitrary path, build payload or user-controlled URL. This is a source candidate, not approval to install/enable it.

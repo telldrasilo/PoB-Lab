@@ -1,18 +1,15 @@
 ---
 name: pob-lab-development
-description: Implement, debug, test or continue telldrasilo/PoB-Lab through its draft PRs, GitHub Actions and pinned PoB engine. Explicitly read for authorized PoB-Lab development in ChatGPT web. Not for read-only audits, ordinary PoE gameplay or build advice.
+description: Develop and verify PoB-Lab for both games and shared platform using unified governance, actual local CI and applicable release checks. Not for read-only audit or gameplay advice.
 ---
 
 # Development workflow
 
-AGENTS.md is mandatory; this skill supplies procedure, not permission.
+AGENTS.md defines authority; this is procedure only.
 
-1. Restore: search open PRs, inspect active draft and HEAD, read AGENTS.md, roadmap and DEVELOPMENT_STATE.md at that SHA. Read open issues and reconcile #31 and other P0 dependencies against roadmap/state; use the sole integration draft, not historical PRs. Fetch required workflow runs/jobs and relevant failures; distinguish current state from history. Check source and relevant contracts. If using a local checkout, check its status; if using GitHub API, do not imply one exists.
-2. Select: choose the first feasible priority deliverable under the user's scope and dependencies. List observable acceptance, invariants and required evidence (reuse roadmap). Resolve critical uncertainties from actual code and pinned upstream. Move to implementation once enough evidence exists.
-3. Implement: make coherent code + tests + necessary docs changes. Include failure/edge/regression cases; verify no protected paths or capability changes. For API edits, create blobs/tree on the observed parent, create commit, compare candidate to parent, then update authorized branch non-forced with expected SHA. Read back ref and diff; on conflict reconcile before retry.
-4. Verify: run npm run check where an actual execution environment exists, otherwise inspect GitHub Actions. For engine behavior use pinned Windows headless, for persistence independent REIMPORT, and GUI/LIVE only when actually available. Inspect jobs/steps and relevant positive markers, not just run conclusion. Check diff and tests against acceptance. Record statuses at exact tested revision.
-5. Repair: inspect specific failures, diagnose root cause, fix and repeat relevant checks; do not disable gates. For pending CI choose independent work that does not invalidate the evidence; for a blocked capability try safe alternatives and document remaining uncertainty. Avoid redundant status polling.
-6. Continue: if a material authorized action remains, execute it; do not stop after the first success. If the deliverable is accepted, move to the next feasible roadmap deliverable only for open-ended continuation; otherwise stop at the requested scope.
-7. Handoff: update DEVELOPMENT_STATE.md and roadmap evidence log with tested revision, actual outcomes, unresolved criteria and next action. Update linked issues with real evidence, keep unresolved gates open, and follow docs/REPOSITORY_WORKFLOW.md for branch retirement and explicit release authorization. Read back. Distinguish accepted deliverable from incomplete session; state what was not verified. Do not fabricate time budgets or promise future work.
-
-See docs/AGENT_EVALUATION.md for evaluation protocol. Never edit evaluation gates as part of trying to pass them.
+1. Restore live main, integration/research context, exact HEAD, common policy, PRODUCT_ROADMAP.md, current state, relevant issues, original criteria, source and actual CI/runtime evidence. Use CI_INFRASTRUCTURE.md for test choice.
+2. Select a useful functional outcome with complete applicable criteria. Group related tasks by dependencies and test impact; choose intermediate checks and milestone regression. Do not waive P0 or final gates.
+3. Implement coherent code, positive/negative tests and necessary docs; investigate pinned behavior. Review full diff, publish nonforced with expected HEAD, verify readback.
+4. Verify/repair using actual available targeted checks or enrolled recipes; use hosted where required. Distinguish exact SHA and evidence classes. Avoid duplicate UNIT and unrelated full suites on every small edit; run full applicable regression at AGENTS.md boundaries. Diagnose failures, preserve negative coverage and independent reimport.
+5. Continue permitted independent preparation without moving a frozen tested ref. Stop only at accepted requested scope, concrete blocker or execution limit. No background promises.
+6. Update short state and link one durable detailed evidence record; keep unresolved criteria open. Follow REPOSITORY_WORKFLOW.md for integration, review, approvals and rollback. Never rewrite AGENT_EVALUATION.md gates to pass.

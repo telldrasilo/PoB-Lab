@@ -1,5 +1,7 @@
 # Craft Lab & Game Data — future extension of PoB-Lab
 
+> **Status (2026-12-09):** Technical criteria/backlog, not a competing priority queue; PRODUCT_ROADMAP.md controls sequencing. All original requirements remain.
+
 Recorded 2026-11-27 at owner's request. Tracking [#38](https://github.com/telldrasilo/PoB-Lab/issues/38). **Concept / backlog, not implementation authorization or release acceptance.** Preserve current P0–P4 priorities, AGENTS.md and existing security boundaries.
 
 ## Goal and practical use case

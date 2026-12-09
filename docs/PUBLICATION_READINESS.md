@@ -1,5 +1,7 @@
 # Public repository preparation — visibility remains private
 
+> **Status (2026-12-09):** Historical publication audit. Repository source now public; private MCP/data unchanged. No new visibility/runner changes authorized.
+
 Owner approved preparation on 2026-11-29, not disclosure before review. Public source does not mean public MCP, owner data, tunnel, credentials or stored variants. Existing release gates remain binding. No settings, billing, visibility, history rewrite, deployment or credential changes were made.
 
 ## Audit evidence
@@ -58,4 +60,3 @@ Owner chose GPL-3.0-only; license, notices and metadata from 3e8ae63 retained. T
 - All 41 issue/PR bodies and 149 ordinary comments retrieved, no attachment/image-link pattern hits; repository inline PR comments endpoint zero, earlier 25 PR merged discussion timelines checked. No common credential hits in earlier text screening. No wiki/discussions enabled, no forks, repository remains private. No raw matching values included in this report.
 - Live settings: main reports protected=false and required checks empty. Connector rejected runner, secrets, variables, environments, hooks and Actions permissions endpoints. Actual runner removal and settings inspection require authorized owner UI. Independent review and actual Windows tests remain mandatory. Linux UNIT 167/167 (46284306173/job 141413333230); real Linux and independent reimport PASS (46284306172/job 141413333049), compound cluster storage marker verified. Windows failed before execution.
 - Decision for original repository: owner must explicitly decide whether historical non-noreply metadata, operational paths/log context and concrete integration identifiers may be public, and inspect actual secrets/variables/environments/webhooks/Actions permissions and detach all self-hosted runner registrations before visibility change. If disclosure is undesirable, keep original private; optionally authorize separately sanitized public snapshot (not performed). No deletion, history rewrite, credential changes, visibility change, merge or deployment. GPL-3.0-only selected and notices included. Hosted-only candidate prepared; no new CI run initiated for this audit report. Publication not required to resume Windows tests after private quota reset.
-

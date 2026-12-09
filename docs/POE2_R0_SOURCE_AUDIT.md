@@ -1,5 +1,7 @@
 # PoE 2 R0 — source audit and minimal adapter decision
 
+> **Status (2026-12-09):** Historical source/license audit. Pinned Linux engine subsequently passed fixed tests. Current criteria/state in POE2_RESEARCH_ROADMAP.md and DEVELOPMENT_STATE.md; no new dependency approval.
+
 2026-11-30 | Issue #44 | Research only | observed input `09a9b66ec42135d6f5d92ece681e52a10ab255d8`.
 Source review via GitHub connector; external code not executed or copied. These are observed candidate revisions, NOT approved runtime pins. Production main and PR #43 are independent.
 
