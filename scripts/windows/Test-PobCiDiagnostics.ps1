@@ -185,6 +185,83 @@ try{
         Assert-Equal (File-Hash $configPath) (Sha $before)
     }
     Write-Host 'POB_CI_DIAGNOSTICS_LEGACY_CONFIG_FIXTURES_OK'
+
+    # Exercise the exact archive argv used by the installer against a tiny
+    # disposable repository. Git's owner/global configuration is neither read
+    # as fixture policy nor changed; only this repository sets autocrlf=true.
+    $archiveRoot=Join-Path $fixture 'archive-fixture'
+    $archiveRepository=Join-Path $archiveRoot 'repository'
+    $archiveHooks=Join-Path $archiveRoot 'empty-hooks'
+    $archiveBad=Join-Path $archiveRoot 'converted'
+    $archiveGood=Join-Path $archiveRoot 'exact'
+    foreach($path in @($archiveRoot,$archiveRepository,$archiveHooks,$archiveBad,$archiveGood)){
+        New-Item -ItemType Directory -Path $path | Out-Null
+    }
+    $archiveGlobalConfig=Join-Path $archiveRoot 'empty-git-config'
+    [IO.File]::WriteAllBytes($archiveGlobalConfig,[byte[]]@())
+    $archiveGit=(Get-Command git.exe -CommandType Application | Select-Object -First 1).Source
+    $archiveTar=Join-Path $env:SystemRoot 'System32\tar.exe'
+    function Invoke-DxArchiveFixture([ValidateSet('Git','Tar')][string]$Kind,[string[]]$Argv){
+        $start=[Diagnostics.ProcessStartInfo]::new()
+        $start.FileName=if($Kind -ceq 'Git'){$archiveGit}else{$archiveTar}
+        if($Kind -ceq 'Git'){
+            $Argv=@('-c',('core.hooksPath='+$archiveHooks),'-c','core.fsmonitor=false',
+              '-c',('core.attributesFile='+$archiveGlobalConfig),'-c','gc.auto=0',
+              '-c','commit.gpgsign=false','-c','user.name=PoB diagnostics fixture',
+              '-c','user.email=fixture@example.invalid')+$Argv
+        }
+        foreach($arg in $Argv){if($arg -match '["\x00-\x1f]' -or $arg.EndsWith('\')){throw 'DIAGNOSTICS_ARCHIVE_FIXTURE_FAILED'}}
+        $start.Arguments=(@($Argv | ForEach-Object {'"'+$_+'"'}) -join ' ')
+        $start.WorkingDirectory=$archiveRepository;$start.UseShellExecute=$false;$start.CreateNoWindow=$true
+        $start.RedirectStandardInput=$true;$start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true
+        foreach($key in @($start.EnvironmentVariables.Keys)){if($key -like 'GIT_*'){$start.EnvironmentVariables.Remove($key)}}
+        $start.EnvironmentVariables['GIT_CONFIG_NOSYSTEM']='1'
+        $start.EnvironmentVariables['GIT_CONFIG_GLOBAL']=$archiveGlobalConfig
+        $start.EnvironmentVariables['GIT_ATTR_NOSYSTEM']='1'
+        $start.EnvironmentVariables['GIT_TERMINAL_PROMPT']='0'
+        $process=[Diagnostics.Process]::Start($start)
+        try{
+            $process.StandardInput.Close()
+            $out=$process.StandardOutput.ReadToEndAsync();$err=$process.StandardError.ReadToEndAsync()
+            if(-not $process.WaitForExit(10000) -or -not [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($out,$err),5000)){
+                throw 'DIAGNOSTICS_ARCHIVE_FIXTURE_TIMEOUT'
+            }
+            if($process.ExitCode -ne 0 -or $out.Result.Length -gt 4096 -or $err.Result.Length -gt 4096){throw 'DIAGNOSTICS_ARCHIVE_FIXTURE_FAILED'}
+            return $out.Result.Trim()
+        }finally{
+            if(-not $process.HasExited){try{$process.Kill();$null=$process.WaitForExit(5000)}catch{}}
+            $process.Dispose()
+        }
+    }
+    $null=Invoke-DxArchiveFixture 'Git' @('init',('--template='+$archiveHooks))
+    [IO.File]::WriteAllBytes((Join-Path $archiveRepository 'lf.txt'),$utf8.GetBytes("alpha`nbeta`n"))
+    [IO.File]::WriteAllBytes((Join-Path $archiveRepository 'crlf.txt'),$utf8.GetBytes("alpha`r`nbeta`r`n"))
+    [IO.File]::WriteAllBytes((Join-Path $archiveRepository 'binary.bin'),[byte[]]@(0,10,13,255,65))
+    $null=Invoke-DxArchiveFixture 'Git' @('-c','core.autocrlf=false','add','--','lf.txt','crlf.txt','binary.bin')
+    $null=Invoke-DxArchiveFixture 'Git' @('commit','-m','fixed archive fixture')
+    $revision=Invoke-DxArchiveFixture 'Git' @('rev-parse','HEAD')
+    $null=Invoke-DxArchiveFixture 'Git' @('config','--local','core.autocrlf','true')
+    $localConfig=Join-Path $archiveRepository '.git\config'
+    $localConfigHash=File-Hash $localConfig
+    $badArchive=Join-Path $archiveRoot 'converted.tar'
+    $goodArchive=Join-Path $archiveRoot 'exact.tar'
+    $null=Invoke-DxArchiveFixture 'Git' @('archive','--format=tar',('--output='+$badArchive),$revision)
+    $null=Invoke-DxArchiveFixture 'Tar' @('-xf',$badArchive,'-C',$archiveBad)
+    $expectedLf=Invoke-DxArchiveFixture 'Git' @('rev-parse',($revision+':lf.txt'))
+    $convertedLf=Invoke-DxArchiveFixture 'Git' @('hash-object','--no-filters','--',(Join-Path $archiveBad 'lf.txt'))
+    Assert-Equal ($convertedLf -cne $expectedLf) $true
+    $null=Invoke-DxArchiveFixture 'Git' (Get-PobDiagnosticsArchiveArguments $goodArchive $revision)
+    $null=Invoke-DxArchiveFixture 'Tar' @('-xf',$goodArchive,'-C',$archiveGood)
+    foreach($name in @('lf.txt','crlf.txt','binary.bin')){
+        $expected=Invoke-DxArchiveFixture 'Git' @('rev-parse',($revision+':'+$name))
+        $actual=Invoke-DxArchiveFixture 'Git' @('hash-object','--no-filters','--',(Join-Path $archiveGood $name))
+        Assert-Equal $actual $expected
+    }
+    Assert-Equal (Invoke-DxArchiveFixture 'Git' @('config','--local','--get','core.autocrlf')) 'true'
+    Assert-Equal (File-Hash $localConfig) $localConfigHash
+    Assert-Equal (File-Hash $archiveGlobalConfig) (Sha ([byte[]]@()))
+    Write-Host 'POB_CI_DIAGNOSTICS_ARCHIVE_FIXTURE_OK'
+
     $guestOld='1'*64;$guestNew='2'*64;$guestHelper='3'*64;$script:clock=2000000
     $receipt=[ordered]@{schema='POB_CI_DIAGNOSTICS_GUEST_INSTALL_V1';state='VERIFIED_INSTALLED';dispatcherSha256=$guestNew;helperSha256=$guestHelper;previousDispatcherSha256=$guestOld;recordedUtcMs=2000000;changed=$true;operation='DIAGNOSTICS_ONLY';hostRuntimeChanged=$false}
     $null=Assert-GuestReceipt ($receipt | ConvertTo-Json -Compress)

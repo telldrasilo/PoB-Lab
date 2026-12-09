@@ -36,6 +36,7 @@ $originalReceipt=$null;$originalReceiptHash='ABSENT';$originalConfig=$null;$enab
 $enabledConfigHash=$null;$stage=$null;$wasRunning=$false
 $journalHash='ABSENT';$operationStage='PREFLIGHT'
 $configurationSecurity=$null;$configurationDiagnostic=$null
+$stagedSourceDiagnostic=$null
 
 . (Join-Path $PSScriptRoot 'DiagnosticsMigration.ps1')
 function Invoke-Fixed([string]$Exe,[string[]]$Argv,[int]$Seconds=30,[bool]$Capture=$false){
@@ -147,10 +148,21 @@ function Assert-Staged([string]$Root){
             $null=$hash.TransformFinalBlock($bytes,0,$bytes.Length)
             $actual=([BitConverter]::ToString($hash.Hash)).Replace('-','').ToLowerInvariant()
         }finally{$hash.Dispose()}
-        if($actual -cne $row.blob){throw 'DIAGNOSTICS_STAGED_SOURCE_CHANGED'}
+        if($actual -cne $row.blob){
+            $script:stagedSourceDiagnostic=[ordered]@{kind='BLOB';expectedBlob=$row.blob;actualBlob=$actual}
+            # Only an already inventoried public source name, never Root or an
+            # owner-local absolute path. Other names are omitted from diagnostics.
+            if($row.path -cmatch '^[A-Za-z0-9._/-]{1,512}$' -and $row.path -cnotmatch '(^|/)\.\.?(?:/|$)|^/|//'){
+                $script:stagedSourceDiagnostic.relativePath=$row.path
+            }
+            throw 'DIAGNOSTICS_STAGED_SOURCE_CHANGED'
+        }
     }
     $files=@(Get-ChildItem -LiteralPath $Root -Recurse -Force -File)
-    if($files.Count -ne $rows.Count){throw 'DIAGNOSTICS_STAGED_SOURCE_CHANGED'}
+    if($files.Count -ne $rows.Count){
+        $script:stagedSourceDiagnostic=[ordered]@{kind='FILE_COUNT';expectedCount=[int]$rows.Count;actualCount=[int]$files.Count}
+        throw 'DIAGNOSTICS_STAGED_SOURCE_CHANGED'
+    }
     foreach($entry in Get-ChildItem -LiteralPath $Root -Recurse -Force){
         if($entry.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'DIAGNOSTICS_STAGED_SOURCE_CHANGED'}
     }
@@ -297,7 +309,7 @@ try{
         $stage=Join-Path $state $stageName
         New-Item -ItemType Directory -Path $stage | Out-Null;Assert-Private $stage $true
         $archive=Join-Path $state ($stageName+'.tar')
-        $null=Git @('archive','--format=tar',('--output='+$archive),$ApprovedRevision)
+        $null=Git (Get-PobDiagnosticsArchiveArguments $archive $ApprovedRevision)
         Assert-Private $archive
         if((Get-Item -LiteralPath $archive).Length -gt 134217728){throw 'DIAGNOSTICS_SOURCE_LIMIT'}
         $null=Invoke-Fixed $tar @('-xf',$archive,'-C',$stage) 120
@@ -312,6 +324,7 @@ try{
         if($native -notmatch '(?m)^POB_CI_DIAGNOSTICS_TRANSACTION_FIXTURES_PASS; count=7\r?$'){throw 'DIAGNOSTICS_NATIVE_TEST_FAILED'}
         if($native -notmatch '(?m)^POB_CI_DIAGNOSTICS_FILE_AND_NOSTART_FIXTURES_OK\r?$'){throw 'DIAGNOSTICS_NATIVE_TEST_FAILED'}
         if($native -notmatch '(?m)^POB_CI_DIAGNOSTICS_LEGACY_CONFIG_FIXTURES_OK\r?$'){throw 'DIAGNOSTICS_NATIVE_TEST_FAILED'}
+        if($native -notmatch '(?m)^POB_CI_DIAGNOSTICS_ARCHIVE_FIXTURE_OK\r?$'){throw 'DIAGNOSTICS_NATIVE_TEST_FAILED'}
         if($native -notmatch '(?m)^POB_CI_DIAGNOSTICS_TEST_DEADLINE_CLEANUP_OK\r?$'){throw 'DIAGNOSTICS_NATIVE_TEST_FAILED'}
         $operationStage='UNIT_CHECK';Write-Host 'Checking the complete staged Windows Node suite.'
         $tests=Test-Unit $stage
@@ -413,6 +426,7 @@ try{
         # 1 owner, 2 group, 4 DACL, 8 contents; 0 means metadata/creator failure.
         $details.changeMask=$configurationDiagnostic.changeMask
     }
+    if($message -ceq 'DIAGNOSTICS_STAGED_SOURCE_CHANGED' -and $null -ne $stagedSourceDiagnostic){$details.stagedSource=$stagedSourceDiagnostic}
     [Console]::Error.WriteLine(($details | ConvertTo-Json -Compress))
     if($message -ceq 'CI_BUSY_OR_RECOVERY'){[Console]::Error.WriteLine('Complete only the separately approved scoped CI recovery; this installer changed no admission state.')}
     exit 1

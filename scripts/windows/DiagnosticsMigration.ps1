@@ -177,6 +177,12 @@ function Read-Configuration{
     }
     return $value
 }
+function Get-PobDiagnosticsArchiveArguments([string]$Archive,[string]$Revision){
+    if(-not [IO.Path]::IsPathRooted($Archive) -or $Revision -cnotmatch '^[a-f0-9]{40}$'){throw 'DIAGNOSTICS_SOURCE_REVIEW'}
+    # Archive invokes Git's working-tree conversion. Pin only this invocation;
+    # preserve the installed checkout's own status/checkout line-ending policy.
+    return @('-c','core.autocrlf=false','-c','core.eol=lf','archive','--format=tar',('--output='+$Archive),$Revision)
+}
 function Assert-GuestReceipt([string]$Text){
     if($utf8.GetByteCount($Text) -gt 1024){throw 'DIAGNOSTICS_GUEST_RECEIPT_INVALID'}
     try{$r=$Text | ConvertFrom-Json}catch{throw 'DIAGNOSTICS_GUEST_RECEIPT_INVALID'}
