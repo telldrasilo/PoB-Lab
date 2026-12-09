@@ -1026,13 +1026,13 @@ if trial=="1" then
   -- REIMPORT breadcrumb. Classify unexpected exceptions by the active
   -- test stage, preserving exact existing assertion tokens when available.
   -- No upstream text or stack trace is returned by this adapter.
-  local category="R2_ITEM_FIXTURE"
+  local category="R2_BUILD_NOT_READY"
   local known={
     R2_ITEM_FIXTURE=true,R2_ITEM_IDENTITY=true,R2_ITEM_SLOT=true,
     R2_ITEM_READBACK=true,R2_ITEM_CALC_SLOT=true,R2_ITEM_MOD_PARSE=true,
     R2_ITEM_BASE_DELTA=true,R2_ITEM_POOL_CONTEXT=true,
-    R2_MUTATION_RELOAD_MISMATCH=true,R2_INVALID_LEVEL=true,
-    R2_BUILD_NOT_READY=true,R2_LEVEL_READBACK=true,R2_LEVEL_NO_EFFECT=true,
+    R2_MUTATION_RELOAD_MISMATCH=true,R2_INVALID_LEVEL=true,R2_GEM_READBACK=true,
+    R2_BUILD_NOT_READY=true,R2_CLASS_MISSING=true,R2_LEVEL_READBACK=true,R2_LEVEL_NO_EFFECT=true,
     BUILD_NOT_READY=true,WRONG_SKILL=true,INVALID_STATS=true,
     INVALID_SYNTHETIC_XML=true,
   }
@@ -1046,17 +1046,21 @@ if trial=="1" then
   local ok,why=pcall(function()
   phase("BASELINE")
   newBuild()
-  assert(not launch.promptMsg and main.mode=="BUILD" and build.targetVersion,"R2_ITEM_FIXTURE")
-  build.spec:SelectClass(assert(build.spec.tree.classNameMap["Mercenary"],"R2_ITEM_FIXTURE"))
+  assert(not launch.promptMsg and main.mode=="BUILD" and build.targetVersion,"R2_BUILD_NOT_READY")
+  category="R2_CLASS_MISSING"
+  build.spec:SelectClass(assert(build.spec.tree.classNameMap["Mercenary"],"R2_CLASS_MISSING"))
   build.spec:AddUndoState()
   build.spec:SetWindowTitleWithBuildClass()
   build.treeTab.viewer.searchStrCached=""
   build.viewMode="TREE"
   build.buildFlag=true
   runCallback("OnFrame")
-  assert(not launch.promptMsg and build.spec.curClassName=="Mercenary","R2_ITEM_FIXTURE")
+  assert(not launch.promptMsg and build.spec.curClassName=="Mercenary","R2_CLASS_MISSING")
+  category="R2_LEVEL_READBACK"
   operations.setCharacterLevel(build,100)
+  assert(build.characterLevel==100 and not build.characterLevelAutoMode,"R2_LEVEL_READBACK")
   phase("PASSIVE")
+  category="R2_ITEM_FIXTURE"
   local spec,tab=build.spec,build.itemsTab
   local function plain(n)
     return n and spec.tree.nodes[n.id] and not n.ascendancyName and not n.isMultipleChoice
@@ -1065,46 +1069,39 @@ if trial=="1" then
       and not n.unlockConstraint and not n.conqueredBy
       and not (n.expansionJewel and n.expansionJewel.parent)
   end
-  local function choose(pred)
-    local candidates={}
-    for _,n in pairs(spec.nodes) do
-      if plain(n) and not n.alloc and n.path and pred(n) then
-        local path=spec:GetEffectiveAllocationPath(n)
-        if path and #path>=1 and #path<=24 then
-          local supported=true
-          for _,p in ipairs(path) do
-            if not plain(p) or p.alloc or (p~=n and p.type~="Normal" and p.type~="Notable") then supported=false end
-          end
-          if supported then candidates[#candidates+1]={n.id,#path} end
-        end
-      end
+  -- Source-pinned route (tree 0_5, Mercenary 50986). The raw graph was
+  -- independently checked, but actual native allocation is the authority.
+  -- Allocate one adjacent node at a time, never force allocNodes or pass an
+  -- invented alternative path. Keep all allocation/inside/outside gates.
+  assert(spec.treeVersion=="0_5" and spec.curClass.startNodeId==50986
+    and spec:CountAllocNodes()==0 and spec.allocNodes[50986],"R2_ITEM_FIXTURE")
+  spec.attributeIndex=2 -- same native choice index as TreeTab's Dexterity UI
+  local route={59915,7741,42500,59881,54417,49657,63526,48635,21755,54127,62051,17340,44605}
+  local expected={[50986]=true}
+  for _,nid in ipairs(route) do
+    local n=spec.nodes[nid]
+    assert(plain(n) and not n.alloc and (n.type=="Normal" or n.type=="Notable" or n.type=="Socket"),"R2_ITEM_FIXTURE")
+    local adjacent=false
+    for _,other in ipairs(n.linked) do
+      if expected[other.id] and spec.allocNodes[other.id]==other then adjacent=true end
     end
-    table.sort(candidates,function(a,b) return a[2]==b[2] and a[1]<b[1] or a[2]<b[2] end)
-    return assert(spec.nodes[assert(candidates[1],"R2_ITEM_FIXTURE")[1]],"R2_ITEM_FIXTURE")
+    assert(adjacent,"R2_ITEM_FIXTURE")
+    local native=spec:GetEffectiveAllocationPath(n)
+    assert(type(native)=="table" and #native==1 and native[1]==n,"R2_ITEM_FIXTURE")
+    spec:AllocNode(n)
+    expected[nid]=true
+    assert(spec.allocNodes[nid]==n and n.alloc and (n.allocMode or 0)==0,"R2_ITEM_SLOT")
+    for id,allocated in pairs(spec.allocNodes) do
+      assert(expected[id] and allocated==spec.nodes[id] and allocated.alloc,"R2_ITEM_SLOT")
+    end
+    for id in pairs(expected) do assert(spec.allocNodes[id],"R2_ITEM_SLOT") end
   end
-  local socket=choose(function(n)
-    if n.type~="Socket" or not n.nodesInRadius or not n.nodesInRadius[4] then return false end
-    local count=0
-    for nid in pairs(n.nodesInRadius[4]) do
-      local target=spec.nodes[nid]
-      if plain(target) and target.type=="Notable" then count=count+1 end
-    end
-    return count>=3
-  end)
-  spec:AllocNode(socket)
+  local socket=assert(spec.nodes[54127],"R2_ITEM_SLOT")
+  assert(socket.type=="Socket" and spec.allocNodes[socket.id]==socket
+    and socket.nodesInRadius and type(socket.nodesInRadius[4])=="table","R2_ITEM_SLOT")
   local radius=socket.nodesInRadius[4]
-  local function hasAllocated(inside)
-    for nid,n in pairs(spec.allocNodes) do
-      if plain(n) and n.type=="Notable" and (not not radius[nid])==inside then return true end
-    end
-    return false
-  end
-  if not hasAllocated(true) then
-    spec:AllocNode(choose(function(n) return n.type=="Notable" and radius[n.id]~=nil end))
-  end
-  if not hasAllocated(false) then
-    spec:AllocNode(choose(function(n) return n.type=="Notable" and radius[n.id]==nil end))
-  end
+  assert(radius[17340] and not radius[44605]
+    and spec.allocNodes[17340].type=="Notable" and spec.allocNodes[44605].type=="Notable","R2_ITEM_FIXTURE")
   spec:AddUndoState()
   tab:UpdateSockets()
   local displayOnly=false
@@ -1112,8 +1109,7 @@ if trial=="1" then
     local n=spec.nodes[nid]
     if plain(n) and n.type=="Notable" and not n.alloc then displayOnly=true end
   end
-  assert(spec.allocNodes[socket.id]==socket and hasAllocated(true) and hasAllocated(false)
-    and displayOnly and spec:CountAllocNodes()<=90,"R2_ITEM_FIXTURE")
+  assert(displayOnly and spec:CountAllocNodes()==#route,"R2_ITEM_FIXTURE")
   phase("EQUIPMENT")
   category="R2_ITEM_IDENTITY"
   local spear=new("Item","Rarity: NORMAL\nHardwood Spear\nLevelReq: 1\nImplicits: 1\nGrants Skill: Spear Throw\n")
@@ -1132,15 +1128,16 @@ if trial=="1" then
   build.skillsTab:PasteSocketGroup("skillId:TwisterPlayer Twister 1/0  1\n")
   runCallback("OnFrame")
   assert(not launch.promptMsg,"R2_ITEM_READBACK")
+  category="R2_GEM_READBACK"
   local selected
   for i,g in ipairs(build.skillsTab.socketGroupList) do
     local gem=g.gemList and g.gemList[1]
     if gem and gem.gemData and gem.gemData.name=="Twister" and not gem.fromItem then
-      assert(not selected,"R2_ITEM_FIXTURE")
+      assert(not selected,"R2_GEM_READBACK")
       selected=i
     end
   end
-  build.mainSocketGroup=assert(selected,"R2_ITEM_FIXTURE")
+  build.mainSocketGroup=assert(selected,"R2_GEM_READBACK")
   build.viewMode="TREE"
   build.buildFlag=true
   runCallback("OnFrame")
@@ -1154,7 +1151,7 @@ if trial=="1" then
     local skill=actor.mainSkill
     assert(actor.itemList["Weapon 1"]==spear and not actor.itemList["Weapon 2"]
       and skill.skillTypes[SkillType.Attack] and skill.skillTypes[SkillType.Projectile]
-      and skill.skillTypes[SkillType.Spear],"R2_ITEM_FIXTURE")
+      and skill.skillTypes[SkillType.Spear],"R2_GEM_READBACK")
     local db,cfg=skill.skillModList,skill.skillCfg
     return {db:Sum("INC",cfg,"CritChance"),db:Sum("INC",cfg,"ProjectileSpeed"),db:Sum("INC",cfg,"CritMultiplier")}
   end
