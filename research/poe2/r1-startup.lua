@@ -1040,6 +1040,11 @@ if trial=="1" then
   }
   local function safeRadiusFailure(err,stage)
     local token=type(err)=="string" and (err:match(": ([A-Z0-9_]+)$") or err:match("^([A-Z0-9_]+)$"))
+    -- Preserve the original bounded synthetic diagnostic for refined readback.
+    if token=="R2_ITEM_CALC_SLOT_TREE" or token=="R2_ITEM_CALC_SLOT_ITEM"
+      or token=="R2_ITEM_CALC_SLOT_RECORD" or token=="R2_ITEM_CALC_SLOT_SELECTION" then
+      return "R2_ITEM_CALC_SLOT"
+    end
     return token and known[token] and token or stage
   end
   assert(safeRadiusFailure("fixture.lua:42: R2_ITEM_MOD_PARSE","R2_ITEM_FIXTURE")=="R2_ITEM_MOD_PARSE"

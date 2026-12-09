@@ -270,13 +270,13 @@ local function verifyTimeLost(b,env,node,item)
   end
   local calcSocket=env.spec.nodes[node.id]
   local inRadius=calcSocket and calcSocket.nodesInRadius and calcSocket.nodesInRadius[4]
-  assert(type(inRadius)=="table" and next(inRadius) and type(env.radiusJewelList)=="table"
-    and #env.radiusJewelList==4,"R2_ITEM_CALC_SLOT")
+  assert(type(inRadius)=="table" and next(inRadius),"R2_ITEM_CALC_SLOT_TREE")
+  assert(type(env.radiusJewelList)=="table" and #env.radiusJewelList==4,"R2_ITEM_CALC_SLOT_ITEM")
   local activeFuncs={}
   for _,rad in ipairs(env.radiusJewelList) do
     assert(rad.nodeId==node.id and rad.item==item and rad.nodes==inRadius and rad.type=="Other"
       and nativeFuncs[rad.func] and not activeFuncs[rad.func]
-      and (rad.effectScale==nil or rad.effectScale==1),"R2_ITEM_CALC_SLOT")
+      and (rad.effectScale==nil or rad.effectScale==1),"R2_ITEM_CALC_SLOT_ITEM")
     activeFuncs[rad.func]=true
   end
   local source="Tree:"..node.id
@@ -302,15 +302,15 @@ local function verifyTimeLost(b,env,node,item)
       assert(actual and actual.type=="Notable" and (actual.allocMode or 0)==0
         and (n.allocMode or 0)==0 and not actual.ascendancyName and not actual.conqueredBy
         and not actual.isGrantedPassive and actual.isFreeAllocate==nil
-        and #affected<128,"R2_ITEM_CALC_SLOT")
+        and #affected<128,"R2_ITEM_CALC_SLOT_TREE")
       affected[#affected+1]=id(nid)
     end
-    assert(type(n.finalModList)=="table","R2_ITEM_CALC_SLOT")
+    assert(type(n.finalModList)=="table","R2_ITEM_CALC_SLOT_RECORD")
     local counts={0,0,0,0}
     for _,mod in ipairs(n.finalModList) do countMod(mod,counts) end
     for i=1,4 do assert(counts[i]==(isAffected and 1 or 0),"R2_ITEM_BASE_DELTA") end
   end
-  assert(#affected>0,"R2_ITEM_CALC_SLOT")
+  assert(#affected>0,"R2_ITEM_CALC_SLOT_TREE")
   -- Display-only unallocated radius nodes must never enter the main DB.
   -- Source-specific counts prove exactly the allocated notable intersection.
   local total={0,0,0,0}
@@ -366,7 +366,8 @@ function M.treeJewels(b)
           and type(item.jewelData)=="table" and not item.jewelData.limitDisabled
           and not (env.itemWarnings and env.itemWarnings.jewelLimitWarning),"R2_ITEM_IDENTITY")
       end
-      assert(env.allocNodes[nodeId] and env.player.itemList[slot.slotName]==item,"R2_ITEM_CALC_SLOT")
+      assert(env.allocNodes[nodeId],"R2_ITEM_CALC_SLOT_TREE")
+      assert(env.player.itemList[slot.slotName]==item,"R2_ITEM_CALC_SLOT_SELECTION")
       assert(type(item.jewelData)=="table" and type(item.grantedSkills)=="table"
         and #item.grantedSkills==0 and type(item.modList)=="table"
         and #item.modList>0 and #item.modList<=128,"R2_ITEM_MOD_PARSE")

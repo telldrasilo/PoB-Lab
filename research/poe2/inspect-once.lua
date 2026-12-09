@@ -88,10 +88,9 @@ local function emit(inspectionMarker,structureMarker,nativeMarker,inventoryMarke
   local ok,native=pcall(structure.nativeIdentity,build)
   if not ok then
     -- Preserve the reviewed bounded diagnostic, never echo an item or path.
-    local code=tostring(native):match(": (R2_[A-Z_]+)$") or native
-    local safe={R2_ITEM_READBACK=true,R2_ITEM_SLOT=true,R2_ITEM_CALC_SLOT=true,
-      R2_ITEM_IDENTITY=true,R2_ITEM_MOD_PARSE=true}
-    if safe[code] then
+    local code,component=diagnostics.nativeAssertion(native)
+    if code then
+      if component then io.stderr:write("POB2_ENGINE_COMPONENT_V1\t",component,"\n") end
       io.stderr:write("POB2_ENGINE_ASSERT_V1\t",code,"\n")
       io.stderr:flush()
       error("BUILD_NOT_READY: INSPECT_STRUCTURE_FAILED",0)

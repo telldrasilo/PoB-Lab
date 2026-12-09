@@ -42,6 +42,19 @@ function M.projectionComponent(message)
   local code=message:match("^[^\n]+%.lua:%d+: ([^\n]+)$") or message
   return projectionComponents[code]
 end
+-- Refine the existing item-calculation diagnostic without adding a new
+-- host/guest wire value. All accepted tokens are fixed; no raw error text.
+local nativeAssertions={R2_ITEM_READBACK=true,R2_ITEM_SLOT=true,R2_ITEM_CALC_SLOT=true,
+  R2_ITEM_IDENTITY=true,R2_ITEM_MOD_PARSE=true}
+local calcSlotComponents={R2_ITEM_CALC_SLOT_TREE="TREE",R2_ITEM_CALC_SLOT_ITEM="ITEM",
+  R2_ITEM_CALC_SLOT_RECORD="RECORD",R2_ITEM_CALC_SLOT_SELECTION="SELECTION"}
+function M.nativeAssertion(message)
+  if type(message)~="string" then return nil end
+  local token=message:match("^[^\n]+%.lua:%d+: (R2_[A-Z_]+)$") or message
+  if nativeAssertions[token] then return token end
+  local component=calcSlotComponents[token]
+  if component then return "R2_ITEM_CALC_SLOT",component end
+end
 function M.fail(component)
   if components[component] then
     io.stderr:write("POB2_ENGINE_COMPONENT_V1\t",component,"\n")
@@ -71,6 +84,16 @@ function M.selfCheck()
   assert(M.projectionComponent("R2_ASCENDANCY_CHOICE")=="TREE")
   assert(M.projectionComponent("R2_ASCENDANCY_COUNT")=="TREE")
   assert(M.projectionComponent({})==nil)
+  for _,component in ipairs({"TREE","ITEM","RECORD","SELECTION"}) do
+    local a,b=M.nativeAssertion("/private/observe-structure.lua:274: R2_ITEM_CALC_SLOT_"..component)
+    assert(a=="R2_ITEM_CALC_SLOT" and b==component)
+  end
+  assert(M.nativeAssertion("R2_ITEM_CALC_SLOT")=="R2_ITEM_CALC_SLOT")
+  assert(M.nativeAssertion("R2_ITEM_IDENTITY")=="R2_ITEM_IDENTITY")
+  assert(M.nativeAssertion("R2_ITEM_CALC_SLOT_PRIVATE")==nil)
+  assert(M.nativeAssertion("prefix R2_ITEM_CALC_SLOT_TREE")==nil)
+  assert(M.nativeAssertion("/private/x.lua:1: R2_ITEM_CALC_SLOT_TREE\nraw")==nil)
+  assert(M.nativeAssertion({})==nil)
   local a,b=M.guard("RECORD",function()return 1,2 end)
   assert(a==1 and b==2)
 end
