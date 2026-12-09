@@ -8,15 +8,13 @@ import {constants} from 'node:fs';
 import {lstat,open,readlink} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {decodeNativeDeclarations,readNativeIdentityRecord,verifyNativeDeclarations} from './native-declarations.mjs';
-import {readInspectionRecord,verifyInspectionIdentity} from './inspection-result.mjs';
-import {readStructureRecord,readInventoryRecord,verifyInventory} from './structure-result.mjs';
+import {decodeNativeDeclarations} from './native-declarations.mjs';
+import {readNativeProjection} from './native-projection.mjs';
 import {runInspectionChild} from './inspect-process.mjs';
 import {prepareOperation,verifyOperation,prepareSequence,verifySequence} from './sequence-experiment.mjs';
 import {readExperimentOutcome} from './experiment-result.mjs';
 import {readCapturedFile,prepareCapturedCandidate,privateEvidenceDigest,MAX_CANDIDATE_BYTES,MAX_EVIDENCE_BYTES} from './candidate-fidelity.mjs';
 import {GEMLING} from '../../src/public-endgame-ci-receipt.mjs';
-import {readFixedMainSkillProof} from './public-main-skill-proof.mjs';
 import {protectedReadFlags,sameFileSnapshot} from '../../src/file-identity.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const err=code=>Error(code);
@@ -141,20 +139,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
   throw e;
  }
  await verifyInput(source,sourceBefore,bytes);
- const read=(kind,declarations,source=stdout)=>{
-  const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(source,kind));
-  const structure=readStructureRecord(source,kind);
-  const native=readNativeIdentityRecord(source,kind);
-  const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,native,sourceSha256);
-  const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure,native.treeJewels??[]);
-  return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,
-   attributeChoices:native.attributeChoices,declaredActiveStructure,
-   ...(fixedGemling?{fixedMainSkillProof:readFixedMainSkillProof(source)}:{}),
-   ...(native.treeJewels?{treeJewels:native.treeJewels,treeJewelVerification:
-     native.treeJewels.some(row=>row[4]==='TIME_LOST_EMERALD_VERY_LARGE')?'SINGLE_TIME_LOST_EMERALD_NUMERIC':
-     native.treeJewels.some(row=>row[4]==='HEART_OF_THE_WELL')?'ORDINARY_NUMERIC_AND_HEART_OF_THE_WELL':'ORDINARY_NUMERIC_ONLY'}:{}),
-   structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
- };
+ const read=(kind,declarations,source=stdout)=>readNativeProjection(prepared,declarations,sourceSha256,source,kind);
  if(sequence){
   const result=verifySequence(sequence,prepared.declarations,stdout,(source,declarations)=>read('actual',declarations,source));
   if(!captureMode)return result;

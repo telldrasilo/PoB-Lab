@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Common strict readback, NOT a runtime, transport or platform attestation.
+// Call only after the independently isolated native child has completed and
+// the supervisor has verified original input and runtime/source invariance.
+import {readInspectionRecord,verifyInspectionIdentity} from './inspection-result.mjs';
+import {readStructureRecord,readInventoryRecord,verifyInventory} from './structure-result.mjs';
+import {readNativeIdentityRecord,verifyNativeDeclarations} from './native-declarations.mjs';
+import {GEMLING} from '../../src/public-endgame-ci-receipt.mjs';
+import {readFixedMainSkillProof} from './public-main-skill-proof.mjs';
+export function readNativeProjection(prepared,declarations,sourceSha256,source,kind='actual'){
+ const fixedGemling=sourceSha256===GEMLING.xmlSha256;
+  const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(source,kind));
+  const structure=readStructureRecord(source,kind);
+  const native=readNativeIdentityRecord(source,kind);
+  const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,native,sourceSha256);
+  const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure,native.treeJewels??[]);
+  return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,
+   attributeChoices:native.attributeChoices,declaredActiveStructure,
+   ...(fixedGemling?{fixedMainSkillProof:readFixedMainSkillProof(source)}:{}),
+   ...(native.treeJewels?{treeJewels:native.treeJewels,treeJewelVerification:
+     native.treeJewels.some(row=>row[4]==='TIME_LOST_EMERALD_VERY_LARGE')?'SINGLE_TIME_LOST_EMERALD_NUMERIC':
+     native.treeJewels.some(row=>row[4]==='HEART_OF_THE_WELL')?'ORDINARY_NUMERIC_AND_HEART_OF_THE_WELL':'ORDINARY_NUMERIC_ONLY'}:{}),
+   structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
+}
