@@ -20,6 +20,8 @@ const systemEnvNames=['SystemRoot','WINDIR','SystemDrive','USERPROFILE','LOCALAP
 const errorReply=error=>Buffer.from(JSON.stringify({version:1,game:'poe2',status:'ERROR',error}));
 const uncertain=()=>Error('INSPECT_CLOSE_UNCONFIRMED');
 const failure=diagnostic=>Object.assign(Error('POB2_TRANSPORT_FAILED'),{diagnostic});
+const diagnosticOf=error=>['SPAWN_FAILED','STREAM_FAILED','OUTPUT_LIMIT','TIMEOUT','CLOSE_UNCONFIRMED','NONZERO_EXIT',
+ 'VM_UNVERIFIED','CONFIG_IDENTITY_MISMATCH','REPLY_UNVERIFIED'].includes(error?.diagnostic)?error.diagnostic:'TRANSPORT_UNVERIFIED';
 const workerErrors=new Set(['INVALID_POB2_IMPORT','POB2_NATIVE_STRUCTURE_UNSUPPORTED',
  'POB2_ENGINE_BUSY','POB2_ENGINE_QUARANTINED','POB2_IMPORT_FAILED']);
 function replyEnvelope(bytes){
@@ -109,8 +111,27 @@ export function createWindowsReadonlyTransport({config,platform=process.platform
  childEnv.PSModulePath=[...(childEnv.ProgramFiles?[join(childEnv.ProgramFiles,'WindowsPowerShell','Modules')]:[]),
   join(psHome,'Modules')].join(';');
  const expected=Buffer.from('POB2_READONLY_CONFIG_V1 '+accepted.projectRevision+' '+accepted.codeDigest+' '+accepted.runtimeDigest+'\n');
+ const identity=Object.freeze({projectRevision:accepted.projectRevision,codeDigest:accepted.codeDigest,runtimeDigest:accepted.runtimeDigest});
  let busy=false,quarantined=false,state='NOT_PROBED',diagnostic=null,phase=null;
  const run=(exe,args,options)=>runBounded(spawnProcess,exe,args,{env:childEnv,...options});
+ const preflight=async()=>{
+  state='PREFLIGHT';diagnostic=null;phase='VM';
+  const vm=await run(ps,['-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned','-File',resolver,
+   '-VmId',accepted.vmId,'-Mac',accepted.mac],{timeoutMs:120000,limit:16384});
+  const ip=vm.stdout.toString('utf8').trim();
+  if(vm.stderr.length||!isIPv4(ip)||!/^172\.(1[6-9]|2[0-9]|3[01])\./.test(ip))throw failure('VM_UNVERIFIED');
+  const sshArgs=['-F','none','-T','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',
+   '-o','HostKeyAlias='+accepted.hostKeyAlias,'-o','CheckHostIP=no','-o','UpdateHostKeys=no',
+   '-o','GlobalKnownHostsFile=none','-o','IdentityAgent=none','-o','ForwardAgent=no','-o','ForwardX11=no',
+   '-o','ClearAllForwardings=yes','-o','IdentitiesOnly=yes','-o','PasswordAuthentication=no',
+   '-o','KbdInteractiveAuthentication=no','-o','PreferredAuthentications=publickey','-o','ConnectTimeout=5',
+   '-o','ServerAliveInterval=15','-o','ServerAliveCountMax=2','-o','UserKnownHostsFile=~/.ssh/known_hosts',
+   '-i',key,'pobreadonly@'+ip];
+  phase='PROBE';
+  const probe=await run(ssh,[...sshArgs,'probe-v1'],{timeoutMs:15000,limit:16384});
+  if(probe.stderr.length||!probe.stdout.equals(expected))throw failure('CONFIG_IDENTITY_MISMATCH');
+  return sshArgs;
+ };
  const exchange=async bytes=>{
   // Decode and copy before any asynchronous work. Request paths/commands are
   // not part of the existing worker contract and never reach native argv.
@@ -119,21 +140,9 @@ export function createWindowsReadonlyTransport({config,platform=process.platform
   if(busy)return errorReply('POB2_ENGINE_BUSY');
   busy=true;let dispatched=false;
   try{
-   state='PREFLIGHT';diagnostic=null;phase='VM';
-   const vm=await run(ps,['-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned','-File',resolver,
-    '-VmId',accepted.vmId,'-Mac',accepted.mac],{timeoutMs:120000,limit:16384});
-   const ip=vm.stdout.toString('utf8').trim();
-   if(vm.stderr.length||!isIPv4(ip)||!/^172\.(1[6-9]|2[0-9]|3[01])\./.test(ip))throw failure('VM_UNVERIFIED');
-   const sshArgs=['-F','none','-T','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes',
-    '-o','HostKeyAlias='+accepted.hostKeyAlias,'-o','CheckHostIP=no','-o','UpdateHostKeys=no',
-    '-o','GlobalKnownHostsFile=none','-o','IdentityAgent=none','-o','ForwardAgent=no','-o','ForwardX11=no',
-    '-o','ClearAllForwardings=yes','-o','IdentitiesOnly=yes','-o','PasswordAuthentication=no',
-    '-o','KbdInteractiveAuthentication=no','-o','PreferredAuthentications=publickey','-o','ConnectTimeout=5',
-    '-o','ServerAliveInterval=15','-o','ServerAliveCountMax=2','-o','UserKnownHostsFile=~/.ssh/known_hosts',
-    '-i',key,'pobreadonly@'+ip];
-   phase='PROBE';
-   const probe=await run(ssh,[...sshArgs,'probe-v1'],{timeoutMs:15000,limit:16384});
-   if(probe.stderr.length||!probe.stdout.equals(expected))throw failure('CONFIG_IDENTITY_MISMATCH');
+   // A prior standalone probe is evidence only. Every inspection resolves
+   // and checks identity again before its independently bound stdin frame.
+   const sshArgs=await preflight();
    // The stdin frame binds this inspection to the independently enrolled
    // identity even if the guest manifest changed after the earlier probe.
    // No retry after this point: local failure cannot prove remote completion.
@@ -148,14 +157,25 @@ export function createWindowsReadonlyTransport({config,platform=process.platform
    }
    state='IDLE';return reply.stdout;
   }catch(e){
-   diagnostic=['SPAWN_FAILED','STREAM_FAILED','OUTPUT_LIMIT','TIMEOUT','CLOSE_UNCONFIRMED','NONZERO_EXIT',
-    'VM_UNVERIFIED','CONFIG_IDENTITY_MISMATCH','REPLY_UNVERIFIED'].includes(e?.diagnostic)?e.diagnostic:'TRANSPORT_UNVERIFIED';
+   diagnostic=diagnosticOf(e);
    if(dispatched){quarantined=true;state='QUARANTINED';throw uncertain();}
    // Resolver/probe never runs a calculation. A known pre-dispatch failure
    // is an ordinary worker error, so the existing client remains reusable.
    state='UNAVAILABLE';return errorReply('POB2_IMPORT_FAILED');
   }finally{busy=false;}
  };
+ // Operator-local configuration check; not an MCP operation or native PASS.
+ // The existing resolver may start an enrolled VM that is Off. This method
+ // accepts no request bytes and never invokes inspect-v1 or clears quarantine.
+ Object.defineProperty(exchange,'probe',{value:async(...args)=>{
+  if(args.length)throw Error('POB2_PROBE_ARGUMENTS_INVALID');
+  if(quarantined)throw Error('POB2_ENGINE_QUARANTINED');
+  if(busy)throw Error('POB2_ENGINE_BUSY');
+  busy=true;
+  try{await preflight();state='IDLE';return identity;}
+  catch(e){diagnostic=diagnosticOf(e);state='UNAVAILABLE';throw failure(diagnostic);}
+  finally{busy=false;}
+ }});
  Object.defineProperty(exchange,'status',{value:()=>({state,phase,diagnostic,attestation:'LOCAL_TRANSPORT_OBSERVATION'})});
  return exchange;
 }

@@ -71,6 +71,53 @@ test('transport is lazy and fixes Windows credentials, command and scrubbed envi
  assert.deepEqual(exchange.status(),{state:'IDLE',phase:'INSPECT',diagnostic:null,attestation:'LOCAL_TRANSPORT_OBSERVATION'});
 });
 
+test('standalone probe accepts no input and reports only the checked immutable identity',async()=>{
+ const f=harness(),exchange=createWindowsReadonlyTransport(f.options);
+ for(const args of [[request],[null],['inspect-v1']])
+  await assert.rejects(exchange.probe(...args),/POB2_PROBE_ARGUMENTS_INVALID/);
+ assert.equal(f.calls.length,0);
+ const identity=await exchange.probe();
+ assert.deepEqual(identity,{projectRevision:config.projectRevision,codeDigest:config.codeDigest,runtimeDigest:config.runtimeDigest});
+ assert(Object.isFrozen(identity));assert.throws(()=>{identity.codeDigest='d'.repeat(64);},TypeError);
+ assert.deepEqual(f.calls.map(c=>c.stage),['vm','probe']);
+ for(const c of f.calls)assert.deepEqual(c.options.stdio,['ignore','pipe','pipe']);
+ assert.deepEqual(exchange.status(),{state:'IDLE',phase:'PROBE',diagnostic:null,attestation:'LOCAL_TRANSPORT_OBSERVATION'});
+ // Success is not a future permit: a changed guest must be observed again.
+ f.overrides.probe=output(probe.replace(config.codeDigest,'d'.repeat(64)));
+ assert.equal(JSON.parse(await exchange(request)).error,'POB2_IMPORT_FAILED');
+ assert.deepEqual(f.calls.map(c=>c.stage),['vm','probe','vm','probe']);
+ assert.equal(exchange.status().diagnostic,'CONFIG_IDENTITY_MISMATCH');
+ delete f.overrides.probe;
+ assert.deepEqual(await exchange.probe(),identity);
+ assert.equal(f.calls.filter(c=>c.stage==='inspect').length,0);
+});
+
+test('standalone probe shares inspection admission while VM or probe is pending',async()=>{
+ for(const heldStage of ['vm','probe']){
+  const f=harness(),calls=[];let release,entered,hold=true;
+  const ready=new Promise(resolve=>{entered=resolve;});
+  f.options.spawnProcess=(_exe,args,options)=>{
+   const stage=kind(args),child=new EventEmitter();calls.push(stage);
+   child.stdout=new PassThrough();child.stderr=new PassThrough();
+   child.stdin=options.stdio[0]==='pipe'?new PassThrough():null;
+   child.kill=()=>{queueMicrotask(()=>child.emit('close',null,'SIGKILL'));return true;};
+   const complete=()=>{child.stdout.write(stage==='vm'?'172.19.101.65\n':stage==='probe'?probe:reply);child.emit('close',0,null);};
+   queueMicrotask(()=>{
+    if(stage===heldStage&&hold){hold=false;release=complete;entered();}else complete();
+   });
+   return child;
+  };
+  const exchange=createWindowsReadonlyTransport(f.options),pending=exchange.probe();
+  await ready;const before=exchange.status(),count=calls.length;
+  await assert.rejects(exchange.probe(),/POB2_ENGINE_BUSY/);
+  assert.equal(JSON.parse(await exchange(request)).error,'POB2_ENGINE_BUSY');
+  assert.deepEqual(exchange.status(),before);assert.equal(calls.length,count);
+  release();await pending;
+  assert.equal((await exchange(request)).toString(),reply);
+  assert.deepEqual(calls,['vm','probe','vm','probe','inspect']);
+ }
+});
+
 test('trusted enrollment has exact immutable fields; no caller identity or path selection',()=>{
  const f=harness();
  for(const patch of [{vmId:'invalid'},{mac:'invalid'},{hostKeyAlias:'invalid alias'},{projectRevision:'current'},
@@ -170,6 +217,8 @@ test('actual child failure, stderr and bounded overflow after dispatch quarantin
   await assert.rejects(exchange(request),e=>e.message==='INSPECT_CLOSE_UNCONFIRMED'&&!String(e).includes('private'));
   assert.equal(exchange.status().state,'QUARANTINED');
   const count=f.calls.length;assert.equal(JSON.parse(await exchange(request)).error,'POB2_ENGINE_QUARANTINED');
+  const before=exchange.status();await assert.rejects(exchange.probe(),/POB2_ENGINE_QUARANTINED/);
+  assert.deepEqual(exchange.status(),before);
   assert.equal(f.calls.length,count);
  }
 });
@@ -202,11 +251,37 @@ test('fixed absolute inspection deadline bounds a stuck child and preserves loca
  const exchange=createWindowsReadonlyTransport(f.options),pending=exchange(request);
  await inspection;
  assert.equal(JSON.parse(await exchange(request)).error,'POB2_ENGINE_BUSY');
+ await assert.rejects(exchange.probe(),/POB2_ENGINE_BUSY/);
  assert.equal(calls.length,3);
  t.mock.timers.tick(240000);
  if(!confirmClose)t.mock.timers.tick(5000);
  await assert.rejects(pending,/INSPECT_CLOSE_UNCONFIRMED/);
  assert.equal(exchange.status().diagnostic,confirmClose?'TIMEOUT':'CLOSE_UNCONFIRMED');
  assert.equal(exchange.status().state,'QUARANTINED');
+ }
+});
+
+test('standalone VM and probe deadlines preserve confirmed versus unconfirmed close',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ for(const heldStage of ['vm','probe'])for(const confirmClose of [true,false]){
+  const f=harness(),calls=[];let entered;
+  const ready=new Promise(resolve=>{entered=resolve;});
+  f.options.spawnProcess=(_exe,args)=>{
+   const stage=kind(args),child=new EventEmitter();calls.push(stage);
+   child.stdout=new PassThrough();child.stderr=new PassThrough();child.stdin=null;
+   child.kill=()=>{if(confirmClose)queueMicrotask(()=>child.emit('close',null,'SIGKILL'));return true;};
+   if(stage===heldStage)entered();
+   else queueMicrotask(()=>{child.stdout.write('172.19.101.65\n');child.emit('close',0,null);});
+   return child;
+  };
+  const exchange=createWindowsReadonlyTransport(f.options),pending=exchange.probe();
+  const rejected=assert.rejects(pending,e=>e.message==='POB2_TRANSPORT_FAILED'&&
+   e.diagnostic===(confirmClose?'TIMEOUT':'CLOSE_UNCONFIRMED'));
+  await ready;t.mock.timers.tick(heldStage==='vm'?120000:15000);
+  if(!confirmClose)t.mock.timers.tick(5000);
+  await rejected;
+  assert.deepEqual(calls,heldStage==='vm'?['vm']:['vm','probe']);
+  assert.deepEqual(exchange.status(),{state:'UNAVAILABLE',phase:heldStage.toUpperCase(),
+   diagnostic:confirmClose?'TIMEOUT':'CLOSE_UNCONFIRMED',attestation:'LOCAL_TRANSPORT_OBSERVATION'});
  }
 });

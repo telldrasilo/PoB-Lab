@@ -45,6 +45,22 @@ The helper acquires the existing private `run.lock` exclusively without creating
 
 Success prints one bounded JSON `POB_CI_SCOPE_STOPPED_V1` receipt containing this job/revision, boot identity, exact target identities, stop confirmation, log digest and the observed exclusive-lock condition. Keep this line for the Windows step. The lock is held through emission and released when the helper exits; the receipt does not promise a continuing lock reservation. It is an owner-supplied observation, not a cryptographically authenticated remote proof. No receipt means no host reconciliation. A partial failure remains quarantined and requires review; do not blindly rerun or expand the PID list.
 
+### If the approved helper returns its generic refusal
+
+The owner approved the specific `20f63bde` recovery package on 2026-12-09. The first owner invocation returned `POB_CI_INCIDENT_SCOPE_REVIEW` without a completion receipt. That message covers both pre-signal and post-signal failures; it does not establish whether either target was stopped. The previous approval remains valid for that scoped recovery, but no Windows reconciliation or repeat stop follows from this failure alone.
+
+Use the incident-specific read-only diagnostic from a reviewed immutable revision, directly as the same account:
+
+```sh
+sudo -H -u pobrunner python3 -I -B scripts/ci/diagnose-unit-timeout-51ba3db8.py
+```
+
+It locates the previously staged `stop.py` under `/tmp/pob-ci-approved-*` and accepts only the original SHA-256 `b42f493482e276f45cc4a3682f597f7e417bd695abd73919f106c8d44b9740e4`. It executes those verified bytes in preview mode, with explicit barriers against calling the termination routine or sending a pidfd signal. It reports only bounded process identities, relevant mount roots, existing state-file metadata and sanitized error type/errno/helper line numbers. It does not read XML, disclose command lines or log contents, write CI state, signal a process or issue a stop receipt.
+
+`currentPreviewFailure` describes the new read-only preview, not the traceback of the earlier approved-stop invocation. Target observations before and after that preview are reported separately. If a PID's observed identity does not match the fixed worker, its mount roots are withheld. Missing/changed processes, inaccessible proc files or additional account processes remain evidence requiring review, not permission to broaden the scope.
+
+Local source review and a real harmless deleted-bind experiment found that ordinary Linux mountinfo can append `//deleted`, while the original stop helper accepts a different deleted suffix; see [Linux `dentry_path()`](https://github.com/torvalds/linux/blob/v6.17/fs/d_path.c). Mountinfo roots are also relative to their filesystem, not necessarily absolute host paths ([mountinfo(5)](https://man7.org/linux/man-pages/man5/proc_pid_mountinfo.5.html)). The owner diagnostic must establish the actual failing check and relevant mounts before changing that identity guard. The diagnostic itself leaves the original stop helper unchanged.
+
 ## Windows step: preserve the failed receipt and release the known slot
 
 Save the exact guest JSON line to a local UTF-8 file. Default Windows invocation previews the existing fixed DB read-only; with a guest receipt it also validates that attestation:
