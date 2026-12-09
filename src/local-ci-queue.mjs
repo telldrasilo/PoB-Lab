@@ -39,14 +39,19 @@ export function createCiService({db,adapters,now=Date.now,admissionOpen=()=>true
       submitted INTEGER NOT NULL, claimed INTEGER, finished INTEGER, reason TEXT, evidence TEXT,
       UNIQUE(recipe,revision));
     CREATE UNIQUE INDEX IF NOT EXISTS pob_ci_single_slot ON pob_ci_jobs((1)) WHERE state IN ('QUEUED','CLAIMED','UNVERIFIED');`);
-  db.exec("CREATE TABLE IF NOT EXISTS pob_ci_attempt_history(sequence INTEGER PRIMARY KEY, job_id TEXT NOT NULL, next_job_id TEXT NOT NULL, receipt TEXT NOT NULL); CREATE INDEX IF NOT EXISTS pob_ci_attempt_history_job ON pob_ci_attempt_history(job_id,sequence)");
   const tx=fn=>{db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}};
   const byId=id=>db.prepare('SELECT * FROM pob_ci_jobs WHERE id=?').get(id);
   const busy=()=>db.prepare("SELECT * FROM pob_ci_jobs WHERE state IN ('QUEUED','CLAIMED','UNVERIFIED')").get();
   const project=r=>({job_id:r.id,recipe:r.recipe,revision:r.revision,state:r.state,reason:r.reason,submitted_utc_ms:r.submitted,claimed_utc_ms:r.claimed,finished_utc_ms:r.finished,...(r.evidence?{evidence:JSON.parse(r.evidence)}:{}),live:'NOT_RUN'});
   // Additive history; preserve existing current-job table and single slot.
-  const archive=(r,next)=>db.prepare("INSERT INTO pob_ci_attempt_history(job_id,next_job_id,receipt) VALUES(?,?,?)").run(r.id,next,JSON.stringify(project(r)));
-  const history=id=>db.prepare("SELECT receipt,next_job_id FROM pob_ci_attempt_history WHERE job_id=? ORDER BY sequence DESC LIMIT 3").all(id);
+  const historyExists=()=>!!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='pob_ci_attempt_history'").get();
+  const archive=(r,next)=>{
+    // Create only inside the accepted retry transaction. Merely starting a
+    // newer gateway must not migrate an existing idle database.
+    db.exec("CREATE TABLE IF NOT EXISTS pob_ci_attempt_history(sequence INTEGER PRIMARY KEY, job_id TEXT NOT NULL, next_job_id TEXT NOT NULL, receipt TEXT NOT NULL); CREATE INDEX IF NOT EXISTS pob_ci_attempt_history_job ON pob_ci_attempt_history(job_id,sequence)");
+    db.prepare("INSERT INTO pob_ci_attempt_history(job_id,next_job_id,receipt) VALUES(?,?,?)").run(r.id,next,JSON.stringify(project(r)));
+  };
+  const history=id=>historyExists()?db.prepare("SELECT receipt,next_job_id FROM pob_ci_attempt_history WHERE job_id=? ORDER BY sequence DESC LIMIT 3").all(id):[];
   const scope=recipe=>recipe===PUBLIC_ENDGAME_RECIPE?'LOCAL_FIXED_PUBLIC_ENDGAME_ONLY':recipe===PUBLIC_CAMPAIGN_RECIPE?'LOCAL_FIXED_PUBLIC_CAMPAIGN_ONLY':'LOCAL_SYNTHETIC_CI_ONLY';
   function retryable(r){
     if(r?.state!=='FAIL'||!Number.isSafeInteger(r.finished)||r.finished<0||!r.evidence)return false;

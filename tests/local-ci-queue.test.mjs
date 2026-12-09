@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createCiService,parseJobReceipt} from '../src/local-ci-queue.mjs';
@@ -81,4 +81,22 @@ test('retry respects closed admission and active job',async()=>{
   svc.submit(request(other));await tick();
   assert.equal(svc.submit({...request(),retry_job_id:first.job_id}).reason,'BUSY_OR_RECOVERY');finish(pass(other));await svc.idle();assert.equal(calls,2);
  }finally{db.close();}
+});
+
+test('idle upgrade and status do not migrate existing database before first actual retry',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'pob-ci-compat-')),path=join(dir,'ci.sqlite');let db;
+ try{
+  db=new DatabaseSync(path);
+  const adapters={'linux-offline':async rev=>'POB_CI_RESULT\t'+rev+'\tunit\t1'};
+  let svc=createCiService({db,adapters});const job=svc.submit(request()).job;await svc.idle();
+  assert.equal(db.prepare("SELECT count(*) n FROM sqlite_schema WHERE name='pob_ci_attempt_history'").get().n,0);
+  db.close();db=null;const before=readFileSync(path);
+  db=new DatabaseSync(path);svc=createCiService({db,adapters});
+  assert.equal(svc.status().recovery_or_busy,false);assert.equal(svc.result(job.job_id).job.state,'FAIL');
+  db.close();db=null;assert.deepEqual(readFileSync(path),before);
+  db=new DatabaseSync(path);svc=createCiService({db,adapters});
+  assert.equal(svc.submit({...request(),retry_job_id:job.job_id}).status,'QUEUED');await svc.idle();
+  assert.equal(db.prepare("SELECT count(*) n FROM pob_ci_attempt_history").get().n,1);
+  assert.equal(svc.result(job.job_id).job.state,'FAIL');
+ }finally{db?.close();rmSync(dir,{recursive:true,force:true});}
 });

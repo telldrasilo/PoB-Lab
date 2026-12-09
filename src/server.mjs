@@ -16,6 +16,7 @@ import {PUBLIC_ENDGAME_RECIPE} from './public-endgame-ci-receipt.mjs';
 import {createSshExecutor} from './local-ci-ssh.mjs';
 import {bindLifecycleAdmission} from './local-ci-admission.mjs';
 import {createRequestDrain} from './request-drain.mjs';
+import {createManagedStatus} from './managed-status.mjs';
 
 const ciTools=[
   {name:'get_ci_status',description:'Read local PoB fixed CI status and enrolled recipes. Does not start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
@@ -45,7 +46,7 @@ export const MAX_ACTIVE_RPC=8;
 export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
-  importsEnabled=false,localCi=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Import=null}) {
+  importsEnabled=false,localCi=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Import=null,managedStatus=null}) {
   if(poe2Import!==null&&typeof poe2Import!=='function')throw Error('INVALID_POE2_ADAPTER');
   const dualImport=importsEnabled&&poe2Import!==null;
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
@@ -151,7 +152,10 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         if(name==='submit_ci_job')result=localCi.submit(args);
         else if(name==='get_ci_status')result=localCi.status();
         else if(name==='get_ci_result')result=localCi.result(args.job_id);
-        else if(name==='pob_status')result=lab.status();
+        else if(name==='pob_status'){
+          result=lab.status();
+          if(managedStatus)result={...result,managed:managedStatus(),poe2_import:dualImport?'CANDIDATE_BOUND':'NOT_BOUND'};
+        }
         else if(name==='pob_list_builds')result={builds:await lab.list()};
         else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
         else if(name==='pob_import_build')result=args.game==='poe2'?await poe2Import(args.input,args.format):await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
@@ -194,7 +198,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const port=Number(process.env.POBLAB_PORT||8765);
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
-  let localCi=null,lifecycleAdmission=null;
+  let localCi=null,lifecycleAdmission=null,managedStatus=null;
   if(process.env.POBLAB_ENABLE_LOCAL_CI==='true'){
     const execute=createSshExecutor();
     if(!process.env.LOCALAPPDATA||!isAbsolute(process.env.LOCALAPPDATA))throw Error('CI_STATE_DIR_REQUIRED');
@@ -207,6 +211,10 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
       catch(e){if(e.code!=='ENOENT')throw e;}
     }
     lifecycleAdmission=bindLifecycleAdmission(dir,process.env.POBLAB_LIFECYCLE_EPOCH);
+    if(process.platform==='win32'&&process.env.POBLAB_LIFECYCLE_EPOCH){
+      try{managedStatus=createManagedStatus({repo:fileURLToPath(new URL('../',import.meta.url)),stateRoot:dir,epoch:process.env.POBLAB_LIFECYCLE_EPOCH});}
+      catch{/* Status metadata must not block the existing gateway. */}
+    }
     const {DatabaseSync}=await import('node:sqlite');
     localCi=createCiService({db:new DatabaseSync(path),admissionOpen:lifecycleAdmission,adapters:{
       'linux-offline':revision=>execute(revision,'linux-offline'),
@@ -227,7 +235,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   // requestTimeout covers reception, not the duration of a PoB calculation.
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
-    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,lifecycleAdmission
+    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,lifecycleAdmission,managedStatus
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
