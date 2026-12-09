@@ -39,7 +39,9 @@ offline /usr/bin/env "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua
 # No request input or new runtime pin; only the exact original Gemling file.
 printf 'POB2_PUBLIC_ENDGAME_REVISION %s %s %s %s\n' "$revision" "$pob" "$jit" "$utf"
 fixture=gemling100
-for trial in first second; do
+mkdir "$work/project" "$work/$fixture-scratch" "$work/$fixture-state"
+git -C "$root" archive "$revision" LICENSE THIRD_PARTY_NOTICES.md package.json docs research/poe2 scripts/lua src | tar -xf - -C "$work/project"
+for trial in first second worker; do
   private="$work/$fixture-$trial"
   mkdir -p "$private/inspect" "$private/home" "$private/tmp" "$private/jit/src" "$private/modules"
   git -C "$work/pob" archive "$pob" | tar -xf - -C "$private/inspect"
@@ -50,8 +52,17 @@ rc=0
 (
   ulimit -f 2048
   offline timeout --kill-after=5 200 "$node" "$root/research/poe2/public-endgame-engine-check.mjs" "$work" "$offline_parent" "$(id -u)"
-) >"$work/endgame-case.json" 2>&1 || rc=$?
-for trial in first second; do
+) >"$work/$fixture-baseline-case.json" 2>&1 || rc=$?
+if [[ $rc == 0 ]]; then
+  # The production-style supervisor creates its own complete native sandbox
+  # from the ordinary host; never nest it inside the old offline bwrap route.
+  "${baseenv[@]}" timeout --kill-after=5 240 "$node" \
+    "$root/research/poe2/public-readonly-runtime-check.mjs" "$work" "$fixture" \
+    >"$work/endgame-case.json" 2>&1 || rc=$?
+else
+  cp -- "$work/$fixture-baseline-case.json" "$work/endgame-case.json"
+fi
+for trial in first second worker; do
   private="$work/$fixture-$trial"
   git --git-dir="$work/pob/.git" --work-tree="$private/inspect" diff --quiet HEAD --
   cmp -- "$cli" "$private/jit/src/luajit"

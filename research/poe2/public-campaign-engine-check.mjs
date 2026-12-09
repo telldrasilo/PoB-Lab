@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Operator-only fixed public campaign qualification. Not an enrolled CI
 // recipe, MCP tool, arbitrary-input endpoint, or owner-build reader.
-import {readFile,rename} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 import {CAMPAIGN_KEYS,preparePublicCampaign} from './public-campaign-fixture.mjs';
 import {inspectManaged} from './managed-inspect.mjs';
 import {verifyCandidateProjection} from './check-import-candidate.mjs';
-import {createReadonlyWorkerClient} from './readonly-worker.mjs';
-import {inspectPreparedArtifact} from './readonly-snapshot-supervisor.mjs';
-import {createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
-import {isDeepStrictEqual as same} from 'node:util';
+import {MAX_WORKER_REPLY} from './readonly-worker.mjs';
 const inspectThroughCandidate=(input,environment)=>verifyCandidateProjection(input,(code,format)=>inspectManaged(code,format,environment));
 import {verifyPublicCampaignRepeat} from './public-campaign-result.mjs';
 const [work,parentNamespace,outerUidArg,key,...extra]=process.argv.slice(2);
@@ -39,28 +36,13 @@ try{
  }
  requireFixture((await readFile(path)).equals(bytes));
  const result=verifyPublicCampaignRepeat(prepared,first,second);
- // One additional fixed public case verifies actual one-shot Node/Lua
- // process transport. Preserve the existing two full baseline receipts.
- if(key==='oracle25'){
-  const isolated=environment('worker');
-  const accepted=await inspectPreparedArtifact(isolated.work);
-  const codeRoot=join(work,'project'),acceptedCode=await inspectPreparedArtifact(codeRoot,{profile:'project'});
-  const exchange=await createLinuxReadonlyRuntime({artifactRoot:isolated.work,
-   scratchRoot:join(work,'oracle25-scratch'),stateRoot:join(work,'oracle25-state'),expectedDigest:accepted.digest,
-   codeRoot,expectedCodeDigest:acceptedCode.digest,outerUid,
-   stageSnapshot:async(_artifact,dest)=>rename(environment('worker-staged').work,dest)});
-  // Preserve the actual bounded failure category in the fixed test rather
-  // than replacing preparation/verification errors with client quarantine.
-  let supervisorFailure;
-  const client=createReadonlyWorkerClient({exchange:async request=>{
-   try{return await exchange(request);}catch(e){supervisorFailure=e;throw e;}
-  }});
-  let projected;
-  try{projected=await client(code,'code');}catch(e){throw supervisorFailure??e;}
-  requireFixture(projected.sourceSha256===first.sourceSha256&&same(projected.observation,first.observation)&&
-   same(projected.structure,first.structure)&&projected.structuralVerification==='PARTIAL');
-  requireFixture((await inspectPreparedArtifact(isolated.work)).digest===accepted.digest);
- }
+ // Keep the full native comparison reference inside this private fixed CI
+ // workspace. The production-style supervisor is then launched from the
+ // ordinary host, outside this legacy offline namespace. No owner data.
+ const reference=Buffer.from(JSON.stringify({sourceSha256:first.sourceSha256,
+  observation:first.observation,structure:first.structure}));
+ requireFixture(reference.length<=MAX_WORKER_REPLY);
+ await writeFile(join(work,key+'-reference.json'),reference,{flag:'wx',mode:0o600});
  // These are serialized inputs, not evidence that the conditions apply in
  // combat, and a placeholder is not an explicit enemy-level override.
  console.log(JSON.stringify({...result,declaredScenario}));

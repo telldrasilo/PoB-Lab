@@ -118,17 +118,19 @@ test('durable admission excludes separate instances and releases only after scra
  }finally{finish?.();await rm(f.root,{recursive:true,force:true});}
 });
 test('uncertain execution survives instance restart and retains bounded stage diagnostics',durableOptions,async()=>{
- for(const kind of ['execute','sandbox-timeout','input','engine','reply']){
+ for(const kind of ['execute','sandbox-timeout','sandbox-signal','input','engine','reply']){
   const f=await durableSetup();try{
    const call=await createReadonlySnapshotSupervisor({...f,execute:async work=>{
     await stage(work);
     if(kind==='execute')throw Error('private unreported diagnostic');
     if(kind==='sandbox-timeout')throw Object.assign(Error('INSPECT_CLOSE_UNCONFIRMED'),{diagnostic:'SANDBOX_TIMEOUT'});
+    if(kind==='sandbox-signal')throw Object.assign(Error('INSPECT_CLOSE_UNCONFIRMED'),{diagnostic:'SANDBOX_PROCESS_SIGNALLED'});
     if(kind==='input')await writeFile(join(work,'inspect/src/pob2-inspect.xml'),'wrong');
     if(kind==='engine')await writeFile(join(work,'inspect/src/Launch.lua'),'wrong');
     return kind==='reply'?Buffer.from('bad'):ok;
    }});
-   const expected={execute:['EXECUTE','EXECUTION_FAILED'],'sandbox-timeout':['EXECUTE','SANDBOX_TIMEOUT'],input:['INPUT','INPUT_CHANGED'],
+   const expected={execute:['EXECUTE','EXECUTION_FAILED'],'sandbox-timeout':['EXECUTE','SANDBOX_TIMEOUT'],
+    'sandbox-signal':['EXECUTE','SANDBOX_PROCESS_SIGNALLED'],input:['INPUT','INPUT_CHANGED'],
     engine:['INVARIANCE','SOURCE_CHANGED'],reply:['REPLY','INSPECT_CLOSE_UNCONFIRMED']}[kind];
    await assert.rejects(call(request),e=>e.message==='INSPECT_CLOSE_UNCONFIRMED'&&
     e.supervisorStage===expected[0]&&e.supervisorCause===expected[1]&&!JSON.stringify(e).includes('private'));

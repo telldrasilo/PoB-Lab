@@ -23,7 +23,7 @@ const projectRequired=['package.json','research/poe2/linux-readonly-worker.mjs',
 const projectExcluded=new Set(['.git','vendor','workspace','builds','.env']);
 const sandboxCauses=new Set(['SANDBOX_SPAWN_FAILED','SANDBOX_TIMEOUT','SANDBOX_OUTPUT_LIMIT',
  'SANDBOX_STATUS_LIMIT','SANDBOX_STREAM_FAILED','SANDBOX_CLOSE_UNCONFIRMED',
- 'SANDBOX_PROCESS_FAILED','SANDBOX_SCOPE_UNCONFIRMED']);
+ 'SANDBOX_PROCESS_FAILED','SANDBOX_PROCESS_SIGNALLED','SANDBOX_SCOPE_UNCONFIRMED']);
 const safeName=n=>typeof n==='string'&&n.length>0&&n.length<=255&&n!=='.'&&n!=='..'&&!/[\\/\x00-\x1f\x7f]/.test(n);
 const isInside=(root,p)=>{const rel=relative(root,p);return !rel||(!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep));};
 async function directory(p){

@@ -8,11 +8,11 @@ import {join} from 'node:path';
 import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
 import {setTimeout as delay} from 'node:timers/promises';
-import {createLinuxSandboxExecutor} from './linux-sandbox-executor.mjs';
+import {createLinuxSandboxExecutor,validateSandboxOuterUid} from './linux-sandbox-executor.mjs';
 import {encodeWorkerRequest} from './readonly-worker.mjs';
 const code=await readFile(new URL('./fixtures/public/oracle25.pob.txt',import.meta.url),'utf8');
 const input=encodeWorkerRequest(code,'code');
-const available=process.platform==='linux'&&process.getuid()!==0&&['/usr/bin/timeout','/usr/bin/prlimit','/usr/bin/unshare','/usr/bin/bwrap'].every(existsSync);
+const available=process.platform==='linux'&&process.getuid()!==0&&['/usr/bin/timeout','/usr/bin/prlimit','/usr/bin/bwrap'].every(existsSync);
 const options={skip:!available?'requires Linux non-root namespace tools':false};
 async function fixture(source){
  const root=await realpath(await mkdtemp(join(tmpdir(),'pob2-sandbox-test-')));
@@ -77,23 +77,56 @@ test('actual fixed worker has private PID/net/filesystem and readonly project wi
   await rm(f.root,{recursive:true,force:true});
  }
 });
-test('actual existing outer user/network namespace accepts only its observed non-root host mapping',options,async()=>{
- const f=await fixture(`${readRequest}process.stdout.write(JSON.stringify({pid:process.pid,uid:process.getuid()}));`);
+test('observed outer UID guard rejects host root, broad or ambiguous maps and caller mismatch',()=>{
+ assert.equal(validateSandboxOuterUid(1000,undefined,1000),1000);
+ assert.equal(validateSandboxOuterUid(0,'         0       1000          1\n',1000),1000);
+ for(const [uid,map,expected] of [
+  [undefined,undefined],[null,undefined],['1000',undefined],[-1,undefined],[1.5,undefined],
+  [4294967295,undefined],[1000,undefined,1001],
+  [0,undefined],[0,'0 0 1'],[0,'0 0 4294967295'],[0,'0 1000 2'],
+  [0,'0 1000 1\n1 2000 1'],[0,'1 1000 1'],[0,'0 9999999999 1'],[0,'0 1000 1',2000]])
+  assert.throws(()=>validateSandboxOuterUid(uid,map,expected),/POB2_SANDBOX_CONFIG_INVALID/);
+ // Production reads getuid()/uid_map itself; no caller-supplied map enters
+ // construction. Nested executor support is not a deployment prerequisite.
+});
+test('fixed network probe precedes private mounts and failed request never selects another backend',options,async()=>{
+ const f=await fixture(`${readRequest}process.exit(2);`);
  try{
-  const helper=join(f.root,'nested.mjs');
+  const helper=join(f.root,'selection.mjs');
   await writeFile(helper,`
    import assert from 'node:assert/strict';
-   import {createLinuxSandboxExecutor} from ${JSON.stringify(new URL('./linux-sandbox-executor.mjs',import.meta.url).href)};
-   const codeRoot=${JSON.stringify(f.codeRoot)},snapshot=${JSON.stringify(f.snapshot)},outerUid=${process.getuid()};
-   assert.equal(process.getuid(),0);
-   await assert.rejects(createLinuxSandboxExecutor({codeRoot,outerUid:outerUid+1}),/POB2_SANDBOX_CONFIG_INVALID/);
-   const execute=await createLinuxSandboxExecutor({codeRoot,outerUid});
-   const result=await execute(snapshot,Buffer.from(${JSON.stringify(input.toString('base64'))},'base64'));
-   process.stdout.write(result);
+   import childProcess from 'node:child_process';import {syncBuiltinESMExports} from 'node:module';
+   const calls=[],originalSpawn=childProcess.spawn;
+   childProcess.spawn=(command,args,options)=>{
+    if(command==='/usr/bin/timeout')calls.push({command,args});
+    return originalSpawn(command,args,options);
+   };syncBuiltinESMExports();
+   const {createLinuxSandboxExecutor}=await import(${JSON.stringify(new URL('./linux-sandbox-executor.mjs',import.meta.url).href)});
+   const execute=await createLinuxSandboxExecutor({codeRoot:${JSON.stringify(f.codeRoot)}});
+   await assert.rejects(execute(${JSON.stringify(f.snapshot)},Buffer.from(${JSON.stringify(input.toString('base64'))},'base64')),
+    e=>e.message==='INSPECT_CLOSE_UNCONFIRMED'&&e.diagnostic==='SANDBOX_PROCESS_FAILED');
+   process.stdout.write(JSON.stringify(calls));
   `);
-  const result=await promisify(execFile)('/usr/bin/unshare',['-Urn','--',process.execPath,helper],
-   {env:{PATH:'/usr/bin:/bin',LC_ALL:'C'},timeout:10000,maxBuffer:16384});
-  assert.deepEqual(JSON.parse(result.stdout),{pid:1,uid:0});
+  const result=await promisify(execFile)(process.execPath,[helper],
+   {env:{PATH:'/usr/bin:/bin',LC_ALL:'C'},timeout:20000,maxBuffer:32768});
+  const calls=JSON.parse(result.stdout),probes=calls.slice(0,-1),request=calls.at(-1);
+  assert.ok(probes.length===1||probes.length===2);
+  assert.equal(probes[0].args.includes('/usr/bin/unshare'),false);
+  if(probes.length===2)assert.equal(probes[1].args.includes('/usr/bin/unshare'),true);
+  for(const call of probes){
+   assert.ok(call.args.includes('--input-type=module'));
+   assert.equal(call.args.includes(f.codeRoot),false);assert.equal(call.args.includes(f.snapshot),false);
+  }
+  assert.equal(request.args.includes('--input-type=module'),false);
+  assert.equal(request.args.includes('/usr/bin/unshare'),probes.at(-1).args.includes('/usr/bin/unshare'));
+  assert.ok(request.args.includes(f.codeRoot)&&request.args.includes(f.snapshot));
+  for(const {command,args} of calls){
+   assert.equal(command,'/usr/bin/timeout');
+   assert.equal(args.includes('--share-net'),args.includes('/usr/bin/unshare'));
+   assert.ok(args.indexOf('/usr/bin/prlimit')>args.indexOf('/usr/bin/bwrap'));
+   assert.ok(args.indexOf('/usr/bin/prlimit')<args.lastIndexOf('/runtime/node'));
+   assert.ok(args.includes('--as-pid-1')&&args.includes('--disable-userns')&&args.includes('--nproc=64'));
+  }
  }finally{await rm(f.root,{recursive:true,force:true});}
 });
 test('namespace init completion kills a detached harmless descendant before result delivery',options,async()=>{
@@ -161,7 +194,7 @@ test('external walltime still terminates the fixed worker scope after controller
    const originalSpawn=childProcess.spawn;
    childProcess.spawn=(command,args,options)=>{
     const child=originalSpawn(command,args,options);
-    if(command==='/usr/bin/timeout'){
+    if(command==='/usr/bin/timeout'&&args.includes('/project/research/poe2/linux-readonly-worker.mjs')){
      process.stdout.write('WATCHER '+child.pid+String.fromCharCode(10));let status='',output='';
      child.stdio[3].on('data',bytes=>{
       status+=bytes.toString('utf8');const rows=status.split(String.fromCharCode(10));status=rows.pop();

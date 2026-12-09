@@ -42,12 +42,12 @@ printf 'POB2_PUBLIC_QUALIFICATION_REVISION %s %s %s %s\n' "$revision" "$pob" "$j
 # Fixed immutable project release for the isolated worker, without a .git
 # checkout, owner data or ambient dependencies. Test admission comes from this
 # clean exact revision; production admission remains independently enrolled.
-mkdir "$work/project" "$work/oracle25-scratch" "$work/oracle25-state"
+mkdir "$work/project"
 git -C "$root" archive "$revision" LICENSE THIRD_PARTY_NOTICES.md package.json docs research/poe2 scripts/lua src | tar -xf - -C "$work/project"
 failed=0
 for fixture in oracle25 mercenary41; do
-  trials=(first second)
-  if [[ $fixture == oracle25 ]]; then trials+=(worker); fi
+  trials=(first second worker)
+  mkdir "$work/$fixture-scratch" "$work/$fixture-state"
   for trial in "${trials[@]}"; do
     private="$work/$fixture-$trial"
     mkdir -p "$private/inspect" "$private/home" "$private/tmp" "$private/jit/src" "$private/modules"
@@ -55,17 +55,22 @@ for fixture in oracle25 mercenary41; do
     cp -- "$cli" "$private/jit/src/luajit"
     cp -- "$work/modules/lua-utf8.so" "$private/modules/lua-utf8.so"
   done
-  # The trusted preparation stage already copies native artifacts outside the
-  # calculation file-size limit. Prepare the additional worker snapshot here
-  # too; the supervisor only adopts it by rename and verifies its full digest.
-  if [[ $fixture == oracle25 ]]; then
-    cp -a -- "$work/$fixture-worker" "$work/$fixture-worker-staged"
-  fi
   rc=0
   (
     ulimit -f 2048
     offline timeout --kill-after=5 200 "$node" "$root/research/poe2/public-campaign-engine-check.mjs" "$work" "$offline_parent" "$(id -u)" "$fixture"
-  ) >"$work/$fixture-case.json" 2>&1 || rc=$?
+  ) >"$work/$fixture-baseline-case.json" 2>&1 || rc=$?
+  if [[ $rc == 0 ]]; then
+    # The new supervisor owns its fresh OS boundary. Launch it from the
+    # ordinary host, not from inside the legacy offline/bwrap namespace.
+    # Copy preparation is outside the native per-file limit; the executor
+    # applies the same native limits inside its own read-only sandbox.
+    "${baseenv[@]}" timeout --kill-after=5 240 "$node" \
+      "$root/research/poe2/public-readonly-runtime-check.mjs" "$work" "$fixture" \
+      >"$work/$fixture-case.json" 2>&1 || rc=$?
+  else
+    cp -- "$work/$fixture-baseline-case.json" "$work/$fixture-case.json"
+  fi
   printf '%s\n' "$rc" >"$work/$fixture-exit"
   if [[ $rc != 0 ]]; then
     printf 'POB2_PUBLIC_CASE_FAILED %s\n' "$fixture" >&2
