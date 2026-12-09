@@ -1,0 +1,70 @@
+# One-incident CI recovery candidate
+
+This is source preparation for the specific failed local CI attempt below. It is not an installed capability, an MCP method, an SSH forced command, or permission to clear a quarantine. AGENTS.md requires separate explicit owner approval of the reviewed package before applying this protected-state recovery. The implementation preserves the original evidence and never issues a PASS or automatically retries a job.
+
+| Identity | Fixed value |
+| --- | --- |
+| Job | `51ba3db8-dd42-4fb9-9040-b58ed72c507a` |
+| Revision | `73d69db4a7cfc6b252a8388175469c2150f15e2b` |
+| Recipe | `linux-poe2-public-campaign` |
+| Original result | `UNVERIFIED / EVIDENCE_UNVERIFIED`, UNIT exit 124 |
+| Submitted / claimed / finished UTC milliseconds | `1796838239134` / `1796838239141` / `1796838551241` |
+| Guest account / observed orphan namespace-init PIDs | `pobrunner`, UID 1001 / 131299 and 132876 |
+
+Actual owner logs show that the new ordinary-host isolation tests passed, but the timeout and controller-death tests did not terminate their scopes. The numeric campaign stage did not run. The existing single-slot queue correctly remains blocked. Detailed results and the exact reviewed repair/recovery revision belong in [issue #44](https://github.com/telldrasilo/PoB-Lab/issues/44), rather than treating this procedure as acceptance evidence.
+
+## Review and approval boundary
+
+Review the complete fixed recovery package from the exact immutable commit recorded in #44:
+
+- `scripts/ci/stop-unit-timeout-51ba3db8.py`: Linux preview or narrowly targeted cleanup.
+- `scripts/windows/Recover-PobCiUnitTimeout.ps1` and `scripts/ci/recover-unit-timeout-51ba3db8.mjs`: Windows preview or one atomic reconciliation of the known row.
+- The accompanying Python and Node tests: evidence about the helpers, not proof that the owner's processes stopped or that Windows accepted the package.
+
+Keep these public source files together in their repository-relative layout when preparing the Windows package. Obtain them from the approved immutable commit; do not run a mutable branch or replace the installed checkout/controller. The operator commands below are examples of invoking the reviewed files, not an instruction to apply an unapproved revision.
+
+This operation requires actual owner participation because the installed MCP has only CI status, submission and result tools. They do not read the guest log/process state or reconcile uncertain jobs. The existing Stop/Update/retry paths correctly refuse this UNVERIFIED row. Removing an epoch, deleting the DB, changing the result directly, restarting the shared VM or terminating processes by name is not an equivalent recovery.
+
+## Guest step: confirm and stop only the observed test scopes
+
+Run the Python helper directly as `pobrunner` from the existing administrator SSH session. Python 3 with Linux `pidfd_open`/`pidfd_send_signal` is required. Default invocation only previews and does not signal anything:
+
+```sh
+sudo -H -u pobrunner python3 scripts/ci/stop-unit-timeout-51ba3db8.py
+```
+
+After separate approval, the one-shot invocation performs its own complete preflight before signaling:
+
+```sh
+sudo -H -u pobrunner python3 scripts/ci/stop-unit-timeout-51ba3db8.py --approved-stop
+```
+
+Use a location readable by `pobrunner` and writable only by the administrator who staged the approved public source. Do not wrap the helper in another `pobrunner` shell: any additional live process under that dedicated account makes the preflight refuse.
+
+The helper acquires the existing private `run.lock` exclusively without creating it, checks the bounded existing log, and opens pidfds for exactly the two recorded PIDs. It checks UID, namespace-init identity, start time, exact fixed worker argv, and the paired project/snapshot mounts under the unique failed job's temporary path. It refuses a reused PID, changed scope, active dispatcher, unknown process or missing evidence. It then sends SIGKILL only through those already opened pidfds and waits for their exit; namespace-init death terminates that namespace's descendants. It also checks that no other calculation process remains. Per-user `systemd`/`sd-pam` are left alone.
+
+Success prints one bounded JSON `POB_CI_SCOPE_STOPPED_V1` receipt containing this job/revision, boot identity, exact target identities, stop confirmation, log digest and the observed exclusive-lock condition. Keep this line for the Windows step. The lock is held through emission and released when the helper exits; the receipt does not promise a continuing lock reservation. It is an owner-supplied observation, not a cryptographically authenticated remote proof. No receipt means no host reconciliation. A partial failure remains quarantined and requires review; do not blindly rerun or expand the PID list.
+
+## Windows step: preserve the failed receipt and release the known slot
+
+Save the exact guest JSON line to a local UTF-8 file. Default Windows invocation previews the existing fixed DB read-only; with a guest receipt it also validates that attestation:
+
+```powershell
+.\scripts\windows\Recover-PobCiUnitTimeout.ps1 -GuestReceipt .\guest-stop-receipt.json
+```
+
+After the separately approved guest cleanup has actually succeeded, invoke the reviewed package with explicit apply mode:
+
+```powershell
+.\scripts\windows\Recover-PobCiUnitTimeout.ps1 -ApprovedApply -GuestReceipt .\guest-stop-receipt.json
+```
+
+The wrapper holds the existing per-user launcher lifecycle mutex and requires the exact interactive acknowledgment shown by it. The Node helper uses only the existing `%LOCALAPPDATA%\PoB-CI-Host\ci.sqlite`; no path, revision, job or recipe can be selected. Under `BEGIN IMMEDIATE`, it compares the entire original row, including the raw evidence string and all timestamps, and requires this to be the sole busy row. The original row, guest receipt and recovery timestamp are inserted into an audit table in the same transaction as the single row update. Existing run timestamps and all other job rows remain unchanged. No schema change occurs during preview or a refused attempt.
+
+The reconciled state is **FAIL / OWNER_RECOVERY_CONFIRMED**, explicitly retaining the original UNVERIFIED result. This means only that the failed attempt's observed scopes were stopped by the owner. It is not native test acceptance. The distinct reason prevents the prepared retry code from treating it as an ordinary retryable failure, and the helper never queues anything. History is preserved by the command's insert-only behavior; this is not protection against an administrator editing the database.
+
+The guest receipt is accepted only within 30 minutes, allowing at most 60 seconds of apparent future clock skew. This bounds accidental reuse; age alone never proves that a process stopped. Windows cannot independently establish the guest's current boot from this receipt, so the explicit owner confirmation remains necessary.
+
+## After recovery
+
+Read `get_ci_status` and the exact old `get_ci_result` again. The result must preserve the original timeout evidence and indicate owner-confirmed recovery; the queue must have no active job. Then submit the reviewed lifecycle repair at its exact current research SHA through the already enrolled recipe. Keep that ref frozen during the job. New campaign/endgame/native acceptance, Windows host transport, production enrollment and LIVE remain separate; this recovery installs or enables none of them.

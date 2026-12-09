@@ -43,7 +43,7 @@ test('actual fixed worker has private PID/net/filesystem and readonly project wi
   await writeFile(path+'/only-private','ok');
   const fs=await statfs(path);temporary.push({path,bytes:fs.bsize*fs.blocks,type:fs.type,readback:await readFile(path+'/only-private','utf8')});
  }
- process.stdout.write(JSON.stringify({pid:process.pid,ppid:process.ppid,net:await readlink('/proc/self/ns/net'),
+ process.stdout.write(JSON.stringify({pid:process.pid,ppid:process.ppid,guardian:await readFile('/proc/1/status','utf8'),net:await readlink('/proc/self/ns/net'),
  pidns:await readlink('/proc/self/ns/pid'),readonly,hostHidden,controlBlocked,netdev:await readFile('/proc/net/dev','utf8'),
  routes:await readFile('/proc/net/route','utf8'),
  limits:await readFile('/proc/self/limits','utf8'),home:process.env.HOME,tmp:process.env.TMPDIR,denied,temporary,
@@ -54,7 +54,8 @@ test('actual fixed worker has private PID/net/filesystem and readonly project wi
  try{
   const execute=await createLinuxSandboxExecutor(f);
   const result=JSON.parse((await execute(f.snapshot,input)).toString('utf8'));
-  assert.equal(result.pid,1);assert.equal(result.ppid,0);
+  assert.ok(Number.isSafeInteger(result.pid)&&result.pid>1);assert.equal(result.ppid,1);
+  assert.match(result.guardian,/^Pid:\s+1$/m);assert.match(result.guardian,/^PPid:\s+0$/m);
   assert.notEqual(result.net,await readlink('/proc/self/ns/net'));
   assert.notEqual(result.pidns,await readlink('/proc/self/ns/pid'));
   assert.ok(result.netdev.trim().split('\n').slice(2).every(x=>/^\s*lo:/.test(x)));
@@ -114,10 +115,10 @@ test('fixed network probe precedes private mounts and failed request never selec
   assert.equal(probes[0].args.includes('/usr/bin/unshare'),false);
   if(probes.length===2)assert.equal(probes[1].args.includes('/usr/bin/unshare'),true);
   for(const call of probes){
-   assert.ok(call.args.includes('--input-type=module'));
+   assert.equal(call.args.at(-3),'probe');
    assert.equal(call.args.includes(f.codeRoot),false);assert.equal(call.args.includes(f.snapshot),false);
   }
-  assert.equal(request.args.includes('--input-type=module'),false);
+  assert.equal(request.args.at(-3),'worker');
   assert.equal(request.args.includes('/usr/bin/unshare'),probes.at(-1).args.includes('/usr/bin/unshare'));
   assert.ok(request.args.includes(f.codeRoot)&&request.args.includes(f.snapshot));
   for(const {command,args} of calls){
@@ -144,7 +145,7 @@ test('namespace init completion kills a detached harmless descendant before resu
   const execute=await createLinuxSandboxExecutor({...f,timeoutMs:3000});
   const started=performance.now();
   const result=JSON.parse((await execute(f.snapshot,input)).toString('utf8'));
-  assert.ok(result.descendant>1);
+  assert.ok(result.descendant>2);
   // This child runs indefinitely and retains stdout/stderr. Their close,
   // required for execute() to return, proves it did not outlive namespace init.
   assert.ok(performance.now()-started<2500);
@@ -153,16 +154,23 @@ test('namespace init completion kills a detached harmless descendant before resu
 });
 test('timeout and excess output never release a reply or claim a verified scope',options,async()=>{
  for(const [source,diagnostic] of [
-  [`${readRequest}setInterval(()=>{},1000);`,'SANDBOX_TIMEOUT'],
+  [`${readRequest}process.on('SIGTERM',()=>{});while(true){}`,'SANDBOX_TIMEOUT'],
   [`${readRequest}process.stdout.write(Buffer.alloc(1048577,120));`,'SANDBOX_OUTPUT_LIMIT']]){
   const f=await fixture(source);
+  let closed=false;
   try{
    const execute=await createLinuxSandboxExecutor({...f,timeoutMs:1000});
-   await assert.rejects(execute(f.snapshot,input),e=>e.message==='INSPECT_CLOSE_UNCONFIRMED'&&e.diagnostic===diagnostic);
-  }finally{await rm(f.root,{recursive:true,force:true});}
+   await assert.rejects(execute(f.snapshot,input),e=>{
+    closed=e.message==='INSPECT_CLOSE_UNCONFIRMED'&&e.diagnostic===diagnostic;return closed;
+   });
+  }finally{
+   // Expected diagnostics arrive after outer pipe closure. An unresolved
+   // scope retains its fixture for diagnosis and must keep UNIT unverified.
+   if(closed)await rm(f.root,{recursive:true,force:true});
+  }
  }
 });
-test('external walltime still terminates the fixed worker scope after controller death',{...options,timeout:15000},async()=>{
+for(const action of ['death','stall'])test('guardian stops busy worker and detached descendant after controller '+action,{...options,timeout:15000},async()=>{
  const f=await fixture(`
   import {spawn} from 'node:child_process';import {readFile} from 'node:fs/promises';
   import {setTimeout as delay} from 'node:timers/promises';${readRequest}
@@ -171,7 +179,7 @@ test('external walltime still terminates the fixed worker scope after controller
    {detached:true,stdio:['ignore','inherit','inherit']});child.unref();
   let ready=false;for(let n=0;n<100;n++){try{if(Number(await readFile('/work/tmp/heartbeat','utf8'))>2){ready=true;break;}}catch{}await delay(10);}
   if(!ready)process.exit(2);process.stdout.write('WORKER_READY'+String.fromCharCode(10));
-  setInterval(()=>{},1000);
+  process.on('SIGTERM',()=>{});while(true){}
  `);
  let controller,closed,tracked=[],watcherPid,scopePid;
  async function observe(pid){
@@ -180,8 +188,8 @@ test('external walltime still terminates the fixed worker scope after controller
    return {pid,name:raw.slice(raw.indexOf('(')+1,end),state:fields[0],start:fields[19]};
   }catch(e){if(e.code==='ENOENT')return null;throw e;}
  }
- async function allStopped(){
-  for(const previous of tracked){
+ async function allStopped(excludeController=false){
+  for(const previous of tracked.filter(x=>!excludeController||x.pid!==controller?.pid)){
    const current=await observe(previous.pid);
    if(current&&current.start===previous.start&&!['Z','X'].includes(current.state))return false;
   }
@@ -193,8 +201,14 @@ test('external walltime still terminates the fixed worker scope after controller
    import childProcess from 'node:child_process';import {syncBuiltinESMExports} from 'node:module';
    const originalSpawn=childProcess.spawn;
    childProcess.spawn=(command,args,options)=>{
+    const worker=command==='/usr/bin/timeout'&&args.at(-3)==='worker';
+    // Simulate a lost OS parent-death link only in this test, and delay its
+    // outer watchdog. The unchanged 2500 ms guardian must independently stop
+    // the namespace by controller EOF or its timer; ordinary tests retain
+    // the complete production command and all backup mechanisms.
+    if(worker){args=args.filter(x=>x!=='--die-with-parent');args[2]='10s';}
     const child=originalSpawn(command,args,options);
-    if(command==='/usr/bin/timeout'&&args.includes('/project/research/poe2/linux-readonly-worker.mjs')){
+    if(worker){
      process.stdout.write('WATCHER '+child.pid+String.fromCharCode(10));let status='',output='';
      child.stdio[3].on('data',bytes=>{
       status+=bytes.toString('utf8');const rows=status.split(String.fromCharCode(10));status=rows.pop();
@@ -228,14 +242,19 @@ test('external walltime still terminates the fixed worker scope after controller
   // scans unrelated host processes. PID1 death also kills its live descendant.
   tracked=(await Promise.all([controller.pid,watcherPid,scopePid].map(observe))).filter(Boolean);
   assert.ok(tracked.length===3&&tracked.every(x=>!['Z','X'].includes(x.state)),'controller, external watcher and namespace init must be alive');
-  controller.kill('SIGKILL');await closed;
-  const deadline=Date.now()+7500;
-  while(!await allStopped()&&Date.now()<deadline)await delay(25);
-  assert.equal(await allStopped(),true,'external watchdog must stop every observed request process');
+  controller.kill(action==='death'?'SIGKILL':'SIGSTOP');
+  const deadline=Date.now()+(action==='death'?2000:4500);
+  while(!await allStopped(action==='stall')&&Date.now()<deadline)await delay(25);
+  assert.equal(await allStopped(action==='stall'),true,'guardian must stop the scope before the 10-second outer watchdog');
+  if(action==='stall'){
+   assert.equal((await observe(controller.pid)).state,'T','controller and its own timer must remain stopped with the input pipe open');
+   controller.kill('SIGCONT');
+  }
+  await closed;
  }finally{
   if(controller&&controller.exitCode===null&&controller.signalCode===null){
    if(!tracked.length)tracked=(await Promise.all([controller.pid,watcherPid,scopePid].filter(Number.isSafeInteger).map(observe))).filter(Boolean);
-   controller.kill('SIGKILL');await closed;
+   controller.kill('SIGCONT');controller.kill('SIGKILL');await closed;
   }
   const deadline=Date.now()+7500;
   while(!await allStopped()&&Date.now()<deadline)await delay(25);

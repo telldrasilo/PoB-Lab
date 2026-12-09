@@ -6,7 +6,7 @@ import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {lstat,realpath,readlink,readFile} from 'node:fs/promises';
 import {isAbsolute,join,relative,resolve,sep} from 'node:path';
-import {decodeWorkerRequest,MAX_WORKER_REPLY} from './readonly-worker.mjs';
+import {decodeWorkerRequest,MAX_WORKER_REQUEST,MAX_WORKER_REPLY} from './readonly-worker.mjs';
 
 const tools={deadline:'/usr/bin/timeout',limit:'/usr/bin/prlimit',unshare:'/usr/bin/unshare',sandbox:'/usr/bin/bwrap'};
 const entry='research/poe2/linux-readonly-worker.mjs';
@@ -20,9 +20,50 @@ const networkProbe=`
  const net=await readlink('/proc/self/ns/net');
  const devices=(await readFile('/proc/net/dev','utf8')).trim().split('\\n').slice(2);
  const routes=(await readFile('/proc/net/route','utf8')).trim().split('\\n');
- if(process.pid!==1||process.ppid!==0||net===process.argv[1]||
+ if(process.pid<=1||process.ppid!==1||net===process.argv[1]||
   !/^net:\\[\\d+\\]$/.test(net)||!devices.every(x=>/^\\s*lo:/.test(x))||routes.length!==1)process.exit(1);
  process.stdout.write(JSON.stringify({net,pid:process.pid,ppid:process.ppid}));
+`;
+// A separate trusted Node process owns namespace PID1. Its event loop never
+// executes engine code. The controller keeps this framed input pipe open;
+// EOF or any extra byte cancels the whole namespace even if an OS exec/LSM
+// transition clears bubblewrap's parent-death signal. The worker receives
+// a separate, ended stdin pipe. The independent guardian deadline still
+// applies if the controlling pipe stays open.
+const guardianSource=`
+ import {spawn} from 'node:child_process';
+ const [duration,mode,parentNet,outerUid,...extra]=process.argv.slice(1);
+ const timeoutMs=Number(duration),max=${MAX_WORKER_REQUEST};
+ const cancel=()=>process.exit(124);
+ if(process.pid!==1||process.ppid!==0||extra.length||
+  !Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>120000||
+  !['probe','worker'].includes(mode)||!/^net:\\[\\d+\\]$/.test(parentNet??'')||
+  (mode==='worker'&&!/^[1-9][0-9]{0,9}$/.test(outerUid??'')))process.exit(125);
+ setTimeout(cancel,timeoutMs);
+ const frame=Buffer.alloc(max+4);let used=0,length=null,started=false;
+ process.stdin.on('end',cancel);process.stdin.on('error',cancel);
+ process.stdin.on('data',bytes=>{
+  if(started||used+bytes.length>frame.length)cancel();
+  bytes.copy(frame,used);used+=bytes.length;
+  if(length===null&&used>=4){
+   length=frame.readUInt32BE(0);
+   if(length>max||(mode==='probe'?length!==0:length===0))cancel();
+  }
+  if(length===null)return;
+  if(used>length+4)cancel();
+  if(used!==length+4)return;
+  started=true;
+  const args=mode==='probe'
+   ?['--max-old-space-size=64','--input-type=module','-e',${JSON.stringify(networkProbe)},parentNet]
+   :['--max-old-space-size=256','/project/${entry}',parentNet,outerUid,'--readonly-input'];
+  let child;
+  try{child=spawn('/runtime/node',args,{shell:false,stdio:['pipe','inherit','inherit']});}
+  catch{process.exit(125);}
+  child.once('error',()=>process.exit(125));
+  child.once('exit',(code,signal)=>process.exit(code===0&&!signal?0:125));
+  child.stdin.on('error',()=>process.exit(125));
+  child.stdin.end(frame.subarray(4,used));
+ });
 `;
 const inside=(root,p)=>{const r=relative(root,p);return !r||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));};
 const namespace=kind=>new RegExp('^'+kind+':\\[(\\d+)\\]$');
@@ -98,7 +139,7 @@ function confirmedScope(bytes,parentPidNamespace){
  return end!==null&&typeof end==='object'&&!Array.isArray(end)&&Object.keys(end).length===1&&end['exit-code']===0;
 }
 
-function sandboxArguments(backend,{libraries,nodeExecutable,mounts=[],command,timeoutMs}){
+function sandboxArguments(backend,{libraries,nodeExecutable,mounts=[],mode,parentNet,outerUid='',timeoutMs}){
  return ['--signal=TERM','--kill-after=5s',String(timeoutMs/1000)+'s',
   ...(backend==='unshare'?[tools.unshare,'-Urn','--']:[]),tools.sandbox,
   '--unshare-all','--unshare-user',...(backend==='unshare'?['--share-net']:[]),
@@ -115,8 +156,9 @@ function sandboxArguments(backend,{libraries,nodeExecutable,mounts=[],command,ti
   '--setenv','LC_ALL','C','--setenv','CI','true','--chdir','/work','--json-status-fd','3','--',
   // Set NPROC only inside the newly established user namespace, so unrelated
   // host UID threads cannot exhaust the worker's per-process accounting limit.
-  // prlimit execs the fixed command and preserves its namespace-init PID.
-  tools.limit,...limits,'/runtime/node','--max-old-space-size=256',...command];
+  // prlimit execs the fixed guardian and preserves its namespace-init PID.
+  tools.limit,...limits,'/runtime/node','--max-old-space-size=64','--input-type=module','-e',guardianSource,
+  '--',String(timeoutMs),mode,parentNet,String(outerUid)];
 }
 
 function runFixedSandbox(args,request,parentPid,timeoutMs){
@@ -124,18 +166,20 @@ function runFixedSandbox(args,request,parentPid,timeoutMs){
   let child;
   try{child=spawn(tools.deadline,args,{env:{PATH:'/usr/bin:/bin',LC_ALL:'C'},shell:false,stdio:['pipe','pipe','pipe','pipe']});}
   catch{bad(uncertain('SANDBOX_SPAWN_FAILED'));return;}
-  let total=0,statusSize=0,stdout=[],status=[],fault=null,settled=false,closed=false,closeTimer;
+  let total=0,statusSize=0,stdout=[],status=[],fault=null,settled=false,closed=false,closeTimer,cancelTimer;
   const finish=(error,value)=>{
    if(settled)return;
-   settled=true;clearTimeout(timer);clearTimeout(closeTimer);stdout=[];status=[];
+   settled=true;clearTimeout(timer);clearTimeout(closeTimer);clearTimeout(cancelTimer);stdout=[];status=[];
    if(error)bad(error);else ok(value);
   };
   const stop=reason=>{
    if(closed||fault)return;
    fault=reason;
-   // Ask the watcher to forward termination to its process group. Keep its
-   // independent KILL escalation alive instead of killing the watcher first.
-   try{child.kill('SIGTERM');}catch{}
+   // EOF is the guardian's primary cancellation signal. Give its namespace
+   // init exit a chance to be reported before asking the outer watcher to
+   // terminate bootstrap as a backup. Neither mechanism trusts worker code.
+   try{child.stdin.end();}catch{}
+   cancelTimer=setTimeout(()=>{try{child.kill('SIGTERM');}catch{}},250);
    closeTimer=setTimeout(()=>finish(uncertain('SANDBOX_CLOSE_UNCONFIRMED')),CLOSE_MS);
   };
   const timer=setTimeout(()=>stop('SANDBOX_TIMEOUT'),timeoutMs);
@@ -170,7 +214,10 @@ function runFixedSandbox(args,request,parentPid,timeoutMs){
    }
    finish(null,reply);
   });
-  child.stdin.end(request);
+  const frame=Buffer.alloc(request.length+4);frame.writeUInt32BE(request.length);request.copy(frame,4);
+  // This pipe intentionally remains open until success or cancellation. The
+  // guardian gives the worker a different pipe with the exact body plus EOF.
+  child.stdin.write(frame);
  });
 }
 
@@ -183,8 +230,8 @@ async function selectNetworkBackend(environment){
   }
   let bytes;
   try{
-   bytes=await runFixedSandbox(sandboxArguments(backend,{...environment,parentNet,timeoutMs:5000,
-    command:['--input-type=module','-e',networkProbe,parentNet]}),Buffer.alloc(0),parentPid,5000);
+   bytes=await runFixedSandbox(sandboxArguments(backend,{...environment,parentNet,timeoutMs:5000,mode:'probe'}),
+    Buffer.alloc(0),parentPid,5000);
   }catch(e){
    // Only a closed, failed fixed probe may select the other equally isolated
    // route. Uncertain termination never starts another scope. No owner input
@@ -194,14 +241,15 @@ async function selectNetworkBackend(environment){
   }
   let result;try{result=JSON.parse(bytes.toString('utf8'));}catch{throw unavailable('SANDBOX_NETWORK_PROBE_INVALID');}
   if(!result||Object.keys(result).sort().join(',')!=='net,pid,ppid'||
-     !namespace('net').test(result.net)||result.net===parentNet||result.pid!==1||result.ppid!==0)
+     !namespace('net').test(result.net)||result.net===parentNet||
+     !Number.isSafeInteger(result.pid)||result.pid<=1||result.ppid!==1)
    throw unavailable('SANDBOX_NETWORK_PROBE_INVALID');
   return backend;
  }
  throw unavailable('SANDBOX_NETWORK_UNAVAILABLE');
 }
 
-// Successful return means the fixed worker's PID namespace init exited zero,
+// Successful return means the fixed guardian's PID namespace init exited zero,
 // bubblewrap reported that exit and closed all pipes. Nonzero exit, timeout,
 // incomplete status, stream failure or excessive output is uncertain: never
 // release the reply or claim cleanup. The caller must persist quarantine.
@@ -240,10 +288,11 @@ export async function createLinuxSandboxExecutor({codeRoot,nodeExecutable=proces
   // A failed calculation never retries through another backend. The direct
   // route creates its own network namespace; the other creates one with
   // unshare and bwrap shares only that new namespace in the same invocation.
-  // The external watcher survives controller death and bounds bootstrap too.
-  const args=sandboxArguments(backend,{libraries,nodeExecutable,timeoutMs,
+  // An independent outer bootstrap deadline remains. Missing scope or pipe
+  // closure stays unverified; the guardian starts only after sandbox setup.
+  const args=sandboxArguments(backend,{libraries,nodeExecutable,timeoutMs,mode:'worker',parentNet,outerUid,
    mounts:['--ro-bind',codeRoot,'/project','--ro-bind',snapshot,'/work'],
-   command:['/project/'+entry,parentNet,String(outerUid),'--readonly-input']});
+  });
   return runFixedSandbox(args,request,parentPid,timeoutMs);
  };
 }
