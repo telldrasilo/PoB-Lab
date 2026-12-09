@@ -1,0 +1,60 @@
+name: PoE2 one-off hosted benchmark
+on:
+  push:
+    branches: [benchmark/poe2-hosted-31037a8]
+    paths: ['.github/workflows/poe2-hosted-benchmark.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 31037a858b3ee2dc151fe133f6097cd6b61a6ae9
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare benchmark environment
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = '31037a858b3ee2dc151fe133f6097cd6b61a6ae9'
+          test "$(id -u)" != 0
+          printf 'CPU_COUNT=%s\n' "$(nproc)"
+          node --version
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+      - name: Identical offline and full synthetic PoE2 CI
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          mkdir "$work/home" "$work/tmp"
+          clean=(env -i "PATH=$PATH" "HOME=$work/home" "TMPDIR=$work/tmp" LC_ALL=C GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0)
+          measure() {
+            local label=$1 limit=$2 rc=0 start=$SECONDS
+            shift 2
+            nice -n 10 timeout --kill-after=10 "$limit" "${clean[@]}" "$@" 2>&1 | head -c 16777217 > "$work/$label.log" || rc=$?
+            if (( $(wc -c < "$work/$label.log") > 16777216 )); then rc=125; fi
+            printf '%s_SECONDS=%s %s_EXIT=%s\n' "$label" "$((SECONDS-start))" "$label" "$rc"
+            if (( rc != 0 )); then
+              if grep -q 'offline namespace unavailable' "$work/$label.log"; then
+                echo OFFLINE_NAMESPACE_UNAVAILABLE
+              fi
+              grep -E '^POB_CI_PHASE ENGINE_PHASE_[A-Z]+$' "$work/$label.log" | tail -n 1 || true
+              return "$rc"
+            fi
+          }
+          start=$SECONDS
+          measure SOURCE 300 node scripts/check-source.mjs
+          measure UNIT 300 node --test tests/*.test.mjs research/poe2/*.test.mjs
+          measure ENGINE 1200 bash research/poe2/run-r1-linux.sh
+          grep -E '^\{"result":"R1_LINUX_SYNTHETIC_REPEAT_PASS","revision":"31037a858b3ee2dc151fe133f6097cd6b61a6ae9"' "$work/ENGINE.log" >/dev/null
+          test -z "$(git status --porcelain)"
+          printf 'FULL_SUITE_SECONDS=%s\n' "$((SECONDS-start))"
+          echo 'POE2_HOSTED_BENCHMARK_PASS'
