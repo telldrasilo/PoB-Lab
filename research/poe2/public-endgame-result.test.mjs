@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {verifyNativeDeclarations} from './native-declarations.mjs';
+import {readFixedMainSkillProof,verifyAcceptedEndgameBaseline} from './public-main-skill-proof.mjs';
 import {preparePublicEndgame,verifyPublicEndgameRepeat,validatePublicEndgameCase,GEMLING} from './public-endgame-result.mjs';
 const bytes=readFileSync(new URL('./fixtures/public/gemling100.pob.txt',import.meta.url));
 const p=preparePublicEndgame(bytes),d=p.declarations;
@@ -109,4 +110,31 @@ test('fixed operator runner Bash syntax only (no engine run)',{skip:process.plat
  const path=fileURLToPath(new URL('./run-public-endgame-linux.sh',import.meta.url));
  const r=spawnSync('bash',['-n',path],{encoding:'utf8'});
  assert.ifError(r.error);assert.equal(r.status,0,r.stderr);
+});
+
+test('fixed native MAIN proof keeps corruption, effective properties and all five supports distinct',()=>{
+ // Model values, NOT observations from the original real engine.
+ const p=[20,1,20,24,28,3,0,8,0,[
+  ['SupportSalvoPlayer',1,0],['SupportProjectileAccelerationPlayerThree',1,0],
+  ['SupportElementalArmamentPlayerTwo',1,0],['SupportGarukhansResolvePlayer',1,0],
+  ['SupportRakiatasFlowPlayer',1,0]]];
+ const wire=v=>'POB2_FIXED_MAIN_SKILL_V1\t'+JSON.stringify(v);
+ assert.deepEqual(readFixedMainSkillProof(wire(p)),p);
+ for(const edit of [v=>v[1]=0,v=>v[3]++,v=>v[4]++,v=>v[5]=null,
+  v=>v[9].pop(),v=>v[9][1][0]=v[9][0][0],v=>v[9][4][1]=0,v=>v.push('extra')]){
+  const bad=structuredClone(p);edit(bad);
+  assert.throws(()=>readFixedMainSkillProof(wire(bad)),e=>e.component==='GEM');
+ }
+ for(const bad of ['',wire(p)+'\n'+wire(p),wire(p)+'extra','prefix '+wire(p)])
+  assert.throws(()=>readFixedMainSkillProof(bad),e=>e.component==='GEM');
+});
+test('recorded real endgame receipt is exact regression baseline, not merely two equal runs',()=>{
+ const baseline=JSON.parse(readFileSync(new URL('./fixtures/public/gemling100.baseline.json',import.meta.url),'utf8'));
+ assert.deepEqual(verifyAcceptedEndgameBaseline(structuredClone(baseline.case),baseline),baseline.case);
+ for(const edit of [v=>v.stats.TotalDPS.value+=0.01,v=>v.stats.Life.value++,
+  v=>v.context.enemyLevel.value=83,v=>v.stats.ChaosMaximumHitTaken={status:'MISSING',value:null}]){
+  const bad=structuredClone(baseline.case);edit(bad);
+  assert.throws(()=>verifyAcceptedEndgameBaseline(bad,baseline),e=>e.component==='RECORD');
+ }
+ assert.throws(()=>verifyAcceptedEndgameBaseline(baseline.case,{...baseline,revision:'a'.repeat(40)}),e=>e.component==='RECORD');
 });

@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 import {preparePublicEndgame,verifyPublicEndgameRepeat,GEMLING} from './public-endgame-result.mjs';
 import {inspectManaged} from './managed-inspect.mjs';
+import {verifyAcceptedEndgameBaseline} from './public-main-skill-proof.mjs';
 const [work,parentNamespace,outerUidArg,...extra]=process.argv.slice(2);
 const outerUid=Number(outerUidArg);
 const safe=new Set(['POB2_PUBLIC_ENDGAME_FIXTURE_MISMATCH','POB2_PUBLIC_ENDGAME_REPEAT_MISMATCH',
@@ -27,7 +28,11 @@ try{
    throw Error('INSPECT_SOURCE_CHANGED');
  }
  if(!(await readFile(path)).equals(bytes))throw Error('INSPECT_SOURCE_CHANGED');
- console.log(JSON.stringify(verifyPublicEndgameRepeat(prepared,first,second)));
+ if(!first.fixedMainSkillProof||!second.fixedMainSkillProof)
+  throw Object.assign(Error('POB2_PUBLIC_ENDGAME_REPEAT_MISMATCH'),{component:'GEM'});
+ const result=verifyPublicEndgameRepeat(prepared,first,second);
+ const baseline=JSON.parse(await readFile(new URL('./fixtures/public/gemling100.baseline.json',import.meta.url),'utf8'));
+ console.log(JSON.stringify(verifyAcceptedEndgameBaseline(result,baseline)));
 }catch(e){
  const component=['TREE','GEM','ITEM','SELECTION','DECLARATION','RECORD'].includes(e?.component)?e.component:null;
  const phase=['ENGINE_PHASE_BOOTSTRAP','ENGINE_PHASE_IMPORT','ENGINE_PHASE_EVIDENCE'].includes(e?.phase)?e.phase:null;

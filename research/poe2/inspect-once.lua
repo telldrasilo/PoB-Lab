@@ -146,4 +146,11 @@ if captureMode=="inspect" then
   invoke(capture.inspect,build,structure)
 end
 phase("EVIDENCE")
+if os.getenv("POB2_FIXED_MAIN_SKILL_PROOF")=="1" then
+  assert(not wire and not sequenceWire and not captureMode,"R2_UNEXPECTED_FIXTURE")
+  local proof=diagnostics.guard("GEM",function()
+    return dofile(scriptDir.."public-main-skill-proof.lua").capture(build)
+  end)
+  io.write("POB2_FIXED_MAIN_SKILL_V1\t",structure.encode(proof),"\n")
+end
 emit("POB2_INSPECT_V1","POB2_STRUCTURE_V1","POB2_DECLARATIONS_V1","POB2_INVENTORY_V1")

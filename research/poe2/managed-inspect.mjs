@@ -15,6 +15,8 @@ import {runInspectionChild} from './inspect-process.mjs';
 import {prepareOperation,verifyOperation,prepareSequence,verifySequence} from './sequence-experiment.mjs';
 import {readExperimentOutcome} from './experiment-result.mjs';
 import {readCapturedFile,prepareCapturedCandidate,privateEvidenceDigest,MAX_CANDIDATE_BYTES,MAX_EVIDENCE_BYTES} from './candidate-fidelity.mjs';
+import {GEMLING} from '../../src/public-endgame-ci-receipt.mjs';
+import {readFixedMainSkillProof} from './public-main-skill-proof.mjs';
 import {protectedReadFlags,sameFileSnapshot} from '../../src/file-identity.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const err=code=>Error(code);
@@ -110,6 +112,8 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
  const gemOperation=plan?.operation.type==='set_gem_level';
  const equipmentOperation=['equip_inventory_item','add_equip_weapon','add_equip_rare_weapon'].includes(plan?.operation.type);
  const bytes=Buffer.from(prepared.xml,'utf8');
+ const sourceSha256=createHash('sha256').update(bytes).digest('hex');
+ const fixedGemling=sourceSha256===GEMLING.xmlSha256;
  await assertPrivateWork(work,parentNamespace,outerUid);
  const stage=join(work,'inspect'),cwd=join(stage,'src');
  const source=join(cwd,'pob2-inspect.xml');
@@ -123,6 +127,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
    join(stage,'runtime','lua','?','init.lua')].join(';'),
   LUA_CPATH:join(work,'modules','?.so'),LUA_INIT:'@'+join(root,'scripts','lua','headless-compat.lua')
  };
+ if(fixedGemling)env.POB2_FIXED_MAIN_SKILL_PROOF='1';
  if(plan)env[gemOperation?'POB2_GEM_LEVEL_EXPERIMENT':equipmentOperation?'POB2_EQUIPMENT_EXPERIMENT':'POB2_PASSIVE_EXPERIMENT']=JSON.stringify(plan.wire);
  if(sequence)env.POB2_SEQUENCE_EXPERIMENT=JSON.stringify(sequence.wire);
  if(captureMode)env.POB2_CANDIDATE_CAPTURE=captureMode;
@@ -136,7 +141,6 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
   throw e;
  }
  await verifyInput(source,sourceBefore,bytes);
- const sourceSha256=createHash('sha256').update(bytes).digest('hex');
  const read=(kind,declarations,source=stdout)=>{
   const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(source,kind));
   const structure=readStructureRecord(source,kind);
@@ -145,6 +149,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
   const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure,native.treeJewels??[]);
   return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,
    attributeChoices:native.attributeChoices,declaredActiveStructure,
+   ...(fixedGemling?{fixedMainSkillProof:readFixedMainSkillProof(source)}:{}),
    ...(native.treeJewels?{treeJewels:native.treeJewels,treeJewelVerification:
      native.treeJewels.some(row=>row[4]==='TIME_LOST_EMERALD_VERY_LARGE')?'SINGLE_TIME_LOST_EMERALD_NUMERIC':
      native.treeJewels.some(row=>row[4]==='HEART_OF_THE_WELL')?'ORDINARY_NUMERIC_AND_HEART_OF_THE_WELL':'ORDINARY_NUMERIC_ONLY'}:{}),
