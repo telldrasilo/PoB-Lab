@@ -1,5 +1,7 @@
 # Release stabilization — 0.2.0 (unreleased)
 
+> **Status (2026-12-09):** Historical PR #30 / 0.2.0 record, not current freeze. #30 merged; retain unresolved criteria, current gates in REPOSITORY_WORKFLOW.md.
+
 Owner approved feature freeze on 2026-11-29. This is a working release record, not a release authorization, not a substitute for AGENTS.md or REPOSITORY_WORKFLOW.md.
 
 ## Scope and provenance

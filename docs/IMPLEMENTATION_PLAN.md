@@ -1,5 +1,7 @@
 # Implementation plan
 
+> **Status (2026-12-09):** Historical initial plan. Preserve applicable criteria; current sequencing in PRODUCT_ROADMAP.md.
+
 | Gate | Deliverable | Actual acceptance |
 | --- | --- | --- |
 | 0 — repository | Docs, safe gateway code and unit tests | Node 22 tests, GitHub review |
