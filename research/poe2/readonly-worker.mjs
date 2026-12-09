@@ -29,6 +29,7 @@ function validateRequest(r){
     !['code','xml'].includes(r.format))fail();
  return r;
 }
+export function decodeWorkerRequest(bytes){return validateRequest(read(bytes,MAX_WORKER_REQUEST));}
 export function encodeWorkerRequest(input,format){
  return write(validateRequest({version:1,game:'poe2',operation:'inspect',input,format}),MAX_WORKER_REQUEST);
 }
@@ -41,7 +42,7 @@ export function createReadonlyWorker({inspect}={}){
  return async bytes=>{
   if(used)fail();
   used=true;
-  const r=validateRequest(read(bytes,MAX_WORKER_REQUEST));
+  const r=decodeWorkerRequest(bytes);
   try{
    const result=await importBuild(r.input,r.format);
    return write({version:1,game:'poe2',status:'OK',result},MAX_WORKER_REPLY);

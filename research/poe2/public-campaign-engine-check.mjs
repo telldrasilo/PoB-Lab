@@ -8,6 +8,7 @@ import {inspectManaged} from './managed-inspect.mjs';
 import {verifyCandidateProjection} from './check-import-candidate.mjs';
 import {createReadonlyWorkerClient} from './readonly-worker.mjs';
 import {runInspectionChild} from './inspect-process.mjs';
+import {inspectPreparedArtifact,createReadonlySnapshotSupervisor} from './readonly-snapshot-supervisor.mjs';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual as same} from 'node:util';
 const inspectThroughCandidate=(input,environment)=>verifyCandidateProjection(input,(code,format)=>inspectManaged(code,format,environment));
@@ -44,14 +45,19 @@ try{
  if(key==='oracle25'){
   const isolated=environment('worker');
   const entry=fileURLToPath(new URL('./linux-readonly-worker.mjs',import.meta.url));
-  const client=createReadonlyWorkerClient({exchange:async input=>Buffer.from(await runInspectionChild(process.execPath,
-   [entry,parentNamespace,String(outerUid)],{cwd:isolated.work,input,env:{
-    PATH:'/usr/bin:/bin',HOME:join(isolated.work,'home'),TMPDIR:join(isolated.work,'tmp'),LC_ALL:'C',CI:'true'
-   }}),'utf8')});
+  const accepted=await inspectPreparedArtifact(isolated.work);
+  const exchange=await createReadonlySnapshotSupervisor({artifactRoot:isolated.work,scratchRoot:work,expectedDigest:accepted.digest,
+   // Fixed public qualification only: surrounding offline namespace retains
+   // its original responsibility. Production descendant proof is separate.
+   execute:async(snapshot,input)=>Buffer.from(await runInspectionChild(process.execPath,
+    [entry,parentNamespace,String(outerUid)],{cwd:snapshot,input,env:{
+     PATH:'/usr/bin:/bin',HOME:join(snapshot,'home'),TMPDIR:join(snapshot,'tmp'),LC_ALL:'C',CI:'true'
+    }}),'utf8')});
+  const client=createReadonlyWorkerClient({exchange});
   const projected=await client(code,'code');
   requireFixture(projected.sourceSha256===first.sourceSha256&&same(projected.observation,first.observation)&&
    same(projected.structure,first.structure)&&projected.structuralVerification==='PARTIAL');
-  requireFixture((await readFile(join(isolated.work,'inspect','src','pob2-inspect.xml'))).equals(expectedBytes));
+  requireFixture((await inspectPreparedArtifact(isolated.work)).digest===accepted.digest);
  }
  // These are serialized inputs, not evidence that the conditions apply in
  // combat, and a placeholder is not an explicit enemy-level override.
