@@ -6,7 +6,7 @@ import {isDeepStrictEqual as same} from 'node:util';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
 import {decodePob2Import} from './import-build.mjs';
 
-import {GEMLING,validatePublicEndgameCase as validateWireCase} from '../../src/public-endgame-ci-receipt.mjs';
+import {GEMLING,GEMLING_RADIUS_MODES,validatePublicEndgameCase as validateWireCase} from '../../src/public-endgame-ci-receipt.mjs';
 export {GEMLING};
 const fail=()=>{throw Error('POB2_PUBLIC_ENDGAME_REPEAT_MISMATCH');};
 const fixtureFail=()=>{throw Error('POB2_PUBLIC_ENDGAME_FIXTURE_MISMATCH');};
@@ -16,7 +16,7 @@ const expectedIdentity={game:'poe2',level:100,className:'Mercenary',targetVersio
 const catalog={specCount:1,skillSetIds:[1],itemSetIds:[1]};
 const socketPairs=[[32763,3],[60735,1],[61834,2]];
 const jewelRows=[
- [32763,3,'Time-Lost Emerald','RARE','TIME_LOST_EMERALD_VERY_LARGE',[13407,38537,39369],[7,2,10,8]],
+ [32763,3,'Time-Lost Emerald','RARE','TIME_LOST_EMERALD_VERY_LARGE',GEMLING_RADIUS_MODES.map(([id])=>id),[7,2,10,8]],
  [60735,1,'Diamond','UNIQUE','HEART_OF_THE_WELL'],
  [61834,2,'Emerald','RARE']
 ];
@@ -36,6 +36,7 @@ export function preparePublicEndgame(bytes){
   sha256(parsed.xml)===GEMLING.xmlSha256&&d.primaryAscendancy==='Mercenary3'&&
   d.mainGroup===14&&d.skillSet===1&&d.itemSet===1&&d.weaponSet===2&&same(d.setCatalog,catalog)&&
   d.nodes.length===157&&d.nodes.filter(n=>n[1]===1).length===24&&d.nodes.filter(n=>n[1]===2).length===24&&
+  GEMLING_RADIUS_MODES.every(pair=>d.nodes.some(n=>same(n,pair)))&&
   d.masteries.length===0&&same(['Strength','Dexterity','Intelligence'].map(choice=>
    d.attributeChoices.filter(x=>x[1]===choice).length),[3,25,15])&&
   d.groups.length===21&&d.groups.filter(g=>g.provided).length===5&&

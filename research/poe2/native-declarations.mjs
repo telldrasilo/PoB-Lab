@@ -2,6 +2,7 @@
 // Strict, modern native active-build subset. Parse declarations independently
 // of PoB's forgiving loader using the already bounded native XML scanner.
 // This is not validation of every modifier, config, skill part or game rule.
+import {GEMLING,GEMLING_RADIUS_MODES} from '../../src/public-endgame-ci-receipt.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {decodePob2Import} from './import-build.mjs';
 const slots=new Set(['Weapon 1','Weapon 2','Weapon 1 Swap','Weapon 2 Swap','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Ring 3','Belt','Charm 1','Charm 2','Charm 3','Flask 1','Flask 2','Arm 1','Arm 2','Leg 1','Leg 2']);
@@ -241,14 +242,20 @@ export function readNativeIdentityRecord(stdout,kind='actual'){
  return {inventory:wire[0],groups:wire[1],setCatalog:{specCount:catalog[0],skillSetIds:catalog[1],itemSetIds:catalog[2]},attributeChoices:attributes,
   ...(treeJewels.length?{treeJewels}:{})};
 }
-export function verifyNativeDeclarations(expected,observation,structure,native){
+export function verifyNativeDeclarations(expected,observation,structure,native,sourceSha256){
  const treeJewels=checkedJewelRows(native.treeJewels??[]);
  const declaredJewels=expected.treeJewels??[];
  if(!isDeepStrictEqual(treeJewels.map(r=>r.slice(0,2)),declaredJewels)||
   treeJewels.some(([n,i])=>!native.inventory.includes(i)||!structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Socket'&&x.mode===0&&!x.free&&!x.granted)))mismatch('TREE');
+ const fixedGemling=sourceSha256===GEMLING.xmlSha256;
  for(const row of treeJewels){
-  if(row[4]==='TIME_LOST_EMERALD_VERY_LARGE'&&row[5].some(n=>
-   !structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Notable'&&x.mode===0&&!x.free&&!x.granted)))mismatch('TREE');
+  if(row[4]!=='TIME_LOST_EMERALD_VERY_LARGE')continue;
+  const fixedModes=fixedGemling?GEMLING_RADIUS_MODES:null;
+  if(fixedModes&&(row[0]!==32763||row[1]!==3||expected.primaryAscendancy!=='Mercenary3'||
+   expected.weaponSet!==2||!isDeepStrictEqual(row[5],fixedModes.map(([id])=>id))||
+   fixedModes.some(pair=>!expected.nodes.some(n=>isDeepStrictEqual(n,pair)))))mismatch('TREE');
+  if(row[5].some(n=>!structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Notable'&&
+   x.mode===(fixedModes?fixedModes.find(([id])=>id===n)?.[1]:0)&&!x.free&&!x.granted)))mismatch('TREE');
  }
  const c=observation?.context;
  const value=k=>c?.[k]?.status==='OBSERVED'?c[k].value:null;

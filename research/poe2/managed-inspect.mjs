@@ -141,7 +141,7 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
   const observation=verifyInspectionIdentity(prepared.expected,readInspectionRecord(source,kind));
   const structure=readStructureRecord(source,kind);
   const native=readNativeIdentityRecord(source,kind);
-  const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,native);
+  const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,native,sourceSha256);
   const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure,native.treeJewels??[]);
   return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,
    attributeChoices:native.attributeChoices,declaredActiveStructure,

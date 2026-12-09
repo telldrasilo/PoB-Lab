@@ -208,6 +208,27 @@ local function timeLostRules()
     {"^(%d+)%% increased Critical Damage Bonus with Spears$","CritMultiplier",bit.bor(ModFlag.Spear,ModFlag.Hit),5,10},
   }
 end
+-- CalcSetup adds a single positive WeaponSet condition to every modifier
+-- on a weapon-specific node. Common nodes must remain unconditional.
+local function timeLostTagMode(mod)
+  if #mod==0 then return 0 end
+  local tag=mod[1]
+  assert(#mod==1 and type(tag)=="table" and tag.type=="Condition"
+    and tag.var=="WeaponSet2","R2_ITEM_MOD_PARSE")
+  for k in pairs(tag) do assert(k=="type" or k=="var","R2_ITEM_MOD_PARSE") end
+  return 2
+end
+function M.checkTimeLostTagProjection()
+  assert(timeLostTagMode({})==0)
+  assert(timeLostTagMode({{type="Condition",var="WeaponSet2"}})==2)
+  for _,bad in ipairs({
+    {{type="Condition",var="WeaponSet1"}},
+    {{type="Condition",var="WeaponSet2",neg=true}},
+    {{type="Condition",var="WeaponSet2",actor="enemy"}},
+    {{type="Condition",var="WeaponSet2"},{type="Condition",var="Other"}},
+    {{type="Multiplier",var="WeaponSet2"}},{{type="Condition",varList={"WeaponSet2"}}},
+  }) do assert(not pcall(timeLostTagMode,bad),"R2_ITEM_MOD_PARSE") end
+end
 local function verifyTimeLost(b,env,node,item)
   local rules=timeLostRules()
   local rolls=array()
@@ -280,44 +301,68 @@ local function verifyTimeLost(b,env,node,item)
     activeFuncs[rad.func]=true
   end
   local source="Tree:"..node.id
-  local function countMod(mod,counts)
+  -- Narrow extension for the source-reviewed Gemling socket and two exact
+  -- weapon-set-2 notables. The JS verifier also binds it to the original XML
+  -- digest. All other existing radius profiles still require common nodes.
+  local fixedMode2=node.id==32763 and item.id==3 and b.spec.treeVersion=="0_5"
+    and b.spec.curClassName=="Mercenary" and b.characterLevel==100
+    and b.spec.curAscendClass.internalId=="Mercenary3"
+    and b.itemsTab.activeItemSet.useSecondWeaponSet
+  local function counts() return {[0]={0,0,0,0},[2]={0,0,0,0}} end
+  local function countMod(mod,buckets)
     if mod.source~=source then return end
     for i,rule in ipairs(rules) do
       if mod.name==rule[2] and mod.flags==rule[3] then
-        assert(mod.type=="INC" and mod.keywordFlags==0 and mod.value==rolls[i]
-          and #mod==0,"R2_ITEM_MOD_PARSE")
-        counts[i]=counts[i]+1
+        assert(mod.type=="INC" and mod.keywordFlags==0 and mod.value==rolls[i],
+          "R2_ITEM_MOD_PARSE")
+        local mode=timeLostTagMode(mod)
+        assert(mode==0 or fixedMode2,"R2_ITEM_MOD_PARSE")
+        if mode==2 then
+          assert(env.modDB:Flag(nil,"Condition:WeaponSet2")
+            and not env.modDB:Flag(nil,"Condition:WeaponSet1")
+            and env.modDB:EvalMod(mod,nil)==mod.value,"R2_ITEM_CALC_SLOT_SELECTION")
+        end
+        buckets[mode][i]=buckets[mode][i]+1
         return
       end
     end
     assert(false,"R2_ITEM_MOD_PARSE")
   end
   local affected=array()
+  local byMode={[0]=0,[2]=0}
   for nid,n in pairs(env.allocNodes) do
     local isAffected=inRadius[nid] and n.type=="Notable"
+    local mode
     if isAffected then
       local actual=b.spec.allocNodes[nid]
-      -- The target uses common allocation only. Do not silently sum weapon
-      -- set conditions or unsupported scaling/special-node mechanics.
-      assert(actual and actual.type=="Notable" and (actual.allocMode or 0)==0
-        and (n.allocMode or 0)==0 and not actual.ascendancyName and not actual.conqueredBy
-        and not actual.isGrantedPassive and actual.isFreeAllocate==nil
-        and #affected<128,"R2_ITEM_CALC_SLOT_TREE")
+      assert(actual and actual.type=="Notable" and not actual.ascendancyName
+        and not actual.conqueredBy and not actual.isGrantedPassive
+        and actual.isFreeAllocate==nil and #affected<128,"R2_ITEM_CALC_SLOT_TREE")
+      mode=actual.allocMode or 0
+      assert(mode==(n.allocMode or 0) and (mode==0 or
+        (fixedMode2 and mode==2 and (nid==38342 or nid==47514))),"R2_ITEM_CALC_SLOT_TREE")
       affected[#affected+1]=id(nid)
+      byMode[mode]=byMode[mode]+1
     end
     assert(type(n.finalModList)=="table","R2_ITEM_CALC_SLOT_RECORD")
-    local counts={0,0,0,0}
-    for _,mod in ipairs(n.finalModList) do countMod(mod,counts) end
-    for i=1,4 do assert(counts[i]==(isAffected and 1 or 0),"R2_ITEM_BASE_DELTA") end
+    local perNode=counts()
+    for _,mod in ipairs(n.finalModList) do countMod(mod,perNode) end
+    for _,bucket in ipairs({0,2}) do
+      for i=1,4 do
+        assert(perNode[bucket][i]==(isAffected and mode==bucket and 1 or 0),"R2_ITEM_BASE_DELTA")
+      end
+    end
   end
   assert(#affected>0,"R2_ITEM_CALC_SLOT_TREE")
-  -- Display-only unallocated radius nodes must never enter the main DB.
-  -- Source-specific counts prove exactly the allocated notable intersection.
-  local total={0,0,0,0}
+  -- Verify each source-specific count, including the native conditional
+  -- distinction. Display-only unallocated nodes must never enter MAIN.
+  local total=counts()
   for _,mods in pairs(env.modDB.mods) do
     for _,mod in ipairs(mods) do countMod(mod,total) end
   end
-  for i=1,4 do assert(total[i]==#affected,"R2_ITEM_BASE_DELTA") end
+  for _,mode in ipairs({0,2}) do
+    for i=1,4 do assert(total[mode][i]==byMode[mode],"R2_ITEM_BASE_DELTA") end
+  end
   table.sort(affected)
   return affected,rolls
 end

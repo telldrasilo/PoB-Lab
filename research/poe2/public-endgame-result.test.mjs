@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {verifyNativeDeclarations} from './native-declarations.mjs';
 import {preparePublicEndgame,verifyPublicEndgameRepeat,validatePublicEndgameCase,GEMLING} from './public-endgame-result.mjs';
 const bytes=readFileSync(new URL('./fixtures/public/gemling100.pob.txt',import.meta.url));
 const p=preparePublicEndgame(bytes),d=p.declarations;
@@ -14,7 +15,7 @@ function readback(){
  return {game:'poe2',sourceSha256:GEMLING.xmlSha256,declaredActiveStructure:'VERIFIED_NATIVE_ACTIVE_SUBSET',
   structuralVerification:'PARTIAL',game1_0:'UNVERIFIED',setCatalog:structuredClone(d.setCatalog),
   attributeChoices:structuredClone(d.attributeChoices),treeJewelVerification:'SINGLE_TIME_LOST_EMERALD_NUMERIC',
-  treeJewels:[[32763,3,'Time-Lost Emerald','RARE','TIME_LOST_EMERALD_VERY_LARGE',[13407,38537,39369],[7,2,10,8]],
+  treeJewels:[[32763,3,'Time-Lost Emerald','RARE','TIME_LOST_EMERALD_VERY_LARGE',[7847,13407,38342,38537,39369,47514,51707],[7,2,10,8]],
    [60735,1,'Diamond','UNIQUE','HEART_OF_THE_WELL'],[61834,2,'Emerald','RARE']],
   inventory:d.inventory.map(itemId=>({itemId})),
   observation:{game:'poe2',schemaVersion:1,context:Object.fromEntries(Object.entries({
@@ -45,6 +46,25 @@ test('identical complete projected readbacks pass narrowly, not effective scenar
  assert.equal(proof.effectiveGemSupportParity,'NOT_ESTABLISHED');assert.equal(proof.effectiveEquipmentParity,'NOT_ESTABLISHED');
  assert.equal(proof.game1_0,'UNVERIFIED');assert.equal(proof.gui,'NOT_RUN');
  assert.equal(Object.hasOwn(proof,'inventory'),false);assert.equal(Object.hasOwn(proof,'xml'),false);
+});
+test('original native tree accepts the two exact weapon-set notables only with the verified fixed source',()=>{
+ const a=readback(),s=a.structure;
+ const sockets=new Set(d.treeJewels.map(([n])=>n)),radius=new Set(a.treeJewels[0][5]);
+ for(const n of s.tree.allocatedNodes)n.type=sockets.has(n.nodeId)?'Socket':radius.has(n.nodeId)?'Notable':'Normal';
+ for(const g of s.skillGroups)g.slotKind=g.slot===null?'UNBOUND':'CORE';
+ for(const e of s.equipped){e.base='Resolved';e.type='Resolved';}
+ const n={inventory:d.inventory,groups:d.groups.map(g=>[g.provided,g.gems.map(gem=>[gem.gameId,gem.variantId])]),
+  setCatalog:d.setCatalog,attributeChoices:d.attributeChoices,treeJewels:a.treeJewels};
+ const verify=(structure=s,native=n,hash=GEMLING.xmlSha256)=>verifyNativeDeclarations(d,a.observation,structure,native,hash);
+ assert.equal(verify(),'VERIFIED_NATIVE_ACTIVE_SUBSET');
+ assert.throws(()=>verify(s,n,'a'.repeat(64)),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ for(const mutate of [x=>x.tree.allocatedNodes.find(n=>n.nodeId===38342).mode=0,
+  x=>x.tree.allocatedNodes.find(n=>n.nodeId===47514).mode=1,
+  x=>x.tree.allocatedNodes.find(n=>n.nodeId===38342).free=true]){
+  const changed=structuredClone(s);mutate(changed);assert.throws(()=>verify(changed),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ }
+ const old=structuredClone(n);old.treeJewels[0][5]=[13407,38537,39369];
+ assert.throws(()=>verify(s,old),/POB2_IMPORT_STRUCTURE_MISMATCH/);
 });
 test('divergent second run refuses',()=>{
  for(const change of [x=>x.observation.stats.TotalDPS.value++,x=>x.treeJewels[0][5].pop(),

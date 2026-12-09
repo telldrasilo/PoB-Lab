@@ -10,9 +10,13 @@ export const GEMLING=Object.freeze({
  xmlSha256:'38c5338bf478cc44f587726b59a8c39f5e0d462deeb55ac1ebabef6c8eb397c0',
  xmlBytes:49830
 });
+// Pinned native tree.lua geometry, not the differently positioned tree.json.
+// Radius index 4: 1500 * PassiveTreeJewelDistanceMultiplier 1.2.
+// These exact source-reviewed node/mode pairs still require native evidence.
+export const GEMLING_RADIUS_MODES=Object.freeze([[7847,0],[13407,0],[38342,2],[38537,0],[39369,0],[47514,2],[51707,0]].map(Object.freeze));
 const fail=()=>{throw Error('CI_EVIDENCE_INVALID');};
 const jewelRows=[
- [32763,3,'Time-Lost Emerald','RARE','TIME_LOST_EMERALD_VERY_LARGE',[13407,38537,39369],[7,2,10,8]],
+ [32763,3,'Time-Lost Emerald','RARE','TIME_LOST_EMERALD_VERY_LARGE',GEMLING_RADIUS_MODES.map(([id])=>id),[7,2,10,8]],
  [60735,1,'Diamond','UNIQUE','HEART_OF_THE_WELL'],
  [61834,2,'Emerald','RARE']
 ];
