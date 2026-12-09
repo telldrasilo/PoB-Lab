@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Operator-only fixed public campaign qualification. Not an enrolled CI
 // recipe, MCP tool, arbitrary-input endpoint, or owner-build reader.
-import {readFile} from 'node:fs/promises';
+import {readFile,rename} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 import {CAMPAIGN_KEYS,preparePublicCampaign} from './public-campaign-fixture.mjs';
 import {inspectManaged} from './managed-inspect.mjs';
@@ -47,14 +47,21 @@ try{
   const entry=fileURLToPath(new URL('./linux-readonly-worker.mjs',import.meta.url));
   const accepted=await inspectPreparedArtifact(isolated.work);
   const exchange=await createReadonlySnapshotSupervisor({artifactRoot:isolated.work,scratchRoot:work,expectedDigest:accepted.digest,
+   stageSnapshot:async(_artifact,dest)=>rename(environment('worker-staged').work,dest),
    // Fixed public qualification only: surrounding offline namespace retains
    // its original responsibility. Production descendant proof is separate.
    execute:async(snapshot,input)=>Buffer.from(await runInspectionChild(process.execPath,
     [entry,parentNamespace,String(outerUid)],{cwd:snapshot,input,env:{
      PATH:'/usr/bin:/bin',HOME:join(snapshot,'home'),TMPDIR:join(snapshot,'tmp'),LC_ALL:'C',CI:'true'
     }}),'utf8')});
-  const client=createReadonlyWorkerClient({exchange});
-  const projected=await client(code,'code');
+  // Preserve the actual bounded failure category in the fixed test rather
+  // than replacing preparation/verification errors with client quarantine.
+  let supervisorFailure;
+  const client=createReadonlyWorkerClient({exchange:async request=>{
+   try{return await exchange(request);}catch(e){supervisorFailure=e;throw e;}
+  }});
+  let projected;
+  try{projected=await client(code,'code');}catch(e){throw supervisorFailure??e;}
   requireFixture(projected.sourceSha256===first.sourceSha256&&same(projected.observation,first.observation)&&
    same(projected.structure,first.structure)&&projected.structuralVerification==='PARTIAL');
   requireFixture((await inspectPreparedArtifact(isolated.work)).digest===accepted.digest);
@@ -66,6 +73,6 @@ try{
  const component=['TREE','GEM','ITEM','SELECTION','DECLARATION','RECORD'].includes(e?.component)?e.component:null;
  const phase=['ENGINE_PHASE_BOOTSTRAP','ENGINE_PHASE_IMPORT','ENGINE_PHASE_EVIDENCE'].includes(e?.phase)?e.phase:null;
  console.error(JSON.stringify({fixture:fixture?.key??null,result:'FAIL',
-  reason:safeErrors.has(e?.message)?e.message:'POB2_PUBLIC_CHECK_FAILED',component,phase}));
+  reason:safeErrors.has(e?.message)?e.message:e?.message==='POB2_SNAPSHOT_INVALID'?'INSPECT_SOURCE_UNSAFE':'POB2_PUBLIC_CHECK_FAILED',component,phase}));
  process.exitCode=1;
 }

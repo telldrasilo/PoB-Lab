@@ -50,6 +50,12 @@ for fixture in oracle25 mercenary41; do
     cp -- "$cli" "$private/jit/src/luajit"
     cp -- "$work/modules/lua-utf8.so" "$private/modules/lua-utf8.so"
   done
+  # The trusted preparation stage already copies native artifacts outside the
+  # calculation file-size limit. Prepare the additional worker snapshot here
+  # too; the supervisor only adopts it by rename and verifies its full digest.
+  if [[ $fixture == oracle25 ]]; then
+    cp -a -- "$work/$fixture-worker" "$work/$fixture-worker-staged"
+  fi
   rc=0
   (
     ulimit -f 2048

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,readFile,readdir,rm,realpath,link} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,readdir,rm,realpath,link,cp,rename} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {inspectPreparedArtifact,createReadonlySnapshotSupervisor} from './readonly-snapshot-supervisor.mjs';
@@ -60,4 +60,29 @@ test('uncertain close, wrong source or modified engine quarantine and retain pri
    assert.equal((await inspectPreparedArtifact(f.artifactRoot)).digest,f.expectedDigest);
   }finally{await rm(f.root,{recursive:true,force:true});}
  }
+});
+
+test('trusted outer preparation can supply a fresh copy without copying inside the worker file limit',async()=>{
+ const f=await setup();try{
+  const staged=join(f.root,'prepared');
+  await cp(f.artifactRoot,staged,{recursive:true});
+  const call=await createReadonlySnapshotSupervisor({...f,
+   stageSnapshot:async(artifact,dest)=>{assert.equal(artifact,f.artifactRoot);await rename(staged,dest);},
+   execute:async work=>{await stage(work);return ok;}
+  });
+  assert.deepEqual(await call(request),ok);
+  assert.deepEqual(await readdir(f.scratchRoot),[]);
+  assert.equal((await inspectPreparedArtifact(f.artifactRoot)).digest,f.expectedDigest);
+ }finally{await rm(f.root,{recursive:true,force:true});}
+});
+test('outer prepared copy must still match the independently accepted digest',async()=>{
+ const f=await setup();try{
+  const staged=join(f.root,'prepared');await cp(f.artifactRoot,staged,{recursive:true});
+  await writeFile(join(staged,'inspect/src/Launch.lua'),'different');
+  let calls=0;
+  const call=await createReadonlySnapshotSupervisor({...f,stageSnapshot:async(_,dest)=>rename(staged,dest),
+   execute:async()=>{calls++;return ok;}});
+  await assert.rejects(call(request),/POB2_SNAPSHOT_INVALID/);
+  assert.equal(calls,0);assert.deepEqual(await readdir(f.scratchRoot),[]);
+ }finally{await rm(f.root,{recursive:true,force:true});}
 });

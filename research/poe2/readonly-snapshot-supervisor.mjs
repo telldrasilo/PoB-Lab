@@ -86,8 +86,13 @@ async function verifyTracked(root,manifest){
 // execute(snapshot, request) is an internal trusted transport. It may return
 // only after the enclosing process scope is confirmed stopped. If it throws,
 // completion is treated as uncertain, not inferred from error text.
-export async function createReadonlySnapshotSupervisor({artifactRoot,scratchRoot,expectedDigest,execute}={}){
- if(typeof execute!=='function'||typeof expectedDigest!=='string'||!digestPattern.test(expectedDigest))fail();
+// Staging is an internal preparation operation, separate from the restricted
+// calculation process. The default copies a local artifact. A trusted outer
+// supervisor may supply an already prepared fresh copy via a local rename;
+// the exact same staged digest and post-run checks are always mandatory.
+const copySnapshot=(artifact,work)=>cp(artifact,work,{recursive:true,force:false,errorOnExist:true,mode:constants.COPYFILE_FICLONE});
+export async function createReadonlySnapshotSupervisor({artifactRoot,scratchRoot,expectedDigest,execute,stageSnapshot=copySnapshot}={}){
+ if(typeof execute!=='function'||typeof stageSnapshot!=='function'||typeof expectedDigest!=='string'||!digestPattern.test(expectedDigest))fail();
  const artifact=await canonicalDir(artifactRoot),scratch=await canonicalDir(scratchRoot);
  if(isInside(artifact,scratch))fail();
  const manifest=await inspectPreparedArtifact(artifact);
@@ -105,7 +110,7 @@ export async function createReadonlySnapshotSupervisor({artifactRoot,scratchRoot
   try{
    dir=await mkdtemp(join(scratch,'pob2-call-'));
    const work=join(dir,'snapshot');
-   await cp(artifact,work,{recursive:true,force:false,errorOnExist:true,mode:constants.COPYFILE_FICLONE});
+   await stageSnapshot(artifact,work);
    const staged=await inspectPreparedArtifact(work);
    if(staged.digest!==expectedDigest)fail();
    started=true;
