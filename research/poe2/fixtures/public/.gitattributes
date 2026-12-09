@@ -1,2 +1,0 @@
-# Preserve the byte-for-byte published share codes across checkouts.
-*.pob.txt -text

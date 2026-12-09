@@ -1,0 +1,2 @@
+# Preserve exact published PoE2 share-code bytes across checkouts.
+research/poe2/fixtures/public/*.pob.txt -text
