@@ -6,6 +6,10 @@ import {isAbsolute,join} from 'node:path';
 import {CAMPAIGN_KEYS,preparePublicCampaign} from './public-campaign-fixture.mjs';
 import {inspectManaged} from './managed-inspect.mjs';
 import {verifyCandidateProjection} from './check-import-candidate.mjs';
+import {createReadonlyWorkerClient} from './readonly-worker.mjs';
+import {runInspectionChild} from './inspect-process.mjs';
+import {fileURLToPath} from 'node:url';
+import {isDeepStrictEqual as same} from 'node:util';
 const inspectThroughCandidate=(input,environment)=>verifyCandidateProjection(input,(code,format)=>inspectManaged(code,format,environment));
 import {verifyPublicCampaignRepeat} from './public-campaign-result.mjs';
 const [work,parentNamespace,outerUidArg,key,...extra]=process.argv.slice(2);
@@ -35,6 +39,20 @@ try{
  }
  requireFixture((await readFile(path)).equals(bytes));
  const result=verifyPublicCampaignRepeat(prepared,first,second);
+ // One additional fixed public case verifies actual one-shot Node/Lua
+ // process transport. Preserve the existing two full baseline receipts.
+ if(key==='oracle25'){
+  const isolated=environment('worker');
+  const entry=fileURLToPath(new URL('./linux-readonly-worker.mjs',import.meta.url));
+  const client=createReadonlyWorkerClient({exchange:async input=>Buffer.from(await runInspectionChild(process.execPath,
+   [entry,parentNamespace,String(outerUid)],{cwd:isolated.work,input,env:{
+    PATH:'/usr/bin:/bin',HOME:join(isolated.work,'home'),TMPDIR:join(isolated.work,'tmp'),LC_ALL:'C',CI:'true'
+   }}),'utf8')});
+  const projected=await client(code,'code');
+  requireFixture(projected.sourceSha256===first.sourceSha256&&same(projected.observation,first.observation)&&
+   same(projected.structure,first.structure)&&projected.structuralVerification==='PARTIAL');
+  requireFixture((await readFile(join(isolated.work,'inspect','src','pob2-inspect.xml'))).equals(expectedBytes));
+ }
  // These are serialized inputs, not evidence that the conditions apply in
  // combat, and a placeholder is not an explicit enemy-level override.
  console.log(JSON.stringify({...result,declaredScenario}));

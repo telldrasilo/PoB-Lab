@@ -10,13 +10,14 @@ const assertPattern=/^POB2_ENGINE_ASSERT_V1\t(R2_ITEM_FIXTURE|R2_ITEM_MOD_PARSE|
 const componentPattern=/^POB2_ENGINE_COMPONENT_V1\t(TREE|GEM|ITEM|SELECTION|DECLARATION|RECORD)$/;
 const error=(code,phase,diagnostic,component)=>Object.assign(Error(code),
  {phase:phase??null,diagnostic:diagnostic??null},component?{component}:{});
-export function runInspectionChild(executable,args,{cwd,env,timeoutMs=90000,outputLimit=MAX}){
+export function runInspectionChild(executable,args,{cwd,env,timeoutMs=90000,outputLimit=MAX,input=null}){
  if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>90000||
-  !Number.isSafeInteger(outputLimit)||outputLimit<1||outputLimit>MAX)
+  !Number.isSafeInteger(outputLimit)||outputLimit<1||outputLimit>MAX||
+  (input!==null&&(!Buffer.isBuffer(input)||input.length>65536)))
   throw error('INSPECT_INVALID_LIMIT');
  return new Promise((resolve,reject)=>{
   let child;
-  try{child=spawn(executable,args,{cwd,env,shell:false,stdio:['ignore','pipe','pipe']});}
+  try{child=spawn(executable,args,{cwd,env,shell:false,stdio:[input===null?'ignore':'pipe','pipe','pipe']});}
   catch{reject(error('INSPECT_SPAWN_FAILED'));return;}
   let total=0,stdout=[],stderr=[],fault=null,closed=false,settled=false,closeTimer;
   const phase=()=>{
@@ -48,6 +49,10 @@ export function runInspectionChild(executable,args,{cwd,env,timeoutMs=90000,outp
   child.stdout.on('error',()=>stop('INSPECT_STREAM_FAILED'));
   child.stderr.on('error',()=>stop('INSPECT_STREAM_FAILED'));
   child.on('error',()=>stop('INSPECT_SPAWN_FAILED'));
+  if(input!==null){
+   child.stdin.on('error',()=>stop('INSPECT_STREAM_FAILED'));
+   child.stdin.end(input);
+  }
   child.once('close',(code,signal)=>{
    closed=true;
    if(fault){finish(error(fault,phase()));return;}

@@ -68,3 +68,11 @@ test('component is an exact bounded failure-only marker, never raw diagnostics',
  const success=await run("process.stderr.write("+JSON.stringify(phase+marker+'TREE')+");process.stdout.write('ok')");
  assert.equal(success,'ok');
 });
+
+test('fixed worker input uses bounded bytes and EOF; old ignored stdin unchanged',async()=>{
+ const input=Buffer.from('test-only-pob-request');
+ const value=await run("let parts=[];process.stdin.on('data',c=>parts.push(c));process.stdin.on('end',()=>process.stdout.write(Buffer.concat(parts)))",{input});
+ assert.equal(value,input.toString());
+ assert.throws(()=>run('',{input:Buffer.alloc(65537)}),/INSPECT_INVALID_LIMIT/);
+ assert.throws(()=>run('',{input:'not bytes'}),/INSPECT_INVALID_LIMIT/);
+});

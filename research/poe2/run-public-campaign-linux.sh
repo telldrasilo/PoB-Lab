@@ -41,7 +41,9 @@ offline /usr/bin/env "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua
 printf 'POB2_PUBLIC_QUALIFICATION_REVISION %s %s %s %s\n' "$revision" "$pob" "$jit" "$utf"
 failed=0
 for fixture in oracle25 mercenary41; do
-  for trial in first second; do
+  trials=(first second)
+  if [[ $fixture == oracle25 ]]; then trials+=(worker); fi
+  for trial in "${trials[@]}"; do
     private="$work/$fixture-$trial"
     mkdir -p "$private/inspect" "$private/home" "$private/tmp" "$private/jit/src" "$private/modules"
     git -C "$work/pob" archive "$pob" | tar -xf - -C "$private/inspect"
@@ -58,7 +60,7 @@ for fixture in oracle25 mercenary41; do
     printf 'POB2_PUBLIC_CASE_FAILED %s\n' "$fixture" >&2
     failed=1
   fi
-  for trial in first second; do
+  for trial in "${trials[@]}"; do
     private="$work/$fixture-$trial"
     git --git-dir="$work/pob/.git" --work-tree="$private/inspect" diff --quiet HEAD -- || {
       echo 'Public qualification: tracked engine source changed' >&2
