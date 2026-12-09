@@ -151,6 +151,9 @@ if os.getenv("POB2_FIXED_MAIN_SKILL_PROOF")=="1" then
   local proof=diagnostics.guard("GEM",function()
     return dofile(scriptDir.."public-main-skill-proof.lua").capture(build)
   end)
+  diagnostics.guard("ITEM",function()
+    return dofile(scriptDir.."public-effective-equipment.lua").verify(build)
+  end)
   io.write("POB2_FIXED_MAIN_SKILL_V1\t",structure.encode(proof),"\n")
 end
 emit("POB2_INSPECT_V1","POB2_STRUCTURE_V1","POB2_DECLARATIONS_V1","POB2_INVENTORY_V1")
