@@ -65,3 +65,59 @@ test('busy and unconfirmed child quarantine are adapter-local',async()=>{
  await assert.rejects(b(input,'code'),/POB2_ENGINE_QUARANTINED/);assert.equal(count,1);
  const independent=createPoe2ImportAdapter({inspect:async()=>fixture()});assert.equal((await independent(input,'code')).game,'poe2');
 });
+
+import {decodeBuildImport} from '../src/import-build.mjs';
+import {deflateSync} from 'node:zlib';
+import {verifyCandidateProjection} from '../research/poe2/check-import-candidate.mjs';
+const legacyXml='<PathOfBuilding><Build level="87" className="Duelist"/><Tree/><Skills/></PathOfBuilding>';
+const legacyCode=deflateSync(legacyXml).toString('base64url');
+test('fixed native gateway harness exercises real handler without a listener',async()=>{
+ let calls=0;
+ const r=fixture();delete r.structure.raw;
+ assert.deepEqual(await verifyCandidateProjection(input,async(code,format)=>{
+  calls++;assert.equal(code,input);assert.equal(format,'code');return r;
+ }),r);
+ assert.equal(calls,1);
+ const failure=Error('INSPECT_ENGINE_FAILED');
+ await assert.rejects(verifyCandidateProjection(input,async()=>{throw failure;}),e=>e===failure);
+});
+test('PoE2 busy, wrong-game and quarantine leave legacy import and status independent',async()=>{
+ const token='synthetic-cross-game-token-123456';
+ let calls=0,poe1Calls=0,release,entered;
+ const started=new Promise(r=>{entered=r;});
+ const adapter=createPoe2ImportAdapter({inspect:async()=>{
+  calls++;entered();await new Promise(r=>{release=r;});throw Error('INSPECT_CLOSE_UNCONFIRMED');
+ }});
+ // The legacy decoder is real; its numerical executor is deliberately NOT
+ // substituted for native PoE1 acceptance by this contract test.
+ const lab={status:()=>({status:'gateway_ready',can_import:true}),async importBuild(code,format){
+  const parsed=decodeBuildImport(code,format);poe1Calls++;return {game:'poe1',identity:parsed.expected};
+ }};
+ const server=http.createServer(createHandler({lab,token,importsEnabled:true,poe2Import:adapter}));
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const call=async(name,args)=>{
+  const res=await fetch('http://127.0.0.1:'+server.address().port+'/mcp',{method:'POST',
+   headers:{Authorization:'Bearer '+token},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})});
+  const reply=await res.json();return reply.result;
+ };
+ const read=result=>JSON.parse(result.content[0].text);
+ const invoke=args=>call('pob_import_build',args);
+ const legacy={input:legacyCode,format:'code'},modern={input,format:'code',game:'poe2'};
+ try{
+  const before=read(await invoke(legacy));
+  assert.deepEqual(before,{game:'poe1',identity:{level:87,className:'Duelist'}});
+  const wrong=await invoke({...legacy,game:'poe2'});
+  assert.equal(wrong.isError,true);assert.equal(wrong.content[0].text,'INVALID_POB2_IMPORT');assert.equal(calls,0);
+  const wrongBack=await invoke({input,format:'code'});
+  assert.equal(wrongBack.isError,true);assert.equal(wrongBack.content[0].text,'INVALID_POB_IMPORT');
+  const pending=invoke(modern);await started;
+  const busy=await invoke(modern);assert.equal(busy.content[0].text,'POB2_ENGINE_BUSY');
+  assert.deepEqual(read(await invoke({...legacy,game:'poe1'})),before);
+  assert.equal(read(await call('pob_status',{})).can_import,true);
+  release();const refused=await pending;assert.equal(refused.content[0].text,'POB2_ENGINE_QUARANTINED');
+  assert.equal((await invoke(modern)).content[0].text,'POB2_ENGINE_QUARANTINED');
+  assert.deepEqual(read(await invoke(legacy)),before);
+  assert.equal(read(await call('pob_status',{})).can_import,true);
+  assert.equal(calls,1);assert.equal(poe1Calls,3);
+ }finally{release?.();server.closeAllConnections();await new Promise(r=>server.close(r));}
+});
