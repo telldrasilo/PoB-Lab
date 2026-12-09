@@ -13,14 +13,19 @@ local scriptDir = assert(arg[0]:match("^(.*[/\\])"),"R2_SCRIPT_PATH")
 dofile(scriptDir .. "headless-bootstrap.lua")
 local observation = dofile(scriptDir .. "observe-build.lua")
 local structure = dofile(scriptDir .. "observe-structure.lua")
+local diagnostics = dofile(scriptDir .. "import-diagnostics.lua")
 phase("IMPORT")
 local f = assert(io.open("pob2-inspect.xml","rb"),"INVALID_SYNTHETIC_XML")
 local bytes = assert(f:read(5*1024*1024+1),"INVALID_SYNTHETIC_XML")
 assert(f:close())
 assert(#bytes > 0 and #bytes <= 5*1024*1024,"INVALID_SYNTHETIC_XML")
-loadBuildFromXML(bytes,"isolated-inspect")
-assert(main.mode == "BUILD" and not launch.promptMsg and build.targetVersion,
-  "BUILD_NOT_READY: INSPECT_IMPORT")
+local loaded,loadError=pcall(loadBuildFromXML,bytes,"isolated-inspect")
+if not loaded or launch.promptMsg or main.mode ~= "BUILD" or not build.targetVersion then
+  -- A declaration-stage fallback means an unclassified native import
+  -- failure, not proof of a bad XML field or a bad calculation.
+  diagnostics.fail(diagnostics.nativeComponent(launch.promptMsg or loadError) or "DECLARATION")
+end
+phase("EVIDENCE")
 -- The pinned ItemsTab:UpdateSockets derives its UI socket list/inactive
 -- flags from spec.allocNodes. A cold import in TREE view need not draw
 -- ItemsTab, and CalcSetup calls this method only on a granted-node change.
@@ -32,17 +37,20 @@ for _,itemId in pairs(build.spec.jewels) do
 end
 if hasTreeJewel then
   local spec,tab=build.spec,build.itemsTab
-  local before=observation.key(observation.capture(build))
-  local shape=structure.encode(structure.capture(build))
+  local before,shape=diagnostics.guard("RECORD",function()
+    return observation.key(observation.capture(build)),structure.encode(structure.capture(build))
+  end)
   local mainEnv,view=build.calcsTab.mainEnv,build.viewMode
   local jewels,selections,nodes={},{},{}
   for nodeId,itemId in pairs(spec.jewels) do jewels[nodeId]=itemId end
   for nodeId,slot in pairs(tab.sockets) do selections[nodeId]={slot,slot.selItemId} end
   for nodeId,node in pairs(spec.allocNodes) do nodes[nodeId]=node end
-  tab:UpdateSockets()
-  assert(build.spec==spec and build.itemsTab==tab and build.calcsTab.mainEnv==mainEnv
-    and build.viewMode==view and observation.key(observation.capture(build))==before
-    and structure.encode(structure.capture(build))==shape,"R2_MUTATION_RELOAD_MISMATCH")
+  diagnostics.guard("TREE",function() tab:UpdateSockets() end)
+  diagnostics.guard("TREE",function()
+    assert(build.spec==spec and build.itemsTab==tab and build.calcsTab.mainEnv==mainEnv
+      and build.viewMode==view and observation.key(observation.capture(build))==before
+      and structure.encode(structure.capture(build))==shape,"R2_MUTATION_RELOAD_MISMATCH")
+  end)
   for nodeId,itemId in pairs(spec.jewels) do
     assert(jewels[nodeId]==itemId,"R2_MUTATION_RELOAD_MISMATCH")
   end
@@ -74,8 +82,9 @@ assert(not captureMode or (captureMode=="export" and sequenceWire) or
   (captureMode=="inspect" and not wire and not sequenceWire),"R2_UNEXPECTED_FIXTURE")
 local function emit(inspectionMarker,structureMarker,nativeMarker,inventoryMarker,prefix)
   prefix=prefix or ""
-  local snapshot=observation.capture(build)
-  local structuralSnapshot=structure.encode(structure.capture(build))
+  local snapshot,structuralSnapshot=diagnostics.guard("RECORD",function()
+    return observation.capture(build),structure.encode(structure.capture(build))
+  end)
   local ok,native=pcall(structure.nativeIdentity,build)
   if not ok then
     -- Preserve the reviewed bounded diagnostic, never echo an item or path.

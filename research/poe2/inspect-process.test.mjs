@@ -49,3 +49,22 @@ test('concurrent actual children isolate partial failure output from successful 
  assert.deepEqual(outcomes[1],{status:'fulfilled',value:'independent success'});
  assert.equal(await run("process.stdout.write('fresh after parallel failure')"),'fresh after parallel failure');
 });
+
+
+test('component is an exact bounded failure-only marker, never raw diagnostics',async()=>{
+ const failure=lines=>run("process.stderr.write("+JSON.stringify(lines)+");process.exitCode=1");
+ const phase='POB_CI_PHASE ENGINE_PHASE_IMPORT\n',marker='POB2_ENGINE_COMPONENT_V1\t';
+ for(const component of ['TREE','GEM','ITEM','SELECTION','DECLARATION','RECORD']){
+  await assert.rejects(failure(phase+marker+component+'\nprivate text'),e=>
+   e.message==='INSPECT_ENGINE_FAILED'&&e.phase==='ENGINE_PHASE_IMPORT'&&e.component===component&&
+   e.diagnostic===null&&!String(e).includes('private'));
+ }
+ for(const bad of [marker+'TREE\n'+marker+'GEM',marker+'TREE extra',marker+'PRIVATE',
+  'prefix '+marker+'ITEM']){
+  await assert.rejects(failure(phase+bad),e=>e.message==='INSPECT_ENGINE_FAILED'&&e.component===undefined);
+ }
+ await assert.rejects(failure(marker+'TREE'),e=>e.component===undefined);
+ await assert.rejects(failure('POB_CI_PHASE ENGINE_PHASE_BOOTSTRAP\n'+marker+'TREE'),e=>e.component===undefined);
+ const success=await run("process.stderr.write("+JSON.stringify(phase+marker+'TREE')+");process.stdout.write('ok')");
+ assert.equal(success,'ok');
+});

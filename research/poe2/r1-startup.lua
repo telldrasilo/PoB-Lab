@@ -40,6 +40,7 @@ local observation = dofile(scriptDir .. "observe-build.lua")
 local structure = dofile(scriptDir .. "observe-structure.lua")
 structure.checkSelectorProjection()
 observation.checkNumericProjection()
+dofile(scriptDir .. "import-diagnostics.lua").selfCheck()
 local function observedNumber(snapshot, name)
   local field = snapshot.stats[name]
   assert(field and field.status == "OBSERVED" and type(field.value) == "number",
