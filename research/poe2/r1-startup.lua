@@ -912,9 +912,9 @@ if trial=="1" then
   tab:UpdateSockets()
   build.buildFlag=true
   runCallback("OnFrame")
-  local slot=assert(tab.sockets[node.id],"R2_ITEM_READBACK")
+  local slot=assert(tab.sockets[node.id],"R2_ITEM_SLOT")
   assert(spec.allocNodes[node.id]==node and slot.selItemId==0 and #structure.treeJewels(build)==0,
-    "R2_ITEM_READBACK")
+    "R2_ITEM_SLOT")
   local baseline=observation.capture(build)
   local baselineDps=observedNumber(baseline,"TotalDPS")
   local fixtures={
@@ -937,9 +937,10 @@ if trial=="1" then
     runCallback("OnFrame")
     local snapshot=observation.capture(build)
     local jewels=structure.treeJewels(build)
-    assert(#jewels==1 and jewels[1][1]==node.id and jewels[1][2]==item.id and jewels[1][3]=="Sapphire"
-      and jewels[1][4]==rarity and observedNumber(snapshot,"TotalDPS")>baselineDps
-      and observedNumber(snapshot,"Life")==observedNumber(baseline,"Life"),"R2_ITEM_READBACK")
+    assert(#jewels==1 and jewels[1][1]==node.id and jewels[1][2]==item.id,"R2_ITEM_SLOT")
+    assert(jewels[1][3]=="Sapphire" and jewels[1][4]==rarity,"R2_ITEM_IDENTITY")
+    assert(observedNumber(snapshot,"TotalDPS")>baselineDps,"R2_ITEM_BASE_DELTA")
+    assert(observedNumber(snapshot,"Life")==observedNumber(baseline,"Life"),"R2_ITEM_POOL_CONTEXT")
     local key=observation.key(snapshot)
     local shape=structure.encode(structure.capture(build))
     local native=structure.encode(structure.nativeIdentity(build))

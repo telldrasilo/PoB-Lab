@@ -184,43 +184,43 @@ function M.treeJewels(b)
         and not node.sinister and not node.isGrantedPassive and node.isFreeAllocate==nil
         and not node.conqueredBy and active[nodeId] and slot and not slot.inactive
         and slot.nodeId==nodeId and slot.slotName=="Jewel "..nodeId and tab.slots[slot.slotName]==slot
-        and slot.selItemId==itemId and env.allocNodes[nodeId]
-        and item and item.id==itemId and item.base and item.base.type=="Jewel" and item.type=="Jewel"
+        and slot.selItemId==itemId,"R2_ITEM_SLOT")
+      assert(item and item.id==itemId and item.base and item.base.type=="Jewel" and item.type=="Jewel"
         and (item.baseName=="Ruby" or item.baseName=="Emerald" or item.baseName=="Sapphire")
         and (item.rarity=="MAGIC" or item.rarity=="RARE") and not item.base.subType
         and not item.jewelRadiusIndex and not item.clusterJewel and not item.limit
         and not item.corrupted and not item.mirrored and not item.sanctified
-        and tab:IsItemValidForSlot(item,slot.slotName) and env.player.itemList[slot.slotName]==item,
-        "R2_ITEM_READBACK")
+        and tab:IsItemValidForSlot(item,slot.slotName),"R2_ITEM_IDENTITY")
+      assert(env.allocNodes[nodeId] and env.player.itemList[slot.slotName]==item,"R2_ITEM_CALC_SLOT")
       assert(type(item.jewelData)=="table" and type(item.grantedSkills)=="table"
         and #item.grantedSkills==0 and type(item.modList)=="table"
-        and #item.modList>0 and #item.modList<=128,"R2_ITEM_READBACK")
+        and #item.modList>0 and #item.modList<=128,"R2_ITEM_MOD_PARSE")
       for k,v in pairs(item.jewelData) do
-        assert(k=="fromNothingKeystones" and type(v)=="table" and next(v)==nil,"R2_ITEM_READBACK")
+        assert(k=="fromNothingKeystones" and type(v)=="table" and next(v)==nil,"R2_ITEM_MOD_PARSE")
       end
       -- Initial narrow numeric-only, non-corrupted profile. No claim that
       -- this is full item legality or semantic support for every affix.
       for _,key in ipairs({"implicitModLines","enchantModLines","runeModLines","buffModLines","classRequirementModLines"}) do
         local list=item[key]
-        assert(type(list)=="table" and #list==0,"R2_ITEM_READBACK")
+        assert(type(list)=="table" and #list==0,"R2_ITEM_MOD_PARSE")
       end
       assert(type(item.explicitModLines)=="table" and #item.explicitModLines>=1
-        and #item.explicitModLines<=6,"R2_ITEM_READBACK")
+        and #item.explicitModLines<=6,"R2_ITEM_MOD_PARSE")
       for _,line in ipairs(item.explicitModLines) do
         assert(not line.extra and type(line.modList)=="table" and #line.modList>0
-          and not line.variantList,"R2_ITEM_READBACK")
+          and not line.variantList,"R2_ITEM_MOD_PARSE")
       end
       for _,mod in ipairs(item.modList) do
         assert((mod.type=="BASE" or mod.type=="INC" or mod.type=="MORE")
           and type(mod.value)=="number" and mod.value==mod.value and math.abs(mod.value)<math.huge
-          and mod.name~="GrantedPassive","R2_ITEM_READBACK")
+          and mod.name~="GrantedPassive","R2_ITEM_MOD_PARSE")
       end
       seen[nodeId]=itemId;used[itemId]=true
       rows[#rows+1]={id(nodeId),id(itemId),item.baseName,item.rarity}
     end
   end
   for nodeId,slot in pairs(tab.sockets) do
-    if slot.selItemId and slot.selItemId~=0 then assert(seen[nodeId]==slot.selItemId,"R2_ITEM_READBACK") end
+    if slot.selItemId and slot.selItemId~=0 then assert(seen[nodeId]==slot.selItemId,"R2_ITEM_SLOT") end
   end
   table.sort(rows,ascending)
   return rows

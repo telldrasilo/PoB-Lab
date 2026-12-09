@@ -26,7 +26,7 @@ async function recordCandidate(captured){
  }),{flag:'wx',mode:0o600});
 }
 
-const safeCodes=new Set(['POB2_CANDIDATE_INVALID','POB2_CANDIDATE_REIMPORT_MISMATCH','R2_ITEM_FIXTURE','R2_ITEM_MOD_PARSE','R2_ITEM_IDENTITY','R2_ITEM_BASE_DELTA','R2_ITEM_REQUIREMENT','R2_ITEM_REQUIREMENT_UNKNOWN','R2_SCRIPT_PATH','R2_GEM_IDENTITY','POB2_EXPERIMENT_INVALID','POB2_EXPERIMENT_MISMATCH','R2_UNEXPECTED_FIXTURE','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH','R2_GEM_READBACK','R2_ITEM_READBACK','R2_MUTATION_RELOAD_MISMATCH','R2_EXPECTED_REJECTION','INVALID_POB2_IMPORT','INSPECT_ISOLATION_REQUIRED','INSPECT_SOURCE_UNSAFE','INSPECT_SOURCE_CHANGED',
+const safeCodes=new Set(['POB2_CANDIDATE_INVALID','POB2_CANDIDATE_REIMPORT_MISMATCH','R2_ITEM_FIXTURE','R2_ITEM_MOD_PARSE','R2_ITEM_IDENTITY','R2_ITEM_BASE_DELTA','R2_ITEM_SLOT','R2_ITEM_CALC_SLOT','R2_ITEM_POOL_CONTEXT','R2_ITEM_REQUIREMENT','R2_ITEM_REQUIREMENT_UNKNOWN','R2_SCRIPT_PATH','R2_GEM_IDENTITY','POB2_EXPERIMENT_INVALID','POB2_EXPERIMENT_MISMATCH','R2_UNEXPECTED_FIXTURE','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_IMPORT_STRUCTURE_MISMATCH','R2_GEM_READBACK','R2_ITEM_READBACK','R2_MUTATION_RELOAD_MISMATCH','R2_EXPECTED_REJECTION','INVALID_POB2_IMPORT','INSPECT_ISOLATION_REQUIRED','INSPECT_SOURCE_UNSAFE','INSPECT_SOURCE_CHANGED',
  'INSPECT_ENGINE_FAILED','INSPECT_SPAWN_FAILED','INSPECT_TIMEOUT','INSPECT_OUTPUT_LIMIT','INSPECT_CLOSE_UNCONFIRMED',
  'INSPECT_INVALID_UTF8','INSPECT_STREAM_FAILED','SMOKE_RECORD_INVALID','SMOKE_MARKER_COUNT','SMOKE_OUTPUT_LIMIT',
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
@@ -48,7 +48,7 @@ try{
    await writeFile(join(work,fixture+'.xml'),bytes,{flag:'wx',mode:0o600});
    let e;try{await inspectManaged(encode(bytes),'code',{work,parentNamespace,outerUid});}catch(error){e=error;}
    if(!e||!((e.message==='POB2_IMPORT_STRUCTURE_MISMATCH'&&e.component==='TREE')||
-    (e.message==='INSPECT_ENGINE_FAILED'&&e.phase==='ENGINE_PHASE_EVIDENCE'&&e.diagnostic==='R2_ITEM_READBACK'))){
+    (e.message==='INSPECT_ENGINE_FAILED'&&e.phase==='ENGINE_PHASE_EVIDENCE'&&e.diagnostic==='R2_ITEM_SLOT'))){
     if(e)throw e;throw Error('R2_EXPECTED_REJECTION');
    }
   }else{
@@ -60,11 +60,11 @@ try{
    const native=readNativeIdentityRecord(expected,'expected');
    if(result.sourceSha256!==verified.sourceSha256||
     !isDeepStrictEqual(readStructureRecord(expected,'expected'),result.structure)||
-    !isDeepStrictEqual(result.treeJewels,native.treeJewels)||result.treeJewels?.length!==1||
-    !isDeepStrictEqual(result.treeJewels.map(x=>x.slice(0,2)),declared.treeJewels)||
-    result.treeJewels[0][2]!=='Sapphire'||result.treeJewels[0][3]!==(fixture==='jewel-magic'?'MAGIC':'RARE')||
-    result.treeJewelVerification!=='ORDINARY_NUMERIC_ONLY'||result.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET')
-    throw Error('R2_ITEM_READBACK');
+    result.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET')throw Error('R2_MUTATION_RELOAD_MISMATCH');
+   if(!isDeepStrictEqual(result.treeJewels,native.treeJewels)||result.treeJewels?.length!==1||
+    !isDeepStrictEqual(result.treeJewels.map(x=>x.slice(0,2)),declared.treeJewels))throw Error('R2_ITEM_SLOT');
+   if(result.treeJewels[0][2]!=='Sapphire'||result.treeJewels[0][3]!==(fixture==='jewel-magic'?'MAGIC':'RARE')||
+    result.treeJewelVerification!=='ORDINARY_NUMERIC_ONLY')throw Error('R2_ITEM_IDENTITY');
   }
   console.log('POB2_ORDINARY_JEWEL_INSPECTION_PASS '+fixture);
  }else if(fixture.startsWith('attribute-')){
