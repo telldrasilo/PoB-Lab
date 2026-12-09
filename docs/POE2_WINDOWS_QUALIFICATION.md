@@ -13,6 +13,30 @@ Research candidate, not a production import tool or installation. Existing pins,
 - Prepare does not run PoB. Qualify uses Git archives of verified pins, builds matching LuaJIT CLI/DLL/import library via pinned msvcbuild.bat, builds pinned luautf8 with explicit luaopen_utf8 export linked to that import library, never loads unqualified bundled GUI binaries as fallback. Native ABI probe requires Windows/x64 and actual UTF8 module behavior. Source review of pinned LuaJIT and luautf8 is not a Windows compilation result. Native process stdout/deadline/exit and fixed input/source/runtime invariance checked; fresh private scratch per trial. Failed roots retained in the disposable environment, no owner files or persistent build output.
 - Run existing initial synthetic native trials and compare original Linux synthetic baseline; then two independent inspections for each fixed Oracle25, Mercenary41, Gemling100, using existing original preflight, complete native readback and exact accepted projected receipt equality. A platform numerical difference is a failed comparison requiring investigation, not justification for an unexplained tolerance. Original public receipts are retained at full precision. Windows output is a separate local typed record, never the enrolled Linux receipt or a new production MCP schema. Full Windows engine regression, matching GUI, actual 1.0 data, arbitrary imports/mutations, general REIMPORT and LIVE remain separately gated.
 
+## Offline transfer to an existing isolated Windows environment
+
+Keep an already disconnected VM disconnected. A new VM, hosted workflow, persistent CI service, or network reconfiguration is not a prerequisite. One-time use of the environment requires owner approval and confirmation of prerequisites. Do not borrow another project's CI identity or secrets. No VM provisioning, transfer or native execution has occurred.
+
+For an offline target, source preparation and execution are distinct: use an approved separate source-only staging checkout on a connected machine to fetch the exact tested project revision and the three fixed public upstream revisions listed in run-public-windows.ps1. Do not run fetched native code or falsely attest an isolated runtime there. Use the existing operator offline-transfer procedure to copy the clean project and the three clean Git source directories (including .git metadata and exact bytes) into a new, short, writable guest checkout and workspace/poe2-win-qualification/<exact-tested-sha>/sources/{pob,jit,utf}. No owner files or credentials included. Existing Qualify does not require that its Prepare phase ran inside that guest; it verifies the staged HEADs and worktrees. Do not reconnect the guest for Prepare. Use the actual approved revision, not a later documentation-only successor.
+
+Static path inventory at ae89891f432a48390bf790669214f71ddae11d0d and the existing three pins found no case-fold collisions, reserved Windows names, symlinks or gitlinks in the complete trees. Longest PoB2 relative path 108 characters; an example short C:\PoB2Q checkout produces a 237-character deepest tracked fresh-case path in the current layout. Choose a short writable root; no global long-path configuration change required by this observation.
+
+Read-only prerequisite observation in the selected guest (PowerShell 5.1, not an installation):
+
+```powershell
+$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+$installs = @(if (Test-Path -LiteralPath $vswhere) {
+    & $vswhere -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+})
+"MSVC_X64_CANDIDATE=$($installs.Count -gt 0)"
+"ACTIVE_NON_LOOPBACK=$(@([Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() | Where-Object { $_.OperationalStatus -eq 'Up' -and $_.NetworkInterfaceType -ne 'Loopback' }).Count)"
+foreach ($name in @('node.exe','git.exe','tar.exe')) {
+    "$name=$([bool](Get-Command $name -ErrorAction SilentlyContinue))"
+}
+```
+
+The compiler discovery marker is not proof of successful x64 compilation; existing Developer environment and actual ABI/native tests remain required. If no compiler is found, evaluate a reviewed offline build/staging alternative before installing anything.
+
 ## Verification status
 
-Source candidate only, Windows NOT_RUN. Portable Node UNIT and actual existing Linux regression/public receipts verify shared extraction before accepting it. PowerShell source not executed by Linux; actual MSVC/ABI/native Windows and external isolation evidence required before any claim of Windows readiness. Do not install dependencies or expose tools as part of this candidate. Next action after accepted portable regression: owner-approved one-time isolated Windows qualification, then review smallest compatible gateway integration. Do not create a general-purpose CI runner or second permanent service.
+Exact source candidate ae89891f432a48390bf790669214f71ddae11d0d: actual local full native synthetic, both campaign and fixed endgame PASS with exact previous projected baseline equality. [Detailed job evidence](https://github.com/telldrasilo/PoB-Lab/issues/44#issuecomment-7548175238). No new Windows native run; PowerShell/MSVC/ABI/WIN/GUI/LIVE/1.0 remain unverified. Current next action is approved one-time offline Windows qualification, not another unchanged Linux run. After that, review minimal existing-gateway game dispatch proposal and applicable combined regression. No new schema, runtime installation or deployment authorized by this document.
