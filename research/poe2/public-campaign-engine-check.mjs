@@ -5,6 +5,21 @@ import {readFile} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
 import {CAMPAIGN_KEYS,preparePublicCampaign} from './public-campaign-fixture.mjs';
 import {inspectManaged} from './managed-inspect.mjs';
+import {createPoe2ImportAdapter} from './import-adapter.mjs';
+import {isDeepStrictEqual} from 'node:util';
+// Exercise the candidate against the same actual fixed native observation;
+// retain every existing full receipt and independent repeat assertion.
+async function inspectThroughCandidate(input,environment){
+ let native,error;
+ const adapter=createPoe2ImportAdapter({inspect:async(code,format)=>{
+  try{return native=await inspectManaged(code,format,environment);}
+  catch(e){error=e;throw e;}
+ }});
+ let projected;
+ try{projected=await adapter(input,'code');}catch(e){throw error??e;}
+ if(projected.sourceSha256!==native.sourceSha256||!isDeepStrictEqual(projected.observation,native.observation))throw Error('POB2_IMPORT_FAILED');
+ return native;
+}
 import {verifyPublicCampaignRepeat} from './public-campaign-result.mjs';
 const [work,parentNamespace,outerUidArg,key,...extra]=process.argv.slice(2);
 const outerUid=Number(outerUidArg),fixture=CAMPAIGN_KEYS.includes(key)?{key}:null;
@@ -25,8 +40,8 @@ try{
  const bytes=await readFile(path);
  const {code,xml,fixture:prepared,declaredScenario}=preparePublicCampaign(bytes,key);
  const environment=trial=>({work:join(work,fixture.key+'-'+trial),parentNamespace,outerUid});
- const first=await inspectManaged(code,'code',environment('first'));
- const second=await inspectManaged(code,'code',environment('second'));
+ const first=await inspectThroughCandidate(code,environment('first'));
+ const second=await inspectThroughCandidate(code,environment('second'));
  const expectedBytes=Buffer.from(xml,'utf8');
  for(const trial of ['first','second']){
   requireFixture((await readFile(join(environment(trial).work,'inspect','src','pob2-inspect.xml'))).equals(expectedBytes));

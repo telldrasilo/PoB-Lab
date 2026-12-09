@@ -1,0 +1,3 @@
+# PoE2 import candidate (#44)
+
+Owner-approved candidate only. Optional game selector on existing import is advertised only if a trusted internal PoE2 adapter is injected. Startup remains unchanged; legacy omission and explicit poe1 use existing Lab. PoE2 query/changes/path rejected. Strict native decode, independent busy/quarantine, source/identity check and bounded observation only. No production supervisor bound, no persistence or new CI capability. The executor must prove fresh isolated native execution and invariance; tests with injected callbacks are UNIT, not real-engine evidence. Next: native fixture verification through adapter, reviewed runtime supervisor, reconcile PR43, combined regression and separate activation/deployment approval.
