@@ -2,7 +2,7 @@
 // Test-only: exercise the actual MCP handler and native adapter without
 // opening a listener inside the externally isolated qualification runtime.
 // Retain the original native receipt and full baseline assertions.
-import {createPoe2ImportAdapter} from './import-adapter.mjs';
+import {createReadonlyWorker,createReadonlyWorkerClient} from './readonly-worker.mjs';
 import {createHandler} from '../../src/server.mjs';
 import {Readable} from 'node:stream';
 import {isDeepStrictEqual as same} from 'node:util';
@@ -24,11 +24,12 @@ async function request(handler,args){
 }
 export async function verifyCandidateProjection(input,inspect){
  let native,error,calls=0,legacyCalls=0;
- const adapter=createPoe2ImportAdapter({inspect:async(code,format)=>{
+ const worker=createReadonlyWorker({inspect:async(code,format)=>{
   calls++;
   try{return native=await inspect(code,format);}
   catch(e){error=e;throw e;}
  }});
+ const adapter=createReadonlyWorkerClient({exchange:worker});
  const handler=createHandler({token,importsEnabled:true,poe2Import:adapter,
   lab:{importBuild(){legacyCalls++;throw Error('WRONG_ENGINE');}}});
  let projected;

@@ -121,3 +121,45 @@ test('PoE2 busy, wrong-game and quarantine leave legacy import and status indepe
   assert.equal(calls,1);assert.equal(poe1Calls,3);
  }finally{release?.();server.closeAllConnections();await new Promise(r=>server.close(r));}
 });
+
+import {createReadonlyWorker,createReadonlyWorkerClient,encodeWorkerRequest,MAX_WORKER_REQUEST,MAX_WORKER_REPLY} from '../research/poe2/readonly-worker.mjs';
+import {createPreparedLinuxReadonlyWorker} from '../research/poe2/linux-readonly-worker.mjs';
+test('one-shot worker accepts only a bounded typed inspect request and hides native extras',async()=>{
+ let calls=0;
+ const make=()=>createReadonlyWorker({inspect:async()=>{calls++;return fixture();}});
+ const request=encodeWorkerRequest(input,'code'),w=make();
+ const response=JSON.parse((await w(request)).toString('utf8'));
+ assert.equal(response.status,'OK');assert.equal(response.result.game,'poe2');
+ assert.equal(response.result.raw,undefined);assert.equal(response.result.structure.raw,undefined);
+ await assert.rejects(w(request),/POB2_WORKER_PROTOCOL_INVALID/);
+ for(const patch of [{game:'poe1'},{operation:'simulate'},{path:'/tmp/other'},{revision:'a'.repeat(40)},{format:'url'}]){
+  const bad=Buffer.from(JSON.stringify({...JSON.parse(request),...patch}));
+  await assert.rejects(make()(bad),/POB2_WORKER_PROTOCOL_INVALID/);
+ }
+ await assert.rejects(make()(Buffer.alloc(MAX_WORKER_REQUEST+1)),/POB2_WORKER_PROTOCOL_INVALID/);
+ await assert.rejects(make()(Buffer.from([255])),/POB2_WORKER_PROTOCOL_INVALID/);
+ const wrong=JSON.parse(await make()(encodeWorkerRequest(legacyCode,'code')));
+ assert.equal(wrong.error,'INVALID_POB2_IMPORT');assert.equal(calls,1);
+});
+test('worker client revalidates source and refuses unconfirmed replies without another dispatch',async()=>{
+ const real=createReadonlyWorker({inspect:async()=>fixture()});
+ const client=createReadonlyWorkerClient({exchange:real});
+ assert.equal((await client(input,'code')).observation.stats.Life.value,472);
+ for(const reply of [Buffer.alloc(MAX_WORKER_REPLY+1),Buffer.from('bad'),Buffer.from(JSON.stringify({version:1,game:'poe1',status:'OK',result:{}}))]){
+  let calls=0;const a=createReadonlyWorkerClient({exchange:async()=>{calls++;return reply;}});
+  await assert.rejects(a(input,'code'),/POB2_ENGINE_QUARANTINED/);
+  await assert.rejects(a(input,'code'),/POB2_ENGINE_QUARANTINED/);assert.equal(calls,1);
+ }
+ const invalid=createReadonlyWorkerClient({exchange:async bytes=>{
+  const r=JSON.parse(await createReadonlyWorker({inspect:async()=>fixture()})(bytes));
+  r.result.sourceSha256='wrong';return Buffer.from(JSON.stringify(r));
+ }});
+ await assert.rejects(invalid(input,'code'),/POB2_IMPORT_FAILED/);
+ const failed=createReadonlyWorkerClient({exchange:createReadonlyWorker({inspect:async()=>{throw Error('INSPECT_CLOSE_UNCONFIRMED');}})});
+ await assert.rejects(failed(input,'code'),/POB2_ENGINE_QUARANTINED/);
+});
+test('prepared Linux worker without actual isolated snapshot cannot calculate',async()=>{
+ const w=createPreparedLinuxReadonlyWorker({work:'/nonexistent-pob-worker-test',parentNamespace:'net:[1]',outerUid:1});
+ const r=JSON.parse(await w(encodeWorkerRequest(input,'code')));
+ assert.equal(r.status,'ERROR');assert.equal(r.error,'POB2_IMPORT_FAILED');
+});
