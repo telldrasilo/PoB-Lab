@@ -20,7 +20,7 @@ import {createRequestDrain} from './request-drain.mjs';
 const ciTools=[
   {name:'get_ci_status',description:'Read local PoB fixed CI status and enrolled recipes. Does not start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
   {name:'get_ci_result',description:'Read compact result of an exact local PoB CI job by ID.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['job_id'],additionalProperties:false}},
-  {name:'submit_ci_job',description:'Queue one exact revision for an enrolled fixed test recipe (synthetic, opt-in two public campaign fixtures, or opt-in fixed Gemling endgame fixture). Never deploys, accepts build payloads or reads owner builds.',annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},inputSchema:{type:'object',properties:{recipe:{type:'string',enum:CI_RECIPES},revision:{type:'string',pattern:'^[a-f0-9]{40}$'}},required:['recipe','revision'],additionalProperties:false}}
+  {name:'submit_ci_job',description:'Queue an exact revision for an enrolled fixed test recipe. Optional retry_job_id retries a confirmed terminal failure on the same revision. Never deploys, accepts build payloads or reads owner builds.',annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},inputSchema:{type:'object',properties:{recipe:{type:'string',enum:CI_RECIPES},revision:{type:'string',pattern:'^[a-f0-9]{40}$'},retry_job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['recipe','revision'],additionalProperties:false}}
 ];
 
 export const tools=[
@@ -130,7 +130,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       const {name}=msg.params, args=msg.params.arguments??{};
       if(!activeTools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
       if(name==='submit_ci_job'){
-        if(!noExtra(args,['recipe','revision'])||!CI_RECIPES.includes(args.recipe)||!validRevision(args.revision))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+        if(!noExtra(args,['recipe','revision','retry_job_id'])||!CI_RECIPES.includes(args.recipe)||!validRevision(args.revision)||(Object.hasOwn(args,'retry_job_id')&&!validJobId(args.retry_job_id)))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='get_ci_result'){
         if(!noExtra(args,['job_id'])||!validJobId(args.job_id))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_status'||name==='pob_list_builds'||name==='get_ci_status'){

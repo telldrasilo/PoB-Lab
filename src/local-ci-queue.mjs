@@ -39,10 +39,21 @@ export function createCiService({db,adapters,now=Date.now,admissionOpen=()=>true
       submitted INTEGER NOT NULL, claimed INTEGER, finished INTEGER, reason TEXT, evidence TEXT,
       UNIQUE(recipe,revision));
     CREATE UNIQUE INDEX IF NOT EXISTS pob_ci_single_slot ON pob_ci_jobs((1)) WHERE state IN ('QUEUED','CLAIMED','UNVERIFIED');`);
+  db.exec("CREATE TABLE IF NOT EXISTS pob_ci_attempt_history(sequence INTEGER PRIMARY KEY, job_id TEXT NOT NULL, next_job_id TEXT NOT NULL, receipt TEXT NOT NULL); CREATE INDEX IF NOT EXISTS pob_ci_attempt_history_job ON pob_ci_attempt_history(job_id,sequence)");
   const tx=fn=>{db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}};
   const byId=id=>db.prepare('SELECT * FROM pob_ci_jobs WHERE id=?').get(id);
   const busy=()=>db.prepare("SELECT * FROM pob_ci_jobs WHERE state IN ('QUEUED','CLAIMED','UNVERIFIED')").get();
   const project=r=>({job_id:r.id,recipe:r.recipe,revision:r.revision,state:r.state,reason:r.reason,submitted_utc_ms:r.submitted,claimed_utc_ms:r.claimed,finished_utc_ms:r.finished,...(r.evidence?{evidence:JSON.parse(r.evidence)}:{}),live:'NOT_RUN'});
+  // Additive history; preserve existing current-job table and single slot.
+  const archive=(r,next)=>db.prepare("INSERT INTO pob_ci_attempt_history(job_id,next_job_id,receipt) VALUES(?,?,?)").run(r.id,next,JSON.stringify(project(r)));
+  const history=id=>db.prepare("SELECT receipt,next_job_id FROM pob_ci_attempt_history WHERE job_id=? ORDER BY sequence DESC LIMIT 3").all(id);
+  const scope=recipe=>recipe===PUBLIC_ENDGAME_RECIPE?'LOCAL_FIXED_PUBLIC_ENDGAME_ONLY':recipe===PUBLIC_CAMPAIGN_RECIPE?'LOCAL_FIXED_PUBLIC_CAMPAIGN_ONLY':'LOCAL_SYNTHETIC_CI_ONLY';
+  function retryable(r){
+    if(r?.state!=='FAIL'||!Number.isSafeInteger(r.finished)||r.finished<0||!r.evidence)return false;
+    const e=JSON.parse(r.evidence);
+    return e.state==='FAIL'&&((r.reason==='NOT_DISPATCHED'&&e.stage==='preflight'&&e.dispatched===false)||
+      (r.reason==='PROCESS_FAILED'&&Number.isInteger(e.exitCode)&&e.exitCode>0&&![124,137].includes(e.exitCode)&&['fetch','revision','unit','engine','public-complete','endgame-complete'].includes(e.stage)));
+  }
   let running=null;
   function kick(){
     if(running)return;
@@ -62,17 +73,27 @@ export function createCiService({db,adapters,now=Date.now,admissionOpen=()=>true
   kick();
   return {
     submit(args){
-      if(!exact(args,'recipe,revision')||!CI_RECIPES.includes(args.recipe)||!validRevision(args.revision))return refused('REQUEST_SCHEMA');
+      const explicit=exact(args,'recipe,retry_job_id,revision');
+      if((!explicit&&!exact(args,'recipe,revision'))||!CI_RECIPES.includes(args.recipe)||!validRevision(args.revision)||(explicit&&!validJobId(args.retry_job_id)))return refused('REQUEST_SCHEMA');
       const result=tx(()=>{
         if(!isOpen())return refused('ADMISSION_CLOSED');
         const old=db.prepare('SELECT * FROM pob_ci_jobs WHERE recipe=? AND revision=?').get(args.recipe,args.revision);
-        if(old&&!(old.state==='FAIL'&&old.reason==='NOT_DISPATCHED'))return {status:'EXISTS',job:project(old)};
+        if(explicit){
+          if(!old)return refused('RETRY_TARGET_CHANGED');
+          if(old.id!==args.retry_job_id){
+            const prior=history(args.retry_job_id)[0];
+            if(prior){const v=JSON.parse(prior.receipt);if(v.recipe===args.recipe&&v.revision===args.revision)return {status:'EXISTS',job:project(old)};}
+            return refused('RETRY_TARGET_CHANGED');
+          }
+          if(!retryable(old))return refused('RETRY_NOT_TERMINAL_FAILURE');
+        }else if(old&&!(retryable(old)&&old.reason==='NOT_DISPATCHED'))return {status:'EXISTS',job:project(old)};
         if(typeof adapters[args.recipe]!=='function')return refused('RECIPE_NOT_ENROLLED');
-        if(busy())return refused('BUSY_OR_RECOVERY');
+        if(busy()||running)return refused('BUSY_OR_RECOVERY');
         if(old){
-          // Explicit retry is allowed only when the previous adapter never dispatched.
-          db.prepare("UPDATE pob_ci_jobs SET state='QUEUED',claimed=NULL,finished=NULL,reason=NULL,evidence=NULL WHERE id=?").run(old.id);
-          return {status:'QUEUED',job:project(byId(old.id))};
+          const id=explicit?randomUUID():old.id;
+          archive(old,id);
+          db.prepare("UPDATE pob_ci_jobs SET id=?,state='QUEUED',submitted=?,claimed=NULL,finished=NULL,reason=NULL,evidence=NULL WHERE id=?").run(id,now(),old.id);
+          return {status:'QUEUED',job:project(byId(id))};
         }
         const id=randomUUID();
         db.prepare("INSERT INTO pob_ci_jobs(id,recipe,revision,state,submitted) VALUES(?,?,?,'QUEUED',?)").run(id,args.recipe,args.revision,now());
@@ -82,7 +103,15 @@ export function createCiService({db,adapters,now=Date.now,admissionOpen=()=>true
       return result;
     },
     status(){const r=busy();return {status:'OK',queued:r?.state==='QUEUED'?1:0,active:r&&r.state!=='QUEUED'?project(r):null,recovery_or_busy:!!r,scope:[PUBLIC_CAMPAIGN_RECIPE,PUBLIC_ENDGAME_RECIPE].some(k=>typeof adapters[k]==='function')?'LOCAL_FIXED_CI_ONLY':'LOCAL_SYNTHETIC_CI_ONLY',recipes:CI_RECIPES.filter(x=>typeof adapters[x]==='function')};},
-    result(id){if(!validJobId(id))return refused('REQUEST_SCHEMA');const r=byId(id);return r?{status:'OK',job:project(r),scope:r.recipe===PUBLIC_ENDGAME_RECIPE?'LOCAL_FIXED_PUBLIC_ENDGAME_ONLY':r.recipe===PUBLIC_CAMPAIGN_RECIPE?'LOCAL_FIXED_PUBLIC_CAMPAIGN_ONLY':'LOCAL_SYNTHETIC_CI_ONLY'}:{status:'NOT_FOUND'};},
+    result(id){
+      if(!validJobId(id))return refused('REQUEST_SCHEMA');
+      const r=byId(id),past=history(id);
+      if(r)return {status:'OK',job:project(r),scope:scope(r.recipe),...(past.length?{previous_attempts:past.map(x=>JSON.parse(x.receipt))}:{})};
+      if(!past.length)return {status:'NOT_FOUND'};
+      const job=JSON.parse(past[0].receipt);
+      return {status:'OK',job,scope:scope(job.recipe),superseded_by:past[0].next_job_id,
+        ...(past.length>1?{previous_attempts:past.slice(1).map(x=>JSON.parse(x.receipt))}:{})};
+    },
     idle:()=>running??Promise.resolve()
   };
 }

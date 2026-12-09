@@ -32,6 +32,12 @@ test('authenticated local CI is opt-in; strict arguments and existing tools reta
   await ci.idle();
   const status=JSON.parse((await call('tools/call',{name:'get_ci_result',arguments:{job_id:submitted.job.job_id}})).body.result.content[0].text);
   assert.equal(status.job.state,'FAIL');assert.equal(status.job.evidence.stage,'unit');
+  assert.equal((await call('tools/call',{name:'submit_ci_job',arguments:{recipe:'linux-offline',revision,retry_job_id:'invalid'}})).body.error.code,-32602);
+  const retry=JSON.parse((await call('tools/call',{name:'submit_ci_job',arguments:{recipe:'linux-offline',revision,retry_job_id:submitted.job.job_id}})).body.result.content[0].text);
+  assert.equal(retry.status,'QUEUED');assert.notEqual(retry.job.job_id,submitted.job.job_id);
+  await ci.idle();
+  const archived=JSON.parse((await call('tools/call',{name:'get_ci_result',arguments:{job_id:submitted.job.job_id}})).body.result.content[0].text);
+  assert.equal(archived.job.state,'FAIL');assert.equal(archived.superseded_by,retry.job.job_id);
   const base=http.createServer(createHandler({lab:{},token}));
   await new Promise(r=>base.listen(0,'127.0.0.1',r));
   t.after(()=>{base.closeAllConnections();base.close();});

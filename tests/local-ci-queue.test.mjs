@@ -40,5 +40,45 @@ test('restart resumes only an unclaimed queued record exactly once',async()=>{
 });
 
 test('preflight refusal does not lock queue; only explicit retry of undelivered job',async()=>{
- const db=new DatabaseSync(':memory:');try{let calls=0;const svc=createCiService({db,adapters:{'linux-offline':async rev=>{if(++calls===1)throw new CiNotDispatched('private');return pass(rev);}}});const job=svc.submit(request()).job;await svc.idle();const failed=svc.result(job.job_id).job;assert.equal(failed.reason,'NOT_DISPATCHED');assert.equal(failed.evidence.dispatched,false);assert.equal(failed.evidence.diagnostic,'CI_PREFLIGHT_FAILED');assert.equal(svc.status().recovery_or_busy,false);assert.equal(calls,1);assert.ok(!JSON.stringify(failed).includes('private'));const retry=svc.submit(request());assert.equal(retry.status,'QUEUED');assert.equal(retry.job.job_id,job.job_id);await svc.idle();assert.equal(svc.result(job.job_id).job.state,'PASS');assert.equal(svc.submit(request()).status,'EXISTS');assert.equal(calls,2);}finally{db.close();}
+ const db=new DatabaseSync(':memory:');try{let calls=0;const svc=createCiService({db,adapters:{'linux-offline':async rev=>{if(++calls===1)throw new CiNotDispatched('private');return pass(rev);}}});const job=svc.submit(request()).job;await svc.idle();const failed=svc.result(job.job_id).job;assert.equal(failed.reason,'NOT_DISPATCHED');assert.equal(failed.evidence.dispatched,false);assert.equal(failed.evidence.diagnostic,'CI_PREFLIGHT_FAILED');assert.equal(svc.status().recovery_or_busy,false);assert.equal(calls,1);assert.ok(!JSON.stringify(failed).includes('private'));const retry=svc.submit(request());assert.equal(retry.status,'QUEUED');assert.equal(retry.job.job_id,job.job_id);await svc.idle();assert.equal(svc.result(job.job_id).job.state,'PASS');assert.equal(svc.submit(request()).status,'EXISTS');assert.equal(svc.result(job.job_id).previous_attempts[0].reason,'NOT_DISPATCHED');assert.equal(calls,2);}finally{db.close();}
+});
+
+test('confirmed terminal failure retry preserves old receipt and is idempotent across restart',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'pob-ci-retry-')),path=join(dir,'ci.sqlite');let db;
+ try{
+  let calls=0;db=new DatabaseSync(path);
+  const adapters={'linux-offline':async rev=>++calls===1?'POB_CI_RESULT\t'+rev+'\tunit\t1':pass(rev)};
+  let svc=createCiService({db,adapters});const first=svc.submit(request()).job;await svc.idle();
+  const failed=svc.result(first.job_id).job;assert.equal(failed.state,'FAIL');
+  assert.equal(svc.submit(request()).status,'EXISTS');
+  assert.equal(svc.submit({...request(other),retry_job_id:first.job_id}).reason,'RETRY_TARGET_CHANGED');
+  const second=svc.submit({...request(),retry_job_id:first.job_id});
+  assert.equal(second.status,'QUEUED');assert.notEqual(second.job.job_id,first.job_id);
+  assert.equal(svc.submit({...request(),retry_job_id:first.job_id}).job.job_id,second.job.job_id);
+  await svc.idle();assert.deepEqual(svc.result(first.job_id).job,failed);
+  assert.equal(svc.result(first.job_id).superseded_by,second.job.job_id);
+  assert.equal(svc.result(second.job.job_id).job.state,'PASS');
+  assert.equal(svc.submit({...request(),retry_job_id:second.job.job_id}).reason,'RETRY_NOT_TERMINAL_FAILURE');
+  db.close();db=new DatabaseSync(path);svc=createCiService({db,adapters});
+  assert.deepEqual(svc.result(first.job_id).job,failed);assert.equal(svc.result(second.job.job_id).job.state,'PASS');assert.equal(calls,2);
+ }finally{db?.close();rmSync(dir,{recursive:true,force:true});}
+});
+test('uncertain execution remains blocked and cannot be retried',async()=>{
+ const db=new DatabaseSync(':memory:');try{
+  let calls=0;const svc=createCiService({db,adapters:{'linux-offline':async()=>{calls++;throw Error('transport');}}});
+  const first=svc.submit(request()).job;await svc.idle();
+  assert.equal(svc.result(first.job_id).job.state,'UNVERIFIED');
+  assert.equal(svc.submit({...request(),retry_job_id:first.job_id}).reason,'RETRY_NOT_TERMINAL_FAILURE');
+  assert.equal(svc.submit(request(other)).reason,'BUSY_OR_RECOVERY');assert.equal(calls,1);
+ }finally{db.close();}
+});
+test('retry respects closed admission and active job',async()=>{
+ const db=new DatabaseSync(':memory:');try{
+  let open=true,finish,calls=0;const svc=createCiService({db,admissionOpen:()=>open,adapters:{'linux-offline':async rev=>{
+   calls++;if(rev===other)return new Promise(r=>{finish=r;});return 'POB_CI_RESULT\t'+rev+'\tunit\t1';}}});
+  const first=svc.submit(request()).job;await svc.idle();open=false;
+  assert.equal(svc.submit({...request(),retry_job_id:first.job_id}).reason,'ADMISSION_CLOSED');open=true;
+  svc.submit(request(other));await tick();
+  assert.equal(svc.submit({...request(),retry_job_id:first.job_id}).reason,'BUSY_OR_RECOVERY');finish(pass(other));await svc.idle();assert.equal(calls,2);
+ }finally{db.close();}
 });
