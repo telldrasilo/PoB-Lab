@@ -23,13 +23,41 @@ JOB = "51ba3db8-dd42-4fb9-9040-b58ed72c507a"
 REVISION = "73d69db4a7cfc6b252a8388175469c2150f15e2b"
 TARGETS = (131299, 132876)
 UID = 1001
-JOB_TMP = "/tmp/tmp.X1jZhtRVvq/tmp/pob2-sandbox-test-"
+# Owner's read-only diagnostic at 5a37a419 identified both still-live scopes.
+# /tmp is a separate tmpfs: mountinfo roots are filesystem-relative and use
+# //deleted for these unlinked bind roots. This is exact incident evidence,
+# not general host-path normalization or an alternate admission backend.
+JOB_MOUNT_ROOT = "/tmp.X1jZhtRVvq/tmp/pob2-sandbox-test-"
+TMP_MOUNT = ("/", "0:43", "tmpfs")
+OBSERVED_TARGETS = {
+    131299: {"startTicks": "3707112", "pidNamespace": "pid:[4026532155]",
+             "netNamespace": "net:[4026532263]", "fixture": "M4bOjx"},
+    132876: {"startTicks": "3707731", "pidNamespace": "pid:[4026532321]",
+             "netNamespace": "net:[4026532323]", "fixture": "LtQ3Yu"},
+}
 WORKER = "/project/research/poe2/linux-readonly-worker.mjs"
 MAX_LOG = 16777216
 
 
 def refuse():
     raise RuntimeError("POB_CI_INCIDENT_SCOPE_REVIEW")
+
+
+def failure_detail(error):
+    # Useful evidence from this attempt, without exception messages, paths,
+    # local variables or a claim about whether a signal was already sent.
+    allowed = {"RuntimeError", "OSError", "PermissionError", "FileNotFoundError",
+               "ProcessLookupError", "BlockingIOError", "ValueError", "UnicodeDecodeError"}
+    kind, number = type(error).__name__, getattr(error, "errno", None)
+    detail = {"result": "POB_CI_INCIDENT_SCOPE_REVIEW", "class": kind if kind in allowed else "Exception",
+              "errno": number if type(number) is int and 0 < number < 4096 else None, "frames": []}
+    trace = error.__traceback__
+    while trace is not None and len(detail["frames"]) < 8:
+        code = trace.tb_frame.f_code
+        if code.co_filename == __file__ and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,63}", code.co_name):
+            detail["frames"].append({"function": code.co_name, "line": trace.tb_lineno})
+        trace = trace.tb_next
+    return detail
 
 
 def read_bounded(path, maximum):
@@ -44,7 +72,26 @@ def status_fields(raw):
     return dict(line.split(":", 1) for line in raw.splitlines() if ":" in line)
 
 
+def selected_mounts(raw, selected):
+    mounts = {}
+    for line in raw.decode("ascii").splitlines():
+        parts = line.split()
+        if len(parts) > 4 and parts[4] in selected:
+            if parts[4] in mounts or len(parts) < 10 or parts.count("-") != 1:
+                refuse()
+            separator = parts.index("-")
+            if separator < 6 or len(parts) != separator + 4:
+                refuse()
+            mounts[parts[4]] = (parts[3], parts[2], parts[separator + 1])
+    if set(mounts) != set(selected):
+        refuse()
+    return mounts
+
+
 def process_identity(pid):
+    observed = OBSERVED_TARGETS.get(pid)
+    if observed is None:
+        refuse()
     prefix = "/proc/" + str(pid)
     values = status_fields(read_bounded(prefix + "/status", 16384).decode("ascii"))
     if values.get("Uid", "").split() != [str(UID)] * 4:
@@ -59,25 +106,19 @@ def process_identity(pid):
         refuse()
     raw_stat = read_bounded(prefix + "/stat", 8192).decode("ascii")
     fields = raw_stat[raw_stat.rfind(")") + 2:].split()
-    if len(fields) < 20 or fields[0] in ("Z", "X") or not re.fullmatch(r"[0-9]+", fields[19]):
+    if len(fields) < 20 or fields[0] in ("Z", "X") or fields[19] != observed["startTicks"]:
         refuse()
     namespace = os.readlink(prefix + "/ns/pid")
-    if not re.fullmatch(r"pid:\[[0-9]+\]", namespace) or namespace == os.readlink("/proc/self/ns/pid"):
+    if namespace != observed["pidNamespace"] or namespace == os.readlink("/proc/self/ns/pid") or \
+            os.readlink(prefix + "/ns/net") != observed["netNamespace"]:
         refuse()
-    # The original dispatcher removed its disposable paths on exit. Bind
-    # mount roots still identify the exact failed job, without reading XML.
-    mounts = {}
-    for line in read_bounded(prefix + "/mountinfo", 131072).decode("ascii").splitlines():
-        parts = line.split()
-        if len(parts) > 6 and parts[4] in ("/project", "/work"):
-            if parts[4] in mounts:
-                refuse()
-            mounts[parts[4]] = parts[3]
-    project, work = mounts.get("/project", ""), mounts.get("/work", "")
-    # Linux can render an unlinked mount root with an escaped deleted suffix.
-    suffix = r"(?:\\040\(deleted\))?"
-    project_match = re.fullmatch(re.escape(JOB_TMP) + r"([A-Za-z0-9_-]{1,64})/code" + suffix, project)
-    if not project_match or not re.fullmatch(re.escape(JOB_TMP + project_match.group(1)) + r"/snapshot" + suffix, work):
+    host_mount = selected_mounts(read_bounded("/proc/self/mountinfo", 131072), {"/tmp"})
+    if host_mount["/tmp"] != TMP_MOUNT:
+        refuse()
+    mounts = selected_mounts(read_bounded(prefix + "/mountinfo", 131072), {"/project", "/work"})
+    fixture = JOB_MOUNT_ROOT + observed["fixture"]
+    if mounts["/project"] != (fixture + "/code//deleted", TMP_MOUNT[1], TMP_MOUNT[2]) or \
+            mounts["/work"] != (fixture + "/snapshot//deleted", TMP_MOUNT[1], TMP_MOUNT[2]):
         refuse()
     return {"pid": pid, "startTicks": fields[19], "pidNamespace": namespace, "nspid": 1}
 
@@ -230,6 +271,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
-        print("POB_CI_INCIDENT_SCOPE_REVIEW: no completion receipt; preserve the CI quarantine", file=sys.stderr)
+    except Exception as error:
+        print(json.dumps(failure_detail(error), separators=(",", ":")), file=sys.stderr, flush=True)
         sys.exit(1)

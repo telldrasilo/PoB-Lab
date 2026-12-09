@@ -21,7 +21,9 @@ REVISION = "73d69db4a7cfc6b252a8388175469c2150f15e2b"
 TARGETS = (131299, 132876)
 UID = 1001
 WORKER = b"/project/research/poe2/linux-readonly-worker.mjs"
-EXPECTED_SHA256 = "b42f493482e276f45cc4a3682f597f7e417bd695abd73919f106c8d44b9740e4"
+# The corrected helper for the same two owner-observed incident scopes.
+# Historical original-helper diagnosis remains pinned at commit 5a37a419.
+EXPECTED_SHA256 = "840c1662896b1b32dabe155b3a2f1dbef955b86e3a2c277b5861e09c5e416ca8"
 HELPER_NAME = "<pob-ci-stop-51ba3db8>"
 MAX_OUTPUT = 16384
 
