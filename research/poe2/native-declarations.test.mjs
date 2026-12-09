@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {deflateSync} from 'node:zlib';
 import {decodeNativeDeclarations,verifyNativeDeclarations,readNativeIdentityRecord} from './native-declarations.mjs';
 import {makeNativeNegative} from './native-negative-fixtures.mjs';
+import {verifyInventory} from './structure-result.mjs';
 const xml='<PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1" ascendancyInternalId="" secondaryAscendClassId="0" nodes="54447,4739"><WeaponSet2 nodes="4739"/><Sockets/><Overrides><AttributeOverride strNodes="" dexNodes="" intNodes=""/></Overrides></Spec></Tree><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="nil"><Gem skillId="SparkPlayer" gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark" level="2" quality="0" enabled="true"/></Skill></SkillSet></Skills><Items activeItemSet="1" useSecondWeaponSet="false"><Item id="1">synthetic item</Item><Item id="2">synthetic unequipped item</Item><ItemSet id="1" useSecondWeaponSet="false"><Slot name="Amulet" itemId="1"/><Slot name="Ring 1" itemId="0"/></ItemSet></Items></PathOfBuilding2>';
 const parsed=()=>decodeNativeDeclarations(xml,'xml').declarations;
 const native={inventory:[1,2],groups:[[false,[['Metadata/Items/Gems/SkillGemSpark','Spark']]]],
@@ -139,4 +140,45 @@ test('native attribute choices are explicit, scoped, unique and independently re
   selected.replace('</Overrides>','<AttributeOverride strNodes="" dexNodes="" intNodes=""/></Overrides>')]){
   assert.throws(()=>decodeNativeDeclarations(bad,'xml'),/POB2_NATIVE_STRUCTURE_UNSUPPORTED/);
  }
+});
+
+
+test('ordinary tree jewel declarations need unique active allocated sockets and distinct inventory',()=>{
+ const withJewel=xml.replace('54447,4739','54447,4739,55555').replace('<Sockets/>','<Sockets><Socket nodeId="55555" itemId="2"/></Sockets>');
+ const e=decodeNativeDeclarations(withJewel,'xml').declarations;
+ assert.deepEqual(e.treeJewels,[[55555,2]]);
+ assert.deepEqual(decodeNativeDeclarations(deflateSync(withJewel).toString('base64url'),'code').declarations,e);
+ for(const bad of [
+  withJewel.replace('nodeId="55555"','nodeId="99999"'),
+  withJewel.replace('itemId="2"/>','itemId="99"/>'),
+  withJewel.replace('itemId="2"/>','itemId="0"/>'),
+  withJewel.replace('itemId="2"/>','itemId="1"/>'),
+  withJewel.replace('nodes="4739"','nodes="4739,55555"'),
+  withJewel.replace('</Sockets>','<Socket nodeId="55555" itemId="2"/></Sockets>'),
+  withJewel.replace('</Sockets>','<Socket nodeId="54447" itemId="2"/></Sockets>'),
+  withJewel.replace('</Sockets>','</Sockets><Sockets/>'),
+  withJewel.replace('<Socket nodeId="55555" itemId="2"/>','<Socket nodeId="55555" itemId="2"><Unexpected/></Socket>')
+ ])assert.throws(()=>decodeNativeDeclarations(bad,'xml'),/POB2_NATIVE_STRUCTURE_UNSUPPORTED/);
+ const s=structuredClone(structure);
+ s.tree.allocatedNodes.push({nodeId:55555,mode:0,type:'Socket',free:false,granted:false});
+ s.omittedOccupiedSlots=1;
+ const n={...native,treeJewels:[[55555,2,'Sapphire','MAGIC']]};
+ const marker='POB2_DECLARATIONS_V1\t';
+ assert.deepEqual(readNativeIdentityRecord(marker+JSON.stringify([n.inventory,n.groups,[1,[1],[1]],[],n.treeJewels])),n);
+ assert.equal(verifyNativeDeclarations(e,observation,s,n),'VERIFIED_NATIVE_ACTIVE_SUBSET');
+ for(const change of [
+  (s,n)=>delete n.treeJewels,(s,n)=>n.treeJewels[0][1]=1,
+  (s,n)=>n.treeJewels[0][2]='Time-Lost Sapphire',(s,n)=>n.treeJewels[0][3]='UNIQUE',
+  (s,n)=>s.tree.allocatedNodes.at(-1).type='Normal',
+  (s,n)=>s.tree.allocatedNodes.at(-1).free=true,(s,n)=>s.omittedOccupiedSlots=2
+ ]){
+  const actual=structuredClone(s),observed=structuredClone(n);change(actual,observed);
+  assert.throws(()=>verifyNativeDeclarations(e,observation,actual,observed),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ }
+ const item={itemId:2,base:'Sapphire',type:'Jewel',rarity:'MAGIC',quality:null,requirements:{}};
+ const inv=[{...s.equipped[0]},item];delete inv[0].slot;
+ assert.deepEqual(verifyInventory(inv,[1,2],s,n.treeJewels),inv);
+ assert.throws(()=>verifyInventory([inv[0],{...item,type:'Amulet'}],[1,2],s,n.treeJewels),/R2_ITEM_READBACK/);
+ for(const rows of [[],[[55555,2,'Sapphire','UNIQUE']],[[55555,2,'Sapphire','MAGIC'],[55556,2,'Ruby','RARE']]])
+  assert.throws(()=>readNativeIdentityRecord(marker+JSON.stringify([n.inventory,n.groups,[1,[1],[1]],[],rows])),/POB2_IMPORT_STRUCTURE_MISMATCH/);
 });

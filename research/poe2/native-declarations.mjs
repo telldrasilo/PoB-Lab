@@ -50,7 +50,7 @@ export function decodeNativeDeclarations(input,format){
  let group=null,seenItems=false;
  const inventory=new Set(),specs=[],skillSets=new Map(),itemSets=new Map();
  const MAX_SETS=30;
- let totalNodes=0,totalGroups=0,totalGems=0,totalSlots=0;
+ let totalNodes=0,totalGroups=0,totalGems=0,totalSlots=0,totalJewels=0;
  function visit(stack,name,a){
   const path=stack.join('/');
   if(path==='PathOfBuilding2'){
@@ -74,7 +74,8 @@ export function decodeNativeDeclarations(input,format){
    // Only the engine's actual class-local identity can establish membership.
    // Legacy numeric fallback is never authority for a mismatching modern ID.
    spec={primaryAscendancy:a.ascendancyInternalId||'NONE',nodes:ids(a.nodes),masteries:masteryPairs(a.masteryEffects),
-    modes:new Map(),modeSections:new Set(),attributeChoices:new Map(),seenAttributeOverride:false};
+    modes:new Map(),modeSections:new Set(),attributeChoices:new Map(),seenAttributeOverride:false,
+    sockets:new Map(),socketItems:new Set(),seenSockets:false};
    totalNodes+=spec.nodes.length;
    if(totalNodes>16384)unsupported();
    specs.push(spec);
@@ -83,8 +84,16 @@ export function decodeNativeDeclarations(input,format){
    for(const n of ids(a.nodes)){
     if(spec.modes.has(n))unsupported();spec.modes.set(n,name==='WeaponSet1'?1:2);
    }
-  }else if(path==='PathOfBuilding2/Tree/Spec/Sockets'&&name==='Socket'){
-   unsupported(); // jewel identities not in the core-slot projection
+  }else if(path==='PathOfBuilding2/Tree/Spec'&&name==='Sockets'){
+   if(!spec||spec.seenSockets||Object.keys(a).length!==0)unsupported('TREE');
+   spec.seenSockets=true;
+  }else if(path==='PathOfBuilding2/Tree/Spec/Sockets'){
+   if(!spec||!spec.seenSockets||name!=='Socket'||Object.keys(a).length!==2)unsupported('TREE');
+   const n=id(a.nodeId),itemId=id(a.itemId);
+   if(spec.sockets.has(n)||spec.socketItems.has(itemId)||spec.sockets.size>=64||++totalJewels>64)unsupported('TREE');
+   spec.sockets.set(n,itemId);spec.socketItems.add(itemId);
+  }else if(path.startsWith('PathOfBuilding2/Tree/Spec/Sockets/')){
+   unsupported('TREE');
   }else if(path==='PathOfBuilding2/Tree/Spec/Overrides'){
    if(!spec||name!=='AttributeOverride'||spec.seenAttributeOverride)unsupported();
    spec.seenAttributeOverride=true;
@@ -153,14 +162,35 @@ export function decodeNativeDeclarations(input,format){
  for(const s of specs){
   const allocated=new Set(s.nodes);
   if([...s.modes.keys()].some(n=>!allocated.has(n))||
-   s.masteries.some(([n])=>!allocated.has(n))||[...s.attributeChoices.keys()].some(n=>!allocated.has(n)))unsupported('TREE');
+   s.masteries.some(([n])=>!allocated.has(n))||[...s.attributeChoices.keys()].some(n=>!allocated.has(n))||
+   [...s.sockets.keys()].some(n=>!allocated.has(n)||(s.modes.get(n)??0)!==0))unsupported('TREE');
+  if([...s.sockets.values()].some(n=>!inventory.has(n)))unsupported('ITEM');
  }
  for(const s of itemSets.values())if([...s.equipped.values()].some(n=>!inventory.has(n)))unsupported('ITEM');
+ // First jewel profile is single-spec/single-set, read-only. The XML
+ // mapping alone is not proof of a real, allocated or effective socket.
+ if(totalJewels&&(specs.length!==1||skillSets.size!==1||itemSets.size!==1||
+  [...itemSet.equipped.values()].some(n=>spec.socketItems.has(n))))unsupported('ITEM');
+ const treeJewels=[...spec.sockets].sort((a,b)=>a[0]-b[0]);
  const setCatalog={specCount:specs.length,skillSetIds:[...skillSets.keys()],itemSetIds:[...itemSets.keys()]};
  return {...decoded,declarations:{mainGroup,skillSet:skillSetId,itemSet:itemSetId,weaponSet,setCatalog,
   primaryAscendancy:spec.primaryAscendancy,nodes:spec.nodes.map(n=>[n,spec.modes.get(n)??0]),masteries:spec.masteries,groups,
   attributeChoices:[...spec.attributeChoices].sort((a,b)=>a[0]-b[0]),
-  inventory:sorted(inventory),equipped:Object.fromEntries([...itemSet.equipped].sort((a,b)=>a[0].localeCompare(b[0])))}};
+  inventory:sorted(inventory),equipped:Object.fromEntries([...itemSet.equipped].sort((a,b)=>a[0].localeCompare(b[0]))),
+  ...(treeJewels.length?{treeJewels}:{})}};
+}
+// Internal additional native proof for the ordinary tree-jewel subset.
+// Rows contain only IDs, fixed base/rarity; no item text or affix names.
+function checkedJewelRows(rows){
+ if(!Array.isArray(rows)||rows.length>64)mismatch('TREE');
+ let previous=0;const items=new Set();
+ for(const row of rows){
+  if(!Array.isArray(row)||row.length!==4||!Number.isSafeInteger(row[0])||row[0]<=previous||row[0]>2147483647||
+   !Number.isSafeInteger(row[1])||row[1]<1||row[1]>2147483647||items.has(row[1])||
+   !['Ruby','Emerald','Sapphire'].includes(row[2])||!['MAGIC','RARE'].includes(row[3]))mismatch('TREE');
+  previous=row[0];items.add(row[1]);
+ }
+ return rows;
 }
 // Auxiliary native identities only, not user-supplied labels or raw item text.
 export function readNativeIdentityRecord(stdout,kind='actual'){
@@ -172,7 +202,7 @@ export function readNativeIdentityRecord(stdout,kind='actual'){
  if(rows.length!==1||!rows[0].startsWith(marker)||Buffer.byteLength(rows[0])>256*1024)mismatch();
  let wire;
  try{wire=JSON.parse(rows[0].slice(marker.length));}catch{mismatch();}
- if(!Array.isArray(wire)||wire.length!==4||!Array.isArray(wire[0])||wire[0].length>4096||
+ if(!Array.isArray(wire)||![4,5].includes(wire.length)||!Array.isArray(wire[0])||wire[0].length>4096||
   !Array.isArray(wire[1])||wire[1].length>128)mismatch();
  const nativeId=x=>x===null||(typeof x==='string'&&/^[A-Za-z0-9_./:-]{1,120}$/.test(x));
  let previous=0;
@@ -196,14 +226,21 @@ export function readNativeIdentityRecord(stdout,kind='actual'){
    !['Strength','Dexterity','Intelligence'].includes(row[1]))mismatch('TREE');
   previous=row[0];
  }
- return {inventory:wire[0],groups:wire[1],setCatalog:{specCount:catalog[0],skillSetIds:catalog[1],itemSetIds:catalog[2]},attributeChoices:attributes};
+ const treeJewels=wire.length===5?checkedJewelRows(wire[4]):[];
+ if(wire.length===5&&!treeJewels.length)mismatch('TREE');
+ return {inventory:wire[0],groups:wire[1],setCatalog:{specCount:catalog[0],skillSetIds:catalog[1],itemSetIds:catalog[2]},attributeChoices:attributes,
+  ...(treeJewels.length?{treeJewels}:{})};
 }
 export function verifyNativeDeclarations(expected,observation,structure,native){
+ const treeJewels=checkedJewelRows(native.treeJewels??[]);
+ const declaredJewels=expected.treeJewels??[];
+ if(!isDeepStrictEqual(treeJewels.map(r=>r.slice(0,2)),declaredJewels)||
+  treeJewels.some(([n,i])=>!native.inventory.includes(i)||!structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Socket'&&x.mode===0&&!x.free&&!x.granted)))mismatch('TREE');
  const c=observation?.context;
  const value=k=>c?.[k]?.status==='OBSERVED'?c[k].value:null;
  if(value('mainGroup')!==expected.mainGroup||value('itemSet')!==expected.itemSet||
   value('weaponSet')!==expected.weaponSet||structure.activeSkillSet!==expected.skillSet||
-  structure.omittedOccupiedSlots!==0||!isDeepStrictEqual(native.setCatalog,expected.setCatalog))mismatch('SELECTION');
+  structure.omittedOccupiedSlots!==treeJewels.length||!isDeepStrictEqual(native.setCatalog,expected.setCatalog))mismatch('SELECTION');
  // Native Save includes all non-free/non-granted allocated nodes; the initial
  // profile explicitly refuses any free/granted state rather than dropping it.
  if(value('primaryAscendancy')!==expected.primaryAscendancy||!isDeepStrictEqual(native.attributeChoices,expected.attributeChoices)||

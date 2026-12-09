@@ -52,3 +52,14 @@ test('explicit attribute inputs remain inspection-only until mutation invariants
  await assert.rejects(sequenceManaged(selected,'xml',env,[op,{type:'refund_passive',nodeId:18845}]),/POB2_EXPERIMENT_INVALID/);
  await assert.rejects(inspectCandidateManaged(selected,'xml',env),/POB2_EXPERIMENT_INVALID/);
 });
+
+test('new tree-jewel profile remains read-only before any engine launch',async()=>{
+ const selected=xml.replace('nodes="4739,54447"/>','nodes="4739,54447"><Sockets><Socket nodeId="4739" itemId="3"/></Sockets></Spec>')
+  .replace('<ItemSet id="1"','<Item id="3">synthetic jewel</Item><ItemSet id="1"');
+ assert.deepEqual(decodeNativeDeclarations(selected,'xml').declarations.treeJewels,[[4739,3]]);
+ const env={work:'/nonexistent',parentNamespace:'invalid',outerUid:1000};
+ await assert.rejects(inspectManaged(selected,'xml',env),/INSPECT_ISOLATION_REQUIRED/);
+ await assert.rejects(experimentManaged(selected,'xml',env,{type:'allocate_passive',nodeId:18845}),/POB2_EXPERIMENT_INVALID/);
+ await assert.rejects(sequenceManaged(selected,'xml',env,[]),/POB2_EXPERIMENT_INVALID/);
+ await assert.rejects(inspectCandidateManaged(selected,'xml',env),/POB2_EXPERIMENT_INVALID/);
+});

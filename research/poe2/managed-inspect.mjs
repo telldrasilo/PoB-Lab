@@ -101,7 +101,8 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
  // mutation invariants pass independent real tests.
  const catalog=prepared.declarations.setCatalog;
  const inspectionOnly=prepared.declarations.primaryAscendancy!=='NONE'||prepared.declarations.attributeChoices.length!==0||
-  catalog.specCount!==1||catalog.skillSetIds.length!==1||catalog.itemSetIds.length!==1;
+  catalog.specCount!==1||catalog.skillSetIds.length!==1||catalog.itemSetIds.length!==1||
+  (prepared.declarations.treeJewels?.length??0)!==0;
  if(inspectionOnly&&(operation!==undefined||sequenceOperations!==undefined||captureMode!==undefined))
   throw err('POB2_EXPERIMENT_INVALID');
  const sequence=sequenceOperations===undefined?null:prepareSequence(prepared.declarations,sequenceOperations);
@@ -141,9 +142,10 @@ async function managed(input,format,{work,parentNamespace,outerUid},operation,se
   const structure=readStructureRecord(source,kind);
   const native=readNativeIdentityRecord(source,kind);
   const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,native);
-  const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure);
+  const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure,native.treeJewels??[]);
   return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,
    attributeChoices:native.attributeChoices,declaredActiveStructure,
+   ...(native.treeJewels?{treeJewels:native.treeJewels,treeJewelVerification:'ORDINARY_NUMERIC_ONLY'}:{}),
    structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
  };
  if(sequence){

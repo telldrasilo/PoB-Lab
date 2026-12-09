@@ -10,7 +10,7 @@ import {verifyCandidateReimport} from './candidate-fidelity.mjs';
 import {readInspectionRecord,verifySyntheticObservation} from './inspection-result.mjs';
 import {readStructureRecord,verifySyntheticStructureValue} from './structure-result.mjs';
 import {makeNativeNegative} from './native-negative-fixtures.mjs';
-import {decodeNativeDeclarations} from './native-declarations.mjs';
+import {decodeNativeDeclarations,readNativeIdentityRecord} from './native-declarations.mjs';
 const [work,parentNamespace,outerUidArg,fixture="r2",...extra]=process.argv.slice(2);
 const outerUid=Number(outerUidArg);
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -32,8 +32,42 @@ const safeCodes=new Set(['POB2_CANDIDATE_INVALID','POB2_CANDIDATE_REIMPORT_MISMA
  'SMOKE_REPEAT_MISMATCH','INVALID_SYNTHETIC_XML']);
 try{
  if(!work||!parentNamespace||!/^\d+$/.test(outerUidArg??'')||!Number.isSafeInteger(outerUid)||outerUid<1||extra.length||
-  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent','ascendancy','ascendancy-unknown','ascendancy-cross','multi-set','attribute-str','attribute-dex','attribute-int','attribute-invalid'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
- if(fixture.startsWith('attribute-')){
+  !['r2','weak','strong','bad-node','bad-variant','bad-item','gem-level','gem-illegal','passive-allocate','passive-refund','passive-refuse','equipment-replace','equipment-illegal','new-weapon','new-weapon-roll','new-weapon-requirement','rare-weapon','rare-weapon-roll','rare-weapon-ilvl','sequence-apply','sequence-refuse','sequence-restore','sequence-weapon','sequence-rare','reimport-sequence-apply','reimport-sequence-weapon','reimport-sequence-rare','reimport-divergent','ascendancy','ascendancy-unknown','ascendancy-cross','multi-set','attribute-str','attribute-dex','attribute-int','attribute-invalid','jewel-magic','jewel-rare','jewel-non-socket'].includes(fixture))throw Error('INSPECT_ISOLATION_REQUIRED');
+ if(fixture.startsWith('jewel-')){
+  const encode=bytes=>deflateSync(bytes).toString('base64url');
+  if(fixture==='jewel-non-socket'){
+   const original=await readFile(join(work,'jewel-magic.xml'));
+   const declaration=decodeNativeDeclarations(encode(original),'code').declarations;
+   const [[nodeId,itemId]]=declaration.treeJewels;
+   const tags=[...original.toString('utf8').matchAll(/<Socket\b[^>]*>/g)].map(x=>x[0])
+    .filter(tag=>tag.includes('nodeId="'+nodeId+'"')&&tag.includes('itemId="'+itemId+'"'));
+   if(tags.length!==1||!declaration.nodes.some(([n,m])=>n===4739&&m===0)||nodeId===4739)throw Error('R2_ITEM_FIXTURE');
+   const bytes=Buffer.from(original.toString('utf8').replace(tags[0],tags[0].replace('nodeId="'+nodeId+'"','nodeId="4739"')),'utf8');
+   const changed=decodeNativeDeclarations(encode(bytes),'code').declarations;
+   if(!isDeepStrictEqual(changed,{...declaration,treeJewels:[[4739,itemId]]}))throw Error('R2_ITEM_FIXTURE');
+   await writeFile(join(work,fixture+'.xml'),bytes,{flag:'wx',mode:0o600});
+   let e;try{await inspectManaged(encode(bytes),'code',{work,parentNamespace,outerUid});}catch(error){e=error;}
+   if(!e||!((e.message==='POB2_IMPORT_STRUCTURE_MISMATCH'&&e.component==='TREE')||
+    (e.message==='INSPECT_ENGINE_FAILED'&&e.phase==='ENGINE_PHASE_EVIDENCE'&&e.diagnostic==='R2_ITEM_READBACK'))){
+    if(e)throw e;throw Error('R2_EXPECTED_REJECTION');
+   }
+  }else{
+   const bytes=await readFile(join(work,fixture+'.xml'));
+   const expected=await readFile(join(work,fixture+'-expected.txt'),'utf8');
+   const declared=decodeNativeDeclarations(encode(bytes),'code').declarations;
+   const result=await inspectManaged(encode(bytes),'code',{work,parentNamespace,outerUid});
+   const verified=verifySyntheticObservation(bytes,readInspectionRecord(expected,'expected'),result.observation);
+   const native=readNativeIdentityRecord(expected,'expected');
+   if(result.sourceSha256!==verified.sourceSha256||
+    !isDeepStrictEqual(readStructureRecord(expected,'expected'),result.structure)||
+    !isDeepStrictEqual(result.treeJewels,native.treeJewels)||result.treeJewels?.length!==1||
+    !isDeepStrictEqual(result.treeJewels.map(x=>x.slice(0,2)),declared.treeJewels)||
+    result.treeJewels[0][2]!=='Sapphire'||result.treeJewels[0][3]!==(fixture==='jewel-magic'?'MAGIC':'RARE')||
+    result.treeJewelVerification!=='ORDINARY_NUMERIC_ONLY'||result.declaredActiveStructure!=='VERIFIED_NATIVE_ACTIVE_SUBSET')
+    throw Error('R2_ITEM_READBACK');
+  }
+  console.log('POB2_ORDINARY_JEWEL_INSPECTION_PASS '+fixture);
+ }else if(fixture.startsWith('attribute-')){
   const encode=bytes=>deflateSync(bytes).toString('base64url');
   if(fixture==='attribute-invalid'){
    const original=await readFile(join(work,'r2-synthetic.xml'));

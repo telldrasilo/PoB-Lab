@@ -880,6 +880,81 @@ if trial=="1" then
     end
   end
 end
+-- Fixed ordinary jewel fixtures: native path allocation, real affix parsing,
+-- actual calculation list membership and positive DPS delta vs empty socket.
+-- Sapphire of Enchanting (2-4% cast speed), Mystic (5-15% spell damage)
+-- and of Annihilation (5-15% crit chance) are pinned ModJewel entries.
+if trial=="1" then
+  loadBuildFromXML(readFixture("r2-synthetic.xml"),"synthetic-tree-jewel")
+  operations.setCharacterLevel(build,60)
+  local spec,tab=build.spec,build.itemsTab
+  local candidates={}
+  for _,node in pairs(spec.nodes) do
+    if node.type=="Socket" and not node.alloc and node.path and spec.tree.nodes[node.id]
+      and not node.sinister and not node.containJewelSocket and not node.charmSocket
+      and not (node.expansionJewel and node.expansionJewel.parent) and not node.ascendancyName then
+      local path=spec:GetEffectiveAllocationPath(node)
+      if path and #path>=1 and #path<=32 then
+        local supported=true
+        for _,p in ipairs(path) do
+          if p.alloc or p.ascendancyName or p.isMultipleChoice or p.isMultipleChoiceOption
+            or p.containJewelSocket or p.isGrantedPassive or p.isFreeAllocate~=nil or p.unlockConstraint
+            or (p~=node and p.type~="Normal" and p.type~="Notable") then supported=false end
+        end
+        if supported then candidates[#candidates+1]={node.id,#path} end
+      end
+    end
+  end
+  table.sort(candidates,function(a,b) return a[2]==b[2] and a[1]<b[1] or a[2]<b[2] end)
+  local node=assert(spec.nodes[assert(candidates[1],"R2_ITEM_FIXTURE")[1]],"R2_ITEM_FIXTURE")
+  spec:AllocNode(node)
+  spec:AddUndoState()
+  tab:UpdateSockets()
+  build.buildFlag=true
+  runCallback("OnFrame")
+  local slot=assert(tab.sockets[node.id],"R2_ITEM_READBACK")
+  assert(spec.allocNodes[node.id]==node and slot.selItemId==0 and #structure.treeJewels(build)==0,
+    "R2_ITEM_READBACK")
+  local baseline=observation.capture(build)
+  local baselineDps=observedNumber(baseline,"TotalDPS")
+  local fixtures={
+    {"magic","MAGIC","Rarity: MAGIC\nSapphire of Enchanting\nImplicits: 0\n4% increased Cast Speed\n"},
+    {"rare","RARE","Rarity: RARE\nSynthetic Stone\nSapphire\nImplicits: 0\n10% increased Spell Damage\n4% increased Cast Speed\n10% increased Critical Hit Chance\n"},
+  }
+  for _,fixture in ipairs(fixtures) do
+    local suffix,rarity,raw=unpack(fixture)
+    local item=new("Item",raw)
+    assert(item.baseName=="Sapphire" and item.rarity==rarity and tab:IsItemValidForSlot(item,slot.slotName),
+      "R2_ITEM_IDENTITY")
+    local parsedMods=new("ModList")
+    parsedMods:AddList(item.modList)
+    assert(parsedMods:Sum("INC",{flags=ModFlag.Cast},"Speed")==4,"R2_ITEM_MOD_PARSE")
+    tab:AddItem(item,true)
+    slot:SetSelItemId(item.id)
+    tab:PopulateSlots()
+    tab:UpdateSockets()
+    build.buildFlag=true
+    runCallback("OnFrame")
+    local snapshot=observation.capture(build)
+    local jewels=structure.treeJewels(build)
+    assert(#jewels==1 and jewels[1][1]==node.id and jewels[1][2]==item.id and jewels[1][3]=="Sapphire"
+      and jewels[1][4]==rarity and observedNumber(snapshot,"TotalDPS")>baselineDps
+      and observedNumber(snapshot,"Life")==observedNumber(baseline,"Life"),"R2_ITEM_READBACK")
+    local key=observation.key(snapshot)
+    local shape=structure.encode(structure.capture(build))
+    local native=structure.encode(structure.nativeIdentity(build))
+    local bytes=assert(build:SaveDB("synthetic-jewel-"..suffix),"INVALID_SYNTHETIC_XML")
+    build.buildFlag=true
+    runCallback("OnFrame")
+    assert(observation.key(observation.capture(build))==key and structure.encode(structure.capture(build))==shape
+      and structure.encode(structure.nativeIdentity(build))==native,"R2_MUTATION_RELOAD_MISMATCH")
+    writeFixture("jewel-"..suffix..".xml",bytes)
+    writeFixture("jewel-"..suffix.."-expected.txt",
+      "POB2_INSPECT_EXPECTED_V1\t"..key.."\n"..
+      "POB2_STRUCTURE_EXPECTED_V1\t"..shape.."\n"..
+      "POB2_DECLARATIONS_BEFORE_V1\t"..native.."\n")
+  end
+end
 -- The legacy receipt still reserves full REIMPORT for mutation/state parity.
 -- The exact candidate now additionally requires narrow fresh-process synthetic import.
 phase("EVIDENCE")

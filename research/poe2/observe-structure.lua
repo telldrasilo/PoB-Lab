@@ -161,6 +161,70 @@ function M.attributeChoices(b)
   table.sort(choices,ascending)
   return choices
 end
+-- Ordinary tree-jewel identity and actual inclusion in the main calculation.
+-- Anything special remains outside this profile. The native engine has
+-- already loaded the input in a disposable root; refusal yields no stats.
+function M.treeJewels(b)
+  local spec,tab=b.spec,b.itemsTab
+  local env=b.calcsTab.mainEnv
+  local rows,seen,used=array(),{},{}
+  local active={}
+  for _,nodeId in ipairs(tab.activeSocketList or {}) do active[nodeId]=true end
+  for nodeId,itemId in pairs(spec.jewels) do
+    if itemId~=0 then
+      local node=spec.allocNodes[nodeId]
+      local baseNode=spec.tree.nodes[nodeId]
+      local slot=tab.sockets[nodeId]
+      local item=tab.items[itemId]
+      assert(#rows<64 and integer(nodeId,1,2147483647) and integer(itemId,1,2147483647)
+        and not used[itemId] and node and baseNode and node==spec.nodes[nodeId]
+        and node.alloc and node.type=="Socket" and baseNode.type=="Socket"
+        and (node.allocMode or 0)==0 and not node.ascendancyName
+        and not (node.expansionJewel and node.expansionJewel.parent) and not node.containJewelSocket and not node.charmSocket
+        and not node.sinister and not node.isGrantedPassive and node.isFreeAllocate==nil
+        and not node.conqueredBy and active[nodeId] and slot and not slot.inactive
+        and slot.nodeId==nodeId and slot.slotName=="Jewel "..nodeId and tab.slots[slot.slotName]==slot
+        and slot.selItemId==itemId and env.allocNodes[nodeId]
+        and item and item.id==itemId and item.base and item.base.type=="Jewel" and item.type=="Jewel"
+        and (item.baseName=="Ruby" or item.baseName=="Emerald" or item.baseName=="Sapphire")
+        and (item.rarity=="MAGIC" or item.rarity=="RARE") and not item.base.subType
+        and not item.jewelRadiusIndex and not item.clusterJewel and not item.limit
+        and not item.corrupted and not item.mirrored and not item.sanctified
+        and tab:IsItemValidForSlot(item,slot.slotName) and env.player.itemList[slot.slotName]==item,
+        "R2_ITEM_READBACK")
+      assert(type(item.jewelData)=="table" and type(item.grantedSkills)=="table"
+        and #item.grantedSkills==0 and type(item.modList)=="table"
+        and #item.modList>0 and #item.modList<=128,"R2_ITEM_READBACK")
+      for k,v in pairs(item.jewelData) do
+        assert(k=="fromNothingKeystones" and type(v)=="table" and next(v)==nil,"R2_ITEM_READBACK")
+      end
+      -- Initial narrow numeric-only, non-corrupted profile. No claim that
+      -- this is full item legality or semantic support for every affix.
+      for _,key in ipairs({"implicitModLines","enchantModLines","runeModLines","buffModLines","classRequirementModLines"}) do
+        local list=item[key]
+        assert(type(list)=="table" and #list==0,"R2_ITEM_READBACK")
+      end
+      assert(type(item.explicitModLines)=="table" and #item.explicitModLines>=1
+        and #item.explicitModLines<=6,"R2_ITEM_READBACK")
+      for _,line in ipairs(item.explicitModLines) do
+        assert(not line.extra and type(line.modList)=="table" and #line.modList>0
+          and not line.variantList,"R2_ITEM_READBACK")
+      end
+      for _,mod in ipairs(item.modList) do
+        assert((mod.type=="BASE" or mod.type=="INC" or mod.type=="MORE")
+          and type(mod.value)=="number" and mod.value==mod.value and math.abs(mod.value)<math.huge
+          and mod.name~="GrantedPassive","R2_ITEM_READBACK")
+      end
+      seen[nodeId]=itemId;used[itemId]=true
+      rows[#rows+1]={id(nodeId),id(itemId),item.baseName,item.rarity}
+    end
+  end
+  for nodeId,slot in pairs(tab.sockets) do
+    if slot.selItemId and slot.selItemId~=0 then assert(seen[nodeId]==slot.selItemId,"R2_ITEM_READBACK") end
+  end
+  table.sort(rows,ascending)
+  return rows
+end
 -- Actual identities that distinguish missing item bases or silent gem variant
 -- fallback. Only trusted data identifiers; never emit raw item content.
 function M.nativeIdentity(b)
@@ -210,9 +274,12 @@ function M.nativeIdentity(b)
     "R2_UNEXPECTED_FIXTURE")
   local activeSkills=assert(skills.skillSets[skills.activeSkillSetId],"R2_GEM_READBACK")
   assert(activeSkills.socketGroupList==skills.socketGroupList,"R2_GEM_READBACK")
-  return {inventory,groups,{#tree.specList,
+  local result={inventory,groups,{#tree.specList,
     catalog(skills.skillSetOrderList,skills.skillSets,skills.activeSkillSetId,activeSkills),
     catalog(items.itemSetOrderList,items.itemSets,items.activeItemSetId,items.activeItemSet)},M.attributeChoices(b)}
+  local jewels=M.treeJewels(b)
+  if #jewels>0 then result[5]=jewels end
+  return result
 end
 function M.encode(snapshot)
   local result=json.encode(snapshot)

@@ -32,11 +32,16 @@ export function readInventoryRecord(stdout,kind='actual'){
   previous=item.itemId;return item;
  });
 }
-export function verifyInventory(inventory,expectedIds,structure){
+export function verifyInventory(inventory,expectedIds,structure,treeJewels=[]){
  if(!isDeepStrictEqual(inventory.map(x=>x.itemId),expectedIds))throw Error('R2_ITEM_READBACK');
  const byId=new Map(inventory.map(x=>[x.itemId,x]));
  for(const {slot,...item} of structure.equipped){
   if(!isDeepStrictEqual(byId.get(item.itemId),item))throw Error('R2_ITEM_READBACK');
+ }
+ for(const [,itemId,base,rarity] of treeJewels){
+  const item=byId.get(itemId);
+  if(!item||item.type!=='Jewel'||item.base!==base||item.rarity!==rarity||
+   structure.equipped.some(e=>e.itemId===itemId))throw Error('R2_ITEM_READBACK');
  }
  return inventory;
 }

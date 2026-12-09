@@ -34,7 +34,17 @@ local function emit(inspectionMarker,structureMarker,nativeMarker,inventoryMarke
   prefix=prefix or ""
   local snapshot=observation.capture(build)
   local structuralSnapshot=structure.encode(structure.capture(build))
-  local nativeSnapshot=structure.encode(structure.nativeIdentity(build))
+  local ok,native=pcall(structure.nativeIdentity,build)
+  if not ok then
+    -- Preserve the reviewed bounded diagnostic, never echo an item or path.
+    if tostring(native):match(": R2_ITEM_READBACK$") or native=="R2_ITEM_READBACK" then
+      io.stderr:write("POB2_ENGINE_ASSERT_V1\tR2_ITEM_READBACK\n")
+      io.stderr:flush()
+      error("BUILD_NOT_READY: INSPECT_STRUCTURE_FAILED",0)
+    end
+    error(native,0)
+  end
+  local nativeSnapshot=structure.encode(native)
   io.write(prefix,inspectionMarker,"\t",observation.key(snapshot),"\n")
   io.write(prefix,structureMarker,"\t",structuralSnapshot,"\n")
   io.write(prefix,nativeMarker,"\t",nativeSnapshot,"\n")

@@ -19,7 +19,7 @@ const validField=(x,kind)=>exactKeys(x,['value','status'])&&
   unavailable.has(x.status)&&x.value===null);
 function verify(r){
  const o=r?.observation,s=r?.structure;
- if(r?.game!=='poe2'||!digest(r.sourceSha256)||o?.game!=='poe2'||o.schemaVersion!==1||
+ if(r?.treeJewels!==undefined||r?.game!=='poe2'||!digest(r.sourceSha256)||o?.game!=='poe2'||o.schemaVersion!==1||
   r.structuralVerification!=='PARTIAL'||r.game1_0!=='UNVERIFIED'||
   !exactKeys(o.context,OBSERVATION_CONTEXT_FIELDS)||!exactKeys(o.stats,OBSERVATION_FIELDS)||
   !Object.values(o.context).every(x=>validField(x,'context'))||
