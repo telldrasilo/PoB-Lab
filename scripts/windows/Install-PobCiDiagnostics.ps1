@@ -35,6 +35,7 @@ $sentinelInstalled=$false;$plan=$null;$baseline=$null;$sentinelBytes=$null;$sent
 $originalReceipt=$null;$originalReceiptHash='ABSENT';$originalConfig=$null;$enabledConfig=$null
 $enabledConfigHash=$null;$stage=$null;$wasRunning=$false
 $journalHash='ABSENT';$operationStage='PREFLIGHT'
+$configurationSecurity=$null;$configurationDiagnostic=$null
 
 . (Join-Path $PSScriptRoot 'DiagnosticsMigration.ps1')
 function Invoke-Fixed([string]$Exe,[string[]]$Argv,[int]$Seconds=30,[bool]$Capture=$false){
@@ -212,6 +213,7 @@ function Protected-Snapshot{
 }
 function Assert-PobDiagnosticsProtected([bool]$Enabled){
     Assert-Clean;Assert-Pins
+    Assert-PobDiagnosticsConfigurationSecurity $script:configurationSecurity
     $current=Protected-Snapshot
     foreach($path in $script:baseline.Keys){
         $expected=if($Enabled -and $path -ieq $configPath){$script:enabledConfigHash}else{$script:baseline[$path]}
@@ -249,10 +251,10 @@ function Set-PobDiagnosticsRevision([string]$Revision){
 }
 function Test-PobDiagnosticsRuntime{Assert-Pins;return Test-Unit $repo}
 function Enable-PobDiagnosticsConfiguration{
-    Write-Bytes $configPath $script:enabledConfig $script:plan.configBeforeSha256
+    Write-PobDiagnosticsConfigurationBytes $script:enabledConfig $script:plan.configBeforeSha256 $script:configurationSecurity
     return $script:enabledConfigHash
 }
-function Restore-PobDiagnosticsConfiguration{Write-Bytes $configPath $script:originalConfig $script:enabledConfigHash}
+function Restore-PobDiagnosticsConfiguration{Write-PobDiagnosticsConfigurationBytes $script:originalConfig $script:enabledConfigHash $script:configurationSecurity}
 function Assert-PobDiagnosticsGuest{
     $run=Invoke-Fixed $node @((Join-Path $repo 'scripts\ci\check-pob-ci-diagnostics.mjs')) 45 $true
     if($run.code -ne 0 -or $run.err.Trim() -ne '' -or $run.out.Trim() -cne 'POB_CI_DIAGNOSTICS_FIXED_READ_OK'){throw 'DIAGNOSTICS_GUEST_NOT_READY'}
@@ -270,7 +272,9 @@ function Assert-NoPriorMigration{
 try{
     $script:working=$repo
     Assert-Private $state $true;Assert-Ordinary $program $true
-    Assert-Private $configPath;Assert-Private (Split-Path -Parent $configPath) $true
+    $configurationSecurity=Get-PobDiagnosticsConfigurationSecurity
+    $configurationSecurityHash=Sha (Json-Bytes $configurationSecurity)
+    $initialConfigurationHash=File-Hash $configPath
     foreach($path in @($ps,$tar,$node,$git,$controller)){Assert-Ordinary $path}
     $script:hooks=Join-Path $state 'managed-no-hooks';Assert-Ordinary $script:hooks $true
     if(@(Get-ChildItem -LiteralPath $script:hooks -Force).Count -ne 0){throw 'DIAGNOSTICS_HOOKS_REVIEW'}
@@ -279,6 +283,9 @@ try{
     $programHash=Program-Hash
     $config=Read-Configuration
     $null=Controller 'Preflight';Assert-Pins
+    # Fixed empty sibling only: verify the actual creator/owner compatibility
+    # and cleanup before Fetch/Stop; never rewrite the config or an existing ACL.
+    Write-PobDiagnosticsConfigurationBytes ([byte[]]@()) $initialConfigurationHash $configurationSecurity -Probe
     if($Action -ceq 'Check'){
         $operationStage='FETCH'
         $null=Git @('fetch','--no-tags','--no-recurse-submodules','--no-auto-maintenance','origin','refs/heads/research/poe2-engine')
@@ -304,12 +311,15 @@ try{
         if($native -notmatch '(?m)^POB_WINDOWS_JOB_DESCENDANT_CLEANUP_OK\r?$'){throw 'DIAGNOSTICS_NATIVE_TEST_FAILED'}
         if($native -notmatch '(?m)^POB_CI_DIAGNOSTICS_TRANSACTION_FIXTURES_PASS; count=7\r?$'){throw 'DIAGNOSTICS_NATIVE_TEST_FAILED'}
         if($native -notmatch '(?m)^POB_CI_DIAGNOSTICS_FILE_AND_NOSTART_FIXTURES_OK\r?$'){throw 'DIAGNOSTICS_NATIVE_TEST_FAILED'}
+        if($native -notmatch '(?m)^POB_CI_DIAGNOSTICS_LEGACY_CONFIG_FIXTURES_OK\r?$'){throw 'DIAGNOSTICS_NATIVE_TEST_FAILED'}
         if($native -notmatch '(?m)^POB_CI_DIAGNOSTICS_TEST_DEADLINE_CLEANUP_OK\r?$'){throw 'DIAGNOSTICS_NATIVE_TEST_FAILED'}
         $operationStage='UNIT_CHECK';Write-Host 'Checking the complete staged Windows Node suite.'
         $tests=Test-Unit $stage
         Assert-Staged $stage;Assert-Clean;Assert-Pins
         if((Get-PobDiagnosticsRevision) -cne $previous -or (Program-Hash) -cne $programHash){throw 'DIAGNOSTICS_BASE_CHANGED'}
-        $prepared=[ordered]@{schema='POB_CI_DIAGNOSTICS_CHECK_V1';sourceRevision=$ApprovedRevision;previousRevision=$previous;stageName=$stageName;programSha256=$programHash;nodeSha256=(File-Hash $node);gitSha256=(File-Hash $git);tests=$tests;native='PASS';recordedUtcMs=(Get-PobDiagnosticsNow)}
+        Assert-PobDiagnosticsConfigurationSecurity $configurationSecurity
+        if((File-Hash $configPath) -cne $initialConfigurationHash){throw 'DIAGNOSTICS_FILE_CAS_FAILED'}
+        $prepared=[ordered]@{schema='POB_CI_DIAGNOSTICS_CHECK_V1';sourceRevision=$ApprovedRevision;previousRevision=$previous;stageName=$stageName;programSha256=$programHash;nodeSha256=(File-Hash $node);gitSha256=(File-Hash $git);configurationSha256=$initialConfigurationHash;configurationSecuritySha256=$configurationSecurityHash;tests=$tests;native='PASS';recordedUtcMs=(Get-PobDiagnosticsNow)}
         Write-Bytes $checkPath (Json-Bytes $prepared) (File-Hash $checkPath)
         Write-Output ('POB_CI_DIAGNOSTICS_NATIVE_CHECK_PASS '+$ApprovedRevision)
         Write-Output (([ordered]@{schema='POB_CI_DIAGNOSTICS_PREPARED_V1';sourceRevision=$ApprovedRevision;stageName=$stageName;tests=$tests;native='PASS'} | ConvertTo-Json -Compress -Depth 4))
@@ -319,7 +329,9 @@ try{
     $check=Read-Json $checkPath
     if($check.schema -cne 'POB_CI_DIAGNOSTICS_CHECK_V1' -or $check.sourceRevision -cne $ApprovedRevision -or $check.previousRevision -cne $previous -or
        $check.stageName -cnotmatch '^dx-stage-[a-f0-9]{32}$' -or $check.native -cne 'PASS' -or
-       $check.programSha256 -cne $programHash -or $check.nodeSha256 -cne (File-Hash $node) -or $check.gitSha256 -cne (File-Hash $git)){throw 'DIAGNOSTICS_NATIVE_CHECK_REQUIRED'}
+       $check.programSha256 -cne $programHash -or $check.nodeSha256 -cne (File-Hash $node) -or $check.gitSha256 -cne (File-Hash $git) -or
+       -not $check.PSObject.Properties['configurationSha256'] -or $check.configurationSha256 -cne $initialConfigurationHash -or
+       -not $check.PSObject.Properties['configurationSecuritySha256'] -or $check.configurationSecuritySha256 -cne $configurationSecurityHash){throw 'DIAGNOSTICS_NATIVE_CHECK_REQUIRED'}
     $stage=Join-Path $state $check.stageName;Assert-Staged $stage;Assert-SourceBoundary
     foreach($name in @('Install-PobCiDiagnostics.ps1','DiagnosticsMigration.ps1','Test-PobCiDiagnostics.ps1')){
         if((File-Hash (Join-Path $PSScriptRoot $name)) -cne (File-Hash (Join-Path $stage ('scripts\windows\'+$name)))){throw 'DIAGNOSTICS_PACKAGE_REVIEW'}
@@ -345,6 +357,8 @@ try{
     if(-not $lifecycleHeld){throw 'DIAGNOSTICS_LIFECYCLE_BUSY'}
     Assert-PobDiagnosticsStoppedIdle;Assert-Clean;Assert-NoPriorMigration;Assert-Pins
     if((Get-PobDiagnosticsRevision) -cne $previous -or (Program-Hash) -cne $programHash){throw 'DIAGNOSTICS_BASE_CHANGED'}
+    Assert-PobDiagnosticsConfigurationSecurity $configurationSecurity
+    if((File-Hash $configPath) -cne $initialConfigurationHash){throw 'DIAGNOSTICS_FILE_CAS_FAILED'}
     $baseline=Protected-Snapshot;$originalConfig=Read-Bytes $configPath 16384
     $config=Read-Configuration
     if($config.PSObject.Properties['readDiagnosticsEnabled']){$config.readDiagnosticsEnabled=$true}else{$config | Add-Member -NotePropertyName readDiagnosticsEnabled -NotePropertyValue $true}
@@ -392,7 +406,14 @@ try{
     [Console]::Error.WriteLine($message)
     $type=$_.Exception.GetType().FullName
     if($type -cnotmatch '^[A-Za-z0-9_.]{1,120}$'){$type='OTHER'}
-    [Console]::Error.WriteLine((([ordered]@{stage=$operationStage;exceptionType=$type;hresult=[int]$_.Exception.HResult;scriptLine=[int]$_.InvocationInfo.ScriptLineNumber}) | ConvertTo-Json -Compress))
+    $details=[ordered]@{stage=$operationStage;exceptionType=$type;hresult=[int]$_.Exception.HResult;scriptLine=[int]$_.InvocationInfo.ScriptLineNumber}
+    if($null -ne $configurationDiagnostic -and $configurationDiagnostic.role -cin @('CONFIG_FILE','CONFIG_DIRECTORY','CONFIG_TEMPORARY') -and
+       $configurationDiagnostic.changeMask -is [int] -and $configurationDiagnostic.changeMask -ge 0 -and $configurationDiagnostic.changeMask -le 15){
+        $details.pathRole=$configurationDiagnostic.role
+        # 1 owner, 2 group, 4 DACL, 8 contents; 0 means metadata/creator failure.
+        $details.changeMask=$configurationDiagnostic.changeMask
+    }
+    [Console]::Error.WriteLine(($details | ConvertTo-Json -Compress))
     if($message -ceq 'CI_BUSY_OR_RECOVERY'){[Console]::Error.WriteLine('Complete only the separately approved scoped CI recovery; this installer changed no admission state.')}
     exit 1
 }finally{

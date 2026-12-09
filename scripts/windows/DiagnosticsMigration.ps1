@@ -55,6 +55,104 @@ function Write-Bytes([string]$Path,[byte[]]$Bytes,[string]$Expected='ABSENT'){
         if((File-Hash $Path) -cne (Sha $Bytes)){throw 'DIAGNOSTICS_FILE_WRITE_UNVERIFIED'}
     }finally{if(Test-Path -LiteralPath $temporary){Remove-Item -LiteralPath $temporary -Force}}
 }
+# This one non-secret configuration retains the installed launcher's ordinary
+# local-path contract. Its existing ACL is observed, never admitted as private
+# or rewritten. The state/secret writer above retains its separate private gate.
+function Get-PobDiagnosticsConfigurationSecurity{
+    $result=[ordered]@{}
+    foreach($role in @('CONFIG_FILE','CONFIG_DIRECTORY')){
+        $path=if($role -ceq 'CONFIG_FILE'){$configPath}else{Split-Path -Parent $configPath}
+        try{
+            Assert-Ordinary $path ($role -ceq 'CONFIG_DIRECTORY')
+            $acl=Get-Acl -LiteralPath $path
+            $result[$role]=[pscustomobject]@{
+                owner=$acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
+                group=$acl.GetGroup([Security.Principal.SecurityIdentifier]).Value
+                dacl=$acl.GetSecurityDescriptorSddlForm([Security.AccessControl.AccessControlSections]::Access)
+            }
+        }catch{
+            $script:configurationDiagnostic=[ordered]@{role=$role;changeMask=0}
+            throw
+        }
+    }
+    return $result
+}
+function Assert-PobDiagnosticsConfigurationSecurity($Expected){
+    $actual=Get-PobDiagnosticsConfigurationSecurity
+    foreach($role in @('CONFIG_FILE','CONFIG_DIRECTORY')){
+        $mask=0
+        if($actual[$role].owner -cne $Expected[$role].owner){$mask=$mask -bor 1}
+        if($actual[$role].group -cne $Expected[$role].group){$mask=$mask -bor 2}
+        if($actual[$role].dacl -cne $Expected[$role].dacl){$mask=$mask -bor 4}
+        if($mask){
+            # Bounded role/component evidence only; no SID, ACL text or path.
+            $script:configurationDiagnostic=[ordered]@{role=$role;changeMask=$mask}
+            throw 'DIAGNOSTICS_CONFIG_METADATA_CAS_FAILED'
+        }
+    }
+}
+function Write-PobDiagnosticsConfigurationBytes([byte[]]$Bytes,[string]$Expected,$Security,[switch]$Probe){
+    if($Expected -cnotmatch '^[a-f0-9]{64}$' -or $Bytes.Length -gt 16384){throw 'DIAGNOSTICS_HOST_CONFIG_REVIEW'}
+    $script:configurationDiagnostic=$null
+    Assert-PobDiagnosticsConfigurationSecurity $Security
+    if((File-Hash $configPath) -cne $Expected){
+        $script:configurationDiagnostic=[ordered]@{role='CONFIG_FILE';changeMask=8}
+        throw 'DIAGNOSTICS_FILE_CAS_FAILED'
+    }
+    $parent=Split-Path -Parent $configPath
+    $temporary=Join-Path $parent ('dx-config-'+[guid]::NewGuid().ToString('N')+'.tmp')
+    $created=$false;$dispatched=$false;$complete=$false
+    try{
+        $acl=[IO.File]::GetAccessControl($configPath)
+        # Apply the existing descriptor at CreateNew, before any bytes. This
+        # changes no existing ACL. Probe exercises this same creator before Stop.
+        try{
+            $stream=[IO.FileStream]::new($temporary,[IO.FileMode]::CreateNew,
+              [Security.AccessControl.FileSystemRights]::Modify,[IO.FileShare]::None,
+              4096,[IO.FileOptions]::None,$acl)
+        }catch{
+            $script:configurationDiagnostic=[ordered]@{role='CONFIG_TEMPORARY';changeMask=0}
+            throw 'DIAGNOSTICS_CONFIG_CREATOR_REVIEW'
+        }
+        $created=$true
+        try{if(-not $Probe){$stream.Write($Bytes,0,$Bytes.Length)};$stream.Flush($true)}finally{$stream.Dispose()}
+        Assert-Ordinary $temporary
+        $tempAcl=Get-Acl -LiteralPath $temporary
+        $mask=0
+        if($tempAcl.GetOwner([Security.Principal.SecurityIdentifier]).Value -cne $Security.CONFIG_FILE.owner){$mask=$mask -bor 1}
+        if($tempAcl.GetGroup([Security.Principal.SecurityIdentifier]).Value -cne $Security.CONFIG_FILE.group){$mask=$mask -bor 2}
+        if($mask){
+            $script:configurationDiagnostic=[ordered]@{role='CONFIG_TEMPORARY';changeMask=$mask}
+            throw 'DIAGNOSTICS_CONFIG_CREATOR_REVIEW'
+        }
+        Assert-PobDiagnosticsConfigurationSecurity $Security
+        if((File-Hash $configPath) -cne $Expected){
+            $script:configurationDiagnostic=[ordered]@{role='CONFIG_FILE';changeMask=8}
+            throw 'DIAGNOSTICS_FILE_CAS_FAILED'
+        }
+        if(-not $Probe){
+            $dispatched=$true
+            # Do not ignore metadata merge failures or fall back to Move.
+            [IO.File]::Replace($temporary,$configPath,$null,$false)
+            Assert-PobDiagnosticsConfigurationSecurity $Security
+            if((File-Hash $configPath) -cne (Sha $Bytes)){throw 'DIAGNOSTICS_CONFIG_WRITE_UNVERIFIED'}
+        }
+        $complete=$true
+    }catch{
+        # ReplaceFile can partly change names even when it reports an error.
+        # Preserve the gate and any remaining temporary for explicit recovery.
+        if($dispatched){throw 'DIAGNOSTICS_CONFIG_WRITE_UNVERIFIED'}
+        throw
+    }finally{
+        if($created -and (-not $dispatched -or $complete) -and (Test-Path -LiteralPath $temporary)){
+            try{Assert-Ordinary $temporary;[IO.File]::Delete($temporary)}catch{throw 'DIAGNOSTICS_CONFIG_TEMP_UNVERIFIED'}
+        }
+    }
+    try{
+        Assert-PobDiagnosticsConfigurationSecurity $Security
+        if($Probe -and (File-Hash $configPath) -cne $Expected){throw 'DIAGNOSTICS_FILE_CAS_FAILED'}
+    }catch{if($dispatched){throw 'DIAGNOSTICS_CONFIG_WRITE_UNVERIFIED'};throw}
+}
 function Json-Bytes($Value){return ,$utf8.GetBytes(($Value | ConvertTo-Json -Compress -Depth 8))}
 function Read-Json([string]$Path,[int]$Limit=16384){
     $text=$utf8.GetString((Read-Bytes $Path $Limit))

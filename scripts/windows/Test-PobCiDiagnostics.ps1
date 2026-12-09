@@ -109,6 +109,82 @@ try{
         [IO.File]::WriteAllText($configPath,$bad,$utf8)
         Assert-DxRefusal {Read-Configuration | Out-Null} 'DIAGNOSTICS_HOST_CONFIG_REVIEW'
     }
+    # The installed config is non-secret and inherits ordinary directory ACLs.
+    # Exercise both public read access and the owner's observed inherited Modify
+    # layout. Only these temporary fixtures receive ACL changes.
+    foreach($rights in @('ReadAndExecute','Modify')){
+        $rightsMask=[Security.AccessControl.FileSystemRights]$rights
+        $ancestor=Join-Path $fixture ('legacy-'+$rights)
+        New-Item -ItemType Directory -Path $ancestor | Out-Null
+        $legacyAcl=Get-Acl -LiteralPath $fixture
+        $legacyAcl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new(
+          [Security.Principal.SecurityIdentifier]::new('S-1-5-11'),$rightsMask,
+          'ContainerInherit,ObjectInherit','None','Allow'))
+        $legacyAcl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new(
+          [Security.Principal.SecurityIdentifier]::new('S-1-5-32-545'),'ReadAndExecute',
+          'ContainerInherit,ObjectInherit','None','Allow'))
+        Set-Acl -LiteralPath $ancestor -AclObject $legacyAcl
+        $directory=Join-Path $ancestor 'secrets'
+        New-Item -ItemType Directory -Path $directory | Out-Null
+        $configPath=Join-Path $directory 'pob-ci-host.json'
+        $before=$utf8.GetBytes($valid)
+        $after=$utf8.GetBytes($valid.Replace('"publicCampaignEnabled":true','"publicCampaignEnabled":true,"readDiagnosticsEnabled":true'))
+        [IO.File]::WriteAllBytes($configPath,$before)
+        $inherited=@((Get-Acl -LiteralPath $configPath).GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]) |
+          Where-Object {$_.IsInherited -and $_.IdentityReference.Value -ceq 'S-1-5-11' -and
+            ($_.FileSystemRights -band $rightsMask) -eq $rightsMask})
+        Assert-Equal ($inherited.Count -gt 0) $true
+        # The existing private guard stays strict; this file follows a distinct
+        # fixed-config contract rather than a new allowlist for outsider SIDs.
+        Assert-DxRefusal {Assert-Private $directory $true} 'DIAGNOSTICS_PRIVATE_PATH_REQUIRED'
+        Assert-DxRefusal {Assert-Private $configPath} 'DIAGNOSTICS_PRIVATE_PATH_REQUIRED'
+        $security=Get-PobDiagnosticsConfigurationSecurity
+        $securityHash=Sha (Json-Bytes $security)
+        Write-PobDiagnosticsConfigurationBytes ([byte[]]@()) (Sha $before) $security -Probe
+        Assert-Equal (File-Hash $configPath) (Sha $before)
+        Assert-Equal (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
+        Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security
+        Assert-Equal (Read-Configuration).readDiagnosticsEnabled $true
+        Assert-Equal (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
+        Write-PobDiagnosticsConfigurationBytes $before (Sha $after) $security
+        Assert-Equal (File-Hash $configPath) (Sha $before)
+        Assert-Equal (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
+        Assert-DxRefusal {Write-PobDiagnosticsConfigurationBytes $after (Sha $after) $security} 'DIAGNOSTICS_FILE_CAS_FAILED'
+        Assert-Equal $script:configurationDiagnostic.role 'CONFIG_FILE'
+        Assert-Equal $script:configurationDiagnostic.changeMask 8
+        Assert-Equal (File-Hash $configPath) (Sha $before)
+        Assert-Equal @(Get-ChildItem -LiteralPath $directory -Filter 'dx-config-*.tmp').Count 0
+        if($rights -ceq 'Modify'){
+            # A real Windows sharing refusal occurs only at Replace: read/CAS
+            # still succeeds, but this handle deliberately grants no Delete share.
+            $held=[IO.File]::Open($configPath,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+            try{
+                Assert-DxRefusal {Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security} 'DIAGNOSTICS_CONFIG_WRITE_UNVERIFIED'
+            }finally{$held.Dispose()}
+            Assert-Equal (File-Hash $configPath) (Sha $before)
+            Assert-Equal (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
+            Assert-Equal @(Get-ChildItem -LiteralPath $directory -Filter 'dx-config-*.tmp').Count 1
+        }
+
+        $parentAcl=Get-Acl -LiteralPath $directory
+        $changedAcl=Get-Acl -LiteralPath $directory
+        $changedAcl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new(
+          [Security.Principal.SecurityIdentifier]::new('S-1-5-32-545'),'ReadAttributes','Allow'))
+        Set-Acl -LiteralPath $directory -AclObject $changedAcl
+        Assert-DxRefusal {Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security} 'DIAGNOSTICS_CONFIG_METADATA_CAS_FAILED'
+        Assert-Equal $script:configurationDiagnostic.role 'CONFIG_DIRECTORY'
+        Assert-Equal $script:configurationDiagnostic.changeMask 4
+        Set-Acl -LiteralPath $directory -AclObject $parentAcl
+        $changedAcl=Get-Acl -LiteralPath $configPath
+        $changedAcl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new(
+          [Security.Principal.SecurityIdentifier]::new('S-1-5-32-545'),'ReadAttributes','Allow'))
+        Set-Acl -LiteralPath $configPath -AclObject $changedAcl
+        Assert-DxRefusal {Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security} 'DIAGNOSTICS_CONFIG_METADATA_CAS_FAILED'
+        Assert-Equal $script:configurationDiagnostic.role 'CONFIG_FILE'
+        Assert-Equal $script:configurationDiagnostic.changeMask 4
+        Assert-Equal (File-Hash $configPath) (Sha $before)
+    }
+    Write-Host 'POB_CI_DIAGNOSTICS_LEGACY_CONFIG_FIXTURES_OK'
     $guestOld='1'*64;$guestNew='2'*64;$guestHelper='3'*64;$script:clock=2000000
     $receipt=[ordered]@{schema='POB_CI_DIAGNOSTICS_GUEST_INSTALL_V1';state='VERIFIED_INSTALLED';dispatcherSha256=$guestNew;helperSha256=$guestHelper;previousDispatcherSha256=$guestOld;recordedUtcMs=2000000;changed=$true;operation='DIAGNOSTICS_ONLY';hostRuntimeChanged=$false}
     $null=Assert-GuestReceipt ($receipt | ConvertTo-Json -Compress)
