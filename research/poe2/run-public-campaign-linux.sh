@@ -114,10 +114,10 @@ for fixture in oracle25 mercenary41; do
   cleanup_allowed=1
   verify_trial first
   verify_trial second
+  # Closed PASS and ordinary FAIL both release their owned full copies.
+  # Keep the bounded case evidence before preparing another fixture.
+  rm -rf -- "$work/$fixture-first" "$work/$fixture-second"
   if [[ $rc == 0 ]]; then
-    # Both independent native trials are closed and their complete source
-    # and runtime bytes are unchanged. Only owned temporary copies go away.
-    rm -rf -- "$work/$fixture-first" "$work/$fixture-second"
     phase=prepare stage=WORKER_ARCHIVE
     stage_trial worker
     # The new supervisor owns its fresh OS boundary. Launch it from the
@@ -132,7 +132,7 @@ for fixture in oracle25 mercenary41; do
     "$node" "$emitter" case "$profile" "$work" "$fixture" case "$rc" || exit 1
     cleanup_allowed=1
     verify_trial worker
-    if [[ $rc == 0 ]]; then rm -rf -- "$work/$fixture-worker"; fi
+    rm -rf -- "$work/$fixture-worker"
   else
     cp -- "$work/$fixture-baseline-case.json" "$work/$fixture-case.json"
   fi

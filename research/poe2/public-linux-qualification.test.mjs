@@ -180,3 +180,103 @@ test('no-checkout fetch plus populated index verifies two complete independent a
  writeFileSync(join(work,'first/src/Launch.lua'),'changed\n');
  assert.equal(diff(join(work,'first')).status,1);assert.equal(diff(join(work,'second')).status,0);
 });
+
+test('actual public schedule releases closed failure copies before the next archive',
+ {skip:process.platform!=='linux'},t=>{
+ for(const kind of ['campaign','endgame']){
+  const source=readFileSync(new URL('./run-public-'+kind+'-linux.sh',import.meta.url),'utf8');
+  const marker=kind==='campaign'?'for fixture in oracle25 mercenary41; do':'stage=BASELINE_ARCHIVE\n';
+  const start=source.indexOf(marker);assert.ok(start>0);
+  for(const mode of ['pass','baseline-fail','worker-fail','uncertain','cleanup-fail']){
+   const parent=temporary(t),work=join(parent,'owned'),inputs=join(parent,'inputs');
+   mkdirSync(work);mkdirSync(inputs);
+   for(const row of rows(kind)){
+    for(const phase of ['baseline','worker']){
+     const failed=(mode==='baseline-fail'&&phase==='baseline')||
+      (['worker-fail','uncertain'].includes(mode)&&phase==='worker');
+     const value=failed?failure(row.fixture,mode==='uncertain'?'INSPECT_CLOSE_UNCONFIRMED':'INSPECT_ENGINE_FAILED'):row;
+     writeFileSync(join(inputs,row.fixture+'-'+phase+'.json'),JSON.stringify(value)+'\n');
+     writeFileSync(join(inputs,row.fixture+'-'+phase+'.code'),failed?'1':'0');
+    }
+   }
+   const setup=`set -euo pipefail
+work=$1; inputs=$2; realnode=$3; emitter=$4; profile=$5; revision=$6; pob=$7; jit=$8; utf=$9; mode=\${10}
+root=$inputs; node=mock_node; offline_parent='net:[1]'; completed=0
+phase=prepare; cleanup_allowed=1; baseenv=()
+fixture=gemling100
+count_copies(){
+ n=$(find "$work" -type d -name inspect | wc -l)
+ printf '%s\\n' "$n" >> "$work/counts"
+ if (( n > 2 )); then echo COPY_LIMIT >&2; return 87; fi
+}
+stage_trial(){ mkdir -p "$work/$fixture-$1/inspect"; count_copies; }
+verify_trial(){ [[ -d "$work/$fixture-$1/inspect" ]]; }
+git(){ return 0; }
+offline(){ "$@"; }
+timeout(){ shift 2; "$@"; }
+rm(){
+ if [[ $mode == cleanup-fail && $* == *-first* ]]; then echo DELETE_FAILED >&2; return 53; fi
+ command rm "$@"
+}
+mock_node(){
+ if [[ $1 == "$emitter" ]]; then "$realnode" "$@"; return; fi
+ local part=baseline
+ if [[ $1 == */public-readonly-runtime-check.mjs ]]; then
+   part=worker
+   mkdir -p "$work/$fixture-scratch/snapshot/inspect"
+   count_copies
+   if [[ $mode != uncertain ]]; then command rm -rf "$work/$fixture-scratch/snapshot"; fi
+ fi
+ cat "$inputs/$fixture-$part.json"
+ return "$(cat "$inputs/$fixture-$part.code")"
+}
+`;
+   const child=spawnSync('bash',['-c',setup+source.slice(start),'test',work,inputs,process.execPath,
+    emitter,kind,revision,...pins,mode],{encoding:'utf8',timeout:10000,maxBuffer:65536});
+   assert.ifError(child.error);
+   assert.doesNotMatch(child.stderr,/COPY_LIMIT/);
+   const counts=readFileSync(join(work,'counts'),'utf8').trim().split('\n').map(Number);
+   assert.equal(Math.max(...counts),2);
+   assert.equal(child.status,mode==='pass'?0:mode==='cleanup-fail'?53:1,child.stderr);
+   const fixture=rows(kind)[0].fixture;
+   if(mode==='cleanup-fail'){
+    assert.match(child.stderr,/DELETE_FAILED/);assert.equal(child.stdout,'');
+    assert.equal(existsSync(join(work,fixture+'-worker')),false);
+   }else if(mode==='uncertain'){
+    assert.match(child.stderr,/EVIDENCE_UNVERIFIED/);assert.equal(child.stdout,'');
+    assert.equal(existsSync(join(work,fixture+'-worker')),true);
+    if(kind==='campaign')assert.equal(existsSync(join(work,'mercenary41-first')),false);
+   }else{
+    for(const row of rows(kind))for(const role of ['first','second','worker'])
+     assert.equal(existsSync(join(work,row.fixture+'-'+role)),false);
+    const envelope=JSON.parse(child.stdout.split('\n')[0]);
+    assert.equal(parsed(kind,{envelope,exitCode:child.status}).state,mode==='pass'?'PASS':'FAIL');
+   }
+  }
+ }
+});
+
+import {DatabaseSync} from 'node:sqlite';
+import {createCiService} from '../../src/local-ci-queue.mjs';
+test('confirmed preparation failure releases the existing queue and preserves the failed record',async()=>{
+ for(const kind of ['campaign','endgame']){
+  const db=new DatabaseSync(':memory:');
+  try{
+   const recipe='linux-poe2-public-'+kind,stage=kind==='campaign'?'public-complete':'endgame-complete';
+   const service=createCiService({db,adapters:{[recipe]:async sha=>{
+    const result=createPublicLinuxPreparationFailure(kind,'unused',sha,pins,'BASELINE_ARCHIVE',2,0);
+    return JSON.stringify(result.envelope)+'\nPOB_CI_RESULT\t'+sha+'\t'+stage+'\t1\n';
+   }}});
+   const first=service.submit({recipe,revision});assert.equal(first.status,'QUEUED');
+   await service.idle();
+   const result=service.result(first.job.job_id);
+   assert.equal(result.job.state,'FAIL');assert.equal(service.status().recovery_or_busy,false);
+   assert.equal(service.status().active,null);
+   const next=service.submit({recipe,revision:'b'.repeat(40)});assert.equal(next.status,'QUEUED');
+   await service.idle();
+   assert.deepEqual(service.result(first.job.job_id),result);
+   assert.equal(service.status().recovery_or_busy,false);
+   assert.equal(db.prepare('SELECT count(*) n FROM pob_ci_jobs').get().n,2);
+  }finally{db.close();}
+ }
+});

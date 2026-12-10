@@ -104,9 +104,9 @@ phase=evidence
 cleanup_allowed=1
 verify_trial first
 verify_trial second
+# Reclaim closed, verified trials after either PASS or ordinary FAIL.
+rm -rf -- "$work/$fixture-first" "$work/$fixture-second"
 if [[ $rc == 0 ]]; then
-  # Reclaim only closed, verified owned trials before preparing the worker.
-  rm -rf -- "$work/$fixture-first" "$work/$fixture-second"
   phase=prepare stage=WORKER_ARCHIVE
   stage_trial worker
   # The production-style supervisor creates its own complete native sandbox
@@ -119,7 +119,7 @@ if [[ $rc == 0 ]]; then
   "$node" "$emitter" case "$profile" "$work" "$fixture" case "$rc" || exit 1
   cleanup_allowed=1
   verify_trial worker
-  if [[ $rc == 0 ]]; then rm -rf -- "$work/$fixture-worker"; fi
+  rm -rf -- "$work/$fixture-worker"
 else
   cp -- "$work/$fixture-baseline-case.json" "$work/endgame-case.json"
 fi

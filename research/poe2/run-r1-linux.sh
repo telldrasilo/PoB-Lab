@@ -21,22 +21,28 @@ profile_end() { printf 'POB2_CI_TIMING %s %s\n' "$1" "$((SECONDS-$2))" >&2; }
 phase_start=$SECONDS
 offline_init || { echo 'R1 offline namespace unavailable' >&2; exit 1; }
 fetch() {
-  local dest=$1 url=$2 pin=$3
+  local dest=$1 url=$2 pin=$3 mode=${4:-checkout}
   "${baseenv[@]}" git init -q "$dest"
   "${baseenv[@]}" GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 git -C "$dest" -c credential.helper= fetch -q --depth=1 "$url" "$pin"
-  "${baseenv[@]}" git -C "$dest" checkout -q --detach FETCH_HEAD
-  [[ $(git -C "$dest" rev-parse HEAD) == "$pin" ]]
+  [[ $(git -C "$dest" rev-parse FETCH_HEAD) == "$pin" ]]
+  if [[ $mode == objects ]]; then
+    "${baseenv[@]}" git -C "$dest" read-tree "$pin"
+  else
+    "${baseenv[@]}" git -C "$dest" checkout -q --detach FETCH_HEAD
+    [[ $(git -C "$dest" rev-parse HEAD) == "$pin" ]]
+  fi
 }
 pob=7d6f530cbdab20389ff8bc6ba97a37ac27f74e41
 jit=2460b3ff93a1c955de3d62cfc825de7d68dc272e
 utf=1bb70d45208d4033dcc75efee968be70534dd3ab
 profile_end isolation "$phase_start"
 phase_start=$SECONDS
-fetch "$work/pob" https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git "$pob"
+fetch "$work/pob" https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git "$pob" objects
 fetch "$work/jit" https://github.com/LuaJIT/LuaJIT.git "$jit"
 fetch "$work/utf" https://github.com/starwing/luautf8.git "$utf"
 profile_end pinned-fetch "$phase_start"
 phase_start=$SECONDS
+git -C "$work/pob" archive "$pob" runtime/lua | tar -xf - -C "$work/pob"
 # Build and run only in a separate verified network namespace.
 # The dedicated VM/user remains the primary filesystem boundary.
 offline timeout --kill-after=5 300 make -C "$work/jit" -j2
@@ -45,19 +51,15 @@ offline timeout --kill-after=5 60 cc -O2 -shared -fPIC -I"$work/jit/src" "$work/
 cli="$work/jit/src/luajit"
 offline /usr/bin/env "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua/?/init.lua" "LUA_CPATH=$work/modules/?.so" "$cli" -e 'local u=require("lua-utf8");assert(u.len("\195\169x")==2)'
 profile_end runtime-build "$phase_start"
-# One complete, private per-job template from the exact pinned Git archive.
-# No persistent cache, hardlinks, shared mutable build or skipped source checks.
+# Each trial is extracted directly from the exact pinned objects. The paired
+# schedule therefore holds at most two complete engine trees.
 phase_start=$SECONDS
-template="$work/engine-template"
-mkdir "$template"
-git -C "$work/pob" archive "$pob" | tar -xf - -C "$template"
-git --git-dir="$work/pob/.git" --work-tree="$template" diff --quiet HEAD --
+pob_objects="$work/pob"
 stage_engine() {
   [[ -d $1 && ! -L $1 && -z $(ls -A -- "$1") ]]
-  # CoW when available, ordinary independent copies otherwise.
-  cp -a --reflink=auto -- "$template/." "$1/"
+  git -C "$pob_objects" archive "$pob" | tar -xf - -C "$1"
 }
-profile_end source-template "$phase_start"
+profile_end source-staging "$phase_start"
 phase_start=$SECONDS
 for trial in 1 2; do
   stage="$work/trial$trial"
@@ -77,7 +79,7 @@ for trial in 1 2; do
       "LUA_INIT=@$root/scripts/lua/headless-compat.lua" \
       "$cli" "$root/research/poe2/r1-startup.lua" </dev/null >"$work/out$trial" 2>"$work/err$trial"
   ) || { echo "R1 engine process failed (trial $trial); no PASS" >&2; tail -c 4096 "$work/err$trial" >&2; tail -c 4096 "$work/out$trial" >&2; grep -E '^POB_CI_PHASE (ENGINE_PHASE_BOOTSTRAP|ENGINE_PHASE_BASELINE|ENGINE_PHASE_IMPORT|ENGINE_PHASE_GEM|ENGINE_PHASE_EQUIPMENT|ENGINE_PHASE_PASSIVE|ENGINE_PHASE_REIMPORT|ENGINE_PHASE_EVIDENCE)$' "$work/err$trial" | tail -n1 >&2 || true; exit 1; }
-  git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
+  git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet "$pob" -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
   if [[ $trial == 1 ]]; then
     for fixture in r1 r2 r3s r3w; do
       [[ -f "$stage/src/$fixture-synthetic.xml" && ! -L "$stage/src/$fixture-synthetic.xml" ]]
@@ -158,7 +160,7 @@ run_managed_case() {
   elif [[ $fixture == reimport-sequence-* ]]; then source="$work/candidate-${fixture#reimport-}.xml"
   else source="$work/compare-$fixture.xml"; fi
   cmp -- "$source" "$stage/src/pob2-inspect.xml"
-  git --git-dir="$master/pob/.git" --work-tree="$stage" diff --quiet HEAD -- || { echo 'R1 tracked engine source changed' >&2; return 1; }
+  git --git-dir="$master/pob/.git" --work-tree="$stage" diff --quiet "$pob" -- || { echo 'R1 tracked engine source changed' >&2; return 1; }
   for f in "${seeds[@]}"; do cmp -- "$f" "$work/${f##*/}"; done
   cmp -- "$master/jit/src/luajit" "$work/jit/src/luajit"
   cmp -- "$master/modules/lua-utf8.so" "$work/modules/lua-utf8.so"
@@ -185,26 +187,44 @@ profile_end managed-batches "$phase_start"
 phase_start=$SECONDS
 # R3: parallel requests with separate archived roots, one-shot contention,
 # rejected temporary mutation and cold reload of the actual concurrent winner.
-for name in accepted refused reload; do
-  parallel="$work/parallel-$name"
+stage_parallel() {
+  local name=$1 parallel="$work/parallel-$1"
   mkdir "$parallel"
   mkdir -p "$parallel/inspect" "$parallel/home" "$parallel/tmp" "$parallel/jit/src" "$parallel/modules"
   stage_engine "$parallel/inspect"
   cp -- "$cli" "$parallel/jit/src/luajit"
   cp -- "$work/modules/lua-utf8.so" "$parallel/modules/lua-utf8.so"
-done
+}
+stage_parallel accepted
+stage_parallel refused
+capture_started=$SECONDS
 (
   ulimit -f 2048
-  offline timeout --kill-after=5 200 "$node" "$root/research/poe2/inspect-isolation-ci.mjs" "$work" "$offline_parent" "$(id -u)"
+  offline timeout --kill-after=5 200 "$node" "$root/research/poe2/inspect-isolation-ci.mjs" "$work" "$offline_parent" "$(id -u)" capture
 ) || { echo 'PoE2 parallel isolation failed; no PASS' >&2; exit 1; }
-for name in accepted refused reload; do
+reload_seconds=$((200-SECONDS+capture_started))
+(( reload_seconds > 0 )) || { echo 'PoE2 parallel isolation budget exhausted; no PASS' >&2; exit 1; }
+for name in accepted refused; do
   parallel="$work/parallel-$name"
-  git --git-dir="$work/pob/.git" --work-tree="$parallel/inspect" diff --quiet HEAD -- || { echo 'R3 tracked engine source changed' >&2; exit 1; }
+  git --git-dir="$work/pob/.git" --work-tree="$parallel/inspect" diff --quiet "$pob" -- || { echo 'R3 tracked engine source changed' >&2; exit 1; }
+  cmp -- "$cli" "$parallel/jit/src/luajit"
+  cmp -- "$work/modules/lua-utf8.so" "$parallel/modules/lua-utf8.so"
 done
+# Preserve the actual winning candidate and its bounded reference outside
+# these verified, closed trees. Prepare the cold reload outside ulimit.
+rm -rf -- "$work/parallel-accepted" "$work/parallel-refused"
+stage_parallel reload
+(
+  ulimit -f 2048
+  offline timeout --kill-after=5 "$reload_seconds" "$node" "$root/research/poe2/inspect-isolation-ci.mjs" "$work" "$offline_parent" "$(id -u)" reload
+) || { echo 'PoE2 parallel cold reload failed; no PASS' >&2; exit 1; }
+git --git-dir="$work/pob/.git" --work-tree="$work/parallel-reload/inspect" diff --quiet "$pob" -- || { echo 'R3 tracked engine source changed' >&2; exit 1; }
+cmp -- "$cli" "$work/parallel-reload/jit/src/luajit"
+cmp -- "$work/modules/lua-utf8.so" "$work/parallel-reload/modules/lua-utf8.so"
 profile_end parallel-isolation "$phase_start"
 phase_start=$SECONDS
-# Verify the reusable template itself is still exactly the pinned tree.
-git --git-dir="$work/pob/.git" --work-tree="$template" diff --quiet HEAD --
+# Verify the index used for each source comparison still matches the pin.
+git -C "$work/pob" diff --cached --quiet "$pob" --
 "$node" --input-type=module - "$root" "$work" "$revision" "$pob" "$jit" "$utf" <<'JS'
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
