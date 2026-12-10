@@ -239,7 +239,9 @@ The installed App-backed plugin still points at the existing gateway.
    executable modes.
    The current-engine qualification runs unprivileged from ordinary Ubuntu
    and accepts the prepared fixed layout `artifact`, `project`, `scratch`
-   and `state`.
+   and `state`. The prepared artifact contains empty `home` and `tmp`
+   mount points. The sandbox mounts private tmpfs over them after binding
+   the artifact read-only at `/work`.
 2. Use the documented `pobadmin` session to establish the dedicated
    unprivileged account and a root-controlled restricted authorized key.
    Put the reviewed controller and wrapper under

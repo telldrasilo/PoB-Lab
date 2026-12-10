@@ -68,8 +68,11 @@ profile_end runtime-build "$phase_start"
 qualify_build_lab() {
   local current_pob=473b801a0c64ab8d735f92077334e49134c4c8c5
   local current="$work/build-lab-current"
+  # Bubblewrap mounts private tmpfs over these directories after mounting
+  # the artifact read-only at /work. It cannot create them under that bind.
   mkdir -p "$current/project" "$current/scratch" "$current/state" \
-   "$current/artifact/inspect" "$current/artifact/jit/src" "$current/artifact/modules"
+   "$current/artifact/inspect" "$current/artifact/jit/src" "$current/artifact/modules" \
+   "$current/artifact/home" "$current/artifact/tmp"
   # Keep the already verified historical index and worktree intact.
   local -a git_env=("${baseenv[@]}" GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0)
   "${git_env[@]}" git -C "$work/pob" update-ref refs/heads/historical "$pob"
