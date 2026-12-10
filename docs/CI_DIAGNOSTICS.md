@@ -30,11 +30,19 @@ observation. Reads preserve the original
 managed receipt and tell nothing about whether the supervisor may release
 a reservation.
 
-Installation requires an additive diagnostic route in the exact live PoB
-forced dispatcher. Keep the existing serial and parallel supervisor probes,
-dispatch rules, restricted SSH identity and shared controller in place.
-The former installer targets a different dispatcher baseline. The current
-guest returns exit 64 for `diagnostics-v1`; the feature is uninstalled.
+For the enrolled v1/v2 supervisors, the installer uses
+`--managed-vm-ci`. It verifies the front door and both supervisors against
+their observed hashes. It atomically updates only
+`/usr/local/libexec/pob-ci-ssh.before-vm-ci` and installs the fixed helper.
+The PoB dispatcher backup retains the exact old bytes. Installation holds
+the global shared lock, the exclusive PoB lane lock and the legacy PoB lock
+in that order. The published legacy command remains available for the
+older standalone dispatcher. Managed installation leaves all the supervisor
+programs, probes, dispatch rules and SSH identities intact.
+If the original common supervisor installer needs to re-enroll PoB, first
+restore the exact previous PoB dispatcher with `--managed-vm-ci --restore`
+from the same reviewed package while PoB is idle. The fixed helper and the
+backup remain available for reinstallation.
 
 ## Fixed guest observation
 

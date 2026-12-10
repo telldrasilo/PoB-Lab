@@ -68,6 +68,58 @@ class InstallDiagnosticsTests(unittest.TestCase):
         self.assertEqual(before, self.snapshot())
         self.assertFalse(again["hostRuntimeChanged"])
 
+    def test_managed_install_keeps_the_front_door_and_targets_only_the_pob_dispatcher(self):
+        files = {name: ("synthetic " + name).encode() for name in module.SUPERVISOR_HASHES}
+        for name, content in files.items():
+            self.put(name, content, 0o755 if name == module.DISPATCHER else 0o644)
+        self.put(module.MANAGED_DISPATCHER, self.old, 0o755)
+        pins = {name: module.digest(content) for name, content in files.items()}
+        before = self.snapshot()
+
+        def managed(approved):
+            return module.install_files(self.root, self.dispatcher, self.helper,
+                                        approved, self.uid, managed=True)
+
+        with mock.patch.object(module, "SUPERVISOR_HASHES", pins):
+            self.assertEqual(managed(False)["state"], "CHECK_READY")
+            self.assertEqual(before, self.snapshot())
+            self.assertTrue(managed(True)["changed"])
+            self.assertFalse(managed(True)["changed"])
+            self.assertEqual((self.root / module.MANAGED_DISPATCHER).read_bytes(), self.dispatcher)
+            self.assertEqual((self.root / module.MANAGED_BACKUP).read_bytes(), self.old)
+            for name in files:
+                self.assertEqual(self.snapshot()[name], before[name])
+            self.assertTrue(module.restore_managed_dispatcher(self.root, self.uid)["changed"])
+            self.assertFalse(module.restore_managed_dispatcher(self.root, self.uid)["changed"])
+            self.assertEqual((self.root / module.MANAGED_DISPATCHER).read_bytes(), self.old)
+            self.assertEqual((self.root / module.HELPER).read_bytes(), self.helper)
+            changed = self.put("vm-ci-supervisor-v1.serial", b"unknown supervisor", 0o644)
+            failed = self.snapshot()
+            with self.assertRaisesRegex(RuntimeError, "SUPERVISOR_REVIEW"):
+                managed(True)
+            self.assertEqual(changed.read_bytes(), b"unknown supervisor")
+            self.assertEqual(failed, self.snapshot())
+
+    def test_managed_pob_lock_defers_without_blocking_another_parallel_project(self):
+        shared = self.put("vm-ci.lock", b"", 0o644)
+        runner_lock = self.put("vm-ci-pobrunner.lock", b"", 0o644)
+        runner = module.acquire_supervisor_lock(runner_lock, fcntl.LOCK_EX, self.uid)
+        try:
+            with self.assertRaisesRegex(RuntimeError, "CI_BUSY"):
+                module.acquire_supervisor_lock(runner_lock, fcntl.LOCK_EX, self.uid)
+            fd = module.acquire_supervisor_lock(shared, fcntl.LOCK_SH, self.uid)
+            try:
+                another = module.acquire_supervisor_lock(shared, fcntl.LOCK_SH, self.uid)
+                os.close(another)
+                with self.assertRaisesRegex(RuntimeError, "CI_BUSY"):
+                    module.acquire_supervisor_lock(shared, fcntl.LOCK_EX, self.uid)
+            finally:
+                os.close(fd)
+        finally:
+            os.close(runner)
+        self.assertEqual(shared.read_bytes(), b"")
+        self.assertEqual(runner_lock.read_bytes(), b"")
+
     def test_unknown_dispatcher_helper_backup_or_source_refuses_without_mutation(self):
         cases = ((module.DISPATCHER, 0o755), (module.HELPER, 0o644), (module.BACKUP, 0o600))
         for name, mode in cases:

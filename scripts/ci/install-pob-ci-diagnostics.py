@@ -5,6 +5,7 @@
 Default is read-only Check. --approved-install requires the separately approved
 root operator transition. No queue recovery, runtime update, signal or cleanup.
 """
+from contextlib import ExitStack
 import fcntl
 import hashlib
 import json
@@ -22,6 +23,13 @@ NEW_HELPER = "50e21e566325c2f37ac507150f8af1bad3ed26729826525940df9a3dae2d8ff4"
 DISPATCHER = "pob-ci-ssh"
 HELPER = "pob-ci-diagnostics.py"
 BACKUP = "pob-ci-ssh.before-diagnostics-v1"
+MANAGED_DISPATCHER = "pob-ci-ssh.before-vm-ci"
+MANAGED_BACKUP = "pob-ci-ssh.before-vm-ci.pre-diagnostics-v1"
+SUPERVISOR_HASHES = {
+    DISPATCHER: "b0469cc0ea2aee4ca1efa950ffe2382e533b2c1dc6acb82d009b5202855c5601",
+    "vm-ci-supervisor-v1": "a02135ba5d6b6337543f497bb9b20c992c42406651226f3aaf6dade22989401e",
+    "vm-ci-supervisor-v1.serial": "cd8e4274391f7e8726ae196f307dea74f2d3ab58902e39a5c26e9ec057f6cc9a",
+}
 LIMIT = 32768
 
 
@@ -137,21 +145,32 @@ def replace_known(path, data, mode, previous, uid):
             pass
 
 
-def install_files(root, dispatcher_bytes, helper_bytes, approved=False, owner_uid=0):
-    """Fixture-testable file transaction. CLI fixes root/uid and verifies lock."""
+def verify_managed_supervisors(root, owner_uid):
+    for name, expected in SUPERVISOR_HASHES.items():
+        mode = 0o755 if name == DISPATCHER else 0o644
+        if digest(read_file(root / name, owner_uid, mode)[0]) != expected:
+            refuse("SUPERVISOR_REVIEW")
+
+
+def install_files(root, dispatcher_bytes, helper_bytes, approved=False, owner_uid=0, managed=False):
+    """Fixture-testable file transaction. CLI fixes root/uid and verifies locks."""
     ordinary_directory(root, owner_uid)
+    dispatcher = root / (MANAGED_DISPATCHER if managed else DISPATCHER)
+    backup_path = root / (MANAGED_BACKUP if managed else BACKUP)
+    if managed:
+        verify_managed_supervisors(root, owner_uid)
     if digest(dispatcher_bytes) != NEW_DISPATCHER or digest(helper_bytes) != NEW_HELPER:
         refuse("SOURCE_HASH_MISMATCH")
     # Parse the exact helper without executing it or creating bytecode files.
     compile(helper_bytes, "pob-ci-diagnostics.py", "exec", dont_inherit=True)
-    current = read_file(root / DISPATCHER, owner_uid, 0o755)
+    current = read_file(dispatcher, owner_uid, 0o755)
     current_hash = digest(current[0])
     if current_hash not in (OLD_DISPATCHER, NEW_DISPATCHER):
         refuse("PREVIOUS_DISPATCHER_REVIEW")
     helper = optional_file(root / HELPER, owner_uid, 0o644)
     if helper is not None and digest(helper[0]) != NEW_HELPER:
         refuse("HELPER_REVIEW")
-    backup = optional_file(root / BACKUP, owner_uid, 0o600)
+    backup = optional_file(backup_path, owner_uid, 0o600)
     if backup is not None and digest(backup[0]) != OLD_DISPATCHER:
         refuse("BACKUP_REVIEW")
     if current_hash == NEW_DISPATCHER and (helper is None or backup is None):
@@ -159,26 +178,49 @@ def install_files(root, dispatcher_bytes, helper_bytes, approved=False, owner_ui
     changed = False
     if approved:
         if backup is None:
-            write_exclusive(root / BACKUP, current[0], 0o600)
-            if read_file(root / BACKUP, owner_uid, 0o600)[0] != current[0]:
+            write_exclusive(backup_path, current[0], 0o600)
+            if read_file(backup_path, owner_uid, 0o600)[0] != current[0]:
                 refuse()
             changed = True
         if helper is None:
             replace_known(root / HELPER, helper_bytes, 0o644, None, owner_uid)
             changed = True
         if current_hash == OLD_DISPATCHER:
-            replace_known(root / DISPATCHER, dispatcher_bytes, 0o755, current, owner_uid)
+            replace_known(dispatcher, dispatcher_bytes, 0o755, current, owner_uid)
             changed = True
-        if (digest(read_file(root / DISPATCHER, owner_uid, 0o755)[0]) != NEW_DISPATCHER
+        if (digest(read_file(dispatcher, owner_uid, 0o755)[0]) != NEW_DISPATCHER
                 or digest(read_file(root / HELPER, owner_uid, 0o644)[0]) != NEW_HELPER
-                or digest(read_file(root / BACKUP, owner_uid, 0o600)[0]) != OLD_DISPATCHER):
+                or digest(read_file(backup_path, owner_uid, 0o600)[0]) != OLD_DISPATCHER):
             refuse()
+        if managed:
+            verify_managed_supervisors(root, owner_uid)
     return {"schema": "POB_CI_DIAGNOSTICS_GUEST_INSTALL_V1",
             "state": "VERIFIED_INSTALLED" if approved else "CHECK_READY",
             "dispatcherSha256": NEW_DISPATCHER, "helperSha256": NEW_HELPER,
             "previousDispatcherSha256": OLD_DISPATCHER,
             "recordedUtcMs": time.time_ns() // 1000000, "changed": changed,
-            "operation": "DIAGNOSTICS_ONLY", "hostRuntimeChanged": False}
+            "operation": "MANAGED_VM_CI_DIAGNOSTICS_ONLY" if managed else "DIAGNOSTICS_ONLY",
+            "hostRuntimeChanged": False}
+
+
+def restore_managed_dispatcher(root, owner_uid=0):
+    verify_managed_supervisors(root, owner_uid)
+    dispatcher = root / MANAGED_DISPATCHER
+    current = read_file(dispatcher, owner_uid, 0o755)
+    backup = read_file(root / MANAGED_BACKUP, owner_uid, 0o600)[0]
+    if digest(backup) != OLD_DISPATCHER or digest(current[0]) not in (OLD_DISPATCHER, NEW_DISPATCHER):
+        refuse("PREVIOUS_DISPATCHER_REVIEW")
+    if digest(read_file(root / HELPER, owner_uid, 0o644)[0]) != NEW_HELPER:
+        refuse("HELPER_REVIEW")
+    changed = current[0] != backup
+    if changed:
+        replace_known(dispatcher, backup, 0o755, current, owner_uid)
+    verify_managed_supervisors(root, owner_uid)
+    return {"schema": "POB_CI_DIAGNOSTICS_GUEST_INSTALL_V1", "state": "VERIFIED_RESTORED",
+            "dispatcherSha256": OLD_DISPATCHER, "helperSha256": NEW_HELPER,
+            "previousDispatcherSha256": NEW_DISPATCHER, "recordedUtcMs": time.time_ns() // 1000000,
+            "changed": changed, "operation": "MANAGED_VM_CI_DIAGNOSTICS_ONLY",
+            "hostRuntimeChanged": False}
 
 
 def acquire_existing_lock(state, uid, exclusive=True):
@@ -210,6 +252,26 @@ def acquire_existing_lock(state, uid, exclusive=True):
         raise
 
 
+def acquire_supervisor_lock(path, flags, owner_uid=0):
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode) or before.st_uid != owner_uid or before.st_nlink != 1 or before.st_mode & 0o022:
+        refuse("SUPERVISOR_LOCK_REVIEW")
+    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        if identity(os.fstat(fd)) != identity(before):
+            refuse("SUPERVISOR_LOCK_REVIEW")
+        try:
+            fcntl.flock(fd, flags | fcntl.LOCK_NB)
+        except BlockingIOError:
+            refuse("CI_BUSY")
+        if identity(path.lstat()) != identity(before):
+            refuse("SUPERVISOR_LOCK_REVIEW")
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
 def source_payloads():
     source = pathlib.Path(__file__).absolute().parent
     sudo_uid = os.environ.get("SUDO_UID", "0")
@@ -234,26 +296,40 @@ def source_payloads():
 
 
 def main():
-    if os.getuid() != 0 or os.geteuid() != 0 or sys.argv[1:] not in ([], ["--approved-install"]):
+    args = sys.argv[1:]
+    if os.getuid() != 0 or os.geteuid() != 0 or args not in (
+            [], ["--approved-install"], ["--managed-vm-ci"], ["--managed-vm-ci", "--approved-install"],
+            ["--managed-vm-ci", "--restore"]):
         refuse("ROOT_OPERATOR_REQUIRED")
+    approved = "--approved-install" in args
+    managed = "--managed-vm-ci" in args
+    restore = "--restore" in args
     root = pathlib.Path("/usr/local/libexec")
     protected_chain(root)
-    dispatcher_bytes, helper_bytes = source_payloads()
+    if not restore:
+        dispatcher_bytes, helper_bytes = source_payloads()
     runner = pwd.getpwnam("pobrunner")
     if runner.pw_uid != 1001 or not pathlib.Path(runner.pw_dir).is_absolute():
         refuse("CI_ACCOUNT_REVIEW")
     # Check must not make a concurrent run fail with lock-busy. Its result is
     # metadata/source readiness only. The approved install acquires the lock;
     # its operator must first close host admission and verify stopped/idle.
-    fd = acquire_existing_lock(pathlib.Path(runner.pw_dir) / ".pob-ci", runner.pw_uid, exclusive=len(sys.argv) == 2)
-    try:
-        receipt = install_files(root, dispatcher_bytes, helper_bytes, approved=len(sys.argv) == 2)
+    with ExitStack() as locks:
+        if (approved or restore) and managed:
+            # Match the parallel supervisor's lock order. The shared global
+            # lock excludes the serial path and allows another project's lane.
+            locks.callback(os.close, acquire_supervisor_lock(root / "vm-ci.lock", fcntl.LOCK_SH))
+            locks.callback(os.close, acquire_supervisor_lock(root / "vm-ci-pobrunner.lock", fcntl.LOCK_EX))
+        fd = acquire_existing_lock(pathlib.Path(runner.pw_dir) / ".pob-ci", runner.pw_uid, exclusive=approved or restore)
+        locks.callback(os.close, fd)
+        if restore:
+            receipt = restore_managed_dispatcher(root)
+        else:
+            receipt = install_files(root, dispatcher_bytes, helper_bytes, approved=approved, managed=managed)
         raw = json.dumps(receipt, separators=(",", ":")) + "\n"
         if len(raw.encode("ascii")) > 1024:
             refuse()
         sys.stdout.write(raw)
-    finally:
-        os.close(fd)
 
 
 if __name__ == "__main__":
