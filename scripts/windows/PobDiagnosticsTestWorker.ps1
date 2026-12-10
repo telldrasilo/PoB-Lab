@@ -58,7 +58,10 @@ try{
         foreach($name in @('Test-ManagedPoBLauncher.ps1','Test-PobCiDiagnostics.ps1')){
             $child=Start-FixedTest $ps @('-NoProfile','-ExecutionPolicy','RemoteSigned','-File',(Join-Path $PSScriptRoot $name))
             $code=Wait-FixedTest $child
-            if($code -ne 0){Exit-FixedTest $code}
+            if($code -ne 0){
+                [Console]::Out.WriteLine('DX_FAILED_SUITE '+$name)
+                Exit-FixedTest $code
+            }
         }
         Exit-FixedTest 0
     }

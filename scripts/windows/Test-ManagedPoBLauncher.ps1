@@ -20,6 +20,9 @@ if($FixtureWorker){
     }
     [Environment]::Exit(0)
 }
+. (Join-Path $PSScriptRoot 'DiagnosticsMigration.ps1')
+Start-DxFixture 'Test-ManagedPoBLauncher.ps1'
+try{
 foreach($name in @('ManagedPoBLauncher.ps1','ManagedUpdate.ps1','Install-ManagedPoBLauncher.ps1','Test-ManagedPoBLauncher.ps1','Recover-PobCiUnitTimeout.ps1','..\start-readonly-mcp.ps1','..\ci\resolve-pob-ci.ps1')){
     $tokens=$null;$errors=$null
     $null=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $name),[ref]$tokens,[ref]$errors)
@@ -27,24 +30,18 @@ foreach($name in @('ManagedPoBLauncher.ps1','ManagedUpdate.ps1','Install-Managed
 }
 . (Join-Path $PSScriptRoot 'ManagedUpdate.ps1')
 $old='a'*40;$target='b'*40
-function Assert-Equal($Actual,$Expected){
-    if($Actual -cne $Expected){throw 'MANAGED_TRANSACTION_ASSERTION_FAILED'}
-}
-function Assert-Refused([scriptblock]$Run,[string]$Reason){
-    $observed=$null
-    try{& $Run}catch{$observed=$_.Exception.Message}
-    Assert-Equal $observed $Reason
-}
+$script:dxPhase='PROFILE'
 # Profile remains an internal worker record. An ordinary restart/update keeps
 # an existing opt-in; raising the profile on a running worker must refuse.
 $legacy=[pscustomobject]@{version=1}
-Assert-Equal (Resolve-PobRequestedProfile $false $legacy) $false
-Assert-Equal (Resolve-PobRequestedProfile $false ([pscustomobject]@{poe2Imports=$true})) $true
-Assert-Equal (Resolve-PobRequestedProfile $true $null) $true
-Assert-Refused {Resolve-PobRequestedProfile $true $legacy} 'WORKER_PROFILE_MISMATCH'
+Assert-Equal 'M001' (Resolve-PobRequestedProfile $false $legacy) $false
+Assert-Equal 'M002' (Resolve-PobRequestedProfile $false ([pscustomobject]@{poe2Imports=$true})) $true
+Assert-Equal 'M003' (Resolve-PobRequestedProfile $true $null) $true
+Assert-DxRefusal 'M004' {Resolve-PobRequestedProfile $true $legacy} 'WORKER_PROFILE_MISMATCH'
 foreach($bad in @('true',0,1)){
-    Assert-Refused {Get-PobPoE2Profile ([pscustomobject]@{poe2Imports=$bad})} 'WORKER_PROFILE_REVIEW'
+    Assert-DxRefusal 'M005' {Get-PobPoE2Profile ([pscustomobject]@{poe2Imports=$bad})} 'WORKER_PROFILE_REVIEW'
 }
+$script:dxPhase='DRAIN'
 # Virtual monotonic time exercises the real drain loop without a seven-minute
 # fixture. The callbacks are test adapters, never a launcher/RPC parameter.
 $script:drainNow=0;$script:drainPolls=0
@@ -54,34 +51,35 @@ Wait-PobRpcDrain -PoE2Imports $true -Now $clock -Pause $pause -Observe {
     $script:drainPolls++
     return [pscustomobject]@{admission='CLOSED';activeRpc=$(if($script:drainNow -lt 375){1}else{0})}
 }
-Assert-Equal $script:drainNow 390
-Assert-Equal $script:drainPolls 14
+Assert-Equal 'M006' $script:drainNow 390
+Assert-Equal 'M007' $script:drainPolls 14
 $script:drainNow=0
-Assert-Refused {
+Assert-DxRefusal 'M008' {
     Wait-PobRpcDrain -PoE2Imports $false -Now $clock -Pause $pause -Observe {[pscustomobject]@{admission='CLOSED';activeRpc=1}}
 } 'RPC_DRAIN_TIMEOUT'
-Assert-Equal $script:drainNow 60
+Assert-Equal 'M009' $script:drainNow 60
 $script:drainNow=0
-Assert-Refused {
+Assert-DxRefusal 'M010' {
     Wait-PobRpcDrain -PoE2Imports $true -Now $clock -Pause $pause -Observe {[pscustomobject]@{admission='CLOSED';activeRpc=1}}
 } 'RPC_DRAIN_TIMEOUT'
-Assert-Equal $script:drainNow 420
+Assert-Equal 'M011' $script:drainNow 420
 $script:drainNow=0
-Assert-Refused {
+Assert-DxRefusal 'M012' {
     Wait-PobRpcDrain -PoE2Imports $true -Now $clock -Pause $pause -Observe {[pscustomobject]@{admission='OPEN';activeRpc=0}}
 } 'RPC_DRAIN_TIMEOUT'
-Assert-Refused {
+Assert-DxRefusal 'M013' {
     Wait-PobRpcDrain -PoE2Imports $true -Now $clock -Pause $pause -Observe {[pscustomobject]@{admission='CLOSED';activeRpc='0'}}
 } 'POB_MAINTENANCE_UNVERIFIED'
 Write-Host 'POB_MANAGED_PROFILE_DRAIN_FIXTURES_OK'
 function Reset-Fixture([string]$Mode,[bool]$Running=$true){
+    $script:dxPhase=$Mode
     $script:head=$old;$script:mode=$Mode;$script:running=$Running
     $script:snapshot='unchanged';$script:changes=0;$script:last=$null;$script:starts=0
 }
 function Get-PobRevision{return $script:head}
 function Assert-PobUpdateCandidate($Previous,$Target){
     if($script:mode -eq 'WRONG_TARGET'){throw 'UPDATE_TARGET_MISMATCH'}
-    Assert-Equal $Previous $old
+    Assert-Equal 'M014' $Previous $old
 }
 function Test-PobWorker{return $script:running}
 function Stop-PobWorker{
@@ -109,35 +107,36 @@ function Start-PobWorker{
 function Write-PobUpdateReceipt($Receipt){$script:last=$Receipt | ConvertTo-Json -Depth 6 | ConvertFrom-Json}
 Reset-Fixture 'SUCCESS'
 Invoke-PobReviewedUpdate $target
-Assert-Equal $script:last.status 'OFFLINE_PASS';Assert-Equal $script:last.actual_sha $target
-Assert-Equal $script:last.readiness 'LOCAL_READY';Assert-Equal $script:changes 1
-Assert-Equal $script:last.tests.pass 2;Assert-Equal $script:last.protected_unchanged 'PASS'
+Assert-Equal 'M015' $script:last.status 'OFFLINE_PASS';Assert-Equal 'M016' $script:last.actual_sha $target
+Assert-Equal 'M017' $script:last.readiness 'LOCAL_READY';Assert-Equal 'M018' $script:changes 1
+Assert-Equal 'M019' $script:last.tests.pass 2;Assert-Equal 'M020' $script:last.protected_unchanged 'PASS'
 Reset-Fixture 'STOPPED' $false
 Invoke-PobReviewedUpdate $target
-Assert-Equal $script:last.status 'OFFLINE_PASS';Assert-Equal $script:last.readiness 'STOPPED';Assert-Equal $script:starts 0
+Assert-Equal 'M021' $script:last.status 'OFFLINE_PASS';Assert-Equal 'M022' $script:last.readiness 'STOPPED';Assert-Equal 'M023' $script:starts 0
 Reset-Fixture 'BUSY'
 Invoke-PobReviewedUpdate $target
-Assert-Equal $script:last.status 'DEFERRED';Assert-Equal $script:changes 0;Assert-Equal $script:running $true
+Assert-Equal 'M024' $script:last.status 'DEFERRED';Assert-Equal 'M025' $script:changes 0;Assert-Equal 'M026' $script:running $true
 Reset-Fixture 'DRAIN_TIMEOUT'
 Invoke-PobReviewedUpdate $target
-Assert-Equal $script:last.status 'RECOVERY_REQUIRED';Assert-Equal $script:changes 0
+Assert-Equal 'M027' $script:last.status 'RECOVERY_REQUIRED';Assert-Equal 'M028' $script:changes 0
 Reset-Fixture 'TEST_FAILURE'
 Invoke-PobReviewedUpdate $target
-Assert-Equal $script:last.status 'FAILED';Assert-Equal $script:last.rollback 'RESTORED'
-Assert-Equal $script:last.actual_sha $old;Assert-Equal $script:running $true;Assert-Equal $script:changes 2
+Assert-Equal 'M029' $script:last.status 'FAILED';Assert-Equal 'M030' $script:last.rollback 'RESTORED'
+Assert-Equal 'M031' $script:last.actual_sha $old;Assert-Equal 'M032' $script:running $true;Assert-Equal 'M033' $script:changes 2
 Reset-Fixture 'START_FAILURE'
 Invoke-PobReviewedUpdate $target
-Assert-Equal $script:last.rollback 'RESTORED';Assert-Equal $script:head $old;Assert-Equal $script:running $true
+Assert-Equal 'M034' $script:last.rollback 'RESTORED';Assert-Equal 'M035' $script:head $old;Assert-Equal 'M036' $script:running $true
 Reset-Fixture 'START_TIMEOUT'
 Invoke-PobReviewedUpdate $target
-Assert-Equal $script:last.status 'RECOVERY_REQUIRED';Assert-Equal $script:changes 1
+Assert-Equal 'M037' $script:last.status 'RECOVERY_REQUIRED';Assert-Equal 'M038' $script:changes 1
 Reset-Fixture 'PROTECTED_CHANGE'
 Invoke-PobReviewedUpdate $target
-Assert-Equal $script:last.status 'RECOVERY_REQUIRED';Assert-Equal $script:last.protected_unchanged 'FAIL';Assert-Equal $script:changes 1
+Assert-Equal 'M039' $script:last.status 'RECOVERY_REQUIRED';Assert-Equal 'M040' $script:last.protected_unchanged 'FAIL';Assert-Equal 'M041' $script:changes 1
 Reset-Fixture 'WRONG_TARGET'
 Invoke-PobReviewedUpdate $target
-Assert-Equal $script:last.status 'FAILED';Assert-Equal $script:changes 0;Assert-Equal $script:running $true
+Assert-Equal 'M042' $script:last.status 'FAILED';Assert-Equal 'M043' $script:changes 0;Assert-Equal 'M044' $script:running $true
 Write-Host 'POB_MANAGED_TRANSACTION_FIXTURES_OK; count=9'
+$script:dxPhase='DESCENDANTS'
 # Actual native child containment (adapted from LF Test-WorkerJob).
 $dir=Join-Path ([IO.Path]::GetTempPath()) ('pob-job-test-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
@@ -158,11 +157,15 @@ try{
     if(-not $worker.WaitForExit(15000) -or $worker.ExitCode -ne 0){throw 'SYNTHETIC_WORKER_STOP_TIMEOUT'}
     if(-not $child.WaitForExit(15000)){throw 'SYNTHETIC_DESCENDANT_NOT_TERMINATED'}
     Write-Host 'POB_WINDOWS_JOB_DESCENDANT_CLEANUP_OK'
-}finally{
+}catch{Save-DxFailure $_;throw}finally{
     if($null -ne $worker){
         if(-not $worker.HasExited){$worker.Kill();$null=$worker.WaitForExit(5000)}
         $worker.Dispose()
     }
     if($null -ne $child){$child.Dispose()}
     Remove-Item -LiteralPath $dir -Recurse -Force
+}
+}catch{
+    Save-DxFailure $_
+    exit 1
 }

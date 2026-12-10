@@ -4,6 +4,9 @@
 param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'DiagnosticsMigration.ps1')
+Start-DxFixture 'Test-PobCiDiagnostics.ps1'
+try{
 $syntaxFiles=@(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File | Sort-Object Name | Select-Object -ExpandProperty FullName)
 $syntaxFiles+=@((Join-Path $PSScriptRoot '..\start-readonly-mcp.ps1'),(Join-Path $PSScriptRoot '..\ci\resolve-pob-ci.ps1'))
 foreach($file in $syntaxFiles){
@@ -11,9 +14,11 @@ foreach($file in $syntaxFiles){
     $null=[Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
     if($errors.Count -ne 0){throw 'DIAGNOSTICS_NATIVE_SYNTAX_FAILED'}
 }
-. (Join-Path $PSScriptRoot 'DiagnosticsMigration.ps1')
-function Assert-Equal($Actual,$Expected){if($Actual -cne $Expected){throw 'DIAGNOSTICS_FIXTURE_FAILED'}}
+$script:dxPhase='REPORT'
+& (Join-Path $PSScriptRoot 'Test-DxFailureReport.ps1')
+$script:dxPhase='PARSE'
 function Reset-Fixture([string]$Mode){
+    $script:dxPhase=$Mode
     $script:mode=$Mode;$script:head='a'*40;$script:config='OLD';$script:sentinel='ORIGINAL'
     $script:records=@();$script:restores=0;$script:changes=0;$script:clock=10
 }
@@ -22,15 +27,15 @@ function Assert-PobDiagnosticsStoppedIdle{
 }
 function Assert-PobDiagnosticsProtected([bool]$Enabled){
     if($script:mode -eq 'PROTECTED' -and $script:head -eq ('b'*40)){throw 'DIAGNOSTICS_PROTECTED_CHANGED'}
-    Assert-Equal $script:config $(if($Enabled){'NEW'}else{'OLD'})
+    Assert-Equal 'D001' $script:config $(if($Enabled){'NEW'}else{'OLD'})
 }
 function Write-PobDiagnosticsJournal($Record){
     $script:records+=($Record | ConvertTo-Json -Depth 6 | ConvertFrom-Json)
 }
-function Install-PobDiagnosticsSentinel{Assert-Equal $script:sentinel 'ORIGINAL';$script:sentinel='OWN'}
+function Install-PobDiagnosticsSentinel{Assert-Equal 'D002' $script:sentinel 'ORIGINAL';$script:sentinel='OWN'}
 function Restore-PobDiagnosticsSentinel{
     if($script:mode -eq 'CAS'){$script:sentinel='FOREIGN';throw 'DIAGNOSTICS_SENTINEL_CAS_FAILED'}
-    Assert-Equal $script:sentinel 'OWN'
+    Assert-Equal 'D003' $script:sentinel 'OWN'
     if($script:records[-1].state -cnotin @('VERIFIED_STOPPED','ROLLED_BACK_STOPPED')){throw 'DIAGNOSTICS_FIXTURE_ORDER_FAILED'}
     $script:sentinel='ORIGINAL';$script:restores++
 }
@@ -50,30 +55,27 @@ foreach($mode in @('SUCCESS','TEST_FAIL','GUEST_FAIL','TEST_TIMEOUT','PROTECTED'
     Reset-Fixture $mode
     $r=Invoke-PobDiagnosticsCommit ('b'*40) $plan
     if($mode -eq 'SUCCESS'){
-        Assert-Equal $r.state 'VERIFIED_STOPPED';Assert-Equal $script:head ('b'*40)
-        Assert-Equal $script:config 'NEW';Assert-Equal $script:restores 1
+        Assert-Equal 'D004' $r.state 'VERIFIED_STOPPED';Assert-Equal 'D005' $script:head ('b'*40)
+        Assert-Equal 'D006' $script:config 'NEW';Assert-Equal 'D007' $script:restores 1
     }elseif($mode -in @('TEST_FAIL','GUEST_FAIL')){
-        Assert-Equal $r.state 'ROLLED_BACK_STOPPED';Assert-Equal $script:head ('a'*40)
-        Assert-Equal $script:config 'OLD';Assert-Equal $script:restores 1
+        Assert-Equal 'D008' $r.state 'ROLLED_BACK_STOPPED';Assert-Equal 'D009' $script:head ('a'*40)
+        Assert-Equal 'D010' $script:config 'OLD';Assert-Equal 'D011' $script:restores 1
     }else{
-        Assert-Equal $r.state 'RECOVERY_REQUIRED';Assert-Equal $script:head ('b'*40)
-        Assert-Equal $script:restores 0
-        Assert-Equal $script:sentinel $(if($mode -eq 'CAS'){'FOREIGN'}else{'OWN'})
+        Assert-Equal 'D012' $r.state 'RECOVERY_REQUIRED';Assert-Equal 'D013' $script:head ('b'*40)
+        Assert-Equal 'D014' $script:restores 0
+        Assert-Equal 'D015' $script:sentinel $(if($mode -eq 'CAS'){'FOREIGN'}else{'OWN'})
     }
-    Assert-Equal $r.installedProgramChanged $false;Assert-Equal $r.queueChanged $false
-    Assert-Equal @($script:records | Where-Object {$_.state -eq 'OFFLINE_PASS'}).Count 0
+    Assert-Equal 'D016' $r.installedProgramChanged $false;Assert-Equal 'D017' $r.queueChanged $false
+    Assert-Equal 'D018' @($script:records | Where-Object {$_.state -eq 'OFFLINE_PASS'}).Count 0
 }
 Reset-Fixture 'BUSY'
 $errorCode=$null
 try{$null=Invoke-PobDiagnosticsCommit ('b'*40) $plan}catch{$errorCode=$_.Exception.Message}
-Assert-Equal $errorCode 'CI_BUSY_OR_RECOVERY'
-Assert-Equal $script:records.Count 0;Assert-Equal $script:changes 0;Assert-Equal $script:sentinel 'ORIGINAL'
+Assert-Equal 'D019' $errorCode 'CI_BUSY_OR_RECOVERY'
+Assert-Equal 'D020' $script:records.Count 0;Assert-Equal 'D021' $script:changes 0;Assert-Equal 'D022' $script:sentinel 'ORIGINAL'
 Write-Host 'POB_CI_DIAGNOSTICS_TRANSACTION_FIXTURES_PASS; count=7'
 
-function Assert-DxRefusal([scriptblock]$Run,[string]$Reason){
-    $seen=$null;try{& $Run}catch{$seen=$_.Exception.Message}
-    Assert-Equal $seen $Reason
-}
+$script:dxPhase='FILES'
 $utf8=[Text.UTF8Encoding]::new($false,$true)
 $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $fixture=Join-Path ([IO.Path]::GetTempPath()) ('pob-dx-files-'+[guid]::NewGuid().ToString('N'))
@@ -89,30 +91,32 @@ try{
     $file=Join-Path $fixture 'atomic.json'
     $first=$utf8.GetBytes('first');$second=$utf8.GetBytes('second')
     Write-Bytes $file $first
-    Assert-Equal (File-Hash $file) (Sha $first)
+    Assert-Equal 'D023' (File-Hash $file) (Sha $first)
     Write-Bytes $file $second (Sha $first)
-    Assert-Equal (File-Hash $file) (Sha $second)
-    Assert-DxRefusal {Write-Bytes $file $first (Sha $first)} 'DIAGNOSTICS_FILE_CAS_FAILED'
-    Assert-Equal (File-Hash $file) (Sha $second)
-    Assert-DxRefusal {Read-Bytes $file 1 | Out-Null} 'DIAGNOSTICS_FILE_LIMIT'
+    Assert-Equal 'D024' (File-Hash $file) (Sha $second)
+    Assert-DxRefusal 'D025' {Write-Bytes $file $first (Sha $first)} 'DIAGNOSTICS_FILE_CAS_FAILED'
+    Assert-Equal 'D026' (File-Hash $file) (Sha $second)
+    Assert-DxRefusal 'D027' {Read-Bytes $file 1 | Out-Null} 'DIAGNOSTICS_FILE_LIMIT'
     $target=Join-Path $fixture 'ordinary';$alias=Join-Path $fixture 'alias'
     New-Item -ItemType Directory -Path $target | Out-Null
     New-Item -ItemType Junction -Path $alias -Target $target | Out-Null
-    try{Assert-DxRefusal {Assert-Ordinary $alias $true} 'DIAGNOSTICS_PATH_REVIEW'}finally{[IO.Directory]::Delete($alias)}
+    try{Assert-DxRefusal 'D028' {Assert-Ordinary $alias $true} 'DIAGNOSTICS_PATH_REVIEW'}catch{Save-DxFailure $_;throw}finally{[IO.Directory]::Delete($alias)}
+    $script:dxPhase='CONFIG'
     $configPath=Join-Path $fixture 'config.json'
     $valid='{"vmId":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","mac":"00155D000001","hostKeyAlias":"pob-ci","publicCampaignEnabled":true}'
     [IO.File]::WriteAllText($configPath,$valid,$utf8)
-    Assert-Equal (Read-Configuration).publicCampaignEnabled $true
+    Assert-Equal 'D029' (Read-Configuration).publicCampaignEnabled $true
     foreach($bad in @($valid.Replace('"publicCampaignEnabled":true','"publicCampaignEnabled":"true"'),
       $valid.Replace('"publicCampaignEnabled":true','"publicCampaignEnabled":true,"publicCampaignEnabled":false'),
       $valid.Replace('"publicCampaignEnabled":true','"other":{"value":1}'))){
         [IO.File]::WriteAllText($configPath,$bad,$utf8)
-        Assert-DxRefusal {Read-Configuration | Out-Null} 'DIAGNOSTICS_HOST_CONFIG_REVIEW'
+        Assert-DxRefusal 'D030' {Read-Configuration | Out-Null} 'DIAGNOSTICS_HOST_CONFIG_REVIEW'
     }
     # The installed config is non-secret and inherits ordinary directory ACLs.
     # Exercise both public read access and the owner's observed inherited Modify
     # layout. Only these temporary fixtures receive ACL changes.
     foreach($rights in @('ReadAndExecute','Modify')){
+        $script:dxPhase=if($rights -ceq 'Modify'){'MODIFY'}else{'READ'}
         $rightsMask=[Security.AccessControl.FileSystemRights]$rights
         $ancestor=Join-Path $fixture ('legacy-'+$rights)
         New-Item -ItemType Directory -Path $ancestor | Out-Null
@@ -133,37 +137,37 @@ try{
         $inherited=@((Get-Acl -LiteralPath $configPath).GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier]) |
           Where-Object {$_.IsInherited -and $_.IdentityReference.Value -ceq 'S-1-5-11' -and
             ($_.FileSystemRights -band $rightsMask) -eq $rightsMask})
-        Assert-Equal ($inherited.Count -gt 0) $true
+        Assert-Equal 'D031' ($inherited.Count -gt 0) $true
         # The existing private guard stays strict; this file follows a distinct
         # fixed-config contract rather than a new allowlist for outsider SIDs.
-        Assert-DxRefusal {Assert-Private $directory $true} 'DIAGNOSTICS_PRIVATE_PATH_REQUIRED'
-        Assert-DxRefusal {Assert-Private $configPath} 'DIAGNOSTICS_PRIVATE_PATH_REQUIRED'
+        Assert-DxRefusal 'D032' {Assert-Private $directory $true} 'DIAGNOSTICS_PRIVATE_PATH_REQUIRED'
+        Assert-DxRefusal 'D033' {Assert-Private $configPath} 'DIAGNOSTICS_PRIVATE_PATH_REQUIRED'
         $security=Get-PobDiagnosticsConfigurationSecurity
         $securityHash=Sha (Json-Bytes $security)
         Write-PobDiagnosticsConfigurationBytes ([byte[]]@()) (Sha $before) $security -Probe
-        Assert-Equal (File-Hash $configPath) (Sha $before)
-        Assert-Equal (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
+        Assert-Equal 'D034' (File-Hash $configPath) (Sha $before)
+        Assert-Equal 'D035' (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
         Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security
-        Assert-Equal (Read-Configuration).readDiagnosticsEnabled $true
-        Assert-Equal (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
+        Assert-Equal 'D036' (Read-Configuration).readDiagnosticsEnabled $true
+        Assert-Equal 'D037' (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
         Write-PobDiagnosticsConfigurationBytes $before (Sha $after) $security
-        Assert-Equal (File-Hash $configPath) (Sha $before)
-        Assert-Equal (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
-        Assert-DxRefusal {Write-PobDiagnosticsConfigurationBytes $after (Sha $after) $security} 'DIAGNOSTICS_FILE_CAS_FAILED'
-        Assert-Equal $script:configurationDiagnostic.role 'CONFIG_FILE'
-        Assert-Equal $script:configurationDiagnostic.changeMask 8
-        Assert-Equal (File-Hash $configPath) (Sha $before)
-        Assert-Equal @(Get-ChildItem -LiteralPath $directory -Filter 'dx-config-*.tmp').Count 0
+        Assert-Equal 'D038' (File-Hash $configPath) (Sha $before)
+        Assert-Equal 'D039' (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
+        Assert-DxRefusal 'D040' {Write-PobDiagnosticsConfigurationBytes $after (Sha $after) $security} 'DIAGNOSTICS_FILE_CAS_FAILED'
+        Assert-Equal 'D041' $script:configurationDiagnostic.role 'CONFIG_FILE'
+        Assert-Equal 'D042' $script:configurationDiagnostic.changeMask 8
+        Assert-Equal 'D043' (File-Hash $configPath) (Sha $before)
+        Assert-Equal 'D044' @(Get-ChildItem -LiteralPath $directory -Filter 'dx-config-*.tmp').Count 0
         if($rights -ceq 'Modify'){
             # A real Windows sharing refusal occurs only at Replace: read/CAS
             # still succeeds, but this handle deliberately grants no Delete share.
             $held=[IO.File]::Open($configPath,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
             try{
-                Assert-DxRefusal {Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security} 'DIAGNOSTICS_CONFIG_WRITE_UNVERIFIED'
-            }finally{$held.Dispose()}
-            Assert-Equal (File-Hash $configPath) (Sha $before)
-            Assert-Equal (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
-            Assert-Equal @(Get-ChildItem -LiteralPath $directory -Filter 'dx-config-*.tmp').Count 1
+                Assert-DxRefusal 'D045' {Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security} 'DIAGNOSTICS_CONFIG_WRITE_UNVERIFIED'
+            }catch{Save-DxFailure $_;throw}finally{$held.Dispose()}
+            Assert-Equal 'D046' (File-Hash $configPath) (Sha $before)
+            Assert-Equal 'D047' (Sha (Json-Bytes (Get-PobDiagnosticsConfigurationSecurity))) $securityHash
+            Assert-Equal 'D048' @(Get-ChildItem -LiteralPath $directory -Filter 'dx-config-*.tmp').Count 1
         }
 
         $parentAcl=Get-Acl -LiteralPath $directory
@@ -171,24 +175,25 @@ try{
         $changedAcl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new(
           [Security.Principal.SecurityIdentifier]::new('S-1-5-32-545'),'ReadAttributes','Allow'))
         Set-Acl -LiteralPath $directory -AclObject $changedAcl
-        Assert-DxRefusal {Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security} 'DIAGNOSTICS_CONFIG_METADATA_CAS_FAILED'
-        Assert-Equal $script:configurationDiagnostic.role 'CONFIG_DIRECTORY'
-        Assert-Equal $script:configurationDiagnostic.changeMask 4
+        Assert-DxRefusal 'D049' {Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security} 'DIAGNOSTICS_CONFIG_METADATA_CAS_FAILED'
+        Assert-Equal 'D050' $script:configurationDiagnostic.role 'CONFIG_DIRECTORY'
+        Assert-Equal 'D051' $script:configurationDiagnostic.changeMask 4
         Set-Acl -LiteralPath $directory -AclObject $parentAcl
         $changedAcl=Get-Acl -LiteralPath $configPath
         $changedAcl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new(
           [Security.Principal.SecurityIdentifier]::new('S-1-5-32-545'),'ReadAttributes','Allow'))
         Set-Acl -LiteralPath $configPath -AclObject $changedAcl
-        Assert-DxRefusal {Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security} 'DIAGNOSTICS_CONFIG_METADATA_CAS_FAILED'
-        Assert-Equal $script:configurationDiagnostic.role 'CONFIG_FILE'
-        Assert-Equal $script:configurationDiagnostic.changeMask 4
-        Assert-Equal (File-Hash $configPath) (Sha $before)
+        Assert-DxRefusal 'D052' {Write-PobDiagnosticsConfigurationBytes $after (Sha $before) $security} 'DIAGNOSTICS_CONFIG_METADATA_CAS_FAILED'
+        Assert-Equal 'D053' $script:configurationDiagnostic.role 'CONFIG_FILE'
+        Assert-Equal 'D054' $script:configurationDiagnostic.changeMask 4
+        Assert-Equal 'D055' (File-Hash $configPath) (Sha $before)
     }
     Write-Host 'POB_CI_DIAGNOSTICS_LEGACY_CONFIG_FIXTURES_OK'
 
     # Exercise the exact archive argv used by the installer against a tiny
     # disposable repository. Git's owner/global configuration is neither read
     # as fixture policy nor changed; only this repository sets autocrlf=true.
+    $script:dxPhase='ARCHIVE'
     $archiveRoot=Join-Path $fixture 'archive-fixture'
     $archiveRepository=Join-Path $archiveRoot 'repository'
     $archiveHooks=Join-Path $archiveRoot 'empty-hooks'
@@ -228,7 +233,7 @@ try{
             }
             if($process.ExitCode -ne 0 -or $out.Result.Length -gt 4096 -or $err.Result.Length -gt 4096){throw 'DIAGNOSTICS_ARCHIVE_FIXTURE_FAILED'}
             return $out.Result.Trim()
-        }finally{
+        }catch{Save-DxFailure $_;throw}finally{
             if(-not $process.HasExited){try{$process.Kill();$null=$process.WaitForExit(5000)}catch{}}
             $process.Dispose()
         }
@@ -249,28 +254,31 @@ try{
     $null=Invoke-DxArchiveFixture 'Tar' @('-xf',$badArchive,'-C',$archiveBad)
     $expectedLf=Invoke-DxArchiveFixture 'Git' @('rev-parse',($revision+':lf.txt'))
     $convertedLf=Invoke-DxArchiveFixture 'Git' @('hash-object','--no-filters','--',(Join-Path $archiveBad 'lf.txt'))
-    Assert-Equal ($convertedLf -cne $expectedLf) $true
+    Assert-Equal 'D056' ($convertedLf -cne $expectedLf) $true
     $null=Invoke-DxArchiveFixture 'Git' (Get-PobDiagnosticsArchiveArguments $goodArchive $revision)
     $null=Invoke-DxArchiveFixture 'Tar' @('-xf',$goodArchive,'-C',$archiveGood)
     foreach($name in @('lf.txt','crlf.txt','binary.bin')){
+        $script:dxPhase=switch($name){'lf.txt'{'LF'};'crlf.txt'{'CRLF'};'binary.bin'{'BINARY'}}
         $expected=Invoke-DxArchiveFixture 'Git' @('rev-parse',($revision+':'+$name))
         $actual=Invoke-DxArchiveFixture 'Git' @('hash-object','--no-filters','--',(Join-Path $archiveGood $name))
-        Assert-Equal $actual $expected
+        Assert-Equal 'D057' $actual $expected
     }
-    Assert-Equal (Invoke-DxArchiveFixture 'Git' @('config','--local','--get','core.autocrlf')) 'true'
-    Assert-Equal (File-Hash $localConfig) $localConfigHash
-    Assert-Equal (File-Hash $archiveGlobalConfig) (Sha ([byte[]]@()))
+    Assert-Equal 'D058' (Invoke-DxArchiveFixture 'Git' @('config','--local','--get','core.autocrlf')) 'true'
+    Assert-Equal 'D059' (File-Hash $localConfig) $localConfigHash
+    Assert-Equal 'D060' (File-Hash $archiveGlobalConfig) (Sha ([byte[]]@()))
     Write-Host 'POB_CI_DIAGNOSTICS_ARCHIVE_FIXTURE_OK'
 
+    $script:dxPhase='RECEIPT'
     $guestOld='1'*64;$guestNew='2'*64;$guestHelper='3'*64;$script:clock=2000000
     $receipt=[ordered]@{schema='POB_CI_DIAGNOSTICS_GUEST_INSTALL_V1';state='VERIFIED_INSTALLED';dispatcherSha256=$guestNew;helperSha256=$guestHelper;previousDispatcherSha256=$guestOld;recordedUtcMs=2000000;changed=$true;operation='DIAGNOSTICS_ONLY';hostRuntimeChanged=$false}
     $null=Assert-GuestReceipt ($receipt | ConvertTo-Json -Compress)
     $receipt.helperSha256='4'*64
-    Assert-DxRefusal {Assert-GuestReceipt ($receipt | ConvertTo-Json -Compress) | Out-Null} 'DIAGNOSTICS_GUEST_RECEIPT_INVALID'
+    Assert-DxRefusal 'D061' {Assert-GuestReceipt ($receipt | ConvertTo-Json -Compress) | Out-Null} 'DIAGNOSTICS_GUEST_RECEIPT_INVALID'
     $receipt.helperSha256=$guestHelper;$receipt.recordedUtcMs=1
-    Assert-DxRefusal {Assert-GuestReceipt ($receipt | ConvertTo-Json -Compress) | Out-Null} 'DIAGNOSTICS_GUEST_RECEIPT_STALE'
-}finally{if(Test-Path -LiteralPath $fixture){Remove-Item -LiteralPath $fixture -Recurse -Force}}
+    Assert-DxRefusal 'D062' {Assert-GuestReceipt ($receipt | ConvertTo-Json -Compress) | Out-Null} 'DIAGNOSTICS_GUEST_RECEIPT_STALE'
+}catch{Save-DxFailure $_;throw}finally{if(Test-Path -LiteralPath $fixture){Remove-Item -LiteralPath $fixture -Recurse -Force}}
 
+$script:dxPhase='NOSTART'
 # Native PowerShell executes the real NoStart branch against local function
 # fixtures. A VM cmdlet, Start-VM and any wait are unreachable in these cases.
 $global:PobDxVmState='Running';$global:PobDxAddresses=@('172.20.1.5')
@@ -282,21 +290,22 @@ function Start-VM{[CmdletBinding()]param([Parameter(ValueFromPipeline)]$VM) $glo
 function Start-Sleep{param([int]$Seconds,[int]$Milliseconds) $global:PobDxSleeps++;throw 'UNEXPECTED_VM_WAIT'}
 try{
     $resolver=Join-Path $PSScriptRoot '..\ci\resolve-pob-ci.ps1'
-    Assert-Equal (& $resolver -VmId ([guid]'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') -Mac '00155D000001' -NoStart) '172.20.1.5'
+    Assert-Equal 'D063' (& $resolver -VmId ([guid]'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') -Mac '00155D000001' -NoStart) '172.20.1.5'
     foreach($value in @('Off','Starting')){
         $global:PobDxVmState=$value
-        Assert-DxRefusal {& $resolver -VmId ([guid]'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') -Mac '00155D000001' -NoStart | Out-Null} 'VM_NOT_RUNNING'
+        Assert-DxRefusal 'D064' {& $resolver -VmId ([guid]'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') -Mac '00155D000001' -NoStart | Out-Null} 'VM_NOT_RUNNING'
     }
     $global:PobDxVmState='Running';$global:PobDxAddresses=@()
-    Assert-DxRefusal {& $resolver -VmId ([guid]'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') -Mac '00155D000001' -NoStart | Out-Null} 'VM_ADDRESS_UNAVAILABLE'
+    Assert-DxRefusal 'D065' {& $resolver -VmId ([guid]'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') -Mac '00155D000001' -NoStart | Out-Null} 'VM_ADDRESS_UNAVAILABLE'
     $global:PobDxAddresses=@('172.20.1.5','172.20.1.6')
-    Assert-DxRefusal {& $resolver -VmId ([guid]'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') -Mac '00155D000001' -NoStart | Out-Null} 'VM_ADDRESS_AMBIGUOUS'
-    Assert-Equal $global:PobDxStarts 0;Assert-Equal $global:PobDxSleeps 0
-}finally{
+    Assert-DxRefusal 'D066' {& $resolver -VmId ([guid]'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') -Mac '00155D000001' -NoStart | Out-Null} 'VM_ADDRESS_AMBIGUOUS'
+    Assert-Equal 'D067' $global:PobDxStarts 0;Assert-Equal 'D068' $global:PobDxSleeps 0
+}catch{Save-DxFailure $_;throw}finally{
     Remove-Variable PobDxVmState,PobDxAddresses,PobDxStarts,PobDxSleeps -Scope Global -ErrorAction SilentlyContinue
 }
 Write-Host 'POB_CI_DIAGNOSTICS_FILE_AND_NOSTART_FIXTURES_OK'
 
+$script:dxPhase='DEADLINE'
 # Exercise the actual new wrapper's independent deadline with an owned child
 # and grandchild. No caller-selected executable or command is admitted.
 $ps=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
@@ -320,11 +329,15 @@ try{
     if(-not $tree.WaitForExit(5000) -or -not $leaf.WaitForExit(5000)){throw 'DIAGNOSTICS_TEST_DESCENDANT_RETAINED'}
     if(-not [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($remaining,$errors),5000) -or $remaining.Result -ne '' -or $errors.Result -ne ''){throw 'DIAGNOSTICS_TEST_PIPE_UNVERIFIED'}
     Write-Host 'POB_CI_DIAGNOSTICS_TEST_DEADLINE_CLEANUP_OK'
-}finally{
+}catch{Save-DxFailure $_;throw}finally{
     foreach($process in @($worker,$tree,$leaf)){
         if($null -ne $process){
             if(-not $process.HasExited){try{$process.Kill();$null=$process.WaitForExit(5000)}catch{}}
             $process.Dispose()
         }
     }
+}
+}catch{
+    Save-DxFailure $_
+    exit 1
 }

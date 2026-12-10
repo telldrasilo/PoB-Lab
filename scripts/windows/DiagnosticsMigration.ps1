@@ -42,6 +42,8 @@ function File-Hash([string]$Path){
     Assert-Ordinary $Path
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
 }
+# PowerShell converts $null to an empty string for a string parameter.
+# Pass a real null backup path to both File.Replace overloads.
 function Write-Bytes([string]$Path,[byte[]]$Bytes,[string]$Expected='ABSENT'){
     $parent=Split-Path -Parent $Path;Assert-Private $parent $true
     if((File-Hash $Path) -cne $Expected){throw 'DIAGNOSTICS_FILE_CAS_FAILED'}
@@ -51,7 +53,7 @@ function Write-Bytes([string]$Path,[byte[]]$Bytes,[string]$Expected='ABSENT'){
         try{$stream.Write($Bytes,0,$Bytes.Length);$stream.Flush($true)}finally{$stream.Dispose()}
         Assert-Private $temporary
         if((File-Hash $Path) -cne $Expected){throw 'DIAGNOSTICS_FILE_CAS_FAILED'}
-        if($Expected -ceq 'ABSENT'){[IO.File]::Move($temporary,$Path)}else{[IO.File]::Replace($temporary,$Path,$null)}
+        if($Expected -ceq 'ABSENT'){[IO.File]::Move($temporary,$Path)}else{[IO.File]::Replace($temporary,$Path,[NullString]::Value)}
         if((File-Hash $Path) -cne (Sha $Bytes)){throw 'DIAGNOSTICS_FILE_WRITE_UNVERIFIED'}
     }finally{if(Test-Path -LiteralPath $temporary){Remove-Item -LiteralPath $temporary -Force}}
 }
@@ -133,7 +135,7 @@ function Write-PobDiagnosticsConfigurationBytes([byte[]]$Bytes,[string]$Expected
         if(-not $Probe){
             $dispatched=$true
             # Do not ignore metadata merge failures or fall back to Move.
-            [IO.File]::Replace($temporary,$configPath,$null,$false)
+            [IO.File]::Replace($temporary,$configPath,[NullString]::Value,$false)
             Assert-PobDiagnosticsConfigurationSecurity $Security
             if((File-Hash $configPath) -cne (Sha $Bytes)){throw 'DIAGNOSTICS_CONFIG_WRITE_UNVERIFIED'}
         }
@@ -285,4 +287,101 @@ function Invoke-PobDiagnosticsCommit([string]$Target,$Plan) {
         Write-PobDiagnosticsJournal $r
         return [pscustomobject]$r
     }
+}
+
+# Diagnostic text is evidence only. No parsed field authorizes success, Stop,
+# installation, recovery or retry. Only these synthetic labels cross the pipe.
+function ConvertTo-DxToken($Value){
+    if($null -eq $Value){return 'NONE'}
+    if($Value -is [bool]){return $Value.ToString().ToUpperInvariant()}
+    if($Value -is [int] -and $Value -ge 0 -and $Value -le 9999){return [string]$Value}
+    if($Value -is [string] -and $Value -cin @(
+        'NONE','REDACTED','TRUE','FALSE','OLD','NEW','ORIGINAL','OWN','FOREIGN','PASS','FAIL',
+        'OFFLINE_PASS','FAILED','RECOVERY_REQUIRED','DEFERRED','RESTORED','STOPPED','LOCAL_READY',
+        'VERIFIED_STOPPED','ROLLED_BACK_STOPPED','CONFIG_DIRECTORY','CONFIG_FILE','CONFIG_TEMPORARY',
+        'RPC_DRAIN_TIMEOUT','POB_MAINTENANCE_UNVERIFIED','WORKER_PROFILE_REVIEW','WORKER_PROFILE_MISMATCH',
+        'CI_BUSY_OR_RECOVERY','VM_NOT_RUNNING','VM_ADDRESS_UNAVAILABLE','VM_ADDRESS_AMBIGUOUS',
+        'DIAGNOSTICS_FILE_LIMIT','DIAGNOSTICS_FILE_CAS_FAILED','DIAGNOSTICS_PATH_REVIEW',
+        'DIAGNOSTICS_PRIVATE_PATH_REQUIRED','DIAGNOSTICS_HOST_CONFIG_REVIEW','DIAGNOSTICS_CONFIG_METADATA_CAS_FAILED',
+        'DIAGNOSTICS_CONFIG_CREATOR_REVIEW','DIAGNOSTICS_CONFIG_TEMP_UNVERIFIED','DIAGNOSTICS_FILE_UNVERIFIED',
+        'DIAGNOSTICS_FILE_WRITE_UNVERIFIED','DIAGNOSTICS_HEAD_UNVERIFIED','DIAGNOSTICS_PROCESS_TIMEOUT','DIAGNOSTICS_SOURCE_REVIEW',
+        'AMBIGUOUS_FRAME_ACCEPTED','CHECK_DISCLOSURE','FIRST_OR_CLEANUP_LOST','PASS_HAS_FAILURE','PRIVATE_DIAGNOSTIC_LOST',
+        'RAW_LABEL_EXPORTED','TEST_FUNCTION_MISSING','TEST_INSTALLER_PARSE_ERROR','UNCLOSED_STREAMS_RECORDED','WRITE_MASKED_FAILURE',
+        'DIAGNOSTICS_CONFIG_WRITE_UNVERIFIED','DIAGNOSTICS_GUEST_RECEIPT_INVALID','DIAGNOSTICS_GUEST_RECEIPT_STALE',
+        'DIAGNOSTICS_FIXTURE_ORDER_FAILED','DIAGNOSTICS_NATIVE_SYNTAX_FAILED','DIAGNOSTICS_ARCHIVE_FIXTURE_FAILED',
+        'DIAGNOSTICS_ARCHIVE_FIXTURE_TIMEOUT','DIAGNOSTICS_DEADLINE_READINESS_FAILED','DIAGNOSTICS_FIXTURE_IDENTITY_FAILED',
+        'DIAGNOSTICS_WORKER_DEADLINE_FAILED','DIAGNOSTICS_TEST_DESCENDANT_RETAINED','DIAGNOSTICS_TEST_PIPE_UNVERIFIED',
+        'SYNTHETIC_WORKER_START_FAILED','SYNTHETIC_CHILD_IDENTITY_MISMATCH','SYNTHETIC_WORKER_STOP_TIMEOUT',
+        'SYNTHETIC_DESCENDANT_NOT_TERMINATED','ASSERTION','METHOD','ACCESS','IO','ARGUMENT','OTHER'
+    )){return $Value}
+    return 'REDACTED'
+}
+function Start-DxFixture([string]$Suite){
+    $script:dxSuite=$Suite
+    $script:dxPhase='PARSE'
+    $script:dxPrimary=$null;$script:dxCleanup=$false
+    $script:dxComparison=$null
+}
+function Assert-Equal([string]$Id,$Actual,$Expected,[int]$Line=$MyInvocation.ScriptLineNumber){
+    # Transaction adapters can turn an inner assertion into a status. The
+    # next assertion must surface the original comparison even on status match.
+    if($null -ne $script:dxComparison){throw 'DX_ASSERTION_FAILED'}
+    if($Actual -cne $Expected){
+        $script:dxComparison=@($Id,$Line,(ConvertTo-DxToken $Expected),(ConvertTo-DxToken $Actual))
+        throw 'DX_ASSERTION_FAILED'
+    }
+}
+function Assert-DxRefusal([string]$Id,[scriptblock]$Run,[string]$Reason){
+    $seen=$null
+    try{& $Run}catch{$seen=$_.Exception.Message}
+    Assert-Equal $Id $seen $Reason $MyInvocation.ScriptLineNumber
+}
+function Save-DxFailure($Record){
+    # Called before finally and again at the outer boundary. A rethrow must
+    # not manufacture a cleanup fault or overwrite the initial assertion.
+    if($script:dxCleanup -or [object]::ReferenceEquals($script:dxPrimary,$Record.Exception)){return}
+    $role=if($null -eq $script:dxPrimary){'FIRST'}else{'CLEANUP'}
+    $source=[IO.Path]::GetFileName($Record.InvocationInfo.ScriptName)
+    $line=[int]$Record.InvocationInfo.ScriptLineNumber
+    $case='CALL';$expected='NONE';$actual='NONE'
+    $reason=ConvertTo-DxToken $Record.Exception.Message
+    if($role -ceq 'FIRST' -and $null -ne $script:dxComparison){
+        $case,$line,$expected,$actual=$script:dxComparison
+        $source=$script:dxSuite
+        $reason='ASSERTION'
+    }elseif($reason -ceq 'REDACTED'){
+        $reason=if($Record.Exception -is [Management.Automation.MethodInvocationException]){'METHOD'}
+          elseif($Record.Exception -is [UnauthorizedAccessException]){'ACCESS'}
+          elseif($Record.Exception -is [IO.IOException]){'IO'}
+          elseif($Record.Exception -is [ArgumentException]){'ARGUMENT'}else{'OTHER'}
+    }
+    if($source -cnotin @($script:dxSuite,'DiagnosticsMigration.ps1','ManagedUpdate.ps1','resolve-pob-ci.ps1','Test-DxFailureReport.ps1')){$source='UNKNOWN'}
+    if($role -ceq 'FIRST'){$script:dxPrimary=$Record.Exception}else{$script:dxCleanup=$true}
+    [Console]::Out.WriteLine((@('DX_FAILURE_V1',$role,$script:dxSuite,$script:dxPhase,$case,$source,$line,$reason,$expected,$actual) -join ' '))
+}
+function Read-DxFailure([string]$Text){
+    $details=[ordered]@{suite='UNKNOWN';diagnostic='UNAVAILABLE'}
+    $ends=[regex]::Matches($Text,'(?m)^DX_FAILED_SUITE ([^\r\n]*)\r?$')
+    $suites=@('Test-ManagedPoBLauncher.ps1','Test-PobCiDiagnostics.ps1')
+    if($ends.Count -ne 1 -or $ends[0].Groups[1].Value -cnotin $suites){return $details}
+    $details.suite=$ends[0].Groups[1].Value
+    $rows=[regex]::Matches($Text,'(?m)^DX_FAILURE_V1[^\r\n]*\r?$')
+    if($rows.Count -notin @(1,2)){return $details}
+    $safe=[ordered]@{suite=$details.suite;diagnostic='OBSERVED'}
+    $phases=@('PARSE','PROFILE','DRAIN','SUCCESS','STOPPED','BUSY','DRAIN_TIMEOUT','TEST_FAILURE','START_FAILURE',
+        'START_TIMEOUT','PROTECTED_CHANGE','WRONG_TARGET','DESCENDANTS','TEST_FAIL','GUEST_FAIL','TEST_TIMEOUT',
+        'PROTECTED','CAS','FILES','CONFIG','READ','MODIFY','ARCHIVE','LF','CRLF','BINARY','RECEIPT','NOSTART','DEADLINE','REPORT')
+    for($i=0;$i -lt $rows.Count;$i++){
+        if($rows[$i].Length -gt 320 -or $rows[$i].Index -ge $ends[0].Index){return $details}
+        $f=$rows[$i].Value.TrimEnd().Split(' ')
+        if($f.Count -ne 10 -or $f[1] -cne @('FIRST','CLEANUP')[$i] -or $f[2] -cne $details.suite -or
+           $f[3] -cnotin $phases -or $f[4] -cnotmatch '^(CALL|[MD][0-9]{3})$' -or
+           $f[5] -cnotin @($details.suite,'DiagnosticsMigration.ps1','ManagedUpdate.ps1','resolve-pob-ci.ps1','Test-DxFailureReport.ps1','UNKNOWN') -or
+           $f[6] -cnotmatch '^[0-9]{1,5}$'){return $details}
+        foreach($v in $f[7..9]){
+            if($v -cnotmatch '^[0-9]{1,4}$' -and (ConvertTo-DxToken $v) -cne $v){return $details}
+        }
+        $safe[$f[1]]=[ordered]@{phase=$f[3];caseId=$f[4];source=$f[5];line=[int]$f[6];reason=$f[7];expected=$f[8];actual=$f[9]}
+    }
+    return $safe
 }

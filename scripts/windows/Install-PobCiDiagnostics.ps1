@@ -36,10 +36,10 @@ $originalReceipt=$null;$originalReceiptHash='ABSENT';$originalConfig=$null;$enab
 $enabledConfigHash=$null;$stage=$null;$wasRunning=$false
 $journalHash='ABSENT';$operationStage='PREFLIGHT'
 $configurationSecurity=$null;$configurationDiagnostic=$null
-$stagedSourceDiagnostic=$null
+$stagedSourceDiagnostic=$null;$testDiagnostic=$null
 
 . (Join-Path $PSScriptRoot 'DiagnosticsMigration.ps1')
-function Invoke-Fixed([string]$Exe,[string[]]$Argv,[int]$Seconds=30,[bool]$Capture=$false){
+function Invoke-Fixed([string]$Exe,[string[]]$Argv,[int]$Seconds=30,[bool]$Capture=$false,[bool]$TestStreams=$false){
     Assert-Ordinary $Exe
     foreach($arg in $Argv){if($arg -match '["\x00-\x1f]' -or $arg.EndsWith('\')){throw 'DIAGNOSTICS_ARGUMENT_REVIEW'}}
     $start=[Diagnostics.ProcessStartInfo]::new()
@@ -76,6 +76,7 @@ function Invoke-Fixed([string]$Exe,[string[]]$Argv,[int]$Seconds=30,[bool]$Captu
             }
             [Threading.Thread]::Sleep(10)
         }
+        if($TestStreams){return Read-TestStreams $process.ExitCode $out $a $err $b}
         $result=[pscustomobject]@{code=$process.ExitCode;out=$utf8.GetString($out,0,$a);err=$utf8.GetString($err,0,$b)}
         if($Capture){return $result}
         if($result.code -ne 0){throw 'DIAGNOSTICS_PROCESS_FAILED'}
@@ -167,15 +168,60 @@ function Assert-Staged([string]$Root){
         if($entry.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'DIAGNOSTICS_STAGED_SOURCE_CHANGED'}
     }
 }
+function Read-TestStreams([int]$Code,[byte[]]$Stdout,[int]$A,[byte[]]$Stderr,[int]$B){
+    # Localized stderr may not be UTF-8. Retain the other complete stream
+    # and an exact private byte tail. A decoding fault can never yield PASS.
+    $result=[pscustomobject]@{code=$Code;out='';err='';invalid=@{}}
+    foreach($key in @('out','err')){
+        if($key -ceq 'out'){$buffer=$Stdout;$size=$A}else{$buffer=$Stderr;$size=$B}
+        try{$result.$key=$utf8.GetString($buffer,0,$size)}
+        catch{
+            $start=[Math]::Max(0,$size-4096)
+            $result.invalid[$key]=[ordered]@{bytes=$size;base64=[Convert]::ToBase64String($buffer,$start,$size-$start)}
+        }
+    }
+    return $result
+}
+function Save-TestDiagnostic($Result,[string]$Kind,[string]$Outcome){
+    $id=[guid]::NewGuid().ToString('N')
+    $script:testDiagnostic=[ordered]@{kind=$Kind;outcome=$Outcome;code=$Result.code;record='NOT_SAVED'}
+    if($Kind -ceq 'NativeChecks'){
+        try{$script:testDiagnostic.native=Read-DxFailure $Result.out}catch{$script:testDiagnostic.native='UNAVAILABLE'}
+    }
+    # Private, pre-Stop only. Never export child streams or replace the initial
+    # failure with a secondary diagnostic write error. No writes after Stop.
+    if($Action -cne 'Check'){return}
+    try{
+        $entry=[ordered]@{schema='POB_CHECK_FAILURE_V1';id=$id;sourceRevision=$ApprovedRevision;kind=$Kind;outcome=$Outcome;code=$Result.code}
+        foreach($key in @('out','err')){
+            if($Result.invalid.ContainsKey($key)){$entry[$key]=$Result.invalid[$key];continue}
+            $v=[string]$Result.$key
+            $entry[$key]=[ordered]@{length=$v.Length;sha256=(Sha ($utf8.GetBytes($v)));tail=$v.Substring([Math]::Max(0,$v.Length-4096))}
+        }
+        Write-Bytes (Join-Path $state ('dx-failure-'+$id+'.json')) (Json-Bytes $entry)
+        $script:testDiagnostic.record=$id
+    }catch{$script:testDiagnostic.record='WRITE_FAILED'}
+}
 function Invoke-TestWorker([string]$Root,[ValidateSet('SourceCheck','Unit','NativeChecks')][string]$Kind,[bool]$Capture=$false){
     $seconds=switch -CaseSensitive ($Kind){'SourceCheck'{140};'Unit'{320};'NativeChecks'{200}}
     $worker=Join-Path $Root 'scripts\windows\PobDiagnosticsTestWorker.ps1'
     Assert-Ordinary $worker
-    try{$result=Invoke-Fixed $ps @('-NoProfile','-ExecutionPolicy','RemoteSigned','-File',$worker,'-Kind',$Kind) $seconds $true}
-    catch{throw 'DIAGNOSTICS_TEST_SCOPE_UNVERIFIED'}
+    try{$result=Invoke-Fixed $ps @('-NoProfile','-ExecutionPolicy','RemoteSigned','-File',$worker,'-Kind',$Kind) $seconds $true $true}
+    catch{
+        $script:testDiagnostic=[ordered]@{kind=$Kind;outcome='UNVERIFIED';record='NO_COMPLETE_STREAMS'}
+        throw 'DIAGNOSTICS_TEST_SCOPE_UNVERIFIED'
+    }
     $markers=[regex]::Matches($result.out,'(?m)^POB_CI_DIAGNOSTICS_TEST_SCOPE_CLOSING ([0-9]{1,3})\r?$')
-    if($result.code -cnotin @(0,1) -or $markers.Count -ne 1 -or [int]$markers[0].Groups[1].Value -ne $result.code -or
-       $result.out.TrimEnd() -cnotmatch ('POB_CI_DIAGNOSTICS_TEST_SCOPE_CLOSING '+$result.code+'$')){throw 'DIAGNOSTICS_TEST_SCOPE_UNVERIFIED'}
+    if($result.invalid.Count -ne 0 -or $result.code -cnotin @(0,1) -or $markers.Count -ne 1 -or [int]$markers[0].Groups[1].Value -ne $result.code -or
+       $result.out.TrimEnd() -cnotmatch ('POB_CI_DIAGNOSTICS_TEST_SCOPE_CLOSING '+$result.code+'$')){
+        Save-TestDiagnostic $result $Kind 'UNVERIFIED'
+        throw 'DIAGNOSTICS_TEST_SCOPE_UNVERIFIED'
+    }
+    if($result.code -ne 0){Save-TestDiagnostic $result $Kind 'FAILED'}
+    if($Kind -ceq 'NativeChecks' -and $result.code -eq 0 -and $result.out -cmatch '(?m)^DX_(FAILURE_V1|FAILED_SUITE) '){
+        Save-TestDiagnostic $result $Kind 'UNVERIFIED'
+        throw 'DIAGNOSTICS_TEST_SCOPE_UNVERIFIED'
+    }
     if($Capture){return $result}
     if($result.code -ne 0){throw 'DIAGNOSTICS_TEST_FAILED'}
     return $result.out
@@ -427,7 +473,8 @@ try{
         $details.changeMask=$configurationDiagnostic.changeMask
     }
     if($message -ceq 'DIAGNOSTICS_STAGED_SOURCE_CHANGED' -and $null -ne $stagedSourceDiagnostic){$details.stagedSource=$stagedSourceDiagnostic}
-    [Console]::Error.WriteLine(($details | ConvertTo-Json -Compress))
+    if($null -ne $testDiagnostic){$details.test=$testDiagnostic}
+    [Console]::Error.WriteLine(($details | ConvertTo-Json -Depth 6 -Compress))
     if($message -ceq 'CI_BUSY_OR_RECOVERY'){[Console]::Error.WriteLine('Complete only the separately approved scoped CI recovery; this installer changed no admission state.')}
     exit 1
 }finally{
