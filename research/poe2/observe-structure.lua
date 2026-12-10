@@ -941,6 +941,10 @@ function M.treeJewels(b,grants)
         and not item.clusterJewel and (not item.corrupted or varashta or finalProof or voices or (granted and nodeId==62152 and itemId==1))
         and not item.mirrored and not item.sanctified
         and tab:IsItemValidForSlot(item,slot.slotName),"R2_ITEM_IDENTITY")
+      -- CalcSetup removes a duplicate Heart from MAIN once the unique limit
+      -- disables it. Check the native limit flag before MAIN readback.
+      assert(not (item.title=="Heart of the Well" and item.limit==1 and item.jewelData
+        and item.jewelData.limitDisabled),"R2_ITEM_IDENTITY")
       assert(env.allocNodes[nodeId],"R2_ITEM_CALC_SLOT_TREE")
       assert(env.player.itemList[slot.slotName]==item,"R2_ITEM_CALC_SLOT_SELECTION")
       seen[nodeId]=itemId;used[itemId]=true
