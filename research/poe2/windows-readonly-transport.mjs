@@ -194,10 +194,9 @@ function createTransport({config,platform=process.platform,env=process.env,
   busy=true;
   try{
    const args=await preflight();
-   if(buildLab){
-    const refusal=await run(ssh,[...args,'probe-build-lab-v1 refused'],{timeoutMs:15000,limit:16384,exitCode:64});
-    if(refusal.stderr.length||refusal.stdout.length)throw failure('CONFIG_IDENTITY_MISMATCH');
-   }
+   const refusal=await run(ssh,[...args,buildLab?'probe-build-lab-v1 refused':'probe-v1 refused'],
+    {timeoutMs:15000,limit:16384,exitCode:64});
+   if(refusal.stderr.length||refusal.stdout.length)throw failure('CONFIG_IDENTITY_MISMATCH');
    state='IDLE';return identity;
   }
   catch(e){diagnostic=diagnosticOf(e);state='UNAVAILABLE';throw failure(diagnostic);}
@@ -211,5 +210,6 @@ export function createWindowsReadonlyImport(options){
  const exchange=createWindowsReadonlyTransport(options);
  const importBuild=createReadonlyWorkerClient({exchange});
  Object.defineProperty(importBuild,'status',{value:exchange.status});
+ Object.defineProperty(importBuild,'probe',{value:exchange.probe});
  return importBuild;
 }

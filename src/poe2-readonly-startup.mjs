@@ -88,9 +88,14 @@ export function createPoe2ReadonlyStartup({enabled=false,importsEnabled=false,en
   if(process.platform!=='win32')throw Error('POB2_WINDOWS_HOST_REQUIRED');
   if(typeof env.LOCALAPPDATA!=='string'||!isAbsolute(env.LOCALAPPDATA))invalid();
   const config=await readPoe2StartupConfiguration(join(env.LOCALAPPDATA,'PoB-CI-Host'));
-  await assertCalculationKey(env,'pob2-readonly-host');
-  return createWindowsReadonlyImport({config,env});
+  return admitPoe2ArchiveImport(config,env);
  }});
+}
+
+export async function admitPoe2ArchiveImport(config,env=process.env){
+ if(process.platform!=='win32')throw Error('POB2_WINDOWS_HOST_REQUIRED');
+ await assertCalculationKey(env,'pob2-readonly-host');
+ return createWindowsReadonlyImport({config,env});
 }
 
 export async function preparePoe2BuildLabStartup({enabled=false,loadTrial}={}){
