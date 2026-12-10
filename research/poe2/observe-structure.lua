@@ -169,9 +169,56 @@ local heartRules={
   {"^(%d+)%% increased Critical Damage Bonus$","CritMultiplier","INC",6,12},
   {"^(%d+)%% increased Skill Effect Duration$","Duration","INC",3,8},
 }
-local function verifyHeartMods(item)
+-- Fixed mechanics observed on the real Gemling day-1 Diamond. The kill mod
+-- encodes a PercentStat tag, and the exposure line expands to three mods.
+local gemlingDayOneHeart = {
+  ["Gain 13% of Damage as Extra Fire Damage"] = {{"DamageGainAsFire","BASE",13}},
+  ["3% of Damage taken Recouped as Life"] = {{"LifeRecoup","BASE",3}},
+  ["Recover 1% of maximum Mana on Kill"] = {{"ManaOnKill","BASE",1,{type="PercentStat",stat="Mana",percent=1}}},
+  ["22% increased Exposure Effect"] = {{"FireExposureEffect","INC",22},{"ColdExposureEffect","INC",22},
+    {"LightningExposureEffect","INC",22}},
+}
+local function verifyHeartModShape(mod, rule)
+  if mod.name~=rule[1] or mod.type~=rule[2] or mod.value~=rule[3]
+    or mod.flags~=0 or mod.keywordFlags~=0 or #mod~=(rule[4] and 1 or 0) then return false end
+  if rule[4] then
+    local tag=mod[1]
+    if type(tag)~="table" then return false end
+    for key,value in pairs(rule[4]) do if tag[key]~=value then return false end end
+    for key in pairs(tag) do if rule[4][key]==nil then return false end end
+  end
+  return true
+end
+local function verifyGemlingDayOneHeart(item, env)
+  local rules,seen={},{}
+  for _,line in ipairs(item.explicitModLines) do
+    local expected=gemlingDayOneHeart[line.line]
+    assert(expected and not seen[line.line] and not line.custom and not line.crafted
+      and not line.fractured and not line.mutated and not line.desecrated
+      and #line.modList==#expected,"R2_ITEM_MOD_PARSE")
+    seen[line.line]=true
+    for index,rule in ipairs(expected) do
+      assert(verifyHeartModShape(line.modList[index],rule),"R2_ITEM_MOD_PARSE")
+      rules[rule[1]]=rule
+    end
+  end
+  for _,mod in ipairs(item.modList) do
+    local rule=rules[mod.name]
+    assert(rule and verifyHeartModShape(mod,rule),"R2_ITEM_MOD_PARSE")
+    local inCalculation=0
+    for _,active in ipairs(env.player.modDB.mods[mod.name] or {}) do
+      if active.source==mod.source and verifyHeartModShape(active,rule) then inCalculation=inCalculation+1 end
+    end
+    assert(inCalculation==1,"R2_ITEM_MOD_PARSE")
+    rules[mod.name]=nil
+  end
+  assert(next(rules)==nil,"R2_ITEM_MOD_PARSE")
+end
+local function verifyHeartMods(item,env)
   assert(not item.variantList and not item.mutated and not item.doubleCorrupted
-    and #item.explicitModLines==#heartRules and #item.modList==#heartRules,"R2_ITEM_MOD_PARSE")
+    and #item.explicitModLines==#heartRules,"R2_ITEM_MOD_PARSE")
+  if #item.modList==6 then return verifyGemlingDayOneHeart(item,env) end
+  assert(#item.modList==#heartRules,"R2_ITEM_MOD_PARSE")
   local expected={}
   for _,line in ipairs(item.explicitModLines) do
     local matched=false
@@ -439,7 +486,7 @@ function M.treeJewels(b)
             and mod.name~="GrantedPassive","R2_ITEM_MOD_PARSE")
         end
       end
-      if heart then verifyHeartMods(item) end
+      if heart then verifyHeartMods(item,env) end
       seen[nodeId]=itemId;used[itemId]=true
       local row={id(nodeId),id(itemId),item.baseName,item.rarity}
       if heart then row[5]="HEART_OF_THE_WELL" end
