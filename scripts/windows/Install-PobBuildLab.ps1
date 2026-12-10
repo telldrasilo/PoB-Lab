@@ -149,6 +149,23 @@ function RestoreUpdate{
     else{Write-Bytes $lastUpdate $updateBytes $sentinelHash}
     if((File-Hash $lastUpdate) -cne $updateHash){throw 'BUILD_LAB_SENTINEL_CHANGED'}
 }
+function RecordRecovery{
+    $gate='UNVERIFIED'
+    try{
+        $actual=File-Hash $lastUpdate
+        if($actual -ceq $sentinelHash){$gate='BLOCKED'}
+        elseif($actual -ceq $updateHash){
+            $recovery=Json-Bytes ([ordered]@{version=1;attempt_id=$attempt;previous_sha=$previous;target_sha=$Revision;
+                actual_sha=$null;started_at=$started;finished_at=[DateTime]::UtcNow.ToString('o');stage='START';
+                status='RECOVERY_REQUIRED';rollback='FAILED';readiness='NOT_RUN';reason='BUILD_LAB_MIGRATION';
+                tests=$null;protected_unchanged='NOT_RUN'})
+            Write-Bytes $lastUpdate $recovery $updateHash
+            $gate='BLOCKED'
+        }
+    }finally{
+        Write-Bytes (Join-Path $journal 'outcome.json') (Json-Bytes @{state='RECOVERY_REQUIRED';revision=$Revision;launcherGate=$gate})
+    }
+}
 try{
     try{$programHeld=$programMutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$programHeld=$true}
     if(-not $programHeld){throw 'BUILD_LAB_PROGRAM_BUSY'}
@@ -170,12 +187,13 @@ try{
         }
     }
     $attempt=[Guid]::NewGuid().ToString('N')
+    $started=[DateTime]::UtcNow.ToString('o')
     $journal=Join-Path $state ('build-lab-install-'+$attempt)
     New-Item -ItemType Directory -Path $journal | Out-Null
     Assert-Private $journal $true
     if($updateBytes){Write-Bytes (Join-Path $journal 'last-update.before.json') $updateBytes}
     $sentinel=Json-Bytes ([ordered]@{version=1;attempt_id=$attempt;previous_sha=$previous;target_sha=$Revision;
-        actual_sha=$previous;started_at=[DateTime]::UtcNow.ToString('o');finished_at=$null;stage='PREFLIGHT';
+        actual_sha=$previous;started_at=$started;finished_at=$null;stage='PREFLIGHT';
         status='IN_PROGRESS';rollback='NOT_RUN';readiness='STOPPED';reason='BUILD_LAB_MIGRATION';tests=$null;protected_unchanged='NOT_RUN'})
     Write-Bytes (Join-Path $journal 'sentinel.json') $sentinel
     $sentinelHash=Sha $sentinel
@@ -229,7 +247,7 @@ try{
             Write-Bytes (Join-Path $journal 'outcome.json') (Json-Bytes @{state='ROLLED_BACK_RUNNING';revision=$previous})
             $restore=$false
         }catch{
-            Write-Bytes (Join-Path $journal 'outcome.json') (Json-Bytes @{state='RECOVERY_REQUIRED';revision=$Revision})
+            RecordRecovery
             throw 'BUILD_LAB_RECOVERY_REQUIRED'
         }
     }
