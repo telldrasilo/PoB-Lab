@@ -4,7 +4,7 @@ Research candidate, not a production import tool or installation. Existing pins,
 
 ## Evidence and scope
 
-- Use a separately approved disposable Windows x64 environment with no owner mounts, owner credentials, Builds, tunnel or production service. Existing local CI cannot execute this Windows recipe. Do not enroll a new recipe, enable a VM/Windows feature, change firewall/network settings or run on the owner's active desktop from this document.
+- Use a separately approved disposable Windows x64 environment with no owner mounts, owner credentials, Builds, tunnel or production service. The standalone commands describe qualification and source preparation. For routine runs on the owner's installed CI, use the managed workflow below. No guest networking, shared owner files or active-desktop execution is required.
 - Node 22.13+, Git for Windows, tar.exe and an existing MSVC x64 Developer PowerShell. Use a clean checkout at the exact approved revision. Prepare fetches the same three accepted research pins only. Before Qualify, externally disconnect the isolated environment; the script refuses observed active non-loopback adapters, rechecks source and pins, and uses existing WorkerJob process lifetime containment. These checks are not standalone proof of OS containment. No new service, key, plugin or global PATH change. Run each phase as a dedicated PowerShell process, not dot-sourced. The isolated environment's provisioning/activation requires separate approval.
 - Fixed local operator command contract (examples, NOT executed):
   `powershell.exe -NoProfile -File research/poe2/run-public-windows.ps1 -Phase Prepare -ExpectedRevision <approved-sha> -IsolatedEnvironmentConfirmed`
@@ -37,9 +37,9 @@ foreach ($name in @('node.exe','git.exe','tar.exe')) {
 
 The compiler discovery marker is not proof of successful x64 compilation; existing Developer environment and actual ABI/native tests remain required. If no compiler is found, evaluate a reviewed offline build/staging alternative before installing anything.
 
-## Managed workflow candidate
+## Managed workflow
 
-The `windows-poe2-fixed` job uses this exact qualification in the shared VM CI. It needs an enrolled PoB standard account in the disconnected Windows VM, protected transfer of the same fixed Git pins and an existing MSVC toolchain. The host independently compares the complete public cases with the accepted baselines. The Windows job can run during the Linux jobs. No new MCP methods are involved. Check the installed controller and recorded attempt before calling this route operational.
+The `windows-poe2-fixed` job uses this exact qualification in the shared VM CI. It needs an enrolled PoB standard account in the disconnected Windows VM, protected transfer of the same fixed Git pins and an existing MSVC toolchain. The host independently compares the complete public cases with the accepted baselines. The Windows job can run during the Linux jobs. No new MCP methods are involved. The installed controller ran this route automatically for `d0ec10d6f7e687fd30a382e21c1382f73097db46`. The native Windows receipt is `fe5b2e06-4062-44ce-acb2-d98e6ad1fc9b` in attempt `ee15a866-986a-42fd-87ee-998474879ab8`. All three full baseline comparisons passed. Cancellation after native launch waits for the process outcome.
 
 ## Verification status
 

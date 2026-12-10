@@ -21,9 +21,9 @@ import {createManagedStatus} from './managed-status.mjs';
 import {createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
 
 const ciTools=[
-  {name:'get_ci_status',description:'Read local PoB fixed CI status and enrolled recipes. Does not start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
-  {name:'get_ci_result',description:'Read an exact local PoB CI result. If separately enrolled, include a bounded read-only diagnostic snapshot for the latest failed Linux attempt; never start a VM or change job history.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['job_id'],additionalProperties:false}},
-  {name:'submit_ci_job',description:'Queue an exact revision for an enrolled fixed test recipe. Optional retry_job_id retries a confirmed terminal failure on the same revision. Never deploys, accepts build payloads or reads owner builds.',annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},inputSchema:{type:'object',properties:{recipe:{type:'string',enum:CI_RECIPES},revision:{type:'string',pattern:'^[a-f0-9]{40}$'},retry_job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['recipe','revision'],additionalProperties:false}}
+  {name:'get_ci_status',description:'Read PoB CI status. When VM CI is enrolled, includes only PoB workflow attempts and source synchronization; otherwise shows legacy fixed CI. Does not fetch sources or start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
+  {name:'get_ci_result',description:'Read an exact PoB CI job or enrolled VM workflow run UUID. Historical legacy metadata stays available. Never starts a VM or changes job history.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['job_id'],additionalProperties:false}},
+  {name:'submit_ci_job',description:'Legacy fixed recipe submission or confirmed-failure retry. Refused when VM CI is enrolled: published research revisions are watched automatically; manual reruns use the existing VM CI menu. Never deploys or reads owner builds.',annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},inputSchema:{type:'object',properties:{recipe:{type:'string',enum:CI_RECIPES},revision:{type:'string',pattern:'^[a-f0-9]{40}$'},retry_job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['recipe','revision'],additionalProperties:false}}
 ];
 
 export const tools=[
@@ -204,10 +204,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const port=Number(process.env.POBLAB_PORT||8765);
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
-  let localCi=null,localCiDiagnostics=null,lifecycleAdmission=null,managedStatus=null;
+  let localCi=null,localCiDiagnostics=null,lifecycleAdmission=null,managedStatus=null,vmCiStartup=null;
   if(process.env.POBLAB_ENABLE_LOCAL_CI==='true'){
-    const execute=createSshExecutor();
-    if(execute.readDiagnosticsEnabled)localCiDiagnostics=execute.diagnostics;
     if(!process.env.LOCALAPPDATA||!isAbsolute(process.env.LOCALAPPDATA))throw Error('CI_STATE_DIR_REQUIRED');
     const dir=join(process.env.LOCALAPPDATA,'PoB-CI-Host');
     const state=lstatSync(dir);
@@ -222,13 +220,20 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
       try{managedStatus=createManagedStatus({repo:fileURLToPath(new URL('../',import.meta.url)),stateRoot:dir,epoch:process.env.POBLAB_LIFECYCLE_EPOCH});}
       catch{/* Status metadata must not block the existing gateway. */}
     }
-    const {DatabaseSync}=await import('node:sqlite');
-    localCi=createCiService({db:new DatabaseSync(path),admissionOpen:lifecycleAdmission,adapters:{
-      'linux-offline':revision=>execute(revision,'linux-offline'),
-      'linux-poe2-engine':revision=>execute(revision,'linux-poe2-engine'),
-      ...(execute.publicCampaignEnabled?{[PUBLIC_CAMPAIGN_RECIPE]:revision=>execute(revision,PUBLIC_CAMPAIGN_RECIPE)}:{}),
-      ...(execute.publicEndgameEnabled?{[PUBLIC_ENDGAME_RECIPE]:revision=>execute(revision,PUBLIC_ENDGAME_RECIPE)}:{})
-    }});
+    const {createVmCiStartup}=await import('./vm-ci-startup.mjs');
+    vmCiStartup=await createVmCiStartup({stateRoot:dir,runtimeRoot:fileURLToPath(new URL('../',import.meta.url)),admissionOpen:lifecycleAdmission});
+    if(vmCiStartup.mode==='VM_CI')localCi=vmCiStartup.service;
+    else{
+      const execute=createSshExecutor();
+      if(execute.readDiagnosticsEnabled)localCiDiagnostics=execute.diagnostics;
+      const {DatabaseSync}=await import('node:sqlite');
+      localCi=createCiService({db:new DatabaseSync(path),admissionOpen:lifecycleAdmission,adapters:{
+        'linux-offline':revision=>execute(revision,'linux-offline'),
+        'linux-poe2-engine':revision=>execute(revision,'linux-poe2-engine'),
+        ...(execute.publicCampaignEnabled?{[PUBLIC_CAMPAIGN_RECIPE]:revision=>execute(revision,PUBLIC_CAMPAIGN_RECIPE)}:{}),
+        ...(execute.publicEndgameEnabled?{[PUBLIC_ENDGAME_RECIPE]:revision=>execute(revision,PUBLIC_ENDGAME_RECIPE)}:{})
+      }});
+    }
   }else if(process.env.POBLAB_LIFECYCLE_EPOCH!==undefined){
     throw Error('CI_LIFECYCLE_PROFILE_REQUIRED');
   }else if(process.platform==='win32'&&process.env.LOCALAPPDATA&&isAbsolute(process.env.LOCALAPPDATA)){
@@ -249,5 +254,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
+    vmCiStartup?.start();
   });
+  server.once('close',()=>vmCiStartup?.stop());
 }

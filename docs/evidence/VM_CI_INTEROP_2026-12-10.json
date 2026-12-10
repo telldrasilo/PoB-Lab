@@ -1,0 +1,155 @@
+{
+  "marker": "POB_VM_CI_INTEROP_SYNTHETIC_PASS",
+  "classification": "LOCAL_INTEROPERABILITY_UNIT_SYNTHETIC_RECEIPTS",
+  "nativeVmExecution": "NOT_RUN",
+  "guestDispatches": 0,
+  "networkFetches": 0,
+  "live": "NOT_RUN",
+  "dependencyRevision": "dc452951fed6dbafba3076bfc4fec1500dc0910a",
+  "dependencyFiles": [
+    {
+      "path": "platform/local-ci/controller.mjs",
+      "blob": "3de5d0e8d3020e8d0cad0bfaa0023073c85d1a39",
+      "url": "https://github.com/telldrasilo/tsvetok-zhizni-ozon/blob/dc452951fed6dbafba3076bfc4fec1500dc0910a/platform/local-ci/controller.mjs",
+      "sha256": "e7ae454ee0878a28f854287a8b846c43cf011c97b8163b8edf0d9b2546037792",
+      "bytes": 15383,
+      "blobVerified": true
+    },
+    {
+      "path": "platform/local-ci/workflow.mjs",
+      "blob": "140e3a81d271dc49b35794a57081e60a6a62e461",
+      "url": "https://github.com/telldrasilo/tsvetok-zhizni-ozon/blob/dc452951fed6dbafba3076bfc4fec1500dc0910a/platform/local-ci/workflow.mjs",
+      "sha256": "3db831ce18f92bd4b5be5f5f6d88c4d36fa585954f728bb34b5dadb19115affa",
+      "bytes": 2981,
+      "blobVerified": true
+    },
+    {
+      "path": "platform/local-ci/source.mjs",
+      "blob": "0ea86696a03df011d579a561a65240486af18962",
+      "url": "https://github.com/telldrasilo/tsvetok-zhizni-ozon/blob/dc452951fed6dbafba3076bfc4fec1500dc0910a/platform/local-ci/source.mjs",
+      "sha256": "13e8e6c831ee3ad4f548bb108c5e0d0b7cc57ac26535a0b5228cdc2a415cd33f",
+      "bytes": 8888,
+      "blobVerified": true
+    }
+  ],
+  "candidateSnapshotSha256": "2221a57cdb3cfab75a37d70fe629610edee1bb74d23605b3f73b56d9faf2f8a4",
+  "registrationCount": 1,
+  "runCount": 2,
+  "taskCount": 8,
+  "syntheticSubmissions": 8,
+  "recipeOrder": [
+    "linux-poe2-public-campaign",
+    "linux-poe2-public-endgame",
+    "linux-poe2-engine",
+    "windows-poe2-fixed"
+  ],
+  "localPublishedRevisions": [
+    "d810f4f47348f188a36c186948274d016e605550",
+    "dc5d0a01e870a4cb487a7034259816144e7b50c6"
+  ],
+  "observedRunIds": [
+    "cd4c89c4-da08-433b-8ca7-120b8e54f9db",
+    "450c3775-51aa-4aa2-922e-e6d4a4fb8d81"
+  ],
+  "checks": {
+    "actualControllerConnect": "PASS",
+    "actualWorkflowRawGitSnapshot": "PASS",
+    "readerActualControllerSchema": "PASS",
+    "queuedSourceAdvanceRefused": "PASS",
+    "queueAndLegacyBytesUnchangedBySync": "PASS",
+    "sourceRefCasAdvanced": "PASS",
+    "detachedCheckoutAndBytesPreserved": "PASS",
+    "actualObserveChangeQueuedFourTasks": "PASS",
+    "actualControllerStepReceiptCompatibility": "PASS",
+    "allTaskIdentitiesAndCoveragePreserved": "PASS",
+    "unchangedTipNoDuplicateRun": "PASS"
+  },
+  "candidateEntryPoints": [
+    "src/vm-ci-reader.mjs",
+    "src/vm-ci-sync.mjs"
+  ],
+  "candidateImportedModules": [
+    {
+      "path": "src/child-env.mjs",
+      "sha256": "255aead5e444f2b9322c4f70a0bd257e8dfb4b477e840bcc1a6253c38b2eadeb",
+      "gitBlob": "293dc49b5804e9497c97010267880e23d900ec1a"
+    },
+    {
+      "path": "src/file-identity.mjs",
+      "sha256": "942788e25a7b2df74fd3b89305c8cbac4b01fb78b272c36bc463765f439fefb2",
+      "gitBlob": "8204f69d7193a9c3587a11980e34132b378d9358"
+    },
+    {
+      "path": "src/local-ci-admission.mjs",
+      "sha256": "2e78a451e1878cf91e32d17479fd9def858e7127e1cffb51879d6f673708dd61",
+      "gitBlob": "4da734880ea077f1d3ebaf7d01781f39b7673426"
+    },
+    {
+      "path": "src/local-ci.mjs",
+      "sha256": "a8b5fbb37e9868323159d8bab41fe15cfebad3e64ed6a592ca7caf2f44d88c1e",
+      "gitBlob": "79eaa7ea67e7541ca05d25b6c2e0909880333f91"
+    },
+    {
+      "path": "src/private-directory.mjs",
+      "sha256": "7c620fb535436420de1397317fa1b476b2e62cf2bc3b220984cc86e25af04d07",
+      "gitBlob": "34124733383b5f0207fcd294039c20cd027f739f"
+    },
+    {
+      "path": "src/public-ci-receipt.mjs",
+      "sha256": "b98af16c38ee9a7b806ec054aa6c84a6f709b109b8f2629cc19e67b7921de6ba",
+      "gitBlob": "4b93a034a1bc96358139450d1c9a97f0b6998f0b"
+    },
+    {
+      "path": "src/public-endgame-ci-receipt.mjs",
+      "sha256": "4dfd000265d6bcdc20ad2d964528e5e79978abb60d9119ccb007a5f2543c2101",
+      "gitBlob": "fe112cdba83e7a179c700004e6b81f921e385a39"
+    },
+    {
+      "path": "src/vm-ci-files.mjs",
+      "sha256": "350e7d45433db2b54b072342e2ce2e0c4270ccc1c38513065602fc31f929b134",
+      "gitBlob": "230e0f69024d6303c9ce0c5b1229e1405d528895"
+    },
+    {
+      "path": "src/vm-ci-reader.mjs",
+      "sha256": "ca2637f5ae40d6fbfb9ff1b04e7e9eb475a5f929e0dd188e44a0c9ac350c93e0",
+      "gitBlob": "22454b8782d52546647da6ed4474dae7d86727e0"
+    },
+    {
+      "path": "src/vm-ci-sync.mjs",
+      "sha256": "9125e63ce2a5b12ac08b73877732d17975effdeb2d0b05b73c648fe7c739c672",
+      "gitBlob": "4bd6cdff39392cc0a771238bc3ab9eff968ab838"
+    }
+  ],
+  "workflow": {
+    "path": "ci/project.json",
+    "sha256": "e5758bade71ceeb0567d75f3e81e81fe06c1d1245be8498661450ca5d17cea06",
+    "gitBlob": "2b7c07f2dca122cc9d0b074ff605982844b18f78"
+  },
+  "baselines": [
+    {
+      "path": "research/poe2/fixtures/public/campaign.baseline.json",
+      "sha256": "c16a54257e5a2abe53aea1b7496bb206e9975b1b477f3544b03e6e88dc311f9e",
+      "gitBlob": "21be2a5ed83130da7b815042033eee92d1e3d3ae"
+    },
+    {
+      "path": "research/poe2/fixtures/public/gemling100.baseline.json",
+      "sha256": "ba51af40baa8f7de51b9f52508764c057b97652c20b8650eb0826808605d6fbc",
+      "gitBlob": "3d89c097342acb92ee39dc0c0d260b7ec469777c"
+    }
+  ],
+  "execution": {
+    "command": "node interop.mjs",
+    "platform": "linux",
+    "nodeVersion": "v24.22.3",
+    "exitCode": 0,
+    "compatibilityDefects": [],
+    "worktreeImportedModulesMatchedAfterRun": true,
+    "replayReason": "sync module changed during first validation; final frozen snapshot replay passed"
+  },
+  "artifacts": {
+    "interop.mjs": "38873708f2ea62de372692f34c06b2f155f0ed95d9f3a1431d237031442c2630",
+    "interop-report.json": "9510bb179aea0e668497d9fd9afde3936bc185844e99d565dbca73d62cbd427a",
+    "candidate-manifest.json": "795be8ec4ea06f7a221a082bc9c3c03884de6395a4239609048825c243524227",
+    "dependency-manifest.json": "9c93f0b53ae8de84be3acff8de5a2b006d7910e072cce6cbdfc6c360b54d812a"
+  }
+}
