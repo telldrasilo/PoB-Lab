@@ -4,6 +4,7 @@
 import {inflateSync} from 'node:zlib';
 import {TextDecoder} from 'node:util';
 import {assertXmlBudget} from '../../src/xml-budget.mjs';
+import {POE2_PROFILE} from './engine-profile.mjs';
 const MAX_XML_BYTES=5*1024*1024;
 export const MAX_IMPORT_INPUT_BYTES=60000;
 const fail=()=>{throw Error('INVALID_POB2_IMPORT');};
@@ -84,14 +85,14 @@ function identity(xml,visit){
   if(stack.length===1){
    if(name==='Build'){
     if(build||!/^(?:[1-9]|[1-9][0-9]|100)$/.test(attrs.level??'')||!classes.has(attrs.className))fail();
-    if(attrs.targetVersion!=='0_1'||!['true','false'].includes(attrs.characterLevelAutoMode))fail();
+    if(attrs.targetVersion!==POE2_PROFILE.targetVersion||!['true','false'].includes(attrs.characterLevelAutoMode))fail();
     build={game:'poe2',level:Number(attrs.level),className:attrs.className,targetVersion:attrs.targetVersion,autoLevel:attrs.characterLevelAutoMode==='true'};
    }
    if(name==='Tree'){if(tree||!/^(?:[1-9]|[12][0-9]|30)$/.test(attrs.activeSpec??''))fail();tree=true;activeSpec=Number(attrs.activeSpec);}
    if(name==='Skills'){if(skills)fail();skills=true;}
   }
   if(stack.length===2&&stack[1]==='Tree'&&name==='Spec'){
-   if(specs.length>=30||!/^0_[1-5]$/.test(attrs.treeVersion??'')||!/^[1-9][0-9]?$/.test(attrs.classInternalId??''))fail();
+   if(specs.length>=30||!POE2_PROFILE.treeVersions.includes(attrs.treeVersion)||!/^[1-9][0-9]?$/.test(attrs.classInternalId??''))fail();
    const classId=Number(attrs.classInternalId);
    if(!Object.values(classIds).includes(classId))fail();
    specs.push({treeVersion:attrs.treeVersion,classId});

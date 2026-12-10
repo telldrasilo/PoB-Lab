@@ -17,6 +17,8 @@ import {createSshExecutor} from './local-ci-ssh.mjs';
 import {withVmCiDiagnostics} from './local-ci-diagnostics.mjs';
 import {bindLifecycleAdmission} from './local-ci-admission.mjs';
 import {createRequestDrain} from './request-drain.mjs';
+import {createPoe2BuildLabStartup,createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
+import {buildLabTools, LOOKUP, DESIGN, validBuildLabArguments} from '../research/poe2/build-lab-service.mjs';
 
 const ciTools=[
   {name:'get_ci_status',description:'Read local PoB fixed CI status and enrolled recipes. Does not start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
@@ -46,17 +48,23 @@ export const MAX_ACTIVE_RPC=8;
 export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
-  importsEnabled=false,localCi=null,lifecycleAdmission=null,localCiDiagnostics=null,
-  maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
+  importsEnabled=false,localCi=null,lifecycleAdmission=null,localCiDiagnostics=null,maxActiveRpc=MAX_ACTIVE_RPC,
+  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2BuildLab=null,poe2Import=null}) {
+  if(poe2Import!==null&&typeof poe2Import!=='function')throw Error('INVALID_POE2_ADAPTER');
+  if(poe2BuildLab!==null&&typeof poe2BuildLab?.call!=='function')throw Error('INVALID_POE2_BUILD_LAB');
+  const dualImport=importsEnabled&&poe2Import!==null;
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
      !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
     throw Error('INVALID_RPC_LIMITS');
   const importTool={name:'pob_import_build',description:'Calculate caller-supplied PoB XML or native compressed share code offline in a disposable isolated engine. No URL fetch, file save or raw payload echo. Use format code for long XML compressed locally. Repeat the same payload to compare experiments.',
     annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{
       input:{type:'string',minLength:1,maxLength:MAX_IMPORT_INPUT_BYTES},format:{enum:['xml','code']},query:querySchema,
+      ...(dualImport?{game:{enum:['poe1','poe2'],description:'Omitted selects PoE1; PoE2 read-only.'}}:{}),
       ...(experimentsEnabled?{changes:experimentTool.inputSchema.properties.changes}:{})
-    },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{})}};
-  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[])];
+    },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{}),
+    ...(dualImport?{allOf:[{if:{required:['game'],properties:{game:{const:'poe2'}}},then:{not:{anyOf:[{required:['query']},{required:['changes']}]}}}]}:{})}};
+  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[]),
+    ...(poe2BuildLab?buildLabTools:[])];
   const drain=createRequestDrain({admissionOpen:lifecycleAdmission??(()=>true),maxActive:maxActiveRpc});
   return async(req,res)=>{
     let release=null;
@@ -128,14 +136,20 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         return err(-32602,'INVALID_TOOL_PARAMETERS_ENVELOPE');
       const {name}=msg.params, args=msg.params.arguments??{};
       if(!activeTools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
-      if(name==='submit_ci_job'){
+      const buildLabCall=name===LOOKUP||name===DESIGN;
+      if(buildLabCall){
+        if(!validBuildLabArguments(name,args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='submit_ci_job'){
         if(!noExtra(args,['recipe','revision'])||!CI_RECIPES.includes(args.recipe)||!validRevision(args.revision))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='get_ci_result'){
         if(!noExtra(args,['job_id'])||!validJobId(args.job_id))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_status'||name==='pob_list_builds'||name==='get_ci_status'){
         if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_import_build'){
-        if(!noExtra(args,experimentsEnabled?['input','format','query','changes']:['input','format','query'])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
+        if(!noExtra(args,['input','format','query',...(experimentsEnabled?['changes']:[]),...(dualImport?['game']:[])])||
+          typeof args.input!=='string'||!['xml','code'].includes(args.format)||
+          (Object.hasOwn(args,'game')&&!['poe1','poe2'].includes(args.game))||
+          (args.game==='poe2'&&(Object.hasOwn(args,'query')||Object.hasOwn(args,'changes')))||
           (args.changes!==undefined&&(!Array.isArray(args.changes)||args.query!==undefined)))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else{
         if(!noExtra(args,name==='pob_simulate'?['build_name','changes']:['build_name','query'])||typeof args.build_name!=='string'||(name==='pob_simulate'&&!Array.isArray(args.changes)))
@@ -145,7 +159,8 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       }
       try{
         let result;
-        if(name==='submit_ci_job')result=localCi.submit(args);
+        if(buildLabCall)result=await poe2BuildLab.call(name,args);
+        else if(name==='submit_ci_job')result=localCi.submit(args);
         else if(name==='get_ci_status')result=localCi.status();
         else if(name==='get_ci_result'){
           result=await withVmCiDiagnostics(localCi.result(args.job_id),{
@@ -155,14 +170,16 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         else if(name==='pob_status')result=lab.status();
         else if(name==='pob_list_builds')result={builds:await lab.list()};
         else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
-        else if(name==='pob_import_build')result=await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
+        else if(name==='pob_import_build')result=args.game==='poe2'?await poe2Import(args.input,args.format):await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
         else {validateQuery(args.query);result=await lab.inspect(args.build_name,args.query);}
         // MCP text content does not include internal paths/secrets/raw item mod
         // text from PoB; inspectPinnedXml already restricts returned fields.
         return ok({content:[{type:'text',text:JSON.stringify(result)}]});
       }catch(error){
         const raw=String(error?.message||'');
-        const safe=/^[A-Z_]+$/.test(raw)?raw:'OPERATION_FAILED';
+        const safe=name==='pob_import_build'&&args.game==='poe2'?
+          (['INVALID_POB2_IMPORT','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_ENGINE_BUSY','POB2_ENGINE_QUARANTINED','POB2_IMPORT_FAILED'].includes(raw)?raw:'OPERATION_FAILED'):
+          (/^[A-Z_]+$/.test(raw)?raw:'OPERATION_FAILED');
         return ok({isError:true,content:[{type:'text',text:safe}]});
       }
     }catch{
@@ -238,9 +255,19 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   }
   // Bound incomplete headers and bodies at the actual loopback server too.
   // requestTimeout covers reception, not the duration of a PoB calculation.
+  const poe2Startup=await createPoe2ReadonlyStartup({
+    enabled:process.env.POBLAB_ENABLE_POE2_IMPORTS==='true',importsEnabled:config.importsEnabled
+  });
+  // The separately authorized, ACL-verified binding is the persistent opt-in.
+  // The current managed launcher already preserves that private state on restart.
+  const buildLabStartup=await createPoe2BuildLabStartup({
+    enabled:process.platform==='win32'&&config.experimentsEnabled&&config.importsEnabled&&
+      localCi!==null&&process.env.POBLAB_ENABLE_POE2_BUILD_LAB!=='false'
+  });
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
-    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,lifecycleAdmission,localCiDiagnostics
+    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,lifecycleAdmission,localCiDiagnostics,
+    poe2Import:poe2Startup.poe2Import,poe2BuildLab:buildLabStartup.poe2BuildLab
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
