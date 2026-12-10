@@ -2,6 +2,12 @@
 
 Prepared source for the owner's request to read CI failure details without relaying terminal output. This document describes the diagnostic contract and its installation dependencies. AGENTS.md and existing lifecycle/enrollment rules retain authority. Exact source, tests and actual installation evidence belong in [#44](https://github.com/telldrasilo/PoB-Lab/issues/44); current operational state is in [DEVELOPMENT_STATE.md](../DEVELOPMENT_STATE.md).
 
+## Owner workstation
+
+Open **VM CI → 1 Status**. Check the branch, full revision and attempt. **5 Show** reads the recorded result. After signing in, the worker starts automatically. Start the managed PoB launcher if the queue reports WAITING_FOR_LAUNCHER. The common worker reserves both project queues during a run. Do not duplicate an observed attempt via MCP. The project-specific MCP reads its own queue only.
+
+If **PoB Lab → 2 Ubuntu SSH** reports VM_ADDRESS_UNAVAILABLE, the resolver could not establish the current IPv4 of the enrolled VM. Check eth0 with `ip a` in the Hyper-V console. A link-local IPv6 alone is insufficient for that launcher. Verify that the current VPN profile permits the local virtual network. Keep the known host alias and key unchanged when DHCP changes the address. An SSH connection denied before authentication differs from a rejected login. After connectivity returns, check the worker before submitting anything. An uncertain delivery requires reconciliation.
+
 ## Existing public operation
 
 The public tool remains `get_ci_result(job_id)`, with the same input. When the trusted local `workspace/secrets/pob-ci-host.json` has boolean `readDiagnosticsEnabled: true`, a retained **latest Linux FAIL/UNVERIFIED attempt** may gain a sibling `diagnostics` field. Original `job`, `evidence`, state, timestamps, history and retry eligibility are unchanged. Disabled/absent opt-in keeps the former result without resolving the VM or invoking SSH.
