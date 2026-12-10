@@ -292,12 +292,27 @@ same command succeeded with both mount directories created in advance.
 `452f0c27bfada6c7b5cabf0a79de149b3e15ab9a` creates them before packing the
 artifact. The bind, the private tmpfs mounts and failure semantics stay
 the same. Managed replay `9be65493-67f3-4e61-a131-e947fdfe1106` targets
-that exact revision. Windows job `7a397bf9-0416-41e7-b1f5-cae36a40fb95`
-passed with a verified stage receipt. The Linux lane returns
-`WAITING_FOR_SUPERVISOR` after the existing SSH probes succeed, so the
-campaign, endgame and R1 jobs are still waiting. This is separate from
-the original R1 failure. The existing guest refused `diagnostics-v1`
-with exit 64.
+that exact revision. It finished `PASS / VERIFIED_STAGES` for campaign
+`3acb1906-71e6-41b4-b346-e5a8f3a8a9a5`, endgame
+`1cc938d7-c000-4401-808a-49e551490dcc`, R1
+`1f7f1031-93ad-4cd7-b4df-6ea3f3d8b05d` and fixed Windows
+`7a397bf9-0416-41e7-b1f5-cae36a40fb95`. R1 reached completion with the
+same exact source revision that adds the missing directories. The
+independent SSH diagnostic read of the retained current guest log also
+found `POE2_BUILD_LAB_LINUX_FIXED_REIMPORT_PASS`. That read records
+a guest observation, while the managed receipt above identifies the
+attempt and job.
+
+The new attempt initially waited at `WAITING_FOR_SUPERVISOR`. The
+installed parallel supervisor admits jobs only when both the runner home
+and `/tmp` meet a 3 GiB free-space floor and `MemAvailable` is at least
+1.5 GiB. The owner observed 5,666,756 KiB of available memory and
+2,490,998,784 free bytes in `/tmp`. Moving the retained PoB R1 diagnostic
+tree to private storage on the main disk under the existing PoB lane lock
+raised `/tmp` free space to 3,882,590,208 bytes. The same queued attempt
+resumed and all four receipts above came from that attempt. The supervisor
+policy and acceptance criteria were unchanged. This is VM CI evidence,
+and the separate installed Build Lab LIVE check remains `NOT_RUN`.
 
 ### Plannable availability and the first card
 
