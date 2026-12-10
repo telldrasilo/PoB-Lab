@@ -372,7 +372,8 @@ and tree `0_5`. `WIN ×2` means the original share code passed the exact
 PoE2 read-only handler with two fresh Windows engine processes, matching
 declarations, selected sets and native structures and leaving the XML
 bytes unchanged. `Alias` shares the same XML digest. `Absent` is an
-unavailable historical input. `Blocked` is a reproduced refusal.
+unavailable historical input. `Blocked` is a reproduced refusal. A partial
+calculation exposes any unresolved item modifier in the result.
 Metrics are conditional on each saved snapshot's actual skill, weapon,
 enemy and configuration. Endgame and early stages carry no normalized
 upgrade ranking.
@@ -380,7 +381,7 @@ upgrade ranking.
 | Build | Latest | Hour 3 | Hour 6 | Hour 12 | Day 1 | Week 1 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Gemling Twister | WIN ×2 | WIN ×2 | WIN ×2 | WIN ×2 | WIN ×2 | Alias latest |
-| Martial Artist Flicker Strike | Blocked ITEM, occupied gloves jewel socket | Absent | Absent | Absent | Absent | Absent |
+| Martial Artist Flicker Strike | WIN ×2 partial, prefix effect unmodeled | Absent | Absent | Absent | Absent | Absent |
 | Varashta Navira | Blocked R2_ITEM_IDENTITY | Absent | Absent | Absent | Absent | Absent |
 | Oracle Grim Pillars | Blocked ITEM | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | WIN ×2 |
 | Infernalist | Blocked TREE, derived socket allocations | Absent | Absent | WIN ×2 | WIN ×2 | WIN ×2 |
@@ -405,6 +406,18 @@ The glove Sapphire retained its Shapeshifted condition and life-on-kill
 PercentStat modifier. MAIN also retained the two distinct critical damage
 modifiers from Heart of the Well, including the spell-only flag. The saved
 scenario returned 1,841 life and 131,515.9112096 Living Bomb average damage.
+The original Martial Artist final snapshot
+`b41e9b8ba8011254a3fa6044a371ff61838bad49287438efe5f5fdd87ec9436d`
+preserves its four tree jewels and the glove Sapphire on both fresh Windows
+imports. MAIN retains the Energy Shield and critical modifiers from the
+Very Large Time-Lost Sapphire on 13 small and seven notable allocated
+nodes, along with their passive effect modifiers and weapon-set-1
+conditions. PoB 0.23.1 leaves the regular Sapphire's 48% Increased Effect
+of Prefixes partially parsed and does not apply it. The two original
+imports retained the line and returned it as `UNMODELED`. A separate
+disposable diagnostic confirmed identical engine observations when only
+that line was omitted. The original calculation of 173,829.10348807383
+Flicker Strike average damage is partial.
 Infernalist day 1 imports Thrashing Vines from its saved weapon set 2.
 Its two nested Sapphire minion modifiers are verified in the native
 modifier database. No claim is made about their uptime or contribution
