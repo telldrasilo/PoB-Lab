@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
-import {parseCiDiagnostics,withCiDiagnostics} from '../src/local-ci-diagnostics.mjs';
+import {parseCiDiagnostics,withCiDiagnostics,withVmCiDiagnostics} from '../src/local-ci-diagnostics.mjs';
 import {createSshExecutor} from '../src/local-ci-ssh.mjs';
 import {createCiService} from '../src/local-ci-queue.mjs';
 import {CiNotDispatched} from '../src/local-ci.mjs';
@@ -213,6 +213,66 @@ test('same-id automatic preflight retry invalidates the captured diagnostic row'
   assert.equal(retry.job_id,first.job_id);assert.equal(ci.isLatestAttempt(captured),false);
   await new Promise(setImmediate);release();await ci.idle();
   assert.equal(ci.isLatestAttempt(captured),false);
+});
+
+test('managed VM CI observes only the latest stable PoB Linux task and withholds predecessor logs while queued',async()=>{
+  const task={name:'campaign',recipe:'linux-poe2-public-campaign',profile:'linux',state:'QUEUED',
+    reason:'WAITING_FOR_SUPERVISOR',started_utc_ms:1,finished_utc_ms:null,job_id:null};
+  const scope={status:'OK',backend:'vm-ci',project:'pob'};
+  const run={run_id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',revision,tasks:[task]};
+  const result={...scope,run};
+  let attempts=[structuredClone(run)],activeTasks=[],truncated=false,reads=0;
+  const readStatus=()=>({...scope,attempts,active_tasks:activeTasks,active_tasks_truncated:truncated});
+  const readDiagnostics=async(...args)=>{
+    assert.deepEqual(args,[]);
+    reads++;
+    const report=snapshot();
+    report.log.identity={source:'RUNNER_HEADER',revision,recipe:task.recipe};
+    return encode(report);
+  };
+  const options={readStatus,readDiagnostics};
+  assert.equal(await withVmCiDiagnostics(result,{readStatus}),result);
+  const observed=await withVmCiDiagnostics(result,options);
+  assert.deepEqual(observed.run,run);
+  assert.equal(observed.diagnostics.status,'OK');
+  assert.equal(observed.diagnostics.log,null);
+  assert.equal(observed.diagnostics.jobCorrelation,'NOT_ATTESTED');
+  assert.equal(reads,1);
+  attempts[0].tasks[0].started_utc_ms=2;
+  assert.equal((await withVmCiDiagnostics(result,options)).diagnostics.reason,'NOT_LATEST_ATTEMPT');
+  assert.equal(reads,1);
+  attempts=[structuredClone(run)];
+  const raced=await withVmCiDiagnostics(result,{readStatus,readDiagnostics:async()=>{
+    attempts[0].tasks.push({name:'r1',profile:'linux',state:'RUNNING'});
+    return encode(snapshot());
+  }});
+  assert.equal(raced.diagnostics.reason,'NOT_LATEST_ATTEMPT');
+  const failed={...task,state:'FAIL',reason:'PROCESS_FAILED',finished_utc_ms:2,evidence_status:'VERIFIED_CONTRACT'};
+  const complete={name:'r1',profile:'linux',recipe:'linux-poe2-engine',state:'PASS',finished_utc_ms:3};
+  const oldFailure={...result,run:{...run,tasks:[failed,complete]}};
+  attempts=[oldFailure.run];
+  assert.equal(await withVmCiDiagnostics(oldFailure,options),oldFailure);
+  const latestFailure={...result,run:{...run,tasks:[{...complete,finished_utc_ms:1},failed]}};
+  attempts=[latestFailure.run];
+  assert.equal((await withVmCiDiagnostics(latestFailure,options)).diagnostics.log.state,'OBSERVED');
+  assert.equal(reads,2);
+  activeTasks=[{name:'other',profile:'linux',state:'UNKNOWN'}];
+  assert.equal((await withVmCiDiagnostics(latestFailure,options)).diagnostics.log,null);
+  activeTasks=[];
+  truncated=true;
+  assert.equal((await withVmCiDiagnostics(latestFailure,options)).diagnostics.log,null);
+  truncated=false;
+  const wrongLog=await withVmCiDiagnostics(latestFailure,{readStatus,readDiagnostics:async()=>{
+    const report=snapshot();
+    report.log.identity={source:'RUNNER_HEADER',revision:otherRevision,recipe:task.recipe};
+    return encode(report);
+  }});
+  assert.equal(wrongLog.diagnostics.log,null);
+  const unverified={...result,run:{...run,tasks:[{...failed,state:'UNVERIFIED',evidence_status:'UNVERIFIED'}]}};
+  attempts=[unverified.run];
+  const fromUncertain=await withVmCiDiagnostics(unverified,options);
+  assert.equal(fromUncertain.diagnostics.status,'OK');
+  assert.equal(fromUncertain.diagnostics.log,null);
 });
 
 test('existing authenticated get_ci_result adds only optional diagnostics and retains strict inputs and persisted evidence',async t=>{

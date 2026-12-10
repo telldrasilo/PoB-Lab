@@ -92,6 +92,60 @@ function unavailable(reason){
   // A host refusal has no observed guest time. Do not fabricate one.
   return {status:'UNAVAILABLE',reason,scope:'CURRENT_GUEST_SNAPSHOT',jobCorrelation:'NOT_ATTESTED',attestation:'DIAGNOSTIC_ONLY'};
 }
+async function readSnapshot(readDiagnostics){
+  try{return parseCiDiagnostics(await readDiagnostics());}
+  catch(error){
+    return unavailable(unavailableReasons.has(error?.message)?error.message:'CI_DIAGNOSTICS_UNAVAILABLE');
+  }
+}
+
+export async function withVmCiDiagnostics(result,{readDiagnostics,readStatus}={}){
+  const run=result?.run;
+  if(typeof readDiagnostics!=='function'||typeof readStatus!=='function'||
+    result?.status!=='OK'||result.backend!=='vm-ci'||result.project!=='pob'||!Array.isArray(run?.tasks))return result;
+  const linux=run.tasks.filter(task=>task.profile==='linux'&&linuxRecipes.has(task.recipe));
+  if(linux.some(task=>['RUNNING','SENDING'].includes(task.state)))return result;
+  const waiting=linux.find(task=>task.state==='QUEUED'&&task.reason==='WAITING_FOR_SUPERVISOR');
+  const latestFinished=linux.filter(task=>uint(task.finished_utc_ms))
+    .sort((first,second)=>second.finished_utc_ms-first.finished_utc_ms)[0];
+  const failure=['FAIL','UNVERIFIED'].includes(latestFinished?.state)?latestFinished:null;
+  const target=waiting??failure;
+  if(!target)return result;
+
+  const currentStatus=()=>{
+    try{
+      const status=readStatus();
+      const latest=status?.attempts?.[0];
+      const task=latest?.tasks?.find(entry=>entry.name===target.name);
+      const current=status?.status==='OK'&&status.backend==='vm-ci'&&status.project==='pob'&&
+        latest?.run_id===run.run_id&&latest.revision===run.revision&&task?.profile===target.profile&&
+        task.recipe===target.recipe&&task.state===target.state&&task.reason===target.reason&&
+        task.started_utc_ms===target.started_utc_ms&&task.finished_utc_ms===target.finished_utc_ms&&
+        task.job_id===target.job_id&&!latest.tasks.some(entry=>entry.profile==='linux'&&entry.name!==target.name&&
+          (['RUNNING','SENDING'].includes(entry.state)||(failure&&!waiting&&uint(entry.finished_utc_ms)&&
+            entry.finished_utc_ms>=target.finished_utc_ms)));
+      return current?status:null;
+    }catch{return null;}
+  };
+  const before=currentStatus();
+  if(!before)return {...result,diagnostics:unavailable('NOT_LATEST_ATTEMPT')};
+  const observation=await readSnapshot(readDiagnostics);
+  const after=currentStatus();
+  if(!after)return {...result,diagnostics:unavailable('NOT_LATEST_ATTEMPT')};
+  if(observation.status!=='OK')return {...result,diagnostics:observation};
+
+  // A matching header still cannot distinguish two attempts on the same SHA.
+  // Any uncertain or active work may own the log. Process and storage reports
+  // remain current, uncorrelated observations independently of that file.
+  const noActiveLinux=status=>status.active_tasks_truncated===false&&Array.isArray(status.active_tasks)&&
+    status.active_tasks.every(task=>task.profile==='windows'||task.profile==='linux'&&task.state==='QUEUED');
+  const log=observation.log;
+  const matching=target.state==='FAIL'&&target.evidence_status==='VERIFIED_CONTRACT'&&
+    noActiveLinux(before)&&noActiveLinux(after)&&log?.state==='OBSERVED'&&
+    log.identity.source==='RUNNER_HEADER'&&log.identity.recipe===target.recipe&&log.identity.revision===run.revision;
+  return {...result,diagnostics:{...observation,log:matching?log:null}};
+}
+
 export async function withCiDiagnostics(result,{readDiagnostics,isCurrent}={}){
   if(typeof readDiagnostics!=='function'||result?.status!=='OK'||!['FAIL','UNVERIFIED'].includes(result?.job?.state)||
     !linuxRecipes.has(result?.job?.recipe))return result;
@@ -100,9 +154,7 @@ export async function withCiDiagnostics(result,{readDiagnostics,isCurrent}={}){
     catch{return false;}
   };
   if(!current())return {...result,diagnostics:unavailable('NOT_LATEST_ATTEMPT')};
-  let diagnostics;
-  try{diagnostics=parseCiDiagnostics(await readDiagnostics());}
-  catch(error){diagnostics=unavailable(unavailableReasons.has(error?.message)?error.message:'CI_DIAGNOSTICS_UNAVAILABLE');}
+  let diagnostics=await readSnapshot(readDiagnostics);
   // A concurrent submission or retry can supersede even a successful read.
   // The optional observation never edits job state, evidence, or retry policy.
   if(!current())diagnostics=unavailable('NOT_LATEST_ATTEMPT');

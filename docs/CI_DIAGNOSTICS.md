@@ -16,6 +16,26 @@ The host compares the saved row and latest attempt before and after the asynchro
 
 The internal SSH executor has one no-argument method, `diagnostics()`. It invokes the existing resolver with `-NoStart`: the enrolled VM must already be Running, the NIC identity is checked and its address is read once. No Start-VM or ordinary wait-loop occurs. Resolver and SSH deadlines are bounded at 20 and 15 seconds. The sole remote command is `diagnostics-v1`; existing key, host-key and forwarding restrictions remain. Caller text, job ID, PID, path or shell input cannot select its behavior.
 
+## Managed VM CI observation
+
+The PoB candidate uses the same existing result tool and no-argument guest
+command for a managed attempt. With the existing trusted opt-in, it checks
+the most recent PoB run and the same Linux task before and after reading the
+guest. During `WAITING_FOR_SUPERVISOR` it returns only process and storage
+observations. A verified terminal failure can also carry the bounded log
+when it is the last completed Linux task, there is no active or unknown
+Linux work and the log header matches the recipe and revision. The same
+revision can run more than once, so the file remains an uncorrelated guest
+observation. Reads preserve the original
+managed receipt and tell nothing about whether the supervisor may release
+a reservation.
+
+Installation requires an additive diagnostic route in the exact live PoB
+forced dispatcher. Keep the existing serial and parallel supervisor probes,
+dispatch rules, restricted SSH identity and shared controller in place.
+The former installer targets a different dispatcher baseline. The current
+guest returns exit 64 for `diagnostics-v1`; the feature is uninstalled.
+
 ## Fixed guest observation
 
 The existing forced dispatcher recognizes `diagnostics-v1` only without arguments and invokes root-installed `/usr/local/libexec/pob-ci-diagnostics.py` through fixed `/usr/bin/python3 -I -B`, a cleared environment and a 10-second timeout with bounded escalation. The helper is not executed from the submitted mutable candidate. It requires the existing non-root `pobrunner` account and accepts no command-line arguments.

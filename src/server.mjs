@@ -14,7 +14,7 @@ import {CI_RECIPES,createCiService} from './local-ci-queue.mjs';
 import {PUBLIC_CAMPAIGN_RECIPE} from './public-ci-receipt.mjs';
 import {PUBLIC_ENDGAME_RECIPE} from './public-endgame-ci-receipt.mjs';
 import {createSshExecutor} from './local-ci-ssh.mjs';
-import {withCiDiagnostics} from './local-ci-diagnostics.mjs';
+import {withCiDiagnostics,withVmCiDiagnostics} from './local-ci-diagnostics.mjs';
 import {bindLifecycleAdmission} from './local-ci-admission.mjs';
 import {createRequestDrain} from './request-drain.mjs';
 import {createManagedStatus} from './managed-status.mjs';
@@ -163,8 +163,10 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         else if(name==='get_ci_status')result=localCi.status();
         else if(name==='get_ci_result'){
           const stored=localCi.result(args.job_id);
-          result=await withCiDiagnostics(stored,{readDiagnostics:localCiDiagnostics,
-            isCurrent:()=>localCi.isLatestAttempt(stored.job)});
+          result=stored.backend==='vm-ci'?
+            await withVmCiDiagnostics(stored,{readDiagnostics:localCiDiagnostics,readStatus:()=>localCi.status()}):
+            await withCiDiagnostics(stored,{readDiagnostics:localCiDiagnostics,
+              isCurrent:()=>localCi.isLatestAttempt(stored.job)});
         }
         else if(name==='pob_status'){
           result=lab.status();
@@ -230,8 +232,13 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
     }
     const {createVmCiStartup}=await import('./vm-ci-startup.mjs');
     vmCiStartup=await createVmCiStartup({stateRoot:dir,runtimeRoot:fileURLToPath(new URL('../',import.meta.url)),admissionOpen:lifecycleAdmission});
-    if(vmCiStartup.mode==='VM_CI')localCi=vmCiStartup.service;
-    else{
+    if(vmCiStartup.mode==='VM_CI'){
+      localCi=vmCiStartup.service;
+      try{
+        const execute=createSshExecutor();
+        if(execute.readDiagnosticsEnabled)localCiDiagnostics=execute.diagnostics;
+      }catch{/* Optional diagnostics leave managed CI available. */}
+    }else{
       const execute=createSshExecutor();
       if(execute.readDiagnosticsEnabled)localCiDiagnostics=execute.diagnostics;
       const {DatabaseSync}=await import('node:sqlite');
