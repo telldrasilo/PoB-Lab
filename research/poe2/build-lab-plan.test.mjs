@@ -52,6 +52,11 @@ test('three repeatable dependency plans use a cold Arc fallback and report missi
   assert.ok(fixed.candidates.every(x => x.missing.length === 0 && x.scenarioGroups.coldBoss === 1));
   assert.equal(fixed.candidates[2].scenarioGroups.preparedBoss, 2);
   assert.equal(fixed.candidates[2].groups[1].level, 13);
+  assert.deepEqual(fixed.components.OrbOfStormsPlayer, {
+    name: 'Orb of Storms', level: 5, quality: 0, type: 'skill',
+    requirements: { tier: 3, uncutSkillGemLevel: 5, characterLevel: 14, intelligence: 28 },
+  });
+  assert.match(fixed.progression.next, /level 5 Uncut Skill Gem/);
   const partial = planCampaignShock({ profileId, briefId: BRIEF_ID, available: ['ArcPlayer'] });
   assert.ok(partial.candidates[1].missing.includes('OrbOfStormsPlayer'));
   assert.ok(partial.candidates[2].missing.includes('LightningConduitPlayer'));

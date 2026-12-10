@@ -113,11 +113,12 @@ ModList constructor API.
   Recovery, sustain, shock uptime and damage across the whole cycle
   remain unknown. The evidence gives no numerical overall ranking.
 
-Start with Arc and Rapid Casting I when the required Intelligence is
-available. Add Orb of Storms when a tier 3 uncut gem is available. Test
-remnant collection on a stationary boss and continue casting Arc when
-the setup fails. Treat Lightning Conduit as the later option with a
-tier 13 uncut gem, an open timing window and enough mana for the cast.
+Start with level-5 Arc and Rapid Casting I when the required Intelligence
+is available. Add level-5 Orb of Storms using a level-5 Uncut Skill Gem
+or an existing level-5 gem. Test remnant collection on a stationary boss
+and continue casting Arc if the setup fails. Try level-13 Lightning Conduit
+when Shock and the mana for the cast are available. A level-13 Uncut Skill
+Gem makes the compared Conduit.
 The availability of the declared jewellery in a particular stash is
 unknown. The reproducible comparison uses the same three pieces and
 one connected Witch passive in every version.
@@ -267,8 +268,8 @@ The installed App-backed plugin still points at the existing gateway.
 
 ## Corrections after the independent December 10 audit
 
-The source candidate is `dceb7f9ae6ad83317405153b97628d4cf25952c4`.
-The separately tested host candidate is
+The source for the initial corrections was `dceb7f9ae6ad83317405153b97628d4cf25952c4`.
+The separately tested host candidate for that group was
 `ea31eb185fd847e72c1f522c5e94de5ec476dd72`. The installed checkout remained
 `23b34287403a1e7ad09511b68e59805d2058f533` when read back.
 Windows UNIT recorded 467 passed and 40 skipped for research, 236 passed
@@ -283,8 +284,15 @@ The owner read the retained R1 log for
 The focused PoB CI-guest check at `4b918bd76ef8e6ec519efce483d965b4ac19b608`
 reproduced failure with no worker diagnostic marker. Loading the worker
 outside its namespace demonstrated module loading followed by the expected
-sandbox refusal. The original status and the watched revision remain the
-reference for further cause verification.
+sandbox refusal. On the same guest, the retained artifact lacked both
+`home` and `tmp`. Bubblewrap refused to create `/work/home` after binding
+that artifact read-only. In a paired probe under `pobrunner`, the original
+layout failed with `Can't mkdir /work/home: Read-only file system`; the
+same command succeeded with both mount directories created in advance.
+`452f0c27bfada6c7b5cabf0a79de149b3e15ab9a` creates them before packing the
+artifact. The bind, the private tmpfs mounts and failure semantics stay
+the same. Managed replay `9be65493-67f3-4e61-a131-e947fdfe1106` targets
+that exact revision.
 
 ### Plannable availability and the first card
 
@@ -304,8 +312,11 @@ item-level-44 recipes each use the +24 Intelligence suffix. Lapis Amulet
 adds +15 Intelligence, Sapphire Ring adds +20% Cold Resistance and Topaz
 Ring adds +20% Lightning Resistance. Their availability is supplied by the
 caller. In the pinned data, Arc level 5 requires character level 14 and
-28 Intelligence. Orb level 5 has the same use threshold and comes from
-a tier 3 skill gem. Lightning Conduit level 13 requires level 52 and 92
+28 Intelligence. Orb level 5 has the same use threshold. Tier 3 opens
+Orb of Storms, and a level-5 Uncut Skill Gem engraves or upgrades it to
+the measured level. Each declared component ID confirms the precise gem
+level, quality or item recipe from the preview. Lightning Conduit level
+13 requires level 52 and 92
 Intelligence. Rapid Casting I uses one Int support slot and a 5 Intelligence
 support budget. This setup is a mechanical checkpoint. It has 654 Life,
 no Energy Shield and uneven resistance; no campaign survivability claim
@@ -327,6 +338,8 @@ Orb remnant collection and Lightning Conduit's cooldown, so those rules
 require separate qualification. [0.5.5f](https://www.pathofexile.com/forum/view-thread/4012719)
 · [0.5.5h](https://www.pathofexile.com/forum/view-thread/4016665)
 · [1.0](https://pathofexile2.com/community/post/683)
+· [Uncut Skill Gem](https://www.poe2wiki.net/wiki/Uncut_Skill_Gem)
+· [Orb of Storms levels](https://poe2db.tw/us/Orb_of_Storms)
 
 ### Encyclopedia snapshot coverage
 
