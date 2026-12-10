@@ -173,6 +173,8 @@ list. It uses one capture process and three independently supervised
 reimports. Each worker request fits the existing 64 KiB bound. The
 private response contains the native share code only after the gateway
 checks the exact XML digest and the full readback for each candidate.
+Each result card carries the exact skill groups, prerequisites, combat
+setup, fallback, measured resource costs and the shared upgrade path.
 The gateway withholds every code after partial failure or uncertain
 termination. The route persists no build and uses no owner XML.
 
@@ -181,7 +183,7 @@ managed Windows profile. `POBLAB_ENABLE_POE2_BUILD_LAB=false` is a local
 disable switch. The loopback gateway and existing tunnel both require
 private ACLs. The ordered catalog checker expects precisely the two extra
 tools after the existing entries only under that binding.
-The [Windows host candidate](https://github.com/telldrasilo/PoB-Lab/commit/58151b31637833e8e96dd516729172413db65c5c)
+The [Windows host candidate](https://github.com/telldrasilo/PoB-Lab/commit/fbdbe58a26c50d691d0a53901f8b9f829ce9aa6f)
 was prepared from installed `23b34287403a1e7ad09511b68e59805d2058f533`.
 It keeps the launcher and PoE1 engine pins. The exact catalog helper is a
 protected runtime file. Its transition uses the reviewed managed Stop and
