@@ -37,6 +37,10 @@ foreach ($name in @('node.exe','git.exe','tar.exe')) {
 
 The compiler discovery marker is not proof of successful x64 compilation; existing Developer environment and actual ABI/native tests remain required. If no compiler is found, evaluate a reviewed offline build/staging alternative before installing anything.
 
+## Managed workflow candidate
+
+The `windows-poe2-fixed` job uses this exact qualification in the shared VM CI. It needs an enrolled PoB standard account in the disconnected Windows VM, protected transfer of the same fixed Git pins and an existing MSVC toolchain. The host independently compares the complete public cases with the accepted baselines. The Windows job can run during the Linux jobs. No new MCP methods are involved. Check the installed controller and recorded attempt before calling this route operational.
+
 ## Verification status
 
 Exact tested source ae89891f432a48390bf790669214f71ddae11d0d: real Linux synthetic/campaign/endgame and real Windows fixed public read-only acceptance PASS. [Linux evidence](https://github.com/telldrasilo/PoB-Lab/issues/44#issuecomment-7548175238); [actual Windows operator receipt, complete baseline comparison and integration proposal](https://github.com/telldrasilo/PoB-Lab/issues/44#issuecomment-7551611013). Windows prerequisite, MSVC x64, ABI, synthetic and all three public repeats passed with identical Linux projections; no new runtime deployment. No repeat absent relevant change. Full Windows engine regression, arbitrary imports/mutations, general REIMPORT, GUI, LIVE and actual game 1.0 remain unverified. Next: separately approved compatible existing-gateway integration preparation, not new tooling or CI enrollment.

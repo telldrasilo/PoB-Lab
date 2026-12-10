@@ -4,7 +4,7 @@ Prepared source for the owner's request to read CI failure details without relay
 
 ## Owner workstation
 
-Open **VM CI → 1 Status**. Check the branch, full revision and attempt. **5 Show** reads the recorded result. After signing in, the worker starts automatically. Start the managed PoB launcher if the queue reports WAITING_FOR_LAUNCHER. The common worker reserves both project queues during a run. Do not duplicate an observed attempt via MCP. The project-specific MCP reads its own queue only.
+Open **VM CI → 1 Status**. Check the branch, full revision and attempt. **5 Show** reads the recorded result. After signing in, the worker starts automatically. Start the managed PoB launcher if the queue reports WAITING_FOR_LAUNCHER. The common worker reserves both legacy project queues while any managed job is active or unresolved. The managed PoB and LF Linux jobs use separate accounts and can overlap. Windows PowerShell Direct is independent of those SSH jobs. Do not duplicate an observed attempt via MCP. The project-specific MCP reads its own queue only.
 
 If **PoB Lab → 2 Ubuntu SSH** reports VM_ADDRESS_UNAVAILABLE, the resolver could not establish the current IPv4 of the enrolled VM. Check eth0 with `ip a` in the Hyper-V console. A link-local IPv6 alone is insufficient for that launcher. Verify that the current VPN profile permits the local virtual network. Keep the known host alias and key unchanged when DHCP changes the address. An SSH connection denied before authentication differs from a rejected login. After connectivity returns, check the worker before submitting anything. An uncertain delivery requires reconciliation.
 
