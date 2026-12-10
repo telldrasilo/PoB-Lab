@@ -184,7 +184,7 @@ function Read-TestStreams([int]$Code,[byte[]]$Stdout,[int]$A,[byte[]]$Stderr,[in
 }
 function Save-TestDiagnostic($Result,[string]$Kind,[string]$Outcome){
     $id=[guid]::NewGuid().ToString('N')
-    $script:testDiagnostic=[ordered]@{kind=$Kind;outcome=$Outcome;code=$Result.code;record='NOT_SAVED'}
+    $script:testDiagnostic=[ordered]@{kind=$Kind;outcome=$Outcome;code=$Result.code;record='NOT_SAVED';stdoutChars=$Result.out.Length;stderrChars=$Result.err.Length}
     if($Kind -ceq 'NativeChecks'){
         try{$script:testDiagnostic.native=Read-DxFailure $Result.out}catch{$script:testDiagnostic.native='UNAVAILABLE'}
     }
@@ -202,8 +202,8 @@ function Save-TestDiagnostic($Result,[string]$Kind,[string]$Outcome){
         $script:testDiagnostic.record=$id
     }catch{$script:testDiagnostic.record='WRITE_FAILED'}
 }
-function Invoke-TestWorker([string]$Root,[ValidateSet('SourceCheck','Unit','NativeChecks')][string]$Kind,[bool]$Capture=$false){
-    $seconds=switch -CaseSensitive ($Kind){'SourceCheck'{140};'Unit'{320};'NativeChecks'{200}}
+function Invoke-TestWorker([string]$Root,[ValidateSet('SourceCheck','Unit','NativeChecks','StreamCheck')][string]$Kind,[bool]$Capture=$false){
+    $seconds=switch -CaseSensitive ($Kind){'SourceCheck'{140};'Unit'{320};'NativeChecks'{200};'StreamCheck'{35}}
     $worker=Join-Path $Root 'scripts\windows\PobDiagnosticsTestWorker.ps1'
     Assert-Ordinary $worker
     try{$result=Invoke-Fixed $ps @('-NoProfile','-ExecutionPolicy','RemoteSigned','-File',$worker,'-Kind',$Kind) $seconds $true $true}
@@ -216,6 +216,16 @@ function Invoke-TestWorker([string]$Root,[ValidateSet('SourceCheck','Unit','Nati
        $result.out.TrimEnd() -cnotmatch ('POB_CI_DIAGNOSTICS_TEST_SCOPE_CLOSING '+$result.code+'$')){
         Save-TestDiagnostic $result $Kind 'UNVERIFIED'
         throw 'DIAGNOSTICS_TEST_SCOPE_UNVERIFIED'
+    }
+    if($Kind -ceq 'StreamCheck'){
+        $outOk=$result.out -cmatch '\APOB_DX_HOST_LINE\r?\nPOB_DX_OUTPUT_LINE\r?\nPOB_CI_DIAGNOSTICS_TEST_SCOPE_CLOSING 0\r?\n\z'
+        $errOk=$result.err -cmatch '\APOB_DX_ERROR_LINE\r?\n\z'
+        if($result.code -ne 0 -or -not $outOk -or -not $errOk){
+            Save-TestDiagnostic $result $Kind 'UNVERIFIED'
+            $script:testDiagnostic.stdoutVerified=$outOk
+            $script:testDiagnostic.stderrVerified=$errOk
+            throw 'DIAGNOSTICS_TEST_STREAM_UNVERIFIED'
+        }
     }
     if($result.code -ne 0){Save-TestDiagnostic $result $Kind 'FAILED'}
     if($Kind -ceq 'NativeChecks' -and $result.code -eq 0 -and $result.out -cmatch '(?m)^DX_(FAILURE_V1|FAILED_SUITE) '){
@@ -363,6 +373,9 @@ try{
         foreach($name in @('Install-PobCiDiagnostics.ps1','DiagnosticsMigration.ps1','Test-PobCiDiagnostics.ps1')){
             if((File-Hash (Join-Path $PSScriptRoot $name)) -cne (File-Hash (Join-Path $stage ('scripts\windows\'+$name)))){throw 'DIAGNOSTICS_PACKAGE_REVIEW'}
         }
+        $operationStage='STREAM_CHECK'
+        $null=Invoke-TestWorker $stage 'StreamCheck'
+        Write-Host 'POB_CI_CHILD_STREAMS_OK'
         $operationStage='NATIVE_CHECK'
         Write-Host 'Checking the staged Windows parser, transaction fixtures and contained synthetic worker.'
         $native=Invoke-TestWorker $stage 'NativeChecks'

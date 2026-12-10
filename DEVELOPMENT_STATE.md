@@ -7,7 +7,7 @@
 - Work in `research/poe2-engine` for the first practical PoE2 import. Resolve [integration draft #43](https://github.com/telldrasilo/PoB-Lab/pull/43) separately. Accepted main is `70dfa4a9d79333175e63bed28bf2635c0eca0751`.
 - Last owner-reported installation is `4f3fee64038a18ae1f547dbd634059fcf86432e5`. MCP readback showed gateway_ready, adapter 330-bounded-import-1 and PoE1 import/simulation. The new diagnostics, retry metadata and PoE2 launcher profile are source candidates. PoE2 production imports remain disabled.
 - Job `137b28cc-3511-4373-9fe0-b0e9f4f38c23` on `515097ea77c55b8172e2ce7e380e93ef519f407f` remains UNVERIFIED / EVIDENCE_UNVERIFIED. Four recipes are enrolled. Zero queued with recovery_or_busy true is blocked. The owner's campaign log recorded 410 UNIT passes and successful LuaJIT compilation, followed by archive quota exhaustion before numerical acceptance. The earlier 51ba3db8 recovery is complete.
-- Owner Check at `f8d8a9f` reached NATIVE_CHECK and emitted DIAGNOSTICS_TEST_FAILED at wrapper line 180. The failing inner check remains unknown. The candidate now identifies managed and diagnostics checks separately and retains bounded pre-Stop evidence. The reproducible null-path replacement defect has a source correction. Native Windows verification remains open.
+- Owner Check at `1593239` reached NATIVE_CHECK. The 84 stdout bytes contained only the worker's failed-suite and closing lines. Stderr was empty. The failing operation inside Test-PobCiDiagnostics.ps1 remains unknown. The candidate forwards child output explicitly and checks both streams before running native tests. Windows PowerShell 5.1 verification remains open.
 
 ## Next actions
 
