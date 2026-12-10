@@ -96,6 +96,40 @@ test('existing MCP tool names route VM status/run, reject legacy submit and keep
   assert.equal((await call('pob_status')).value.status,'gateway_ready');
   assert.equal(reads,1);assert.equal(ticks,0);
 });
+test('latest managed PASS can read the verified guest snapshot without attaching an unrelated log',async t=>{
+  const id=randomUUID(),token='v'.repeat(32);
+  const task={name:'r1',recipe:'linux-poe2-engine',profile:'linux',state:'PASS',reason:'VERIFIED_STAGES',
+    started_utc_ms:1,finished_utc_ms:2,job_id:randomUUID(),evidence_status:'VERIFIED_CONTRACT'};
+  const run={run_id:id,revision:'a'.repeat(40),state:'PASS',tasks:[task]};
+  const scope={status:'OK',backend:'vm-ci',project:'pob'};
+  const localCi={result:()=>({...scope,run}),status:()=>({...scope,attempts:[run],
+    active_tasks:[],active_tasks_truncated:false})};
+  let reads=0;
+  const localCiDiagnostics=async(...args)=>{
+    assert.deepEqual(args,[]);reads++;
+    return JSON.stringify({schema:'POB_CI_DIAGNOSTICS_V1',status:'OK',reason:null,
+      scope:'CURRENT_GUEST_SNAPSHOT',jobCorrelation:'NOT_ATTESTED',attestation:'DIAGNOSTIC_ONLY',
+      observedUtcMs:1,log:{state:'MISSING',bytes:null,sha256:null,truncated:false,
+        identity:{source:'NONE',revision:null,recipe:null},unit:null,failures:[],signals:[],tail:''},
+      processes:{complete:true,truncated:false,readFailures:0,rows:[]},
+      storage:{tmp:{totalBytes:10,availableBytes:4,freeInodes:1},state:null,quota:'NOT_MEASURED'}});
+  };
+  const server=http.createServer(createHandler({lab:{status:()=>({status:'gateway_ready'})},token,localCi,
+    localCiDiagnostics}));
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  t.after(()=>{server.closeAllConnections();server.close();});
+  const response=await fetch('http://127.0.0.1:'+server.address().port+'/mcp',{method:'POST',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+    body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',
+      params:{name:'get_ci_result',arguments:{job_id:id}}})});
+  const body=await response.json();
+  const result=JSON.parse(body.result.content[0].text);
+  assert.equal(reads,1);
+  assert.deepEqual(result.run,run);
+  assert.equal(result.diagnostics.attestation,'DIAGNOSTIC_ONLY');
+  assert.equal(result.diagnostics.storage.tmp.availableBytes,4);
+  assert.equal(result.diagnostics.log,null);
+});
 test('unavailable shared backend is explicit; foreign run lookup cannot acquire arbitrary path or history',()=>{
   let legacyReads=0;
   const vm=createVmCiService({reader:{status:()=>({status:'UNAVAILABLE'}),result:()=>({status:'UNAVAILABLE'})},

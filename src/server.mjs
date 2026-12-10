@@ -14,6 +14,7 @@ import {CI_RECIPES,createCiService} from './local-ci-queue.mjs';
 import {PUBLIC_CAMPAIGN_RECIPE} from './public-ci-receipt.mjs';
 import {PUBLIC_ENDGAME_RECIPE} from './public-endgame-ci-receipt.mjs';
 import {createSshExecutor} from './local-ci-ssh.mjs';
+import {withVmCiDiagnostics} from './local-ci-diagnostics.mjs';
 import {bindLifecycleAdmission} from './local-ci-admission.mjs';
 import {createRequestDrain} from './request-drain.mjs';
 
@@ -45,7 +46,8 @@ export const MAX_ACTIVE_RPC=8;
 export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
-  importsEnabled=false,localCi=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
+  importsEnabled=false,localCi=null,lifecycleAdmission=null,localCiDiagnostics=null,
+  maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
      !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
     throw Error('INVALID_RPC_LIMITS');
@@ -145,7 +147,11 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         let result;
         if(name==='submit_ci_job')result=localCi.submit(args);
         else if(name==='get_ci_status')result=localCi.status();
-        else if(name==='get_ci_result')result=localCi.result(args.job_id);
+        else if(name==='get_ci_result'){
+          result=await withVmCiDiagnostics(localCi.result(args.job_id),{
+            readDiagnostics:localCiDiagnostics,readStatus:()=>localCi.status()
+          });
+        }
         else if(name==='pob_status')result=lab.status();
         else if(name==='pob_list_builds')result={builds:await lab.list()};
         else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
@@ -187,7 +193,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const port=Number(process.env.POBLAB_PORT||8765);
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
-  let localCi=null,lifecycleAdmission=null,vmCiStartup=null;
+  let localCi=null,lifecycleAdmission=null,localCiDiagnostics=null,vmCiStartup=null;
   if(process.env.POBLAB_ENABLE_LOCAL_CI==='true'){
     if(!process.env.LOCALAPPDATA||!isAbsolute(process.env.LOCALAPPDATA))throw Error('CI_STATE_DIR_REQUIRED');
     const dir=join(process.env.LOCALAPPDATA,'PoB-CI-Host');
@@ -207,6 +213,10 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
     });
     if(vmCiStartup.mode==='VM_CI'){
       localCi=vmCiStartup.service;
+      try{
+        const execute=createSshExecutor();
+        if(execute.readDiagnosticsEnabled)localCiDiagnostics=execute.diagnostics;
+      }catch{/* Optional diagnostics leave managed CI available. */}
     }else{
       const execute=createSshExecutor();
       const {DatabaseSync}=await import('node:sqlite');
@@ -230,7 +240,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   // requestTimeout covers reception, not the duration of a PoB calculation.
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
-    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,lifecycleAdmission
+    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,lifecycleAdmission,localCiDiagnostics
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
