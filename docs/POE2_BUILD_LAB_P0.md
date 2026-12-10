@@ -145,12 +145,24 @@ Research revision `2ef99945d0a1237cc794df8f0b64758906177a08` ran the full
 Windows UNIT suite with 464 passes, 40 platform skips and zero failures.
 The local test log SHA-256 is
 `fb9133a296f70030e38653d0436e515cbb61cfb2c48d1ca65ed0c21260c2c703`.
-Its shared VM CI attempt is `0e5a1339-a2cf-4065-9dad-37a57fa4f763`.
-Campaign, endgame and fixed Windows reported verified receipts
+Its shared VM CI attempt `0e5a1339-a2cf-4065-9dad-37a57fa4f763` passed.
+Campaign, endgame, R1 and fixed Windows reported verified receipts
 `b2d8089a-2afa-496b-b29e-ae8e07a3a2f6`,
-`cdc8851b-1166-4e0a-a21d-129b89799608` and
+`cdc8851b-1166-4e0a-a21d-129b89799608`,
+`7bdb1ab4-7dfd-4a2a-9d09-2a58875dfea2` and
 `d05fd515-747a-4c8c-9f36-c9c029adef94`.
 Those recipes retain v0.23.1.
+
+Research revision `5bd115c72c6bdb0b50bba197873f8e6ae5ac326c`
+passed the same 464 Windows UNIT cases with 40 platform skips and
+zero failures. Its exact VM CI attempt
+`b5554db6-978a-4f66-9ff8-6cc3706ead3e` verified Campaign, Endgame
+and fixed Windows. R1 `6b65989a-0bbb-423c-a439-0d446c5e62c1`
+is unverified. The owner-local Show returned stage `engine`, exit
+`125` and diagnostic `UNKNOWN`. The PoB MCP projected
+`VM_CI_RECEIPT_UNVERIFIED`. The current Linux worker's last scoped
+diagnostic needs an owner-authenticated read of the guest log before
+any retry or production activation.
 
 The official portable v0.24.0 Windows GUI opened all three exact reimported
 XMLs. The official archive SHA-256 was
@@ -222,6 +234,9 @@ The installed App-backed plugin still points at the existing gateway.
    exact source and runtime archives from the qualified research SHA and
    v0.24.0 pin. Validate their project and runtime inventories with
    `inspectPreparedArtifact` and retain reviewed digests before installation.
+   The local candidate source archive of `5bd115c7` has SHA-256
+   `21c7f6cae30b031effa444812997d30559560fa5d3720e807bfb16a91bbdab49`. Its 204 files match the published Git blobs and
+   executable modes.
    The current-engine qualification runs unprivileged from ordinary Ubuntu
    and accepts the prepared fixed layout `artifact`, `project`, `scratch`
    and `state`.
