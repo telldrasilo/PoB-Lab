@@ -308,8 +308,12 @@ returns only their files; each gets a fresh process. Both the published
 measurements and the native exact record must match the reimported bytes
 before any code leaves the service. In the Windows v0.24.0 test, B0 used
 two processes and produced the same XML digest as the all-components call,
-which used four. The independent review identified the earlier structured
-metric versus exact record gap, now guarded by a mismatching-metric test.
+which used four. Both requests kept B0 at XML SHA-256
+`8198b1ef2369a4bb6502be2f7c457f2b11bcacbfe8ab2d9413a300a89fe77378`.
+The base-only reply listed `OrbOfStormsPlayer` and
+`LightningConduitPlayer` as the respective missing prerequisites.
+The independent review identified the earlier structured metric versus
+exact record gap, now guarded by a mismatching-metric test.
 
 The checkpoint is a level-52 Witch with one Spell Damage point (node 4739),
 weapon set 1, no ascendancy and no quest bonuses. The exact three Magic
@@ -364,8 +368,8 @@ upgrade ranking.
 | Martial Artist Flicker Strike | Blocked ITEM, occupied gloves jewel socket | Absent | Absent | Absent | Absent | Absent |
 | Varashta Navira | Blocked R2_ITEM_IDENTITY | Absent | Absent | Absent | Absent | Absent |
 | Oracle Grim Pillars | Blocked ITEM | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | Blocked ITEM |
-| Infernalist | Blocked TREE | Absent | Absent | WIN ×2 | WIN ×2 | Blocked ITEM |
-| Deadeye Ice Shot | Blocked TREE, saved jewels in unallocated sockets | Absent | Absent | Absent | Absent | WIN ×2 |
+| Infernalist | Blocked TREE, derived socket allocations | Absent | Absent | WIN ×2 | WIN ×2 | Blocked ITEM |
+| Deadeye Ice Shot | Blocked TREE, derived socket allocations | Absent | Absent | Absent | Absent | WIN ×2 |
 
 Gemling day 1 has a different Heart of the Well from the final snapshot.
 Its four source lines map to six native modifiers. The verification
@@ -383,4 +387,18 @@ the Darkness supplies two radius callbacks for 13 allocated non-attribute
 small or notable nodes. The MAIN modifier database retains the weapon-set-1
 condition on the affected weapon-set node. Both native imports used the
 original XML digest `9116a7fbfff5264e680ef723c6782b4fbea554cce017a3ca0f152cd7f863d706`.
+The original latest Deadeye and Infernalist files save jewel slots for
+nodes 11184, 26178 and 62152 outside the explicit node lists. The pinned
+engine allocates all three nodes during load and includes the jewels in
+MAIN. A separate observation confirmed those selections and the original
+read-only preflight continues to refuse them. Supporting both saves
+requires proof of the derived allocations and their item modifiers.
 The installed PoE2 import and remaining special jewels still need acceptance.
+
+The exact Deadeye host/readback candidates are research
+`c3cd36762b50477ec763f8003bc5db2cc4c0820d` and host
+`57f839c629a2f076eb14378b07c6fbdcdd96f6da`. The host requires the full
+13-row radius proof for this digest. The original completed two native
+Windows imports through the candidate `pob_import_build` HTTP handler.
+A temporary copy with a different lightning resistance roll returned
+`R2_ITEM_MOD_PARSE`. No installed readback is attributed to either candidate.
