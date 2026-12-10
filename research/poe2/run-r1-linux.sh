@@ -61,14 +61,18 @@ stage_engine() {
 }
 profile_end source-staging "$phase_start"
 phase_start=$SECONDS
+offline timeout --kill-after=5 30 "$node" "$root/research/poe2/build-lab-ci.mjs" plan >"$work/build-lab-plan.json"
 for trial in 1 2; do
   stage="$work/trial$trial"
   mkdir "$stage"
   stage_engine "$stage"
+  cp -- "$work/build-lab-plan.json" "$stage/src/build-lab-plan.json"
+  lab_files=(build-lab-{1,2,3}.xml build-lab-capture.json)
   if [[ $trial == 2 ]]; then
     for fixture in r1 r2 r3s r3w; do
       cp -- "$work/decoded-$fixture-synthetic.xml" "$stage/src/$fixture-synthetic.xml"
     done
+    for name in "${lab_files[@]}"; do cp -- "$work/$name" "$stage/src/$name"; done
   fi
   (
     cd "$stage/src"
@@ -80,7 +84,13 @@ for trial in 1 2; do
       "$cli" "$root/research/poe2/r1-startup.lua" </dev/null >"$work/out$trial" 2>"$work/err$trial"
   ) || { echo "R1 engine process failed (trial $trial); no PASS" >&2; tail -c 4096 "$work/err$trial" >&2; tail -c 4096 "$work/out$trial" >&2; grep -E '^POB_CI_PHASE (ENGINE_PHASE_BOOTSTRAP|ENGINE_PHASE_BASELINE|ENGINE_PHASE_IMPORT|ENGINE_PHASE_GEM|ENGINE_PHASE_EQUIPMENT|ENGINE_PHASE_PASSIVE|ENGINE_PHASE_REIMPORT|ENGINE_PHASE_EVIDENCE)$' "$work/err$trial" | tail -n1 >&2 || true; exit 1; }
   git --git-dir="$work/pob/.git" --work-tree="$stage" diff --quiet "$pob" -- || { echo 'R1 tracked engine source changed' >&2; exit 1; }
+  cmp -- "$work/build-lab-plan.json" "$stage/src/build-lab-plan.json"
   if [[ $trial == 1 ]]; then
+    for name in "${lab_files[@]}"; do
+      [[ -f "$stage/src/$name" && ! -L "$stage/src/$name" ]]
+      cp -- "$stage/src/$name" "$work/$name"
+    done
+    offline timeout --kill-after=5 30 "$node" "$root/research/poe2/build-lab-ci.mjs" check "$work" >"$work/build-lab-digests.json"
     for fixture in r1 r2 r3s r3w; do
       [[ -f "$stage/src/$fixture-synthetic.xml" && ! -L "$stage/src/$fixture-synthetic.xml" ]]
       cp -- "$stage/src/$fixture-synthetic.xml" "$work/$fixture-synthetic.xml"
@@ -113,6 +123,8 @@ JS
     for fixture in r1 r2 r3s r3w; do
       cmp -- "$work/$fixture-synthetic.xml" "$stage/src/$fixture-synthetic.xml"
     done
+    for name in "${lab_files[@]}"; do cmp -- "$work/$name" "$stage/src/$name"; done
+    cat "$work/build-lab-digests.json"
   fi
   rm -rf -- "$stage"
 done

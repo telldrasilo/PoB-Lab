@@ -17,6 +17,7 @@ import {readNativeProjection} from './native-projection.mjs';
 import {prepareNativeFixture} from './native-import-check.mjs';
 import {runInspectionChild} from './inspect-process.mjs';
 import {windowsQualificationEnvironment} from './windows-qualification-config.mjs';
+import {planBytes,planName,transferFiles,verifyPilotCapture} from './build-lab-ci.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url)),scriptDir=join(root,'research','poe2');
 const names=['luajit.exe','lua51.dll','lua-utf8.dll'];
@@ -70,6 +71,10 @@ export async function openWindowsQualificationRuntime(revision){
   const input=join(cwd,'pob2-inspect.xml');
   if(bytes)await writeFile(input,bytes,{flag:'wx'});
   if(syntheticInputs)for(const key of synthetic)await writeFile(join(cwd,key+'-synthetic.xml'),syntheticInputs[key],{flag:'wx'});
+  const buildLabPlan=trial?planBytes():null;
+  if(buildLabPlan)await writeFile(join(cwd,planName),buildLabPlan,{flag:'wx'});
+  if(syntheticInputs)for(const name of transferFiles)
+   await writeFile(join(cwd,name),syntheticInputs[name],{flag:'wx'});
   const sourceSha256=bytes?sha256(bytes):null;
   const env=windowsQualificationEnvironment({work:scratch,systemRoot:process.env.SystemRoot,
    compatLoader:join(root,'scripts','lua','headless-compat.lua'),trial,
@@ -81,6 +86,9 @@ export async function openWindowsQualificationRuntime(revision){
    if(bytes)requireMatch((await regularBytes(input,5*1024*1024)).equals(bytes));
    if(syntheticInputs)for(const key of synthetic)
     requireMatch((await regularBytes(join(cwd,key+'-synthetic.xml'),1024*1024)).equals(syntheticInputs[key]));
+   if(buildLabPlan)requireMatch((await regularBytes(join(cwd,planName),1024*1024)).equals(buildLabPlan));
+   if(syntheticInputs)for(const name of transferFiles)
+    requireMatch((await regularBytes(join(cwd,name),1024*1024)).equals(syntheticInputs[name]));
   }
   let stdout;
   try{
@@ -100,6 +108,10 @@ export async function openWindowsQualificationRuntime(revision){
     const file=await regularBytes(join(cwd,key+'-synthetic.xml'),1024*1024);
     requireMatch(Buffer.from(prepareNativeFixture(file).xml,'utf8').equals(file));
     generated[key]=file;
+   }
+   if(trial==='1'){
+    for(const name of transferFiles)generated[name]=await regularBytes(join(cwd,name),1024*1024);
+    verifyPilotCapture(generated);
    }
    result={stdout,generated};
   }
@@ -127,7 +139,8 @@ export async function openWindowsQualificationRuntime(revision){
  return Object.freeze({
   inspect(input,format){return execute('inspect-once.lua',{prepared:decodeNativeDeclarations(input,format)});},
   synthetic(trial,syntheticInputs){
-   requireMatch(['1','2'].includes(trial)&&(trial==='1'?syntheticInputs===undefined:synthetic.every(key=>Buffer.isBuffer(syntheticInputs?.[key]))),'POB2_WIN_ENV_INVALID');
+   requireMatch(['1','2'].includes(trial)&&(trial==='1'?syntheticInputs===undefined:
+    [...synthetic,...transferFiles].every(key=>Buffer.isBuffer(syntheticInputs?.[key]))),'POB2_WIN_ENV_INVALID');
    return execute('r1-startup.lua',{trial,syntheticInputs});
   },
   verify,

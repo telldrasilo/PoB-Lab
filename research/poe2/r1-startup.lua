@@ -1353,5 +1353,7 @@ if trial=="1" then
 end
 -- The legacy receipt still reserves full REIMPORT for mutation/state parity.
 -- The exact candidate now additionally requires narrow fresh-process synthetic import.
+phase(trial == "1" and "EQUIPMENT" or "REIMPORT")
+dofile(scriptDir .. "build-lab-native.lua").run(scriptDir, trial, readFixture, writeFixture)
 phase("EVIDENCE")
 io.write("POB2_R1_SYNTHETIC\t", baseline, "\n")
