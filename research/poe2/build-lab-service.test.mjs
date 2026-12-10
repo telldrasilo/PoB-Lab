@@ -55,15 +55,18 @@ function fixtureRunner(behavior = '') {
         const selection = Object.fromEntries(r.indices.map(index => [
           candidateFiles[index - 1], files[candidateFiles[index - 1]],
         ]));
-        selection[captureName] = JSON.stringify(r.indices.map(index => captured[index - 1]));
+        const projected = structuredClone(r.indices.map(index => captured[index - 1]));
+        if (behavior === 'measurement-mismatch') projected[0].measurements[2].stats.AverageDamage.value += 1;
+        selection[captureName] = JSON.stringify(projected);
         if (behavior === 'extra-file') selection.extra = 'unexpected';
         return wire('1', { files: selection });
       }
       if (behavior === 'uncertain') throw Error('INSPECT_CLOSE_UNCONFIRMED');
       assert.equal(r.xml, files[candidateFiles[r.index - 1]]);
       const sha256 = createHash('sha256').update(r.xml).digest('hex');
+      const { exact, measurements, control } = captured[r.index - 1];
       return wire('2', { proof: { index: r.index,
-        exact: behavior === 'mismatch' ? ['wrong'] : captured[r.index - 1].exact, sha256 } });
+        exact: behavior === 'mismatch' ? ['wrong'] : exact, measurements, control, sha256 } });
     },
   };
 }
@@ -140,6 +143,7 @@ test('missing components, divergent evidence, and uncertain close never release 
   const baseArgs = { ...args, available: plan.candidates[0].required };
   await assert.rejects(createBuildLabService(fixtureRunner('engine-failed')).call(DESIGN, baseArgs), /INSPECT_ENGINE_FAILED/);
   await assert.rejects(createBuildLabService(fixtureRunner('extra-file')).call(DESIGN, baseArgs), /BUILD_LAB_CAPTURE_INVALID/);
+  await assert.rejects(createBuildLabService(fixtureRunner('measurement-mismatch')).call(DESIGN, baseArgs), /BUILD_LAB_REIMPORT_MISMATCH/);
   const lookup = await isolated.call(LOOKUP, { profileId, query: 'shock' });
   assert.ok(lookup.entries.some(row => row.relation === 'applies'));
   assert.equal(uncertain.seen.length, 2);

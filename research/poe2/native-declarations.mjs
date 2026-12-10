@@ -190,8 +190,9 @@ function checkedJewelRows(rows){
    !Number.isSafeInteger(row[1])||row[1]<1||row[1]>2147483647||items.has(row[1]))mismatch('TREE');
   const ordinary=row.length===4&&['Ruby','Emerald','Sapphire'].includes(row[2])&&['MAGIC','RARE'].includes(row[3]);
   const heart=row.length===5&&row[2]==='Diamond'&&row[3]==='UNIQUE'&&row[4]==='HEART_OF_THE_WELL';
+  const scopedMinion=row.length===5&&row[2]==='Sapphire'&&row[3]==='RARE'&&row[4]==='SCOPED_SAPPHIRE_MINION_MODIFIERS';
   const radius=row.length===7&&row[2]==='Time-Lost Emerald'&&row[3]==='RARE'&&row[4]==='TIME_LOST_EMERALD_VERY_LARGE';
-  if((!ordinary&&!heart&&!radius)||(heart&&++hearts>1)||(radius&&++radii>1))mismatch('TREE');
+  if((!ordinary&&!heart&&!radius&&!scopedMinion)||(heart&&++hearts>1)||(radius&&++radii>1))mismatch('TREE');
   if(radius){
    const ids=row[5],rolls=row[6],ranges=[[3,7],[2,3],[5,10],[5,10]];
    if(!Array.isArray(ids)||ids.length<1||ids.length>128||

@@ -129,7 +129,8 @@ export function createBuildLabService({ runIsolatedTrial } = {}) {
         const captured = JSON.parse(files[captureName].toString('utf8'));
         for (const [i, name] of selectedFiles.entries()) {
           const repeat = await run('2', indices, { index: indices[i], xml: first.files[name] });
-          const expected = { index: indices[i], exact: captured[i].exact, sha256: report.candidates[i].sha256 };
+          const expected = { index: indices[i], exact: captured[i].exact, sha256: report.candidates[i].sha256,
+            measurements: captured[i].measurements, ...(captured[i].control === undefined ? {} : { control: captured[i].control }) };
           if (!isDeepStrictEqual(repeat.proof, expected)) fail('BUILD_LAB_REIMPORT_MISMATCH');
         }
         const codes = selectedFiles.map(name => deflateSync(files[name]).toString('base64url'));
