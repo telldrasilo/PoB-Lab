@@ -13,12 +13,12 @@ pob=473b801a0c64ab8d735f92077334e49134c4c8c5
 prepared=POE2_BUILD_LAB_RELEASE_PREPARED
 archive_code=
 if (( archive )); then
-  [[ $revision == 392f2e02c518470d4c006a8a9a98ba7c02683189 ]] || exit 65
+  [[ $revision == 19669ca0d3c6ed1f17c162f0f4e48934e96c51ae ]] || exit 65
   stage_name=pob-archive-release
   qualification=archive-linux-qualification
   pob=7d6f530cbdab20389ff8bc6ba97a37ac27f74e41
   prepared=POE2_ARCHIVE_RELEASE_PREPARED
-  archive_code=7594d69146099e98d81350ddfe9da5c6f82943f25ae1761ba5a9b2c672642ff5
+  archive_code=d72d8dc00ca722a55a62544481ac710e6030d6202fd39e1d11a0bde74f98d189
 fi
 /usr/bin/node -e 'const [major,minor]=process.versions.node.split(".").map(Number);if(major<22||(major===22&&minor<13))process.exit(65)'
 source_dir=$(git rev-parse --show-toplevel)

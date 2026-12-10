@@ -28,8 +28,8 @@ probe_marker=POB2_BUILD_LAB_CONFIG_V1
 receipt=POE2_BUILD_LAB_GUEST_INSTALLED
 category=POE2_BUILD_LAB
 if (( archive )); then
-  revision=392f2e02c518470d4c006a8a9a98ba7c02683189
-  code_digest=7594d69146099e98d81350ddfe9da5c6f82943f25ae1761ba5a9b2c672642ff5
+  revision=19669ca0d3c6ed1f17c162f0f4e48934e96c51ae
+  code_digest=d72d8dc00ca722a55a62544481ac710e6030d6202fd39e1d11a0bde74f98d189
   account=pobreadonly
   state_root=/var/lib/pob-lab-poe2
   guest_home=$state_root/readonly-home
@@ -105,6 +105,11 @@ ssh_policy=$(/usr/sbin/sshd -T -C "user=$account,host=$ssh_client,addr=$ssh_clie
 for rule in 'authorizedkeyscommand none' 'trustedusercakeys none' 'pubkeyauthentication yes'   'forcecommand none' 'chrootdirectory none'; do
   grep -Fxq "$rule" <<< "$ssh_policy" || fail SSH_POLICY
 done
+if (( archive )); then
+  for rule in 'hostbasedauthentication no' 'gssapiauthentication no'; do
+    grep -Fxq "$rule" <<< "$ssh_policy" || fail SSH_POLICY
+  done
+fi
 grep -Eq '^authorizedkeysfile \.ssh/authorized_keys( \.ssh/authorized_keys2)?$' <<< "$ssh_policy" || fail SSH_POLICY
 [[ ! -e $guest_home/.ssh/authorized_keys2 && ! -L $guest_home/.ssh/authorized_keys2 ]] || fail SSH_POLICY
 for dir in "$state_root/scratch" "$state_root/state"; do
