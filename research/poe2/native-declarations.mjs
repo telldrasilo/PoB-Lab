@@ -192,7 +192,16 @@ function checkedJewelRows(rows){
   const heart=row.length===5&&row[2]==='Diamond'&&row[3]==='UNIQUE'&&row[4]==='HEART_OF_THE_WELL';
   const scopedMinion=row.length===5&&row[2]==='Sapphire'&&row[3]==='RARE'&&row[4]==='SCOPED_SAPPHIRE_MINION_MODIFIERS';
   const radius=row.length===7&&row[2]==='Time-Lost Emerald'&&row[3]==='RARE'&&row[4]==='TIME_LOST_EMERALD_VERY_LARGE';
-  if((!ordinary&&!heart&&!radius&&!scopedMinion)||(heart&&++hearts>1)||(radius&&++radii>1))mismatch('TREE');
+  const darkness=row.length===6&&row[2]==='Time-Lost Diamond'&&row[3]==='UNIQUE'&&row[4]==='AGAINST_THE_DARKNESS_SMALL';
+  if((!ordinary&&!heart&&!radius&&!scopedMinion&&!darkness)||(heart&&++hearts>1)||((radius||darkness)&&++radii>1))mismatch('TREE');
+  if(darkness){
+   const affected=row[5];
+   if(!Array.isArray(affected)||affected.length<2||affected.length>128||
+    affected.some((r,j)=>!Array.isArray(r)||r.length!==3||!Number.isSafeInteger(r[0])||
+      r[0]<1||r[0]>2147483647||r[0]===row[0]||(j>0&&r[0]<=affected[j-1][0])||
+      ![0,1,2].includes(r[1])||!['Normal','Notable'].includes(r[2]))||
+    !affected.some(r=>r[2]==='Normal')||!affected.some(r=>r[2]==='Notable'))mismatch('TREE');
+  }
   if(radius){
    const ids=row[5],rolls=row[6],ranges=[[3,7],[2,3],[5,10],[5,10]];
    if(!Array.isArray(ids)||ids.length<1||ids.length>128||
@@ -243,13 +252,24 @@ export function readNativeIdentityRecord(stdout,kind='actual'){
  return {inventory:wire[0],groups:wire[1],setCatalog:{specCount:catalog[0],skillSetIds:catalog[1],itemSetIds:catalog[2]},attributeChoices:attributes,
   ...(treeJewels.length?{treeJewels}:{})};
 }
+const deadeyeWeekOneDigest='9116a7fbfff5264e680ef723c6782b4fbea554cce017a3ca0f152cd7f863d706';
+const deadeyeWeekOneRadius=[
+ [2936,0,'Normal'],[13407,0,'Notable'],[21945,0,'Normal'],[26572,0,'Normal'],[38342,0,'Notable'],
+ [38493,0,'Normal'],[38537,0,'Notable'],[39369,0,'Notable'],[47514,0,'Notable'],[52800,1,'Normal'],
+ [54983,0,'Normal'],[55621,0,'Normal'],[61718,0,'Normal'],
+];
 export function verifyNativeTreeJewels(expected,structure,rows,sourceSha256){
  const treeJewels=checkedJewelRows(rows??[]);
  const declaredJewels=expected.treeJewels??[];
  if(!isDeepStrictEqual(treeJewels.map(r=>r.slice(0,2)),declaredJewels)||
   treeJewels.some(([n,i])=>!expected.inventory.includes(i)||!structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Socket'&&x.mode===0&&!x.free&&!x.granted)))mismatch('TREE');
+ if(sourceSha256===deadeyeWeekOneDigest&&!treeJewels.some(row=>row[0]===32763&&row[1]===1&&
+  row[4]==='AGAINST_THE_DARKNESS_SMALL'&&isDeepStrictEqual(row[5],deadeyeWeekOneRadius)))mismatch('TREE');
  const fixedGemling=sourceSha256===GEMLING.xmlSha256;
  for(const row of treeJewels){
+  if(row[4]==='AGAINST_THE_DARKNESS_SMALL'&&(row[0]!==32763||expected.primaryAscendancy!=='Ranger1'||
+    row[5].some(([id,mode,type])=>!structure.tree.allocatedNodes.some(node=>node.nodeId===id&&node.mode===mode&&
+      node.type===type&&!node.free&&!node.granted))))mismatch('TREE');
   if(row[4]!=='TIME_LOST_EMERALD_VERY_LARGE')continue;
   const fixedModes=fixedGemling?GEMLING_RADIUS_MODES:null;
   if(fixedModes&&(row[0]!==32763||row[1]!==3||expected.primaryAscendancy!=='Mercenary3'||
