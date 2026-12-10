@@ -44,6 +44,31 @@ restore the exact previous PoB dispatcher with `--managed-vm-ci --restore`
 from the same reviewed package while PoB is idle. The fixed helper and the
 backup remain available for reinstallation.
 
+### Managed installation acceptance
+
+The enrolled PoB diagnostic route was installed from guest source
+`7cb99e77d45ebc68df2bfac7c9122693b3e9db61`. The Ubuntu checks passed
+23 tests. The guest verified the existing front door and supervisors,
+and installed the dispatcher and helper under the PoB locks. The installed
+command rejected a trailing argument with exit 64.
+
+The Windows managed gateway moved from
+`23b34287403a1e7ad09511b68e59805d2058f533` to
+`68fa247f92c362bc1220e8de6ec51b3e4e41ff83`. Native Check and the staged
+Windows suite recorded 329 passed and 10 skipped. Migration
+`7fb9592ad848422db62557b22a7e04d1` finished `VERIFIED_RUNNING` with
+`TRANSPORT_STARTED`. The existing managed launcher and CI queue were
+unchanged.
+
+The installed plugin reported `gateway_ready`. Its `get_ci_result` for
+the managed PASS run `9be65493-67f3-4e61-a131-e947fdfe1106` returned
+`diagnostics.status=OK`, `CURRENT_GUEST_SNAPSHOT` and 3,882,590,208
+available bytes in `/tmp`. The installed Windows adapter also allows a
+current observation after a successful run and withholds the log in that
+case. Reading the older failed attempt returned `NOT_LATEST_ATTEMPT`.
+The run result remained `PASS` and the snapshot's job correlation
+remains `NOT_ATTESTED`.
+
 ## Fixed guest observation
 
 The existing forced dispatcher recognizes `diagnostics-v1` only without arguments and invokes root-installed `/usr/local/libexec/pob-ci-diagnostics.py` through fixed `/usr/bin/python3 -I -B`, a cleared environment and a 10-second timeout with bounded escalation. The helper is not executed from the submitted mutable candidate. It requires the existing non-root `pobrunner` account and accepts no command-line arguments.
