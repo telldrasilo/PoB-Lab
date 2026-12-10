@@ -37,7 +37,7 @@ export async function verifyCandidateProjection(input,inspect){
  catch(e){throw error??e;}
  if(calls!==1||legacyCalls!==0||projected.game!=='poe2'||
     projected.sourceSha256!==native.sourceSha256||!same(projected.observation,native.observation)||
-    !same(projected.structure,native.structure)||projected.structuralVerification!=='PARTIAL'||
+    !same(projected.structure,native.structure)||!same(projected.treeJewels,native.treeJewels)||projected.structuralVerification!=='PARTIAL'||
     projected.game1_0!=='UNVERIFIED')throw Error('POB2_IMPORT_FAILED');
  return native;
 }

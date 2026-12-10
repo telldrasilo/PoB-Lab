@@ -207,7 +207,10 @@ local function verifyGemlingDayOneHeart(item, env)
     assert(rule and verifyHeartModShape(mod,rule),"R2_ITEM_MOD_PARSE")
     local inCalculation=0
     for _,active in ipairs(env.player.modDB.mods[mod.name] or {}) do
-      if active.source==mod.source and verifyHeartModShape(active,rule) then inCalculation=inCalculation+1 end
+      if active.source==mod.source then
+        assert(verifyHeartModShape(active,rule),"R2_ITEM_MOD_PARSE")
+        inCalculation=inCalculation+1
+      end
     end
     assert(inCalculation==1,"R2_ITEM_MOD_PARSE")
     rules[mod.name]=nil
@@ -415,6 +418,56 @@ local function verifyTimeLost(b,env,node,item)
 end
 -- Narrow ordinary, Heart, and single Time-Lost profiles.
 -- Actual inclusion in the main calculation is mandatory; refusal yields no stats.
+local infernalistMinionLines = {
+  ["Minions deal 14% increased Damage"] = {"Damage",14},
+  ["Minions have 2% increased Attack and Cast Speed"] = {"Speed",2},
+}
+local function matchesScopedMinionMod(mod,rule,source)
+  if mod.name~="MinionModifier" or mod.type~="LIST" or mod.source~=source or
+    mod.flags~=0 or mod.keywordFlags~=0 or #mod~=0 or type(mod.value)~="table" then return false end
+  local nested=mod.value.mod
+  if type(nested)~="table" then return false end
+  for key in pairs(mod.value) do if key~="mod" then return false end end
+  return nested.name==rule[1] and nested.type=="INC" and nested.value==rule[2]
+    and nested.source==source and nested.flags==0 and nested.keywordFlags==0 and #nested==0
+end
+local function scopedMinionJewel(item,env)
+  local rules,source={},nil
+  for _,line in ipairs(item.explicitModLines) do
+    local rule=infernalistMinionLines[line.line]
+    if rule then
+      local mod=line.modList[1]
+      source=source or mod.source
+      assert(type(source)=="string" and not rules[rule[1]] and #line.modList==1 and not line.custom
+        and not line.crafted and not line.fractured and not line.mutated and not line.desecrated
+        and matchesScopedMinionMod(mod,rule,source),"R2_ITEM_MOD_PARSE")
+      rules[rule[1]]=rule
+    end
+  end
+  if not source then return false end
+  assert(rules.Damage and rules.Speed,"R2_ITEM_MOD_PARSE")
+  local remaining={Damage=true,Speed=true}
+  for _,mod in ipairs(item.modList) do
+    if mod.type=="LIST" then
+      local nested=type(mod.value)=="table" and mod.value.mod
+      local name=type(nested)=="table" and nested.name
+      assert(name and remaining[name] and matchesScopedMinionMod(mod,rules[name],source),"R2_ITEM_MOD_PARSE")
+      remaining[name]=nil
+    end
+  end
+  assert(next(remaining)==nil,"R2_ITEM_MOD_PARSE")
+  local active={Damage=true,Speed=true}
+  for _,mod in ipairs(env.player.modDB.mods.MinionModifier or {}) do
+    if mod.source==source then
+      local nested=type(mod.value)=="table" and mod.value.mod
+      local name=type(nested)=="table" and nested.name
+      assert(name and active[name] and matchesScopedMinionMod(mod,rules[name],source),"R2_ITEM_MOD_PARSE")
+      active[name]=nil
+    end
+  end
+  assert(next(active)==nil,"R2_ITEM_MOD_PARSE")
+  return true
+end
 function M.treeJewels(b)
   local spec,tab=b.spec,b.itemsTab
   local env=b.calcsTab.mainEnv
@@ -479,16 +532,19 @@ function M.treeJewels(b)
         assert(not line.extra and type(line.modList)=="table" and #line.modList>0
           and not line.variantList,"R2_ITEM_MOD_PARSE")
       end
+      local scopedMinion=ordinary and item.baseName=="Sapphire" and item.rarity=="RARE" and scopedMinionJewel(item,env)
       if not radius then
         for _,mod in ipairs(item.modList) do
-          assert((mod.type=="BASE" or mod.type=="INC" or mod.type=="MORE")
+          assert((scopedMinion and mod.name=="MinionModifier" and mod.type=="LIST")
+            or ((mod.type=="BASE" or mod.type=="INC" or mod.type=="MORE")
             and type(mod.value)=="number" and mod.value==mod.value and math.abs(mod.value)<math.huge
-            and mod.name~="GrantedPassive","R2_ITEM_MOD_PARSE")
+            and mod.name~="GrantedPassive"),"R2_ITEM_MOD_PARSE")
         end
       end
       if heart then verifyHeartMods(item,env) end
       seen[nodeId]=itemId;used[itemId]=true
       local row={id(nodeId),id(itemId),item.baseName,item.rarity}
+      if scopedMinion then row[5]="SCOPED_SAPPHIRE_MINION_MODIFIERS" end
       if heart then row[5]="HEART_OF_THE_WELL" end
       if radius then
         row[5]="TIME_LOST_EMERALD_VERY_LARGE"

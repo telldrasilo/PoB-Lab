@@ -19,6 +19,7 @@ export function readNativeProjection(prepared,declarations,sourceSha256,source,k
    ...(fixedGemling?{fixedMainSkillProof:readFixedMainSkillProof(source)}:{}),
    ...(native.treeJewels?{treeJewels:native.treeJewels,treeJewelVerification:
      native.treeJewels.some(row=>row[4]==='TIME_LOST_EMERALD_VERY_LARGE')?'SINGLE_TIME_LOST_EMERALD_NUMERIC':
+     native.treeJewels.some(row=>row[4]==='SCOPED_SAPPHIRE_MINION_MODIFIERS')?'SCOPED_SAPPHIRE_MINION_MODIFIERS':
      native.treeJewels.some(row=>row[4]==='HEART_OF_THE_WELL')?'ORDINARY_NUMERIC_AND_HEART_OF_THE_WELL':'ORDINARY_NUMERIC_ONLY'}:{}),
    structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
 }

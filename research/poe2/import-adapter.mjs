@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Candidate only. The trusted supervisor owns isolation and actual native readback.
 import {createHash} from 'node:crypto';
-import {decodeNativeDeclarations} from './native-declarations.mjs';
+import {decodeNativeDeclarations,verifyNativeTreeJewels} from './native-declarations.mjs';
 import {OBSERVATION_FIELDS,OBSERVATION_CONTEXT_FIELDS,verifyInspectionIdentity} from './inspection-result.mjs';
 import {projectActiveStructure} from './structure-result.mjs';
 import {POE2_PROFILE} from './engine-profile.mjs';
@@ -37,7 +37,10 @@ export function createPoe2ImportAdapter({inspect}={}){
    if(observation.context.version.value!==POE2_PROFILE.engineVersion||observation.context.effective.value!==true||observation.context.weaponSet.value!==prepared.declarations.weaponSet||!(observation.stats.Life.value>=1))invalid();
    const structure=projectActiveStructure(r.structure);
    if(structure.activeSkillSet!==prepared.declarations.skillSet)invalid();
-   return {game:'poe2',sourceSha256,observation,structure,declaredActiveStructure:'VERIFIED_NATIVE_ACTIVE_SUBSET',structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
+   const treeJewels=verifyNativeTreeJewels(prepared.declarations,structure,r.treeJewels,sourceSha256);
+   if(structure.omittedOccupiedSlots!==treeJewels.length)invalid();
+   return {game:'poe2',sourceSha256,observation,structure,
+    ...(treeJewels.length?{treeJewels}:{}),declaredActiveStructure:'VERIFIED_NATIVE_ACTIVE_SUBSET',structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
   }catch(e){
    if(e?.message==='INSPECT_CLOSE_UNCONFIRMED'){quarantined=true;throw Error('POB2_ENGINE_QUARANTINED');}
    throw Error('POB2_IMPORT_FAILED');
