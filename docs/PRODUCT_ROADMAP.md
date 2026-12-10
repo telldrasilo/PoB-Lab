@@ -8,52 +8,19 @@ Build a private, owner-local PoE 1 and PoE 2 decision laboratory operated throug
 
 Non-goals: play the game, automate input, purchase/sell items, overwrite owner Builds, scrape private/undocumented APIs, transfer raw owner data to public GitHub/CI, reproduce third-party websites or bypass their terms. No new public services or wholesale upstream RPC forwarding. Keep trade and external account access off absent separate approval.
 
-## 2. Dated accepted baseline and retained acceptance debt
+## 2. Accepted baseline and open requirements
 
-PR #30 merged as `70dfa4a9d79333175e63bed28bf2635c0eca0751`; audited head f5b02f4093fd4ef84c5bd4063307e9850b3fb914; matching tree `089cb68c41c6e08204fb23000973cb00ed3ad115`. Public repository, protected main, four required GitHub-hosted checks. Actual post-merge logs: [Linux UNIT 167/167](https://github.com/telldrasilo/PoB-Lab/actions/runs/46299298126/job/141460290905), [Windows UNIT 167/167](https://github.com/telldrasilo/PoB-Lab/actions/runs/46299298126/job/141460291125), [Linux real](https://github.com/telldrasilo/PoB-Lab/actions/runs/46299298077/job/141460290972), [Windows real](https://github.com/telldrasilo/PoB-Lab/actions/runs/46299298056/job/141460291027) PASS, independent reimport and AUD-01/AUD-02 markers verified. [Owner risk disposition](https://github.com/telldrasilo/PoB-Lab/pull/30#issuecomment-7261050273) and [post-merge record](https://github.com/telldrasilo/PoB-Lab/pull/30#issuecomment-7261652898). Code acceptance only, no release tag or deployed 0.2.0 attestation. The old quota and feature-freeze notes apply to the historical cycle, not current CI status.
+[PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30) established the 0.2.0 code baseline at `70dfa4a9d79333175e63bed28bf2635c0eca0751`. The [risk decision](https://github.com/telldrasilo/PoB-Lab/pull/30#issuecomment-7261050273) and [post-merge checks](https://github.com/telldrasilo/PoB-Lab/pull/30#issuecomment-7261652898) cover that exact code. A release tag, deployment and later candidates each need their own evidence.
 
-| Issue | Present state | Remaining exit requirement |
-|---|---|---|
-| #3 / #4 | Owner local update and LIVE five-tool import/experiment/repeat PASS; GUI UNVERIFIED | Matching GUI numerical comparison, remaining owner workflows, selected runtime attestation limits |
-| #31 | Synthetic and sequential plus parallel-submission LIVE 3_30 baseline and repeat PASS; canonical flask deltas observed | Historical cause unknown; GUI and actual overlapping LIVE execution unverified; optimizer ranking gate remains |
-| #32 | Bounded transport and actual Windows ACL/junction regressions PASS in accepted scope | Residual hostile filesystem/TOCTOU, process containment, manual CLI trusted paths; resolve or explicitly disposition per authorized scope; preserve negative tests |
-| #34 | Independent reimport, private storage, injected ENOSPC/EDQUOT, killed writer and real Windows denial/recovery evidence | Physical disk-full/power loss, hostile races, actual owner ACL/retention and remaining issue criteria not attested |
-| #35 | Exact pre/post-merge code CI and review PASS | Reconcile historical checklist with actual evidence, preserve outstanding criteria and per-release regression; GUI/LIVE separate |
-| #13 / #23 | Exact current-pin upstream partial insertion/auto-equip reproduced; project rejection and actual flask deltas PASS on d2f9a20 Linux/WIN | Full upstream suite, matching GUI, remaining capability and provenance gaps; no upstream fix claimed |
-| #39 / #40 | Offline import and complex synthetic transforms demonstrated | Owner reference import + practical same-level claw/shield respec, scenario and legality, artifact verification; remaining full-tree/gem etc criteria individually check |
-| #37 / #41 | Effective ailment observation, standalone Ignite and four-way fixture/per-hand readback PASS on fc70674; conditional audit integrated pending fresh CI | Conditional audit real fixture confirmation, effective comparison provenance, remaining supported controls, GUI/LIVE; no uptime inference |
-| #36 | Optimizer not accepted | Comparable, legal, bounded independent candidates and Pareto tradeoffs |
-| #38 / #42 | Bounded offline parser and search implemented; redundant-field integrity integrated after separate Node tests, fresh CI pending | Real exporter sample, private storage/ACL and freshness, affix identity candidates, lawful data and validated mechanics |
-| #44 | Fixed Linux and Windows synthetic/campaign/endgame read-only acceptance at ae89891; candidate routing/adapter campaign PASS at 7f48a0f | Production executor, combined regression, full applicable R1–R6, general REIMPORT, GUI/1.0 qualification, activation and LIVE remain. |
+Use the [PoE1 criteria index](AUTONOMOUS_ROADMAP_330.md) and [PoE2 issue #44](https://github.com/telldrasilo/PoB-Lab/issues/44) to reach the applicable requirements and evidence. For PoE2, open `docs/POE2_RESEARCH_ROADMAP.md` at the current research HEAD. The [previous status table](https://github.com/telldrasilo/PoB-Lab/blob/f738246a0b2fe454307f94a56d136403dac55e86/docs/PRODUCT_ROADMAP.md#L11-L29) preserves the earlier evidence and remaining scope. Each unresolved requirement remains binding. The priorities below apply across both lines.
 
-#33 closed initial Linux infrastructure, retain real Linux regression. No issue is closed merely because main merged. All issue requirements, including #44, remain in force; reconcile actual open issues on entry. #4 is umbrella, not duplicate work. #31/#32 remain P0 for correctness/security; no ranking or scope waiver. The prior owner decision was limited to exact 0.2.0 code, not a general exception for later changes.
+## 3. Product boundaries
 
-## 3. Logical architecture (modular monolith first)
+The target design uses one private plugin and gateway for both games. The [target module boundaries](ARCHITECTURE.md#target-module-boundaries) keep each game's rules, runtime and data separate. The installed capability must be established from [current state](../DEVELOPMENT_STATE.md) and actual runtime observations.
 
-One repository and existing private plugin/tunnel/gateway for both games; separate pinned adapters, data, build roots, scratch and process state. Explicit per-request game selection or verified format dispatch, legacy absent-game behavior remains PoE1, no cross-game fallback or global mutable game selection. Preserve isolation and versioned provenance; use narrow internal interfaces and independently testable domain modules, not microservices or a new server per feature. Separate pure calculations/data from side effects and owner filesystem access. Existing PoB engine is the calculation authority where applicable, not a new reimplementation of combat arithmetic.
+## 4. Data and evidence
 
-| Module | Responsibility | Inputs / outputs |
-|---|---|---|
-| Platform / Runtime | Version/health, bounded transport, authentication, isolated execution, privacy/storage, release and rollback | exact revision/pins, typed requests, bounded provenance, typed errors |
-| Build Lab | Inspect/import/compare, structural audit, scenario controls, atomic legal transformations, verified candidate artifacts | immutable build snapshot + scenario + changes -> measured candidate and reasons |
-| Game Data | Versioned rules and identity mapping shared by other modules | dataset revision, license, patch, checksum; base/mod/group IDs, tiers, predicates, restrictions; ambiguous/unknown explicit |
-| Stash Lab | Read/import private stash and character inventory snapshots, search owned resources and donors | adapter -> normalized snapshots, completeness/freshness, bounded queries, item reference; no assumed live sync |
-| Craft Lab | Exact or validated empirical probabilities, eligibility, donor/recipe planning | normalized donors + Game Data + resource budget -> outcome distributions, uncertainty, failure branches |
-| Optimizer | Generate legal candidates, batch evaluate via Build Lab, explain Pareto frontier | immutable build, scenario set, available/hypothetical gear, costs/constraints -> ranked tradeoffs and verified artifacts |
-| Progression Lab | Convert analysis to concrete acquisition, respec and farming plan | optimizer/craft outcomes, resources, atlas/league mechanics, goal and risk -> steps, prerequisites and feedback |
-| Market Lab (optional) | Read-only valuation and budget planning | separately approved lawful sources, league/platform/currency/timestamp -> estimates, not guaranteed executable prices |
-
-No implied public MCP endpoints from module names. New tools/schemas, credential storage, third-party network access, distribution and deployment need separate design/authorization as applicable. Version each contract, enforce explicit limits, preserve older opt-in modes. Reuse licensed upstream components only after checking exact pinned revision, license, data rights, maintenance and relevant game/patch behavior. GPL-3.0-only and notices retained. No vendor pin changes without approval.
-
-## 4. Data and evidence contracts
-
-- BuildSnapshot: immutable digest, declared and observed runtime identities (limited attestation identified), tree/spec/item set, effective skill/part and scenario; equivalent comparisons only. CandidateExperiment: typed operations, complete legality/readback, measured deltas, errors, source invariance, independent REIMPORT for persistence.
-- Scenario: enemy, damage type/conditions, active skill, flask/charge/guard/buff assumptions, unset/false/true/magnitude and actual engine readback; never equate a forced ailment with real uptime. Report DPS and five max hits separately from EHP, recovery, sustain, movement and requirements.
-- GameDataManifest: PoE major/patch, dataset ID, version, provenance, license, checksums, supported mechanics, validation and freshness. Avoid silently mixing PoE 1/2, league/Standard, legacy item mods and current affix pools.
-- InventorySnapshot: source adapter/schema, league/platform, scoped tabs/character, observed time, completeness, digest, item location/ID, base, ilvl, flags, sockets, quantities, raw mod text locally only, canonical affix candidates/unknowns. Immutable coherent snapshots; never sum separate observations or count duplicates. Use protected local storage and bounded pagination, no arbitrary filesystem path.
-- CraftPlan: target affixes, eligible donor IDs, rules version, exact vs empirical probability, expected resource usage with assumptions, branches and limitations. Unknown stays unknown; don't double-spend owned items across alternatives.
-- Recommendation: baseline and snapshot IDs, constraints, measured vs hypothetical data, exact/estimated/unknown costs, candidate deltas, warnings, required player actions and evidence. No opaque single score. Do not claim price or source availability from stale snapshots.
-- Evidence classes: UNIT, Linux real, WIN, REIMPORT, GUI, LIVE kept distinct; research/empirical validation for crafting/data, no skip as PASS. Provenance must accompany cross-module operations. Synthetic/public fixtures only in GitHub; private inputs and credentials stay local; explicit user-authorized minimal disclosure through existing private chat where needed.
+The [target contracts](ARCHITECTURE.md#target-data-and-evidence-contracts) define identity, provenance and comparison requirements. Use the [operation contract](TOOL_CONTRACTS.md) and [variant verification](SAFE_EXPORT_330.md) for the supported PoE1 subset.
 
 ## 5. Release sequence and dependencies
 
@@ -107,8 +74,8 @@ Official GGG developer docs: https://www.pathofexile.com/developer/docs ; assess
 - Optimize five/ten passive points or defensive gear without losing sustain; report Pareto with five max hits, DPS, recovery, requirements and resource cost; actual owner accepts or rejects.
 - Recommend next farm/upgrade sequence with prerequisites, resource consumption and uncertainty; optional market estimates labeled source/time/league, never execute a transaction.
 
-## 9. Operating model and roadmap maintenance
+## 9. Delivery and acceptance
 
-AGENTS.md defines authority. Shared common files synchronized per REPOSITORY_WORKFLOW.md; state factual and branch-local. Issue checklists and technical contracts retain all applicable requirements, detailed evidence recorded once; historical records linked by immutable revisions rather than duplicated. Reconcile live facts, preserve P0 dependencies, choose intermediate checks under CI_INFRASTRUCTURE.md, run full applicable milestone/release acceptance including existing required hosted checks and separate WIN/REIMPORT/GUI/LIVE. No old PASS promoted to new revision, no gate/authority changes to accelerate. Dates/versions are not guarantees.
+For each milestone, identify the supported user journey, bounds, data provenance, positive and negative checks, applicable numerical and real-engine evidence, failure recovery, documentation and user acceptance. Preserve open questions and blocked criteria in the owning issue. Link the exact revision and observed evidence once.
 
-Definition of done for each feature: contract and bounds, actual data provenance, positive/negative tests, relevant numerical/real-engine evidence, failure recovery, documentation and specific user acceptance; unknowns and blocked criteria stay open. Record exact SHA and actual logs, not future promises.
+[Engineering rules](../AGENTS.md) define authority. [Repository workflow](REPOSITORY_WORKFLOW.md) defines coordinated changes and release gates. [CI infrastructure](CI_INFRASTRUCTURE.md) defines test selection. The work packages in EE-RESEARCH-001 v2.0 support the existing A–F program. Documentation and diagnostics can advance alongside product work. Migration of execution infrastructure requires its own acceptance and is outside the prerequisites for an independently ready scoped import.
