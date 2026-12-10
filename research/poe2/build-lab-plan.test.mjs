@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BRIEF_ID, PROFILE, fixedCampaignPlan, lookupMechanics, planCampaignShock } from './build-lab-plan.mjs';
+import { BRIEF_ID, CURRENT_SOURCE_PROFILE, PROFILE, fixedCampaignPlan, lookupMechanics, planCampaignShock } from './build-lab-plan.mjs';
 
 const profileId = PROFILE.id;
 
@@ -30,6 +30,15 @@ test('unsupported games, profiles, cases and component confirmations fail closed
   assert.throws(() => planCampaignShock({ profileId, briefId: 'duelist' }), /BRIEF_UNSUPPORTED/);
   assert.throws(() => planCampaignShock({ profileId, briefId: BRIEF_ID, available: ['some-url'] }),
     /AVAILABILITY_INVALID/);
+});
+
+test('current source audit is explicit and does not relabel enrolled evidence', () => {
+  const current = lookupMechanics({ profileId: CURRENT_SOURCE_PROFILE.id, query: 'shock' });
+  assert.ok(current.entries.every(x => x.provenance.sha === CURRENT_SOURCE_PROFILE.engineSha));
+  assert.equal(current.profile.patchCompatibility, 'UNVERIFIED');
+  assert.notEqual(current.profile.treeSha256, PROFILE.treeSha256);
+  assert.equal(fixedCampaignPlan().profile, PROFILE);
+  assert.equal(fixedCampaignPlan(CURRENT_SOURCE_PROFILE.id).profile, CURRENT_SOURCE_PROFILE);
 });
 
 test('three repeatable dependency plans use a cold Arc fallback and report missing components', () => {

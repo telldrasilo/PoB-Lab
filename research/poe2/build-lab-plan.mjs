@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { POE2_PROFILE } from './engine-profile.mjs';
 
-const engineSha = '7d6f530cbdab20389ff8bc6ba97a37ac27f74e41';
 export const PROFILE = Object.freeze({
   id: 'poe2-pob2-0231-tree-05',
   game: POE2_PROFILE.game,
@@ -9,12 +8,23 @@ export const PROFILE = Object.freeze({
   requestedPatch: '0.5.5f',
   patchCompatibility: 'UNVERIFIED',
   engineVersion: POE2_PROFILE.engineVersion,
-  engineSha,
+  engineSha: '7d6f530cbdab20389ff8bc6ba97a37ac27f74e41',
   targetVersion: POE2_PROFILE.targetVersion,
   treeVersion: '0_5',
   gemsSha256: '1ccea00a77c66dded39ee6c5d477d705c0e2602348d752982d075ac56136ffe1',
   treeSha256: '20a3a60289ad8275860bfef2b9943f0144f7beaea3d38af603e7a473bda2e055',
+  scope: 'ENROLLED_RESEARCH',
 });
+export const CURRENT_SOURCE_PROFILE = Object.freeze({
+  ...PROFILE,
+  id: 'poe2-pob2-0240-tree-05',
+  engineVersion: '0.24.0',
+  engineSha: '473b801a0c64ab8d735f92077334e49134c4c8c5',
+  gemsSha256: '9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a',
+  treeSha256: '52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52',
+  scope: 'SOURCE_AUDIT',
+});
+const profiles = new Map([PROFILE, CURRENT_SOURCE_PROFILE].map(profile => [profile.id, profile]));
 
 const families = {
   active: ['src/Data/Gems.lua', 'src/Data/Skills'],
@@ -63,11 +73,13 @@ const aliases = new Map([
 const relationships = new Set(catalog.flatMap(entry => entry.effects.map(effect => effect.relation)));
 
 function requireProfile(profileId) {
-  if (profileId !== PROFILE.id) throw Error('BUILD_LAB_PROFILE_UNSUPPORTED');
+  const profile = profiles.get(profileId);
+  if (!profile) throw Error('BUILD_LAB_PROFILE_UNSUPPORTED');
+  return profile;
 }
 
 export function lookupMechanics({ profileId, query, relation, limit = 12 } = {}) {
-  requireProfile(profileId);
+  const profile = requireProfile(profileId);
   if (typeof query !== 'string' || query.length < 1 || query.length > 100 ||
       !Number.isInteger(limit) || limit < 1 || limit > 12 ||
       (relation !== undefined && !relationships.has(relation))) throw Error('BUILD_LAB_LOOKUP_INVALID');
@@ -76,11 +88,11 @@ export function lookupMechanics({ profileId, query, relation, limit = 12 } = {})
     .filter(row => row.effect === effect && (relation === undefined || row.relation === relation))
     .map(row => ({
       id: entry.id, name: entry.name, family: entry.family, tier: entry.tier, ...row,
-      provenance: { sha: engineSha, path: entry.path, key: entry.id },
+      provenance: { sha: profile.engineSha, path: entry.path, key: entry.id },
       evidence: { source: 'REVIEWED', interaction: 'NOT_MEASURED', inGame: 'NOT_OBSERVED' },
     })));
   return {
-    profile: PROFILE,
+    profile,
     effect: effect ?? null,
     status: effect ? 'PARTIAL_CATALOG' : 'QUERY_NOT_INDEXED',
     entries: entries.slice(0, limit),
@@ -98,7 +110,7 @@ const equipment = ['lapis-int', 'sapphire-int', 'topaz-int'];
 const buildIds = ['direct-arc', 'orb-infusion', 'conduit-payoff'];
 
 export function planCampaignShock({ profileId, briefId, available } = {}) {
-  requireProfile(profileId);
+  const profile = requireProfile(profileId);
   if (briefId !== BRIEF_ID) throw Error('BUILD_LAB_BRIEF_UNSUPPORTED');
   if (!Array.isArray(available) || available.length > 12 ||
       available.some(id => !catalog.some(entry => entry.id === id) && !equipment.includes(id)) ||
@@ -137,18 +149,19 @@ export function planCampaignShock({ profileId, briefId, available } = {}) {
       scenarioGroups: scenarioGroups[index],
     };
   });
-  return { profile: PROFILE, briefId, className: 'Witch', level: 52, equipment: [...equipment],
+  return { profile, briefId, className: 'Witch', level: 52, equipment: [...equipment],
+    campaign: { resistancePenalty: -30, questRewards: false },
     candidates, progression: {
       minimum: ['ArcPlayer', 'SupportRapidCastingPlayer'],
       next: 'Add Orb of Storms after obtaining a tier 3 uncut skill gem. Compare the setup on a stationary boss.',
       later: 'Try Lightning Conduit once a tier 13 uncut skill gem, the required Intelligence and a stable source of Shock are available.',
-      gear: 'Use the exact Intelligence and resistances you have. The calculation checkpoint uses three declared jewellery pieces.',
+      gear: 'Check Intelligence before committing a support or upgrading the active gem. The level-52 checkpoint assumes three declared jewellery pieces and no quest rewards.',
     } };
 }
 
-export function fixedCampaignPlan() {
+export function fixedCampaignPlan(profileId = PROFILE.id) {
   return planCampaignShock({
-    profileId: PROFILE.id, briefId: BRIEF_ID,
+    profileId, briefId: BRIEF_ID,
     available: ['ArcPlayer', 'OrbOfStormsPlayer', 'LightningConduitPlayer',
       'SupportRapidCastingPlayer', ...equipment],
   });

@@ -2,6 +2,10 @@
 -- Fixed P0 research transaction in the existing disposable R1 executor.
 -- No public dispatch, caller paths, published artifacts or persistent state.
 local M = {}
+local profilePins = {
+  ["0.23.1"] = "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+  ["0.24.0"] = "473b801a0c64ab8d735f92077334e49134c4c8c5",
+}
 local jewellery = {
   ["lapis-int"] = {"Amulet", "Lapis Amulet", "+15 to Intelligence"},
   ["sapphire-int"] = {"Ring 1", "Sapphire Ring", "+20% to Cold Resistance"},
@@ -18,7 +22,8 @@ local function refresh()
 end
 
 local function verifyItem(key)
-  local slot, baseName, implicit = unpack(assert(jewellery[key], "BUILD_LAB_ITEM_UNKNOWN"))
+  local recipe = assert(jewellery[key], "BUILD_LAB_ITEM_UNKNOWN")
+  local slot, baseName, implicit = unpack(recipe)
   local tab = build.itemsTab
   local id = tab.slots[slot].selItemId
   local item = assert(tab.items[id], "BUILD_LAB_ITEM_OFF")
@@ -34,16 +39,25 @@ local function verifyItem(key)
     and req.strMod <= out.Str and req.dexMod <= out.Dex and req.intMod <= out.Int,
     "BUILD_LAB_ITEM_REQUIREMENTS")
   local mods = new("ModList")
-  mods:AddList(item.modList)
+  if launch.versionNumber == "0.24.0" then mods = mods:ModList() end
+  local parsed = item.modList or (item.slotModList and item.slotModList[tab.slots[slot].slotNum])
+  mods:AddList(assert(parsed, "BUILD_LAB_ITEM_SLOT_MODS"))
   assert(mods:Sum("BASE", nil, "Int") == (key == "lapis-int" and 39 or 24), "BUILD_LAB_ITEM_MOD")
 end
 
 local function equip(key)
-  local slot, baseName, implicit = unpack(assert(jewellery[key], "BUILD_LAB_ITEM_UNKNOWN"))
+  local recipe = assert(jewellery[key], "BUILD_LAB_ITEM_UNKNOWN")
+  local slot, baseName, implicit = unpack(recipe)
   local tab = build.itemsTab
   assert(tab.slots[slot].selItemId == 0, "BUILD_LAB_SLOT_OCCUPIED")
-  local item = new("Item", "Rarity: MAGIC\n" .. baseName .. " of the Philosopher\n"
-    .. "Item Level: 44\nImplicits: 1\n" .. implicit .. "\n" .. suffix .. "\n")
+  local raw = "Rarity: MAGIC\n" .. baseName .. " of the Philosopher\n"
+    .. "Item Level: 44\nImplicits: 1\n" .. implicit .. "\n" .. suffix .. "\n"
+  local item
+  if launch.versionNumber == "0.24.0" then
+    item = new("Item"):Item(raw)
+  else
+    item = new("Item", raw)
+  end
   assert(item.baseName == baseName and tab:IsItemValidForSlot(item, slot), "BUILD_LAB_ITEM_UNSUPPORTED")
   tab:AddItem(item, true)
   tab.slots[slot]:SetSelItemId(item.id)
@@ -89,20 +103,24 @@ local scenarios = {
   {"preparedBoss", "Boss", true},
 }
 
+local function scenarioInputs(plan, boss, group, shocked, infused)
+  build.mainSocketGroup = group
+  local input = build.configTab.input
+  input.enemyLevel = plan.level
+  input.enemyIsBoss = boss
+  input.conditionEnemyShocked = shocked
+  input.conditionShockEffect = shocked and 30 or nil
+  input.arcLightningInfused = infused
+  refresh()
+end
+
 local function observe(plan, candidate, observation, operations)
   local result, keys = {}, {}
   for i, scenario in ipairs(scenarios) do
     local id, boss, shocked = unpack(scenario)
     local group = assert(candidate.scenarioGroups[id])
-    build.mainSocketGroup = group
-    local input = build.configTab.input
-    input.enemyLevel = plan.level
-    input.enemyIsBoss = boss
-    input.conditionEnemyShocked = shocked
-    input.conditionShockEffect = shocked and 20 or nil
     local infused = id == "preparedBoss" and candidate.id == "orb-infusion"
-    input.arcLightningInfused = infused
-    refresh()
+    scenarioInputs(plan, boss, group, shocked, infused)
     local o = observation.capture(build)
     local c = o.context
     assert(c.skill.value == candidate.groups[group].name and c.effective.value == true
@@ -110,7 +128,8 @@ local function observe(plan, candidate, observation, operations)
       and c.configuredShock.value == shocked and c.effectiveShock.value == shocked,
       "BUILD_LAB_SCENARIO_READBACK")
     local env = build.calcsTab.mainEnv
-    assert(not shocked or o.stats.CurrentShock.value == 20, "BUILD_LAB_SHOCK_READBACK")
+    assert(not shocked or (c.configuredShockEffect.value == 30 and o.stats.CurrentShock.value == 30),
+      "BUILD_LAB_SHOCK_READBACK")
     assert((not not env.modDB:Flag(nil, "Condition:ArcLightningInfused")) == infused,
       "BUILD_LAB_INFUSION_READBACK")
     assert((o.stats.AverageDamage.value or 0) > 0 and (o.stats.Life.value or 0) > 0
@@ -130,14 +149,28 @@ local function observe(plan, candidate, observation, operations)
 end
 
 local function cold(plan)
-  build.mainSocketGroup = 1
+  scenarioInputs(plan, "Boss", 1, false, false)
+end
+
+local function campaignConfig(plan, verify)
   local input = build.configTab.input
-  input.enemyLevel = plan.level
-  input.enemyIsBoss = "Boss"
-  input.conditionEnemyShocked = false
-  input.conditionShockEffect = nil
-  input.arcLightningInfused = false
-  refresh()
+  assert(plan.campaign.questRewards == false and plan.campaign.resistancePenalty == -30,
+    "BUILD_LAB_CAMPAIGN_PROFILE")
+  local function setting(key, expected)
+    if verify then
+      assert(input[key] == expected, "BUILD_LAB_CAMPAIGN_READBACK")
+    else
+      input[key] = expected
+    end
+  end
+  setting("resistancePenalty", plan.campaign.resistancePenalty)
+  for _, quest in ipairs(data.questRewards) do
+    if quest.useConfig ~= false then
+      local key = "quest" .. quest.Description .. quest.Area .. quest.Info
+      if quest.Stat then setting(key, false)
+      elseif quest.Options then setting(key, "None") end
+    end
+  end
 end
 
 local function buildCandidate(plan, candidate, neutral, operations)
@@ -149,6 +182,7 @@ local function buildCandidate(plan, candidate, neutral, operations)
     for _, support in ipairs(recipe.supports) do lines[#lines+1] = support.name .. " 1/0  1" end
     build.skillsTab:PasteSocketGroup(table.concat(lines, "\n") .. "\n")
   end
+  campaignConfig(plan, false)
   cold(plan)
   operations.allocateSinglePassive(build, 4739)
 end
@@ -160,6 +194,7 @@ local function readback(plan, candidate, observation, structure, operations)
     and operations.singleAllocatedPassive(build) == 4739,
     "BUILD_LAB_CLASS_TREE")
   assert(#build.itemsTab.itemOrderList == #plan.equipment, "BUILD_LAB_INVENTORY")
+  campaignConfig(plan, true)
   for _, key in ipairs(plan.equipment) do verifyItem(key) end
   verifyGems(candidate.groups, operations)
   local initial = observation.capture(build).context
@@ -181,9 +216,22 @@ local function readback(plan, candidate, observation, structure, operations)
   assert(type(before) == "number" and type(without) == "number" and before > without
     and build.calcsTab.mainOutput.Speed == before, "BUILD_LAB_SUPPORT_EFFECT")
   local measurements, keys = observe(plan, candidate, observation, operations)
+  local control
+  if candidate.groups[2] then
+    scenarioInputs(plan, "Boss", 2, false, false)
+    control = observation.capture(build)
+    assert(control.context.skill.value == candidate.groups[2].name
+      and control.context.effectiveShock.value == false
+      and (control.stats.ManaCost.value or 0) > 0, "BUILD_LAB_CONTROL_CONTEXT")
+    if candidate.id == "conduit-payoff" then
+      assert(control.stats.AverageDamage.value * 1.3 < measurements[3].stats.AverageDamage.value,
+        "BUILD_LAB_CONDUIT_PAYOFF")
+    end
+    keys[#keys + 1] = observation.key(control)
+  end
   cold(plan)
   return {
-    id = candidate.id, measurements = measurements,
+    id = candidate.id, measurements = measurements, control = control,
     exact = {observation.key(observation.capture(build)),
       structure.encode(structure.capture(build)),
       structure.encode(structure.nativeIdentity(build)), unpack(keys)},
@@ -197,7 +245,8 @@ function M.run(scriptDir, trial, read, write)
   local structure = dofile(scriptDir .. "observe-structure.lua")
   local input = read("build-lab-plan.json")
   local plan, _, err = json.decode(input)
-  assert(not err and plan.profile.engineVersion == launch.versionNumber
+  local pin = profilePins[launch.versionNumber]
+  assert(not err and pin and plan.profile.engineSha == pin and plan.profile.engineVersion == launch.versionNumber
     and plan.briefId == "witch-campaign-boss-shock" and #plan.candidates == 3,
     "BUILD_LAB_PROFILE")
   local results = {}

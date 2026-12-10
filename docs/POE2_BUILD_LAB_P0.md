@@ -39,7 +39,8 @@ single boss without preloaded effects. Favor an easy start and recovery
 after a missed setup. Compare direct Arc, an Orb of Storms setup that can
 supply a Lightning Infusion when its orb expires, and a separate Lightning
 Conduit payoff window after Shock. Arc remains the clear and fallback action
-in all three. Model a level 52 checkpoint, no ascendancy or weapon swap.
+in all three. Model a level 52 checkpoint with the Act 4 resistance preset,
+without quest bonuses, ascendancy or weapon swap.
 Assume access to the named gems and jewellery only when explicitly stated.
 SSF or trade and actual inventory remain unknown. Use no price estimates.
 
@@ -47,7 +48,7 @@ For Orb of Storms, the target must stay in range long enough for bolts and
 the player must collect the remnant for an Infusion. For Lightning Conduit,
 the boss has to be Shocked while the skill is available. Treat projectile
 overlap, repetitions, sustained Shock, acquisition and encounter timings
-as unverified until observed. A 20% Shock scenario is a controlled input.
+as unverified until observed. A 30% Shock scenario is a controlled input.
 Overcharge strengthens and reflects Shock. Shock Conduction propagates
 Shock from another enemy. Neither enters the single-target starter list.
 
