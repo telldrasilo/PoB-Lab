@@ -20,14 +20,14 @@ Keep their playability and numerical qualification open.
   `20a3a60289ad8275860bfef2b9943f0144f7beaea3d38af603e7a473bda2e055`.
   The SHA-256 of `src/Data/Gems.lua` is
   `1ccea00a77c66dded39ee6c5d477d705c0e2602348d752982d075ac56136ffe1`.
-  Evidence for this profile does not establish 0.5.5f compatibility.
+  Game-client compatibility with 0.5.5f remains unverified.
 - [Current upstream release](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/tag/v0.24.0):
   PoB2 v0.24.0 at `473b801a0c64ab8d735f92077334e49134c4c8c5`.
   Its data still declares target `0_1` and latest tree `0_5`. Tree and gem
   SHA-256 are `52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52`
   and `9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a`.
-  Audit these files by SHA. The shared tree label does not imply identical
-  data. Keep the enrolled pin and its baselines as they are.
+  The engine audit verifies exact source file objects and uses a separate
+  local Windows headless source copy. The enrolled recipes retain v0.23.1.
 - The installed gateway reports `330-bounded-import-1`. The PoE2
   inspection startup binding and the experiment/lookup contracts have
   separate activation and readback requirements.
@@ -70,3 +70,76 @@ Shock from another enemy. Neither enters the single-target starter list.
   inspection separate. Existing VM CI executes only declared tests.
   Chat tool registration, production executor qualification, matching
   Windows/GUI, LIVE and artifact delivery retain their acceptance gates.
+
+## Fixed native scenario evidence
+
+Implementation `37b1fafb31b9a92b86ad6a317b5215949970c497`. Windows
+development checks passed 153 of 187 PoE2 unit tests with 34 platform
+skips and zero failures. Source syntax and diff checks passed. V0.23.1
+and v0.24.0 passed assembly, distinct scenario readback, incompatible
+gem rejection and exact reimport of all three serialized candidates.
+The two runs used independent disposable source trees and fresh LuaJIT
+processes. Code/data blobs used by each process matched the corresponding
+upstream Git objects. The native modules were built with local MSVC from
+the enrolled LuaJIT and luautf8 pins. This is Windows headless evidence
+for the fixed scope. The managed Windows VM, GUI, game-client behavior
+and installed LIVE are separate checks.
+
+The original candidate `0e16f46ff6c2b92d1a83edf8ad813598b6a6cec7`
+reached VM CI attempt `2afd7162-acf7-4aa9-bd4c-2b8bf0f3de08`.
+Its Windows job `b56c2dbe-2330-45c3-bb58-13992888eb96` failed with
+`PROCESS_FAILED`. Local replay found a Lua multi-return error in
+jewellery construction, ring-specific mod storage and an erroneous
+20% Shock expectation. The revised candidate passed the original
+transaction locally with the corrected calls and explicit 30% readback.
+The standalone v0.24.0 audit also exercised its distinct Item and
+ModList constructor API.
+
+### Results on both engine profiles
+
+- Pack preset. Arc averages **24.525** damage per hit and costs 14 mana.
+- Cold boss preset. All three versions start with Arc at **17.1675**
+  average damage per hit.
+- Prepared boss with observed 30% Shock. Direct Arc averages **22.31775**.
+  Arc with a Lightning Infusion averages **67.4492**. Orb of Storms
+  costs 23 mana to place. The preparation requires the orb to expire and
+  its remnant to be collected.
+- Lightning Conduit averages **117.425** without Shock and **243.7435**
+  in the 30% Shock snapshot. It costs 94 mana and has an 8-second
+  cooldown in the pinned skill definition. Keep its per-use damage
+  separate from Arc's repeatable cast rate.
+- The checkpoint has 654 Life, 0 Energy Shield and 0 reserved Spirit for
+  all three variants. Largest modeled hits taken for physical, fire,
+  cold, lightning and chaos are respectively 654, 503, 595, 595 and 654.
+  Recovery, sustain, shock uptime and damage across the whole cycle
+  remain unknown. The evidence gives no numerical overall ranking.
+
+Start with Arc and Rapid Casting I when the required Intelligence is
+available. Add Orb of Storms when a tier 3 uncut gem is available. Test
+remnant collection on a stationary boss and continue casting Arc when
+the setup fails. Treat Lightning Conduit as the later option with a
+tier 13 uncut gem, an open timing window and enough mana for the cast.
+The availability of the declared jewellery in a particular stash is
+unknown. The reproducible comparison uses the same three pieces and
+one connected Witch passive in every version.
+
+### Evidence identities
+
+- PoB 2 0.23.1 capture SHA-256:
+  `5f507d7f289e2cf73edb707d74fe9216705e2aba1aa8cd6dc8995a4ea8f451ee`.
+- PoB 2 0.24.0 capture SHA-256:
+  `a02a9ead9af6621c3fc2b4b7e9dbd0ca0aa83d47218306db91474b77384342e9`.
+  Direct Arc XML `8198b1ef2369a4bb6502be2f7c457f2b11bcacbfe8ab2d9413a300a89fe77378`,
+  Orb XML `eac68b345f54ab36c56c25ef24a66b8e73f4b9482d73e5967e9f23064452f056`,
+  Conduit XML `8c1f208e401db62e8a530d6105478017eadbde321fd63fea2ad6ade5b5e6e700`.
+  These identify the bytes used in the development reimport.
+
+The local index counts loaded definitions for the supported data families
+and keeps an explicit gap for environment mechanics. Only eight definitions
+have effect semantics in this checkpoint. The counts represent data rows,
+not combinations or validated interactions. Profile attribution remains
+explicit even when the two audited releases produce identical numbers.
+
+In the installed plugin, chat lookup, the PoE2 experiment executor and
+private artifact delivery still need an accepted route. The fixed CI
+recipes use only the existing test inputs. Matching GUI and LIVE are open.
