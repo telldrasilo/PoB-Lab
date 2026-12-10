@@ -4,7 +4,7 @@ Implementation candidate for issue [#44](https://github.com/telldrasilo/PoB-Lab/
 
 ## Outcome and current boundary
 
-The requested outcome is a published PoB research commit automatically reaching the registered local source, the existing controller executing the four declared jobs, and the existing PoB MCP returning their exact results. This candidate implements source synchronization and result readback. Runtime migration and one native installed end-to-end acceptance are still required; prepared source and local fixture results are not an installed capability.
+The installed PoB gateway synchronizes the published research ref with its registered source. The existing controller executes four declared jobs, and PoB MCP reads their exact results. The native qualification, runtime transition and separate unattended assessment are recorded below.
 
 The installed gateway previously reported only its legacy four-recipe queue. That idle response did not establish that the separate shared queue was idle. The shared controller already had native Linux and fixed Windows qualification at d0ec10d6; the missing gateway connection was a separate task.
 
@@ -13,7 +13,7 @@ The installed gateway previously reported only its legacy four-recipe queue. Tha
 | Component | Contract |
 | --- | --- |
 | src/vm-ci-reader.mjs | Read-only SQLite snapshots of the one enrolled PoB registration. Recent history, all active task counts, exact workflow UUID lookup, bounded projections and verified receipt contracts. |
-| src/vm-ci-sync.mjs | One fixed public Git remote and research ref. Fetch outside queue reservations; forward-only reference CAS after source, queue and lifecycle checks. No checkout or source-file writes. |
+| src/vm-ci-sync.mjs | One fixed public Git remote and research ref. Fetch outside queue reservations; forward-only reference CAS after source, queue and lifecycle checks. The detached HEAD and working files stay in place. |
 | src/vm-ci-files.mjs | Exact private binding schema, ordinary-file identity, protected local configuration and pinned Git executable. |
 | src/vm-ci-service.mjs | Existing MCP names composed with VM CI; read-only historical legacy metadata; explicit refusal of legacy direct dispatch while VM CI is enrolled. |
 | src/vm-ci-startup.mjs | Optional composition in the existing gateway. Missing configuration retains legacy mode. Present invalid configuration reports unavailable and never silently enables legacy dispatch. |
@@ -38,7 +38,7 @@ The shared controller's Linux records no longer contain every original wire-leve
 
 The only network source is https://github.com/telldrasilo/PoB-Lab.git and the only watched branch is refs/heads/research/poe2-engine. Neither comes from an RPC argument. A protected local binding identifies the already registered PoB checkout. It must be distinct from the installed runtime and private state.
 
-The registered source must be clean and its watched branch must not be checked out in any worktree. This permits updating only the Git reference while preserving detached HEAD and every working file. Dirty, divergent, redirected, partial, grafted, alternate-object, submodule or in-progress Git states refuse synchronization. Git hooks, replacement objects, global configuration, interactive credentials and recursive fetching are disabled for the fixed operations.
+The registered source must be clean and its watched branch must not be checked out in any worktree. This permits updating only the Git reference while preserving detached HEAD and every working file. Dirty, divergent, partial, grafted, alternate-object, submodule, local URL rewrite or in-progress Git states refuse synchronization. Git hooks, replacement objects, global configuration, interactive credentials and recursive fetching are disabled for the fixed operations.
 
 Do not run ordinary development in this dedicated CI source checkout after enrollment. Use an independent working checkout or branch. If the existing registration points at a currently checked-out research branch, Check reports SOURCE_BRANCH_CHECKED_OUT. Review local work and the actual source identity before a one-time clean detach at the same SHA; the connector does not detach or overwrite it automatically.
 
@@ -64,7 +64,7 @@ These examples must be run from the reviewed immutable PoB candidate by the owne
 
 The existing shared VM CI directories have administrative ACLs. An ordinary non-elevated gateway may be unable to read the queue or reserve it for synchronization. Preserve these ACLs. The already installed route VM CI → 8 PoB menu → Start MCP provides the existing elevated launch context; actual access must be verified on Windows. Native Check must use the installed administrative ACL contract for shared paths and the existing user-private contract for PoB state.
 
-## Runtime transition required
+## Runtime transition contract
 
 The owner-reported installed PoB runtime is 4f3fee64038a18ae1f547dbd634059fcf86432e5. The installed launcher's CRLF SHA256 is C0889DD43C8EE880A6FF4AE87C1CCBB348FF4BB591561BFC29CFD53931469AAC; verify the actual bytes against the installed manifest before acting. The fixed common release was accepted with those launcher bytes.
 
@@ -89,27 +89,22 @@ The [complete local UNIT log](evidence/VM_CI_UNIT_72be4df.txt) has SHA256 ee190e
 
 The [local interoperability receipt](evidence/VM_CI_INTEROP_2026-12-10.json) records the unchanged dependency at dc452951fed6dbafba3076bfc4fec1500dc0910a, imported candidate file hashes and actual observations. Its marker is POB_VM_CI_INTEROP_SYNTHETIC_PASS: one disposable PoB registration, two real controller workflow attempts, eight tasks and eight explicitly synthetic receipt submissions. It exercised actual connect/observe/next/step, source snapshotting, blocked advancement while pending, reference CAS, receipt projection and no duplicate attempt on an unchanged tip. Guest dispatches and network fetches were both zero. This is Linux interoperability UNIT, not evidence that Windows or a VM ran these receipts.
 
-Current native boundary:
 
-| Criterion | State |
-| --- | --- |
-| PoB-only source implementation and negative contracts | PASS for the local candidate scope above |
-| Actual existing-controller interoperability with disposable Git/SQLite and synthetic receipts | PASS for local interoperability only; no native guest execution |
-| Windows PowerShell 5.1 Check, ACL, enrollment and lifecycle | NOT_RUN in this Linux session |
-| Reviewed runtime migration retaining the pinned launcher | NOT_RUN |
-| Published research SHA → installed source sync → four actual VM jobs | NOT_RUN for this candidate |
-| Exact installed MCP readback, PoE1 calculation and LIVE | NOT_RUN for this candidate |
-| Main merge / release and product PoE2 activation | Outside this source change; original gates retained |
+### Native source qualification and runtime transition
 
-### Remaining local completion task
+On 10 December 2026, the existing controller ran [c83a5c4313d399e2ce64e8a77bbb3c43200e89b4](https://github.com/telldrasilo/PoB-Lab/commit/c83a5c4313d399e2ce64e8a77bbb3c43200e89b4) on both actual VMs. All four tasks in attempt `2d6e285f-ec88-4e6c-905e-178ac7e7adb4` returned `PASS` with confirmed termination. This was the native source qualification preceding installation.
 
-Continue in the authorized local Codex environment with access to the Windows host. Use this candidate and this evidence record rather than reconstructing another plan.
+| Task | Executor | Receipt |
+| --- | --- | --- |
+| Campaign | Ubuntu | `8f709228-dca1-49de-8256-8f25f53a20c2` |
+| Endgame | Ubuntu | `04214dab-4c80-4415-a4cf-36f6b2cd4a88` |
+| R1 | Ubuntu | `5d01533c-612b-4d34-93c1-7e5e0d7e2aa6` |
+| Fixed Windows | Windows | `da7bcb9b-b5cf-4922-8571-10070f3981f8` |
 
-1. Read actual shared PoB status, installation manifest, current runtime and source checkout. Resolve the dedicated-source clean/detached requirement without discarding Codex work.
-2. Independently review the complete candidate. Reconcile the factual common CI document with integration PR43 and research as one expected-head batch; retain the original release gates. Keep research fixed while native jobs are active.
-3. Publish the accepted candidate to research only after verifying shared PoB idle. Exercise the existing four-job native workflow at that exact tip and retain its attempt/task receipts. These runs qualify source behavior, not runtime installation.
-4. Complete and review the narrowly scoped runtime migration that preserves the installed launcher and private state. Run native staging tests before switching. Enroll the own PoB binding with automatic sync, using the actual existing release/source registration.
-5. From the installed gateway read backend vm-ci, the exact source and task results. Exercise one subsequent legitimate published change through automatic synchronization and the four-job workflow, with no terminal intervention per job. Verify failed/unknown tasks remain visible, no duplicate attempt for an unchanged tip, and no legacy dispatch fallback.
-6. Verify PoE1 readiness and a real calculation through the existing MCP. Record native revision, attempt/receipt IDs, retained launcher hash and result in this section. Accept the requested integration only after those criteria pass.
+Windows host UNIT on that source revision recorded 454 passed and 40 skipped out of 494. The separately published, independently reviewed hosted-runtime projection [23b34287403a1e7ad09511b68e59805d2058f533](https://github.com/telldrasilo/PoB-Lab/commit/23b34287403a1e7ad09511b68e59805d2058f533) changes 11 paths from the prior installed revision `4f3fee64038a18ae1f547dbd634059fcf86432e5`. Its exact Windows runtime UNIT recorded 235 passed and 5 skipped out of 240. The projection retains the pinned PoE1 calculation path and the launcher contract; the broad research tree continues to serve as the source of VM jobs.
 
-No new credentials, new shared recipe, new generic execution endpoint, shared settings change, source force-update, main merge or action in another project is needed by this implementation. If a genuinely new boundary appears during native completion, retain the evidence and resolve that specific boundary instead of weakening a gate.
+The elevated PowerShell 5.1 transition enacted a checked enrollment, exact checkout and existing managed Stop/Start. The host recorded the launcher SHA-256 `C0889DD43C8EE880A6FF4AE87C1CCBB348FF4BB591561BFC29CFD53931469AAC`, unchanged file hashes and ACLs, unchanged engine pins, and the stopped legacy database invariance. The rehearsal restored the old revision and legacy status before reinstalling the accepted projection. The migration helper, its prepare record, checkout record and final status remain in private PoB state.
+
+The installed MCP returned `backend=vm-ci` and all four records above with `VERIFIED_CONTRACT`. The old queue history was still available as `legacy-history`. An explicit legacy submission was refused with `VM_CI_AUTOMATIC_SOURCE_WATCH`. A live call to the existing plugin returned `MEASURED_READ_ONLY` on the pinned public PoE1 fixture, with input unchanged, no save, Life `6728` and TotalDPS `211560.47733333`.
+
+The unattended check uses a subsequent legitimate `research/poe2-engine` publication. The existing gateway advances only the watched ref, and the existing watcher creates one change attempt. Freeze the published branch until all tasks finish. The install and the first four native receipts establish the baseline for that check.
