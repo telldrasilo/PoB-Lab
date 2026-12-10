@@ -14,7 +14,9 @@ test('lookup without a build distinguishes Shock sources, conditions, modifiers 
   assert.equal(found.entries.find(x => x.name === 'Elemental Focus').relation, 'blocks');
   assert.equal(found.coverage.length, 12);
   assert.equal(found.coverage.find(x => x.family === 'jewels').status, 'NOT_INDEXED');
-  assert.equal(found.coverage.find(x => x.family === 'jewels').upstreamCount, null);
+  assert.equal(found.coverage.find(x => x.family === 'jewels').upstreamCount, 8);
+  assert.equal(found.coverage.find(x => x.family === 'jewels').indexed, 0);
+  assert.equal(found.coverage.find(x => x.family === 'environment').upstreamCount, null);
   assert.ok(found.entries.every(x => x.provenance.sha === PROFILE.engineSha && x.prerequisite));
   const limited = lookupMechanics({ profileId, query: 'shock', relation: 'applies', limit: 2 });
   assert.equal(limited.entries.length, 2);
@@ -37,6 +39,7 @@ test('current source audit is explicit and does not relabel enrolled evidence', 
   assert.ok(current.entries.every(x => x.provenance.sha === CURRENT_SOURCE_PROFILE.engineSha));
   assert.equal(current.profile.patchCompatibility, 'UNVERIFIED');
   assert.notEqual(current.profile.treeSha256, PROFILE.treeSha256);
+  assert.equal(current.coverage.find(x => x.family === 'socketables').upstreamCount, 305);
   assert.equal(fixedCampaignPlan().profile, PROFILE);
   assert.equal(fixedCampaignPlan(CURRENT_SOURCE_PROFILE.id).profile, CURRENT_SOURCE_PROFILE);
 });

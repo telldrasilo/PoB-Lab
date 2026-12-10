@@ -249,9 +249,13 @@ function M.run(scriptDir, trial, read, write)
   assert(not err and pin and plan.profile.engineSha == pin and plan.profile.engineVersion == launch.versionNumber
     and plan.briefId == "witch-campaign-boss-shock" and #plan.candidates == 3,
     "BUILD_LAB_PROFILE")
+  newBuild()
+  local inventory = dofile(scriptDir .. "build-lab-inventory.lua")(build)
+  for family, count in pairs(inventory) do
+    assert(plan.inventory[family] == count, "BUILD_LAB_INVENTORY_DRIFT_" .. family)
+  end
   local results = {}
   if trial == "1" then
-    newBuild()
     build.spec:SelectClass(assert(build.spec.tree.classNameMap[plan.className], "BUILD_LAB_CLASS"))
     operations.setCharacterLevel(build, plan.level)
     assert(build.spec:CountAllocNodes() == 0 and #build.itemsTab.itemOrderList == 0

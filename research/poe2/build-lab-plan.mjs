@@ -25,6 +25,18 @@ export const CURRENT_SOURCE_PROFILE = Object.freeze({
   scope: 'SOURCE_AUDIT',
 });
 const profiles = new Map([PROFILE, CURRENT_SOURCE_PROFILE].map(profile => [profile.id, profile]));
+const enrolledCounts = {
+  active: 272, persistentMeta: 127, support: 492, lineage: 75, itemGranted: 107,
+  itemMods: 2550, passives: 4912, jewels: 8, weaponSets: 24, socketables: 287, flasksCharms: 31,
+};
+const currentCounts = { ...enrolledCounts, passives: 4914, socketables: 305 };
+const inventoryUnits = {
+  active: 'active gem rows', persistentMeta: 'persistent or meta gem rows', support: 'ordinary support gem rows',
+  lineage: 'Lineage support gem rows', itemGranted: 'skill effects marked fromItem',
+  itemMods: 'ordinary item mod definitions', passives: 'tree node definitions',
+  jewels: 'visible jewel bases', weaponSets: 'editor weapon-set capacity',
+  socketables: 'rune and core mod definitions', flasksCharms: 'visible flask and charm bases',
+};
 
 const families = {
   active: ['src/Data/Gems.lua', 'src/Data/Skills'],
@@ -36,7 +48,7 @@ const families = {
   passives: ['src/TreeData/0_5/tree.lua'],
   jewels: ['src/Data/Bases', 'src/Data/Uniques', 'src/TreeData/0_5/tree.lua'],
   weaponSets: ['src/Classes/PassiveSpec.lua', 'src/Classes/ItemsTab.lua', 'src/Modules/CalcSetup.lua'],
-  socketables: ['src/Data/ModItem.lua', 'src/Classes/Item.lua'],
+  socketables: ['src/Data/ModRunes.lua', 'src/Classes/Item.lua'],
   flasksCharms: ['src/Data/Bases', 'src/Data/ModItem.lua', 'src/Data/Uniques'],
   environment: ['src/Modules/ConfigOptions.lua'],
 };
@@ -78,6 +90,8 @@ function requireProfile(profileId) {
   return profile;
 }
 
+const inventoryFor = profile => profile === PROFILE ? enrolledCounts : currentCounts;
+
 export function lookupMechanics({ profileId, query, relation, limit = 12 } = {}) {
   const profile = requireProfile(profileId);
   if (typeof query !== 'string' || query.length < 1 || query.length > 100 ||
@@ -99,7 +113,8 @@ export function lookupMechanics({ profileId, query, relation, limit = 12 } = {})
     truncated: entries.length > limit,
     coverage: Object.entries(families).map(([family, sources]) => {
       const indexed = catalog.filter(entry => entry.family === family).length;
-      return { family, sources: [...sources], indexed, upstreamCount: null,
+      const upstreamCount = inventoryFor(profile)[family] ?? null;
+      return { family, sources: [...sources], indexed, upstreamCount, countedUnit: inventoryUnits[family] ?? null,
         status: indexed ? 'CURATED_SUBSET' : 'NOT_INDEXED' };
     }),
   };
@@ -149,7 +164,7 @@ export function planCampaignShock({ profileId, briefId, available } = {}) {
       scenarioGroups: scenarioGroups[index],
     };
   });
-  return { profile, briefId, className: 'Witch', level: 52, equipment: [...equipment],
+  return { profile, briefId, className: 'Witch', level: 52, equipment: [...equipment], inventory: { ...inventoryFor(profile) },
     campaign: { resistancePenalty: -30, questRewards: false },
     candidates, progression: {
       minimum: ['ArcPlayer', 'SupportRapidCastingPlayer'],
