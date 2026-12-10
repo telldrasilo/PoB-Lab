@@ -8,6 +8,14 @@ local function varashtaContract(spec)
   return spec.curAscendClass and spec.curAscendClass.internalId=="Sorceress3"
     and spec.jewels[7960]==2 and spec.jewels[21984]==1 and spec.jewels[61419]==3
 end
+local function finalOracleContract(spec)
+  return spec.curAscendClass and spec.curAscendClass.internalId=="Druid1" and spec.jewels[55190]==9
+    and spec.jewels[26196]==3 and spec.jewels[21984]==11 and spec.jewels[61834]==4
+end
+local function finalInfernalistContract(spec)
+  return spec.curAscendClass and spec.curAscendClass.internalId=="Witch1" and spec.jewels[32763]==6
+    and spec.jewels[61834]==2 and spec.jewels[61419]==5 and spec.jewels[7960]==3 and spec.jewels[21984]==8
+end
 local null = json.null
 local slots = {"Weapon 1","Weapon 2","Weapon 1 Swap","Weapon 2 Swap",
   "Helmet","Body Armour","Gloves","Boots","Amulet","Ring 1","Ring 2","Ring 3","Belt",
@@ -824,22 +832,33 @@ local function verifyGrantedSocket(spec,tab,env,nodeId,jewelId)
   return jewel
 end
 local function zarokhsGift(value) return value=="zarokh's gift" end
+local function twoSinister(value)
+  if type(value)~="table" or value.type~="SinisterJewelSockets" or value.count~=2 then return false end
+  for key in pairs(value) do if key~="type" and key~="count" then return false end end
+  return true
+end
 -- The host admits independently verified socket rows at exact corpus digests.
 local function extraSockets(b)
   local tab,spec,env=b.itemsTab,b.spec,b.calcsTab.mainEnv
   local slot=tab.slots["Gloves Jewel Socket 1"]
   local helmet,gloves=env.player.itemList.Helmet,env.player.itemList.Gloves
   if not slot or not slot.selItemId or slot.selItemId==0 then
+    if finalInfernalistContract(spec) then
+      local voices=env.player.itemList["Jewel 32763"]
+      assert(helmet and helmet==tab.items[19] and helmet.baseName=="Runemastered Armoured Cap"
+        and voices and voices==tab.items[6] and voices.title=="Voices" and voices.corrupted,"R2_ITEM_IDENTITY")
+      verifyPassiveGrant(spec,env,helmet,"Helmet",zarokhsGift,{11184})
+      verifyPassiveGrant(spec,env,voices,"Jewel",twoSinister,{26178,62152})
+      local grants={{11184,19,1,null},{26178,6,9,32763},{62152,6,4,32763}}
+      for _,row in ipairs(grants) do verifyGrantedSocket(spec,tab,env,row[1],row[3]) end
+      dofile(sourceDir.."observe-final-snapshots.lua").infernalistEquipment(env)
+      return {grants,null}
+    end
     local voices=env.player.itemList["Jewel 60735"]
     if not (spec.curAscendClass and spec.curAscendClass.internalId=="Ranger1" and helmet and helmet.id==19
       and voices and voices.id==3 and voices.title=="Voices") then return nil end
     assert(helmet==tab.items[19] and helmet.baseName=="Ancestral Tiara" and tab.activeItemSet.Helmet.selItemId==19
       and voices==tab.items[3] and voices.corrupted,"R2_ITEM_SLOT")
-    local function twoSinister(value)
-      if type(value)~="table" or value.type~="SinisterJewelSockets" or value.count~=2 then return false end
-      for k in pairs(value) do if k~="type" and k~="count" then return false end end
-      return true
-    end
     verifyPassiveGrant(spec,env,helmet,"Helmet",zarokhsGift,{11184})
     verifyPassiveGrant(spec,env,voices,"Jewel",twoSinister,{26178,62152})
     local grants={{11184,19,7,null},{26178,3,6,60735},{62152,3,1,60735}}
@@ -855,6 +874,7 @@ local function extraSockets(b)
   local oracle=slot.selItemId==20
   local profile=({
     [20]={21,"Sirenscale Gloves",5},[18]={19,"Runeforged Secured Wraps",4},[10]={11,"Fists of Stone",5},
+    [28]={29,"Runeforged Sirenscale Gloves",5},
   })[slot.selItemId]
   assert(profile,"R2_ITEM_SLOT")
   local gloveId,jewelId,base=profile[1],slot.selItemId,profile[2]
@@ -866,6 +886,18 @@ local function extraSockets(b)
     and gloves.jewelSocketCount==1 and gloves.socketedJewelEffectModifier==1
     and gloves.runes and gloves.runes[1]=="Cadigan's Epiphany"
     and jewel and jewel==tab.items[jewelId] and tab:IsItemValidForSlot(jewel,slot.slotName),"R2_ITEM_SLOT")
+  if jewelId==28 then
+    assert(finalOracleContract(spec) and helmet and helmet==tab.items[20] and helmet.baseName=="Ancestral Tiara"
+      and set.Helmet.selItemId==20,"R2_ITEM_IDENTITY")
+    local voices=env.player.itemList["Jewel 55190"]
+    assert(voices and voices==tab.items[9] and voices.title=="Voices" and voices.corrupted,"R2_ITEM_IDENTITY")
+    verifyPassiveGrant(spec,env,helmet,"Helmet",zarokhsGift,{11184})
+    verifyPassiveGrant(spec,env,voices,"Jewel",twoSinister,{26178,62152})
+    local grants={{11184,20,5,null},{26178,9,10,55190},{62152,9,12,55190}}
+    for _,row in ipairs(grants) do verifyGrantedSocket(spec,tab,env,row[1],row[3]) end
+    dofile(sourceDir.."observe-final-snapshots.lua").oracleGlove(env,jewel)
+    return {grants,{gloveId,jewelId}}
+  end
   verifyActiveJewelMods(jewel,env,profile[3])
   if not oracle then return {null,{gloveId,jewelId}} end
   local treeJewel=verifyGrantedSocket(spec,tab,env,11184,4)
@@ -881,6 +913,9 @@ function M.treeJewels(b,grants)
   local heartCount,radiusCount=0,0
   local varashta=varashtaContract(spec)
   local varashtaProof=varashta and dofile(sourceDir.."observe-varashta.lua")
+  local oracleFinal=finalOracleContract(spec)
+  local infernalistFinal=finalInfernalistContract(spec)
+  local finalProof=(oracleFinal or infernalistFinal) and dofile(sourceDir.."observe-final-snapshots.lua")
   local active={}
   for _,nodeId in ipairs(tab.activeSocketList or {}) do active[nodeId]=true end
   for nodeId,itemId in pairs(spec.jewels) do
@@ -903,7 +938,7 @@ function M.treeJewels(b,grants)
       local voices=grants and #grants==3 and nodeId==60735 and itemId==3 and item and item.corrupted
         and item.title=="Voices" and item.baseName=="Sapphire" and item.rarity=="UNIQUE"
       assert(item and item.id==itemId and item.base and item.base.type=="Jewel" and item.type=="Jewel"
-        and not item.clusterJewel and (not item.corrupted or varashta or voices or (granted and nodeId==62152 and itemId==1))
+        and not item.clusterJewel and (not item.corrupted or varashta or finalProof or voices or (granted and nodeId==62152 and itemId==1))
         and not item.mirrored and not item.sanctified
         and tab:IsItemValidForSlot(item,slot.slotName),"R2_ITEM_IDENTITY")
       assert(env.allocNodes[nodeId],"R2_ITEM_CALC_SLOT_TREE")
@@ -911,6 +946,10 @@ function M.treeJewels(b,grants)
       seen[nodeId]=itemId;used[itemId]=true
       if varashtaProof then
         rows[#rows+1]=varashtaProof.verify(b,env,node,item)
+      elseif oracleFinal then
+        rows[#rows+1]=finalProof.oracleJewel(env,node,item)
+      elseif infernalistFinal then
+        rows[#rows+1]=finalProof.infernalistJewel(spec,env,node,item)
       else
         local plain=not item.base.subType and not item.jewelRadiusIndex
         local ordinary=plain and (item.baseName=="Ruby" or item.baseName=="Emerald" or item.baseName=="Sapphire")

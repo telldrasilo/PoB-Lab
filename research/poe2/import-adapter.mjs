@@ -48,12 +48,32 @@ export function createPoe2ImportAdapter({inspect}={}){
      {itemId:9,modifier:'Bonded: Temporary Minion Skill summon limit',status:'UNMODELED'},
      {itemId:13,modifier:'Bonded: Minion revival speed',status:'UNMODELED'});
    }
+   if(treeJewels.some(row=>row[4]==='ORACLE_ADORNED_RADIUS')){
+    for(const itemId of [1,5,6,7,8,10,12,28]){
+     itemModifierLimitations.push({itemId,modifier:'Increased Effect of Suffixes',status:'UNMODELED'});
+    }
+    itemModifierLimitations.push(
+     {itemId:26,modifier:'Bonded rune properties',status:'UNMODELED'},
+     {itemId:32,modifier:'Movement Speed modifiers applying to Energy Shield Recharge Rate',status:'UNMODELED'});
+   }
+   if(treeJewels.some(row=>row[4]==='TIME_LOST_SAPPHIRE_INFERNALIST')){
+    for(const itemId of [1,4,9]){
+     itemModifierLimitations.push({itemId,modifier:'Increased Effect of Suffixes',status:'UNMODELED'});
+    }
+    for(const itemId of [11,15,16,21,24,25]){
+     itemModifierLimitations.push({itemId,modifier:'Runic Ward properties',status:'PARTIALLY_PARSED'});
+    }
+    itemModifierLimitations.push(
+     {itemId:11,modifier:'Remnant pickup range',status:'UNMODELED'},
+     {itemId:14,modifier:'Headhunter modifier gain on rare kills',status:'UNMODELED'},
+     {itemId:24,modifier:'Bonded rune properties',status:'UNMODELED'});
+   }
    const itemSockets=verifyExtraSockets(prepared.declarations,structure,r.extraSockets,sourceSha256);
    if(structure.omittedOccupiedSlots!==treeJewels.length+itemSockets)invalid();
    return {game:'poe2',sourceSha256,observation,structure,
     ...(treeJewels.length?{treeJewels}:{}),...(r.extraSockets?{extraSockets:r.extraSockets}:{}),
     ...(itemModifierLimitations.length?{itemModifierLimitations}:{}),
-    ...(minion?{minion:{life:minion[0],averageDamage:minion[1],totalDPS:minion[2],speed:minion[3],critChance:minion[4]}}:{}),
+    ...(minion?{minion}:{}),
     declaredActiveStructure:'VERIFIED_NATIVE_ACTIVE_SUBSET',structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
   }catch(e){
    if(e?.message==='INSPECT_CLOSE_UNCONFIRMED'){quarantined=true;throw Error('POB2_ENGINE_QUARANTINED');}

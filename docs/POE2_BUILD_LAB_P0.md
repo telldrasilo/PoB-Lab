@@ -383,8 +383,8 @@ upgrade ranking.
 | Gemling Twister | WIN ×2 | WIN ×2 | WIN ×2 | WIN ×2 | WIN ×2 | Alias latest |
 | Martial Artist Flicker Strike | WIN ×2 partial, prefix effect unmodeled | Absent | Absent | Absent | Absent | Absent |
 | Varashta Navira | WIN ×2 partial, Puppet Master and Bonded effects | Absent | Absent | Absent | Absent | Absent |
-| Oracle Grim Pillars | Blocked ITEM | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | WIN ×2 |
-| Infernalist | Blocked TREE, derived socket allocations | Absent | Absent | WIN ×2 | WIN ×2 | WIN ×2 |
+| Oracle Grim Pillars | WIN ×2 partial, suffix and rune effects | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | WIN ×2 |
+| Infernalist | WIN ×2 partial, suffix, Ward and item effects | Absent | Absent | WIN ×2 | WIN ×2 | WIN ×2 |
 | Deadeye Ice Shot | WIN ×2 | Absent | Absent | Absent | Absent | WIN ×2 |
 
 Gemling day 1 has a different Heart of the Well from the final snapshot.
@@ -400,6 +400,16 @@ It also confirms the equipped gloves' Cadigan's Epiphany rune, their active
 Sapphire and the exact modifiers of both jewels in MAIN. The calculation
 observed Grim Pillars average damage of 84,934.1775 under the saved config.
 The admission applies to this original snapshot digest.
+Oracle's final snapshot
+`0d1ecb72d8baf99d192cf8ffe48e4db21cefe6f72eda997d71ab86ce65e92898`
+retained its 12 tree jewels and glove Sapphire on both fresh imports.
+The helmet and corrupted Voices granted three occupied sockets. The
+Adorned applied its 48% modifier to eligible corrupted rare jewels
+including both radius Sapphires. The readback verified 14 affected nodes
+at one radius and 15 at the other, including all corresponding MAIN
+modifiers. The result exposes unmodeled suffix-effect, Bonded and
+movement-speed lines. The saved Grim Pillars
+scenario returned 1,551 life and 1,052,377.05 average damage.
 Infernalist week 1 passed the same two Windows input forms at original XML
 digest `9d5155db4451c65b5f8b03afd99169b643016386d8e43c1e8823f9e9e0a2e928`.
 The glove Sapphire retained its Shapeshifted condition and life-on-kill
@@ -452,10 +462,23 @@ Against the Darkness applied both damage modifiers to the five occupied
 radius notables, and Heart of the Well retained its original four
 modifiers. The saved Ice Shot calculation observed 1,507 life and
 388,243.9994565496 average damage.
-The final Infernalist snapshot also declares slots for nodes 11184, 26178
-and 62152 outside its paid node list. Its original path remains blocked
-pending separate proof of those sources and its other occupied jewels.
-The installed PoE2 import and remaining special jewels still need acceptance.
+The final Infernalist snapshot
+`64b4561f882282f739c8399ebe30cc5c4dc7a2cbc2be4759d982359e98caf4a0`
+retained all ten tree jewels. Helmet and Voices grants supplied sockets
+11184, 26178 and 62152. From Nothing around Conduit retained nine paid
+disconnected notables. Controlled Metamorphosis retained five, including
+both weapon modes. The calculations verified the two Megalomaniac
+notables, the Spark-specific Prism bonus and all four Time-Lost modifiers
+on 16 common notables. The selected Comet observed 4,046,764.2432974996
+average damage. Twelve limitations cover suffix effects, Runic Ward,
+Headhunter, Remnant pickup and Bonded runes.
+
+The candidate HTTP import route and a separate cold import agreed for
+all 17 original files in 34 Windows engine processes. Thirteen passed
+the scoped calculation without an identified unresolved item modifier.
+Four final snapshots explicitly return partial calculations. The test
+retained source bytes and independently verified the selected native
+structure. Installed plugin acceptance remains a separate gate.
 
 Managed VM CI replay `64c568ba-5f66-4c47-bb12-08496046f7c0` on
 `c2499e7d52a12ae61d9badc7707ac89a859237b4` completed all four tasks with

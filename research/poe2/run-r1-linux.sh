@@ -64,6 +64,28 @@ offline timeout --kill-after=5 60 cc -O2 -shared -fPIC -I"$work/jit/src" "$work/
 cli="$work/jit/src/luajit"
 offline /usr/bin/env "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua/?/init.lua" "LUA_CPATH=$work/modules/?.so" "$cli" -e 'local u=require("lua-utf8");assert(u.len("\195\169x")==2)'
 profile_end runtime-build "$phase_start"
+qualify_archive() {
+  local corpus=457b2320a7602de1f64fcc63c67c0bb930e542bd
+  local archive="$work/build-archive"
+  local fixtures=research/build-encyclopedia/0.5.5-forbidden-rites
+  mkdir -p "$archive/project" "$archive/scratch" "$archive/state" "$archive/corpus" \
+   "$archive/artifact/inspect" "$archive/artifact/jit/src" "$archive/artifact/modules" \
+   "$archive/artifact/home" "$archive/artifact/tmp"
+  fetch "$work/encyclopedia" https://github.com/telldrasilo/PoB-Lab.git "$corpus" objects
+  git -C "$work/encyclopedia" archive "$corpus" "$fixtures/pob" "$fixtures/timeline/pob" | tar -xf - -C "$archive/corpus"
+  git -C "$work/pob" archive "$pob" | tar -xf - -C "$archive/artifact/inspect"
+  git -C "$root" archive "$revision" LICENSE THIRD_PARTY_NOTICES.md package.json docs research/poe2 scripts/lua src \
+   | tar -xf - -C "$archive/project"
+  cp -- "$cli" "$archive/artifact/jit/src/luajit"
+  cp -- "$work/modules/lua-utf8.so" "$archive/artifact/modules/lua-utf8.so"
+  cleanup_allowed=0
+  local rc=0
+  "${baseenv[@]}" timeout --kill-after=5 300 "$node" \
+   "$root/research/poe2/archive-linux-qualification.mjs" "$archive" "$pob" || rc=$?
+  if (( rc == 0 || rc == 1 )); then cleanup_allowed=1; fi
+  (( rc == 0 )) || exit "$rc"
+  rm -rf -- "$archive"
+}
 # The owner-local diagnostic uses the same artifact and sandbox as the enrolled recipe.
 qualify_build_lab() {
   local current_pob=473b801a0c64ab8d735f92077334e49134c4c8c5
@@ -283,6 +305,9 @@ profile_end parallel-isolation "$phase_start"
 phase_start=$SECONDS
 
 rm -rf -- "$work/parallel-reload"
+qualify_archive
+profile_end archive-readonly "$phase_start"
+phase_start=$SECONDS
 qualify_build_lab
 profile_end build-lab-current "$phase_start"
 phase_start=$SECONDS

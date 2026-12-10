@@ -11,6 +11,8 @@ const oracleWeekOneDigest='20763fa42c5a883ccb2692523c9a1f7a4c0a6a2edb1b270fd12ec
 const martialDigest='b41e9b8ba8011254a3fa6044a371ff61838bad49287438efe5f5fdd87ec9436d';
 const deadeyeLatestDigest='4c06c3ad9e6a16e2a4446fe139ad0746b23c15e492d16caafd1072f7b4332f38';
 const varashtaDigest='d8e31782e8efb3dbff6af9c6b97748ffc3555c9e170742f0e93339ab1e82d85b';
+const oracleFinalDigest='0d1ecb72d8baf99d192cf8ffe48e4db21cefe6f72eda997d71ab86ce65e92898';
+const infernalistFinalDigest='64b4561f882282f739c8399ebe30cc5c4dc7a2cbc2be4759d982359e98caf4a0';
 const gloveSocket='Gloves Jewel Socket 1';
 const socketProfiles=new Map([
  [oracleWeekOneDigest,{ascendancy:'Druid1',gloves:[21,20],base:'Sirenscale Gloves',helmet:'Kamasan Tiara',grants:[[11184,23,4,null]]}],
@@ -19,6 +21,10 @@ const socketProfiles=new Map([
  [martialDigest,{ascendancy:'Monk1',gloves:[11,10],base:'Fists of Stone',grants:null}],
  [deadeyeLatestDigest,{ascendancy:'Ranger1',gloves:null,helmet:'Ancestral Tiara',
   grants:[[11184,19,7,null],[26178,3,6,60735],[62152,3,1,60735]]}],
+ [oracleFinalDigest,{ascendancy:'Druid1',gloves:[29,28],base:'Runeforged Sirenscale Gloves',helmet:'Ancestral Tiara',
+  grants:[[11184,20,5,null],[26178,9,10,55190],[62152,9,12,55190]]}],
+ [infernalistFinalDigest,{ascendancy:'Witch1',gloves:null,helmet:'Runemastered Armoured Cap',
+  grants:[[11184,19,1,null],[26178,6,9,32763],[62152,6,4,32763]]}],
 ]);
 const socketProof=profile=>[profile.grants,profile.gloves];
 const unsupported=component=>{throw Object.assign(Error('POB2_NATIVE_STRUCTURE_UNSUPPORTED'),{component:component??'DECLARATION'});};
@@ -233,10 +239,16 @@ function checkedJewelRows(rows){
   const sapphire=row.length===6&&row[2]==='Time-Lost Sapphire'&&row[3]==='RARE'&&row[4]==='TIME_LOST_SAPPHIRE_MARTIAL';
   const varashtaSapphire=row.length===6&&row[2]==='Time-Lost Sapphire'&&row[3]==='RARE'&&row[4]==='TIME_LOST_SAPPHIRE_VARASHTA';
   const fromNothing=row.length===6&&row[2]==='Diamond'&&row[3]==='UNIQUE'&&row[4]==='FROM_NOTHING_VARASHTA';
+  const oracleFinal=row.length===5&&['Sapphire','Diamond'].includes(row[2])&&['RARE','UNIQUE'].includes(row[3])&&row[4]==='ORACLE_FINAL_JEWEL';
+  const oracleRadius=row.length===6&&row[2]==='Time-Lost Sapphire'&&row[3]==='RARE'&&row[4]==='ORACLE_ADORNED_RADIUS';
+  const infernalistFinal=row.length===5&&['Sapphire','Diamond'].includes(row[2])&&['RARE','UNIQUE'].includes(row[3])&&
+   row[4]==='INFERNALIST_FINAL_JEWEL';
+  const infernalistRadius=row.length===6&&((row[2]==='Time-Lost Sapphire'&&row[3]==='RARE'&&row[4]==='TIME_LOST_SAPPHIRE_INFERNALIST')||
+   (row[2]==='Diamond'&&row[3]==='UNIQUE'&&['FROM_NOTHING_INFERNALIST','CONTROLLED_METAMORPHOSIS_INFERNALIST'].includes(row[4])));
   if((!ordinary&&!heart&&!radius&&!scopedMinion&&!unresolvedPrefix&&!darkness&&!finalDarkness&&!voices&&
-   !corruptedSapphire&&!sapphire&&!varashtaSapphire&&!fromNothing)||
+   !corruptedSapphire&&!sapphire&&!varashtaSapphire&&!fromNothing&&!oracleFinal&&!oracleRadius&&!infernalistFinal&&!infernalistRadius)||
     (heart&&++hearts>1)||((radius||darkness||finalDarkness||sapphire)&&++radii>1))mismatch('TREE');
-  if(darkness||finalDarkness||sapphire||varashtaSapphire||fromNothing){
+  if(darkness||finalDarkness||sapphire||varashtaSapphire||fromNothing||oracleRadius||infernalistRadius){
    const affected=row[5];
    if(!Array.isArray(affected)||affected.length<2||affected.length>128||
     affected.some((r,j)=>!Array.isArray(r)||r.length!==3||!Number.isSafeInteger(r[0])||
@@ -304,9 +316,13 @@ export function verifyNativeMinion(observation,metrics,sourceSha256){
   if(metrics!==undefined)mismatch('RECORD');
   return;
  }
- if(observation?.context?.skill?.value!=='Navira, the Last Mirage'||!Array.isArray(metrics)||metrics.length!==5||
-  metrics.some(n=>typeof n!=='number'||!Number.isFinite(n)||n<0)||!(metrics[0]>0))mismatch('RECORD');
- return metrics;
+ const fields=['life','averageDamage','totalDPS','speed','critChance'];
+ const values=Array.isArray(metrics)?metrics:
+  metrics&&typeof metrics==='object'&&Object.keys(metrics).length===fields.length&&fields.every(k=>Object.hasOwn(metrics,k))?
+   fields.map(k=>metrics[k]):null;
+ if(observation?.context?.skill?.value!=='Navira, the Last Mirage'||values?.length!==fields.length||
+  values.some(n=>typeof n!=='number'||!Number.isFinite(n)||n<0)||!(values[0]>0))mismatch('RECORD');
+ return Object.fromEntries(fields.map((key,index)=>[key,values[index]]));
 }
 const deadeyeWeekOneDigest='9116a7fbfff5264e680ef723c6782b4fbea554cce017a3ca0f152cd7f863d706';
 const deadeyeWeekOneRadius=[
@@ -319,6 +335,20 @@ const varashtaSockets=[
  [7960,2,'TIME_LOST_SAPPHIRE_VARASHTA',[8957,14265,27626,31925,33852,38535,62210]],
  [21984,1,'FROM_NOTHING_VARASHTA',[4931,7777,14265,18959,20032,27626,31925,33852,38535]],
  [61419,3,'TIME_LOST_SAPPHIRE_VARASHTA',[14258,29800,50715,61354]],
+];
+const oracleRadiusNodes=new Map([
+ [21984,[[1506,0,'Notable'],[2335,0,'Notable'],[8831,0,'Notable'],[11838,0,'Notable'],[16466,0,'Notable'],
+  [24721,0,'Notable'],[26135,0,'Normal'],[35564,0,'Notable'],[41394,0,'Notable'],[43633,0,'Notable'],
+  [45319,0,'Normal'],[50498,0,'Notable'],[55041,0,'Normal'],[63400,0,'Notable']]],
+ [61834,[5009,17254,20677,24062,25971,26107,28441,32721,42760,43944,49984,51871,56453,60138,61601]
+  .map(id=>[id,0,'Notable'])],
+]);
+const infernalistRadiusNodes=[
+ [21984,8,'TIME_LOST_SAPPHIRE_INFERNALIST',
+  [1506,2335,4810,7782,8831,11838,16466,24721,26563,35564,40399,41394,43633,50498,51934,63400].map(id=>[id,0,'Notable'])],
+ [55190,7,'FROM_NOTHING_INFERNALIST',[1506,8831,11838,16466,24721,41394,43633,50498,63400].map(id=>[id,0,'Notable'])],
+ [61419,5,'CONTROLLED_METAMORPHOSIS_INFERNALIST',[[8483,1],[19125,1],[40345,2],[48699,0],[59387,0]]
+  .map(([id,mode])=>[id,mode,'Notable'])],
 ];
 const martialRadius=[
  [3640,1,'Normal'],[7847,0,'Notable'],[13407,0,'Notable'],[17101,1,'Normal'],[17724,1,'Normal'],
@@ -370,6 +400,22 @@ export function verifyNativeTreeJewels(expected,structure,rows,sourceSha256){
    varashta.some(row=>row[5].some(([id,mode,type])=>!structure.tree.allocatedNodes.some(node=>
     node.nodeId===id&&node.mode===mode&&node.type===type&&!node.free&&!node.granted))))mismatch('TREE');
  }else if(varashta.length)mismatch('TREE');
+ const oracleFinal=treeJewels.filter(row=>row[4]==='ORACLE_FINAL_JEWEL'||row[4]==='ORACLE_ADORNED_RADIUS');
+ if(sourceSha256===oracleFinalDigest){
+  const radii=oracleFinal.filter(row=>row[4]==='ORACLE_ADORNED_RADIUS');
+  if(oracleFinal.length!==12||radii.length!==2||expected.primaryAscendancy!=='Druid1'||expected.weaponSet!==1||
+   radii.some(row=>!isDeepStrictEqual(row[5],oracleRadiusNodes.get(row[0]))||row[5].some(([id,mode,type])=>
+    !structure.tree.allocatedNodes.some(node=>node.nodeId===id&&node.mode===mode&&node.type===type))))mismatch('TREE');
+ }else if(oracleFinal.length)mismatch('TREE');
+ const infernalistFinal=treeJewels.filter(row=>['INFERNALIST_FINAL_JEWEL','TIME_LOST_SAPPHIRE_INFERNALIST',
+  'FROM_NOTHING_INFERNALIST','CONTROLLED_METAMORPHOSIS_INFERNALIST'].includes(row[4]));
+ if(sourceSha256===infernalistFinalDigest){
+  const radii=infernalistFinal.filter(row=>row.length===6);
+  if(infernalistFinal.length!==10||expected.primaryAscendancy!=='Witch1'||expected.weaponSet!==1||
+   !isDeepStrictEqual(radii.map(row=>[row[0],row[1],row[4],row[5]]),infernalistRadiusNodes)||
+   radii.some(row=>row[5].some(([id,mode,type])=>!structure.tree.allocatedNodes.some(node=>
+    node.nodeId===id&&node.mode===mode&&node.type===type&&!node.free&&!node.granted))))mismatch('TREE');
+ }else if(infernalistFinal.length)mismatch('TREE');
  const unmodeled=treeJewels.filter(row=>row[4]==='PREFIX_EFFECT_UNMODELED');
  if(sourceSha256===martialDigest){
   if(unmodeled.length!==1||unmodeled[0][0]!==61419||unmodeled[0][1]!==1)mismatch('TREE');
