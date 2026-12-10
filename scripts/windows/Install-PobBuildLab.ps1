@@ -1,17 +1,22 @@
 #requires -Version 5.1
 # SPDX-License-Identifier: GPL-3.0-only
-# Promote the verified Build Lab host candidate through the installed launcher.
+# Promote one exact PoE 2 host candidate through the installed launcher.
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Apply')][string]$Action='Check',
+    [ValidateSet('Preflight','Check','Apply')][string]$Action='Check',
     [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$Revision,
-    [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]{1,1024}$')][string]$GuestReceiptToken
+    [ValidatePattern('^[A-Za-z0-9_-]{1,1024}$')][string]$GuestReceiptToken,
+    [string]$ArchiveCandidate
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $repo='D:\PoB-Lab-Git'
-$previous='68fa247f92c362bc1220e8de6ec51b3e4e41ff83'
-$source=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$archive=$PSBoundParameters.ContainsKey('ArchiveCandidate')
+if($archive -and $Revision -cne '781191d003ed8d260ea431e6472676da16063792'){throw 'ARCHIVE_HOST_REVISION_REVIEW'}
+$previous=if($archive){'28f81e73b77dc4e10b3b9f4fc0d207365e52857e'}else{'68fa247f92c362bc1220e8de6ec51b3e4e41ff83'}
+$candidate=if($archive){$ArchiveCandidate}else{Join-Path $PSScriptRoot '../..'}
+$source=(Resolve-Path -LiteralPath $candidate).Path
+$profile=if($archive){'POE2_ARCHIVE'}else{'POE2_BUILD_LAB'}
 $state=Join-Path $env:LOCALAPPDATA 'PoB-CI-Host'
 $program=Join-Path $env:LOCALAPPDATA 'McpLaunchers\PoB-Lab-Managed'
 $controller=Join-Path $program 'ManagedPoBLauncher.ps1'
@@ -21,7 +26,10 @@ $node=(Get-Command node.exe -CommandType Application | Select-Object -First 1).S
 $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $utf8=[Text.UTF8Encoding]::new($false,$true)
 $lastUpdate=Join-Path $state 'last-update.json'
-$binding=Join-Path $state 'poe2-build-lab.json'
+$buildLabBinding=Join-Path $state 'poe2-build-lab.json'
+$readOnlyBinding=Join-Path $state 'poe2-readonly.json'
+$binding=if($archive){$readOnlyBinding}else{$buildLabBinding}
+$preservedBinding=if($archive){$buildLabBinding}else{$readOnlyBinding}
 $epoch=Join-Path $state 'ci-admission.epoch'
 $guard=Join-Path $state 'managed-no-hooks'
 . (Join-Path $PSScriptRoot 'DiagnosticsMigration.ps1')
@@ -47,7 +55,7 @@ function Run([string]$Exe,[string[]]$Arguments,[int]$Timeout=60){
         if(-not [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($out,$err),5000) -or
             $out.Result.Length -gt 4194304 -or $err.Result.Length -gt 4194304){throw 'BUILD_LAB_OUTPUT_UNVERIFIED'}
         if($process.ExitCode -ne 0){
-            if($err.Result.Trim() -cmatch '^\{"result":"POE2_BUILD_LAB_SSH_UNVERIFIED","phase":"[A-Z_]+","code":"[A-Z0-9_]+"\}$'){
+            if($err.Result.Trim() -cmatch '^\{"result":"POE2_(BUILD_LAB|ARCHIVE)_SSH_UNVERIFIED","phase":"[A-Z_]+","code":"[A-Z0-9_]+"\}$'){
                 [Console]::Error.WriteLine($err.Result.Trim())
             }
             throw 'BUILD_LAB_COMMAND_FAILED'
@@ -85,6 +93,7 @@ Assert-Private $guard $true
 if(@(Get-ChildItem -LiteralPath $guard -Force).Count){throw 'BUILD_LAB_HOOKS_REVIEW'}
 Assert-Ordinary $program $true
 Assert-Ordinary $controller
+Assert-Ordinary $source $true
 AssertHead $source $Revision
 AssertHead $repo $previous
 $null=Git $source @('merge-base','--is-ancestor',$previous,$Revision)
@@ -98,19 +107,37 @@ $allowed=@(
     'scripts/ci/check-poe2-build-lab-transport.mjs','scripts/lib/tunnel-tool-catalog.ps1','scripts/test-tunnel-tool-catalog.ps1',
     'scripts/windows/Install-PobBuildLab.ps1','src/poe2-readonly-startup.mjs','src/server.mjs','tests/poe2-import-routing.test.mjs'
 )
+if($archive){
+    $allowed=@(
+        'research/poe2/import-adapter.mjs','research/poe2/native-declarations.mjs','research/poe2/native-declarations.test.mjs',
+        'research/poe2/windows-readonly-transport.mjs','scripts/ci/check-poe2-archive-transport.mjs',
+        'src/poe2-readonly-startup.mjs','src/server.mjs'
+    )
+    Assert-Private $preservedBinding
+}
 if($changed.Count -ne $allowed.Count -or @($changed | Where-Object {
     $_ -cnotmatch '^[AM]\t(.+)$' -or $Matches[1] -cnotin $allowed
  }).Count -ne 0 -or (Git $source @('ls-tree','-r',$Revision)) -match '(?m)^(120000|160000) |\t.+/(\.gitattributes|\.gitmodules)$'){
     throw 'BUILD_LAB_PACKAGE_REVIEW'
 }
 if((File-Hash $binding) -cne 'ABSENT'){throw 'BUILD_LAB_BINDING_EXISTS'}
-$checkTransport=Join-Path $source 'scripts/ci/check-poe2-build-lab-transport.mjs'
-$result=(Run $node @($checkTransport,$GuestReceiptToken) 1800) | ConvertFrom-Json
-if($result.result -cne 'POE2_BUILD_LAB_SSH_REIMPORT_PASS'){throw 'BUILD_LAB_TRANSPORT_UNVERIFIED'}
-if($Action -ceq 'Check'){
-    [ordered]@{result=$result.result;hostRevision=$Revision;base=$result.base;full=$result.full} | ConvertTo-Json -Depth 5 -Compress
+if($Action -eq 'Preflight'){
+    [ordered]@{result=($profile+'_HOST_PREFLIGHT');installedRevision=$previous;hostRevision=$Revision} | ConvertTo-Json -Compress
     return
 }
+if(-not $GuestReceiptToken){throw 'POE2_GUEST_RECEIPT_REQUIRED'}
+$transportScript=if($archive){'scripts/ci/check-poe2-archive-transport.mjs'}else{'scripts/ci/check-poe2-build-lab-transport.mjs'}
+$checkTransport=Join-Path $source $transportScript
+$result=(Run $node @($checkTransport,$GuestReceiptToken) 1800) | ConvertFrom-Json
+if($result.result -cne ($profile+'_SSH_REIMPORT_PASS')){throw 'BUILD_LAB_TRANSPORT_UNVERIFIED'}
+if($Action -eq 'Check'){
+    $checked=[ordered]@{result=$result.result;hostRevision=$Revision}
+    if($archive){$checked['snapshots']=$result.results}
+    else{$checked['base']=$result.base;$checked['full']=$result.full}
+    $checked | ConvertTo-Json -Depth 5 -Compress
+    return
+}
+if($Action -ne 'Apply'){throw 'POE2_HOST_ACTION_REVIEW'}
 
 $programMutex=[Threading.Mutex]::new($false,('Local\PoB-Lab-Managed-'+$sid+'-Program'))
 $lifecycleMutex=[Threading.Mutex]::new($false,('Local\PoB-Lab-Managed-'+$sid+'-Lifecycle'))
@@ -118,7 +145,7 @@ $programHeld=$false;$lifecycleHeld=$false;$stopped=$false;$restore=$false;$bindi
 $sentinelHash='ABSENT';$updateHash='ABSENT';$updateBytes=$null
 $protected=@($controller,(Join-Path $program 'ManagedUpdate.ps1'),(Join-Path $program 'PoBWorkerJob.cs'),
     (Join-Path $repo 'workspace/secrets/pob-ci-host.json'),(Join-Path $repo 'workspace/secrets/mcp-authorization.txt'),
-    (Join-Path $state 'vm-ci.json'),(Join-Path $state 'poe2-readonly.json'),(Join-Path $state 'managed-lifecycle.enabled'))
+    (Join-Path $state 'vm-ci.json'),$preservedBinding,(Join-Path $state 'managed-lifecycle.enabled'))
 $baseline=@{}
 function LockLifecycle{
     try{$script:lifecycleHeld=$lifecycleMutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$script:lifecycleHeld=$true}
@@ -131,12 +158,17 @@ function AssertStopped{
     if((Controller 'Status') -cne 'STOPPED' -or (Test-Path -LiteralPath $epoch)){throw 'BUILD_LAB_STOP_UNVERIFIED'}
     CheckIdle
 }
-function AssertActivatedCatalog{
+function AssertActivatedCatalog([switch]$RequireArchive){
     $token=$utf8.GetString((Read-Bytes (Join-Path $repo 'workspace/secrets/mcp-authorization.txt') 4096)).TrimStart([char]0xFEFF).Trim()
     if($token -cnotmatch '^Bearer [A-Za-z0-9_-]{32,}$'){throw 'BUILD_LAB_TOKEN_REVIEW'}
     $reply=Invoke-RestMethod -Uri 'http://127.0.0.1:8765/mcp' -Method Post -ContentType 'application/json' -Headers @{Authorization=$token} -Body '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' -TimeoutSec 10 -MaximumRedirection 0
     . (Join-Path $source 'scripts/lib/tunnel-tool-catalog.ps1')
     $null=Assert-PobTunnelToolCatalog -Names @($reply.result.tools | ForEach-Object {$_.name}) -EnableExperiments -EnableImports -EnableLocalCi -EnablePoe2BuildLab
+    if($RequireArchive){
+        $import=@($reply.result.tools | Where-Object name -ceq 'pob_import_build')[0]
+        if(($import.inputSchema.properties.game.enum -join ',') -cne 'poe1,poe2' -or
+           'game' -cin $import.inputSchema.required){throw 'ARCHIVE_HOST_CATALOG_UNVERIFIED'}
+    }
 }
 function AssertProtected{
     foreach($path in $protected){if((File-Hash $path) -cne $baseline[$path]){throw 'BUILD_LAB_PROTECTED_CHANGED'}}
@@ -188,7 +220,8 @@ try{
     }
     $attempt=[Guid]::NewGuid().ToString('N')
     $started=[DateTime]::UtcNow.ToString('o')
-    $journal=Join-Path $state ('build-lab-install-'+$attempt)
+    $journalPrefix=if($archive){'archive-install-'}else{'build-lab-install-'}
+    $journal=Join-Path $state ($journalPrefix+$attempt)
     New-Item -ItemType Directory -Path $journal | Out-Null
     Assert-Private $journal $true
     if($updateBytes){Write-Bytes (Join-Path $journal 'last-update.before.json') $updateBytes}
@@ -211,11 +244,13 @@ try{
     $stopped=$false
     $ready=Controller 'Start'
     if($ready -cne 'TRANSPORT_STARTED'){throw 'BUILD_LAB_RESTART_UNVERIFIED'}
-    AssertActivatedCatalog
-    if((Run $node @($checkTransport,$GuestReceiptToken,'--probe-only') 160) -cne 'POE2_BUILD_LAB_SSH_PROBE_PASS'){
+    AssertActivatedCatalog -RequireArchive:$archive
+    if((Run $node @($checkTransport,$GuestReceiptToken,'--probe-only') 160) -cne ($profile+'_SSH_PROBE_PASS')){
         throw 'BUILD_LAB_TRANSPORT_UNVERIFIED'
     }
     AssertHead $repo $Revision
+    CheckPrivateBinding
+    if((File-Hash $binding) -cne $bindingHash){throw 'BUILD_LAB_BINDING_CHANGED'}
     AssertProtected
     Write-Bytes (Join-Path $journal 'outcome.json') (Json-Bytes @{state='VERIFIED_RUNNING';revision=$Revision})
     $restore=$false
@@ -244,6 +279,7 @@ try{
             $stopped=$false
             $oldReady=Controller 'Start'
             if($oldReady -cne 'TRANSPORT_STARTED'){throw 'BUILD_LAB_PREVIOUS_RESTART_UNVERIFIED'}
+            if($archive){AssertActivatedCatalog}
             Write-Bytes (Join-Path $journal 'outcome.json') (Json-Bytes @{state='ROLLED_BACK_RUNNING';revision=$previous})
             $restore=$false
         }catch{
@@ -266,4 +302,4 @@ try{
     }
 }
 AssertHead $repo $Revision
-[ordered]@{result='POE2_BUILD_LAB_HOST_RESTARTED';revision=$Revision;state=$ready;attempt=$attempt} | ConvertTo-Json -Compress
+[ordered]@{result=($profile+'_HOST_RESTARTED');revision=$Revision;state=$ready;attempt=$attempt} | ConvertTo-Json -Compress
