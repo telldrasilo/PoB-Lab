@@ -292,7 +292,12 @@ same command succeeded with both mount directories created in advance.
 `452f0c27bfada6c7b5cabf0a79de149b3e15ab9a` creates them before packing the
 artifact. The bind, the private tmpfs mounts and failure semantics stay
 the same. Managed replay `9be65493-67f3-4e61-a131-e947fdfe1106` targets
-that exact revision.
+that exact revision. Windows job `7a397bf9-0416-41e7-b1f5-cae36a40fb95`
+passed with a verified stage receipt. The Linux lane returns
+`WAITING_FOR_SUPERVISOR` after the existing SSH probes succeed, so the
+campaign, endgame and R1 jobs are still waiting. This is separate from
+the original R1 failure. The existing guest refused `diagnostics-v1`
+with exit 64.
 
 ### Plannable availability and the first card
 
@@ -360,7 +365,7 @@ upgrade ranking.
 | Varashta Navira | Blocked R2_ITEM_IDENTITY | Absent | Absent | Absent | Absent | Absent |
 | Oracle Grim Pillars | Blocked ITEM | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | Blocked ITEM |
 | Infernalist | Blocked TREE | Absent | Absent | WIN ×2 | WIN ×2 | Blocked ITEM |
-| Deadeye Ice Shot | Blocked TREE | Absent | Absent | Absent | Absent | Blocked native TREE |
+| Deadeye Ice Shot | Blocked TREE, saved jewels in unallocated sockets | Absent | Absent | Absent | Absent | WIN ×2 |
 
 Gemling day 1 has a different Heart of the Well from the final snapshot.
 Its four source lines map to six native modifiers. The verification
@@ -371,4 +376,11 @@ Its two nested Sapphire minion modifiers are verified in the native
 modifier database. No claim is made about their uptime or contribution
 to the active player skill. Hour 12 imports Essence Drain; the saved
 TotalDPS field evaluates to zero and is insufficient to rank the build.
+Deadeye week 1 preserves Point Blank and its alternative Far Shot in the
+pinned choice graph. The selected Point Blank state passes native readback.
+Its Heart of the Well preserves the two-percent mana-on-kill tag. Against
+the Darkness supplies two radius callbacks for 13 allocated non-attribute
+small or notable nodes. The MAIN modifier database retains the weapon-set-1
+condition on the affected weapon-set node. Both native imports used the
+original XML digest `9116a7fbfff5264e680ef723c6782b4fbea554cce017a3ca0f152cd7f863d706`.
 The installed PoE2 import and remaining special jewels still need acceptance.

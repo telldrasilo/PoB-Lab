@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {deflateSync} from 'node:zlib';
-import {decodeNativeDeclarations,verifyNativeDeclarations,readNativeIdentityRecord} from './native-declarations.mjs';
+import {decodeNativeDeclarations,verifyNativeDeclarations,readNativeIdentityRecord,verifyNativeTreeJewels} from './native-declarations.mjs';
 import {makeNativeNegative} from './native-negative-fixtures.mjs';
 import {verifyInventory} from './structure-result.mjs';
 const xml='<PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1" ascendancyInternalId="" secondaryAscendClassId="0" nodes="54447,4739"><WeaponSet2 nodes="4739"/><Sockets/><Overrides><AttributeOverride strNodes="" dexNodes="" intNodes=""/></Overrides></Spec></Tree><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="nil"><Gem skillId="SparkPlayer" gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark" level="2" quality="0" enabled="true"/></Skill></SkillSet></Skills><Items activeItemSet="1" useSecondWeaponSet="false"><Item id="1">synthetic item</Item><Item id="2">synthetic unequipped item</Item><ItemSet id="1" useSecondWeaponSet="false"><Slot name="Amulet" itemId="1"/><Slot name="Ring 1" itemId="0"/></ItemSet></Items></PathOfBuilding2>';
@@ -194,6 +194,36 @@ test('bounded Heart identity is distinct from ordinary and all other unique jewe
   [heart,[55556,3,'Diamond','UNIQUE','HEART_OF_THE_WELL']],
   [[55555,2,'Sapphire','MAGIC','HEART_OF_THE_WELL']]
  ])assert.throws(()=>readNativeIdentityRecord(wire(rows)),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+});
+
+test('the Deadeye radius proof retains both node types and their weapon modes',()=>{
+ const marker='POB2_DECLARATIONS_V1\t';
+ const row=[32763,2,'Time-Lost Diamond','UNIQUE','AGAINST_THE_DARKNESS_SMALL',[[4739,1,'Normal'],[54447,0,'Notable']]];
+ const wire=rows=>marker+JSON.stringify([native.inventory,native.groups,[1,[1],[1]],[],rows]);
+ assert.deepEqual(readNativeIdentityRecord(wire([row])).treeJewels,[row]);
+ for(const affected of [[[4739,1,'Normal']],[[4739,3,'Normal'],[54447,0,'Notable']],
+  [[54447,0,'Notable'],[4739,1,'Normal']],[[4739,1,'Normal'],[4739,0,'Notable']],
+  [[4739,1,'Normal'],[54447,0,'Keystone']]]){
+  assert.throws(()=>readNativeIdentityRecord(wire([[...row.slice(0,5),affected]])),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ }
+ const allocatedNodes=[
+  {nodeId:4739,mode:1,type:'Normal',free:false,granted:false},
+  {nodeId:32763,mode:0,type:'Socket',free:false,granted:false},
+  {nodeId:54447,mode:0,type:'Notable',free:false,granted:false},
+ ];
+ const layout={tree:{allocatedNodes}};
+ const expected={primaryAscendancy:'Ranger1',inventory:[2],treeJewels:[[32763,2]]};
+ assert.deepEqual(verifyNativeTreeJewels(expected,layout,[row]),[row]);
+ const historicalDigest='9116a7fbfff5264e680ef723c6782b4fbea554cce017a3ca0f152cd7f863d706';
+ const truncated=[32763,1,...row.slice(2)];
+ assert.throws(()=>verifyNativeTreeJewels({...expected,inventory:[1],treeJewels:[[32763,1]]},layout,
+  [truncated],historicalDigest),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ assert.throws(()=>verifyNativeTreeJewels({...expected,primaryAscendancy:'Mercenary3'},layout,[row]),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ for(const change of [n=>n.mode=2,n=>n.type='Notable',n=>n.granted=true]){
+  const bad=structuredClone(layout);
+  change(bad.tree.allocatedNodes[0]);
+  assert.throws(()=>verifyNativeTreeJewels(expected,bad,[row]),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ }
 });
 
 test('single radius jewel proof requires bounded sorted allocated common notables and exact numeric rolls',()=>{
