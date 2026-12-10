@@ -1,9 +1,11 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-only
-# Root operator installation of the qualified, PoE2 Build Lab-only release.
+# Root operator installation of one qualified PoE2 release.
 set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 umask 022
+archive=0
+if [[ $# == 5 && $1 == --archive ]]; then archive=1; shift; fi
 [[ $# == 4 && $EUID == 0 && ${SUDO_USER:-} == pobadmin ]] || exit 64
 stage=$1
 runtime_digest=$2
@@ -16,18 +18,52 @@ install_root=/opt/pob-lab-poe2
 state_root=/var/lib/pob-lab-poe2/build-lab
 guest_home=$state_root/home
 configuration=/etc/pob-lab-poe2/build-lab-runtime.json
-entry=$install_root/build-lab-controller/research/poe2/ssh-build-lab-entry.sh
+controller=$install_root/build-lab-controller
+entry_file=ssh-build-lab-entry.sh
+stage_name=pob-build-lab-release
+temporary_name=.build-lab-enrollment
+key_name=pob2-build-lab-host
+probe_command=probe-build-lab-v1
+probe_marker=POB2_BUILD_LAB_CONFIG_V1
+receipt=POE2_BUILD_LAB_GUEST_INSTALLED
+category=POE2_BUILD_LAB
+if (( archive )); then
+  revision=392f2e02c518470d4c006a8a9a98ba7c02683189
+  code_digest=7594d69146099e98d81350ddfe9da5c6f82943f25ae1761ba5a9b2c672642ff5
+  account=pobreadonly
+  state_root=/var/lib/pob-lab-poe2
+  guest_home=$state_root/readonly-home
+  configuration=/etc/pob-lab-poe2/runtime.json
+  controller=$install_root/controller
+  entry_file=ssh-readonly-entry.sh
+  stage_name=pob-archive-release
+  temporary_name=.archive-enrollment
+  key_name=pob2-readonly-host
+  probe_command=probe-v1
+  probe_marker=POB2_READONLY_CONFIG_V1
+  receipt=POE2_ARCHIVE_GUEST_INSTALLED
+  category=POE2_ARCHIVE
+fi
+entry=$controller/research/poe2/$entry_file
+forced_command=$entry
+probe_argv=("$entry")
+if (( archive )); then
+  # This pinned entry is a 0644 source file. Use the fixed interpreter
+  # without changing the reviewed project tree or its executable inventory.
+  forced_command="/bin/bash $entry"
+  probe_argv=(/bin/bash "$entry")
+fi
 release=$install_root/releases/$revision
 artifact=$install_root/artifacts/$runtime_digest
 [[ $runtime_digest =~ ^[a-f0-9]{64}$ && $public_key =~ ^ssh-ed25519\ [a-zA-Z0-9+/]{68}$ &&
    $ssh_client =~ ^172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3}$ ]] || exit 65
 /usr/bin/node -e 'const [major,minor]=process.versions.node.split(".").map(Number);if(major<22||(major===22&&minor<13))process.exit(65)'
 
-fail() { printf 'POE2_BUILD_LAB_ENROLLMENT_%s\n' "$1" >&2; exit 1; }
+fail() { printf '%s_ENROLLMENT_%s\n' "$category" "$1" >&2; exit 1; }
 admin_home=$(getent passwd pobadmin | cut -d: -f6)
 [[ $(realpath -e -- "$stage") == "$stage" &&
    $(dirname -- "$(dirname -- "$stage")") == "$admin_home" &&
-   $(basename -- "$(dirname -- "$stage")") =~ ^pob-build-lab-release\.[a-zA-Z0-9]{8}$ &&
+   $(basename -- "$(dirname -- "$stage")") =~ ^$stage_name\.[a-zA-Z0-9]{8}$ &&
    $(basename -- "$stage") == candidate ]] || fail STAGING_PATH
 admin_uid=$(id -u pobadmin)
 for dir in "$(dirname -- "$stage")" "$stage" "$stage/artifact" "$stage/project"; do
@@ -77,9 +113,9 @@ for dir in "$state_root/scratch" "$state_root/state"; do
 done
 [[ ! -e $state_root/state/active && ! -L $state_root/state/active ]] || fail ACTIVE_SCOPE
 
-scratch=$(mktemp -d "$install_root/.build-lab-enrollment.XXXXXXXX")
+scratch=$(mktemp -d "$install_root/$temporary_name.XXXXXXXX")
 cleanup() {
-  if [[ $scratch == "$install_root"/.build-lab-enrollment.* &&
+  if [[ $scratch == "$install_root/$temporary_name".* &&
         -d $scratch && ! -L $scratch && $(realpath -e -- "$scratch") == "$scratch" &&
         $(stat -c %u -- "$scratch") == 0 ]]; then
     rm -rf --one-file-system -- "$scratch"
@@ -144,7 +180,6 @@ root_directory "$artifact"
 verify_project "$release"
 # Unprivileged snapshots are isolated with a private HOME and state.
 inspect "$release" "$artifact" || fail INSTALLED_DIGEST
-controller=$install_root/build-lab-controller
 if [[ ! -e $controller && ! -L $controller ]]; then
   cp -R --no-preserve=mode,ownership,timestamps -- "$release" "$scratch/controller"
   mv -T -- "$scratch/controller" "$controller"
@@ -155,14 +190,14 @@ inspect "$controller" "$artifact" || fail CONTROLLER_DIGEST
 
 # Match secure defaults and never replace any other key or config.
 authorize_file() {
-  local file=$1 payload=$2
+  local file=$1 payload=$2 phase=${3:-publish}
   if [[ -e $file || -L $file ]]; then
     [[ -f $file && ! -L $file && $(stat -c '%u:%h:%a' -- "$file") == 0:1:644 ]] ||
       fail PREVIOUS_BINDING
     cmp -s -- "$payload" "$file" || fail PREVIOUS_BINDING
-  else
+  elif [[ $phase == publish ]]; then
     local temporary
-    temporary=$(mktemp "$(dirname -- "$file")/.pob-build-lab-admit.XXXXXXXX")
+    temporary=$(mktemp "$(dirname -- "$file")/.$key_name-admit.XXXXXXXX")
     install -m 0644 -- "$payload" "$temporary"
     ln -T -- "$temporary" "$file" || fail BINDING_COLLISION
     unlink -- "$temporary"
@@ -170,12 +205,22 @@ authorize_file() {
 }
 printf '{"version":1,"projectRevision":"%s","codeDigest":"%s","runtimeDigest":"%s"}\n' \
   "$revision" "$code_digest" "$runtime_digest" > "$scratch/manifest"
-printf 'restrict,command="%s" %s pob2-build-lab-host\n' "$entry" "$public_key" > "$scratch/authorized_keys"
+printf 'restrict,command="%s" %s %s\n' "$forced_command" "$public_key" "$key_name" > "$scratch/authorized_keys"
 printf '%s\n' "$public_key" > "$scratch/key.pub"
 ssh-keygen -lf "$scratch/key.pub" >/dev/null || fail PUBLIC_KEY
+authorize_file "$configuration" "$scratch/manifest" check
+authorize_file "$guest_home/.ssh/authorized_keys" "$scratch/authorized_keys" check
+if (( archive )); then
+  existing_key=$state_root/build-lab/home/.ssh/authorized_keys
+  if [[ -e $existing_key || -L $existing_key ]]; then
+    [[ -f $existing_key && ! -L $existing_key && $(stat -c '%u:%h:%a' -- "$existing_key") == 0:1:644 ]] ||
+      fail PEER_BINDING
+    if grep -Fq -- " $public_key " "$existing_key"; then fail DUPLICATE_KEY; fi
+  fi
+fi
 authorize_file "$configuration" "$scratch/manifest"
-probe=$(/usr/sbin/runuser -u "$account" -- /usr/bin/env -i SSH_ORIGINAL_COMMAND=probe-build-lab-v1 "$entry")
-[[ $probe == "POB2_BUILD_LAB_CONFIG_V1 $revision $code_digest $runtime_digest" ]] || fail LOCAL_PROBE
+probe=$(/usr/sbin/runuser -u "$account" -- /usr/bin/env -i "SSH_ORIGINAL_COMMAND=$probe_command" "${probe_argv[@]}")
+[[ $probe == "$probe_marker $revision $code_digest $runtime_digest" ]] || fail LOCAL_PROBE
 authorize_file "$guest_home/.ssh/authorized_keys" "$scratch/authorized_keys"
-printf '{"result":"POE2_BUILD_LAB_GUEST_INSTALLED","projectRevision":"%s","codeDigest":"%s","runtimeDigest":"%s"}\n' \
-  "$revision" "$code_digest" "$runtime_digest"
+printf '{"result":"%s","projectRevision":"%s","codeDigest":"%s","runtimeDigest":"%s"}\n' \
+  "$receipt" "$revision" "$code_digest" "$runtime_digest"
