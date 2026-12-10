@@ -54,6 +54,7 @@ export function createPoe2ImportAdapter({inspect}={}){
     }
     itemModifierLimitations.push(
      {itemId:26,modifier:'Bonded rune properties',status:'UNMODELED'},
+     {itemId:30,modifier:'Bonded: Command Skill cooldown recovery',status:'UNMODELED'},
      {itemId:32,modifier:'Movement Speed modifiers applying to Energy Shield Recharge Rate',status:'UNMODELED'});
    }
    if(treeJewels.some(row=>row[4]==='TIME_LOST_SAPPHIRE_INFERNALIST')){
