@@ -67,6 +67,10 @@ test('release codes only after separate reimports of each exact candidate', asyn
   assert.equal(result.status, 'REIMPORT_VERIFIED_FIXED_SCOPE');
   assert.deepEqual(runner.seen.map(r => [r.trial, r.index]), [['1', undefined], ['2', 1], ['2', 2], ['2', 3]]);
   for (const [i, candidate] of result.candidates.entries()) {
+    assert.deepEqual(candidate.required, plan.candidates[i].required);
+    assert.deepEqual(candidate.groups, plan.candidates[i].groups);
+    assert.equal(candidate.preparation, plan.candidates[i].preparation);
+    assert.equal(candidate.fallback, plan.candidates[i].fallback);
     const restored = inflateSync(Buffer.from(candidate.artifact.code, 'base64url'));
     assert.equal(restored.toString('utf8'), xml(i));
     assert.equal(createHash('sha256').update(restored).digest('hex'), candidate.artifact.id);

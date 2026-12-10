@@ -128,7 +128,8 @@ export function createBuildLabService({ runIsolatedTrial } = {}) {
         return {
           status: 'REIMPORT_VERIFIED_FIXED_SCOPE', briefId: plan.briefId, ...report,
           candidates: report.candidates.map((candidate, i) => ({
-            ...candidate, artifact: { kind: 'poe2-pob-code', id: candidate.sha256, code: codes[i] },
+            ...plan.candidates[i], ...candidate,
+            artifact: { kind: 'poe2-pob-code', id: candidate.sha256, code: codes[i] },
           })),
         };
       } catch (error) {
