@@ -14,8 +14,11 @@ export function readNativeProjection(prepared,declarations,sourceSha256,source,k
   const native=readNativeIdentityRecord(source,kind);
   const declaredActiveStructure=verifyNativeDeclarations(declarations,observation,structure,native,sourceSha256);
   const inventory=verifyInventory(readInventoryRecord(source,kind),declarations.inventory,structure,native.treeJewels??[]);
+  if(native.oracleSockets&&!inventory.some(item=>item.itemId===native.oracleSockets[4]&&
+   item.base==='Sapphire'&&item.rarity==='RARE'&&item.type==='Jewel'))throw Error('R2_ITEM_READBACK');
   return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,
    attributeChoices:native.attributeChoices,declaredActiveStructure,
+   ...(native.oracleSockets?{oracleSockets:native.oracleSockets}:{}),
    ...(fixedGemling?{fixedMainSkillProof:readFixedMainSkillProof(source)}:{}),
    ...(native.treeJewels?{treeJewels:native.treeJewels,treeJewelVerification:
      native.treeJewels.some(row=>row[4]==='TIME_LOST_EMERALD_VERY_LARGE')?'SINGLE_TIME_LOST_EMERALD_NUMERIC':

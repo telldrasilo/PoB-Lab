@@ -586,7 +586,84 @@ local function scopedMinionJewel(item,env)
   assert(next(active)==nil,"R2_ITEM_MOD_PARSE")
   return true
 end
-function M.treeJewels(b)
+local function verifyActiveJewelMods(item,env,expectedCount)
+  assert(item and item.type=="Jewel" and item.baseName=="Sapphire" and item.rarity=="RARE"
+    and not item.corrupted and not item.mirrored and not item.sanctified and not item.jewelRadiusIndex
+    and type(item.modList)=="table" and #item.modList==expectedCount,"R2_ITEM_IDENTITY")
+  local source=item.modList[1].source
+  assert(type(source)=="string","R2_ITEM_MOD_PARSE")
+  local function fixedTag(mod)
+    return #mod==0 or (#mod==1 and type(mod[1])=="table" and mod[1].type=="Global"
+      and next(mod[1])=="type" and next(mod[1],"type")==nil)
+  end
+  local checked={}
+  for _,mod in ipairs(item.modList) do
+    assert(mod.source==source and mod.type=="INC" and type(mod.value)=="number"
+      and mod.value==mod.value and math.abs(mod.value)<math.huge,"R2_ITEM_MOD_PARSE")
+    assert(fixedTag(mod),"R2_ITEM_MOD_PARSE")
+    local matched=0
+    for _,active in ipairs(env.player.modDB.mods[mod.name] or {}) do
+      if active.source==source and active.type==mod.type and active.value==mod.value and active.flags==mod.flags
+          and active.keywordFlags==mod.keywordFlags and #active==#mod and fixedTag(active) then
+        assert(not checked[active],"R2_ITEM_MOD_PARSE")
+        checked[active]=true
+        matched=matched+1
+      end
+    end
+    assert(matched==1,"R2_ITEM_MOD_PARSE")
+  end
+  for _,mods in pairs(env.player.modDB.mods) do
+    for _,active in ipairs(mods) do
+      if active.source==source then assert(checked[active],"R2_ITEM_MOD_PARSE") end
+    end
+  end
+end
+-- Native active proof for the exact Oracle source allowed by the host.
+-- The paid passive list excludes the helmet-granted socket.
+local function oracleSockets(b)
+  local tab,spec,env=b.itemsTab,b.spec,b.calcsTab.mainEnv
+  local slot=tab.slots["Gloves Jewel Socket 1"]
+  if not slot or not slot.selItemId or slot.selItemId==0 then return nil end
+  local helmet,gloves=env.player.itemList.Helmet,env.player.itemList.Gloves
+  local jewel=env.player.itemList[slot.slotName]
+  local node=spec.allocNodes[11184]
+  local treeJewel=env.player.itemList["Jewel 11184"]
+  local set=tab.activeItemSet
+  assert(slot.slotName=="Gloves Jewel Socket 1" and slot.slotNum==1
+    and slot.parentSlot==tab.slots.Gloves and not slot.inactive and slot.selItemId==20
+    and set==tab.itemSets[tab.activeItemSetId] and set[slot.slotName].selItemId==20
+    and set.Gloves.selItemId==21 and set.Helmet.selItemId==23
+    and gloves and gloves==tab.items[21] and gloves.baseName=="Sirenscale Gloves"
+    and gloves.jewelSocketCount==1 and gloves.socketedJewelEffectModifier==1
+    and gloves.runes and gloves.runes[1]=="Cadigan's Epiphany"
+    and jewel and jewel==tab.items[20] and tab:IsItemValidForSlot(jewel,slot.slotName),"R2_ITEM_SLOT")
+  assert(node and node.alloc and node.sinister and node.isGrantedPassive and node.isFreeAllocate~=nil
+    and env.allocNodes[11184]==node and treeJewel and treeJewel==tab.items[4]
+    and helmet and helmet==tab.items[23] and helmet.baseName=="Kamasan Tiara","R2_ITEM_SLOT")
+  local grants=0
+  for _,mod in ipairs(helmet.modList or {}) do
+    if mod.name=="GrantedPassive" then
+      local resolved=spec:ResolveGrantedPassiveNodes(mod.value)
+      assert(mod.type=="LIST" and mod.value=="zarokh's gift" and mod.flags==0 and mod.keywordFlags==0
+        and #mod==0 and #resolved==1 and resolved[1].id==11184,"R2_ITEM_MOD_PARSE")
+      local activeGrants=0
+      for _,active in ipairs(env.player.modDB.mods.GrantedPassive or {}) do
+        if active.source==mod.source then
+          assert(active.type==mod.type and active.value==mod.value and active.sourceSlot=="Helmet"
+            and active.flags==0 and active.keywordFlags==0 and #active==0,"R2_ITEM_MOD_PARSE")
+          activeGrants=activeGrants+1
+        end
+      end
+      assert(activeGrants==1,"R2_ITEM_MOD_PARSE")
+      grants=grants+1
+    end
+  end
+  assert(grants==1,"R2_ITEM_MOD_PARSE")
+  verifyActiveJewelMods(treeJewel,env,4)
+  verifyActiveJewelMods(jewel,env,5)
+  return {11184,23,4,21,20}
+end
+function M.treeJewels(b,oracle)
   local spec,tab=b.spec,b.itemsTab
   local env=b.calcsTab.mainEnv
   local rows,seen,used=array(),{},{}
@@ -599,12 +676,13 @@ function M.treeJewels(b)
       local baseNode=spec.tree.nodes[nodeId]
       local slot=tab.sockets[nodeId]
       local item=tab.items[itemId]
+      local grantedOracle=oracle and nodeId==oracle[1] and itemId==oracle[3]
       assert(#rows<64 and integer(nodeId,1,2147483647) and integer(itemId,1,2147483647)
         and not used[itemId] and node and baseNode and node==spec.nodes[nodeId]
         and node.alloc and node.type=="Socket" and baseNode.type=="Socket"
         and (node.allocMode or 0)==0 and not node.ascendancyName
         and not (node.expansionJewel and node.expansionJewel.parent) and not node.containJewelSocket and not node.charmSocket
-        and not node.sinister and not node.isGrantedPassive and node.isFreeAllocate==nil
+        and (grantedOracle or (not node.sinister and not node.isGrantedPassive and node.isFreeAllocate==nil))
         and not node.conqueredBy and active[nodeId] and slot and not slot.inactive
         and slot.nodeId==nodeId and slot.slotName=="Jewel "..nodeId and tab.slots[slot.slotName]==slot
         and slot.selItemId==itemId,"R2_ITEM_SLOT")
@@ -736,8 +814,13 @@ function M.nativeIdentity(b)
   local result={inventory,groups,{#tree.specList,
     catalog(skills.skillSetOrderList,skills.skillSets,skills.activeSkillSetId,activeSkills),
     catalog(items.itemSetOrderList,items.itemSets,items.activeItemSetId,items.activeItemSet)},M.attributeChoices(b)}
-  local jewels=M.treeJewels(b)
+  local extra=oracleSockets(b)
+  local jewels=M.treeJewels(b,extra)
   if #jewels>0 then result[5]=jewels end
+  if extra then
+    assert(#jewels>0,"R2_ITEM_SLOT")
+    result[6]=extra
+  end
   return result
 end
 function M.encode(snapshot)

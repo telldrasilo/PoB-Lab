@@ -382,7 +382,7 @@ upgrade ranking.
 | Gemling Twister | WIN ×2 | WIN ×2 | WIN ×2 | WIN ×2 | WIN ×2 | Alias latest |
 | Martial Artist Flicker Strike | Blocked ITEM, occupied gloves jewel socket | Absent | Absent | Absent | Absent | Absent |
 | Varashta Navira | Blocked R2_ITEM_IDENTITY | Absent | Absent | Absent | Absent | Absent |
-| Oracle Grim Pillars | Blocked ITEM | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | Blocked ITEM |
+| Oracle Grim Pillars | Blocked ITEM | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | WIN ×2 |
 | Infernalist | Blocked TREE, derived socket allocations | Absent | Absent | WIN ×2 | WIN ×2 | Blocked ITEM |
 | Deadeye Ice Shot | Blocked TREE, derived socket allocations | Absent | Absent | Absent | Absent | WIN ×2 |
 
@@ -390,6 +390,15 @@ Gemling day 1 has a different Heart of the Well from the final snapshot.
 Its four source lines map to six native modifiers. The verification
 checks the exact per-line structure, the PercentStat mana recovery tag
 and presence of the jewel-sourced modifiers in the calculation.
+Oracle week 1 preserved the exact XML digest
+`20763fa42c5a883ccb2692523c9a1f7a4c0a6a2edb1b270fd12ec91e2ed1fe7d`.
+Two fresh native Windows calculations agreed for the code and XML input
+formats. The native evidence retains all six selected tree jewels, including
+the Sapphire in the Zarokh's Gift socket granted by the equipped helmet.
+It also confirms the equipped gloves' Cadigan's Epiphany rune, their active
+Sapphire and the exact modifiers of both jewels in MAIN. The calculation
+observed Grim Pillars average damage of 84,934.1775 under the saved config.
+The admission applies to this original snapshot digest.
 Infernalist day 1 imports Thrashing Vines from its saved weapon set 2.
 Its two nested Sapphire minion modifiers are verified in the native
 modifier database. No claim is made about their uptime or contribution
