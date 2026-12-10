@@ -1,0 +1,162 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/soundigital-0919/Druid_seis?timemachine=day-5#i=0&search=class%3DShaman%26min-ehp%3D100000%26sort%3Ddps",
+  "capturedAt": "2026-12-10T21:59:05.098Z",
+  "stage": "day-5",
+  "selection": {
+    "axis": "balanced-candidate",
+    "league": "Forbidden Rites",
+    "mode": "SC trade",
+    "sourceDpsDisplay": "7.7M",
+    "sourceEhpDisplay": "123k",
+    "skill": "Spark",
+    "sourceListUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Shaman&min-ehp=100000&sort=dps",
+    "rationale": "EHP>=100k then DPS-desc in Shaman; visible Ancestral Bond and Mind Over Matter, mechanics to be analysed"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": true,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": true,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": true,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": true,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406344, Title: \"Builds - Druid_seis - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenrites/character/soundigital-0919/Druid_seis?timemachine=day-5#i=0&search=class%3DShaman%26min-ehp%3D100000%26sort%3Ddps\".\n1 AXWebArea Builds - Druid_seis - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/soundigital-0919/Druid_seis\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t18 container\n\t\t19 container secondary\n\t\t\t20 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenrites\n\t\t\t21 button (disabled) Previous\n\t\t\t22 link Description: Next, Value: poe.ninja/poe2/builds/forbiddenrites/character/Skad-i-9355/Dagoodestboy\n\t\t\t64 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t23 container\n\t\t\t\t24 text Time machine\n\t\t\t\t25 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Day 5, Secondary Actions: Expand\n\t\t\t\t\t26 menu\n\t\t\t\t\t\t27 Latest snapshot\n\t\t\t\t\t\t28 Week 13\n\t\t\t\t\t\t29 Week 12\n\t\t\t\t\t\t30 Week 11\n\t\t\t\t\t\t31 Week 10\n\t\t\t\t\t\t32 Week 9\n\t\t\t\t\t\t33 Week 8\n\t\t\t\t\t\t34 Week 7\n\t\t\t\t\t\t35 Week 6\n\t\t\t\t\t\t36 Week 5\n\t\t\t\t\t\t37 Week 4\n\t\t\t\t\t\t38 Week 3\n\t\t\t\t\t\t39 (disabled) Week 2\n\t\t\t\t\t\t40 (disabled) Week 1\n\t\t\t\t\t\t41 (disabled) Day 6\n\t\t\t\t\t\t42 (selected) Day 5\n\t\t\t\t\t\t43 Day 4\n\t\t\t\t\t\t44 Day 3\n\t\t\t\t\t\t45 (disabled) Day 2\n\t\t\t\t\t\t46 (disabled) Day 1\n\t\t\t\t\t\t47 (disabled) Hour 18\n\t\t\t\t\t\t48 (disabled) Hour 12\n\t\t\t\t\t\t49 (disabled) Hour 6\n\t\t\t\t\t\t50 (disabled) Hour 3\n\t\t65 container\n\t\t\t66 image Shaman\n\t\t\t67 text FORBIDDEN RITES LEAGUE\n\t\t\t68 heading Druid_seis, Value: 1\n\t\t\t\t69 text Druid_seis\n\t\t\t70 text Level 77 Shaman\n\t\t\t71 heading PROFILE, Value: 2\n\t\t\t\t72 text PROFILE\n\t\t\t73 link Description: View Profile, Value: poe.ninja/poe2/profile/soundigital-0919\n\t\t\t74 heading ACCOUNT, Value: 2\n\t\t\t\t75 text ACCOUNT\n\t\t\t76 text soundigital#0919\n\t\t\t77 button Copy to clipboard\n\t\t\t78 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t79 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t80 text field Description: Import code for Path of Building, Value: [stored separately]\n\t\t\t81 link pob2://poeninja/overview/code\n\t\t\t82 button Export Build Planner file\n\t\t\t83 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenrites/character/soundigital-0919/Druid_seis, ID: equipment\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 text I\n\t\t\t87 text II\n\t\t\t88 container (opacity: 0)\n\t\t\t\t89 button (opacity: 0) Search on Trade\n\t\t\t\t90 button (opacity: 0) Copy Path of Building item code\n\t\t\t91 container\n\t\t\t\t92 container (opacity: 0)\n\t\t\t\t\t93 button (opacity: 0) Search on Trade\n\t\t\t\t\t94 button (opacity: 0) Copy Path of Building item code\n\t\t\t95 container (opacity: 0)\n\t\t\t\t96 button (opacity: 0) Search on Trade\n\t\t\t\t97 button (opacity: 0) Copy Path of Building item code\n\t\t\t98 container\n\t\t\t\t99 container (opacity: 0)\n\t\t\t\t\t100 button (opacity: 0) Search on Trade\n\t\t\t\t\t101 button (opacity: 0) Copy Path of Building item code\n\t\t\t102 container\n\t\t\t\t103 container (opacity: 0)\n\t\t\t\t\t104 button (opacity: 0) Search on Trade\n\t\t\t\t\t105 button (opacity: 0) Copy Path of Building item code\n\t\t\t106 container\n\t\t\t\t107 container (opacity: 0)\n\t\t\t\t\t108 button (opacity: 0) Search on Trade\n\t\t\t\t\t109 button (opacity: 0) Copy Path of Building item code\n\t\t\t110 container (opacity: 0)\n\t\t\t\t111 button (opacity: 0) Search on Trade\n\t\t\t\t112 button (opacity: 0) Copy Path of Building item code\n\t\t\t113 container (opacity: 0)\n\t\t\t\t114 button (opacity: 0) Search on Trade\n\t\t\t\t115 button (opacity: 0) Copy Path of Building item code\n\t\t\t116 container\n\t\t\t\t117 container (opacity: 0)\n\t\t\t\t\t118 button (opacity: 0) Search on Trade\n\t\t\t\t\t119 button (opacity: 0) Copy Path of Building item code\n\t\t\t120 container (opacity: 0)\n\t\t\t\t121 button (opacity: 0) Search on Trade\n\t\t\t\t122 button (opacity: 0) Copy Path of Building item code\n\t\t\t123 container (opacity: 0)\n\t\t\t\t124 button (opacity: 0) Search on Trade\n\t\t\t\t125 button (opacity: 0) Copy Path of Building item code\n\t\t\t126 container (opacity: 0)\n\t\t\t\t127 button (opacity: 0) Search on Trade\n\t\t\t\t128 button (opacity: 0) Copy Path of Building item code\n\t\t\t129 container (opacity: 0)\n\t\t\t\t130 button (opacity: 0) Search on Trade\n\t\t\t\t131 button (opacity: 0) Copy Path of Building item code\n\t\t\t132 heading BASE JEWELS, Value: 3\n\t\t\t\t133 text BASE JEWELS\n\t\t\t134 container\n\t\t\t\t135 image Carrion Breath Sapphire\n\t\t\t\t136 container (opacity: 0)\n\t\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t\t\t138 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t139 text Carrion Breath Sapphire\n\t\t\t140 container\n\t\t\t\t141 image Entropy Essence Sapphire\n\t\t\t\t142 container (opacity: 0)\n\t\t\t\t\t143 button (opacity: 0) Search on Trade\n\t\t\t\t\t144 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t145 text Entropy Essence Sapphire\n\t\t\t146 container\n\t\t\t\t147 image Oblivion Prism Sapphire\n\t\t\t\t148 container (opacity: 0)\n\t\t\t\t\t149 button (opacity: 0) Search on Trade\n\t\t\t\t\t150 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t151 text Oblivion Prism Sapphire\n\t\t\t152 container\n\t\t\t\t153 image Oblivion Star Sapphire\n\t\t\t\t154 container (opacity: 0)\n\t\t\t\t\t155 button (opacity: 0) Search on Trade\n\t\t\t\t\t156 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t157 text Oblivion Star Sapphire\n\t\t\t158 container\n\t\t\t\t159 image Sol Star Sapphire\n\t\t\t\t160 container (opacity: 0)\n\t\t\t\t\t161 button (opacity: 0) Search on Trade\n\t\t\t\t\t162 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t163 text Sol Star Sapphire\n\t\t\t164 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenrites/character/soundigital-0919/Druid_seis, ID: stats\n\t\t\t165 heading CHARACTER, Value: 3\n\t\t\t\t166 text CHARACTER\n\t\t\t167 definition list\n\t\t\t\t168 container Attributes\n\t\t\t\t\t169 text Attributes\n\t\t\t\t170 container\n\t\t\t\t\t171 text 96  /  17  /  312\n\t\t\t\t172 container Movement Speed\n\t\t\t\t\t173 text Movement Speed\n\t\t\t\t174 text 121%\n\t\t\t\t175 container Item Rarity\n\t\t\t\t\t176 text Item Rarity\n\t\t\t\t177 text 11%\n\t\t\t\t178 container Charges\n\t\t\t\t\t179 text Charges\n\t\t\t\t180 container\n\t\t\t\t\t181 text 3  /  3  /  3\n\t\t\t182 heading DEFENSIVE, Value: 3\n\t\t\t\t183 text DEFENSIVE\n\t\t\t184 definition list\n\t\t\t\t185 container Life\n\t\t\t\t\t186 text Life\n\t\t\t\t187 text 1,479\n\t\t\t\t188 container Energy shield\n\t\t\t\t\t189 text Energy shield\n\t\t\t\t190 text -\n\t\t\t\t191 container Mana\n\t\t\t\t\t192 text Mana\n\t\t\t\t193 text 3,446\n\t\t\t\t194 container Spirit\n\t\t\t\t\t195 text Spirit\n\t\t\t\t196 text 190\n\t\t\t\t197 container Armour\n\t\t\t\t\t198 text Armour\n\t\t\t\t199 text 175\n\t\t\t\t200 container Damage Reduction\n\t\t\t\t\t201 text Damage Reduction\n\t\t\t\t202 container\n\t\t\t\t\t203 text 2 %\n\t\t\t\t204 container Damage Taken\n\t\t\t\t\t205 text Damage Taken\n\t\t\t\t206 container\n\t\t\t\t\t207 text -10%  /  -10%  /  -10%\n\t\t\t\t208 container Evasion rating\n\t\t\t\t\t209 text Evasion rating\n\t\t\t\t210 text 180\n\t\t\t\t211 container Evade chance\n\t\t\t\t\t212 text Evade chance\n\t\t\t\t213 text 2%\n\t\t\t\t214 container Deflection rating\n\t\t\t\t\t215 text Deflection rating\n\t\t\t\t216 text 21\n\t\t\t\t217 container Physical taken as\n\t\t\t\t\t218 text Physical taken as\n\t\t\t\t219 container\n\t\t\t\t\t220 text 15 %\n\t\t\t\t221 container Resistances\n\t\t\t\t\t222 text Resistances\n\t\t\t\t223 container\n\t\t\t\t\t224 text 75 %  /  73 %  /  75 %  /  29 %\n\t\t\t\t225 container Effective Health Pool\n\t\t\t\t\t226 text Effective Health Pool\n\t\t\t\t227 text 11k\n\t\t\t\t228 container Max Hit\n\t\t\t\t\t229 text Max Hit\n\t\t\t\t230 container\n\t\t\t\t\t231 text 5.6k / 20k / 18k / 20k / 6.9k\n\t\t\t232 heading RECOVERY, Value: 3\n\t\t\t\t233 text RECOVERY\n\t\t\t234 definition list\n\t\t\t\t235 container Life regen\n\t\t\t\t\t236 text Life regen\n\t\t\t\t237 text 29/s\n\t\t\t\t238 container Mana regen\n\t\t\t\t\t239 text Mana regen\n\t\t\t\t240 text 210/s\n\t\t\t241 heading MAIN SKILLS, Value: 3\n\t\t\t\t242 text MAIN SKILLS\n\t\t\t243 button (collapsed) Description: Show Comet details, Secondary Actions: Expand\n\t\t\t\t244 text Comet\n\t\t\t\t245 container\n\t\t\t\t\t246 text 0.6 /s ·  46%  /  579%  crit\n\t\t\t\t247 container\n\t\t\t\t\t248 text 2.8 m radius\n\t\t\t\t249 container\n\t\t\t\t\t250 text 23k\n\t\t\t251 button (collapsed) Description: Show Spark details, Secondary Actions: Expand\n\t\t\t\t252 text Spark\n\t\t\t\t253 container\n\t\t\t\t\t254 text 2.5 /s ·  32%  /  579%  crit\n\t\t\t\t255 container\n\t\t\t\t\t256 text 10  proj /  100 p ·  2 s duration\n\t\t\t\t257 container\n\t\t\t\t\t258 text 9.8k\n\t\t\t259 button (collapsed) Description: Show Thunderstorm details, Secondary Actions: Expand\n\t\t\t\t260 text Thunderstorm\n\t\t\t\t261 container\n\t\t\t\t\t262 text 1.6 /s ·  2.0  hits/s ·  32%  /  579%  crit\n\t\t\t\t263 container\n\t\t\t\t\t264 text 2.3 m radius ·  15.6 s duration\n\t\t\t\t265 container\n\t\t\t\t\t266 text 6.8k\n\t\t\t267 button (collapsed) Description: Show Frost Bomb details, Secondary Actions: Expand\n\t\t\t\t268 text Frost Bomb\n\t\t\t\t269 container\n\t\t\t\t\t270 text 0.2 /s ·  46%  /  579%  crit\n\t\t\t\t271 container\n\t\t\t\t\t272 text 2.7 m radius\n\t\t\t\t273 container\n\t\t\t\t\t274 text 0.7k\n\t\t\t275 container\n\t\t\t\t276 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenrites/character/soundigital-0919/Druid_seis, ID: tree\n\t\t\t\t277 text 100  /  1  /  8\n\t\t\t278 container\n\t\t\t\t279 text Loading passive tree...\n\t\t\t\t280 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenrites/character/soundigital-0919/Druid_seis/passive-tree\n\t\t\t\t281 button ENLARGE\n\t\t\t282 button ASCENDANCY & KEYSTONES\n\t\t\t\t283 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t284 text ASCENDANCY & KEYSTONES\n\t\t\t285 container\n\t\t\t\t286 image Eldritch Battery\n\t\t\t\t287 heading Eldritch Battery, Value: 4\n\t\t\t\t\t288 text Eldritch Battery\n\t\t\t\t289 text Convert  100% of maximum  Energy Shield  to maximum Mana\nMana Costs are Doubled Keystone\n\t\t\t290 container\n\t\t\t\t291 image Mind Over Matter\n\t\t\t\t292 heading Mind Over Matter, Value: 4\n\t\t\t\t\t293 text Mind Over Matter\n\t\t\t\t294 text All  Damage  is taken from Mana before Life\n50% less Mana Recovery Rate Keystone\n\t\t\t295 button QUEST REWARDS\n\t\t\t\t296 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t297 text QUEST REWARDS\n\t\t\t298 button Choices\n\t\t\t299 button All\n\t\t\t300 container\n\t\t\t\t301 text Act 2\n\t\t\t\t302 container\n\t\t\t\t\t303 text Valley of the Titans  -  Medallion\n\t\t\t\t304 container\n\t\t\t\t\t305 text 30% increased  Charm  Effect Duration\n\t\t\t\t306 container\n\t\t\t\t\t307 text +1  Charm  Slot\n\t\t\t\t308 text Act 3\n\t\t\t\t309 container\n\t\t\t\t\t310 text The Venom Crypts  -  Venom Draught\n\t\t\t\t311 text 25% increased Mana Regeneration Rate\n\t\t\t\t312 text Act 4\n\t\t\t\t313 container\n\t\t\t\t\t314 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t315 container\n\t\t\t\t\t316 text 30% increased Mana Recovery from  Flasks\n\t\t\t\t317 container\n\t\t\t\t\t318 text Whakapanu Island  -  Great White One\n\t\t\t\t319 container\n\t\t\t\t\t320 text +15% of  Armour  also applies to  Elemental Damage\n\t\t\t\t321 container\n\t\t\t\t\t322 text Gain  Deflection Rating  equal to 12% of  Evasion Rating\n\t\t\t\t323 container\n\t\t\t\t\t324 text 12%  faster start of Energy Shield Recharge\n\t\t\t\t325 container\n\t\t\t\t\t326 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t327 container\n\t\t\t\t\t328 text +5% to  Fire Resistance\n\t\t\t\t329 container\n\t\t\t\t\t330 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t331 container\n\t\t\t\t\t332 text +5% to  Cold Resistance\n\t\t\t\t333 container\n\t\t\t\t\t334 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t335 container\n\t\t\t\t\t336 text +5% to  Lightning Resistance\n\t\t\t\t337 text Interludes\n\t\t\t\t338 container\n\t\t\t\t\t339 text Qimah  -  The Seven Pillars\n\t\t\t\t340 container\n\t\t\t\t\t341 text +5% to all  Elemental Resistances\n\t\t\t342 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenrites/character/soundigital-0919/Druid_seis, ID: skills\n\t\t\t343 image Spark\n\t\t\t344 text Spark\n\t\t\t345 container\n\t\t\t\t346 text 16  /  20\n\t\t\t347 image Zenith II\n\t\t\t348 text Zenith II\n\t\t\t349 image Lightning Mastery\n\t\t\t350 text Lightning Mastery\n\t\t\t351 image Pierce III\n\t\t\t352 text Pierce III\n\t\t\t353 image Projectile Acceleration III\n\t\t\t354 text Projectile Acceleration III\n\t\t\t355 image Cast on Critical\n\t\t\t356 container\n\t\t\t\t357 text Cast on Critical (trigger)\n\t\t\t358 container\n\t\t\t\t359 text 15  /  20\n\t\t\t360 image Comet\n\t\t\t361 text Comet\n\t\t\t362 text 16\n\t\t\t363 image Zenith II\n\t\t\t364 text Zenith II\n\t\t\t365 image Boundless Energy II\n\t\t\t366 text Boundless Energy II\n\t\t\t367 image Energy Retention\n\t\t\t368 container\n\t\t\t\t369 text Energy Retention (trigger)\n\t\t\t370 image Frost Bomb\n\t\t\t371 text Frost Bomb\n\t\t\t372 text 14\n\t\t\t373 image Short Fuse II\n\t\t\t374 text Short Fuse II\n\t\t\t375 image Spell Cascade\n\t\t\t376 text Spell Cascade\n\t\t\t377 image Overabundance I\n\t\t\t378 text Overabundance I\n\t\t\t379 image Mana Remnants\n\t\t\t380 text Mana Remnants\n\t\t\t381 text 14\n\t\t\t382 image Remnant Potency I\n\t\t\t383 text Remnant Potency I\n\t\t\t384 image Harmonic Remnants II\n\t\t\t385 text Harmonic Remnants II\n\t\t\t386 image Clarity II\n\t\t\t387 text Clarity II\n\t\t\t388 image Thunderstorm\n\t\t\t389 text Thunderstorm\n\t\t\t390 text 16\n\t\t\t391 image Zenith II\n\t\t\t392 text Zenith II\n\t\t\t393 image Prolonged Duration I\n\t\t\t394 text Prolonged Duration I\n\t\t\t395 image Considered Casting\n\t\t\t396 text Considered Casting\n\t\t\t397 image Elemental Weakness\n\t\t\t398 text Elemental Weakness\n\t\t\t399 text 15\n\t\t\t400 image Heightened Curse\n\t\t\t401 text Heightened Curse\n\t\t\t402 image Focused Curse\n\t\t\t403 text Focused Curse\n\t\t\t404 image Prolonged Duration II\n\t\t\t405 text Prolonged Duration II\n\t\t\t406 image Arctic Armour\n\t\t\t407 text Arctic Armour\n\t\t\t408 text 15\n\t\t\t409 image Elemental Focus\n\t\t\t410 text Elemental Focus\n\t\t\t411 image Cold Mastery\n\t\t\t412 text Cold Mastery\n\t\t\t413 image Knockback\n\t\t\t414 text Knockback\n\t\t\t415 image Thrashing Vines\n\t\t\t416 text Thrashing Vines\n\t\t\t417 text 16\n\t\t\t418 image Prolonged Duration I\n\t\t\t419 text Prolonged Duration I\n\t\t\t420 image Accelerated Growth II\n\t\t\t421 container\n\t\t\t\t422 text Accelerated Growth II (trigger)\n\t\t\t423 image Firestorm\n\t\t\t424 text Firestorm\n\t\t\t425 text 14\n\t\t\t426 image Considered Casting\n\t\t\t427 text Considered Casting\n\t\t\t428 image Freezing Shards\n\t\t\t429 text Freezing Shards\n\t\t\t430 text 18\n\t52 container site-footer\n\t\t53 link Description: Account, Value: poe.ninja/account\n\t\t54 text Contribute\n\t\t55 link Description: Support the site, Value: poe.ninja/support\n\t\t56 text About\n\t\t57 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t58 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t59 link Description: Statistics, Value: poe.ninja/stats\n\t\t60 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t61 text Resources\n\t\t62 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t63 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - Druid_seis - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/soundigital-0919/Druid_seis"
+}

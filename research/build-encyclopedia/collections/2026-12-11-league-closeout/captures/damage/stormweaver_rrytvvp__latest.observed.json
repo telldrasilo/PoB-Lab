@@ -1,0 +1,199 @@
+{
+  "character": "RRYTVVP",
+  "account": "Rrytap#2601",
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP#i=7&search=class%3DStormweaver%26sort%3Ddps",
+  "capturedAt": "2026-12-10T21:55:29.362Z",
+  "stage": {
+    "label": "Latest snapshot",
+    "value": ""
+  },
+  "selection": {
+    "axis": "damage-oriented-candidate",
+    "sourceDpsDisplay": "154M",
+    "sourceEhpDisplay": "12k",
+    "skill": "Skyfall",
+    "className": "Stormweaver",
+    "rationale": "DPS-sorted Stormweaver row 8; highest visible Skyfall row after seven 2.1B D-abbreviation entries, chosen for skill diversity and relatively low source-reported EHP.",
+    "selectionUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Stormweaver&sort=dps",
+    "sourceRow": {
+      "images": [
+        "Stormweaver",
+        "Skyfall",
+        "Mind Over Matter",
+        "Pain Attunement",
+        "Eldritch Battery"
+      ],
+      "links": [
+        {
+          "text": "RRYTVVP",
+          "url": "https://poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP#i=7&search=class%3DStormweaver%26sort%3Ddps"
+        }
+      ],
+      "text": "RRYTVVP\n99\n1731\n0\n12k\n154M"
+    },
+    "sourceDetailMetricDisplay": "AVG 154M",
+    "metricNote": "The table is sorted by its DPS column, but the character detail labels Skyfall as AVG; preserve this distinction and do not treat the number as measured cycle DPS.",
+    "sourceSelectionStage": "Latest snapshot"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": true,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406347, Title: \"Builds - RRYTVVP - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP#i=7&search=class%3DStormweaver%26sort%3Ddps\".\n1 AXWebArea Builds - RRYTVVP - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t30 container\n\t\t31 container secondary\n\t\t\t32 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenrites\n\t\t\t33 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t34 container\n\t\t\t\t35 text Time machine\n\t\t\t\t36 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Latest snapshot, Secondary Actions: Expand\n\t\t\t\t\t37 menu\n\t\t\t\t\t\t38 (selected) Latest snapshot\n\t\t\t\t\t\t39 Week 13\n\t\t\t\t\t\t40 Week 12\n\t\t\t\t\t\t41 Week 11\n\t\t\t\t\t\t42 Week 10\n\t\t\t\t\t\t43 Week 9\n\t\t\t\t\t\t44 Week 8\n\t\t\t\t\t\t45 Week 7\n\t\t\t\t\t\t46 Week 6\n\t\t\t\t\t\t47 Week 5\n\t\t\t\t\t\t48 Week 4\n\t\t\t\t\t\t49 Week 3\n\t\t\t\t\t\t50 Week 2\n\t\t\t\t\t\t51 Week 1\n\t\t\t\t\t\t52 Day 6\n\t\t\t\t\t\t53 Day 5\n\t\t\t\t\t\t54 Day 4\n\t\t\t\t\t\t55 Day 3\n\t\t\t\t\t\t56 Day 2\n\t\t\t\t\t\t57 (disabled) Day 1\n\t\t\t\t\t\t58 Hour 18\n\t\t\t\t\t\t59 (disabled) Hour 12\n\t\t\t\t\t\t60 (disabled) Hour 6\n\t\t\t\t\t\t61 Hour 3\n\t\t62 container\n\t\t\t63 image Stormweaver\n\t\t\t64 text FORBIDDEN RITES LEAGUE\n\t\t\t65 heading RRYTVVP, Value: 1\n\t\t\t\t66 text RRYTVVP\n\t\t\t67 text Level 99 Stormweaver\n\t\t\t68 heading PROFILE, Value: 2\n\t\t\t\t69 text PROFILE\n\t\t\t70 link Description: View Profile, Value: poe.ninja/poe2/profile/Rrytap-2601\n\t\t\t71 heading ACCOUNT, Value: 2\n\t\t\t\t72 text ACCOUNT\n\t\t\t73 text Rrytap#2601\n\t\t\t74 button Copy to clipboard\n\t\t\t75 heading LAST FETCHED, Value: 2\n\t\t\t\t76 text LAST FETCHED\n\t\t\t77 text -\n\t\t\t78 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t79 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t80 text field Description: Import code for Path of Building, Value: <POB_CODE_REDACTED>\n\t\t\t81 link pob2://poeninja/overview/code\n\t\t\t82 button Export Build Planner file\n\t\t\t83 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP, ID: equipment\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 text I\n\t\t\t87 text II\n\t\t\t88 container (opacity: 0)\n\t\t\t\t89 button (opacity: 0) Search on Trade\n\t\t\t\t90 button (opacity: 0) Copy Path of Building item code\n\t\t\t91 container\n\t\t\t\t92 container (opacity: 0)\n\t\t\t\t\t93 button (opacity: 0) Search on Trade\n\t\t\t\t\t94 button (opacity: 0) Copy Path of Building item code\n\t\t\t95 container\n\t\t\t\t96 container (opacity: 0)\n\t\t\t\t\t97 button (opacity: 0) Search on Trade\n\t\t\t\t\t98 button (opacity: 0) Copy Path of Building item code\n\t\t\t99 container (opacity: 0)\n\t\t\t\t100 button (opacity: 0) Search on Trade\n\t\t\t\t101 button (opacity: 0) Copy Path of Building item code\n\t\t\t102 container (opacity: 0)\n\t\t\t\t103 button (opacity: 0) Search on Trade\n\t\t\t\t104 button (opacity: 0) Copy Path of Building item code\n\t\t\t105 container (opacity: 0)\n\t\t\t\t106 button (opacity: 0) Search on Trade\n\t\t\t\t107 button (opacity: 0) Copy Path of Building item code\n\t\t\t108 container\n\t\t\t\t109 container (opacity: 0)\n\t\t\t\t\t110 button (opacity: 0) Search on Trade\n\t\t\t\t\t111 button (opacity: 0) Copy Path of Building item code\n\t\t\t112 container\n\t\t\t\t113 container (opacity: 0)\n\t\t\t\t\t114 button (opacity: 0) Search on Trade\n\t\t\t\t\t115 button (opacity: 0) Copy Path of Building item code\n\t\t\t116 container\n\t\t\t\t117 container (opacity: 0)\n\t\t\t\t\t118 button (opacity: 0) Search on Trade\n\t\t\t\t\t119 button (opacity: 0) Copy Path of Building item code\n\t\t\t120 container\n\t\t\t\t121 container (opacity: 0)\n\t\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container (opacity: 0)\n\t\t\t\t125 button (opacity: 0) Search on Trade\n\t\t\t\t126 button (opacity: 0) Copy Path of Building item code\n\t\t\t127 container (opacity: 0)\n\t\t\t\t128 button (opacity: 0) Search on Trade\n\t\t\t\t129 button (opacity: 0) Copy Path of Building item code\n\t\t\t130 container (opacity: 0)\n\t\t\t\t131 button (opacity: 0) Search on Trade\n\t\t\t\t132 button (opacity: 0) Copy Path of Building item code\n\t\t\t133 container (opacity: 0)\n\t\t\t\t134 button (opacity: 0) Search on Trade\n\t\t\t\t135 button (opacity: 0) Copy Path of Building item code\n\t\t\t136 container (opacity: 0)\n\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t\t138 button (opacity: 0) Copy Path of Building item code\n\t\t\t139 heading BASE JEWELS, Value: 3\n\t\t\t\t140 text BASE JEWELS\n\t\t\t141 container\n\t\t\t\t142 image From Nothing Diamond\n\t\t\t\t143 container (opacity: 0)\n\t\t\t\t\t144 button (opacity: 0) Search on Trade\n\t\t\t\t\t145 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t146 text From Nothing Diamond\n\t\t\t147 container\n\t\t\t\t148 image The Adorned Diamond\n\t\t\t\t149 container (opacity: 0)\n\t\t\t\t\t150 button (opacity: 0) Search on Trade\n\t\t\t\t\t151 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t152 text The Adorned Diamond\n\t\t\t153 container\n\t\t\t\t154 image Voices Sapphire\n\t\t\t\t155 container (opacity: 0)\n\t\t\t\t\t156 button (opacity: 0) Search on Trade\n\t\t\t\t\t157 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t158 text Voices Sapphire\n\t\t\t159 container\n\t\t\t\t160 image Behemoth Spark Time-Lost Sapphire\n\t\t\t\t161 container (opacity: 0)\n\t\t\t\t\t162 button (opacity: 0) Search on Trade\n\t\t\t\t\t163 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t164 text Behemoth Spark Time-Lost Sapphire\n\t\t\t165 container\n\t\t\t\t166 image Damnation Stone Time-Lost Sapphire\n\t\t\t\t167 container (opacity: 0)\n\t\t\t\t\t168 button (opacity: 0) Search on Trade\n\t\t\t\t\t169 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t170 text Damnation Stone Time-Lost Sapphire\n\t\t\t171 container\n\t\t\t\t172 image Luminous Solace Sapphire\n\t\t\t\t173 container (opacity: 0)\n\t\t\t\t\t174 button (opacity: 0) Search on Trade\n\t\t\t\t\t175 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t176 text Luminous Solace Sapphire\n\t\t\t177 container\n\t\t\t\t178 image Oblivion Splinter Sapphire\n\t\t\t\t179 container (opacity: 0)\n\t\t\t\t\t180 button (opacity: 0) Search on Trade\n\t\t\t\t\t181 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t182 text Oblivion Splinter Sapphire\n\t\t\t183 container\n\t\t\t\t184 image Pandemonium Splinter Sapphire\n\t\t\t\t185 container (opacity: 0)\n\t\t\t\t\t186 button (opacity: 0) Search on Trade\n\t\t\t\t\t187 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t188 text Pandemonium Splinter Sapphire\n\t\t\t189 container\n\t\t\t\t190 image Plague Shine Sapphire\n\t\t\t\t191 container (opacity: 0)\n\t\t\t\t\t192 button (opacity: 0) Search on Trade\n\t\t\t\t\t193 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t194 text Plague Shine Sapphire\n\t\t\t195 container\n\t\t\t\t196 image Plague Vessel Sapphire\n\t\t\t\t197 container (opacity: 0)\n\t\t\t\t\t198 button (opacity: 0) Search on Trade\n\t\t\t\t\t199 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t200 text Plague Vessel Sapphire\n\t\t\t201 container\n\t\t\t\t202 image Rapture Breath Sapphire\n\t\t\t\t203 container (opacity: 0)\n\t\t\t\t\t204 button (opacity: 0) Search on Trade\n\t\t\t\t\t205 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t206 text Rapture Breath Sapphire\n\t\t\t207 container\n\t\t\t\t208 image Vivid Drop Sapphire\n\t\t\t\t209 container (opacity: 0)\n\t\t\t\t\t210 button (opacity: 0) Search on Trade\n\t\t\t\t\t211 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t212 text Vivid Drop Sapphire\n\t\t\t213 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP, ID: stats\n\t\t\t214 heading CHARACTER, Value: 3\n\t\t\t\t215 text CHARACTER\n\t\t\t216 definition list\n\t\t\t\t217 container Attributes\n\t\t\t\t\t218 text Attributes\n\t\t\t\t219 container\n\t\t\t\t\t220 text 77  /  72  /  282\n\t\t\t\t221 container Movement Speed\n\t\t\t\t\t222 text Movement Speed\n\t\t\t\t223 text 221%\n\t\t\t\t224 container Item Rarity\n\t\t\t\t\t225 text Item Rarity\n\t\t\t\t226 text 130%\n\t\t\t\t227 container Charges\n\t\t\t\t\t228 text Charges\n\t\t\t\t229 container\n\t\t\t\t\t230 text 3  /  3  /  3\n\t\t\t231 heading DEFENSIVE, Value: 3\n\t\t\t\t232 text DEFENSIVE\n\t\t\t233 definition list\n\t\t\t\t234 container Life\n\t\t\t\t\t235 text Life\n\t\t\t\t236 text 1,731\n\t\t\t\t237 container Energy shield\n\t\t\t\t\t238 text Energy shield\n\t\t\t\t239 text -\n\t\t\t\t240 container Runic Ward\n\t\t\t\t\t241 text Runic Ward\n\t\t\t\t242 text 1,073\n\t\t\t\t243 container Mana\n\t\t\t\t\t244 text Mana\n\t\t\t\t245 text 8,557\n\t\t\t\t246 container Spirit\n\t\t\t\t\t247 text Spirit\n\t\t\t\t248 text 236\n\t\t\t\t249 container Armour\n\t\t\t\t\t250 text Armour\n\t\t\t\t251 text -\n\t\t\t\t252 container Evasion rating\n\t\t\t\t\t253 text Evasion rating\n\t\t\t\t254 text 7\n\t\t\t\t255 container Resistances\n\t\t\t\t\t256 text Resistances\n\t\t\t\t257 container\n\t\t\t\t\t258 text 21 %  /  34 %  /  16 %  /  13 %\n\t\t\t\t259 container Effective Health Pool\n\t\t\t\t\t260 text Effective Health Pool\n\t\t\t\t261 text 12k\n\t\t\t\t262 container Max Hit\n\t\t\t\t\t263 text Max Hit\n\t\t\t\t264 container\n\t\t\t\t\t265 text 9.9k / 12k / 14k / 11k / 11k\n\t\t\t266 heading RECOVERY, Value: 3\n\t\t\t\t267 text RECOVERY\n\t\t\t268 definition list\n\t\t\t\t269 container Mana regen\n\t\t\t\t\t270 text Mana regen\n\t\t\t\t271 text 1,213/s\n\t\t\t272 heading MAIN SKILLS, Value: 3\n\t\t\t\t273 text MAIN SKILLS\n\t\t\t274 button (collapsed) Description: Show Skyfall details, Secondary Actions: Expand\n\t\t\t\t275 text Skyfall\n\t\t\t\t276 container\n\t\t\t\t\t277 text 0.6 /s ·  100%  /  2232%  crit\n\t\t\t\t278 container\n\t\t\t\t\t279 text 2.1 m radius ·  20 s duration\n\t\t\t\t280 container\n\t\t\t\t\t281 text AVG 154M\n\t\t\t282 button (collapsed) Description: Show Comet details, Secondary Actions: Expand\n\t\t\t\t283 text Comet\n\t\t\t\t284 container\n\t\t\t\t\t285 text 0.7 /s ·  100%  /  2232%  crit\n\t\t\t\t286 container\n\t\t\t\t\t287 text 1.9 m radius\n\t\t\t\t288 container\n\t\t\t\t\t289 text 19M\n\t\t\t290 button (collapsed) Description: Show Orb of Storms details, Secondary Actions: Expand\n\t\t\t\t291 text Orb of Storms\n\t\t\t\t292 container\n\t\t\t\t\t293 text 2.9 /s ·  91%  /  2232%  crit\n\t\t\t\t294 container\n\t\t\t\t\t295 text 14 c ·  5.6 m radius ·  7.2 s duration\n\t\t\t\t296 container\n\t\t\t\t\t297 text 5.1M\n\t\t\t298 button (collapsed) Description: Show Spark details, Secondary Actions: Expand\n\t\t\t\t299 text Spark\n\t\t\t\t300 container\n\t\t\t\t\t301 text 3.0 /s ·  82%  /  2232%  crit\n\t\t\t\t302 container\n\t\t\t\t\t303 text 13  proj ·  2 s duration\n\t\t\t\t304 container\n\t\t\t\t\t305 text 3.2M\n\t\t\t306 container\n\t\t\t\t307 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP, ID: tree\n\t\t\t\t308 text 123  /  2  /  8\n\t\t\t309 container\n\t\t\t\t311 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP/pa…\n\t\t\t\t312 button ENLARGE\n\t\t\t313 button ASCENDANCY & KEYSTONES\n\t\t\t\t314 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t315 text ASCENDANCY & KEYSTONES\n\t\t\t508 container\n\t\t\t\t509 image Eldritch Battery\n\t\t\t\t510 heading Eldritch Battery, Value: 4\n\t\t\t\t\t511 text Eldritch Battery\n\t\t\t\t512 container\n\t\t\t\t\t513 text Convert  100% of maximum  Energy Shield  to maximum Mana\nMana Costs are Doubled\n\t\t\t\t514 text Keystone\n\t\t\t\t515 image Mind Over Matter\n\t\t\t\t516 heading Mind Over Matter, Value: 4\n\t\t\t\t\t517 text Mind Over Matter\n\t\t\t\t518 container\n\t\t\t\t\t519 text All  Damage  is taken from Mana before Life\n50% less Mana Recovery Rate\n\t\t\t\t520 text Keystone\n\t\t\t\t521 image Pain Attunement\n\t\t\t\t522 heading Pain Attunement, Value: 4\n\t\t\t\t\t523 text Pain Attunement\n\t\t\t\t524 container\n\t\t\t\t\t525 text 30% less  Critical Damage Bonus  when on Full Life\n30% more Critical Damage Bonus when on  Low Life\n\t\t\t\t526 text Keystone\n\t\t\t\t527 image Constant Gale\n\t\t\t\t528 heading Constant Gale, Value: 4\n\t\t\t\t\t529 text Constant Gale\n\t\t\t\t530 container\n\t\t\t\t\t531 text You have  Arcane Surge\n\t\t\t\t532 text Ascendancy\n\t\t\t\t533 image Force of Will\n\t\t\t\t534 heading Force of Will, Value: 4\n\t\t\t\t\t535 text Force of Will\n\t\t\t\t536 text 20% of Damage is taken from Mana before Life\n\t\t\t\t537 container\n\t\t\t\t\t538 text 20% increased  Effect  of  Arcane Surge  on you per ten percent missing Mana\n\t\t\t\t539 text Ascendancy\n\t\t\t\t540 image Refracted Infusion\n\t\t\t\t541 heading Refracted Infusion, Value: 4\n\t\t\t\t\t542 text Refracted Infusion\n\t\t\t\t543 container\n\t\t\t\t\t544 text When collecting an  Elemental Infusion , gain another different  Elemental Infusion\n\t\t\t\t545 text Ascendancy\n\t\t\t\t546 image Storm's Recollection\n\t\t\t\t547 heading Storm's Recollection, Value: 4\n\t\t\t\t\t548 text Storm's Recollection\n\t\t\t\t549 container\n\t\t\t\t\t550 text Remnants  can be collected from 50% further away\n\t\t\t\t551 container\n\t\t\t\t\t552 text Remnants  you create reappear once, 3 seconds after being collected\n\t\t\t\t553 text Ascendancy\n\t\t\t331 button QUEST REWARDS\n\t\t\t\t332 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t333 text QUEST REWARDS\n\t\t\t334 text 2 missing\n\t\t\t335 button Choices\n\t\t\t336 button All\n\t\t\t337 container\n\t\t\t\t338 text Act 2\n\t\t\t\t339 container\n\t\t\t\t\t340 text Valley of the Titans  -  Medallion\n\t\t\t\t341 container\n\t\t\t\t\t342 text 30% increased  Charm  Effect Duration\n\t\t\t\t343 container\n\t\t\t\t\t344 text +1  Charm  Slot\n\t\t\t\t345 text Act 3\n\t\t\t\t346 container\n\t\t\t\t\t347 text The Venom Crypts  -  Venom Draught\n\t\t\t\t348 text 25% increased Mana Regeneration Rate\n\t\t\t\t349 text Act 4\n\t\t\t\t350 container\n\t\t\t\t\t351 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t352 text Missing 2 choices\n\t\t\t\t353 container\n\t\t\t\t\t354 text Whakapanu Island  -  Great White One\n\t\t\t\t355 container\n\t\t\t\t\t356 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t357 container\n\t\t\t\t\t358 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t359 container\n\t\t\t\t\t360 text +5% to  Fire Resistance\n\t\t\t\t361 container\n\t\t\t\t\t362 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t363 container\n\t\t\t\t\t364 text +5% to  Cold Resistance\n\t\t\t\t365 container\n\t\t\t\t\t366 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t367 text Missing 2 choices Interludes\n\t\t\t\t368 container\n\t\t\t\t\t369 text Qimah  -  The Seven Pillars\n\t\t\t\t370 text 3% increased Movement Speed\n\t\t\t371 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP, ID: skills\n\t\t\t372 image Elemental Storm\n\t\t\t373 container\n\t\t\t\t374 text Elemental Storm (trigger)\n\t\t\t375 container\n\t\t\t\t376 text 39  /  11\n\t\t\t377 image Cooldown Recovery II\n\t\t\t378 text Cooldown Recovery II\n\t\t\t379 image Magnified Area II\n\t\t\t380 text Magnified Area II\n\t\t\t381 image Living Lightning\n\t\t\t382 container\n\t\t\t\t383 text Living Lightning (trigger)\n\t\t\t384 image Potent Exposure\n\t\t\t385 text Potent Exposure\n\t\t\t386 image Lightning Mastery\n\t\t\t387 text Lightning Mastery\n\t\t\t388 image Skyfall\n\t\t\t389 text Skyfall\n\t\t\t390 container\n\t\t\t\t391 text 39  /  31\n\t\t\t392 image Elemental Focus\n\t\t\t393 text Elemental Focus\n\t\t\t394 image Execute III\n\t\t\t395 text Execute III\n\t\t\t396 image Concentrated Area\n\t\t\t397 text Concentrated Area\n\t\t\t398 image Considered Casting\n\t\t\t399 text Considered Casting\n\t\t\t400 image Rakiata's Flow\n\t\t\t401 text Rakiata's Flow\n\t\t\t402 image Orb of Storms\n\t\t\t403 text Orb of Storms\n\t\t\t404 container\n\t\t\t\t405 text 40  /  34\n\t\t\t406 image Harmonic Remnants II\n\t\t\t407 text Harmonic Remnants II\n\t\t\t408 image Overabundance II\n\t\t\t409 text Overabundance II\n\t\t\t410 image Efficiency II\n\t\t\t411 text Efficiency II\n\t\t\t412 image Rapid Casting II\n\t\t\t413 text Rapid Casting II\n\t\t\t414 image Lightning Mastery\n\t\t\t415 text Lightning Mastery\n\t\t\t416 image Cast on Critical\n\t\t\t417 container\n\t\t\t\t418 text Cast on Critical (trigger)\n\t\t\t419 container\n\t\t\t\t420 text 22  /  39\n\t\t\t421 image Comet\n\t\t\t422 text Comet\n\t\t\t423 container\n\t\t\t\t424 text 40  /  39\n\t\t\t425 image Concentrated Area\n\t\t\t426 text Concentrated Area\n\t\t\t427 image Efficiency II\n\t\t\t428 text Efficiency II\n\t\t\t429 image Execute III\n\t\t\t430 text Execute III\n\t\t\t431 image Dialla's Desire\n\t\t\t432 text Dialla's Desire\n\t\t\t433 image Spark\n\t\t\t434 text Spark\n\t\t\t435 container\n\t\t\t\t436 text 40  /  34\n\t\t\t437 image Vilenta's Propulsion\n\t\t\t438 text Vilenta's Propulsion\n\t\t\t439 image Zenith II\n\t\t\t440 text Zenith II\n\t\t\t441 image Runic Extraction\n\t\t\t442 text Runic Extraction\n\t\t\t443 image Execute III\n\t\t\t444 text Execute III\n\t\t\t445 image Esh's Prowess\n\t\t\t446 text Esh's Prowess\n\t\t\t447 image Archmage\n\t\t\t448 text Archmage\n\t\t\t449 container\n\t\t\t\t450 text 22  /  34\n\t\t\t451 image Her Declaration\n\t\t\t452 text Her Declaration\n\t\t\t453 image Lightning Mastery\n\t\t\t454 text Lightning Mastery\n\t\t\t455 image Clarity II\n\t\t\t456 text Clarity II\n\t\t\t457 image Atziri's Communion\n\t\t\t458 text Atziri's Communion\n\t\t\t459 image Arctic Armour\n\t\t\t460 text Arctic Armour\n\t\t\t461 container\n\t\t\t\t462 text 40  /  34\n\t\t\t463 image Cold Mastery\n\t\t\t464 text Cold Mastery\n\t\t\t465 image Execute III\n\t\t\t466 text Execute III\n\t\t\t467 image Elemental Focus\n\t\t\t468 text Elemental Focus\n\t\t\t469 image Cooldown Recovery II\n\t\t\t470 text Cooldown Recovery II\n\t\t\t471 image Mana Remnants\n\t\t\t472 text Mana Remnants\n\t\t\t473 container\n\t\t\t\t474 text 23  /  34\n\t\t\t475 image Harmonic Remnants II\n\t\t\t476 text Harmonic Remnants II\n\t\t\t477 image Remnant Potency I\n\t\t\t478 text Remnant Potency I\n\t\t\t479 image Uhtred's Augury\n\t\t\t480 text Uhtred's Augury\n\t\t\t481 image Sigil of Power\n\t\t\t482 text Sigil of Power\n\t\t\t483 container\n\t\t\t\t484 text 40  /  11\n\t\t\t485 image Prolonged Duration II\n\t\t\t486 text Prolonged Duration II\n\t\t\t487 image Uhtred's Omen\n\t\t\t488 text Uhtred's Omen\n\t\t\t489 image Remnants of Kalguur\n\t\t\t490 text Remnants of Kalguur\n\t\t\t491 container\n\t\t\t\t492 text 21  /  34\n\t\t\t493 image Remnant Potency I\n\t\t\t494 text Remnant Potency I\n\t\t\t495 image Harmonic Remnants II\n\t\t\t496 text Harmonic Remnants II\n\t\t\t497 image Elemental Conflux\n\t\t\t498 text Elemental Conflux\n\t\t\t499 container\n\t\t\t\t500 text 24  /  34\n\t\t\t501 image Uhtred's Exodus\n\t\t\t502 text Uhtred's Exodus\n\t\t\t503 image The Stars Answer\n\t\t\t504 container\n\t\t\t\t505 text The Stars Answer (trigger)\n\t\t\t506 container\n\t\t\t\t507 text 38  /  11\n\t18 container site-footer\n\t\t19 link Description: Account, Value: poe.ninja/account\n\t\t20 text Contribute\n\t\t21 link Description: Support the site, Value: poe.ninja/support\n\t\t22 text About\n\t\t23 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t24 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t25 link Description: Statistics, Value: poe.ninja/stats\n\t\t26 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t27 text Resources\n\t\t28 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t29 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - RRYTVVP - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP",
+  "codeLength": 13128,
+  "codeFile": "/workspace/shared/poe2-collection-20261211/damage/stormweaver_rrytvvp__latest.pob.txt",
+  "league": "Forbidden Rites",
+  "mode": "SC trade",
+  "leagueEvidence": {
+    "selectorLabel": "Forbidden Rites",
+    "selectorValue": "forbiddenrites",
+    "selectionUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Stormweaver&sort=dps"
+  },
+  "missingRequestedStages": [
+    "Hour 6",
+    "Hour 12",
+    "Day 1"
+  ]
+}

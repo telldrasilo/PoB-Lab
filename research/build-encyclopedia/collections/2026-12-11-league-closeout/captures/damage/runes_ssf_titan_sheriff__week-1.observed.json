@@ -1,0 +1,286 @@
+{
+  "character": "Sheriff_Slams_Aldurably",
+  "account": "StarSheriff1511#3675",
+  "league": "SSF Runes of Aldur",
+  "mode": "SSF",
+  "leagueEvidence": {
+    "selectorLabel": "SSF Runes of Aldur",
+    "selectorValue": "runesofaldurssf",
+    "selectionUrl": "https://poe.ninja/poe2/builds/runesofaldurssf?class=Titan&timemachine=week-1&sort=dps"
+  },
+  "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably?timemachine=week-1#i=0&search=class%3DTitan%26timemachine%3Dweek-1%26sort%3Ddps",
+  "capturedAt": "2026-12-10T22:01:08.961Z",
+  "stage": {
+    "label": "Week 1",
+    "value": "week-1"
+  },
+  "selection": {
+    "axis": "ssf-diversity-candidate",
+    "sourceDpsDisplay": "153k",
+    "sourceEhpDisplay": "19k",
+    "sourceSelectionStage": "Week 1",
+    "skill": "Hammer of the Gods",
+    "className": "Titan",
+    "rationale": "First row of the Week 1 DPS-sorted Runes of Aldur SSF Titan list. Chosen for slam playstyle and different ascendancy with available Day 1 and Week 1 history; these are source values, not a measured encounter DPS claim.",
+    "selectionUrl": "https://poe.ninja/poe2/builds/runesofaldurssf?class=Titan&timemachine=week-1&sort=dps",
+    "sourceRow": {
+      "images": [
+        "Titan",
+        "Hammer of the Gods"
+      ],
+      "links": [
+        {
+          "text": "Sheriff_Slams_Aldurably",
+          "url": "https://poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably?timemachine=week-1#i=0&search=class%3DTitan%26timemachine%3Dweek-1%26sort%3Ddps"
+        }
+      ],
+      "text": "Sheriff_Slams_Aldurably\n93\n2541\n0\n19k\n153k"
+    },
+    "latestDetailObservation": {
+      "stage": "Latest snapshot",
+      "leadingDisplayedSkill": "Sunder",
+      "sourceMetricDisplay": "AVG 144k",
+      "sourceEhpDisplay": "37k",
+      "level": 97,
+      "note": "Week 1 selection displayed Hammer of the Gods 153k in the list. Latest detail leads with Sunder AVG 144k. Different displayed skill and metric type: this is not a same-skill sustained DPS comparison."
+    }
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 27",
+      "selected": false,
+      "value": "week-27"
+    },
+    {
+      "disabled": false,
+      "label": "Week 26",
+      "selected": false,
+      "value": "week-26"
+    },
+    {
+      "disabled": false,
+      "label": "Week 25",
+      "selected": false,
+      "value": "week-25"
+    },
+    {
+      "disabled": false,
+      "label": "Week 24",
+      "selected": false,
+      "value": "week-24"
+    },
+    {
+      "disabled": false,
+      "label": "Week 23",
+      "selected": false,
+      "value": "week-23"
+    },
+    {
+      "disabled": false,
+      "label": "Week 22",
+      "selected": false,
+      "value": "week-22"
+    },
+    {
+      "disabled": false,
+      "label": "Week 21",
+      "selected": false,
+      "value": "week-21"
+    },
+    {
+      "disabled": false,
+      "label": "Week 20",
+      "selected": false,
+      "value": "week-20"
+    },
+    {
+      "disabled": false,
+      "label": "Week 19",
+      "selected": false,
+      "value": "week-19"
+    },
+    {
+      "disabled": false,
+      "label": "Week 18",
+      "selected": false,
+      "value": "week-18"
+    },
+    {
+      "disabled": false,
+      "label": "Week 17",
+      "selected": false,
+      "value": "week-17"
+    },
+    {
+      "disabled": false,
+      "label": "Week 16",
+      "selected": false,
+      "value": "week-16"
+    },
+    {
+      "disabled": false,
+      "label": "Week 15",
+      "selected": false,
+      "value": "week-15"
+    },
+    {
+      "disabled": false,
+      "label": "Week 14",
+      "selected": false,
+      "value": "week-14"
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": true,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": false,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406347, Title: \"Builds - Sheriff_Slams_Aldurably - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably?timemachine=week-1#i=0&search=class%3DTitan%26timemachine%3Dweek-1%26sort%3Ddps\".\n1 AXWebArea Builds - Sheriff_Slams_Aldurably - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably?timemachine=week-1#i=0&search=class%3DTitan%26timemachine%3Dweek-1%26sort%3Ddps\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t29 link POE 2\n\t\t\t30 text POE 2\n\t\t10 link discord.gg/7qSRyKdyre\n\t\t11 link poe.ninja/support\n\t\t12 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t13 text Language\n\t\t\t14 text : \n\t\t\t15 text English\n\t\t16 link Description: Log in, Value: poe.ninja/account\n\t31 container\n\t\t32 container secondary\n\t\t\t33 link Description: Back to search, Value: poe.ninja/poe2/builds/runesofaldurssf?class=Titan&timemachine=week-1&sort=dps\n\t\t\t34 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t35 container\n\t\t\t\t36 text Time machine\n\t\t\t\t37 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Week 1, Secondary Actions: Expand\n\t\t\t\t\t38 menu\n\t\t\t\t\t\t39 Latest snapshot\n\t\t\t\t\t\t40 Week 27\n\t\t\t\t\t\t41 Week 26\n\t\t\t\t\t\t42 Week 25\n\t\t\t\t\t\t43 Week 24\n\t\t\t\t\t\t44 Week 23\n\t\t\t\t\t\t45 Week 22\n\t\t\t\t\t\t46 Week 21\n\t\t\t\t\t\t47 Week 20\n\t\t\t\t\t\t48 Week 19\n\t\t\t\t\t\t49 Week 18\n\t\t\t\t\t\t50 Week 17\n\t\t\t\t\t\t51 Week 16\n\t\t\t\t\t\t52 Week 15\n\t\t\t\t\t\t53 Week 14\n\t\t\t\t\t\t54 Week 13\n\t\t\t\t\t\t55 Week 12\n\t\t\t\t\t\t56 Week 11\n\t\t\t\t\t\t57 Week 10\n\t\t\t\t\t\t58 Week 9\n\t\t\t\t\t\t59 Week 8\n\t\t\t\t\t\t60 Week 7\n\t\t\t\t\t\t61 Week 6\n\t\t\t\t\t\t62 Week 5\n\t\t\t\t\t\t63 Week 4\n\t\t\t\t\t\t64 Week 3\n\t\t\t\t\t\t65 Week 2\n\t\t\t\t\t\t66 (selected) Week 1\n\t\t\t\t\t\t67 Day 6\n\t\t\t\t\t\t68 Day 5\n\t\t\t\t\t\t69 Day 4\n\t\t\t\t\t\t70 Day 3\n\t\t\t\t\t\t71 Day 2\n\t\t\t\t\t\t72 Day 1\n\t\t\t\t\t\t73 (disabled) Hour 18\n\t\t\t\t\t\t74 (disabled) Hour 12\n\t\t\t\t\t\t75 (disabled) Hour 6\n\t\t\t\t\t\t76 (disabled) Hour 3\n\t\t77 container\n\t\t\t78 image Titan\n\t\t\t79 text SSF RUNES OF ALDUR LEAGUE\n\t\t\t80 heading Sheriff_Slams_Aldurably, Value: 1\n\t\t\t\t81 text Sheriff_Slams_Aldurably\n\t\t\t82 text Level 93 Titan\n\t\t\t83 heading PROFILE, Value: 2\n\t\t\t\t84 text PROFILE\n\t\t\t85 link Description: View Profile, Value: poe.ninja/poe2/profile/StarSheriff1511-3675\n\t\t\t86 heading ACCOUNT, Value: 2\n\t\t\t\t87 text ACCOUNT\n\t\t\t88 text StarSheriff1511#3675\n\t\t\t89 button Copy to clipboard\n\t\t\t90 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t91 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t92 text field Description: Import code for Path of Building, Value: <POB_CODE_REDACTED>\n\t\t\t93 link pob2://poeninja/overview/code?account=StarSheriff1511-3675&name=Sheriff_Slams_Aldurably&overview=ssf-runes-of-aldur&timeMachine=week-1\n\t\t\t94 button Export Build Planner file\n\t\t\t95 link Description: Equipment, ID: equipment, Value: poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably?timemachine=week-1#equipment\n\t\t\t96 text I\n\t\t\t97 text II\n\t\t\t98 text I\n\t\t\t99 text II\n\t\t\t100 container\n\t\t\t\t101 container (opacity: 0)\n\t\t\t\t\t102 button (opacity: 0) Search on Trade\n\t\t\t\t\t103 button (opacity: 0) Copy Path of Building item code\n\t\t\t104 container\n\t\t\t\t105 container (opacity: 0)\n\t\t\t\t\t106 button (opacity: 0) Search on Trade\n\t\t\t\t\t107 button (opacity: 0) Copy Path of Building item code\n\t\t\t108 container\n\t\t\t\t109 container (opacity: 0)\n\t\t\t\t\t110 button (opacity: 0) Search on Trade\n\t\t\t\t\t111 button (opacity: 0) Copy Path of Building item code\n\t\t\t112 container (opacity: 0)\n\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container\n\t\t\t\t116 container (opacity: 0)\n\t\t\t\t\t117 button (opacity: 0) Search on Trade\n\t\t\t\t\t118 button (opacity: 0) Copy Path of Building item code\n\t\t\t119 container (opacity: 0)\n\t\t\t\t120 button (opacity: 0) Search on Trade\n\t\t\t\t121 button (opacity: 0) Copy Path of Building item code\n\t\t\t122 container (opacity: 0)\n\t\t\t\t123 button (opacity: 0) Search on Trade\n\t\t\t\t124 button (opacity: 0) Copy Path of Building item code\n\t\t\t125 container\n\t\t\t\t126 container (opacity: 0)\n\t\t\t\t\t127 button (opacity: 0) Search on Trade\n\t\t\t\t\t128 button (opacity: 0) Copy Path of Building item code\n\t\t\t129 container (opacity: 0)\n\t\t\t\t130 button (opacity: 0) Search on Trade\n\t\t\t\t131 button (opacity: 0) Copy Path of Building item code\n\t\t\t132 container (opacity: 0)\n\t\t\t\t133 button (opacity: 0) Search on Trade\n\t\t\t\t134 button (opacity: 0) Copy Path of Building item code\n\t\t\t135 container (opacity: 0)\n\t\t\t\t136 button (opacity: 0) Search on Trade\n\t\t\t\t137 button (opacity: 0) Copy Path of Building item code\n\t\t\t138 container (opacity: 0)\n\t\t\t\t139 button (opacity: 0) Search on Trade\n\t\t\t\t140 button (opacity: 0) Copy Path of Building item code\n\t\t\t141 container (opacity: 0)\n\t\t\t\t142 button (opacity: 0) Search on Trade\n\t\t\t\t143 button (opacity: 0) Copy Path of Building item code\n\t\t\t144 heading BASE JEWELS, Value: 3\n\t\t\t\t145 text BASE JEWELS\n\t\t\t146 container\n\t\t\t\t147 image Heart of the Well Diamond\n\t\t\t\t148 container (opacity: 0)\n\t\t\t\t\t149 button (opacity: 0) Search on Trade\n\t\t\t\t\t150 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t151 text Heart of the Well Diamond\n\t\t\t152 container\n\t\t\t\t153 image Pandemonium Creed Ruby\n\t\t\t\t154 container (opacity: 0)\n\t\t\t\t\t155 button (opacity: 0) Search on Trade\n\t\t\t\t\t156 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t157 text Pandemonium Creed Ruby\n\t\t\t158 container\n\t\t\t\t159 image Sol Wound Ruby\n\t\t\t\t160 container (opacity: 0)\n\t\t\t\t\t161 button (opacity: 0) Search on Trade\n\t\t\t\t\t162 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t163 text Sol Wound Ruby\n\t\t\t164 link Description: Stats, ID: stats, Value: poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably?timemachine=week-1#stats\n\t\t\t165 heading CHARACTER, Value: 3\n\t\t\t\t166 text CHARACTER\n\t\t\t167 definition list\n\t\t\t\t168 container Attributes\n\t\t\t\t\t169 text Attributes\n\t\t\t\t170 container\n\t\t\t\t\t171 text 163  /  78  /  28\n\t\t\t\t172 container Movement Speed\n\t\t\t\t\t173 text Movement Speed\n\t\t\t\t174 text 95%\n\t\t\t\t175 container Item Rarity\n\t\t\t\t\t176 text Item Rarity\n\t\t\t\t177 text 15%\n\t\t\t\t178 container Charges\n\t\t\t\t\t179 text Charges\n\t\t\t\t180 container\n\t\t\t\t\t181 text 3  /  3  /  3\n\t\t\t182 heading DEFENSIVE, Value: 3\n\t\t\t\t183 text DEFENSIVE\n\t\t\t184 definition list\n\t\t\t\t185 container Life\n\t\t\t\t\t186 text Life\n\t\t\t\t187 text 2,541\n\t\t\t\t188 container Energy shield\n\t\t\t\t\t189 text Energy shield\n\t\t\t\t190 text -\n\t\t\t\t191 container Mana\n\t\t\t\t\t192 text Mana\n\t\t\t\t193 text 796\n\t\t\t\t194 container Spirit\n\t\t\t\t\t195 text Spirit\n\t\t\t\t196 text 100\n\t\t\t\t197 container Armour\n\t\t\t\t\t198 text Armour\n\t\t\t\t199 text 32,857\n\t\t\t\t200 container Damage Reduction\n\t\t\t\t\t201 text Damage Reduction\n\t\t\t\t202 container\n\t\t\t\t\t203 text 77 %  /  89 %  /  87 %  /  89 %\n\t\t\t\t204 container Evasion rating\n\t\t\t\t\t205 text Evasion rating\n\t\t\t\t206 text 10\n\t\t\t\t207 container Resistances\n\t\t\t\t\t208 text Resistances\n\t\t\t\t209 container\n\t\t\t\t\t210 text 75 %  /  50 %  /  50 %  /  49 %\n\t\t\t\t211 container Effective Health Pool\n\t\t\t\t\t212 text Effective Health Pool\n\t\t\t\t213 text 19k\n\t\t\t\t214 container Max Hit\n\t\t\t\t\t215 text Max Hit\n\t\t\t\t216 container\n\t\t\t\t\t217 text 4.5k / 15k / 8.7k / 9.2k / 5.1k\n\t\t\t218 heading MAIN SKILLS, Value: 3\n\t\t\t\t219 text MAIN SKILLS\n\t\t\t220 text Hammer of the Gods\n\t\t\t221 container\n\t\t\t\t222 text 153k\n\t\t\t223 text Leap Slam\n\t\t\t224 container\n\t\t\t\t225 text AVG 55k\n\t\t\t226 text Rolling Slam\n\t\t\t227 container\n\t\t\t\t228 text AVG 17k\n\t\t\t229 text Forge Hammer\n\t\t\t230 container\n\t\t\t\t231 text 11k\n\t\t\t232 text Herald of Blood\n\t\t\t233 container\n\t\t\t\t234 text 0.0k\n\t\t\t235 text Seismic Cry\n\t\t\t236 container\n\t\t\t\t237 text 0.0k\n\t\t\t238 container\n\t\t\t\t239 link Description: Passive tree, ID: tree, Value: poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably?timemachine=week-1#tree\n\t\t\t\t240 text 116  /  1  /  8\n\t\t\t241 container\n\t\t\t\t243 link Description: OPEN, Value: poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably/passive-tree\n\t\t\t\t244 button ENLARGE\n\t\t\t387 button ASCENDANCY & KEYSTONES\n\t\t\t\t388 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t389 text ASCENDANCY & KEYSTONES\n\t\t\t390 container\n\t\t\t\t391 image Ancestral Empowerment\n\t\t\t\t392 heading Ancestral Empowerment, Value: 4\n\t\t\t\t\t393 text Ancestral Empowerment\n\t\t\t\t394 text Every second  Slam  Skill you use yourself is  Ancestrally Boosted Ascendancy\n\t\t\t395 container\n\t\t\t\t396 image Colossal Capacity\n\t\t\t\t397 heading Colossal Capacity, Value: 4\n\t\t\t\t\t398 text Colossal Capacity\n\t\t\t\t399 text Carry a Chest which adds 20 Inventory Slots Ascendancy\n\t\t\t400 container\n\t\t\t\t401 image Earthbreaker\n\t\t\t\t402 heading Earthbreaker, Value: 4\n\t\t\t\t\t403 text Earthbreaker\n\t\t\t\t404 text 25% chance for  Slam  Skills you use yourself to cause an additional  Aftershock Ascendancy\n\t\t\t405 container\n\t\t\t\t406 image Hulking Form\n\t\t\t\t407 heading Hulking Form, Value: 4\n\t\t\t\t\t408 text Hulking Form\n\t\t\t\t409 text 50% increased effect of  Small Passive  Skills Ascendancy\n\t\t\t245 button QUEST REWARDS\n\t\t\t\t246 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t247 text QUEST REWARDS\n\t\t\t248 button Choices\n\t\t\t249 button All\n\t\t\t410 container\n\t\t\t\t411 text Act 2\n\t\t\t\t412 container\n\t\t\t\t\t413 text Valley of the Titans  -  Medallion\n\t\t\t\t414 container\n\t\t\t\t\t415 text 30% increased  Charm  Effect Duration\n\t\t\t\t416 container\n\t\t\t\t\t417 text +1  Charm  Slot\n\t\t\t\t418 text Act 3\n\t\t\t\t419 container\n\t\t\t\t\t420 text The Venom Crypts  -  Venom Draught\n\t\t\t\t421 container\n\t\t\t\t\t422 text 25% increased  Stun Threshold\n\t\t\t\t423 text Act 4\n\t\t\t\t424 container\n\t\t\t\t\t425 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t426 container\n\t\t\t\t\t427 text 30% increased Life Recovery from  Flasks\n\t\t\t\t428 container\n\t\t\t\t\t429 text Whakapanu Island  -  Great White One\n\t\t\t\t430 container\n\t\t\t\t\t431 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t432 container\n\t\t\t\t\t433 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t434 container\n\t\t\t\t\t435 text +5% to  Fire Resistance\n\t\t\t\t436 container\n\t\t\t\t\t437 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t438 container\n\t\t\t\t\t439 text +5% to  Cold Resistance\n\t\t\t\t440 container\n\t\t\t\t\t441 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t442 container\n\t\t\t\t\t443 text +5% to  Lightning Resistance\n\t\t\t\t444 text Interludes\n\t\t\t\t445 container\n\t\t\t\t\t446 text Qimah  -  The Seven Pillars\n\t\t\t\t447 container\n\t\t\t\t\t448 text 15% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t258 link Description: Skills, ID: skills, Value: poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably?timemachine=week-1#skills\n\t\t\t259 image Mace Strike\n\t\t\t260 text Mace Strike\n\t\t\t261 text 20\n\t\t\t262 image Rapid Attacks II\n\t\t\t263 text Rapid Attacks II\n\t\t\t264 image Ancestral Call II\n\t\t\t265 text Ancestral Call II\n\t\t\t266 image Life Leech III\n\t\t\t267 text Life Leech III\n\t\t\t268 image Armour Demolisher II\n\t\t\t269 text Armour Demolisher II\n\t\t\t270 image Armour Break III\n\t\t\t271 text Armour Break III\n\t\t\t272 image Leap Slam\n\t\t\t273 text Leap Slam\n\t\t\t274 container\n\t\t\t\t275 text 19  /  20\n\t\t\t276 image Life Leech III\n\t\t\t277 text Life Leech III\n\t\t\t278 image Aftershock II\n\t\t\t279 text Aftershock II\n\t\t\t280 image Fist of War III\n\t\t\t281 text Fist of War III\n\t\t\t282 image Momentum\n\t\t\t283 text Momentum\n\t\t\t284 image Fire Attunement\n\t\t\t285 text Fire Attunement\n\t\t\t286 image Rolling Slam\n\t\t\t287 text Rolling Slam\n\t\t\t288 container\n\t\t\t\t289 text 19  /  20\n\t\t\t290 image Fist of War III\n\t\t\t291 text Fist of War III\n\t\t\t292 image Fire Attunement\n\t\t\t293 text Fire Attunement\n\t\t\t294 image Heavy Swing\n\t\t\t295 text Heavy Swing\n\t\t\t296 image Aftershock II\n\t\t\t297 text Aftershock II\n\t\t\t298 image Heft\n\t\t\t299 text Heft\n\t\t\t300 image Infernal Cry\n\t\t\t301 container\n\t\t\t\t302 text Infernal Cry (trigger)\n\t\t\t303 container\n\t\t\t\t304 text 17  /  20\n\t\t\t305 image Tireless\n\t\t\t306 text Tireless\n\t\t\t307 image Cooldown Recovery II\n\t\t\t308 text Cooldown Recovery II\n\t\t\t309 image Raging Cry\n\t\t\t310 text Raging Cry\n\t\t\t311 image Paquate's Pact\n\t\t\t312 container\n\t\t\t\t313 text Paquate's Pact (trigger)\n\t\t\t314 image Forge Hammer\n\t\t\t315 text Forge Hammer\n\t\t\t316 container\n\t\t\t\t317 text 18  /  20\n\t\t\t318 image Fist of War III\n\t\t\t319 text Fist of War III\n\t\t\t320 image Branching Fissures II\n\t\t\t321 text Branching Fissures II\n\t\t\t322 image Ambrosia\n\t\t\t323 text Ambrosia\n\t\t\t324 image Fire Penetration II\n\t\t\t325 text Fire Penetration II\n\t\t\t326 image Wind Dancer\n\t\t\t327 container\n\t\t\t\t328 text Wind Dancer (trigger)\n\t\t\t329 container\n\t\t\t\t330 text 11  /  20\n\t\t\t331 image Brutality III\n\t\t\t332 text Brutality III\n\t\t\t333 image Bleed III\n\t\t\t334 text Bleed III\n\t\t\t335 image Poison III\n\t\t\t336 text Poison III\n\t\t\t337 image Armour Break III\n\t\t\t338 text Armour Break III\n\t\t\t339 image Herald of Blood\n\t\t\t340 text Herald of Blood\n\t\t\t341 container\n\t\t\t\t342 text 17  /  20\n\t\t\t343 image Bleed III\n\t\t\t344 text Bleed III\n\t\t\t345 image Poison III\n\t\t\t346 text Poison III\n\t\t\t347 image Escalating Poison\n\t\t\t348 text Escalating Poison\n\t\t\t349 image Bursting Plague\n\t\t\t350 container\n\t\t\t\t351 text Bursting Plague (trigger)\n\t\t\t352 image Seismic Cry\n\t\t\t353 text Seismic Cry\n\t\t\t354 container\n\t\t\t\t355 text 17  /  20\n\t\t\t356 image Raging Cry\n\t\t\t357 text Raging Cry\n\t\t\t358 image Magnified Area I\n\t\t\t359 text Magnified Area I\n\t\t\t360 image Corrupting Cry II\n\t\t\t361 container\n\t\t\t\t362 text Corrupting Cry II (trigger)\n\t\t\t363 image Tireless\n\t\t\t364 text Tireless\n\t\t\t365 image Hammer of the Gods\n\t\t\t366 text Hammer of the Gods\n\t\t\t367 text 19\n\t\t\t368 image Heft\n\t\t\t369 text Heft\n\t\t\t370 image Heavy Swing\n\t\t\t371 text Heavy Swing\n\t\t\t372 image Fist of War III\n\t\t\t373 text Fist of War III\n\t\t\t374 image Rageforged II\n\t\t\t375 text Rageforged II\n\t\t\t376 image Mace Strike\n\t\t\t377 text Mace Strike\n\t\t\t378 text 20\n\t\t\t379 image Rage I\n\t\t\t380 text Rage I\n\t\t\t381 image Berserk\n\t\t\t382 text Berserk\n\t\t\t383 container\n\t\t\t\t384 text 19  /  20\n\t\t\t385 image Precision I\n\t\t\t386 text Precision I\n\t17 container site-footer\n\t\t18 link Description: Account, Value: poe.ninja/account\n\t\t19 text Contribute\n\t\t20 link Description: Support the site, Value: poe.ninja/support\n\t\t21 text About\n\t\t22 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t23 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t24 link Description: Statistics, Value: poe.ninja/stats\n\t\t25 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t26 text Resources\n\t\t27 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t28 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - Sheriff_Slams_Aldurably - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably?timemachine=week-1#i=0&search=class%3DTitan%26timemachine%3Dweek-1%26sort%3Ddps",
+  "codeLength": 10640,
+  "codeFile": "/workspace/shared/poe2-collection-20261211/damage/runes_ssf_titan_sheriff__week-1.pob.txt",
+  "missingRequestedStages": [
+    "Hour 3",
+    "Hour 6",
+    "Hour 12"
+  ]
+}

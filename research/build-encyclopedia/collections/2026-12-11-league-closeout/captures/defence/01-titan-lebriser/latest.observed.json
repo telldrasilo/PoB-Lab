@@ -1,0 +1,165 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/jayx33-1303/LeBriser#i=0&search=class%3DTitan%26sort%3Dehp",
+  "capturedAt": "2026-12-10T21:53:46.014Z",
+  "stage": "latest",
+  "character": "LeBriser",
+  "ascendancy": "Titan",
+  "selection": {
+    "axis": "DEFENCE_EXTREME",
+    "sourceDpsDisplay": "155k",
+    "sourceEhpDisplay": "2.4M",
+    "skill": "Earthshatter",
+    "rationale": "Highest EHP row shown after Titan filter and descending EHP sort; source-reported EHP distinct from maximum hit. No inference about player intent."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Titan&sort=ehp",
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": true,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": true,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": true,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": true,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": true,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": true,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": true,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": true,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": true,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": true,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - LeBriser - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenrites/character/jayx33-1303/LeBriser#i=0&search=class%3DTitan%26sort%3Dehp\".\n0 AXWebArea Builds - LeBriser - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/jayx33-1303/LeBriser\n\t1 container primary\n\t\t2 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t3 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t4 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t5 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t6 button (collapsed) More, Secondary Actions: Expand\n\t\t7 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t28 link POE 2\n\t\t\t29 text POE 2\n\t\t9 link discord.gg/7qSRyKdyre\n\t\t10 link poe.ninja/support\n\t\t11 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t12 text Language\n\t\t\t13 text : \n\t\t\t14 text English\n\t\t15 link Description: Log in, Value: poe.ninja/account\n\t30 container\n\t\t31 container secondary\n\t\t\t32 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenrites\n\t\t\t33 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t34 container\n\t\t\t\t35 text Time machine\n\t\t\t\t36 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Latest snapshot, Secondary Actions: Expand\n\t\t\t\t\t37 menu\n\t\t\t\t\t\t38 (selected) Latest snapshot\n\t\t\t\t\t\t39 Week 13\n\t\t\t\t\t\t40 Week 12\n\t\t\t\t\t\t41 Week 11\n\t\t\t\t\t\t42 Week 10\n\t\t\t\t\t\t43 Week 9\n\t\t\t\t\t\t44 Week 8\n\t\t\t\t\t\t45 Week 7\n\t\t\t\t\t\t46 (disabled) Week 6\n\t\t\t\t\t\t47 (disabled) Week 5\n\t\t\t\t\t\t48 (disabled) Week 4\n\t\t\t\t\t\t49 (disabled) Week 3\n\t\t\t\t\t\t50 (disabled) Week 2\n\t\t\t\t\t\t51 (disabled) Week 1\n\t\t\t\t\t\t52 (disabled) Day 6\n\t\t\t\t\t\t53 (disabled) Day 5\n\t\t\t\t\t\t54 (disabled) Day 4\n\t\t\t\t\t\t55 (disabled) Day 3\n\t\t\t\t\t\t56 (disabled) Day 2\n\t\t\t\t\t\t57 (disabled) Day 1\n\t\t\t\t\t\t58 (disabled) Hour 18\n\t\t\t\t\t\t59 (disabled) Hour 12\n\t\t\t\t\t\t60 (disabled) Hour 6\n\t\t\t\t\t\t61 (disabled) Hour 3\n\t\t62 container\n\t\t\t63 image Titan\n\t\t\t64 text FORBIDDEN RITES LEAGUE\n\t\t\t65 heading LeBriser, Value: 1\n\t\t\t\t66 text LeBriser\n\t\t\t67 text Level 96 Titan\n\t\t\t68 heading PROFILE, Value: 2\n\t\t\t\t69 text PROFILE\n\t\t\t70 link Description: View Profile, Value: poe.ninja/poe2/profile/jayx33-1303\n\t\t\t71 heading ACCOUNT, Value: 2\n\t\t\t\t72 text ACCOUNT\n\t\t\t73 text jayx33#1303\n\t\t\t74 button Copy to clipboard\n\t\t\t75 heading LAST FETCHED, Value: 2\n\t\t\t\t76 text LAST FETCHED\n\t\t\t77 text -\n\t\t\t78 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t79 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t81 link pob2://poeninja/overview/code\n\t\t\t82 button Export Build Planner file\n\t\t\t83 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenrites/character/jayx33-1303/LeBriser, ID: equipment\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 text I\n\t\t\t87 text II\n\t\t\t88 container (opacity: 0)\n\t\t\t\t89 button (opacity: 0) Search on Trade\n\t\t\t\t90 button (opacity: 0) Copy Path of Building item code\n\t\t\t91 container\n\t\t\t\t92 container (opacity: 0)\n\t\t\t\t\t93 button (opacity: 0) Search on Trade\n\t\t\t\t\t94 button (opacity: 0) Copy Path of Building item code\n\t\t\t95 container\n\t\t\t\t96 container (opacity: 0)\n\t\t\t\t\t97 button (opacity: 0) Search on Trade\n\t\t\t\t\t98 button (opacity: 0) Copy Path of Building item code\n\t\t\t99 container (opacity: 0)\n\t\t\t\t100 button (opacity: 0) Search on Trade\n\t\t\t\t101 button (opacity: 0) Copy Path of Building item code\n\t\t\t102 container\n\t\t\t\t103 container (opacity: 0)\n\t\t\t\t\t104 button (opacity: 0) Search on Trade\n\t\t\t\t\t105 button (opacity: 0) Copy Path of Building item code\n\t\t\t106 container\n\t\t\t\t107 container (opacity: 0)\n\t\t\t\t\t108 button (opacity: 0) Search on Trade\n\t\t\t\t\t109 button (opacity: 0) Copy Path of Building item code\n\t\t\t110 container\n\t\t\t\t111 container (opacity: 0)\n\t\t\t\t\t112 button (opacity: 0) Search on Trade\n\t\t\t\t\t113 button (opacity: 0) Copy Path of Building item code\n\t\t\t114 container (opacity: 0)\n\t\t\t\t115 button (opacity: 0) Search on Trade\n\t\t\t\t116 button (opacity: 0) Copy Path of Building item code\n\t\t\t117 container (opacity: 0)\n\t\t\t\t118 button (opacity: 0) Search on Trade\n\t\t\t\t119 button (opacity: 0) Copy Path of Building item code\n\t\t\t120 container\n\t\t\t\t121 container (opacity: 0)\n\t\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container (opacity: 0)\n\t\t\t\t125 button (opacity: 0) Search on Trade\n\t\t\t\t126 button (opacity: 0) Copy Path of Building item code\n\t\t\t127 container (opacity: 0)\n\t\t\t\t128 button (opacity: 0) Search on Trade\n\t\t\t\t129 button (opacity: 0) Copy Path of Building item code\n\t\t\t130 container (opacity: 0)\n\t\t\t\t131 button (opacity: 0) Search on Trade\n\t\t\t\t132 button (opacity: 0) Copy Path of Building item code\n\t\t\t133 container (opacity: 0)\n\t\t\t\t134 button (opacity: 0) Search on Trade\n\t\t\t\t135 button (opacity: 0) Copy Path of Building item code\n\t\t\t136 container (opacity: 0)\n\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t\t138 button (opacity: 0) Copy Path of Building item code\n\t\t\t139 heading VAAL BODY PARTS, Value: 3\n\t\t\t\t140 text VAAL BODY PARTS\n\t\t\t141 image  Combat Arm\n\t\t\t142 text Combat Arm\n\t\t\t143 image  Evasive Leg\n\t\t\t144 text Evasive Leg\n\t\t\t145 heading BASE JEWELS, Value: 3\n\t\t\t\t146 text BASE JEWELS\n\t\t\t147 container\n\t\t\t\t148 image Flesh Crucible Diamond\n\t\t\t\t149 container (opacity: 0)\n\t\t\t\t\t150 button (opacity: 0) Search on Trade\n\t\t\t\t\t151 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t152 text Flesh Crucible Diamond\n\t\t\t153 container\n\t\t\t\t154 image From Nothing Diamond\n\t\t\t\t155 container (opacity: 0)\n\t\t\t\t\t156 button (opacity: 0) Search on Trade\n\t\t\t\t\t157 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t158 text From Nothing Diamond\n\t\t\t159 container\n\t\t\t\t160 image Heart of the Well Diamond\n\t\t\t\t161 container (opacity: 0)\n\t\t\t\t\t162 button (opacity: 0) Search on Trade\n\t\t\t\t\t163 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t164 text Heart of the Well Diamond\n\t\t\t165 container\n\t\t\t\t166 image Megalomaniac Diamond\n\t\t\t\t167 container (opacity: 0)\n\t\t\t\t\t168 button (opacity: 0) Search on Trade\n\t\t\t\t\t169 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t170 text Megalomaniac Diamond\n\t\t\t171 container\n\t\t\t\t172 image Blight Ruin Time-Lost Ruby\n\t\t\t\t173 container (opacity: 0)\n\t\t\t\t\t174 button (opacity: 0) Search on Trade\n\t\t\t\t\t175 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t176 text Blight Ruin Time-Lost Ruby\n\t\t\t177 container\n\t\t\t\t178 image Rapture Curio Diamond\n\t\t\t\t179 container (opacity: 0)\n\t\t\t\t\t180 button (opacity: 0) Search on Trade\n\t\t\t\t\t181 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t182 text Rapture Curio Diamond\n\t\t\t183 heading OTHER, Value: 3\n\t\t\t\t184 text OTHER\n\t\t\t185 container\n\t\t\t\t186 image Heroic Tragedy Timeless Jewel\n\t\t\t\t187 container (opacity: 0)\n\t\t\t\t\t188 button (opacity: 0) Search on Trade\n\t\t\t\t\t189 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t190 text Heroic Tragedy Timeless Jewel\n\t\t\t191 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenrites/character/jayx33-1303/LeBriser, ID: stats\n\t\t\t192 heading CHARACTER, Value: 3\n\t\t\t\t193 text CHARACTER\n\t\t\t194 definition list\n\t\t\t\t195 container Attributes\n\t\t\t\t\t196 text Attributes\n\t\t\t\t197 container\n\t\t\t\t\t198 text 327  /  115  /  110\n\t\t\t\t199 container Movement Speed\n\t\t\t\t\t200 text Movement Speed\n\t\t\t\t201 text 168%\n\t\t\t\t202 container Charges\n\t\t\t\t\t203 text Charges\n\t\t\t\t204 container\n\t\t\t\t\t205 text 3  /  3  /  3\n\t\t\t206 heading DEFENSIVE, Value: 3\n\t\t\t\t207 text DEFENSIVE\n\t\t\t208 definition list\n\t\t\t\t209 container Life\n\t\t\t\t\t210 text Life\n\t\t\t\t211 text 1\n\t\t\t\t212 container Energy shield\n\t\t\t\t\t213 text Energy shield\n\t\t\t\t214 text 7,621\n\t\t\t\t215 container Mana\n\t\t\t\t\t216 text Mana\n\t\t\t\t217 text 666\n\t\t\t\t218 container Spirit\n\t\t\t\t\t219 text Spirit\n\t\t\t\t220 text 233\n\t\t\t\t221 container Armour\n\t\t\t\t\t222 text Armour\n\t\t\t\t223 text 34,208\n\t\t\t\t224 container Damage Reduction\n\t\t\t\t\t225 text Damage Reduction\n\t\t\t\t226 container\n\t\t\t\t\t227 text 88 %  /  87 %  /  87 %  /  87 %\n\t\t\t\t228 container Damage Taken\n\t\t\t\t\t229 text Damage Taken\n\t\t\t\t230 text -100%\n\t\t\t\t231 container Evasion rating\n\t\t\t\t\t232 text Evasion rating\n\t\t\t\t233 text 52,822\n\t\t\t\t234 container Evade chance\n\t\t\t\t\t235 text Evade chance\n\t\t\t\t236 text 85%\n\t\t\t\t237 container Block\n\t\t\t\t\t238 text Block\n\t\t\t\t239 text 50%\n\t\t\t\t240 container Deflection rating\n\t\t\t\t\t241 text Deflection rating\n\t\t\t\t242 text 18,339\n\t\t\t\t243 container Deflect chance\n\t\t\t\t\t244 text Deflect chance\n\t\t\t\t245 text 87%\n\t\t\t\t246 container Resistances\n\t\t\t\t\t247 text Resistances\n\t\t\t\t248 container\n\t\t\t\t\t249 text 75 %  /  75 %  /  75 %  /  100 %\n\t\t\t\t250 container Effective Health Pool\n\t\t\t\t\t251 text Effective Health Pool\n\t\t\t\t252 text 2.4M\n\t\t\t\t253 container Max Hit\n\t\t\t\t\t254 text Max Hit\n\t\t\t\t255 container\n\t\t\t\t\t256 text 12k / 32k / 32k / 32k / ∞\n\t\t\t257 heading RECOVERY, Value: 3\n\t\t\t\t258 text RECOVERY\n\t\t\t259 definition list\n\t\t\t\t260 container Life regen\n\t\t\t\t\t261 text Life regen\n\t\t\t\t262 text 10/s\n\t\t\t\t263 container Mana regen\n\t\t\t\t\t264 text Mana regen\n\t\t\t\t265 text 26/s\n\t\t\t\t266 container Energy shield recharge\n\t\t\t\t\t267 text Energy shield recharge\n\t\t\t\t268 text 952/s\n\t\t\t\t269 container Recharge delay\n\t\t\t\t\t270 text Recharge delay\n\t\t\t\t271 text 5s\n\t\t\t272 heading MAIN SKILLS, Value: 3\n\t\t\t\t273 text MAIN SKILLS\n\t\t\t274 button (collapsed) Description: Show Earthshatter details, Secondary Actions: Expand\n\t\t\t\t275 text Earthshatter\n\t\t\t\t276 container\n\t\t\t\t\t277 text 4.7 /s ·  93%  hit\n\t\t\t\t278 container\n\t\t\t\t\t279 text 1.2 m radius ·  6 s duration\n\t\t\t\t280 container\n\t\t\t\t\t281 text 155k\n\t\t\t282 button (collapsed) Description: Show Boneshatter details, Secondary Actions: Expand\n\t\t\t\t283 text Boneshatter\n\t\t\t\t284 container\n\t\t\t\t\t285 text 5.0 /s ·  93%  hit\n\t\t\t\t286 container\n\t\t\t\t\t287 text 23k\n\t\t\t288 button (collapsed) Description: Show Rend details, Secondary Actions: Expand\n\t\t\t\t289 text Rend\n\t\t\t\t290 container\n\t\t\t\t\t291 text 3.5 /s ·  100%  hit\n\t\t\t\t292 container\n\t\t\t\t\t293 text 22.3 s duration\n\t\t\t\t294 container\n\t\t\t\t\t295 text 6.7k\n\t\t\t296 button (collapsed) Description: Show Raise Shield details, Secondary Actions: Expand\n\t\t\t\t297 text Raise Shield\n\t\t\t\t298 container\n\t\t\t\t\t299 text 5.0 /s ·  100%  hit\n\t\t\t\t300 container\n\t\t\t\t\t301 text AVG 5.0k\n\t\t\t302 container\n\t\t\t\t303 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenrites/character/jayx33-1303/LeBriser, ID: tree\n\t\t\t\t304 text 120  /  4  /  8\n\t\t\t305 container\n\t\t\t\t306 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenrites/character/jayx33-1303/LeBriser/passive-tree\n\t\t\t\t307 button ENLARGE\n\t\t\t308 button ASCENDANCY & KEYSTONES\n\t\t\t\t309 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t310 text ASCENDANCY & KEYSTONES\n\t\t\t311 container\n\t\t\t\t312 image Black Scythe Training\n\t\t\t\t313 heading Black Scythe Training, Value: 4\n\t\t\t\t\t314 text Black Scythe Training\n\t\t\t\t315 text Gain no inherent bonus from Strength\n\t\t\t\t316 text 1% increased Energy Shield per 2 Strength\n\t\t\t\t317 text Keystone\n\t\t\t\t318 image Chaos Inoculation\n\t\t\t\t319 heading Chaos Inoculation, Value: 4\n\t\t\t\t\t320 text Chaos Inoculation\n\t\t\t\t321 container\n\t\t\t\t\t322 text Maximum Life is 1\nImmune to  Chaos  Damage and  Bleeding\n\t\t\t\t323 text Keystone\n\t\t\t\t324 image Ancestral Empowerment\n\t\t\t\t325 heading Ancestral Empowerment, Value: 4\n\t\t\t\t\t326 text Ancestral Empowerment\n\t\t\t\t327 container\n\t\t\t\t\t328 text Every second  Slam  Skill you use yourself is  Ancestrally Boosted\n\t\t\t\t329 text Ascendancy\n\t\t\t\t330 image Colossal Capacity\n\t\t\t\t331 heading Colossal Capacity, Value: 4\n\t\t\t\t\t332 text Colossal Capacity\n\t\t\t\t333 text Carry a Chest which adds 20 Inventory Slots\n\t\t\t\t334 text Ascendancy\n\t\t\t\t335 image Earthbreaker\n\t\t\t\t336 heading Earthbreaker, Value: 4\n\t\t\t\t\t337 text Earthbreaker\n\t\t\t\t338 container\n\t\t\t\t\t339 text 25% chance for  Slam  Skills you use yourself to cause an additional  Aftershock\n\t\t\t\t340 text Ascendancy\n\t\t\t\t341 image Hulking Form\n\t\t\t\t342 heading Hulking Form, Value: 4\n\t\t\t\t\t343 text Hulking Form\n\t\t\t\t344 container\n\t\t\t\t\t345 text 50% increased effect of  Small Passive  Skills\n\t\t\t\t346 text Ascendancy\n\t\t\t347 button QUEST REWARDS\n\t\t\t\t348 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t349 text QUEST REWARDS\n\t\t\t350 button Choices\n\t\t\t351 button All\n\t\t\t352 container\n\t\t\t\t353 text Act 2\n\t\t\t\t354 container\n\t\t\t\t\t355 text Valley of the Titans  -  Medallion\n\t\t\t\t356 container\n\t\t\t\t\t357 text 30% increased  Charm  Charges gained\n\t\t\t\t358 container\n\t\t\t\t\t359 text +1  Charm  Slot\n\t\t\t\t360 text Act 3\n\t\t\t\t361 container\n\t\t\t\t\t362 text The Venom Crypts  -  Venom Draught\n\t\t\t\t363 container\n\t\t\t\t\t364 text 25% increased  Stun Threshold\n\t\t\t\t365 text Act 4\n\t\t\t\t366 container\n\t\t\t\t\t367 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t368 container\n\t\t\t\t\t369 text 30% increased Mana Recovery from  Flasks\n\t\t\t\t370 container\n\t\t\t\t\t371 text Whakapanu Island  -  Great White One\n\t\t\t\t372 container\n\t\t\t\t\t373 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t374 container\n\t\t\t\t\t375 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t376 container\n\t\t\t\t\t377 text +5% to  Fire Resistance\n\t\t\t\t378 container\n\t\t\t\t\t379 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t380 container\n\t\t\t\t\t381 text +5% to  Cold Resistance\n\t\t\t\t382 container\n\t\t\t\t\t383 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t384 container\n\t\t\t\t\t385 text +5% to  Lightning Resistance\n\t\t\t\t386 text Interludes\n\t\t\t\t387 container\n\t\t\t\t\t388 text Qimah  -  The Seven Pillars\n\t\t\t\t389 container\n\t\t\t\t\t390 text 15% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t391 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenrites/character/jayx33-1303/LeBriser, ID: skills\n\t\t\t392 image Rend\n\t\t\t393 text Rend\n\t\t\t394 container\n\t\t\t\t395 text 26  /  5\n\t\t\t396 image Heightened Charges\n\t\t\t397 text Heightened Charges\n\t\t\t398 image Prolonged Duration II\n\t\t\t399 text Prolonged Duration II\n\t\t\t400 image Rapid Attacks III\n\t\t\t401 text Rapid Attacks III\n\t\t\t402 image Living Lightning II\n\t\t\t403 container\n\t\t\t\t404 text Living Lightning II (trigger)\n\t\t\t405 image Perpetual Charge\n\t\t\t406 text Perpetual Charge\n\t\t\t407 image Harbinger of Madness\n\t\t\t408 text Harbinger of Madness\n\t\t\t409 container\n\t\t\t\t410 text 19  /  5\n\t\t\t411 image Uruk's Smelting\n\t\t\t412 text Uruk's Smelting\n\t\t\t413 image Magnified Area II\n\t\t\t414 text Magnified Area II\n\t\t\t415 image Heft\n\t\t\t416 text Heft\n\t\t\t417 image Stun II\n\t\t\t418 text Stun II\n\t\t\t419 image Armour Break III\n\t\t\t420 text Armour Break III\n\t\t\t421 image Boneshatter\n\t\t\t422 text Boneshatter\n\t\t\t423 container\n\t\t\t\t424 text 7  /  25\n\t\t\t425 image Rigwald's Ferocity\n\t\t\t426 text Rigwald's Ferocity\n\t\t\t427 image Medved's Felling\n\t\t\t428 text Medved's Felling\n\t\t\t429 image Efficiency II\n\t\t\t430 text Efficiency II\n\t\t\t431 image Rapid Attacks III\n\t\t\t432 text Rapid Attacks III\n\t\t\t433 image Defy II\n\t\t\t434 text Defy II\n\t\t\t435 image Ferocious Roar\n\t\t\t436 text Ferocious Roar\n\t\t\t437 container\n\t\t\t\t438 text 18  /  20\n\t\t\t439 image Tireless\n\t\t\t440 text Tireless\n\t\t\t441 image Efficiency II\n\t\t\t442 text Efficiency II\n\t\t\t443 image Raging Cry\n\t\t\t444 text Raging Cry\n\t\t\t445 image Corrupting Cry II\n\t\t\t446 container\n\t\t\t\t447 text Corrupting Cry II (trigger)\n\t\t\t448 image Enraged Warcry II\n\t\t\t449 text Enraged Warcry II\n\t\t\t450 image Fortifying Cry\n\t\t\t451 container\n\t\t\t\t452 text Fortifying Cry (trigger)\n\t\t\t453 container\n\t\t\t\t454 text 24  /  25\n\t\t\t455 image Enraged Warcry II\n\t\t\t456 text Enraged Warcry II\n\t\t\t457 image Exposing Cry\n\t\t\t458 text Exposing Cry\n\t\t\t459 image Raging Cry\n\t\t\t460 text Raging Cry\n\t\t\t461 image Tireless\n\t\t\t462 text Tireless\n\t\t\t463 image Zerphi's Infamy\n\t\t\t464 text Zerphi's Infamy\n\t\t\t465 image Earthshatter\n\t\t\t466 text Earthshatter\n\t\t\t467 container\n\t\t\t\t468 text 27  /  27\n\t\t\t469 image Rakiata's Flow\n\t\t\t470 text Rakiata's Flow\n\t\t\t471 image Vorana's Siege\n\t\t\t472 text Vorana's Siege\n\t\t\t473 image Defy II\n\t\t\t474 text Defy II\n\t\t\t475 image Aftershock II\n\t\t\t476 text Aftershock II\n\t\t\t477 image Branching Fissures II\n\t\t\t478 text Branching Fissures II\n\t\t\t479 image Raise Shield\n\t\t\t480 text Raise Shield\n\t\t\t481 container\n\t\t\t\t482 text 1  /  5\n\t\t\t483 image Vanguard II\n\t\t\t484 text Vanguard II\n\t\t\t485 image Mobility\n\t\t\t486 text Mobility\n\t\t\t487 image Enduring Impact II\n\t\t\t488 text Enduring Impact II\n\t\t\t489 image Knockback\n\t\t\t490 text Knockback\n\t\t\t491 image Wind Dancer\n\t\t\t492 container\n\t\t\t\t493 text Wind Dancer (trigger)\n\t\t\t494 container\n\t\t\t\t495 text 18  /  25\n\t\t\t496 image Cooldown Recovery II\n\t\t\t497 text Cooldown Recovery II\n\t\t\t498 image Armour Demolisher II\n\t\t\t499 text Armour Demolisher II\n\t\t\t500 image Blind II\n\t\t\t501 text Blind II\n\t\t\t502 image Maim\n\t\t\t503 text Maim\n\t\t\t504 image Herald of Ash\n\t\t\t505 text Herald of Ash\n\t\t\t506 container\n\t\t\t\t507 text 20  /  25\n\t\t\t508 image Magnified Area II\n\t\t\t509 text Magnified Area II\n\t\t\t510 image Fire Mastery\n\t\t\t511 text Fire Mastery\n\t\t\t512 image Swift Affliction III\n\t\t\t513 text Swift Affliction III\n\t\t\t514 image Prolonged Duration II\n\t\t\t515 text Prolonged Duration II\n\t\t\t516 image Ghost Dance\n\t\t\t517 text Ghost Dance\n\t\t\t518 container\n\t\t\t\t519 text 19  /  33\n\t\t\t520 image Cooldown Recovery II\n\t\t\t521 text Cooldown Recovery II\n\t\t\t522 image Seraph's Heart\n\t\t\t523 text Seraph's Heart\n\t\t\t524 image Her Declaration\n\t\t\t525 text Her Declaration\n\t\t\t526 image Dialla's Desire\n\t\t\t527 text Dialla's Desire\n\t\t\t528 image Defiance Banner\n\t\t\t529 text Defiance Banner\n\t\t\t530 container\n\t\t\t\t531 text 18  /  28\n\t\t\t532 image Daresso's Passion\n\t\t\t533 text Daresso's Passion\n\t\t\t534 image Magnified Area II\n\t\t\t535 text Magnified Area II\n\t\t\t536 image Efficiency II\n\t\t\t537 text Efficiency II\n\t\t\t538 image Prolonged Duration II\n\t\t\t539 text Prolonged Duration II\n\t\t\t540 image Berserk\n\t\t\t541 text Berserk\n\t\t\t542 container\n\t\t\t\t543 text 23  /  28\n\t\t\t544 image Armour Demolisher II\n\t\t\t545 text Armour Demolisher II\n\t\t\t546 image Warm Blooded\n\t\t\t547 text Warm Blooded\n\t\t\t548 image Uhtred's Augury\n\t\t\t549 text Uhtred's Augury\n\t\t\t550 image Charge Regulation\n\t\t\t551 text Charge Regulation\n\t\t\t552 container\n\t\t\t\t553 text 23  /  26\n\t\t\t554 image Armour Demolisher II\n\t\t\t555 text Armour Demolisher II\n\t\t\t556 image Uhtred's Omen\n\t\t\t557 text Uhtred's Omen\n\t\t\t558 image Eternal Rage\n\t\t\t559 text Eternal Rage\n\t\t\t560 container\n\t\t\t\t561 text 18  /  5\n\t16 container site-footer\n\t\t17 link Description: Account, Value: poe.ninja/account\n\t\t18 text Contribute\n\t\t19 link Description: Support the site, Value: poe.ninja/support\n\t\t20 text About\n\t\t21 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t22 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t23 link Description: Statistics, Value: poe.ninja/stats\n\t\t24 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t25 text Resources\n\t\t26 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t27 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 0 AXWebArea Builds - LeBriser - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/jayx33-1303/LeBriser",
+  "league": "Forbidden Rites",
+  "leagueId": "forbiddenrites",
+  "mode": "Softcore Trade"
+}

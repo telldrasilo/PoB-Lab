@@ -1,0 +1,214 @@
+{
+  "character": "Atlas_BaneofSSF",
+  "account": "Atlas2346#3844",
+  "league": "SSF Forbidden Rites",
+  "mode": "SSF",
+  "leagueEvidence": {
+    "selectorLabel": "SSF Forbidden Rites",
+    "selectorValue": "forbiddenritesssf",
+    "selectionUrl": "https://poe.ninja/poe2/builds/forbiddenritesssf?class=Witchhunter&timemachine=week-1&sort=dps"
+  },
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF?timemachine=week-1#i=1&search=class%3DWitchhunter%26timemachine%3Dweek-1%26sort%3Ddps",
+  "capturedAt": "2026-12-10T21:59:27.608Z",
+  "stage": {
+    "label": "Week 1",
+    "value": "week-1"
+  },
+  "selection": {
+    "axis": "ssf-diversity-candidate",
+    "sourceDpsDisplay": "53k",
+    "sourceEhpDisplay": "4.9k",
+    "sourceSelectionStage": "Week 1",
+    "skill": "Oil Barrage",
+    "className": "Witchhunter",
+    "rationale": "Second row in the Week 1 DPS-sorted SSF Witchhunter list, selected for Oil Barrage playstyle and available early history. These selection numbers are Week 1 source values, not latest or independently measured performance.",
+    "selectionUrl": "https://poe.ninja/poe2/builds/forbiddenritesssf?class=Witchhunter&timemachine=week-1&sort=dps",
+    "sourceRow": {
+      "images": [
+        "Witchhunter",
+        "Oil Barrage"
+      ],
+      "links": [
+        {
+          "text": "Atlas_BaneofSSF",
+          "url": "https://poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF?timemachine=week-1#i=1&search=class%3DWitchhunter%26timemachine%3Dweek-1%26sort%3Ddps"
+        }
+      ],
+      "text": "Atlas_BaneofSSF\n82\n1697\n26\n4.9k\n53k"
+    },
+    "latestListObservation": {
+      "sourceDpsDisplay": "86k",
+      "sourceEhpDisplay": "12k",
+      "sourceRow": {
+        "images": [
+          "Witchhunter",
+          "Oil Barrage"
+        ],
+        "links": [
+          {
+            "text": "Atlas_BaneofSSF",
+            "url": "https://poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF#i=7&search=class%3DWitchhunter%26sort%3Ddps"
+          }
+        ],
+        "text": "Atlas_BaneofSSF\n87\n1412\n26\n12k\n86k"
+      }
+    },
+    "sourceDetailMetricDisplay": "86k",
+    "sourceDetailEhpDisplay": "11k",
+    "sourceDetailStage": "Latest snapshot",
+    "metricNote": "Selection row is Week 1 (53k, 4.9k EHP). The separately observed latest list shows 86k and 12k EHP; latest detail shows Oil Barrage 86k and 11k EHP. Preserve these separately without treating them as independent combat measurements."
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": true,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": false,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406347, Title: \"Builds - Atlas_BaneofSSF - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF?timemachine=week-1#i=1&search=class%3DWitchhunter%26timemachine%3Dweek-1%26sort%3Ddps\".\n1 AXWebArea Builds - Atlas_BaneofSSF - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF?timemachine=week-1#i=1&search=class%3DWitchhunter%26timemachine%3Dweek-1%26sort%3Ddps\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t30 container\n\t\t31 container secondary\n\t\t\t32 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenritesssf?class=Witchhunter&timemachine=week-1&sort=dps\n\t\t\t33 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t34 container\n\t\t\t\t35 text Time machine\n\t\t\t\t36 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Week 1, Secondary Actions: Expand\n\t\t\t\t\t37 menu\n\t\t\t\t\t\t38 Latest snapshot\n\t\t\t\t\t\t39 Week 13\n\t\t\t\t\t\t40 Week 12\n\t\t\t\t\t\t41 Week 11\n\t\t\t\t\t\t42 Week 10\n\t\t\t\t\t\t43 Week 9\n\t\t\t\t\t\t44 Week 8\n\t\t\t\t\t\t45 Week 7\n\t\t\t\t\t\t46 Week 6\n\t\t\t\t\t\t47 Week 5\n\t\t\t\t\t\t48 Week 4\n\t\t\t\t\t\t49 Week 3\n\t\t\t\t\t\t50 Week 2\n\t\t\t\t\t\t51 (selected) Week 1\n\t\t\t\t\t\t52 Day 6\n\t\t\t\t\t\t53 Day 5\n\t\t\t\t\t\t54 Day 4\n\t\t\t\t\t\t55 Day 3\n\t\t\t\t\t\t56 Day 2\n\t\t\t\t\t\t57 Day 1\n\t\t\t\t\t\t58 Hour 18\n\t\t\t\t\t\t59 Hour 12\n\t\t\t\t\t\t60 (disabled) Hour 6\n\t\t\t\t\t\t61 (disabled) Hour 3\n\t\t62 container\n\t\t\t63 image Witchhunter\n\t\t\t64 text SSF FORBIDDEN RITES LEAGUE\n\t\t\t65 heading Atlas_BaneofSSF, Value: 1\n\t\t\t\t66 text Atlas_BaneofSSF\n\t\t\t67 text Level 82 Witchhunter\n\t\t\t68 heading PROFILE, Value: 2\n\t\t\t\t69 text PROFILE\n\t\t\t70 link Description: View Profile, Value: poe.ninja/poe2/profile/Atlas2346-3844\n\t\t\t71 heading ACCOUNT, Value: 2\n\t\t\t\t72 text ACCOUNT\n\t\t\t73 text Atlas2346#3844\n\t\t\t74 button Copy to clipboard\n\t\t\t75 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t76 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t77 text field Description: Import code for Path of Building, Value: <POB_CODE_REDACTED>\n\t\t\t78 link pob2://poeninja/overview/code?account=Atlas2346-3844&name=Atlas_BaneofSSF&overview=ssf-forbidden-rites&timeMachine=week-1\n\t\t\t79 button Export Build Planner file\n\t\t\t80 link Description: Equipment, ID: equipment, Value: poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF?timemachine=week-1#equipment\n\t\t\t81 text I\n\t\t\t82 text II\n\t\t\t83 text I\n\t\t\t84 text II\n\t\t\t85 container (opacity: 0)\n\t\t\t\t86 button (opacity: 0) Search on Trade\n\t\t\t\t87 button (opacity: 0) Copy Path of Building item code\n\t\t\t88 container\n\t\t\t\t89 container (opacity: 0)\n\t\t\t\t\t90 button (opacity: 0) Search on Trade\n\t\t\t\t\t91 button (opacity: 0) Copy Path of Building item code\n\t\t\t92 container\n\t\t\t\t93 container (opacity: 0)\n\t\t\t\t\t94 button (opacity: 0) Search on Trade\n\t\t\t\t\t95 button (opacity: 0) Copy Path of Building item code\n\t\t\t96 container (opacity: 0)\n\t\t\t\t97 button (opacity: 0) Search on Trade\n\t\t\t\t98 button (opacity: 0) Copy Path of Building item code\n\t\t\t99 container\n\t\t\t\t100 container (opacity: 0)\n\t\t\t\t\t101 button (opacity: 0) Search on Trade\n\t\t\t\t\t102 button (opacity: 0) Copy Path of Building item code\n\t\t\t103 container (opacity: 0)\n\t\t\t\t104 button (opacity: 0) Search on Trade\n\t\t\t\t105 button (opacity: 0) Copy Path of Building item code\n\t\t\t106 container\n\t\t\t\t107 container (opacity: 0)\n\t\t\t\t\t108 button (opacity: 0) Search on Trade\n\t\t\t\t\t109 button (opacity: 0) Copy Path of Building item code\n\t\t\t110 container\n\t\t\t\t111 container (opacity: 0)\n\t\t\t\t\t112 button (opacity: 0) Search on Trade\n\t\t\t\t\t113 button (opacity: 0) Copy Path of Building item code\n\t\t\t114 container (opacity: 0)\n\t\t\t\t115 button (opacity: 0) Search on Trade\n\t\t\t\t116 button (opacity: 0) Copy Path of Building item code\n\t\t\t117 container (opacity: 0)\n\t\t\t\t118 button (opacity: 0) Search on Trade\n\t\t\t\t119 button (opacity: 0) Copy Path of Building item code\n\t\t\t120 container (opacity: 0)\n\t\t\t\t121 button (opacity: 0) Search on Trade\n\t\t\t\t122 button (opacity: 0) Copy Path of Building item code\n\t\t\t123 container (opacity: 0)\n\t\t\t\t124 button (opacity: 0) Search on Trade\n\t\t\t\t125 button (opacity: 0) Copy Path of Building item code\n\t\t\t126 container (opacity: 0)\n\t\t\t\t127 button (opacity: 0) Search on Trade\n\t\t\t\t128 button (opacity: 0) Copy Path of Building item code\n\t\t\t129 container (opacity: 0)\n\t\t\t\t130 button (opacity: 0) Search on Trade\n\t\t\t\t131 button (opacity: 0) Copy Path of Building item code\n\t\t\t132 container (opacity: 0)\n\t\t\t\t133 button (opacity: 0) Search on Trade\n\t\t\t\t134 button (opacity: 0) Copy Path of Building item code\n\t\t\t135 heading BASE JEWELS, Value: 3\n\t\t\t\t136 text BASE JEWELS\n\t\t\t137 container\n\t\t\t\t138 image Empyrean Heart Emerald\n\t\t\t\t139 container (opacity: 0)\n\t\t\t\t\t140 button (opacity: 0) Search on Trade\n\t\t\t\t\t141 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t142 text Empyrean Heart Emerald\n\t\t\t143 link Description: Stats, ID: stats, Value: poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF?timemachine=week-1#stats\n\t\t\t144 heading CHARACTER, Value: 3\n\t\t\t\t145 text CHARACTER\n\t\t\t146 definition list\n\t\t\t\t147 container Attributes\n\t\t\t\t\t148 text Attributes\n\t\t\t\t149 container\n\t\t\t\t\t150 text 123  /  118  /  105\n\t\t\t\t151 container Movement Speed\n\t\t\t\t\t152 text Movement Speed\n\t\t\t\t153 text 122%\n\t\t\t\t154 container Item Rarity\n\t\t\t\t\t155 text Item Rarity\n\t\t\t\t156 text 46%\n\t\t\t\t157 container Charges\n\t\t\t\t\t158 text Charges\n\t\t\t\t159 container\n\t\t\t\t\t160 text 3  /  3  /  3\n\t\t\t161 heading DEFENSIVE, Value: 3\n\t\t\t\t162 text DEFENSIVE\n\t\t\t163 definition list\n\t\t\t\t164 container Life\n\t\t\t\t\t165 text Life\n\t\t\t\t166 text 1,697\n\t\t\t\t167 container Energy shield\n\t\t\t\t\t168 text Energy shield\n\t\t\t\t169 text 26\n\t\t\t\t170 container Runic Ward\n\t\t\t\t\t171 text Runic Ward\n\t\t\t\t172 text 70\n\t\t\t\t173 container Mana\n\t\t\t\t\t174 text Mana\n\t\t\t\t175 text 839\n\t\t\t\t176 container Spirit\n\t\t\t\t\t177 text Spirit\n\t\t\t\t178 text 146\n\t\t\t\t179 container Armour\n\t\t\t\t\t180 text Armour\n\t\t\t\t181 text 2,739\n\t\t\t\t182 container Damage Reduction\n\t\t\t\t\t183 text Damage Reduction\n\t\t\t\t184 container\n\t\t\t\t\t185 text 22 %\n\t\t\t\t186 container Evasion rating\n\t\t\t\t\t187 text Evasion rating\n\t\t\t\t188 text 5,250\n\t\t\t\t189 container Evade chance\n\t\t\t\t\t190 text Evade chance\n\t\t\t\t191 text 36%\n\t\t\t\t192 container Resistances\n\t\t\t\t\t193 text Resistances\n\t\t\t\t194 container\n\t\t\t\t\t195 text 49 %  /  55 %  /  75 %  /  0 %\n\t\t\t\t196 container Effective Health Pool\n\t\t\t\t\t197 text Effective Health Pool\n\t\t\t\t198 text 4.9k\n\t\t\t\t199 container Max Hit\n\t\t\t\t\t200 text Max Hit\n\t\t\t\t201 container\n\t\t\t\t\t202 text 2.0k / 3.3k / 3.7k / 6.4k / 1.8k\n\t\t\t203 heading RECOVERY, Value: 3\n\t\t\t\t204 text RECOVERY\n\t\t\t205 definition list\n\t\t\t\t206 container Life regen\n\t\t\t\t\t207 text Life regen\n\t\t\t\t208 text -48/s\n\t\t\t\t209 container Mana regen\n\t\t\t\t\t210 text Mana regen\n\t\t\t\t211 text 33/s\n\t\t\t\t212 container Life leech + on hit\n\t\t\t\t\t213 text Life leech + on hit\n\t\t\t\t214 text 339/s\n\t\t\t\t215 container Energy shield recharge\n\t\t\t\t\t216 text Energy shield recharge\n\t\t\t\t217 text 3/s\n\t\t\t\t218 container Recharge delay\n\t\t\t\t\t219 text Recharge delay\n\t\t\t\t220 text 2.67s\n\t\t\t221 heading MAIN SKILLS, Value: 3\n\t\t\t\t222 text MAIN SKILLS\n\t\t\t223 button (collapsed) Description: Show Oil Barrage details, Secondary Actions: Expand\n\t\t\t\t224 text Oil Barrage\n\t\t\t\t225 container\n\t\t\t\t\t226 text 7.2 /s ·  100%  hit\n\t\t\t\t227 container\n\t\t\t\t\t228 text 3  proj ·  2.5 m radius ·  7.9 s duration\n\t\t\t\t229 container\n\t\t\t\t\t230 text 54k\n\t\t\t231 button (collapsed) Description: Show Lightning Spear details, Secondary Actions: Expand\n\t\t\t\t232 text Lightning Spear\n\t\t\t\t233 container\n\t\t\t\t\t234 text 1.5 /s ·  100%  hit\n\t\t\t\t235 container\n\t\t\t\t\t236 text 2  proj /  3 s ·  5.1 m radius\n\t\t\t\t237 container\n\t\t\t\t\t238 text 8.4k\n\t\t\t239 button (collapsed) Description: Show Rend details, Secondary Actions: Expand\n\t\t\t\t240 text Rend\n\t\t\t\t241 container\n\t\t\t\t\t242 text 2.0 /s ·  100%  hit\n\t\t\t\t243 container\n\t\t\t\t\t244 text 17.9 s duration\n\t\t\t\t245 container\n\t\t\t\t\t246 text 4.5k\n\t\t\t247 button (collapsed) Description: Show Devour details, Secondary Actions: Expand\n\t\t\t\t248 text Devour\n\t\t\t\t249 container\n\t\t\t\t\t250 text 3.8 /s ·  100%  hit\n\t\t\t\t251 container\n\t\t\t\t\t252 text 2.1 m radius\n\t\t\t\t253 container\n\t\t\t\t\t254 text 4.5k\n\t\t\t255 container\n\t\t\t\t256 link Description: Passive tree, ID: tree, Value: poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF?timemachine=week-1#tree\n\t\t\t\t257 text 105  /  0  /  4\n\t\t\t258 container\n\t\t\t\t260 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF/passive-tree\n\t\t\t\t261 button ENLARGE\n\t\t\t374 button ASCENDANCY & KEYSTONES\n\t\t\t\t375 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t376 text ASCENDANCY & KEYSTONES\n\t\t\t377 container\n\t\t\t\t378 image Pitiless Killer\n\t\t\t\t379 heading Pitiless Killer, Value: 4\n\t\t\t\t\t380 text Pitiless Killer\n\t\t\t\t381 text Culling Strike Ascendancy\n\t\t\t382 container\n\t\t\t\t383 image Zealous Inquisition\n\t\t\t\t384 heading Zealous Inquisition, Value: 4\n\t\t\t\t\t385 text Zealous Inquisition\n\t\t\t\t386 text 10% chance for Enemies you Kill to Explode, dealing 100%\nof their maximum Life as  Physical  Damage\nChance is doubled against Undead and Demons Ascendancy\n\t\t\t262 button QUEST REWARDS\n\t\t\t\t263 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t264 text QUEST REWARDS\n\t\t\t265 button Choices\n\t\t\t266 button All\n\t\t\t387 container\n\t\t\t\t388 text Act 2\n\t\t\t\t389 container\n\t\t\t\t\t390 text Valley of the Titans  -  Medallion\n\t\t\t\t391 container\n\t\t\t\t\t392 text 30% increased  Charm  Charges gained\n\t\t\t\t393 container\n\t\t\t\t\t394 text +1  Charm  Slot\n\t\t\t\t395 text Act 3\n\t\t\t\t396 container\n\t\t\t\t\t397 text The Venom Crypts  -  Venom Draught\n\t\t\t\t398 container\n\t\t\t\t\t399 text 25% increased  Stun Threshold\n\t\t\t\t400 text Act 4\n\t\t\t\t401 container\n\t\t\t\t\t402 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t403 container\n\t\t\t\t\t404 text 30% increased Life Recovery from  Flasks\n\t\t\t\t405 container\n\t\t\t\t\t406 text Whakapanu Island  -  Great White One\n\t\t\t\t407 container\n\t\t\t\t\t408 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t409 container\n\t\t\t\t\t410 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t411 container\n\t\t\t\t\t412 text +5 to  Strength\n\t\t\t\t413 container\n\t\t\t\t\t414 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t415 container\n\t\t\t\t\t416 text +5 to  Intelligence\n\t\t\t\t417 container\n\t\t\t\t\t418 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t419 container\n\t\t\t\t\t420 text +5% to  Lightning Resistance\n\t\t\t\t421 text Interludes\n\t\t\t\t422 container\n\t\t\t\t\t423 text Qimah  -  The Seven Pillars\n\t\t\t\t424 container\n\t\t\t\t\t425 text +5 to all  Attributes\n\t\t\t275 link Description: Skills, ID: skills, Value: poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF?timemachine=week-1#skills\n\t\t\t276 image Spear Stab\n\t\t\t277 text Spear Stab\n\t\t\t278 text 18\n\t\t\t279 image Prolonged Duration II\n\t\t\t280 text Prolonged Duration II\n\t\t\t281 image Rapid Attacks III\n\t\t\t282 text Rapid Attacks III\n\t\t\t283 image Rage III\n\t\t\t284 text Rage III\n\t\t\t285 image Perpetual Charge\n\t\t\t286 text Perpetual Charge\n\t\t\t287 image Rend\n\t\t\t288 text Rend\n\t\t\t289 text 18\n\t\t\t290 image Rage III\n\t\t\t291 text Rage III\n\t\t\t292 image Life Leech III\n\t\t\t293 text Life Leech III\n\t\t\t294 image Rapid Attacks III\n\t\t\t295 text Rapid Attacks III\n\t\t\t296 image Prolonged Duration II\n\t\t\t297 text Prolonged Duration II\n\t\t\t298 image Oil Barrage\n\t\t\t299 text Oil Barrage\n\t\t\t300 container\n\t\t\t\t301 text 18  /  20\n\t\t\t302 image Nova Projectiles I\n\t\t\t303 text Nova Projectiles I\n\t\t\t304 image Burgeon II\n\t\t\t305 text Burgeon II\n\t\t\t306 image Hit and Run\n\t\t\t307 text Hit and Run\n\t\t\t308 image Salvo\n\t\t\t309 text Salvo\n\t\t\t310 image Ferocious Roar\n\t\t\t311 text Ferocious Roar\n\t\t\t312 text 16\n\t\t\t313 image Infernal Cry\n\t\t\t314 container\n\t\t\t\t315 text Infernal Cry (trigger)\n\t\t\t316 container\n\t\t\t\t317 text 11  /  20\n\t\t\t318 image Cooldown Recovery II\n\t\t\t319 text Cooldown Recovery II\n\t\t\t320 image Raging Cry\n\t\t\t321 text Raging Cry\n\t\t\t322 image Magnified Area II\n\t\t\t323 text Magnified Area II\n\t\t\t324 image Lightning Spear\n\t\t\t325 text Lightning Spear\n\t\t\t326 container\n\t\t\t\t327 text 17  /  20\n\t\t\t328 image Elemental Armament II\n\t\t\t329 text Elemental Armament II\n\t\t\t330 image Ice Bite II\n\t\t\t331 text Ice Bite II\n\t\t\t332 image Rapid Attacks II\n\t\t\t333 text Rapid Attacks II\n\t\t\t334 image Ignite III\n\t\t\t335 text Ignite III\n\t\t\t336 image Herald of Thunder\n\t\t\t337 text Herald of Thunder\n\t\t\t338 text 16\n\t\t\t339 image Lightning Mastery\n\t\t\t340 text Lightning Mastery\n\t\t\t341 image Concentrated Area\n\t\t\t342 text Concentrated Area\n\t\t\t343 image Elemental Armament II\n\t\t\t344 text Elemental Armament II\n\t\t\t345 image Devour\n\t\t\t346 text Devour\n\t\t\t347 text 16\n\t\t\t348 image Charge Profusion II\n\t\t\t349 text Charge Profusion II\n\t\t\t350 image Rapid Attacks III\n\t\t\t351 text Rapid Attacks III\n\t\t\t352 image Rage III\n\t\t\t353 text Rage III\n\t\t\t354 image Lingering Illusion\n\t\t\t355 text Lingering Illusion\n\t\t\t356 text 12\n\t\t\t357 image Charge Profusion I\n\t\t\t358 text Charge Profusion I\n\t\t\t359 image Wind Dancer\n\t\t\t360 container\n\t\t\t\t361 text Wind Dancer (trigger)\n\t\t\t362 text 16\n\t\t\t363 image Life Leech III\n\t\t\t364 text Life Leech III\n\t\t\t365 image Spear Throw\n\t\t\t366 text Spear Throw\n\t\t\t367 text 1\n\t\t\t368 image Skeletal Warrior\n\t\t\t369 text Skeletal Warrior\n\t\t\t370 text 15\n\t\t\t371 image Berserk\n\t\t\t372 text Berserk\n\t\t\t373 text 15\n\t18 container site-footer\n\t\t19 link Description: Account, Value: poe.ninja/account\n\t\t20 text Contribute\n\t\t21 link Description: Support the site, Value: poe.ninja/support\n\t\t22 text About\n\t\t23 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t24 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t25 link Description: Statistics, Value: poe.ninja/stats\n\t\t26 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t27 text Resources\n\t\t28 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t29 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - Atlas_BaneofSSF - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF?timemachine=week-1#i=1&search=class%3DWitchhunter%26timemachine%3Dweek-1%26sort%3Ddps",
+  "codeLength": 10768,
+  "codeFile": "/workspace/shared/poe2-collection-20261211/damage/ssf_witchhunter_atlas__week-1.pob.txt",
+  "missingRequestedStages": [
+    "Hour 3",
+    "Hour 6"
+  ]
+}

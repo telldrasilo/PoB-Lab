@@ -1,0 +1,189 @@
+{
+  "character": "FatbellyWWW",
+  "account": "Fatbelly#2936",
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW?timemachine=day-1#i=1&search=class%3DInvoker%26sort%3Ddps",
+  "capturedAt": "2026-12-10T21:58:25.151Z",
+  "stage": {
+    "label": "Day 1",
+    "value": "day-1"
+  },
+  "selection": {
+    "axis": "ssf-diversity-candidate",
+    "sourceDpsDisplay": "667k",
+    "sourceEhpDisplay": "38k",
+    "skill": "Ice Strike",
+    "className": "Invoker",
+    "rationale": "Second row in the DPS-sorted SSF Invoker list, selected for Ice Strike playstyle and available early history. Source-reported numbers only; no claim of low defences or actual combat performance.",
+    "selectionUrl": "https://poe.ninja/poe2/builds/forbiddenritesssf?class=Invoker&sort=dps",
+    "sourceRow": {
+      "images": [
+        "Invoker",
+        "Ice Strike",
+        "Resonance"
+      ],
+      "links": [
+        {
+          "text": "FatbellyWWW",
+          "url": "https://poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW#i=1&search=class%3DInvoker%26sort%3Ddps"
+        }
+      ],
+      "text": "FatbellyWWW\n94\n1678\n4567\n38k\n667k"
+    },
+    "sourceDetailMetricDisplay": "653k",
+    "sourceDetailEhpDisplay": "33k",
+    "metricNote": "The DPS-sorted list reported 667k and 38k EHP; the latest character detail observed in this session reported Ice Strike 653k and EHP 33k. Both observations are preserved without reconciling them.",
+    "sourceSelectionStage": "Latest snapshot"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": false,
+      "label": "Day 1",
+      "selected": true,
+      "value": "day-1"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406347, Title: \"Builds - FatbellyWWW - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW?timemachine=day-1#i=1&search=class%3DInvoker%26sort%3Ddps\".\n1 AXWebArea Builds - FatbellyWWW - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t29 link POE 2\n\t\t\t30 text POE 2\n\t\t10 link discord.gg/7qSRyKdyre\n\t\t11 link poe.ninja/support\n\t\t12 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t13 text Language\n\t\t\t14 text : \n\t\t\t15 text English\n\t\t16 link Description: Log in, Value: poe.ninja/account\n\t31 container\n\t\t32 container secondary\n\t\t\t33 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenritesssf\n\t\t\t34 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t35 container\n\t\t\t\t36 text Time machine\n\t\t\t\t37 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Day 1, Secondary Actions: Expand\n\t\t\t\t\t38 menu\n\t\t\t\t\t\t39 Latest snapshot\n\t\t\t\t\t\t40 Week 13\n\t\t\t\t\t\t41 Week 12\n\t\t\t\t\t\t42 Week 11\n\t\t\t\t\t\t43 Week 10\n\t\t\t\t\t\t44 Week 9\n\t\t\t\t\t\t45 Week 8\n\t\t\t\t\t\t46 Week 7\n\t\t\t\t\t\t47 Week 6\n\t\t\t\t\t\t48 Week 5\n\t\t\t\t\t\t49 Week 4\n\t\t\t\t\t\t50 Week 3\n\t\t\t\t\t\t51 Week 2\n\t\t\t\t\t\t52 Week 1\n\t\t\t\t\t\t53 Day 6\n\t\t\t\t\t\t54 Day 5\n\t\t\t\t\t\t55 Day 4\n\t\t\t\t\t\t56 Day 3\n\t\t\t\t\t\t57 Day 2\n\t\t\t\t\t\t58 (selected) Day 1\n\t\t\t\t\t\t59 Hour 18\n\t\t\t\t\t\t60 Hour 12\n\t\t\t\t\t\t61 Hour 6\n\t\t\t\t\t\t62 (disabled) Hour 3\n\t\t63 container\n\t\t\t64 image Martial Artist\n\t\t\t65 text SSF FORBIDDEN RITES LEAGUE\n\t\t\t66 heading FatbellyWWW, Value: 1\n\t\t\t\t67 text FatbellyWWW\n\t\t\t68 text Level 79 Martial Artist\n\t\t\t69 heading PROFILE, Value: 2\n\t\t\t\t70 text PROFILE\n\t\t\t71 link Description: View Profile, Value: poe.ninja/poe2/profile/Fatbelly-2936\n\t\t\t72 heading ACCOUNT, Value: 2\n\t\t\t\t73 text ACCOUNT\n\t\t\t74 text Fatbelly#2936\n\t\t\t75 button Copy to clipboard\n\t\t\t76 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t77 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t78 text field Description: Import code for Path of Building, Value: <POB_CODE_REDACTED>\n\t\t\t79 link pob2://poeninja/overview/code\n\t\t\t80 button Export Build Planner file\n\t\t\t81 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW, ID: equipment\n\t\t\t82 text I\n\t\t\t83 text II\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 container\n\t\t\t\t87 container (opacity: 0)\n\t\t\t\t\t88 button (opacity: 0) Search on Trade\n\t\t\t\t\t89 button (opacity: 0) Copy Path of Building item code\n\t\t\t90 container\n\t\t\t\t91 container (opacity: 0)\n\t\t\t\t\t92 button (opacity: 0) Search on Trade\n\t\t\t\t\t93 button (opacity: 0) Copy Path of Building item code\n\t\t\t94 container (opacity: 0)\n\t\t\t\t95 button (opacity: 0) Search on Trade\n\t\t\t\t96 button (opacity: 0) Copy Path of Building item code\n\t\t\t97 container (opacity: 0)\n\t\t\t\t98 button (opacity: 0) Search on Trade\n\t\t\t\t99 button (opacity: 0) Copy Path of Building item code\n\t\t\t100 container (opacity: 0)\n\t\t\t\t101 button (opacity: 0) Search on Trade\n\t\t\t\t102 button (opacity: 0) Copy Path of Building item code\n\t\t\t103 container\n\t\t\t\t104 container (opacity: 0)\n\t\t\t\t\t105 button (opacity: 0) Search on Trade\n\t\t\t\t\t106 button (opacity: 0) Copy Path of Building item code\n\t\t\t107 container\n\t\t\t\t108 container (opacity: 0)\n\t\t\t\t\t109 button (opacity: 0) Search on Trade\n\t\t\t\t\t110 button (opacity: 0) Copy Path of Building item code\n\t\t\t111 container\n\t\t\t\t112 container (opacity: 0)\n\t\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container (opacity: 0)\n\t\t\t\t116 button (opacity: 0) Search on Trade\n\t\t\t\t117 button (opacity: 0) Copy Path of Building item code\n\t\t\t118 container (opacity: 0)\n\t\t\t\t119 button (opacity: 0) Search on Trade\n\t\t\t\t120 button (opacity: 0) Copy Path of Building item code\n\t\t\t121 container (opacity: 0)\n\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container (opacity: 0)\n\t\t\t\t125 button (opacity: 0) Search on Trade\n\t\t\t\t126 button (opacity: 0) Copy Path of Building item code\n\t\t\t127 container (opacity: 0)\n\t\t\t\t128 button (opacity: 0) Search on Trade\n\t\t\t\t129 button (opacity: 0) Copy Path of Building item code\n\t\t\t130 container (opacity: 0)\n\t\t\t\t131 button (opacity: 0) Search on Trade\n\t\t\t\t132 button (opacity: 0) Copy Path of Building item code\n\t\t\t133 heading RUNES, Value: 3\n\t\t\t\t134 text RUNES\n\t\t\t135 container\n\t\t\t\t136 image Greater Storm Rune\n\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t138 text Greater Storm Rune\n\t\t\t139 container\n\t\t\t\t140 image Greater Glacial Rune\n\t\t\t\t141 button (opacity: 0) Search on Trade\n\t\t\t142 text Greater Glacial Rune\n\t\t\t143 container\n\t\t\t\t144 image Greater Glacial Rune\n\t\t\t\t145 button (opacity: 0) Search on Trade\n\t\t\t146 text Greater Glacial Rune\n\t\t\t147 container\n\t\t\t\t148 image Greater Resolve Rune\n\t\t\t\t149 button (opacity: 0) Search on Trade\n\t\t\t150 text Greater Resolve Rune\n\t\t\t151 container\n\t\t\t\t152 image Greater Resolve Rune\n\t\t\t\t153 button (opacity: 0) Search on Trade\n\t\t\t154 text Greater Resolve Rune\n\t\t\t155 heading BASE JEWELS, Value: 3\n\t\t\t\t156 text BASE JEWELS\n\t\t\t157 container\n\t\t\t\t158 image Apocalypse Ornament Emerald\n\t\t\t\t159 container (opacity: 0)\n\t\t\t\t\t160 button (opacity: 0) Search on Trade\n\t\t\t\t\t161 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t162 text Apocalypse Ornament Emerald\n\t\t\t163 container\n\t\t\t\t164 image Bramble Eye Ruby\n\t\t\t\t165 container (opacity: 0)\n\t\t\t\t\t166 button (opacity: 0) Search on Trade\n\t\t\t\t\t167 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t168 text Bramble Eye Ruby\n\t\t\t169 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW, ID: stats\n\t\t\t170 heading CHARACTER, Value: 3\n\t\t\t\t171 text CHARACTER\n\t\t\t172 definition list\n\t\t\t\t173 container Attributes\n\t\t\t\t\t174 text Attributes\n\t\t\t\t175 container\n\t\t\t\t\t176 text 67  /  168  /  91\n\t\t\t\t177 container Movement Speed\n\t\t\t\t\t178 text Movement Speed\n\t\t\t\t179 text 132%\n\t\t\t\t180 container Item Rarity\n\t\t\t\t\t181 text Item Rarity\n\t\t\t\t182 text 29%\n\t\t\t\t183 container Charges\n\t\t\t\t\t184 text Charges\n\t\t\t\t185 container\n\t\t\t\t\t186 text 3  /  3  /  3\n\t\t\t187 heading DEFENSIVE, Value: 3\n\t\t\t\t188 text DEFENSIVE\n\t\t\t189 definition list\n\t\t\t\t190 container Life\n\t\t\t\t\t191 text Life\n\t\t\t\t192 text 1,692\n\t\t\t\t193 container Energy shield\n\t\t\t\t\t194 text Energy shield\n\t\t\t\t195 text 678\n\t\t\t\t196 container Mana\n\t\t\t\t\t197 text Mana\n\t\t\t\t198 text 796\n\t\t\t\t199 container Spirit\n\t\t\t\t\t200 text Spirit\n\t\t\t\t201 text 200\n\t\t\t\t202 container Armour\n\t\t\t\t\t203 text Armour\n\t\t\t\t204 text 259\n\t\t\t\t205 container Damage Reduction\n\t\t\t\t\t206 text Damage Reduction\n\t\t\t\t207 container\n\t\t\t\t\t208 text 5 %\n\t\t\t\t209 container Evasion rating\n\t\t\t\t\t210 text Evasion rating\n\t\t\t\t211 text 11,105\n\t\t\t\t212 container Evade chance\n\t\t\t\t\t213 text Evade chance\n\t\t\t\t214 text 54%\n\t\t\t\t215 container Physical taken as\n\t\t\t\t\t216 text Physical taken as\n\t\t\t\t217 container\n\t\t\t\t\t218 text 5 %\n\t\t\t\t219 container Resistances\n\t\t\t\t\t220 text Resistances\n\t\t\t\t221 container\n\t\t\t\t\t222 text 76 %  /  39 %  /  76 %  /  37 %\n\t\t\t\t223 container Effective Health Pool\n\t\t\t\t\t224 text Effective Health Pool\n\t\t\t\t225 text 8.6k\n\t\t\t\t226 container Max Hit\n\t\t\t\t\t227 text Max Hit\n\t\t\t\t228 container\n\t\t\t\t\t229 text 2.5k / 8.8k / 3.7k / 8.8k / 3.2k\n\t\t\t230 heading RECOVERY, Value: 3\n\t\t\t\t231 text RECOVERY\n\t\t\t232 definition list\n\t\t\t\t233 container Life regen\n\t\t\t\t\t234 text Life regen\n\t\t\t\t235 text 16/s\n\t\t\t\t236 container Mana regen\n\t\t\t\t\t237 text Mana regen\n\t\t\t\t238 text 41/s\n\t\t\t\t239 container Life leech + on hit\n\t\t\t\t\t240 text Life leech + on hit\n\t\t\t\t241 text 277/s\n\t\t\t\t242 container Energy shield recharge\n\t\t\t\t\t243 text Energy shield recharge\n\t\t\t\t244 text 84/s\n\t\t\t245 heading MAIN SKILLS, Value: 3\n\t\t\t\t246 text MAIN SKILLS\n\t\t\t247 button (collapsed) Description: Show Twister details, Secondary Actions: Expand\n\t\t\t\t248 text Twister\n\t\t\t\t249 container\n\t\t\t\t\t250 text 2.0 /s ·  24%  /  224%  crit ·  100%  hit\n\t\t\t\t251 container\n\t\t\t\t\t252 text 1  proj /  100 p ·  0.5 m radius ·  3 s duration\n\t\t\t\t253 container\n\t\t\t\t\t254 text 9.5k\n\t\t\t255 button (collapsed) Description: Show Whirling Slash details, Secondary Actions: Expand\n\t\t\t\t256 text Whirling Slash\n\t\t\t\t257 container\n\t\t\t\t\t258 text 2.3 /s ·  24%  /  224%  crit ·  100%  hit\n\t\t\t\t259 container\n\t\t\t\t\t260 text 1.7k\n\t\t\t261 container\n\t\t\t\t262 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW, ID: tree\n\t\t\t\t263 text 102  /  0  /  6\n\t\t\t264 container\n\t\t\t\t265 text Loading passive tree...\n\t\t\t\t266 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW/passive-tree\n\t\t\t\t267 button ENLARGE\n\t\t\t268 button QUEST REWARDS\n\t\t\t\t269 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t270 text QUEST REWARDS\n\t\t\t271 text 1 missing\n\t\t\t272 button Choices\n\t\t\t273 button All\n\t\t\t274 container\n\t\t\t\t275 text Act 2 Valley of the Titans  -  Medallion Missing 2 choices\n\t\t\t276 container\n\t\t\t\t277 text Act 3 The Venom Crypts  -  Venom Draught 30% increased  Elemental Ailment Threshold\n\t\t\t278 container\n\t\t\t\t279 text Act 4 Abandoned Prison  -  Goddess of Justice 30% increased Life Recovery from  Flasks Whakapanu Island  -  Great White One 30% increased Global  Armour ,  Evasion  and  Energy Shield Halls of the Dead  -  Ngamahu's Test +5% to  Fire Resistance Halls of the Dead  -  Tasalio's Test +5% to  Cold Resistance Halls of the Dead  -  Tawhoa's Test +5% to  Lightning Resistance\n\t\t\t280 container\n\t\t\t\t281 text Interludes Qimah  -  The Seven Pillars +5% to all  Elemental Resistances\n\t\t\t282 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW, ID: skills\n\t\t\t283 image Herald of Ice\n\t\t\t284 text Herald of Ice\n\t\t\t285 text 17\n\t\t\t286 image Deadly Herald\n\t\t\t287 text Deadly Herald\n\t\t\t288 image Elemental Armament II\n\t\t\t289 text Elemental Armament II\n\t\t\t290 image Magnified Area II\n\t\t\t291 text Magnified Area II\n\t\t\t292 image Longshot II\n\t\t\t293 text Longshot II\n\t\t\t294 image Whirling Slash\n\t\t\t295 text Whirling Slash\n\t\t\t296 text 3\n\t\t\t297 image Rage III\n\t\t\t298 text Rage III\n\t\t\t299 image Rapid Attacks III\n\t\t\t300 text Rapid Attacks III\n\t\t\t301 image Knockback\n\t\t\t302 text Knockback\n\t\t\t303 image Blazing Critical\n\t\t\t304 text Blazing Critical\n\t\t\t305 image Twister\n\t\t\t306 text Twister\n\t\t\t307 container\n\t\t\t\t308 text 16  /  20\n\t\t\t309 image Retreat II\n\t\t\t310 text Retreat II\n\t\t\t311 image Frost Nexus\n\t\t\t312 text Frost Nexus\n\t\t\t313 image Projectile Acceleration III\n\t\t\t314 text Projectile Acceleration III\n\t\t\t315 image Salvo\n\t\t\t316 text Salvo\n\t\t\t317 image Ice-Tipped Arrows\n\t\t\t318 container\n\t\t\t\t319 text Ice-Tipped Arrows (trigger)\n\t\t\t320 text 16\n\t\t\t321 image Elemental Armament II\n\t\t\t322 text Elemental Armament II\n\t\t\t323 image Retreat II\n\t\t\t324 text Retreat II\n\t\t\t325 image Cooldown Recovery II\n\t\t\t326 text Cooldown Recovery II\n\t\t\t327 image Cold Mastery\n\t\t\t328 text Cold Mastery\n\t\t\t329 image Barrage\n\t\t\t330 text Barrage\n\t\t\t331 container\n\t\t\t\t332 text 15  /  20\n\t\t\t333 image Rapid Casting I\n\t\t\t334 text Rapid Casting I\n\t\t\t335 image Heightened Charges\n\t\t\t336 text Heightened Charges\n\t\t\t337 image Wind Dancer\n\t\t\t338 container\n\t\t\t\t339 text Wind Dancer (trigger)\n\t\t\t340 text 14\n\t\t\t341 image Magnified Area II\n\t\t\t342 text Magnified Area II\n\t\t\t343 image Disengage\n\t\t\t344 text Disengage\n\t\t\t345 text 3\n\t\t\t346 image Rapid Attacks I\n\t\t\t347 text Rapid Attacks I\n\t\t\t348 image Combat Frenzy\n\t\t\t349 text Combat Frenzy\n\t\t\t350 text 12\n\t\t\t351 image Charge Profusion II\n\t\t\t352 text Charge Profusion II\n\t\t\t353 image War Banner\n\t\t\t354 text War Banner\n\t\t\t355 text 10\n\t\t\t356 image Prolonged Duration II\n\t\t\t357 text Prolonged Duration II\n\t\t\t358 image Spear Throw\n\t\t\t359 text Spear Throw\n\t\t\t360 text 1\n\t\t\t361 image Malice\n\t\t\t362 text Malice\n\t\t\t363 text 15\n\t\t\t364 image Spear Throw\n\t\t\t365 text Spear Throw\n\t\t\t366 text 1\n\t\t\t367 image Malice\n\t\t\t368 text Malice\n\t\t\t369 text 14\n\t17 container site-footer\n\t\t18 link Description: Account, Value: poe.ninja/account\n\t\t19 text Contribute\n\t\t20 link Description: Support the site, Value: poe.ninja/support\n\t\t21 text About\n\t\t22 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t23 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t24 link Description: Statistics, Value: poe.ninja/stats\n\t\t25 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t26 text Resources\n\t\t27 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t28 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - FatbellyWWW - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW",
+  "codeLength": 10708,
+  "codeFile": "/workspace/shared/poe2-collection-20261211/damage/ssf_invoker_fatbelly__day-1.pob.txt",
+  "missingRequestedStages": [
+    "Hour 3"
+  ]
+}

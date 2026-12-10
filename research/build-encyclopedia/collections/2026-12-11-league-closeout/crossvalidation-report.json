@@ -1,0 +1,2175 @@
+{
+  "schemaVersion": 1,
+  "type": "OFFLINE_COLLECTION_CROSSVALIDATION",
+  "summary": {
+    "physicalCodeFiles": 87,
+    "logicalSnapshots": 87,
+    "lineages": 26,
+    "uniqueRawFiles": 75,
+    "uniqueCodePayloads": 75,
+    "uniqueDecodedXml": 75,
+    "leagueModeTotals": [
+      {
+        "leagueSlug": "forbiddenrites",
+        "uiLabel": "Forbidden Rites",
+        "mode": "SC trade",
+        "lineages": 11,
+        "snapshots": 33,
+        "latestSnapshots": 9
+      },
+      {
+        "leagueSlug": "forbiddenriteshc",
+        "uiLabel": "HC Forbidden Rites",
+        "mode": "HC trade",
+        "lineages": 2,
+        "snapshots": 12,
+        "latestSnapshots": 2
+      },
+      {
+        "leagueSlug": "forbiddenriteshcssf",
+        "uiLabel": "HC SSF Forbidden Rites",
+        "mode": "HC SSF",
+        "lineages": 2,
+        "snapshots": 12,
+        "latestSnapshots": 1
+      },
+      {
+        "leagueSlug": "forbiddenritesssf",
+        "uiLabel": "SSF Forbidden Rites",
+        "mode": "SSF",
+        "lineages": 2,
+        "snapshots": 9,
+        "latestSnapshots": 2
+      },
+      {
+        "leagueSlug": "runesofaldur",
+        "uiLabel": "Runes of Aldur",
+        "mode": "SC trade",
+        "lineages": 3,
+        "snapshots": 8,
+        "latestSnapshots": 3
+      },
+      {
+        "leagueSlug": "runesofaldurhc",
+        "uiLabel": "HC Runes of Aldur",
+        "mode": "HC trade",
+        "lineages": 2,
+        "snapshots": 4,
+        "latestSnapshots": 2
+      },
+      {
+        "leagueSlug": "runesofaldurhcssf",
+        "uiLabel": "HC SSF Runes of Aldur",
+        "mode": "HC SSF",
+        "lineages": 2,
+        "snapshots": 4,
+        "latestSnapshots": 2
+      },
+      {
+        "leagueSlug": "runesofaldurssf",
+        "uiLabel": "SSF Runes of Aldur",
+        "mode": "SSF",
+        "lineages": 2,
+        "snapshots": 5,
+        "latestSnapshots": 2
+      }
+    ],
+    "latestSnapshotsCaptured": 23,
+    "classCountsLatestOnly": {
+      "Druid": 1,
+      "Huntress": 4,
+      "Mercenary": 6,
+      "Monk": 3,
+      "Ranger": 1,
+      "Sorceress": 3,
+      "Warrior": 3,
+      "Witch": 2
+    },
+    "ascendancyCountsLatestOnly": {
+      "Acolyte of Chayula": 1,
+      "Amazon": 1,
+      "Blood Mage": 1,
+      "Chronomancer": 1,
+      "Disciple of Varashta": 1,
+      "Gemling Legionnaire": 2,
+      "Infernalist": 1,
+      "Invoker": 1,
+      "Martial Artist": 1,
+      "Pathfinder": 1,
+      "Ritualist": 1,
+      "Shaman": 1,
+      "Smith of Kitava": 1,
+      "Spirit Walker": 2,
+      "Stormweaver": 1,
+      "Tactician": 1,
+      "Titan": 2,
+      "Witchhunter": 3
+    },
+    "classCountsLatestCapturedPerLineage": {
+      "Druid": 1,
+      "Huntress": 4,
+      "Mercenary": 6,
+      "Monk": 3,
+      "Ranger": 1,
+      "Sorceress": 4,
+      "Warrior": 4,
+      "Witch": 3
+    },
+    "ascendancyCountsLatestCapturedPerLineage": {
+      "Acolyte of Chayula": 1,
+      "Amazon": 1,
+      "Blood Mage": 1,
+      "Chronomancer": 2,
+      "Disciple of Varashta": 1,
+      "Gemling Legionnaire": 2,
+      "Infernalist": 1,
+      "Invoker": 1,
+      "Lich": 1,
+      "Martial Artist": 1,
+      "Pathfinder": 1,
+      "Ritualist": 1,
+      "Shaman": 1,
+      "Smith of Kitava": 1,
+      "Spirit Walker": 2,
+      "Stormweaver": 1,
+      "Tactician": 1,
+      "Titan": 2,
+      "Warbringer": 1,
+      "Witchhunter": 3
+    },
+    "classPresenceAcrossStages": {
+      "Druid": 1,
+      "Huntress": 4,
+      "Mercenary": 6,
+      "Monk": 3,
+      "Ranger": 1,
+      "Sorceress": 4,
+      "Warrior": 4,
+      "Witch": 3
+    },
+    "ascendancyPresenceAcrossStages": {
+      "Acolyte of Chayula": 1,
+      "Amazon": 1,
+      "Blood Mage": 1,
+      "Chronomancer": 2,
+      "Deadeye": 1,
+      "Disciple of Varashta": 1,
+      "Gemling Legionnaire": 2,
+      "Infernalist": 1,
+      "Invoker": 1,
+      "Lich": 2,
+      "Martial Artist": 2,
+      "None": 2,
+      "Pathfinder": 1,
+      "Ritualist": 1,
+      "Shaman": 1,
+      "Smith of Kitava": 1,
+      "Spirit Walker": 2,
+      "Stormweaver": 1,
+      "Tactician": 1,
+      "Titan": 2,
+      "Warbringer": 1,
+      "Witchhunter": 3
+    },
+    "sourceOptionDisabledRequestedStages": 87,
+    "availableNotCollectedRequestedStages": 0,
+    "unknownRequestedStages": 0,
+    "conflictingRequestedStages": 0,
+    "snapshotsWithNonFiniteCachedStats": 7,
+    "snapshotsWithSourceObservationDiscrepancies": 11,
+    "offensiveDiagnosticOutlierLineages": 1,
+    "nativeRuns": 0
+  },
+  "parserSummary": {
+    "filesFound": 87,
+    "filesDecoded": 87,
+    "parseErrors": 0,
+    "recordedHashFailures": [],
+    "missingObservations": [],
+    "sourceStageMismatches": [],
+    "collectorJournalFailures": [],
+    "nativeRuns": 0
+  },
+  "validationCounts": {
+    "stageSelectionStatus": {
+      "MATCH": 87
+    },
+    "sourceQueryStageStatus": {
+      "MATCH": 87
+    },
+    "pageQueryStageStatus": {
+      "MATCH": 87
+    },
+    "pageIdentityStatus": {
+      "MATCH": 87
+    },
+    "xmlLevelStatus": {
+      "MATCH": 87
+    },
+    "xmlClassOrAscendancyStatus": {
+      "MATCH": 87
+    }
+  },
+  "disabledRequestedStages": [
+    {
+      "lineageId": "04f880318383030f2c271379aa2f223535c517c5db1138a772c6c0da9b2b338e",
+      "character": "lullabyTurnBackTime",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "1d892c5a82c7bccd5948a07dfe51562533abbafc3f221c64d2084531ee422d2c",
+      "character": "BirDoT",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "1d892c5a82c7bccd5948a07dfe51562533abbafc3f221c64d2084531ee422d2c",
+      "character": "BirDoT",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "1d892c5a82c7bccd5948a07dfe51562533abbafc3f221c64d2084531ee422d2c",
+      "character": "BirDoT",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "1d892c5a82c7bccd5948a07dfe51562533abbafc3f221c64d2084531ee422d2c",
+      "character": "BirDoT",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "1d892c5a82c7bccd5948a07dfe51562533abbafc3f221c64d2084531ee422d2c",
+      "character": "BirDoT",
+      "stage": "week-1"
+    },
+    {
+      "lineageId": "206dba97f0f3053fb3643b70b0d48678c42ef29bf7642d0a165600d0a3a85b11",
+      "character": "期待那就对了",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "206dba97f0f3053fb3643b70b0d48678c42ef29bf7642d0a165600d0a3a85b11",
+      "character": "期待那就对了",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "206dba97f0f3053fb3643b70b0d48678c42ef29bf7642d0a165600d0a3a85b11",
+      "character": "期待那就对了",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "206dba97f0f3053fb3643b70b0d48678c42ef29bf7642d0a165600d0a3a85b11",
+      "character": "期待那就对了",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "206dba97f0f3053fb3643b70b0d48678c42ef29bf7642d0a165600d0a3a85b11",
+      "character": "期待那就对了",
+      "stage": "week-1"
+    },
+    {
+      "lineageId": "2a3b1efdcf153cb29aed01c4a9bdcd7f33eba4fe2962e051ab8620f711733827",
+      "character": "FatbellyWWW",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "3fed6e359b55cc87baf7226f5f3c5bb5adfb26f6ef0f8828394ec6c624e2d669",
+      "character": "RRYTVVP",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "3fed6e359b55cc87baf7226f5f3c5bb5adfb26f6ef0f8828394ec6c624e2d669",
+      "character": "RRYTVVP",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "3fed6e359b55cc87baf7226f5f3c5bb5adfb26f6ef0f8828394ec6c624e2d669",
+      "character": "RRYTVVP",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "43c1055c6a7fe51057b7dcbc8c132abcc74f11682bfa8c14e5af5f3786af8369",
+      "character": "Atlas_BaneofSSF",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "43c1055c6a7fe51057b7dcbc8c132abcc74f11682bfa8c14e5af5f3786af8369",
+      "character": "Atlas_BaneofSSF",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "79734f7b2e31acbd88c9cd5dcf5fc62d468e6bbf0da2041e8d091967f17b00a5",
+      "character": "LayLuongssf",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "79734f7b2e31acbd88c9cd5dcf5fc62d468e6bbf0da2041e8d091967f17b00a5",
+      "character": "LayLuongssf",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "79734f7b2e31acbd88c9cd5dcf5fc62d468e6bbf0da2041e8d091967f17b00a5",
+      "character": "LayLuongssf",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "79734f7b2e31acbd88c9cd5dcf5fc62d468e6bbf0da2041e8d091967f17b00a5",
+      "character": "LayLuongssf",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "79734f7b2e31acbd88c9cd5dcf5fc62d468e6bbf0da2041e8d091967f17b00a5",
+      "character": "LayLuongssf",
+      "stage": "week-1"
+    },
+    {
+      "lineageId": "809e855b580cf81bd2e88ef2d93f2a094f6983849082644d7ec6baad7f4fc422",
+      "character": "FR_DontBurnMePls",
+      "stage": "latest"
+    },
+    {
+      "lineageId": "809e855b580cf81bd2e88ef2d93f2a094f6983849082644d7ec6baad7f4fc422",
+      "character": "FR_DontBurnMePls",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "809e855b580cf81bd2e88ef2d93f2a094f6983849082644d7ec6baad7f4fc422",
+      "character": "FR_DontBurnMePls",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "809e855b580cf81bd2e88ef2d93f2a094f6983849082644d7ec6baad7f4fc422",
+      "character": "FR_DontBurnMePls",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "809e855b580cf81bd2e88ef2d93f2a094f6983849082644d7ec6baad7f4fc422",
+      "character": "FR_DontBurnMePls",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "8d680cbf7d08d6f92b67b8f907d62ee33ac38aec1596f800d988e401a50a2754",
+      "character": "tontoroi",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "8d680cbf7d08d6f92b67b8f907d62ee33ac38aec1596f800d988e401a50a2754",
+      "character": "tontoroi",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "8d680cbf7d08d6f92b67b8f907d62ee33ac38aec1596f800d988e401a50a2754",
+      "character": "tontoroi",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "8d680cbf7d08d6f92b67b8f907d62ee33ac38aec1596f800d988e401a50a2754",
+      "character": "tontoroi",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "8d680cbf7d08d6f92b67b8f907d62ee33ac38aec1596f800d988e401a50a2754",
+      "character": "tontoroi",
+      "stage": "week-1"
+    },
+    {
+      "lineageId": "9bbd3381b73564e0a76f3079e9af5bb2ed2fbe32c45a3f80a05833e7e77122e9",
+      "character": "Sheriff_Slams_Aldurably",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "9bbd3381b73564e0a76f3079e9af5bb2ed2fbe32c45a3f80a05833e7e77122e9",
+      "character": "Sheriff_Slams_Aldurably",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "9bbd3381b73564e0a76f3079e9af5bb2ed2fbe32c45a3f80a05833e7e77122e9",
+      "character": "Sheriff_Slams_Aldurably",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "a1fbf255c45d6875256262a63f06e55e335bdf701b3343ceeb3bbdaf3b603a9c",
+      "character": "ElliShouts",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "a1fbf255c45d6875256262a63f06e55e335bdf701b3343ceeb3bbdaf3b603a9c",
+      "character": "ElliShouts",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "a1fbf255c45d6875256262a63f06e55e335bdf701b3343ceeb3bbdaf3b603a9c",
+      "character": "ElliShouts",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "a1fbf255c45d6875256262a63f06e55e335bdf701b3343ceeb3bbdaf3b603a9c",
+      "character": "ElliShouts",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "a1fbf255c45d6875256262a63f06e55e335bdf701b3343ceeb3bbdaf3b603a9c",
+      "character": "ElliShouts",
+      "stage": "week-1"
+    },
+    {
+      "lineageId": "a5007534c52c5b22489fe305d0af9bc50d38c0dfbdb34a61b067d8c59bb43eec",
+      "character": "LeBriser",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "a5007534c52c5b22489fe305d0af9bc50d38c0dfbdb34a61b067d8c59bb43eec",
+      "character": "LeBriser",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "a5007534c52c5b22489fe305d0af9bc50d38c0dfbdb34a61b067d8c59bb43eec",
+      "character": "LeBriser",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "a5007534c52c5b22489fe305d0af9bc50d38c0dfbdb34a61b067d8c59bb43eec",
+      "character": "LeBriser",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "a5007534c52c5b22489fe305d0af9bc50d38c0dfbdb34a61b067d8c59bb43eec",
+      "character": "LeBriser",
+      "stage": "week-1"
+    },
+    {
+      "lineageId": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77",
+      "character": "Piioonethreenine",
+      "stage": "latest"
+    },
+    {
+      "lineageId": "afb29a3fcf5c3fdf131830b07789299389948973767d967f018c33421cac9536",
+      "character": "YugeMonke",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "afb29a3fcf5c3fdf131830b07789299389948973767d967f018c33421cac9536",
+      "character": "YugeMonke",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "afb29a3fcf5c3fdf131830b07789299389948973767d967f018c33421cac9536",
+      "character": "YugeMonke",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "afb29a3fcf5c3fdf131830b07789299389948973767d967f018c33421cac9536",
+      "character": "YugeMonke",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "afb29a3fcf5c3fdf131830b07789299389948973767d967f018c33421cac9536",
+      "character": "YugeMonke",
+      "stage": "week-1"
+    },
+    {
+      "lineageId": "b8f7312027558e0e250cd51bea8eff362a047b04a6a070f605e6bc8cc277d16b",
+      "character": "Benkddbssf",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "b8f7312027558e0e250cd51bea8eff362a047b04a6a070f605e6bc8cc277d16b",
+      "character": "Benkddbssf",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "b8f7312027558e0e250cd51bea8eff362a047b04a6a070f605e6bc8cc277d16b",
+      "character": "Benkddbssf",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "b8f7312027558e0e250cd51bea8eff362a047b04a6a070f605e6bc8cc277d16b",
+      "character": "Benkddbssf",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "b9f75c91591e47c005ee79d8512a128e808635a4c7fb396c2face1fe31340676",
+      "character": "Lichwryt",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "bb7b3c24cf473a15628422a8cdd01dc41ef0fe0bc4d3a5689a0c9d5433eae90e",
+      "character": "Xebbbbbbb",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "bb7b3c24cf473a15628422a8cdd01dc41ef0fe0bc4d3a5689a0c9d5433eae90e",
+      "character": "Xebbbbbbb",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "bb7b3c24cf473a15628422a8cdd01dc41ef0fe0bc4d3a5689a0c9d5433eae90e",
+      "character": "Xebbbbbbb",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "bb7b3c24cf473a15628422a8cdd01dc41ef0fe0bc4d3a5689a0c9d5433eae90e",
+      "character": "Xebbbbbbb",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "c080ae6fbefee7b20dc00d239c60bca7577de6a756af5b74640d4587df2555e9",
+      "character": "TimmortalTen",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "c080ae6fbefee7b20dc00d239c60bca7577de6a756af5b74640d4587df2555e9",
+      "character": "TimmortalTen",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "c080ae6fbefee7b20dc00d239c60bca7577de6a756af5b74640d4587df2555e9",
+      "character": "TimmortalTen",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "d2036c107e24fd2b8c885ca809062a17813ab71d7e795015d4a8015ffb515072",
+      "character": "gssvdbbabbava",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "d2036c107e24fd2b8c885ca809062a17813ab71d7e795015d4a8015ffb515072",
+      "character": "gssvdbbabbava",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "d2036c107e24fd2b8c885ca809062a17813ab71d7e795015d4a8015ffb515072",
+      "character": "gssvdbbabbava",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "d2036c107e24fd2b8c885ca809062a17813ab71d7e795015d4a8015ffb515072",
+      "character": "gssvdbbabbava",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "d2036c107e24fd2b8c885ca809062a17813ab71d7e795015d4a8015ffb515072",
+      "character": "gssvdbbabbava",
+      "stage": "week-1"
+    },
+    {
+      "lineageId": "ddedc507b09ec476badd87f4caaf1b1d8508e4a77c113fbd3987440f8d69225f",
+      "character": "OngGiaMercenary",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "ddedc507b09ec476badd87f4caaf1b1d8508e4a77c113fbd3987440f8d69225f",
+      "character": "OngGiaMercenary",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "ddedc507b09ec476badd87f4caaf1b1d8508e4a77c113fbd3987440f8d69225f",
+      "character": "OngGiaMercenary",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "ddedc507b09ec476badd87f4caaf1b1d8508e4a77c113fbd3987440f8d69225f",
+      "character": "OngGiaMercenary",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "e3081cdbadad0ab4aca0bf0817e0bbb950611eb2d19c70dee893ca4f9befe96c",
+      "character": "LeftCuppppppppppppppppp",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "e3081cdbadad0ab4aca0bf0817e0bbb950611eb2d19c70dee893ca4f9befe96c",
+      "character": "LeftCuppppppppppppppppp",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "e3081cdbadad0ab4aca0bf0817e0bbb950611eb2d19c70dee893ca4f9befe96c",
+      "character": "LeftCuppppppppppppppppp",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "e3081cdbadad0ab4aca0bf0817e0bbb950611eb2d19c70dee893ca4f9befe96c",
+      "character": "LeftCuppppppppppppppppp",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "e3081cdbadad0ab4aca0bf0817e0bbb950611eb2d19c70dee893ca4f9befe96c",
+      "character": "LeftCuppppppppppppppppp",
+      "stage": "week-1"
+    },
+    {
+      "lineageId": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9",
+      "character": "Druid_seis",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9",
+      "character": "Druid_seis",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9",
+      "character": "Druid_seis",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9",
+      "character": "Druid_seis",
+      "stage": "day-1"
+    },
+    {
+      "lineageId": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9",
+      "character": "Druid_seis",
+      "stage": "week-1"
+    },
+    {
+      "lineageId": "f70a587ac3091baa5ed3f4f7bce577272aaea455912e7e38a61e90e0dbbf6e47",
+      "character": "Perfecta_EST",
+      "stage": "latest"
+    },
+    {
+      "lineageId": "f70a587ac3091baa5ed3f4f7bce577272aaea455912e7e38a61e90e0dbbf6e47",
+      "character": "Perfecta_EST",
+      "stage": "hour-3"
+    },
+    {
+      "lineageId": "f70a587ac3091baa5ed3f4f7bce577272aaea455912e7e38a61e90e0dbbf6e47",
+      "character": "Perfecta_EST",
+      "stage": "hour-6"
+    },
+    {
+      "lineageId": "f70a587ac3091baa5ed3f4f7bce577272aaea455912e7e38a61e90e0dbbf6e47",
+      "character": "Perfecta_EST",
+      "stage": "hour-12"
+    },
+    {
+      "lineageId": "f70a587ac3091baa5ed3f4f7bce577272aaea455912e7e38a61e90e0dbbf6e47",
+      "character": "Perfecta_EST",
+      "stage": "day-1"
+    }
+  ],
+  "availableNotCollectedRequestedStages": [],
+  "unknownRequestedStages": [],
+  "conflictingRequestedStages": [],
+  "nonFiniteCachedStats": [
+    {
+      "snapshotId": "bcb23d5326508ea014946683822e4953727101a6488cf071ea948edd772a8ea3",
+      "path": "damage/bloodmage_lichwryt__latest.pob.txt",
+      "fields": [
+        {
+          "kind": "PlayerStat",
+          "name": "HitSpeed",
+          "rawValue": "inf",
+          "classification": "OFFENSIVE_DIAGNOSTIC_OUTLIER_NOT_FINITE_BENCHMARK"
+        },
+        {
+          "kind": "PlayerStat",
+          "name": "TotalDPS",
+          "rawValue": "inf",
+          "classification": "OFFENSIVE_DIAGNOSTIC_OUTLIER_NOT_FINITE_BENCHMARK"
+        },
+        {
+          "kind": "PlayerStat",
+          "name": "WithBleedDPS",
+          "rawValue": "inf",
+          "classification": "OFFENSIVE_DIAGNOSTIC_OUTLIER_NOT_FINITE_BENCHMARK"
+        },
+        {
+          "kind": "PlayerStat",
+          "name": "WithIgniteDPS",
+          "rawValue": "inf",
+          "classification": "OFFENSIVE_DIAGNOSTIC_OUTLIER_NOT_FINITE_BENCHMARK"
+        },
+        {
+          "kind": "PlayerStat",
+          "name": "WithPoisonDPS",
+          "rawValue": "inf",
+          "classification": "OFFENSIVE_DIAGNOSTIC_OUTLIER_NOT_FINITE_BENCHMARK"
+        },
+        {
+          "kind": "PlayerStat",
+          "name": "CullingDPS",
+          "rawValue": "nan",
+          "classification": "OFFENSIVE_DIAGNOSTIC_OUTLIER_NOT_FINITE_BENCHMARK"
+        },
+        {
+          "kind": "PlayerStat",
+          "name": "ReservationDPS",
+          "rawValue": "nan",
+          "classification": "OFFENSIVE_DIAGNOSTIC_OUTLIER_NOT_FINITE_BENCHMARK"
+        },
+        {
+          "kind": "PlayerStat",
+          "name": "CombinedDPS",
+          "rawValue": "inf",
+          "classification": "OFFENSIVE_DIAGNOSTIC_OUTLIER_NOT_FINITE_BENCHMARK"
+        },
+        {
+          "kind": "PlayerStat",
+          "name": "LifeLeechGainRate",
+          "rawValue": "nan",
+          "classification": "SOURCE_NONFINITE_NOT_NATIVE_VERIFIED"
+        },
+        {
+          "kind": "PlayerStat",
+          "name": "ManaLeechGainRate",
+          "rawValue": "nan",
+          "classification": "SOURCE_NONFINITE_NOT_NATIVE_VERIFIED"
+        },
+        {
+          "kind": "PlayerStat",
+          "name": "EnergyShieldLeechGainRate",
+          "rawValue": "nan",
+          "classification": "SOURCE_NONFINITE_NOT_NATIVE_VERIFIED"
+        }
+      ]
+    },
+    {
+      "snapshotId": "ae614baec2071fd066fa6a978b7ad2833ffa6fb74bedc4af947b7b40c2c1b24c",
+      "path": "defence/01-titan-lebriser/latest.pob.txt",
+      "fields": [
+        {
+          "kind": "PlayerStat",
+          "name": "ChaosMaximumHitTaken",
+          "rawValue": "inf",
+          "classification": "SOURCE_NONFINITE_NOT_NATIVE_VERIFIED"
+        }
+      ]
+    },
+    {
+      "snapshotId": "76e3d09593423c36681605ccbecea2e693c5d222d395c1b5fc537701b713b47d",
+      "path": "defence/01-titan-lebriser/week-7.pob.txt",
+      "fields": [
+        {
+          "kind": "PlayerStat",
+          "name": "ChaosMaximumHitTaken",
+          "rawValue": "inf",
+          "classification": "SOURCE_NONFINITE_NOT_NATIVE_VERIFIED"
+        }
+      ]
+    },
+    {
+      "snapshotId": "2f4eedd30567205924e40fa70c0ae67ce511a480b781f93b43c44b4fe28ff1a6",
+      "path": "defence/04-hc-varashta-spiritualoverflow/day-1.pob.txt",
+      "fields": [
+        {
+          "kind": "PlayerStat",
+          "name": "ChaosMaximumHitTaken",
+          "rawValue": "inf",
+          "classification": "SOURCE_NONFINITE_NOT_NATIVE_VERIFIED"
+        }
+      ]
+    },
+    {
+      "snapshotId": "bfab5347c88c0095c5e9c7a488fae6cca47c6ad40f8fe883c12b7ecb833fe5e9",
+      "path": "defence/04-hc-varashta-spiritualoverflow/latest.pob.txt",
+      "fields": [
+        {
+          "kind": "PlayerStat",
+          "name": "ChaosMaximumHitTaken",
+          "rawValue": "inf",
+          "classification": "SOURCE_NONFINITE_NOT_NATIVE_VERIFIED"
+        }
+      ]
+    },
+    {
+      "snapshotId": "228b8f9e698d71ea732197a72b7a012baaded577c0a5e732fe1b9c8c602ee243",
+      "path": "defence/04-hc-varashta-spiritualoverflow/week-1.pob.txt",
+      "fields": [
+        {
+          "kind": "PlayerStat",
+          "name": "ChaosMaximumHitTaken",
+          "rawValue": "inf",
+          "classification": "SOURCE_NONFINITE_NOT_NATIVE_VERIFIED"
+        }
+      ]
+    },
+    {
+      "snapshotId": "8bb480fa76e0ae01e325a7cfa203c459a7a1dfb7eb5f2d4930427c565b639713",
+      "path": "defence/10-runes-hcssf-martialartist-tontoroi/latest.pob.txt",
+      "fields": [
+        {
+          "kind": "PlayerStat",
+          "name": "ChaosMaximumHitTaken",
+          "rawValue": "inf",
+          "classification": "SOURCE_NONFINITE_NOT_NATIVE_VERIFIED"
+        }
+      ]
+    }
+  ],
+  "sourceObservationDiscrepancies": [
+    {
+      "snapshotId": "5cfdc09010afcbde367bcdff4ae62a31eacfbda4c6ce68cb74e7232ee703f359",
+      "path": "damage/runes_ssf_infernalist_benk__week-1.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_VS_DETAIL_SKILL_DISPLAY_DIFFERS",
+          "skill": "Detonate Dead",
+          "selectionDisplay": "140k",
+          "detailDisplay": "141k",
+          "detailMetricLabel": null,
+          "stage": "week-1"
+        }
+      ]
+    },
+    {
+      "snapshotId": "8406c4cc4b6d4346d098effca0ca2dae7f6fc0c03260669d6b0fe9e3d18faa94",
+      "path": "damage/ssf_invoker_fatbelly__latest.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_VS_DETAIL_EHP_DISPLAY_DIFFERS",
+          "selectionDisplay": "38k",
+          "detailDisplay": "33k",
+          "stage": "latest",
+          "interpretation": "Source observations differ; no native adjudication."
+        },
+        {
+          "kind": "SELECTION_VS_DETAIL_SKILL_DISPLAY_DIFFERS",
+          "skill": "Ice Strike",
+          "selectionDisplay": "667k",
+          "detailDisplay": "653k",
+          "detailMetricLabel": null,
+          "stage": "latest"
+        }
+      ]
+    },
+    {
+      "snapshotId": "cb41bb5d9d539bb4e6e9aed1a9628f653ef6750c33a42e80966f2f06a11d62b9",
+      "path": "damage/ssf_witchhunter_atlas__week-1.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_VS_DETAIL_SKILL_DISPLAY_DIFFERS",
+          "skill": "Oil Barrage",
+          "selectionDisplay": "53k",
+          "detailDisplay": "54k",
+          "detailMetricLabel": null,
+          "stage": "week-1"
+        }
+      ]
+    },
+    {
+      "snapshotId": "d21822d423df77b76f85814a512f0c29da73250e95b7986e8210c035d53a3e4b",
+      "path": "damage/stormweaver_rrytvvp__latest.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_DPS_COLUMN_VS_DETAIL_AVG_LABEL",
+          "skill": "Skyfall",
+          "selectionDisplay": "154M",
+          "detailDisplay": "AVG 154M",
+          "stage": "latest"
+        }
+      ]
+    },
+    {
+      "snapshotId": "da4792aa07b5045c74efc54cf944ae7f4fc4ff4f43a593a041baa61f99ccd9fe",
+      "path": "defence/02-warbringer-perfecta/week-1.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_DPS_COLUMN_VS_DETAIL_AVG_LABEL",
+          "skill": "Leap Slam",
+          "selectionDisplay": "31k",
+          "detailDisplay": "AVG 31k",
+          "stage": "week-1"
+        }
+      ]
+    },
+    {
+      "snapshotId": "d2155308984d57b7bbfaf1b5dafb6786e78cc0ecfcce0ca7b0f1c33ee5eff62b",
+      "path": "defence/03-lich-dontburn/week-1.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_VS_DETAIL_EHP_DISPLAY_DIFFERS",
+          "selectionDisplay": "102k",
+          "detailDisplay": "103k",
+          "stage": "week-1",
+          "interpretation": "Source observations differ; no native adjudication."
+        },
+        {
+          "kind": "SELECTION_VS_DETAIL_SKILL_DISPLAY_DIFFERS",
+          "skill": "Profane Ritual",
+          "selectionDisplay": "0.4k",
+          "detailDisplay": "DOT 0.4k",
+          "detailMetricLabel": "DOT",
+          "stage": "week-1"
+        }
+      ]
+    },
+    {
+      "snapshotId": "57592c98e76076d3a19c605a9b7ba9378c8b079e5a674a503fe3c4e1c078c6d5",
+      "path": "defence/08-runes-hc-gemling-ellishouts/latest.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_VS_DETAIL_EHP_DISPLAY_DIFFERS",
+          "selectionDisplay": "4.3M",
+          "detailDisplay": "189k",
+          "stage": "latest",
+          "interpretation": "Source observations differ; no native adjudication."
+        },
+        {
+          "kind": "SELECTION_VS_DETAIL_SKILL_DISPLAY_DIFFERS",
+          "skill": "Azmerian Wolf",
+          "selectionDisplay": "70k",
+          "detailDisplay": "66k",
+          "detailMetricLabel": null,
+          "stage": "latest"
+        }
+      ]
+    },
+    {
+      "snapshotId": "936a8642fb40e1d6a766af705f3c8cc2bcd2486b1c8de305c5d61b44441b54b3",
+      "path": "defence/09-runes-hc-spiritwalker-leftcup/latest.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_VS_DETAIL_EHP_DISPLAY_DIFFERS",
+          "selectionDisplay": "2.1M",
+          "detailDisplay": "127k",
+          "stage": "latest",
+          "interpretation": "Source observations differ; no native adjudication."
+        },
+        {
+          "kind": "SELECTION_SKILL_NOT_PARSED_IN_DETAIL_MAIN_SKILL_DISPLAYS",
+          "selectionSkill": "Companion: Zekoa, the Headcrusher",
+          "stage": "latest",
+          "interpretation": "May reflect a minion or another UI context; not a native unsupported-skill finding."
+        }
+      ]
+    },
+    {
+      "snapshotId": "8bb480fa76e0ae01e325a7cfa203c459a7a1dfb7eb5f2d4930427c565b639713",
+      "path": "defence/10-runes-hcssf-martialartist-tontoroi/latest.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_VS_DETAIL_EHP_DISPLAY_DIFFERS",
+          "selectionDisplay": "508k",
+          "detailDisplay": "421k",
+          "stage": "latest",
+          "interpretation": "Source observations differ; no native adjudication."
+        }
+      ]
+    },
+    {
+      "snapshotId": "5d0b3b750305f487790379b8556f51f1fada6b12566413d172f862f653310f77",
+      "path": "defence/11-runes-hcssf-witchhunter-gssv/latest.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_VS_DETAIL_EHP_DISPLAY_DIFFERS",
+          "selectionDisplay": "835k",
+          "detailDisplay": "418k",
+          "stage": "latest",
+          "interpretation": "Source observations differ; no native adjudication."
+        },
+        {
+          "kind": "SELECTION_VS_DETAIL_SKILL_DISPLAY_DIFFERS",
+          "skill": "Shield Wall",
+          "selectionDisplay": "40k",
+          "detailDisplay": "34k",
+          "detailMetricLabel": null,
+          "stage": "latest"
+        }
+      ]
+    },
+    {
+      "snapshotId": "7747251230ccf4efc3e85295dc409cb74f08ef3569f8b94a16a694224b653b7c",
+      "path": "root/runes-acolyte-birdot-latest.pob.txt",
+      "findings": [
+        {
+          "kind": "SELECTION_VS_DETAIL_SKILL_DISPLAY_DIFFERS",
+          "skill": "Poisonburst Arrow",
+          "selectionDisplay": "1.3M",
+          "detailDisplay": "DOT 1.3M",
+          "detailMetricLabel": "DOT",
+          "stage": "latest"
+        }
+      ]
+    }
+  ],
+  "collectorJournalChecks": [
+    {
+      "path": "damage/summary.json",
+      "sha256": "340039251f13cbddfc15034a8bd1af5d1958b86f706ba16d77ad21b7a4543a0a",
+      "reportedSnapshots": 27,
+      "foundSnapshots": 27,
+      "snapshotCountStatus": "PASS",
+      "reportedLineages": 7,
+      "foundLineages": 7,
+      "lineageCountStatus": "PASS",
+      "snapshotChecks": [
+        {
+          "path": "damage/chronomancer_lullaby__latest.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/chronomancer_lullaby__hour-6.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/chronomancer_lullaby__hour-12.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/chronomancer_lullaby__day-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/chronomancer_lullaby__week-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/bloodmage_lichwryt__latest.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/bloodmage_lichwryt__hour-3.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/bloodmage_lichwryt__hour-12.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/bloodmage_lichwryt__day-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/bloodmage_lichwryt__week-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/stormweaver_rrytvvp__latest.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/stormweaver_rrytvvp__hour-3.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/stormweaver_rrytvvp__week-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/ssf_invoker_fatbelly__latest.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/ssf_invoker_fatbelly__hour-6.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/ssf_invoker_fatbelly__hour-12.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/ssf_invoker_fatbelly__day-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/ssf_invoker_fatbelly__week-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/ssf_witchhunter_atlas__week-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/ssf_witchhunter_atlas__latest.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/ssf_witchhunter_atlas__hour-12.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/ssf_witchhunter_atlas__day-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/runes_ssf_infernalist_benk__week-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/runes_ssf_infernalist_benk__latest.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/runes_ssf_titan_sheriff__week-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/runes_ssf_titan_sheriff__latest.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "damage/runes_ssf_titan_sheriff__day-1.pob.txt",
+          "hashStatus": "PASS",
+          "hashMatchedKinds": [
+            "rawFileSha256"
+          ],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        }
+      ]
+    },
+    {
+      "path": "defence/summary.json",
+      "sha256": "f1cbcaa74446a8ac93daaa11a4d672ad279dd3b4bffd9a5ad01b656dbfb9b75d",
+      "reportedSnapshots": 40,
+      "foundSnapshots": 40,
+      "snapshotCountStatus": "PASS",
+      "reportedLineages": 11,
+      "foundLineages": 11,
+      "lineageCountStatus": "PASS",
+      "snapshotChecks": [
+        {
+          "path": "defence/01-titan-lebriser/latest.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/01-titan-lebriser/week-7.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/02-warbringer-perfecta/week-1.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/02-warbringer-perfecta/day-3.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/02-warbringer-perfecta/week-5.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/03-lich-dontburn/week-1.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/03-lich-dontburn/day-4.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/03-lich-dontburn/week-10.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/04-hc-varashta-spiritualoverflow/hour-3.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/04-hc-varashta-spiritualoverflow/hour-6.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/04-hc-varashta-spiritualoverflow/hour-12.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/04-hc-varashta-spiritualoverflow/day-1.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/04-hc-varashta-spiritualoverflow/week-1.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/04-hc-varashta-spiritualoverflow/latest.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/05-hc-witchhunter-alilgupee/hour-3.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/05-hc-witchhunter-alilgupee/hour-6.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/05-hc-witchhunter-alilgupee/hour-12.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/05-hc-witchhunter-alilgupee/day-1.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/05-hc-witchhunter-alilgupee/week-1.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/05-hc-witchhunter-alilgupee/latest.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/06-hcssf-smith-angormus/hour-3.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/06-hcssf-smith-angormus/hour-6.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/06-hcssf-smith-angormus/hour-12.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/06-hcssf-smith-angormus/day-1.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/06-hcssf-smith-angormus/week-1.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/06-hcssf-smith-angormus/latest.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/07-hcssf-chronomancer-piio/hour-3.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/07-hcssf-chronomancer-piio/hour-6.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/07-hcssf-chronomancer-piio/hour-12.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/07-hcssf-chronomancer-piio/day-1.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/07-hcssf-chronomancer-piio/week-1.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/07-hcssf-chronomancer-piio/week-5.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/08-runes-hc-gemling-ellishouts/latest.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/08-runes-hc-gemling-ellishouts/week-5.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/09-runes-hc-spiritwalker-leftcup/latest.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/09-runes-hc-spiritwalker-leftcup/week-6.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/10-runes-hcssf-martialartist-tontoroi/latest.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/10-runes-hcssf-martialartist-tontoroi/week-2.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/11-runes-hcssf-witchhunter-gssv/latest.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        },
+        {
+          "path": "defence/11-runes-hcssf-witchhunter-gssv/week-4.pob.txt",
+          "hashStatus": "NOT_RECORDED",
+          "hashMatchedKinds": [],
+          "lengthStatus": "PASS",
+          "sourceUrlStatus": "PASS"
+        }
+      ]
+    }
+  ],
+  "duplicateGroups": {
+    "rawFileSha256": [
+      {
+        "sha256": "809194215e97c8b15ca66a88e9f581e8321bc59a8860c55439b411f0df8bc7c0",
+        "records": [
+          {
+            "path": "defence/04-hc-varashta-spiritualoverflow/day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "cestarix-1846",
+              "character": "ctx_SpiritualOverflow",
+              "id": "1ee8f13b782b0005c22c0637605435dff7cd0af85e066d1052f404036d2fbfef"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "defence/04-hc-varashta-spiritualoverflow/latest.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "cestarix-1846",
+              "character": "ctx_SpiritualOverflow",
+              "id": "1ee8f13b782b0005c22c0637605435dff7cd0af85e066d1052f404036d2fbfef"
+            },
+            "stage": "latest"
+          },
+          {
+            "path": "defence/04-hc-varashta-spiritualoverflow/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "cestarix-1846",
+              "character": "ctx_SpiritualOverflow",
+              "id": "1ee8f13b782b0005c22c0637605435dff7cd0af85e066d1052f404036d2fbfef"
+            },
+            "stage": "week-1"
+          }
+        ]
+      },
+      {
+        "sha256": "24a69155cc5e1cf84dbfe0b87ba1381e1c83db92f7875d6783b77cd6ae089163",
+        "records": [
+          {
+            "path": "defence/05-hc-witchhunter-alilgupee/latest.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "YeOldeBara-1649",
+              "character": "aLilGupee",
+              "id": "b91bb641e73c62e41cb05ecfce741fa87d358ee0b56843deacf24baa784df6e3"
+            },
+            "stage": "latest"
+          },
+          {
+            "path": "defence/05-hc-witchhunter-alilgupee/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "YeOldeBara-1649",
+              "character": "aLilGupee",
+              "id": "b91bb641e73c62e41cb05ecfce741fa87d358ee0b56843deacf24baa784df6e3"
+            },
+            "stage": "week-1"
+          }
+        ]
+      },
+      {
+        "sha256": "37ab9b2f624afd0b9b73a21e83058885fcf25de5386f2e80304dec878f263d15",
+        "records": [
+          {
+            "path": "defence/06-hcssf-smith-angormus/day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "defence/06-hcssf-smith-angormus/hour-12.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "hour-12"
+          },
+          {
+            "path": "defence/06-hcssf-smith-angormus/latest.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "latest"
+          },
+          {
+            "path": "defence/06-hcssf-smith-angormus/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "week-1"
+          }
+        ]
+      },
+      {
+        "sha256": "7bfa5fd879a9780a6baea381e277f7c05fb7fb79f62de93ee14b11cb861f5929",
+        "records": [
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/hour-12.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "hour-12"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/hour-6.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "hour-6"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "week-1"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/week-5.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "week-5"
+          }
+        ]
+      },
+      {
+        "sha256": "26626811d1531f3dfd457f0deb91d03189a98d0f31adda068dc43dd828513d9e",
+        "records": [
+          {
+            "path": "root/shaman-druid-seis-day-3.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "soundigital-0919",
+              "character": "Druid_seis",
+              "id": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9"
+            },
+            "stage": "day-3"
+          },
+          {
+            "path": "root/shaman-druid-seis-day-5.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "soundigital-0919",
+              "character": "Druid_seis",
+              "id": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9"
+            },
+            "stage": "day-5"
+          }
+        ]
+      },
+      {
+        "sha256": "b77499e1f93829b60d1e5e58ba534cbbbcdf7e3d2871ed10aa189c2a68ec898c",
+        "records": [
+          {
+            "path": "root/timmortalten-day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "Timmortal-2396",
+              "character": "TimmortalTen",
+              "id": "c080ae6fbefee7b20dc00d239c60bca7577de6a756af5b74640d4587df2555e9"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "root/timmortalten-hour-18.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "Timmortal-2396",
+              "character": "TimmortalTen",
+              "id": "c080ae6fbefee7b20dc00d239c60bca7577de6a756af5b74640d4587df2555e9"
+            },
+            "stage": "hour-18"
+          }
+        ]
+      }
+    ],
+    "codePayloadSha256": [
+      {
+        "sha256": "6f309dede79f4a9e58f7f77c120a2176002f19c4fdaf3b6f98e4ec946cc9f34e",
+        "records": [
+          {
+            "path": "defence/04-hc-varashta-spiritualoverflow/day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "cestarix-1846",
+              "character": "ctx_SpiritualOverflow",
+              "id": "1ee8f13b782b0005c22c0637605435dff7cd0af85e066d1052f404036d2fbfef"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "defence/04-hc-varashta-spiritualoverflow/latest.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "cestarix-1846",
+              "character": "ctx_SpiritualOverflow",
+              "id": "1ee8f13b782b0005c22c0637605435dff7cd0af85e066d1052f404036d2fbfef"
+            },
+            "stage": "latest"
+          },
+          {
+            "path": "defence/04-hc-varashta-spiritualoverflow/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "cestarix-1846",
+              "character": "ctx_SpiritualOverflow",
+              "id": "1ee8f13b782b0005c22c0637605435dff7cd0af85e066d1052f404036d2fbfef"
+            },
+            "stage": "week-1"
+          }
+        ]
+      },
+      {
+        "sha256": "b6c76b8b73ad88726f9407132da42da52692217c45e43ec761af2b0720171b81",
+        "records": [
+          {
+            "path": "defence/05-hc-witchhunter-alilgupee/latest.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "YeOldeBara-1649",
+              "character": "aLilGupee",
+              "id": "b91bb641e73c62e41cb05ecfce741fa87d358ee0b56843deacf24baa784df6e3"
+            },
+            "stage": "latest"
+          },
+          {
+            "path": "defence/05-hc-witchhunter-alilgupee/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "YeOldeBara-1649",
+              "character": "aLilGupee",
+              "id": "b91bb641e73c62e41cb05ecfce741fa87d358ee0b56843deacf24baa784df6e3"
+            },
+            "stage": "week-1"
+          }
+        ]
+      },
+      {
+        "sha256": "81ee379a1a9c2f0641de307a7f2d916a8b2ec4d8d1277f17b3a1d06d895078b4",
+        "records": [
+          {
+            "path": "defence/06-hcssf-smith-angormus/day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "defence/06-hcssf-smith-angormus/hour-12.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "hour-12"
+          },
+          {
+            "path": "defence/06-hcssf-smith-angormus/latest.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "latest"
+          },
+          {
+            "path": "defence/06-hcssf-smith-angormus/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "week-1"
+          }
+        ]
+      },
+      {
+        "sha256": "c004d7e1081dd1a5c0971e8c7beac8cf8f83f06e26bcad5e648e6421a4c9e9eb",
+        "records": [
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/hour-12.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "hour-12"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/hour-6.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "hour-6"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "week-1"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/week-5.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "week-5"
+          }
+        ]
+      },
+      {
+        "sha256": "bb10b952278e8856481a91ad70286459d03005809dc663160512a578d9dc1631",
+        "records": [
+          {
+            "path": "root/shaman-druid-seis-day-3.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "soundigital-0919",
+              "character": "Druid_seis",
+              "id": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9"
+            },
+            "stage": "day-3"
+          },
+          {
+            "path": "root/shaman-druid-seis-day-5.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "soundigital-0919",
+              "character": "Druid_seis",
+              "id": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9"
+            },
+            "stage": "day-5"
+          }
+        ]
+      },
+      {
+        "sha256": "99555b4eeb7db062af003c5cb0b0b65b87e73d439112e944a1f5f238a5a5d66b",
+        "records": [
+          {
+            "path": "root/timmortalten-day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "Timmortal-2396",
+              "character": "TimmortalTen",
+              "id": "c080ae6fbefee7b20dc00d239c60bca7577de6a756af5b74640d4587df2555e9"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "root/timmortalten-hour-18.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "Timmortal-2396",
+              "character": "TimmortalTen",
+              "id": "c080ae6fbefee7b20dc00d239c60bca7577de6a756af5b74640d4587df2555e9"
+            },
+            "stage": "hour-18"
+          }
+        ]
+      }
+    ],
+    "decodedXmlSha256": [
+      {
+        "sha256": "36ea9ce5acf00f68f4206d2433d52b1adfa276cc32eeca0fa2b9b71b6e95e65f",
+        "records": [
+          {
+            "path": "defence/04-hc-varashta-spiritualoverflow/day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "cestarix-1846",
+              "character": "ctx_SpiritualOverflow",
+              "id": "1ee8f13b782b0005c22c0637605435dff7cd0af85e066d1052f404036d2fbfef"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "defence/04-hc-varashta-spiritualoverflow/latest.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "cestarix-1846",
+              "character": "ctx_SpiritualOverflow",
+              "id": "1ee8f13b782b0005c22c0637605435dff7cd0af85e066d1052f404036d2fbfef"
+            },
+            "stage": "latest"
+          },
+          {
+            "path": "defence/04-hc-varashta-spiritualoverflow/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "cestarix-1846",
+              "character": "ctx_SpiritualOverflow",
+              "id": "1ee8f13b782b0005c22c0637605435dff7cd0af85e066d1052f404036d2fbfef"
+            },
+            "stage": "week-1"
+          }
+        ]
+      },
+      {
+        "sha256": "bdade42a3e08976338d05570e0ef144969f55537aee9377a15fa78ea6168232e",
+        "records": [
+          {
+            "path": "defence/05-hc-witchhunter-alilgupee/latest.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "YeOldeBara-1649",
+              "character": "aLilGupee",
+              "id": "b91bb641e73c62e41cb05ecfce741fa87d358ee0b56843deacf24baa784df6e3"
+            },
+            "stage": "latest"
+          },
+          {
+            "path": "defence/05-hc-witchhunter-alilgupee/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshc",
+              "account": "YeOldeBara-1649",
+              "character": "aLilGupee",
+              "id": "b91bb641e73c62e41cb05ecfce741fa87d358ee0b56843deacf24baa784df6e3"
+            },
+            "stage": "week-1"
+          }
+        ]
+      },
+      {
+        "sha256": "98d2695581c6cf14c153014b28540b520731d42edb20ba01390f54b3c80f8cf4",
+        "records": [
+          {
+            "path": "defence/06-hcssf-smith-angormus/day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "defence/06-hcssf-smith-angormus/hour-12.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "hour-12"
+          },
+          {
+            "path": "defence/06-hcssf-smith-angormus/latest.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "latest"
+          },
+          {
+            "path": "defence/06-hcssf-smith-angormus/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "Angormus-4067",
+              "character": "Angormus_Swords",
+              "id": "05ee397ed4d75660a73821e505b09305a97ccec8c08e31276569eba91518a9f8"
+            },
+            "stage": "week-1"
+          }
+        ]
+      },
+      {
+        "sha256": "168cd9834916bb5900f1843e3226bdb99f05c65e43dbe1b3455101417edc6787",
+        "records": [
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/hour-12.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "hour-12"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/hour-6.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "hour-6"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/week-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "week-1"
+          },
+          {
+            "path": "defence/07-hcssf-chronomancer-piio/week-5.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenriteshcssf",
+              "account": "pikmento-2834",
+              "character": "Piioonethreenine",
+              "id": "aedc532a3346b5284526d058f6cda2366dbb78c20c1a1fd29c7b1c83d62cab77"
+            },
+            "stage": "week-5"
+          }
+        ]
+      },
+      {
+        "sha256": "eddf4fa131ea67290a7580ef9c9e45b0b30928b16d3dde28b75ebf15989c0c34",
+        "records": [
+          {
+            "path": "root/shaman-druid-seis-day-3.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "soundigital-0919",
+              "character": "Druid_seis",
+              "id": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9"
+            },
+            "stage": "day-3"
+          },
+          {
+            "path": "root/shaman-druid-seis-day-5.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "soundigital-0919",
+              "character": "Druid_seis",
+              "id": "ead20303cb0aa2a470a461483ce7c6de3babad47daf495adaa71973d60fc83a9"
+            },
+            "stage": "day-5"
+          }
+        ]
+      },
+      {
+        "sha256": "c001b90b32ec4ac084a01011e667112a87385b26a54f3e3fa2073fb9cf4c445b",
+        "records": [
+          {
+            "path": "root/timmortalten-day-1.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "Timmortal-2396",
+              "character": "TimmortalTen",
+              "id": "c080ae6fbefee7b20dc00d239c60bca7577de6a756af5b74640d4587df2555e9"
+            },
+            "stage": "day-1"
+          },
+          {
+            "path": "root/timmortalten-hour-18.pob.txt",
+            "lineage": {
+              "leagueSlug": "forbiddenrites",
+              "account": "Timmortal-2396",
+              "character": "TimmortalTen",
+              "id": "c080ae6fbefee7b20dc00d239c60bca7577de6a756af5b74640d4587df2555e9"
+            },
+            "stage": "hour-18"
+          }
+        ]
+      }
+    ]
+  },
+  "errors": [],
+  "nativeStatus": "NOT_RUN",
+  "capturePathPrefix": "captures/"
+}

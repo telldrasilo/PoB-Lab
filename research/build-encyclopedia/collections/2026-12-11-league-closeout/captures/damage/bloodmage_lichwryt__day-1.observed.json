@@ -1,0 +1,193 @@
+{
+  "character": "Lichwryt",
+  "account": "DNA1122333#2133",
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt?timemachine=day-1#i=3&search=class%3DBlood%2BMage%26sort%3Ddps",
+  "capturedAt": "2026-12-10T21:54:56.679Z",
+  "stage": {
+    "label": "Day 1",
+    "value": "day-1"
+  },
+  "selection": {
+    "axis": "damage-oriented-candidate",
+    "sourceDpsDisplay": "2.1B",
+    "sourceEhpDisplay": "4.4k",
+    "skill": "Dark Consequences",
+    "className": "Blood Mage",
+    "rationale": "DPS-sorted Blood Mage row 4; source reports 2.1B with 4.4k EHP. Source-reported extreme only; no intent or real encounter performance inferred.",
+    "selectionUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Blood+Mage&sort=dps",
+    "sourceRow": {
+      "images": [
+        "Blood Mage",
+        "Ancestral Bond",
+        "Whispers of Doom"
+      ],
+      "links": [
+        {
+          "text": "Lichwryt",
+          "url": "https://poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt#i=3&search=class%3DBlood%2BMage%26sort%3Ddps"
+        }
+      ],
+      "text": "Lichwryt\n97\n1462\n2103\n4.4k\n2.1B\nD"
+    },
+    "sourceSelectionStage": "Latest snapshot"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": false,
+      "label": "Day 1",
+      "selected": true,
+      "value": "day-1"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406347, Title: \"Builds - Lichwryt - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt?timemachine=day-1#i=3&search=class%3DBlood%2BMage%26sort%3Ddps\".\n1 AXWebArea Builds - Lichwryt - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt?timemachine=day-1#i=3&search=class%3DBlood%2BMage%26sort%3Ddps\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t18 container\n\t\t19 container secondary\n\t\t\t20 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenrites?class=Blood+Mage&sort=dps\n\t\t\t62 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t21 container\n\t\t\t\t22 text Time machine\n\t\t\t\t23 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Day 1, Secondary Actions: Expand\n\t\t\t\t\t24 menu\n\t\t\t\t\t\t25 Latest snapshot\n\t\t\t\t\t\t26 Week 13\n\t\t\t\t\t\t27 Week 12\n\t\t\t\t\t\t28 Week 11\n\t\t\t\t\t\t29 Week 10\n\t\t\t\t\t\t30 Week 9\n\t\t\t\t\t\t31 Week 8\n\t\t\t\t\t\t32 Week 7\n\t\t\t\t\t\t33 Week 6\n\t\t\t\t\t\t34 Week 5\n\t\t\t\t\t\t35 Week 4\n\t\t\t\t\t\t36 Week 3\n\t\t\t\t\t\t37 Week 2\n\t\t\t\t\t\t38 Week 1\n\t\t\t\t\t\t39 Day 6\n\t\t\t\t\t\t40 Day 5\n\t\t\t\t\t\t41 Day 4\n\t\t\t\t\t\t42 Day 3\n\t\t\t\t\t\t43 Day 2\n\t\t\t\t\t\t44 (selected) Day 1\n\t\t\t\t\t\t45 Hour 18\n\t\t\t\t\t\t46 Hour 12\n\t\t\t\t\t\t47 (disabled) Hour 6\n\t\t\t\t\t\t48 Hour 3\n\t\t63 container\n\t\t\t64 image Lich\n\t\t\t65 text FORBIDDEN RITES LEAGUE\n\t\t\t66 heading Lichwryt, Value: 1\n\t\t\t\t67 text Lichwryt\n\t\t\t68 text Level 76 Lich\n\t\t\t69 heading PROFILE, Value: 2\n\t\t\t\t70 text PROFILE\n\t\t\t71 link Description: View Profile, Value: poe.ninja/poe2/profile/DNA1122333-2133\n\t\t\t72 heading ACCOUNT, Value: 2\n\t\t\t\t73 text ACCOUNT\n\t\t\t74 text DNA1122333#2133\n\t\t\t75 button Copy to clipboard\n\t\t\t76 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t77 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t78 text field Description: Import code for Path of Building, Value: <POB_CODE_REDACTED>\n\t\t\t79 link pob2://poeninja/overview/code?account=DNA1122333-2133&name=Lichwryt&overview=forbidden-rites&timeMachine=day-1\n\t\t\t80 button Export Build Planner file\n\t\t\t81 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt?timemachine=day-1#equipment, ID: equipment\n\t\t\t82 text I\n\t\t\t83 text II\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 container\n\t\t\t\t87 container (opacity: 0)\n\t\t\t\t\t88 button (opacity: 0) Search on Trade\n\t\t\t\t\t89 button (opacity: 0) Copy Path of Building item code\n\t\t\t90 container\n\t\t\t\t91 container (opacity: 0)\n\t\t\t\t\t92 button (opacity: 0) Search on Trade\n\t\t\t\t\t93 button (opacity: 0) Copy Path of Building item code\n\t\t\t94 container\n\t\t\t\t95 container (opacity: 0)\n\t\t\t\t\t96 button (opacity: 0) Search on Trade\n\t\t\t\t\t97 button (opacity: 0) Copy Path of Building item code\n\t\t\t98 container (opacity: 0)\n\t\t\t\t99 button (opacity: 0) Search on Trade\n\t\t\t\t100 button (opacity: 0) Copy Path of Building item code\n\t\t\t101 container\n\t\t\t\t102 container (opacity: 0)\n\t\t\t\t\t103 button (opacity: 0) Search on Trade\n\t\t\t\t\t104 button (opacity: 0) Copy Path of Building item code\n\t\t\t105 container (opacity: 0)\n\t\t\t\t106 button (opacity: 0) Search on Trade\n\t\t\t\t107 button (opacity: 0) Copy Path of Building item code\n\t\t\t108 container (opacity: 0)\n\t\t\t\t109 button (opacity: 0) Search on Trade\n\t\t\t\t110 button (opacity: 0) Copy Path of Building item code\n\t\t\t111 container (opacity: 0)\n\t\t\t\t112 button (opacity: 0) Search on Trade\n\t\t\t\t113 button (opacity: 0) Copy Path of Building item code\n\t\t\t114 container\n\t\t\t\t115 container (opacity: 0)\n\t\t\t\t\t116 button (opacity: 0) Search on Trade\n\t\t\t\t\t117 button (opacity: 0) Copy Path of Building item code\n\t\t\t118 container\n\t\t\t\t119 container (opacity: 0)\n\t\t\t\t\t120 button (opacity: 0) Search on Trade\n\t\t\t\t\t121 button (opacity: 0) Copy Path of Building item code\n\t\t\t122 container (opacity: 0)\n\t\t\t\t123 button (opacity: 0) Search on Trade\n\t\t\t\t124 button (opacity: 0) Copy Path of Building item code\n\t\t\t125 container (opacity: 0)\n\t\t\t\t126 button (opacity: 0) Search on Trade\n\t\t\t\t127 button (opacity: 0) Copy Path of Building item code\n\t\t\t128 container (opacity: 0)\n\t\t\t\t129 button (opacity: 0) Search on Trade\n\t\t\t\t130 button (opacity: 0) Copy Path of Building item code\n\t\t\t131 container (opacity: 0)\n\t\t\t\t132 button (opacity: 0) Search on Trade\n\t\t\t\t133 button (opacity: 0) Copy Path of Building item code\n\t\t\t134 container (opacity: 0)\n\t\t\t\t135 button (opacity: 0) Search on Trade\n\t\t\t\t136 button (opacity: 0) Copy Path of Building item code\n\t\t\t137 heading BASE JEWELS, Value: 3\n\t\t\t\t138 text BASE JEWELS\n\t\t\t139 container\n\t\t\t\t140 image Damnation Solace Emerald\n\t\t\t\t141 container (opacity: 0)\n\t\t\t\t\t142 button (opacity: 0) Search on Trade\n\t\t\t\t\t143 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t144 text Damnation Solace Emerald\n\t\t\t145 container\n\t\t\t\t146 image Kraken Desire Sapphire\n\t\t\t\t147 container (opacity: 0)\n\t\t\t\t\t148 button (opacity: 0) Search on Trade\n\t\t\t\t\t149 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t150 text Kraken Desire Sapphire\n\t\t\t151 container\n\t\t\t\t152 image  Numbing Sapphire of Enchanting\n\t\t\t\t153 container (opacity: 0)\n\t\t\t\t\t154 button (opacity: 0) Search on Trade\n\t\t\t\t\t155 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t156 text Numbing Sapphire of Enchanting\n\t\t\t157 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt?timemachine=day-1#stats, ID: stats\n\t\t\t158 heading CHARACTER, Value: 3\n\t\t\t\t159 text CHARACTER\n\t\t\t160 definition list\n\t\t\t\t161 container Attributes\n\t\t\t\t\t162 text Attributes\n\t\t\t\t163 container\n\t\t\t\t\t164 text 71  /  27  /  274\n\t\t\t\t165 container Movement Speed\n\t\t\t\t\t166 text Movement Speed\n\t\t\t\t167 text 121%\n\t\t\t\t168 container Item Rarity\n\t\t\t\t\t169 text Item Rarity\n\t\t\t\t170 text 14%\n\t\t\t\t171 container Charges\n\t\t\t\t\t172 text Charges\n\t\t\t\t173 container\n\t\t\t\t\t174 text 3  /  3  /  3\n\t\t\t175 heading DEFENSIVE, Value: 3\n\t\t\t\t176 text DEFENSIVE\n\t\t\t177 definition list\n\t\t\t\t178 container Life\n\t\t\t\t\t179 text Life\n\t\t\t\t180 text 1,403\n\t\t\t\t181 container Energy shield\n\t\t\t\t\t182 text Energy shield\n\t\t\t\t183 text 1,656\n\t\t\t\t184 container Mana\n\t\t\t\t\t185 text Mana\n\t\t\t\t186 text 1,063\n\t\t\t\t187 container Spirit\n\t\t\t\t\t188 text Spirit\n\t\t\t\t189 text 100\n\t\t\t\t190 container Armour\n\t\t\t\t\t191 text Armour\n\t\t\t\t192 text -\n\t\t\t\t193 container Evasion rating\n\t\t\t\t\t194 text Evasion rating\n\t\t\t\t195 text 42\n\t\t\t\t196 container Resistances\n\t\t\t\t\t197 text Resistances\n\t\t\t\t198 container\n\t\t\t\t\t199 text 17 %  /  28 %  /  74 %  /  21 %\n\t\t\t\t200 container Effective Health Pool\n\t\t\t\t\t201 text Effective Health Pool\n\t\t\t\t202 text 4.1k\n\t\t\t\t203 container Max Hit\n\t\t\t\t\t204 text Max Hit\n\t\t\t\t205 container\n\t\t\t\t\t206 text 3.4k / 3.9k / 4.5k / 12k / 3.0k\n\t\t\t207 heading RECOVERY, Value: 3\n\t\t\t\t208 text RECOVERY\n\t\t\t209 definition list\n\t\t\t\t210 container Life regen\n\t\t\t\t\t211 text Life regen\n\t\t\t\t212 text 40/s\n\t\t\t\t213 container Mana regen\n\t\t\t\t\t214 text Mana regen\n\t\t\t\t215 text 85/s\n\t\t\t\t216 container Energy shield recharge\n\t\t\t\t\t217 text Energy shield recharge\n\t\t\t\t218 text 207/s\n\t\t\t\t219 container Recharge delay\n\t\t\t\t\t220 text Recharge delay\n\t\t\t\t221 text 5s\n\t\t\t222 heading MAIN SKILLS, Value: 3\n\t\t\t\t223 text MAIN SKILLS\n\t\t\t224 button (collapsed) Description: Show Essence Drain details, Secondary Actions: Expand\n\t\t\t\t225 text Essence Drain\n\t\t\t\t226 container\n\t\t\t\t\t227 text 1.9 /s\n\t\t\t\t228 container\n\t\t\t\t\t229 text 1  proj /  1 c ·  5.3 s duration\n\t\t\t\t230 container\n\t\t\t\t\t231 text DOT 7.9k\n\t\t\t232 button (collapsed) Description: Show Contagion details, Secondary Actions: Expand\n\t\t\t\t233 text Contagion\n\t\t\t\t234 container\n\t\t\t\t\t235 text 1.9 m radius ·  10.4 s duration\n\t\t\t\t236 container\n\t\t\t\t\t237 text DOT 0.4k\n\t\t\t238 container\n\t\t\t\t239 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt?timemachine=day-1#tree, ID: tree\n\t\t\t\t240 text 99  /  0  /  6\n\t\t\t241 container\n\t\t\t\t242 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt/passive-tree\n\t\t\t\t243 button ENLARGE\n\t\t\t244 button ASCENDANCY & KEYSTONES\n\t\t\t\t245 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t246 text ASCENDANCY & KEYSTONES\n\t\t\t247 container\n\t\t\t\t248 image Whispers of Doom\n\t\t\t\t249 heading Whispers of Doom, Value: 4\n\t\t\t\t\t250 text Whispers of Doom\n\t\t\t\t251 container\n\t\t\t\t\t252 text You can apply an additional  Curse \nDouble Activation Delay of  Curses\n\t\t\t\t253 text Keystone\n\t\t\t\t254 image Eternal Life\n\t\t\t\t255 heading Eternal Life, Value: 4\n\t\t\t\t\t256 text Eternal Life\n\t\t\t\t257 container\n\t\t\t\t\t258 text Your Life cannot change while you have  Energy Shield\n\t\t\t\t259 text Ascendancy\n\t\t\t\t260 image Rupture the Soul\n\t\t\t\t261 heading Rupture the Soul, Value: 4\n\t\t\t\t\t262 text Rupture the Soul\n\t\t\t\t263 container\n\t\t\t\t\t264 text Cursed  Enemies killed by you, or by  Allies  in your  Presence , have a 33% chance to explode, dealing a quarter of their maximum Life as  Chaos  damage\n\t\t\t\t265 text Ascendancy\n\t\t\t\t266 image Soulless Form\n\t\t\t\t267 heading Soulless Form, Value: 4\n\t\t\t\t\t268 text Soulless Form\n\t\t\t\t269 container\n\t\t\t\t\t270 text 10% of Damage taken bypasses  Energy Shield\n\t\t\t\t271 text No inherent Mana Regeneration\n\t\t\t\t272 text Regenerate Mana equal to 6% of maximum Life per second\n\t\t\t\t273 text Ascendancy\n\t\t\t274 button QUEST REWARDS\n\t\t\t\t275 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t276 text QUEST REWARDS\n\t\t\t277 button Choices\n\t\t\t278 button All\n\t\t\t279 container\n\t\t\t\t280 text Act 2\n\t\t\t\t281 container\n\t\t\t\t\t282 text Valley of the Titans  -  Medallion\n\t\t\t\t283 container\n\t\t\t\t\t284 text 30% increased  Charm  Effect Duration\n\t\t\t\t285 container\n\t\t\t\t\t286 text +1  Charm  Slot\n\t\t\t\t287 text Act 3\n\t\t\t\t288 container\n\t\t\t\t\t289 text The Venom Crypts  -  Venom Draught\n\t\t\t\t290 container\n\t\t\t\t\t291 text 25% increased  Stun Threshold\n\t\t\t\t292 text Act 4\n\t\t\t\t293 container\n\t\t\t\t\t294 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t295 container\n\t\t\t\t\t296 text 30% increased Life Recovery from  Flasks\n\t\t\t\t297 container\n\t\t\t\t\t298 text Whakapanu Island  -  Great White One\n\t\t\t\t299 container\n\t\t\t\t\t300 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t301 container\n\t\t\t\t\t302 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t303 container\n\t\t\t\t\t304 text +5% to  Fire Resistance\n\t\t\t\t305 container\n\t\t\t\t\t306 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t307 container\n\t\t\t\t\t308 text +5% to  Cold Resistance\n\t\t\t\t309 container\n\t\t\t\t\t310 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t311 container\n\t\t\t\t\t312 text +5% to  Lightning Resistance\n\t\t\t\t313 text Interludes\n\t\t\t\t314 container\n\t\t\t\t\t315 text Qimah  -  The Seven Pillars\n\t\t\t\t316 container\n\t\t\t\t\t317 text 20% increased  Presence  Area of Effect\n\t\t\t318 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt?timemachine=day-1#skills, ID: skills\n\t\t\t319 image Essence Drain\n\t\t\t320 text Essence Drain\n\t\t\t321 text 16\n\t\t\t322 image Swift Affliction I\n\t\t\t323 text Swift Affliction I\n\t\t\t324 image Zenith I\n\t\t\t325 text Zenith I\n\t\t\t326 image Chain I\n\t\t\t327 text Chain I\n\t\t\t328 image Considered Casting\n\t\t\t329 text Considered Casting\n\t\t\t330 image Blasphemy\n\t\t\t331 text Blasphemy\n\t\t\t332 text 11\n\t\t\t333 image Temporal Chains\n\t\t\t334 text Temporal Chains\n\t\t\t335 text 16\n\t\t\t336 image Magnified Area II\n\t\t\t337 text Magnified Area II\n\t\t\t338 image Ritualistic Curse\n\t\t\t339 text Ritualistic Curse\n\t\t\t340 image Contagion\n\t\t\t341 text Contagion\n\t\t\t342 container\n\t\t\t\t343 text 10  /  20\n\t\t\t344 image Unleash\n\t\t\t345 text Unleash\n\t\t\t346 image Magnified Area I\n\t\t\t347 text Magnified Area I\n\t\t\t348 image Chaotic Freeze\n\t\t\t349 text Chaotic Freeze\n\t\t\t350 image Dark Effigy\n\t\t\t351 text Dark Effigy\n\t\t\t352 text 16\n\t\t\t353 image Overabundance I\n\t\t\t354 text Overabundance I\n\t\t\t355 image Urgent Totems I\n\t\t\t356 text Urgent Totems I\n\t\t\t357 image Poison I\n\t\t\t358 text Poison I\n\t\t\t359 image Despair\n\t\t\t360 text Despair\n\t\t\t361 text 15\n\t\t\t362 image Heightened Curse\n\t\t\t363 text Heightened Curse\n\t\t\t364 image Decaying Hex\n\t\t\t365 container\n\t\t\t\t366 text Decaying Hex (trigger)\n\t\t\t367 image Power Siphon\n\t\t\t368 text Power Siphon\n\t\t\t369 text 16\n\t50 container site-footer\n\t\t51 link Description: Account, Value: poe.ninja/account\n\t\t52 text Contribute\n\t\t53 link Description: Support the site, Value: poe.ninja/support\n\t\t54 text About\n\t\t55 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t56 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t57 link Description: Statistics, Value: poe.ninja/stats\n\t\t58 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t59 text Resources\n\t\t60 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t61 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - Lichwryt - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt?timemachine=day-1#i=3&search=class%3DBlood%2BMage%26sort%3Ddps",
+  "codeLength": 9500,
+  "codeFile": "/workspace/shared/poe2-collection-20261211/damage/bloodmage_lichwryt__day-1.pob.txt",
+  "league": "Forbidden Rites",
+  "mode": "SC trade",
+  "leagueEvidence": {
+    "selectorLabel": "Forbidden Rites",
+    "selectorValue": "forbiddenrites",
+    "selectionUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Blood+Mage&sort=dps"
+  },
+  "missingRequestedStages": [
+    "Hour 6"
+  ]
+}

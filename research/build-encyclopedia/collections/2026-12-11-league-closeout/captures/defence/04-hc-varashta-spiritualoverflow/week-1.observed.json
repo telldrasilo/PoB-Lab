@@ -1,0 +1,166 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenriteshc/character/cestarix-1846/ctx_SpiritualOverflow?timemachine=week-1#i=2&search=timemachine%3Dhour-3%26sort%3Dehp",
+  "capturedAt": "2026-12-10T21:58:33.869Z",
+  "stage": "week-1",
+  "character": "ctx_SpiritualOverflow",
+  "ascendancy": "Disciple of Varashta",
+  "selection": {
+    "axis": "EARLY_HC_DEFENCE_HIGH_UNKNOWN_DPS",
+    "sourceDpsDisplay": "-",
+    "sourceEhpDisplay": "1.1k",
+    "skill": null,
+    "sourceStage": "hour-3",
+    "rationale": "Third displayed EHP-desc row at Hour3; level30 Varashta supplies an actual early Hardcore lineage. Missing source DPS is unknown, not zero real damage; no inferred play intent."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/forbiddenriteshc?timemachine=hour-3&sort=ehp",
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": true,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": false,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - ctx_SpiritualOverflow - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenriteshc/character/cestarix-1846/ctx_SpiritualOverflow?timemachine=week-1#i=2&search=timemachine%3Dhour-3%26sort%3Dehp\".\n1 AXWebArea Builds - ctx_SpiritualOverflow - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenriteshc/character/cestarix-1846/ctx_SpiritualOverflow?timemachine=week-1\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t18 container\n\t\t19 container secondary\n\t\t\t20 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenriteshc?timemachine=hour-3&sort=ehp\n\t\t\t62 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t21 container\n\t\t\t\t22 text Time machine\n\t\t\t\t23 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Week 1, Secondary Actions: Expand\n\t\t\t\t\t24 menu\n\t\t\t\t\t\t25 Latest snapshot\n\t\t\t\t\t\t26 Week 13\n\t\t\t\t\t\t27 Week 12\n\t\t\t\t\t\t28 Week 11\n\t\t\t\t\t\t29 Week 10\n\t\t\t\t\t\t30 Week 9\n\t\t\t\t\t\t31 Week 8\n\t\t\t\t\t\t32 Week 7\n\t\t\t\t\t\t33 Week 6\n\t\t\t\t\t\t34 Week 5\n\t\t\t\t\t\t35 Week 4\n\t\t\t\t\t\t36 Week 3\n\t\t\t\t\t\t37 Week 2\n\t\t\t\t\t\t38 (selected) Week 1\n\t\t\t\t\t\t39 Day 6\n\t\t\t\t\t\t40 Day 5\n\t\t\t\t\t\t41 Day 4\n\t\t\t\t\t\t42 Day 3\n\t\t\t\t\t\t43 Day 2\n\t\t\t\t\t\t44 Day 1\n\t\t\t\t\t\t45 Hour 18\n\t\t\t\t\t\t46 Hour 12\n\t\t\t\t\t\t47 Hour 6\n\t\t\t\t\t\t48 Hour 3\n\t\t63 container\n\t\t\t64 image Disciple of Varashta\n\t\t\t65 text HC FORBIDDEN RITES LEAGUE\n\t\t\t66 heading ctx_SpiritualOverflow, Value: 1\n\t\t\t\t67 text ctx_SpiritualOverflow\n\t\t\t68 text Level 77 Disciple of Varashta\n\t\t\t69 heading PROFILE, Value: 2\n\t\t\t\t70 text PROFILE\n\t\t\t71 link Description: View Profile, Value: poe.ninja/poe2/profile/cestarix-1846\n\t\t\t72 heading ACCOUNT, Value: 2\n\t\t\t\t73 text ACCOUNT\n\t\t\t74 text cestarix#1846\n\t\t\t75 button Copy to clipboard\n\t\t\t76 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t77 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t79 link pob2://poeninja/overview/code?account=cestarix-1846&name=ctx_SpiritualOverflow&overview=hc-forbidden-rites&timeMachine=week-1\n\t\t\t80 button Export Build Planner file\n\t\t\t81 link Description: Equipment, ID: equipment, Value: poe.ninja/poe2/builds/forbiddenriteshc/character/cestarix-1846/ctx_SpiritualOverflow?timemachine=week-1\n\t\t\t82 text I\n\t\t\t83 text II\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 container (opacity: 0)\n\t\t\t\t87 button (opacity: 0) Search on Trade\n\t\t\t\t88 button (opacity: 0) Copy Path of Building item code\n\t\t\t89 container (opacity: 0)\n\t\t\t\t90 button (opacity: 0) Search on Trade\n\t\t\t\t91 button (opacity: 0) Copy Path of Building item code\n\t\t\t92 container\n\t\t\t\t93 container (opacity: 0)\n\t\t\t\t\t94 button (opacity: 0) Search on Trade\n\t\t\t\t\t95 button (opacity: 0) Copy Path of Building item code\n\t\t\t96 container (opacity: 0)\n\t\t\t\t97 button (opacity: 0) Search on Trade\n\t\t\t\t98 button (opacity: 0) Copy Path of Building item code\n\t\t\t99 container\n\t\t\t\t100 container (opacity: 0)\n\t\t\t\t\t101 button (opacity: 0) Search on Trade\n\t\t\t\t\t102 button (opacity: 0) Copy Path of Building item code\n\t\t\t103 container\n\t\t\t\t104 container (opacity: 0)\n\t\t\t\t\t105 button (opacity: 0) Search on Trade\n\t\t\t\t\t106 button (opacity: 0) Copy Path of Building item code\n\t\t\t107 container (opacity: 0)\n\t\t\t\t108 button (opacity: 0) Search on Trade\n\t\t\t\t109 button (opacity: 0) Copy Path of Building item code\n\t\t\t110 container\n\t\t\t\t111 container (opacity: 0)\n\t\t\t\t\t112 button (opacity: 0) Search on Trade\n\t\t\t\t\t113 button (opacity: 0) Copy Path of Building item code\n\t\t\t114 container\n\t\t\t\t115 container (opacity: 0)\n\t\t\t\t\t116 button (opacity: 0) Search on Trade\n\t\t\t\t\t117 button (opacity: 0) Copy Path of Building item code\n\t\t\t118 container (opacity: 0)\n\t\t\t\t119 button (opacity: 0) Search on Trade\n\t\t\t\t120 button (opacity: 0) Copy Path of Building item code\n\t\t\t121 container (opacity: 0)\n\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container (opacity: 0)\n\t\t\t\t125 button (opacity: 0) Search on Trade\n\t\t\t\t126 button (opacity: 0) Copy Path of Building item code\n\t\t\t127 container (opacity: 0)\n\t\t\t\t128 button (opacity: 0) Search on Trade\n\t\t\t\t129 button (opacity: 0) Copy Path of Building item code\n\t\t\t130 heading BASE JEWELS, Value: 3\n\t\t\t\t131 text BASE JEWELS\n\t\t\t132 container\n\t\t\t\t133 image Eagle Curio Sapphire\n\t\t\t\t134 container (opacity: 0)\n\t\t\t\t\t135 button (opacity: 0) Search on Trade\n\t\t\t\t\t136 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t137 text Eagle Curio Sapphire\n\t\t\t138 container\n\t\t\t\t139 image Fulgent Wound Sapphire\n\t\t\t\t140 container (opacity: 0)\n\t\t\t\t\t141 button (opacity: 0) Search on Trade\n\t\t\t\t\t142 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t143 text Fulgent Wound Sapphire\n\t\t\t144 container\n\t\t\t\t145 image Luminous Stone Sapphire\n\t\t\t\t146 container (opacity: 0)\n\t\t\t\t\t147 button (opacity: 0) Search on Trade\n\t\t\t\t\t148 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t149 text Luminous Stone Sapphire\n\t\t\t150 link Description: Stats, ID: stats, Value: poe.ninja/poe2/builds/forbiddenriteshc/character/cestarix-1846/ctx_SpiritualOverflow?timemachine=week-1\n\t\t\t151 heading CHARACTER, Value: 3\n\t\t\t\t152 text CHARACTER\n\t\t\t153 definition list\n\t\t\t\t154 container Attributes\n\t\t\t\t\t155 text Attributes\n\t\t\t\t156 container\n\t\t\t\t\t157 text 57  /  24  /  165\n\t\t\t\t158 container Movement Speed\n\t\t\t\t\t159 text Movement Speed\n\t\t\t\t160 text 111%\n\t\t\t\t161 container Charges\n\t\t\t\t\t162 text Charges\n\t\t\t\t163 container\n\t\t\t\t\t164 text 3  /  3  /  3\n\t\t\t165 heading DEFENSIVE, Value: 3\n\t\t\t\t166 text DEFENSIVE\n\t\t\t167 definition list\n\t\t\t\t168 container Life\n\t\t\t\t\t169 text Life\n\t\t\t\t170 text 1\n\t\t\t\t171 container Energy shield\n\t\t\t\t\t172 text Energy shield\n\t\t\t\t173 text 8,260\n\t\t\t\t174 container Mana\n\t\t\t\t\t175 text Mana\n\t\t\t\t176 text 782\n\t\t\t\t177 container Spirit\n\t\t\t\t\t178 text Spirit\n\t\t\t\t179 text 237\n\t\t\t\t180 container Armour\n\t\t\t\t\t181 text Armour\n\t\t\t\t182 text -\n\t\t\t\t183 container Damage Taken\n\t\t\t\t\t184 text Damage Taken\n\t\t\t\t185 text -100%\n\t\t\t\t186 container Evasion rating\n\t\t\t\t\t187 text Evasion rating\n\t\t\t\t188 text 9\n\t\t\t\t189 container Resistances\n\t\t\t\t\t190 text Resistances\n\t\t\t\t191 container\n\t\t\t\t\t192 text 75 %  /  75 %  /  75 %  /  100 %\n\t\t\t\t193 container Effective Health Pool\n\t\t\t\t\t194 text Effective Health Pool\n\t\t\t\t195 text 19k\n\t\t\t\t196 container Max Hit\n\t\t\t\t\t197 text Max Hit\n\t\t\t\t198 container\n\t\t\t\t\t199 text 8.3k / 30k / 30k / 30k / ∞\n\t\t\t200 heading RECOVERY, Value: 3\n\t\t\t\t201 text RECOVERY\n\t\t\t202 definition list\n\t\t\t\t203 container Life regen\n\t\t\t\t\t204 text Life regen\n\t\t\t\t205 text 2/s\n\t\t\t\t206 container Mana regen\n\t\t\t\t\t207 text Mana regen\n\t\t\t\t208 text 46/s\n\t\t\t\t209 container Energy shield recharge\n\t\t\t\t\t210 text Energy shield recharge\n\t\t\t\t211 text 1,259/s\n\t\t\t\t212 container Recharge delay\n\t\t\t\t\t213 text Recharge delay\n\t\t\t\t214 text 3.75s\n\t\t\t\t215 container Life recoup\n\t\t\t\t\t216 text Life recoup\n\t\t\t\t217 text 3% over 8s\n\t\t\t218 heading MAIN SKILLS, Value: 3\n\t\t\t\t219 text MAIN SKILLS\n\t\t\t220 button (collapsed) Description: Show Ruzhan's Brand details, Secondary Actions: Expand\n\t\t\t\t221 text Ruzhan's Brand\n\t\t\t\t222 container\n\t\t\t\t\t223 text 1.8 /s ·  9%  /  214%  crit\n\t\t\t\t224 container\n\t\t\t\t\t225 text 2.5 m radius\n\t\t\t\t226 container\n\t\t\t\t\t227 text AVG 4.8k\n\t\t\t228 button (collapsed) Description: Show Kelari's Deception details, Secondary Actions: Expand\n\t\t\t\t229 text Kelari's Deception\n\t\t\t\t230 container\n\t\t\t\t\t231 text 0.4 /s ·  20%  /  214%  crit\n\t\t\t\t232 container\n\t\t\t\t\t233 text 3.2 m radius ·  4 s duration\n\t\t\t\t234 container\n\t\t\t\t\t235 text 3.7k\n\t\t\t236 button (collapsed) Description: Show Kelari's Brutality details, Secondary Actions: Expand\n\t\t\t\t237 text Kelari's Brutality\n\t\t\t\t238 container\n\t\t\t\t\t239 text 0.4 /s ·  20%  /  214%  crit\n\t\t\t\t240 container\n\t\t\t\t\t241 text 1  proj /  100 p ·  3.8 m radius\n\t\t\t\t242 container\n\t\t\t\t\t243 text 1.0k\n\t\t\t244 button (collapsed) Description: Show Ruzhan's Trap details, Secondary Actions: Expand\n\t\t\t\t245 text Ruzhan's Trap\n\t\t\t\t246 container\n\t\t\t\t\t247 text 0.3 /s\n\t\t\t\t248 container\n\t\t\t\t\t249 text 1  proj /  100 p ·  6.4 m radius\n\t\t\t\t250 container\n\t\t\t\t\t251 text 0.4k\n\t\t\t252 container\n\t\t\t\t253 link Description: Passive tree, ID: tree, Value: poe.ninja/poe2/builds/forbiddenriteshc/character/cestarix-1846/ctx_SpiritualOverflow?timemachine=week-1\n\t\t\t\t254 text 99  /  0  /  6\n\t\t\t255 container\n\t\t\t\t256 text Loading passive tree...\n\t\t\t\t257 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenriteshc/character/cestarix-1846/ctx_SpiritualOverflow/passive-tree\n\t\t\t\t258 button ENLARGE\n\t\t\t259 button ASCENDANCY & KEYSTONES\n\t\t\t\t260 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t261 text ASCENDANCY & KEYSTONES\n\t\t\t262 container\n\t\t\t\t263 image Chaos Inoculation\n\t\t\t\t264 heading Chaos Inoculation, Value: 4\n\t\t\t\t\t265 text Chaos Inoculation\n\t\t\t\t266 text Maximum Life is 1\nImmune to  Chaos  Damage and  Bleeding Keystone\n\t\t\t267 button QUEST REWARDS\n\t\t\t\t268 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t269 text QUEST REWARDS\n\t\t\t270 button Choices\n\t\t\t271 button All\n\t\t\t272 container\n\t\t\t\t273 text Act 2 Valley of the Titans  -  Medallion 30% increased  Charm  Effect Duration +1  Charm  Slot\n\t\t\t274 container\n\t\t\t\t275 text Act 3 The Venom Crypts  -  Venom Draught 25% increased  Stun Threshold\n\t\t\t276 container\n\t\t\t\t277 text Act 4 Abandoned Prison  -  Goddess of Justice 30% increased Life Recovery from  Flasks Whakapanu Island  -  Great White One 30% increased Global  Armour ,  Evasion  and  Energy Shield Halls of the Dead  -  Ngamahu's Test +5% to  Fire Resistance Halls of the Dead  -  Tasalio's Test +5% to  Cold Resistance Halls of the Dead  -  Tawhoa's Test +5% to  Lightning Resistance\n\t\t\t278 container\n\t\t\t\t279 text Interludes Qimah  -  The Seven Pillars +5% to all  Elemental Resistances\n\t\t\t280 link Description: Skills, ID: skills, Value: poe.ninja/poe2/builds/forbiddenriteshc/character/cestarix-1846/ctx_SpiritualOverflow?timemachine=week-1\n\t\t\t281 image Kelari, the Tainted Sands\n\t\t\t282 text Kelari, the Tainted Sands\n\t\t\t283 text 17\n\t\t\t284 image Bidding II\n\t\t\t285 text Bidding II\n\t\t\t286 image Muster\n\t\t\t287 text Muster\n\t\t\t288 image Hulking Minions\n\t\t\t289 text Hulking Minions\n\t\t\t290 image Armour Break III\n\t\t\t291 text Armour Break III\n\t\t\t292 image Kelari's Brutality\n\t\t\t293 container\n\t\t\t\t294 text Kelari's Brutality (granted)\n\t\t\t295 image Kelari's Deception\n\t\t\t296 container\n\t\t\t\t297 text Kelari's Deception (granted)\n\t\t\t298 image Ruzhan, the Blazing Sword\n\t\t\t299 text Ruzhan, the Blazing Sword\n\t\t\t300 text 17\n\t\t\t301 image Bidding II\n\t\t\t302 text Bidding II\n\t\t\t303 image Muster\n\t\t\t304 text Muster\n\t\t\t305 image Fire Penetration II\n\t\t\t306 text Fire Penetration II\n\t\t\t307 image Long Fuse II\n\t\t\t308 text Long Fuse II\n\t\t\t309 image Ruzhan's Brand\n\t\t\t310 container\n\t\t\t\t311 text Ruzhan's Brand (granted)\n\t\t\t312 image Ruzhan's Trap\n\t\t\t313 container\n\t\t\t\t314 text Ruzhan's Trap (granted)\n\t\t\t315 image Spectre: Powered Zealot\n\t\t\t316 text Spectre: Powered Zealot\n\t\t\t317 container\n\t\t\t\t318 text 16  /  20\n\t\t\t319 image Muster\n\t\t\t320 text Muster\n\t\t\t321 image Wildshards II\n\t\t\t322 text Wildshards II\n\t\t\t323 image Feeding Frenzy II\n\t\t\t324 text Feeding Frenzy II\n\t\t\t325 image Last Gasp\n\t\t\t326 text Last Gasp\n\t\t\t327 image Skeletal Storm Mage\n\t\t\t328 text Skeletal Storm Mage\n\t\t\t329 text 16\n\t\t\t330 image Last Gasp\n\t\t\t331 text Last Gasp\n\t\t\t332 image Shock\n\t\t\t333 text Shock\n\t\t\t334 image Skeletal Reaver\n\t\t\t335 text Skeletal Reaver\n\t\t\t336 text 16\n\t\t\t337 image Last Gasp\n\t\t\t338 text Last Gasp\n\t\t\t339 image Meat Shield II\n\t\t\t340 text Meat Shield II\n\t\t\t341 image Convalescence\n\t\t\t342 text Convalescence\n\t\t\t343 text 14\n\t\t\t344 image Prolonged Duration II\n\t\t\t345 text Prolonged Duration II\n\t\t\t346 image Second Wind II\n\t\t\t347 text Second Wind II\n\t\t\t348 image Skeletal Warrior\n\t\t\t349 text Skeletal Warrior\n\t\t\t350 text 12\n\t\t\t351 image Last Gasp\n\t\t\t352 text Last Gasp\n\t\t\t353 image Skeletal Arsonist\n\t\t\t354 text Skeletal Arsonist\n\t\t\t355 text 15\n\t\t\t356 image Last Gasp\n\t\t\t357 text Last Gasp\n\t\t\t358 image Skeletal Sniper\n\t\t\t359 text Skeletal Sniper\n\t\t\t360 text 15\n\t\t\t361 image Last Gasp\n\t\t\t362 text Last Gasp\n\t\t\t363 image Skeletal Cleric\n\t\t\t364 text Skeletal Cleric\n\t\t\t365 text 15\n\t\t\t366 image Last Gasp\n\t\t\t367 text Last Gasp\n\t50 container site-footer\n\t\t51 link Description: Account, Value: poe.ninja/account\n\t\t52 text Contribute\n\t\t53 link Description: Support the site, Value: poe.ninja/support\n\t\t54 text About\n\t\t55 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t56 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t57 link Description: Statistics, Value: poe.ninja/stats\n\t\t58 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t59 text Resources\n\t\t60 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t61 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - ctx_SpiritualOverflow - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenriteshc/character/cestarix-1846/ctx_SpiritualOverflow?timemachine=week-1",
+  "league": "HC Forbidden Rites",
+  "leagueId": "forbiddenriteshc",
+  "mode": "Hardcore Trade"
+}

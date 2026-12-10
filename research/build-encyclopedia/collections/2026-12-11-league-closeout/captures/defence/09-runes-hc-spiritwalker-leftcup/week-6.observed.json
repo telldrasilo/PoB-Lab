@@ -1,0 +1,250 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurhc/character/LeftCup-3646/LeftCuppppppppppppppppp?timemachine=week-6#i=8&search=sort%3Dehp",
+  "capturedAt": "2026-12-10T22:03:17.091Z",
+  "stage": "week-6",
+  "character": "LeftCuppppppppppppppppp",
+  "ascendancy": "Spirit Walker",
+  "selection": {
+    "axis": "DEFENCE_EXTREME_LOW_DISPLAYED_DPS",
+    "sourceDpsDisplay": "38k",
+    "sourceEhpDisplay": "2.1M",
+    "skill": "Companion: Zekoa, the Headcrusher",
+    "sourceStage": "latest",
+    "rationale": "Top-nine EHP-desc HC Runes row with low displayed companion DPS; different ascendancy and companion from ElliShouts. Source metrics only; EHP not max hit."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/runesofaldurhc?sort=ehp",
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 27",
+      "selected": false,
+      "value": "week-27"
+    },
+    {
+      "disabled": false,
+      "label": "Week 26",
+      "selected": false,
+      "value": "week-26"
+    },
+    {
+      "disabled": false,
+      "label": "Week 25",
+      "selected": false,
+      "value": "week-25"
+    },
+    {
+      "disabled": false,
+      "label": "Week 24",
+      "selected": false,
+      "value": "week-24"
+    },
+    {
+      "disabled": false,
+      "label": "Week 23",
+      "selected": false,
+      "value": "week-23"
+    },
+    {
+      "disabled": false,
+      "label": "Week 22",
+      "selected": false,
+      "value": "week-22"
+    },
+    {
+      "disabled": false,
+      "label": "Week 21",
+      "selected": false,
+      "value": "week-21"
+    },
+    {
+      "disabled": false,
+      "label": "Week 20",
+      "selected": false,
+      "value": "week-20"
+    },
+    {
+      "disabled": false,
+      "label": "Week 19",
+      "selected": false,
+      "value": "week-19"
+    },
+    {
+      "disabled": false,
+      "label": "Week 18",
+      "selected": false,
+      "value": "week-18"
+    },
+    {
+      "disabled": false,
+      "label": "Week 17",
+      "selected": false,
+      "value": "week-17"
+    },
+    {
+      "disabled": false,
+      "label": "Week 16",
+      "selected": false,
+      "value": "week-16"
+    },
+    {
+      "disabled": false,
+      "label": "Week 15",
+      "selected": false,
+      "value": "week-15"
+    },
+    {
+      "disabled": false,
+      "label": "Week 14",
+      "selected": false,
+      "value": "week-14"
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": true,
+      "value": "week-6"
+    },
+    {
+      "disabled": true,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": true,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": true,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": true,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": true,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": true,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": true,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": true,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - LeftCuppppppppppppppppp - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/runesofaldurhc/character/LeftCup-3646/LeftCuppppppppppppppppp?timemachine=week-6#i=8&search=sort%3Dehp\".\n1 AXWebArea Builds - LeftCuppppppppppppppppp - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldurhc/character/LeftCup-3646/LeftCuppppppppppppppppp?timemachine=week-6#i=8&search=sort%3Dehp\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t29 link POE 2\n\t\t\t30 text POE 2\n\t\t10 link discord.gg/7qSRyKdyre\n\t\t11 link poe.ninja/support\n\t\t12 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t13 text Language\n\t\t\t14 text : \n\t\t\t15 text English\n\t\t16 link Description: Log in, Value: poe.ninja/account\n\t31 container\n\t\t32 container secondary\n\t\t\t33 link Description: Back to search, Value: poe.ninja/poe2/builds/runesofaldurhc?sort=ehp\n\t\t\t34 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t35 container\n\t\t\t\t36 text Time machine\n\t\t\t\t37 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Week 6, Secondary Actions: Expand\n\t\t\t\t\t38 menu\n\t\t\t\t\t\t39 Latest snapshot\n\t\t\t\t\t\t40 Week 27\n\t\t\t\t\t\t41 Week 26\n\t\t\t\t\t\t42 Week 25\n\t\t\t\t\t\t43 Week 24\n\t\t\t\t\t\t44 Week 23\n\t\t\t\t\t\t45 Week 22\n\t\t\t\t\t\t46 Week 21\n\t\t\t\t\t\t47 Week 20\n\t\t\t\t\t\t48 Week 19\n\t\t\t\t\t\t49 Week 18\n\t\t\t\t\t\t50 Week 17\n\t\t\t\t\t\t51 Week 16\n\t\t\t\t\t\t52 Week 15\n\t\t\t\t\t\t53 Week 14\n\t\t\t\t\t\t54 Week 13\n\t\t\t\t\t\t55 Week 12\n\t\t\t\t\t\t56 Week 11\n\t\t\t\t\t\t57 Week 10\n\t\t\t\t\t\t58 Week 9\n\t\t\t\t\t\t59 Week 8\n\t\t\t\t\t\t60 Week 7\n\t\t\t\t\t\t61 (selected) Week 6\n\t\t\t\t\t\t62 (disabled) Week 5\n\t\t\t\t\t\t63 (disabled) Week 4\n\t\t\t\t\t\t64 (disabled) Week 3\n\t\t\t\t\t\t65 (disabled) Week 2\n\t\t\t\t\t\t66 (disabled) Week 1\n\t\t\t\t\t\t67 (disabled) Day 6\n\t\t\t\t\t\t68 (disabled) Day 5\n\t\t\t\t\t\t69 (disabled) Day 4\n\t\t\t\t\t\t70 (disabled) Day 3\n\t\t\t\t\t\t71 (disabled) Day 2\n\t\t\t\t\t\t72 (disabled) Day 1\n\t\t\t\t\t\t73 (disabled) Hour 18\n\t\t\t\t\t\t74 (disabled) Hour 12\n\t\t\t\t\t\t75 (disabled) Hour 6\n\t\t\t\t\t\t76 (disabled) Hour 3\n\t\t77 container\n\t\t\t78 image Spirit Walker\n\t\t\t79 text HC RUNES OF ALDUR LEAGUE\n\t\t\t80 heading LeftCuppppppppppppppppp, Value: 1\n\t\t\t\t81 text LeftCuppppppppppppppppp\n\t\t\t82 text Level 94 Spirit Walker\n\t\t\t83 heading PROFILE, Value: 2\n\t\t\t\t84 text PROFILE\n\t\t\t85 button (disabled) View Profile\n\t\t\t86 heading ACCOUNT, Value: 2\n\t\t\t\t87 text ACCOUNT\n\t\t\t88 text LeftCup#3646\n\t\t\t89 button Copy to clipboard\n\t\t\t90 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t91 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t93 link pob2://poeninja/overview/code?account=LeftCup-3646&name=LeftCuppppppppppppppppp&overview=hc-runes-of-aldur&timeMachine=week-6\n\t\t\t94 button Export Build Planner file\n\t\t\t95 link Description: Equipment, ID: equipment, Value: poe.ninja/poe2/builds/runesofaldurhc/character/LeftCup-3646/LeftCuppppppppppppppppp?timemachine=week-6#equipment\n\t\t\t96 text I\n\t\t\t97 text II\n\t\t\t98 text I\n\t\t\t99 text II\n\t\t\t100 container\n\t\t\t\t101 container (opacity: 0)\n\t\t\t\t\t102 button (opacity: 0) Search on Trade\n\t\t\t\t\t103 button (opacity: 0) Copy Path of Building item code\n\t\t\t104 container\n\t\t\t\t105 container (opacity: 0)\n\t\t\t\t\t106 button (opacity: 0) Search on Trade\n\t\t\t\t\t107 button (opacity: 0) Copy Path of Building item code\n\t\t\t108 container\n\t\t\t\t109 container (opacity: 0)\n\t\t\t\t\t110 button (opacity: 0) Search on Trade\n\t\t\t\t\t111 button (opacity: 0) Copy Path of Building item code\n\t\t\t112 container (opacity: 0)\n\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container (opacity: 0)\n\t\t\t\t116 button (opacity: 0) Search on Trade\n\t\t\t\t117 button (opacity: 0) Copy Path of Building item code\n\t\t\t118 container\n\t\t\t\t119 container (opacity: 0)\n\t\t\t\t\t120 button (opacity: 0) Search on Trade\n\t\t\t\t\t121 button (opacity: 0) Copy Path of Building item code\n\t\t\t122 container (opacity: 0)\n\t\t\t\t123 button (opacity: 0) Search on Trade\n\t\t\t\t124 button (opacity: 0) Copy Path of Building item code\n\t\t\t125 container\n\t\t\t\t126 container (opacity: 0)\n\t\t\t\t\t127 button (opacity: 0) Search on Trade\n\t\t\t\t\t128 button (opacity: 0) Copy Path of Building item code\n\t\t\t129 container (opacity: 0)\n\t\t\t\t130 button (opacity: 0) Search on Trade\n\t\t\t\t131 button (opacity: 0) Copy Path of Building item code\n\t\t\t132 container\n\t\t\t\t133 container (opacity: 0)\n\t\t\t\t\t134 button (opacity: 0) Search on Trade\n\t\t\t\t\t135 button (opacity: 0) Copy Path of Building item code\n\t\t\t136 container (opacity: 0)\n\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t\t138 button (opacity: 0) Copy Path of Building item code\n\t\t\t139 container (opacity: 0)\n\t\t\t\t140 button (opacity: 0) Search on Trade\n\t\t\t\t141 button (opacity: 0) Copy Path of Building item code\n\t\t\t142 container (opacity: 0)\n\t\t\t\t143 button (opacity: 0) Search on Trade\n\t\t\t\t144 button (opacity: 0) Copy Path of Building item code\n\t\t\t145 container (opacity: 0)\n\t\t\t\t146 button (opacity: 0) Search on Trade\n\t\t\t\t147 button (opacity: 0) Copy Path of Building item code\n\t\t\t148 heading BASE JEWELS, Value: 3\n\t\t\t\t149 text BASE JEWELS\n\t\t\t150 container\n\t\t\t\t151 image Split Personality Ruby\n\t\t\t\t152 container (opacity: 0)\n\t\t\t\t\t153 button (opacity: 0) Search on Trade\n\t\t\t\t\t154 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t155 text Split Personality Ruby\n\t\t\t156 container\n\t\t\t\t157 image Apocalypse Sliver Sapphire\n\t\t\t\t158 container (opacity: 0)\n\t\t\t\t\t159 button (opacity: 0) Search on Trade\n\t\t\t\t\t160 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t161 text Apocalypse Sliver Sapphire\n\t\t\t162 container\n\t\t\t\t163 image Foe Drop Sapphire\n\t\t\t\t164 container (opacity: 0)\n\t\t\t\t\t165 button (opacity: 0) Search on Trade\n\t\t\t\t\t166 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t167 text Foe Drop Sapphire\n\t\t\t168 container\n\t\t\t\t169 image Honour Spark Sapphire\n\t\t\t\t170 container (opacity: 0)\n\t\t\t\t\t171 button (opacity: 0) Search on Trade\n\t\t\t\t\t172 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t173 text Honour Spark Sapphire\n\t\t\t174 container\n\t\t\t\t175 image Soul Scar Sapphire\n\t\t\t\t176 container (opacity: 0)\n\t\t\t\t\t177 button (opacity: 0) Search on Trade\n\t\t\t\t\t178 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t179 text Soul Scar Sapphire\n\t\t\t180 link Description: Stats, ID: stats, Value: poe.ninja/poe2/builds/runesofaldurhc/character/LeftCup-3646/LeftCuppppppppppppppppp?timemachine=week-6#stats\n\t\t\t181 heading CHARACTER, Value: 3\n\t\t\t\t182 text CHARACTER\n\t\t\t183 definition list\n\t\t\t\t184 container Attributes\n\t\t\t\t\t185 text Attributes\n\t\t\t\t186 container\n\t\t\t\t\t187 text 121  /  179  /  80\n\t\t\t\t188 container Movement Speed\n\t\t\t\t\t189 text Movement Speed\n\t\t\t\t190 text 139%\n\t\t\t\t191 container Item Rarity\n\t\t\t\t\t192 text Item Rarity\n\t\t\t\t193 text 18%\n\t\t\t\t194 container Charges\n\t\t\t\t\t195 text Charges\n\t\t\t\t196 container\n\t\t\t\t\t197 text 3  /  3  /  3\n\t\t\t198 heading DEFENSIVE, Value: 3\n\t\t\t\t199 text DEFENSIVE\n\t\t\t200 definition list\n\t\t\t\t201 container Life\n\t\t\t\t\t202 text Life\n\t\t\t\t203 text 1,667\n\t\t\t\t204 container Energy shield\n\t\t\t\t\t205 text Energy shield\n\t\t\t\t206 text 3,290\n\t\t\t\t207 container Mana\n\t\t\t\t\t208 text Mana\n\t\t\t\t209 text 728\n\t\t\t\t210 container Spirit\n\t\t\t\t\t211 text Spirit\n\t\t\t\t212 text 274\n\t\t\t\t213 container Armour\n\t\t\t\t\t214 text Armour\n\t\t\t\t215 text 6,785\n\t\t\t\t216 container Damage Reduction\n\t\t\t\t\t217 text Damage Reduction\n\t\t\t\t218 container\n\t\t\t\t\t219 text 40 %  /  24 %  /  24 %  /  24 %  /  26 %\n\t\t\t\t220 container Evasion rating\n\t\t\t\t\t221 text Evasion rating\n\t\t\t\t222 text 21,187\n\t\t\t\t223 container Evade chance\n\t\t\t\t\t224 text Evade chance\n\t\t\t\t225 text 68%\n\t\t\t\t226 container Deflection rating\n\t\t\t\t\t227 text Deflection rating\n\t\t\t\t228 text 22,458\n\t\t\t\t229 container Deflect chance\n\t\t\t\t\t230 text Deflect chance\n\t\t\t\t231 text 84%\n\t\t\t\t232 container Resistances\n\t\t\t\t\t233 text Resistances\n\t\t\t\t234 container\n\t\t\t\t\t235 text 76 %  /  64 %  /  75 %  /  40 %\n\t\t\t\t236 container Effective Health Pool\n\t\t\t\t\t237 text Effective Health Pool\n\t\t\t\t238 text 118k\n\t\t\t\t239 container Max Hit\n\t\t\t\t\t240 text Max Hit\n\t\t\t\t241 container\n\t\t\t\t\t242 text 9.9k / 35k / 24k / 34k / 11k\n\t\t\t243 heading MAIN SKILLS, Value: 3\n\t\t\t\t244 text MAIN SKILLS\n\t\t\t245 text Azmerian Wolf\n\t\t\t246 container\n\t\t\t\t247 text 20k\n\t\t\t248 container\n\t\t\t\t249 link Description: Passive tree, ID: tree, Value: poe.ninja/poe2/builds/runesofaldurhc/character/LeftCup-3646/LeftCuppppppppppppppppp?timemachine=week-6#tree\n\t\t\t\t250 text 118  /  1  /  8\n\t\t\t251 container\n\t\t\t\t252 text Loading passive tree...\n\t\t\t\t253 link Description: OPEN, Value: poe.ninja/poe2/builds/runesofaldurhc/character/LeftCup-3646/LeftCuppppppppppppppppp/passive-tree\n\t\t\t\t254 button ENLARGE\n\t\t\t255 button ASCENDANCY & KEYSTONES\n\t\t\t\t256 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t257 text ASCENDANCY & KEYSTONES\n\t\t\t258 container\n\t\t\t\t259 image Trusted Kinship\n\t\t\t\t260 heading Trusted Kinship, Value: 4\n\t\t\t\t\t261 text Trusted Kinship\n\t\t\t\t262 text You can have two  Companions  of different types\n30% more  Reservation Efficiency  of  Companion  Skills\n20% less  Reservation Efficiency  of non- Companion  Skills Keystone\n\t\t\t263 button QUEST REWARDS\n\t\t\t\t264 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t265 text QUEST REWARDS\n\t\t\t266 text 4 missing\n\t\t\t267 button Choices\n\t\t\t268 button All\n\t\t\t269 container\n\t\t\t\t270 text Act 1\n\t\t\t\t271 container\n\t\t\t\t\t272 text Ogham Manor  -  Candlemass, the Living Rite\n\t\t\t\t273 text Missing +20 to maximum Life Act 2\n\t\t\t\t274 container\n\t\t\t\t\t275 text Valley of the Titans  -  Medallion\n\t\t\t\t276 container\n\t\t\t\t\t277 text 30% increased  Charm  Charges gained\n\t\t\t\t278 container\n\t\t\t\t\t279 text +1  Charm  Slot\n\t\t\t\t280 text Act 3\n\t\t\t\t281 container\n\t\t\t\t\t282 text The Venom Crypts  -  Venom Draught\n\t\t\t\t283 text Missing 3 choices Act 4\n\t\t\t\t284 container\n\t\t\t\t\t285 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t286 container\n\t\t\t\t\t287 text 30% increased Life Recovery from  Flasks\n\t\t\t\t288 container\n\t\t\t\t\t289 text Whakapanu Island  -  Great White One\n\t\t\t\t290 container\n\t\t\t\t\t291 text +15% of  Armour  also applies to  Elemental Damage\n\t\t\t\t292 container\n\t\t\t\t\t293 text Gain  Deflection Rating  equal to 12% of  Evasion Rating\n\t\t\t\t294 container\n\t\t\t\t\t295 text 12%  faster start of Energy Shield Recharge\n\t\t\t\t296 container\n\t\t\t\t\t297 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t298 container\n\t\t\t\t\t299 text +5% to  Fire Resistance\n\t\t\t\t300 container\n\t\t\t\t\t301 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t302 container\n\t\t\t\t\t303 text +5% to  Cold Resistance\n\t\t\t\t304 container\n\t\t\t\t\t305 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t306 container\n\t\t\t\t\t307 text +5% to  Lightning Resistance\n\t\t\t\t308 text Interludes\n\t\t\t\t309 container\n\t\t\t\t\t310 text The Khari Crossing  -  Molten Shrine\n\t\t\t\t311 text Missing 5% increased maximum Life\n\t\t\t\t312 container\n\t\t\t\t\t313 text Qimah  -  The Seven Pillars\n\t\t\t\t314 text Missing 7 choices\n\t\t\t315 link Description: Skills, ID: skills, Value: poe.ninja/poe2/builds/runesofaldurhc/character/LeftCup-3646/LeftCuppppppppppppppppp?timemachine=week-6#skills\n\t\t\t316 image Companion: Zekoa, the Headcrusher\n\t\t\t317 text Companion: Zekoa, the Headcrusher\n\t\t\t318 container\n\t\t\t\t319 text 19  /  20\n\t\t\t320 image Feeding Frenzy I\n\t\t\t321 text Feeding Frenzy I\n\t\t\t322 image Minion Mastery\n\t\t\t323 text Minion Mastery\n\t\t\t324 image Loyalty\n\t\t\t325 text Loyalty\n\t\t\t326 image Rapid Attacks II\n\t\t\t327 text Rapid Attacks II\n\t\t\t328 image Minion Splash I\n\t\t\t329 text Minion Splash I\n\t\t\t330 image Azmerian Wolf\n\t\t\t331 text Azmerian Wolf\n\t\t\t332 text 19\n\t\t\t333 image Uhtred's Augury\n\t\t\t334 text Uhtred's Augury\n\t\t\t335 image Loyalty\n\t\t\t336 text Loyalty\n\t\t\t337 image Rapid Attacks II\n\t\t\t338 text Rapid Attacks II\n\t\t\t339 image Deliberation\n\t\t\t340 text Deliberation\n\t\t\t341 image Spirit Vessel\n\t\t\t342 text Spirit Vessel\n\t\t\t343 text 20\n\t\t\t344 image Lunar Assault\n\t\t\t345 text Lunar Assault\n\t\t\t346 text 19\n\t\t\t347 image Loyalty\n\t\t\t348 text Loyalty\n\t\t\t349 image Companion: Regurgitating Vulture\n\t\t\t350 text Companion: Regurgitating Vulture\n\t\t\t351 container\n\t\t\t\t352 text 18  /  20\n\t\t\t353 image Loyalty\n\t\t\t354 text Loyalty\n\t\t\t355 image Cold Attunement\n\t\t\t356 text Cold Attunement\n\t\t\t357 image Wild Protector\n\t\t\t358 text Wild Protector\n\t\t\t359 text 20\n\t\t\t360 image Loyalty\n\t\t\t361 text Loyalty\n\t\t\t362 image Companion: Chetza, the Feathered Plague\n\t\t\t363 text Companion: Chetza, the Feathered Plague\n\t\t\t364 text 18\n\t\t\t365 image Loyalty\n\t\t\t366 text Loyalty\n\t\t\t367 image Companion: Sun Clan Scavenger\n\t\t\t368 text Companion: Sun Clan Scavenger\n\t\t\t369 text 18\n\t\t\t370 image Loyalty\n\t\t\t371 text Loyalty\n\t\t\t372 image Vivid Stampede\n\t\t\t373 container\n\t\t\t\t374 text Vivid Stampede (trigger)\n\t\t\t375 text 20\n\t\t\t376 image Discipline\n\t\t\t377 text Discipline\n\t\t\t378 text 19\n\t\t\t379 image Refutation\n\t\t\t380 text Refutation\n\t\t\t381 text 13\n\t\t\t382 image Ghost Dance\n\t\t\t383 text Ghost Dance\n\t\t\t384 text 19\n\t\t\t385 image Disengage\n\t\t\t386 text Disengage\n\t\t\t387 text 18\n\t17 container site-footer\n\t\t18 link Description: Account, Value: poe.ninja/account\n\t\t19 text Contribute\n\t\t20 link Description: Support the site, Value: poe.ninja/support\n\t\t21 text About\n\t\t22 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t23 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t24 link Description: Statistics, Value: poe.ninja/stats\n\t\t25 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t26 text Resources\n\t\t27 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t28 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - LeftCuppppppppppppppppp - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldurhc/character/LeftCup-3646/LeftCuppppppppppppppppp?timemachine=week-6#i=8&search=sort%3Dehp",
+  "league": "HC Runes of Aldur",
+  "leagueId": "runesofaldurhc",
+  "mode": "Hardcore Trade"
+}

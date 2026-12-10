@@ -1,0 +1,250 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurhcssf/character/honneybunny-2222/gssvdbbabbava#i=9&search=sort%3Dehp",
+  "capturedAt": "2026-12-10T22:03:41.847Z",
+  "stage": "latest",
+  "character": "gssvdbbabbava",
+  "ascendancy": "Witchhunter",
+  "selection": {
+    "axis": "DEFENCE_EXTREME_LOW_DISPLAYED_DPS",
+    "sourceDpsDisplay": "40k",
+    "sourceEhpDisplay": "835k",
+    "skill": "Shield Wall",
+    "sourceStage": "latest",
+    "rationale": "Latest EHP-desc top-ten row: Witchhunter Shield Wall with 2185 Life and 109 Energy Shield, different from companion and large-ES selections. Source metrics only; EHP not max hit and selected skill DPS not assumed total damage."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/runesofaldurhcssf?sort=ehp",
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": true,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 27",
+      "selected": false,
+      "value": "week-27"
+    },
+    {
+      "disabled": false,
+      "label": "Week 26",
+      "selected": false,
+      "value": "week-26"
+    },
+    {
+      "disabled": false,
+      "label": "Week 25",
+      "selected": false,
+      "value": "week-25"
+    },
+    {
+      "disabled": false,
+      "label": "Week 24",
+      "selected": false,
+      "value": "week-24"
+    },
+    {
+      "disabled": false,
+      "label": "Week 23",
+      "selected": false,
+      "value": "week-23"
+    },
+    {
+      "disabled": false,
+      "label": "Week 22",
+      "selected": false,
+      "value": "week-22"
+    },
+    {
+      "disabled": false,
+      "label": "Week 21",
+      "selected": false,
+      "value": "week-21"
+    },
+    {
+      "disabled": false,
+      "label": "Week 20",
+      "selected": false,
+      "value": "week-20"
+    },
+    {
+      "disabled": false,
+      "label": "Week 19",
+      "selected": false,
+      "value": "week-19"
+    },
+    {
+      "disabled": false,
+      "label": "Week 18",
+      "selected": false,
+      "value": "week-18"
+    },
+    {
+      "disabled": false,
+      "label": "Week 17",
+      "selected": false,
+      "value": "week-17"
+    },
+    {
+      "disabled": false,
+      "label": "Week 16",
+      "selected": false,
+      "value": "week-16"
+    },
+    {
+      "disabled": false,
+      "label": "Week 15",
+      "selected": false,
+      "value": "week-15"
+    },
+    {
+      "disabled": false,
+      "label": "Week 14",
+      "selected": false,
+      "value": "week-14"
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": true,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": true,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": true,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": true,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": true,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": true,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - gssvdbbabbava - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/runesofaldurhcssf/character/honneybunny-2222/gssvdbbabbava#i=9&search=sort%3Dehp\".\n1 AXWebArea Builds - gssvdbbabbava - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldurhcssf/character/honneybunny-2222/gssvdbbabbava\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t18 container\n\t\t19 container secondary\n\t\t\t20 link Description: Back to search, Value: poe.ninja/poe2/builds/runesofaldurhcssf\n\t\t\t76 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t21 container\n\t\t\t\t22 text Time machine\n\t\t\t\t23 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Latest snapshot, Secondary Actions: Expand\n\t\t\t\t\t24 menu\n\t\t\t\t\t\t25 (selected) Latest snapshot\n\t\t\t\t\t\t26 Week 27\n\t\t\t\t\t\t27 Week 26\n\t\t\t\t\t\t28 Week 25\n\t\t\t\t\t\t29 Week 24\n\t\t\t\t\t\t30 Week 23\n\t\t\t\t\t\t31 Week 22\n\t\t\t\t\t\t32 Week 21\n\t\t\t\t\t\t33 Week 20\n\t\t\t\t\t\t34 Week 19\n\t\t\t\t\t\t35 Week 18\n\t\t\t\t\t\t36 Week 17\n\t\t\t\t\t\t37 Week 16\n\t\t\t\t\t\t38 Week 15\n\t\t\t\t\t\t39 Week 14\n\t\t\t\t\t\t40 Week 13\n\t\t\t\t\t\t41 Week 12\n\t\t\t\t\t\t42 Week 11\n\t\t\t\t\t\t43 Week 10\n\t\t\t\t\t\t44 Week 9\n\t\t\t\t\t\t45 Week 8\n\t\t\t\t\t\t46 Week 7\n\t\t\t\t\t\t47 Week 6\n\t\t\t\t\t\t48 Week 5\n\t\t\t\t\t\t49 Week 4\n\t\t\t\t\t\t50 (disabled) Week 3\n\t\t\t\t\t\t51 (disabled) Week 2\n\t\t\t\t\t\t52 (disabled) Week 1\n\t\t\t\t\t\t53 (disabled) Day 6\n\t\t\t\t\t\t54 (disabled) Day 5\n\t\t\t\t\t\t55 (disabled) Day 4\n\t\t\t\t\t\t56 (disabled) Day 3\n\t\t\t\t\t\t57 (disabled) Day 2\n\t\t\t\t\t\t58 (disabled) Day 1\n\t\t\t\t\t\t59 (disabled) Hour 18\n\t\t\t\t\t\t60 (disabled) Hour 12\n\t\t\t\t\t\t61 (disabled) Hour 6\n\t\t\t\t\t\t62 (disabled) Hour 3\n\t\t77 container\n\t\t\t78 image Witchhunter\n\t\t\t79 text HC SSF RUNES OF ALDUR LEAGUE\n\t\t\t80 heading gssvdbbabbava, Value: 1\n\t\t\t\t81 text gssvdbbabbava\n\t\t\t82 text Level 96 Witchhunter\n\t\t\t83 heading PROFILE, Value: 2\n\t\t\t\t84 text PROFILE\n\t\t\t85 link Description: View Profile, Value: poe.ninja/poe2/profile/honneybunny-2222\n\t\t\t86 heading ACCOUNT, Value: 2\n\t\t\t\t87 text ACCOUNT\n\t\t\t88 text honneybunny#2222\n\t\t\t89 button Copy to clipboard\n\t\t\t90 heading LAST FETCHED, Value: 2\n\t\t\t\t91 text LAST FETCHED\n\t\t\t92 text -\n\t\t\t93 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t94 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t96 link pob2://poeninja/overview/code\n\t\t\t97 button Export Build Planner file\n\t\t\t98 link Description: Equipment, Value: poe.ninja/poe2/builds/runesofaldurhcssf/character/honneybunny-2222/gssvdbbabbava, ID: equipment\n\t\t\t99 text I\n\t\t\t100 text II\n\t\t\t101 text I\n\t\t\t102 text II\n\t\t\t103 container\n\t\t\t\t104 container (opacity: 0)\n\t\t\t\t\t105 button (opacity: 0) Search on Trade\n\t\t\t\t\t106 button (opacity: 0) Copy Path of Building item code\n\t\t\t107 container (opacity: 0)\n\t\t\t\t108 button (opacity: 0) Search on Trade\n\t\t\t\t109 button (opacity: 0) Copy Path of Building item code\n\t\t\t110 container\n\t\t\t\t111 container (opacity: 0)\n\t\t\t\t\t112 button (opacity: 0) Search on Trade\n\t\t\t\t\t113 button (opacity: 0) Copy Path of Building item code\n\t\t\t114 container (opacity: 0)\n\t\t\t\t115 button (opacity: 0) Search on Trade\n\t\t\t\t116 button (opacity: 0) Copy Path of Building item code\n\t\t\t117 container (opacity: 0)\n\t\t\t\t118 button (opacity: 0) Search on Trade\n\t\t\t\t119 button (opacity: 0) Copy Path of Building item code\n\t\t\t120 container\n\t\t\t\t121 container (opacity: 0)\n\t\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container\n\t\t\t\t125 container (opacity: 0)\n\t\t\t\t\t126 button (opacity: 0) Search on Trade\n\t\t\t\t\t127 button (opacity: 0) Copy Path of Building item code\n\t\t\t128 container (opacity: 0)\n\t\t\t\t129 button (opacity: 0) Search on Trade\n\t\t\t\t130 button (opacity: 0) Copy Path of Building item code\n\t\t\t131 container\n\t\t\t\t132 container (opacity: 0)\n\t\t\t\t\t133 button (opacity: 0) Search on Trade\n\t\t\t\t\t134 button (opacity: 0) Copy Path of Building item code\n\t\t\t135 container\n\t\t\t\t136 container (opacity: 0)\n\t\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t\t\t138 button (opacity: 0) Copy Path of Building item code\n\t\t\t139 container (opacity: 0)\n\t\t\t\t140 button (opacity: 0) Search on Trade\n\t\t\t\t141 button (opacity: 0) Copy Path of Building item code\n\t\t\t142 container (opacity: 0)\n\t\t\t\t143 button (opacity: 0) Search on Trade\n\t\t\t\t144 button (opacity: 0) Copy Path of Building item code\n\t\t\t145 container (opacity: 0)\n\t\t\t\t146 button (opacity: 0) Search on Trade\n\t\t\t\t147 button (opacity: 0) Copy Path of Building item code\n\t\t\t148 container (opacity: 0)\n\t\t\t\t149 button (opacity: 0) Search on Trade\n\t\t\t\t150 button (opacity: 0) Copy Path of Building item code\n\t\t\t151 container (opacity: 0)\n\t\t\t\t152 button (opacity: 0) Search on Trade\n\t\t\t\t153 button (opacity: 0) Copy Path of Building item code\n\t\t\t154 heading VAAL BODY PARTS, Value: 3\n\t\t\t\t155 text VAAL BODY PARTS\n\t\t\t156 image  Restorative Leg\n\t\t\t157 text Restorative Leg\n\t\t\t158 image  Evasive Leg\n\t\t\t159 text Evasive Leg\n\t\t\t160 heading BASE JEWELS, Value: 3\n\t\t\t\t161 text BASE JEWELS\n\t\t\t162 container\n\t\t\t\t163 image From Nothing Diamond\n\t\t\t\t164 container (opacity: 0)\n\t\t\t\t\t165 button (opacity: 0) Search on Trade\n\t\t\t\t\t166 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t167 text From Nothing Diamond\n\t\t\t168 container\n\t\t\t\t169 image Heart of the Well Diamond\n\t\t\t\t170 container (opacity: 0)\n\t\t\t\t\t171 button (opacity: 0) Search on Trade\n\t\t\t\t\t172 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t173 text Heart of the Well Diamond\n\t\t\t174 container\n\t\t\t\t175 image Armageddon Shine Ruby\n\t\t\t\t176 container (opacity: 0)\n\t\t\t\t\t177 button (opacity: 0) Search on Trade\n\t\t\t\t\t178 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t179 text Armageddon Shine Ruby\n\t\t\t180 container\n\t\t\t\t181 image Honour Cut Ruby\n\t\t\t\t182 container (opacity: 0)\n\t\t\t\t\t183 button (opacity: 0) Search on Trade\n\t\t\t\t\t184 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t185 text Honour Cut Ruby\n\t\t\t186 link Description: Stats, Value: poe.ninja/poe2/builds/runesofaldurhcssf/character/honneybunny-2222/gssvdbbabbava, ID: stats\n\t\t\t187 heading CHARACTER, Value: 3\n\t\t\t\t188 text CHARACTER\n\t\t\t189 definition list\n\t\t\t\t190 container Attributes\n\t\t\t\t\t191 text Attributes\n\t\t\t\t192 container\n\t\t\t\t\t193 text 229  /  103  /  63\n\t\t\t\t194 container Movement Speed\n\t\t\t\t\t195 text Movement Speed\n\t\t\t\t196 text 138%\n\t\t\t\t197 container Item Rarity\n\t\t\t\t\t198 text Item Rarity\n\t\t\t\t199 text 31%\n\t\t\t\t200 container Charges\n\t\t\t\t\t201 text Charges\n\t\t\t\t202 container\n\t\t\t\t\t203 text 3  /  3  /  3\n\t\t\t204 heading DEFENSIVE, Value: 3\n\t\t\t\t205 text DEFENSIVE\n\t\t\t206 definition list\n\t\t\t\t207 container Life\n\t\t\t\t\t208 text Life\n\t\t\t\t209 text 2,185\n\t\t\t\t210 container Energy shield\n\t\t\t\t\t211 text Energy shield\n\t\t\t\t212 text 109\n\t\t\t\t213 container Runic Ward\n\t\t\t\t\t214 text Runic Ward\n\t\t\t\t215 text 63\n\t\t\t\t216 container Mana\n\t\t\t\t\t217 text Mana\n\t\t\t\t218 text 567\n\t\t\t\t219 container Spirit\n\t\t\t\t\t220 text Spirit\n\t\t\t\t221 text 100\n\t\t\t\t222 container Armour\n\t\t\t\t\t223 text Armour\n\t\t\t\t224 text 21,387\n\t\t\t\t225 container Damage Reduction\n\t\t\t\t\t226 text Damage Reduction\n\t\t\t\t227 container\n\t\t\t\t\t228 text 69 %  /  74 %  /  74 %  /  74 %  /  53 %\n\t\t\t\t229 container Evasion rating\n\t\t\t\t\t230 text Evasion rating\n\t\t\t\t231 text 16,136\n\t\t\t\t232 container Evade chance\n\t\t\t\t\t233 text Evade chance\n\t\t\t\t234 text 62%\n\t\t\t\t235 container Block\n\t\t\t\t\t236 text Block\n\t\t\t\t237 text 27%\n\t\t\t\t238 container Deflection rating\n\t\t\t\t\t239 text Deflection rating\n\t\t\t\t240 text 7,745\n\t\t\t\t241 container Deflect chance\n\t\t\t\t\t242 text Deflect chance\n\t\t\t\t243 text 46%\n\t\t\t\t244 container Resistances\n\t\t\t\t\t245 text Resistances\n\t\t\t\t246 container\n\t\t\t\t\t247 text 75 %  /  75 %  /  75 %  /  75 %\n\t\t\t\t248 container Effective Health Pool\n\t\t\t\t\t249 text Effective Health Pool\n\t\t\t\t250 text 418k\n\t\t\t\t251 container Max Hit\n\t\t\t\t\t252 text Max Hit\n\t\t\t\t253 container\n\t\t\t\t\t254 text 15k / 51k / 51k / 51k / 55k\n\t\t\t255 heading MAIN SKILLS, Value: 3\n\t\t\t\t256 text MAIN SKILLS\n\t\t\t257 text Shield Wall\n\t\t\t258 container\n\t\t\t\t259 text 34k\n\t\t\t260 text Raise Shield\n\t\t\t261 container\n\t\t\t\t262 text AVG 5.1k\n\t\t\t263 text Cross Slash\n\t\t\t264 container\n\t\t\t\t265 text 0.1k\n\t\t\t266 text Pounce\n\t\t\t267 container\n\t\t\t\t268 text 0.0k\n\t\t\t269 container\n\t\t\t\t270 link Description: Passive tree, Value: poe.ninja/poe2/builds/runesofaldurhcssf/character/honneybunny-2222/gssvdbbabbava, ID: tree\n\t\t\t\t271 text 120  /  1  /  8\n\t\t\t272 container\n\t\t\t\t273 link Description: OPEN, Value: poe.ninja/poe2/builds/runesofaldurhcssf/character/honneybunny-2222/gssvdbbabbav…\n\t\t\t\t274 button ENLARGE\n\t\t\t275 button ASCENDANCY & KEYSTONES\n\t\t\t\t276 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t277 text ASCENDANCY & KEYSTONES\n\t\t\t278 container\n\t\t\t\t279 image Ceremonial Ablution\n\t\t\t\t280 heading Ceremonial Ablution, Value: 4\n\t\t\t\t\t281 text Ceremonial Ablution\n\t\t\t\t282 container\n\t\t\t\t\t283 text Sorcery Ward's Barrier can also take  Physical  and  Chaos  Damage from  Hits\n\t\t\t\t284 text Ascendancy\n\t\t\t\t285 image No Mercy\n\t\t\t\t286 heading No Mercy, Value: 4\n\t\t\t\t\t287 text No Mercy\n\t\t\t\t288 container\n\t\t\t\t\t289 text Deal up to 40% more Damage to Enemies based on their missing  Concentration\n\t\t\t\t290 text Ascendancy\n\t\t\t\t291 image Obsessive Rituals\n\t\t\t\t292 heading Obsessive Rituals, Value: 4\n\t\t\t\t\t293 text Obsessive Rituals\n\t\t\t\t294 container\n\t\t\t\t\t295 text Grants skill: Sorcery Ward\n\t\t\t\t296 container\n\t\t\t\t\t297 text 50% less  Armour  and  Evasion  Rating\n\t\t\t\t298 text Ascendancy\n\t\t\t\t299 image Witchbane\n\t\t\t\t300 heading Witchbane, Value: 4\n\t\t\t\t\t301 text Witchbane\n\t\t\t\t302 container\n\t\t\t\t\t303 text Enemies have Maximum  Concentration  equal to 30% of their Maximum Life\n\t\t\t\t304 container\n\t\t\t\t\t305 text Break enemy  Concentration  on  Hit  equal to 100% of Damage Dealt\n\t\t\t\t306 container\n\t\t\t\t\t307 text Enemies regain 10% of  Concentration  every second if they haven't lost  Concentration  in the past 5 seconds\n\t\t\t\t308 text Ascendancy\n\t\t\t309 button QUEST REWARDS\n\t\t\t\t310 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t311 text QUEST REWARDS\n\t\t\t312 text 1 missing\n\t\t\t313 button Choices\n\t\t\t314 button All\n\t\t\t315 container\n\t\t\t\t316 text Act 2\n\t\t\t\t317 container\n\t\t\t\t\t318 text Valley of the Titans  -  Medallion\n\t\t\t\t319 container\n\t\t\t\t\t320 text 30% increased  Charm  Effect Duration\n\t\t\t\t321 container\n\t\t\t\t\t322 text +1  Charm  Slot\n\t\t\t\t323 text Act 3\n\t\t\t\t324 container\n\t\t\t\t\t325 text The Venom Crypts  -  Venom Draught\n\t\t\t\t326 container\n\t\t\t\t\t327 text 30% increased  Elemental Ailment Threshold\n\t\t\t\t328 text Act 4\n\t\t\t\t329 container\n\t\t\t\t\t330 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t331 container\n\t\t\t\t\t332 text 30% increased Life Recovery from  Flasks\n\t\t\t\t333 container\n\t\t\t\t\t334 text Whakapanu Island  -  Great White One\n\t\t\t\t335 container\n\t\t\t\t\t336 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t337 container\n\t\t\t\t\t338 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t339 text Missing 2 choices\n\t\t\t\t340 container\n\t\t\t\t\t341 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t342 container\n\t\t\t\t\t343 text +5% to  Cold Resistance\n\t\t\t\t344 container\n\t\t\t\t\t345 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t346 container\n\t\t\t\t\t347 text +5% to  Lightning Resistance\n\t\t\t\t348 text Interludes\n\t\t\t\t349 container\n\t\t\t\t\t350 text Qimah  -  The Seven Pillars\n\t\t\t\t351 container\n\t\t\t\t\t352 text +5% to all  Elemental Resistances\n\t\t\t353 link Description: Skills, Value: poe.ninja/poe2/builds/runesofaldurhcssf/character/honneybunny-2222/gssvdbbabbava, ID: skills\n\t\t\t354 image Pounce\n\t\t\t355 container\n\t\t\t\t356 text Pounce (trigger)\n\t\t\t357 container\n\t\t\t\t358 text 12  /  20\n\t\t\t359 image Rapid Attacks III\n\t\t\t360 text Rapid Attacks III\n\t\t\t361 image Freezing Mark\n\t\t\t362 text Freezing Mark\n\t\t\t363 text 12\n\t\t\t364 image Prolonged Duration II\n\t\t\t365 text Prolonged Duration II\n\t\t\t366 image Holy Descent\n\t\t\t367 text Holy Descent\n\t\t\t368 image Charged Mark\n\t\t\t369 container\n\t\t\t\t370 text Charged Mark (trigger)\n\t\t\t371 image Ferocious Roar\n\t\t\t372 text Ferocious Roar\n\t\t\t373 container\n\t\t\t\t374 text 17  /  20\n\t\t\t375 image Enraged Warcry I\n\t\t\t376 text Enraged Warcry I\n\t\t\t377 image Infernal Cry\n\t\t\t378 container\n\t\t\t\t379 text Infernal Cry (trigger)\n\t\t\t380 text 17\n\t\t\t381 image Efficiency II\n\t\t\t382 text Efficiency II\n\t\t\t383 image Raging Cry\n\t\t\t384 text Raging Cry\n\t\t\t385 image Battershout\n\t\t\t386 container\n\t\t\t\t387 text Battershout (trigger)\n\t\t\t388 image Fortifying Cry\n\t\t\t389 container\n\t\t\t\t390 text Fortifying Cry (trigger)\n\t\t\t391 container\n\t\t\t\t392 text 19  /  20\n\t\t\t393 image Armour Break III\n\t\t\t394 text Armour Break III\n\t\t\t395 image Efficiency II\n\t\t\t396 text Efficiency II\n\t\t\t397 image Uruk's Smelting\n\t\t\t398 text Uruk's Smelting\n\t\t\t399 image Bleed III\n\t\t\t400 text Bleed III\n\t\t\t401 image Life Leech III\n\t\t\t402 text Life Leech III\n\t\t\t403 image Shield Wall\n\t\t\t404 text Shield Wall\n\t\t\t405 container\n\t\t\t\t406 text 20  /  20\n\t\t\t407 image Bleed IV\n\t\t\t408 text Bleed IV\n\t\t\t409 image Heft\n\t\t\t410 text Heft\n\t\t\t411 image Close Combat II\n\t\t\t412 text Close Combat II\n\t\t\t413 image Rakiata's Flow\n\t\t\t414 text Rakiata's Flow\n\t\t\t415 image Heavy Swing\n\t\t\t416 text Heavy Swing\n\t\t\t417 image Cross Slash\n\t\t\t418 text Cross Slash\n\t\t\t419 container\n\t\t\t\t420 text 15  /  20\n\t\t\t421 image Rapid Attacks III\n\t\t\t422 text Rapid Attacks III\n\t\t\t423 image Blind I\n\t\t\t424 text Blind I\n\t\t\t425 image Magnified Area II\n\t\t\t426 text Magnified Area II\n\t\t\t427 image Culling Strike I\n\t\t\t428 text Culling Strike I\n\t\t\t429 image Mace Strike\n\t\t\t430 text Mace Strike\n\t\t\t431 text 20\n\t\t\t432 image Close Combat I\n\t\t\t433 text Close Combat I\n\t\t\t434 image Rapid Attacks I\n\t\t\t435 text Rapid Attacks I\n\t\t\t436 image Lightning Attunement\n\t\t\t437 text Lightning Attunement\n\t\t\t438 image Raise Shield\n\t\t\t439 text Raise Shield\n\t\t\t440 image Armour Demolisher I\n\t\t\t441 text Armour Demolisher I\n\t\t\t442 image Rapid Attacks II\n\t\t\t443 text Rapid Attacks II\n\t\t\t444 image Styrn's Ferocity\n\t\t\t445 text Styrn's Ferocity\n\t\t\t446 image Wind Dancer\n\t\t\t447 container\n\t\t\t\t448 text Wind Dancer (trigger)\n\t\t\t449 container\n\t\t\t\t450 text 10  /  20\n\t\t\t451 image Blind II\n\t\t\t452 text Blind II\n\t\t\t453 image Maim\n\t\t\t454 text Maim\n\t\t\t455 image Exploit Weakness\n\t\t\t456 text Exploit Weakness\n\t\t\t457 image Refutation\n\t\t\t458 text Refutation\n\t\t\t459 container\n\t\t\t\t460 text 20  /  20\n\t\t\t461 image Cooldown Recovery II\n\t\t\t462 text Cooldown Recovery II\n\t\t\t463 image Prolonged Duration II\n\t\t\t464 text Prolonged Duration II\n\t\t\t465 image Rapid Casting II\n\t\t\t466 text Rapid Casting II\n\t\t\t467 image Maul\n\t\t\t468 text Maul\n\t\t\t469 text 20\n\t\t\t470 image Rapid Attacks I\n\t\t\t471 text Rapid Attacks I\n\t\t\t472 image Lightning Attunement\n\t\t\t473 text Lightning Attunement\n\t\t\t474 image Scavenged Plating\n\t\t\t475 text Scavenged Plating\n\t\t\t476 container\n\t\t\t\t477 text 4  /  20\n\t\t\t478 image Prolonged Duration II\n\t\t\t479 text Prolonged Duration II\n\t\t\t480 image Physical Mastery\n\t\t\t481 text Physical Mastery\n\t\t\t482 image Sorcery Ward\n\t\t\t483 text Sorcery Ward\n\t\t\t484 text 20\n\t\t\t485 image Cold Mastery\n\t\t\t486 text Cold Mastery\n\t\t\t487 image Charge Regulation\n\t\t\t488 text Charge Regulation\n\t\t\t489 container\n\t\t\t\t490 text 14  /  15\n\t64 container site-footer\n\t\t65 link Description: Account, Value: poe.ninja/account\n\t\t66 text Contribute\n\t\t67 link Description: Support the site, Value: poe.ninja/support\n\t\t68 text About\n\t\t69 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t70 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t71 link Description: Statistics, Value: poe.ninja/stats\n\t\t72 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t73 text Resources\n\t\t74 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t75 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - gssvdbbabbava - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldurhcssf/character/honneybunny-2222/gssvdbbabbava",
+  "league": "HC SSF Runes of Aldur",
+  "leagueId": "runesofaldurhcssf",
+  "mode": "Hardcore SSF"
+}

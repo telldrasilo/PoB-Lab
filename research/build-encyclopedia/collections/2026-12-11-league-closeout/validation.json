@@ -1,0 +1,100 @@
+{
+  "status": "PASS_OFFLINE_CAPTURE_CROSSVALIDATION",
+  "counts": {
+    "lineages": 26,
+    "logicalSnapshots": 87,
+    "physicalPobFiles": 87,
+    "uniqueCodePayloads": 75,
+    "uniqueDecodedXml": 75,
+    "nativeRuns": 0,
+    "baseClasses": 8,
+    "ascendanciesObserved": 21,
+    "uniqueNamesInSelectedContexts": 87
+  },
+  "sourceInventorySummary": {
+    "filesFound": 87,
+    "filesDecoded": 87,
+    "parseErrors": 0,
+    "recordedHashFailures": [],
+    "missingObservations": [],
+    "sourceStageMismatches": [],
+    "collectorJournalFailures": [],
+    "nativeRuns": 0
+  },
+  "crossLineageDuplicateXml": [],
+  "sameLineageDuplicateXmlGroups": [
+    {
+      "sha256": "36ea9ce5acf00f68f4206d2433d52b1adfa276cc32eeca0fa2b9b71b6e95e65f",
+      "paths": [
+        "captures/defence/04-hc-varashta-spiritualoverflow/day-1.pob.txt",
+        "captures/defence/04-hc-varashta-spiritualoverflow/latest.pob.txt",
+        "captures/defence/04-hc-varashta-spiritualoverflow/week-1.pob.txt"
+      ]
+    },
+    {
+      "sha256": "bdade42a3e08976338d05570e0ef144969f55537aee9377a15fa78ea6168232e",
+      "paths": [
+        "captures/defence/05-hc-witchhunter-alilgupee/latest.pob.txt",
+        "captures/defence/05-hc-witchhunter-alilgupee/week-1.pob.txt"
+      ]
+    },
+    {
+      "sha256": "98d2695581c6cf14c153014b28540b520731d42edb20ba01390f54b3c80f8cf4",
+      "paths": [
+        "captures/defence/06-hcssf-smith-angormus/day-1.pob.txt",
+        "captures/defence/06-hcssf-smith-angormus/hour-12.pob.txt",
+        "captures/defence/06-hcssf-smith-angormus/latest.pob.txt",
+        "captures/defence/06-hcssf-smith-angormus/week-1.pob.txt"
+      ]
+    },
+    {
+      "sha256": "168cd9834916bb5900f1843e3226bdb99f05c65e43dbe1b3455101417edc6787",
+      "paths": [
+        "captures/defence/07-hcssf-chronomancer-piio/day-1.pob.txt",
+        "captures/defence/07-hcssf-chronomancer-piio/hour-12.pob.txt",
+        "captures/defence/07-hcssf-chronomancer-piio/hour-6.pob.txt",
+        "captures/defence/07-hcssf-chronomancer-piio/week-1.pob.txt",
+        "captures/defence/07-hcssf-chronomancer-piio/week-5.pob.txt"
+      ]
+    },
+    {
+      "sha256": "eddf4fa131ea67290a7580ef9c9e45b0b30928b16d3dde28b75ebf15989c0c34",
+      "paths": [
+        "captures/root/shaman-druid-seis-day-3.pob.txt",
+        "captures/root/shaman-druid-seis-day-5.pob.txt"
+      ]
+    },
+    {
+      "sha256": "c001b90b32ec4ac084a01011e667112a87385b26a54f3e3fa2073fb9cf4c445b",
+      "paths": [
+        "captures/root/timmortalten-day-1.pob.txt",
+        "captures/root/timmortalten-hour-18.pob.txt"
+      ]
+    }
+  ],
+  "legacyBaseline": "457b2320a7602de1f64fcc63c67c0bb930e542bd",
+  "legacyValidationSummary": {
+    "filesFound": 17,
+    "filesDecoded": 17,
+    "parseErrors": 0,
+    "recordedHashFailures": [],
+    "missingObservations": [],
+    "sourceStageMismatches": [],
+    "nativeRuns": 0
+  },
+  "nativeValidation": "NOT_RUN",
+  "scope": "Decode/hash/identity/stage/level/ascendancy/reference checks only; no assertion of gameplay legality or numerical correctness.",
+  "fullCrossvalidationReport": "crossvalidation-report.json",
+  "offlineParserSha256": "8fc6cc1e35c395d96cd35a4b868bc8f10058f1499aad03186bc561e4e077b673",
+  "packageVerification": {
+    "capturedFilesByteIdenticalToSource": 175,
+    "legacyPobFilesByteIdenticalToBaseline": 17,
+    "cachedStatProjectionExactSnapshots": 87,
+    "cachedStatProjectionPreservesKindOrderAndDuplicateNames": true,
+    "globalUniqueIndexTerms": 94,
+    "globalUniqueIndexLineageReferences": "PASS",
+    "addedNavigationLinks": "PASS",
+    "independentReview": "GO_FOR_SOURCE_DATA_PUBLICATION",
+    "independentReviewScope": "Capture integrity, identities, stages, counts, links, source-only qualification, final plain-text skill and AVG parser corrections. No native qualification."
+  }
+}

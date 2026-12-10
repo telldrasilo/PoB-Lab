@@ -1,0 +1,250 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurhc/character/Spectralhorror-1903/ElliShouts?timemachine=week-5#i=0&search=sort%3Dehp",
+  "capturedAt": "2026-12-10T22:01:35.145Z",
+  "stage": "week-5",
+  "character": "ElliShouts",
+  "ascendancy": "Gemling Legionnaire",
+  "selection": {
+    "axis": "DEFENCE_EXTREME_LOW_DISPLAYED_DPS",
+    "sourceDpsDisplay": "70k",
+    "sourceEhpDisplay": "4.3M",
+    "skill": "Azmerian Wolf",
+    "sourceStage": "latest",
+    "rationale": "First EHP-desc row in HC Runes of Aldur; displayed companion skill and Trusted Kinship add a distinct source-reported defensive outlier. EHP is not max hit; no inferred player intent."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/runesofaldurhc?sort=ehp",
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 27",
+      "selected": false,
+      "value": "week-27"
+    },
+    {
+      "disabled": false,
+      "label": "Week 26",
+      "selected": false,
+      "value": "week-26"
+    },
+    {
+      "disabled": false,
+      "label": "Week 25",
+      "selected": false,
+      "value": "week-25"
+    },
+    {
+      "disabled": false,
+      "label": "Week 24",
+      "selected": false,
+      "value": "week-24"
+    },
+    {
+      "disabled": false,
+      "label": "Week 23",
+      "selected": false,
+      "value": "week-23"
+    },
+    {
+      "disabled": false,
+      "label": "Week 22",
+      "selected": false,
+      "value": "week-22"
+    },
+    {
+      "disabled": false,
+      "label": "Week 21",
+      "selected": false,
+      "value": "week-21"
+    },
+    {
+      "disabled": false,
+      "label": "Week 20",
+      "selected": false,
+      "value": "week-20"
+    },
+    {
+      "disabled": false,
+      "label": "Week 19",
+      "selected": false,
+      "value": "week-19"
+    },
+    {
+      "disabled": false,
+      "label": "Week 18",
+      "selected": false,
+      "value": "week-18"
+    },
+    {
+      "disabled": false,
+      "label": "Week 17",
+      "selected": false,
+      "value": "week-17"
+    },
+    {
+      "disabled": false,
+      "label": "Week 16",
+      "selected": false,
+      "value": "week-16"
+    },
+    {
+      "disabled": false,
+      "label": "Week 15",
+      "selected": false,
+      "value": "week-15"
+    },
+    {
+      "disabled": false,
+      "label": "Week 14",
+      "selected": false,
+      "value": "week-14"
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": true,
+      "value": "week-5"
+    },
+    {
+      "disabled": true,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": true,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": true,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": true,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": true,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": true,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": true,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - ElliShouts - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/runesofaldurhc/character/Spectralhorror-1903/ElliShouts?timemachine=week-5#i=0&search=sort%3Dehp\".\n1 AXWebArea Builds - ElliShouts - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldurhc/character/Spectralhorror-1903/ElliShouts?timemachine=week-5#i=0&search=sort%3Dehp\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t30 container\n\t\t31 container secondary\n\t\t\t32 link Description: Back to search, Value: poe.ninja/poe2/builds/runesofaldurhc?sort=ehp\n\t\t\t33 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t34 container\n\t\t\t\t35 text Time machine\n\t\t\t\t36 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Week 5, Secondary Actions: Expand\n\t\t\t\t\t37 menu\n\t\t\t\t\t\t38 Latest snapshot\n\t\t\t\t\t\t39 Week 27\n\t\t\t\t\t\t40 Week 26\n\t\t\t\t\t\t41 Week 25\n\t\t\t\t\t\t42 Week 24\n\t\t\t\t\t\t43 Week 23\n\t\t\t\t\t\t44 Week 22\n\t\t\t\t\t\t45 Week 21\n\t\t\t\t\t\t46 Week 20\n\t\t\t\t\t\t47 Week 19\n\t\t\t\t\t\t48 Week 18\n\t\t\t\t\t\t49 Week 17\n\t\t\t\t\t\t50 Week 16\n\t\t\t\t\t\t51 Week 15\n\t\t\t\t\t\t52 Week 14\n\t\t\t\t\t\t53 Week 13\n\t\t\t\t\t\t54 Week 12\n\t\t\t\t\t\t55 Week 11\n\t\t\t\t\t\t56 Week 10\n\t\t\t\t\t\t57 Week 9\n\t\t\t\t\t\t58 Week 8\n\t\t\t\t\t\t59 Week 7\n\t\t\t\t\t\t60 Week 6\n\t\t\t\t\t\t61 (selected) Week 5\n\t\t\t\t\t\t62 (disabled) Week 4\n\t\t\t\t\t\t63 (disabled) Week 3\n\t\t\t\t\t\t64 (disabled) Week 2\n\t\t\t\t\t\t65 (disabled) Week 1\n\t\t\t\t\t\t66 (disabled) Day 6\n\t\t\t\t\t\t67 (disabled) Day 5\n\t\t\t\t\t\t68 (disabled) Day 4\n\t\t\t\t\t\t69 (disabled) Day 3\n\t\t\t\t\t\t70 (disabled) Day 2\n\t\t\t\t\t\t71 (disabled) Day 1\n\t\t\t\t\t\t72 (disabled) Hour 18\n\t\t\t\t\t\t73 (disabled) Hour 12\n\t\t\t\t\t\t74 (disabled) Hour 6\n\t\t\t\t\t\t75 (disabled) Hour 3\n\t\t76 container\n\t\t\t77 image Gemling Legionnaire\n\t\t\t78 text HC RUNES OF ALDUR LEAGUE\n\t\t\t79 heading ElliShouts, Value: 1\n\t\t\t\t80 text ElliShouts\n\t\t\t81 text Level 92 Gemling Legionnaire\n\t\t\t82 heading PROFILE, Value: 2\n\t\t\t\t83 text PROFILE\n\t\t\t84 link Description: View Profile, Value: poe.ninja/poe2/profile/Spectralhorror-1903\n\t\t\t85 heading ACCOUNT, Value: 2\n\t\t\t\t86 text ACCOUNT\n\t\t\t87 text Spectralhorror#1903\n\t\t\t88 button Copy to clipboard\n\t\t\t89 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t90 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t92 link pob2://poeninja/overview/code?account=Spectralhorror-1903&name=ElliShouts&overview=hc-runes-of-aldur&timeMachine=week-5\n\t\t\t93 button Export Build Planner file\n\t\t\t94 link Description: Equipment, ID: equipment, Value: poe.ninja/poe2/builds/runesofaldurhc/character/Spectralhorror-1903/ElliShouts?timemachine=week-5#equipment\n\t\t\t95 text I\n\t\t\t96 text II\n\t\t\t97 text I\n\t\t\t98 text II\n\t\t\t99 container\n\t\t\t\t100 container (opacity: 0)\n\t\t\t\t\t101 button (opacity: 0) Search on Trade\n\t\t\t\t\t102 button (opacity: 0) Copy Path of Building item code\n\t\t\t103 container\n\t\t\t\t104 container (opacity: 0)\n\t\t\t\t\t105 button (opacity: 0) Search on Trade\n\t\t\t\t\t106 button (opacity: 0) Copy Path of Building item code\n\t\t\t107 container (opacity: 0)\n\t\t\t\t108 button (opacity: 0) Search on Trade\n\t\t\t\t109 button (opacity: 0) Copy Path of Building item code\n\t\t\t110 container (opacity: 0)\n\t\t\t\t111 button (opacity: 0) Search on Trade\n\t\t\t\t112 button (opacity: 0) Copy Path of Building item code\n\t\t\t113 container (opacity: 0)\n\t\t\t\t114 button (opacity: 0) Search on Trade\n\t\t\t\t115 button (opacity: 0) Copy Path of Building item code\n\t\t\t116 container\n\t\t\t\t117 container (opacity: 0)\n\t\t\t\t\t118 button (opacity: 0) Search on Trade\n\t\t\t\t\t119 button (opacity: 0) Copy Path of Building item code\n\t\t\t120 container\n\t\t\t\t121 container (opacity: 0)\n\t\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container (opacity: 0)\n\t\t\t\t125 button (opacity: 0) Search on Trade\n\t\t\t\t126 button (opacity: 0) Copy Path of Building item code\n\t\t\t127 container\n\t\t\t\t128 container (opacity: 0)\n\t\t\t\t\t129 button (opacity: 0) Search on Trade\n\t\t\t\t\t130 button (opacity: 0) Copy Path of Building item code\n\t\t\t131 container\n\t\t\t\t132 container (opacity: 0)\n\t\t\t\t\t133 button (opacity: 0) Search on Trade\n\t\t\t\t\t134 button (opacity: 0) Copy Path of Building item code\n\t\t\t135 container (opacity: 0)\n\t\t\t\t136 button (opacity: 0) Search on Trade\n\t\t\t\t137 button (opacity: 0) Copy Path of Building item code\n\t\t\t138 container (opacity: 0)\n\t\t\t\t139 button (opacity: 0) Search on Trade\n\t\t\t\t140 button (opacity: 0) Copy Path of Building item code\n\t\t\t141 container (opacity: 0)\n\t\t\t\t142 button (opacity: 0) Search on Trade\n\t\t\t\t143 button (opacity: 0) Copy Path of Building item code\n\t\t\t144 container (opacity: 0)\n\t\t\t\t145 button (opacity: 0) Search on Trade\n\t\t\t\t146 button (opacity: 0) Copy Path of Building item code\n\t\t\t147 container (opacity: 0)\n\t\t\t\t148 button (opacity: 0) Search on Trade\n\t\t\t\t149 button (opacity: 0) Copy Path of Building item code\n\t\t\t150 heading BASE JEWELS, Value: 3\n\t\t\t\t151 text BASE JEWELS\n\t\t\t152 container\n\t\t\t\t153 image Prism of Belief Diamond\n\t\t\t\t154 container (opacity: 0)\n\t\t\t\t\t155 button (opacity: 0) Search on Trade\n\t\t\t\t\t156 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t157 text Prism of Belief Diamond\n\t\t\t158 container\n\t\t\t\t159 image Luminous Curio Emerald\n\t\t\t\t160 container (opacity: 0)\n\t\t\t\t\t161 button (opacity: 0) Search on Trade\n\t\t\t\t\t162 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t163 text Luminous Curio Emerald\n\t\t\t164 container\n\t\t\t\t165 image Oblivion Spark Sapphire\n\t\t\t\t166 container (opacity: 0)\n\t\t\t\t\t167 button (opacity: 0) Search on Trade\n\t\t\t\t\t168 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t169 text Oblivion Spark Sapphire\n\t\t\t170 link Description: Stats, ID: stats, Value: poe.ninja/poe2/builds/runesofaldurhc/character/Spectralhorror-1903/ElliShouts?timemachine=week-5#stats\n\t\t\t171 heading CHARACTER, Value: 3\n\t\t\t\t172 text CHARACTER\n\t\t\t173 definition list\n\t\t\t\t174 container Attributes\n\t\t\t\t\t175 text Attributes\n\t\t\t\t176 container\n\t\t\t\t\t177 text 107  /  161  /  157\n\t\t\t\t178 container Movement Speed\n\t\t\t\t\t179 text Movement Speed\n\t\t\t\t180 text 124%\n\t\t\t\t181 container Charges\n\t\t\t\t\t182 text Charges\n\t\t\t\t183 container\n\t\t\t\t\t184 text 3  /  3  /  3\n\t\t\t185 heading DEFENSIVE, Value: 3\n\t\t\t\t186 text DEFENSIVE\n\t\t\t187 definition list\n\t\t\t\t188 container Life\n\t\t\t\t\t189 text Life\n\t\t\t\t190 text 1,828\n\t\t\t\t191 container Energy shield\n\t\t\t\t\t192 text Energy shield\n\t\t\t\t193 text 5,504\n\t\t\t\t194 container Mana\n\t\t\t\t\t195 text Mana\n\t\t\t\t196 text 1,010\n\t\t\t\t197 container Spirit\n\t\t\t\t\t198 text Spirit\n\t\t\t\t199 text 268\n\t\t\t\t200 container Armour\n\t\t\t\t\t201 text Armour\n\t\t\t\t202 text 969\n\t\t\t\t203 container Damage Reduction\n\t\t\t\t\t204 text Damage Reduction\n\t\t\t\t205 container\n\t\t\t\t\t206 text 9 %\n\t\t\t\t207 container Evasion rating\n\t\t\t\t\t208 text Evasion rating\n\t\t\t\t209 text 27,284\n\t\t\t\t210 container Evade chance\n\t\t\t\t\t211 text Evade chance\n\t\t\t\t212 text 73%\n\t\t\t\t213 container Deflection rating\n\t\t\t\t\t214 text Deflection rating\n\t\t\t\t215 text 29,466\n\t\t\t\t216 container Deflect chance\n\t\t\t\t\t217 text Deflect chance\n\t\t\t\t218 text 94%\n\t\t\t\t219 container Resistances\n\t\t\t\t\t220 text Resistances\n\t\t\t\t221 container\n\t\t\t\t\t222 text 75 %  /  75 %  /  64 %  /  28 %\n\t\t\t\t223 container Effective Health Pool\n\t\t\t\t\t224 text Effective Health Pool\n\t\t\t\t225 text 137k\n\t\t\t\t226 container Max Hit\n\t\t\t\t\t227 text Max Hit\n\t\t\t\t228 container\n\t\t\t\t\t229 text 12k / 42k / 42k / 30k / 10k\n\t\t\t230 heading MAIN SKILLS, Value: 3\n\t\t\t\t231 text MAIN SKILLS\n\t\t\t232 text Azmerian Wolf\n\t\t\t233 container\n\t\t\t\t234 text 34k\n\t\t\t235 text Wolf Pack\n\t\t\t236 container\n\t\t\t\t237 text 17k\n\t\t\t238 container\n\t\t\t\t239 link Description: Passive tree, ID: tree, Value: poe.ninja/poe2/builds/runesofaldurhc/character/Spectralhorror-1903/ElliShouts?timemachine=week-5#tree\n\t\t\t\t240 text 116  /  1  /  8\n\t\t\t241 container\n\t\t\t\t242 text Loading passive tree...\n\t\t\t\t243 link Description: OPEN, Value: poe.ninja/poe2/builds/runesofaldurhc/character/Spectralhorror-1903/ElliShouts/passive-tree\n\t\t\t\t244 button ENLARGE\n\t\t\t245 button ASCENDANCY & KEYSTONES\n\t\t\t\t246 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t247 text ASCENDANCY & KEYSTONES\n\t\t\t248 container\n\t\t\t\t249 image Trusted Kinship\n\t\t\t\t250 heading Trusted Kinship, Value: 4\n\t\t\t\t\t251 text Trusted Kinship\n\t\t\t\t252 text You can have two  Companions  of different types\n30% more  Reservation Efficiency  of  Companion  Skills\n20% less  Reservation Efficiency  of non- Companion  Skills Keystone\n\t\t\t253 button QUEST REWARDS\n\t\t\t\t254 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t255 text QUEST REWARDS\n\t\t\t256 button Choices\n\t\t\t257 button All\n\t\t\t258 container\n\t\t\t\t259 text Act 2 Valley of the Titans  -  Medallion 30% increased  Charm  Charges gained +1  Charm  Slot\n\t\t\t260 container\n\t\t\t\t261 text Act 3 The Venom Crypts  -  Venom Draught 25% increased Mana Regeneration Rate\n\t\t\t262 container\n\t\t\t\t263 text Act 4 Abandoned Prison  -  Goddess of Justice 30% increased Mana Recovery from  Flasks Whakapanu Island  -  Great White One 30% increased Global  Armour ,  Evasion  and  Energy Shield Halls of the Dead  -  Ngamahu's Test +5% to  Fire Resistance Halls of the Dead  -  Tasalio's Test +5% to  Cold Resistance Halls of the Dead  -  Tawhoa's Test +5% to  Lightning Resistance\n\t\t\t264 container\n\t\t\t\t265 text Interludes Qimah  -  The Seven Pillars 15% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t266 link Description: Skills, ID: skills, Value: poe.ninja/poe2/builds/runesofaldurhc/character/Spectralhorror-1903/ElliShouts?timemachine=week-5#skills\n\t\t\t267 image Azmerian Wolf\n\t\t\t268 text Azmerian Wolf\n\t\t\t269 text 20\n\t\t\t270 image Loyalty\n\t\t\t271 text Loyalty\n\t\t\t272 image Bidding III\n\t\t\t273 text Bidding III\n\t\t\t274 image Feeding Frenzy II\n\t\t\t275 text Feeding Frenzy II\n\t\t\t276 image Muster\n\t\t\t277 text Muster\n\t\t\t278 image Minion Mastery\n\t\t\t279 text Minion Mastery\n\t\t\t280 image Spirit Vessel\n\t\t\t281 text Spirit Vessel\n\t\t\t282 text 19\n\t\t\t283 image Romira's Requital\n\t\t\t284 text Romira's Requital\n\t\t\t285 image Lunar Blessing\n\t\t\t286 container\n\t\t\t\t287 text Lunar Blessing (trigger)\n\t\t\t288 container\n\t\t\t\t289 text 19  /  20\n\t\t\t290 image Atziri's Impatience\n\t\t\t291 text Atziri's Impatience\n\t\t\t292 image Bhatair's Vengeance\n\t\t\t293 text Bhatair's Vengeance\n\t\t\t294 image Rage III\n\t\t\t295 text Rage III\n\t\t\t296 image Companion: Coconut Crab\n\t\t\t297 text Companion: Coconut Crab\n\t\t\t298 container\n\t\t\t\t299 text 18  /  23\n\t\t\t300 image Loyalty\n\t\t\t301 text Loyalty\n\t\t\t302 image Muster\n\t\t\t303 text Muster\n\t\t\t304 image Feeding Frenzy II\n\t\t\t305 text Feeding Frenzy II\n\t\t\t306 image Armour Break III\n\t\t\t307 text Armour Break III\n\t\t\t308 image Rapid Attacks II\n\t\t\t309 text Rapid Attacks II\n\t\t\t310 image Companion: Rabid Dog\n\t\t\t311 text Companion: Rabid Dog\n\t\t\t312 container\n\t\t\t\t313 text 18  /  23\n\t\t\t314 image Loyalty\n\t\t\t315 text Loyalty\n\t\t\t316 image Muster\n\t\t\t317 text Muster\n\t\t\t318 image Feeding Frenzy II\n\t\t\t319 text Feeding Frenzy II\n\t\t\t320 image Armour Break III\n\t\t\t321 text Armour Break III\n\t\t\t322 image Rapid Attacks II\n\t\t\t323 text Rapid Attacks II\n\t\t\t324 image Companion: Plague Swarm\n\t\t\t325 text Companion: Plague Swarm\n\t\t\t326 container\n\t\t\t\t327 text 18  /  23\n\t\t\t328 image Loyalty\n\t\t\t329 text Loyalty\n\t\t\t330 image Muster\n\t\t\t331 text Muster\n\t\t\t332 image Feeding Frenzy II\n\t\t\t333 text Feeding Frenzy II\n\t\t\t334 image Armour Break III\n\t\t\t335 text Armour Break III\n\t\t\t336 image Rapid Attacks II\n\t\t\t337 text Rapid Attacks II\n\t\t\t338 image Wolf Pack\n\t\t\t339 text Wolf Pack\n\t\t\t340 container\n\t\t\t\t341 text 21  /  20\n\t\t\t342 image Rage III\n\t\t\t343 text Rage III\n\t\t\t344 image Feeding Frenzy II\n\t\t\t345 text Feeding Frenzy II\n\t\t\t346 image Rapid Attacks II\n\t\t\t347 text Rapid Attacks II\n\t\t\t348 image Hulking Minions\n\t\t\t349 text Hulking Minions\n\t\t\t350 image Muster\n\t\t\t351 text Muster\n\t\t\t352 image Companion: Brimstone Crab\n\t\t\t353 text Companion: Brimstone Crab\n\t\t\t354 container\n\t\t\t\t355 text 18  /  23\n\t\t\t356 image Loyalty\n\t\t\t357 text Loyalty\n\t\t\t358 image Muster\n\t\t\t359 text Muster\n\t\t\t360 image Feeding Frenzy II\n\t\t\t361 text Feeding Frenzy II\n\t\t\t362 image Armour Break III\n\t\t\t363 text Armour Break III\n\t\t\t364 image Rapid Attacks II\n\t\t\t365 text Rapid Attacks II\n\t\t\t366 image Companion: Quill Crab\n\t\t\t367 text Companion: Quill Crab\n\t\t\t368 container\n\t\t\t\t369 text 18  /  23\n\t\t\t370 image Loyalty\n\t\t\t371 text Loyalty\n\t\t\t372 image Muster\n\t\t\t373 text Muster\n\t\t\t374 image Feeding Frenzy II\n\t\t\t375 text Feeding Frenzy II\n\t\t\t376 image Armour Break III\n\t\t\t377 text Armour Break III\n\t\t\t378 image Rapid Attacks II\n\t\t\t379 text Rapid Attacks II\n\t\t\t380 image Companion: Caustic Crab\n\t\t\t381 text Companion: Caustic Crab\n\t\t\t382 container\n\t\t\t\t383 text 18  /  23\n\t\t\t384 image Loyalty\n\t\t\t385 text Loyalty\n\t\t\t386 image Muster\n\t\t\t387 text Muster\n\t\t\t388 image Feeding Frenzy II\n\t\t\t389 text Feeding Frenzy II\n\t\t\t390 image Armour Break III\n\t\t\t391 text Armour Break III\n\t\t\t392 image Rapid Attacks II\n\t\t\t393 text Rapid Attacks II\n\t\t\t394 image Freezing Mark\n\t\t\t395 text Freezing Mark\n\t\t\t396 container\n\t\t\t\t397 text 19  /  20\n\t\t\t398 image Cold Mastery\n\t\t\t399 text Cold Mastery\n\t\t\t400 image Charged Mark\n\t\t\t401 container\n\t\t\t\t402 text Charged Mark (trigger)\n\t\t\t403 image Prolonged Duration II\n\t\t\t404 text Prolonged Duration II\n\t\t\t405 image Mark for Death II\n\t\t\t406 text Mark for Death II\n\t\t\t407 image Ghost Dance\n\t\t\t408 text Ghost Dance\n\t\t\t409 container\n\t\t\t\t410 text 19  /  20\n\t\t\t411 image Cooldown Recovery II\n\t\t\t412 text Cooldown Recovery II\n\t\t\t413 image Virtuous Barrier\n\t\t\t414 text Virtuous Barrier\n\t\t\t415 text 20\n\t\t\t416 image Discipline\n\t\t\t417 text Discipline\n\t\t\t418 text 20\n\t18 container site-footer\n\t\t19 link Description: Account, Value: poe.ninja/account\n\t\t20 text Contribute\n\t\t21 link Description: Support the site, Value: poe.ninja/support\n\t\t22 text About\n\t\t23 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t24 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t25 link Description: Statistics, Value: poe.ninja/stats\n\t\t26 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t27 text Resources\n\t\t28 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t29 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - ElliShouts - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldurhc/character/Spectralhorror-1903/ElliShouts?timemachine=week-5#i=0&search=sort%3Dehp",
+  "league": "HC Runes of Aldur",
+  "leagueId": "runesofaldurhc",
+  "mode": "Hardcore Trade"
+}

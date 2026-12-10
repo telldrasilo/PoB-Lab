@@ -1,0 +1,160 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/Timmortal-2396/TimmortalTen?timemachine=hour-18#i=5&search=class%3DGemling%2BLegionnaire%26skills%3DTwister",
+  "capturedAt": "2026-12-10T21:53:52.383Z",
+  "stage": "hour-18",
+  "selection": {
+    "axis": "balanced-candidate",
+    "sourceDpsDisplay": "11M",
+    "sourceEhpDisplay": "122k",
+    "skill": "Twister",
+    "rationale": "Both nontrivial damage and EHP in the class+skill list; usability unverified",
+    "sourceListUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Gemling+Legionnaire&skills=Twister"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": false,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 18",
+      "selected": true,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406344, Title: \"Builds - TimmortalTen - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenrites/character/Timmortal-2396/TimmortalTen?timemachine=hour-18#i=5&search=class%3DGemling%2BLegionnaire%26skills%3DTwister\".\n1 AXWebArea Builds - TimmortalTen - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/Timmortal-2396/TimmortalTen\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t29 link POE 2\n\t\t\t30 text POE 2\n\t\t10 link discord.gg/7qSRyKdyre\n\t\t11 link poe.ninja/support\n\t\t12 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t13 text Language\n\t\t\t14 text : \n\t\t\t15 text English\n\t\t16 link Description: Log in, Value: poe.ninja/account\n\t31 container\n\t\t32 container secondary\n\t\t\t33 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenrites\n\t\t\t34 link Description: Previous, Value: poe.ninja/poe2/builds/forbiddenrites/character/Roshaaaaa-7741/RoshaNword\n\t\t\t35 link Description: Next, Value: poe.ninja/poe2/builds/forbiddenrites/character/ZeZarkInter-4444/Twister_ZeZark\n\t\t\t36 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t37 container\n\t\t\t\t38 text Time machine\n\t\t\t\t39 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Hour 18, Secondary Actions: Expand\n\t\t\t\t\t40 menu\n\t\t\t\t\t\t41 Latest snapshot\n\t\t\t\t\t\t42 Week 13\n\t\t\t\t\t\t43 Week 12\n\t\t\t\t\t\t44 Week 11\n\t\t\t\t\t\t45 Week 10\n\t\t\t\t\t\t46 Week 9\n\t\t\t\t\t\t47 Week 8\n\t\t\t\t\t\t48 Week 7\n\t\t\t\t\t\t49 Week 6\n\t\t\t\t\t\t50 Week 5\n\t\t\t\t\t\t51 Week 4\n\t\t\t\t\t\t52 Week 3\n\t\t\t\t\t\t53 Week 2\n\t\t\t\t\t\t54 Week 1\n\t\t\t\t\t\t55 Day 6\n\t\t\t\t\t\t56 Day 5\n\t\t\t\t\t\t57 Day 4\n\t\t\t\t\t\t58 Day 3\n\t\t\t\t\t\t59 Day 2\n\t\t\t\t\t\t60 Day 1\n\t\t\t\t\t\t61 (selected) Hour 18\n\t\t\t\t\t\t62 (disabled) Hour 12\n\t\t\t\t\t\t63 (disabled) Hour 6\n\t\t\t\t\t\t64 (disabled) Hour 3\n\t\t65 container\n\t\t\t66 image Gemling Legionnaire\n\t\t\t67 text FORBIDDEN RITES LEAGUE\n\t\t\t68 heading TimmortalTen, Value: 1\n\t\t\t\t69 text TimmortalTen\n\t\t\t70 text Level 74 Gemling Legionnaire\n\t\t\t71 heading PROFILE, Value: 2\n\t\t\t\t72 text PROFILE\n\t\t\t73 link Description: View Profile, Value: poe.ninja/poe2/profile/Timmortal-2396\n\t\t\t74 heading ACCOUNT, Value: 2\n\t\t\t\t75 text ACCOUNT\n\t\t\t76 text Timmortal#2396\n\t\t\t77 button Copy to clipboard\n\t\t\t78 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t79 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t80 text field Description: Import code for Path of Building, Value: [stored separately]\n\t\t\t81 link pob2://poeninja/overview/code\n\t\t\t82 button Export Build Planner file\n\t\t\t83 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenrites/character/Timmortal-2396/TimmortalTen, ID: equipment\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 text I\n\t\t\t87 text II\n\t\t\t88 container\n\t\t\t\t89 container (opacity: 0)\n\t\t\t\t\t90 button (opacity: 0) Search on Trade\n\t\t\t\t\t91 button (opacity: 0) Copy Path of Building item code\n\t\t\t92 container (opacity: 0)\n\t\t\t\t93 button (opacity: 0) Search on Trade\n\t\t\t\t94 button (opacity: 0) Copy Path of Building item code\n\t\t\t95 container (opacity: 0)\n\t\t\t\t96 button (opacity: 0) Search on Trade\n\t\t\t\t97 button (opacity: 0) Copy Path of Building item code\n\t\t\t98 container (opacity: 0)\n\t\t\t\t99 button (opacity: 0) Search on Trade\n\t\t\t\t100 button (opacity: 0) Copy Path of Building item code\n\t\t\t101 container\n\t\t\t\t102 container (opacity: 0)\n\t\t\t\t\t103 button (opacity: 0) Search on Trade\n\t\t\t\t\t104 button (opacity: 0) Copy Path of Building item code\n\t\t\t105 container\n\t\t\t\t106 container (opacity: 0)\n\t\t\t\t\t107 button (opacity: 0) Search on Trade\n\t\t\t\t\t108 button (opacity: 0) Copy Path of Building item code\n\t\t\t109 container (opacity: 0)\n\t\t\t\t110 button (opacity: 0) Search on Trade\n\t\t\t\t111 button (opacity: 0) Copy Path of Building item code\n\t\t\t112 container (opacity: 0)\n\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container\n\t\t\t\t116 container (opacity: 0)\n\t\t\t\t\t117 button (opacity: 0) Search on Trade\n\t\t\t\t\t118 button (opacity: 0) Copy Path of Building item code\n\t\t\t119 container (opacity: 0)\n\t\t\t\t120 button (opacity: 0) Search on Trade\n\t\t\t\t121 button (opacity: 0) Copy Path of Building item code\n\t\t\t122 container (opacity: 0)\n\t\t\t\t123 button (opacity: 0) Search on Trade\n\t\t\t\t124 button (opacity: 0) Copy Path of Building item code\n\t\t\t125 container (opacity: 0)\n\t\t\t\t126 button (opacity: 0) Search on Trade\n\t\t\t\t127 button (opacity: 0) Copy Path of Building item code\n\t\t\t128 container (opacity: 0)\n\t\t\t\t129 button (opacity: 0) Search on Trade\n\t\t\t\t130 button (opacity: 0) Copy Path of Building item code\n\t\t\t131 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenrites/character/Timmortal-2396/TimmortalTen, ID: stats\n\t\t\t132 heading CHARACTER, Value: 3\n\t\t\t\t133 text CHARACTER\n\t\t\t134 definition list\n\t\t\t\t135 container Attributes\n\t\t\t\t\t136 text Attributes\n\t\t\t\t137 container\n\t\t\t\t\t138 text 59  /  158  /  107\n\t\t\t\t139 container Movement Speed\n\t\t\t\t\t140 text Movement Speed\n\t\t\t\t141 text 109%\n\t\t\t\t142 container Charges\n\t\t\t\t\t143 text Charges\n\t\t\t\t144 container\n\t\t\t\t\t145 text 3  /  3  /  3\n\t\t\t146 heading DEFENSIVE, Value: 3\n\t\t\t\t147 text DEFENSIVE\n\t\t\t148 definition list\n\t\t\t\t149 container Life\n\t\t\t\t\t150 text Life\n\t\t\t\t151 text 1,362\n\t\t\t\t152 container Energy shield\n\t\t\t\t\t153 text Energy shield\n\t\t\t\t154 text 1,486\n\t\t\t\t155 container Mana\n\t\t\t\t\t156 text Mana\n\t\t\t\t157 text 910\n\t\t\t\t158 container Spirit\n\t\t\t\t\t159 text Spirit\n\t\t\t\t160 text 242\n\t\t\t\t161 container Armour\n\t\t\t\t\t162 text Armour\n\t\t\t\t163 text 359\n\t\t\t\t164 container Damage Reduction\n\t\t\t\t\t165 text Damage Reduction\n\t\t\t\t166 container\n\t\t\t\t\t167 text 4 %\n\t\t\t\t168 container Evasion rating\n\t\t\t\t\t169 text Evasion rating\n\t\t\t\t170 text 3,598\n\t\t\t\t171 container Evade chance\n\t\t\t\t\t172 text Evade chance\n\t\t\t\t173 text 28%\n\t\t\t\t174 container Deflection rating\n\t\t\t\t\t175 text Deflection rating\n\t\t\t\t176 text 755\n\t\t\t\t177 container Deflect chance\n\t\t\t\t\t178 text Deflect chance\n\t\t\t\t179 text 6%\n\t\t\t\t180 container Physical taken as\n\t\t\t\t\t181 text Physical taken as\n\t\t\t\t182 container\n\t\t\t\t\t183 text 5 %\n\t\t\t\t184 container Resistances\n\t\t\t\t\t185 text Resistances\n\t\t\t\t186 container\n\t\t\t\t\t187 text 75 %  /  72 %  /  75 %  /  28 %\n\t\t\t\t188 container Effective Health Pool\n\t\t\t\t\t189 text Effective Health Pool\n\t\t\t\t190 text 7.9k\n\t\t\t\t191 container Max Hit\n\t\t\t\t\t192 text Max Hit\n\t\t\t\t193 container\n\t\t\t\t\t194 text 3.1k / 10k / 9.4k / 10k / 3.0k\n\t\t\t195 heading RECOVERY, Value: 3\n\t\t\t\t196 text RECOVERY\n\t\t\t197 definition list\n\t\t\t\t198 container Life regen\n\t\t\t\t\t199 text Life regen\n\t\t\t\t200 text 35/s\n\t\t\t\t201 container Mana regen\n\t\t\t\t\t202 text Mana regen\n\t\t\t\t203 text 86/s\n\t\t\t\t204 container Energy shield recharge\n\t\t\t\t\t205 text Energy shield recharge\n\t\t\t\t206 text 217/s\n\t\t\t207 heading MAIN SKILLS, Value: 3\n\t\t\t\t208 text MAIN SKILLS\n\t\t\t209 button (collapsed) Description: Show Twister details, Secondary Actions: Expand\n\t\t\t\t210 text Twister\n\t\t\t\t211 container\n\t\t\t\t\t212 text 2.1 /s ·  79%  /  438%  crit ·  100%  hit\n\t\t\t\t213 container\n\t\t\t\t\t214 text 1  proj /  100 p ·  0.5 m radius ·  4.1 s duration\n\t\t\t\t215 container\n\t\t\t\t\t216 text 8.5k\n\t\t\t217 button (collapsed) Description: Show Spear Throw details, Secondary Actions: Expand\n\t\t\t\t218 text Spear Throw\n\t\t\t\t219 container\n\t\t\t\t\t220 text 1.8 /s ·  56%  /  508%  crit ·  100%  hit\n\t\t\t\t221 container\n\t\t\t\t\t222 text 1  proj\n\t\t\t\t223 container\n\t\t\t\t\t224 text 7.6k\n\t\t\t225 button (collapsed) Description: Show Whirling Slash details, Secondary Actions: Expand\n\t\t\t\t226 text Whirling Slash\n\t\t\t\t227 container\n\t\t\t\t\t228 text 2.5 /s ·  56%  /  508%  crit ·  100%  hit\n\t\t\t\t229 container\n\t\t\t\t\t230 text 1.9k\n\t\t\t231 container\n\t\t\t\t232 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenrites/character/Timmortal-2396/TimmortalTen, ID: tree\n\t\t\t\t233 text 97  /  0  /  6\n\t\t\t234 container\n\t\t\t\t235 text Loading passive tree...\n\t\t\t\t236 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenrites/character/Timmortal-2396/TimmortalTen/passive-tree\n\t\t\t\t237 button ENLARGE\n\t\t\t238 button ASCENDANCY & KEYSTONES\n\t\t\t\t239 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t240 text ASCENDANCY & KEYSTONES\n\t\t\t241 container\n\t\t\t\t242 image Dance with Death\n\t\t\t\t243 heading Dance with Death, Value: 4\n\t\t\t\t\t244 text Dance with Death\n\t\t\t\t245 text 25% more Skill Speed while Off Hand is empty and you have\na  One-Handed Martial Weapon  equipped in your Main Hand Keystone\n\t\t\t246 button QUEST REWARDS\n\t\t\t\t247 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t248 text QUEST REWARDS\n\t\t\t249 button Choices\n\t\t\t250 button All\n\t\t\t251 container\n\t\t\t\t252 text Act 2 Valley of the Titans  -  Medallion 30% increased  Charm  Charges gained +1  Charm  Slot\n\t\t\t253 container\n\t\t\t\t254 text Act 3 The Venom Crypts  -  Venom Draught 25% increased  Stun Threshold\n\t\t\t255 container\n\t\t\t\t256 text Act 4 Abandoned Prison  -  Goddess of Justice 30% increased Life Recovery from  Flasks Whakapanu Island  -  Great White One 30% increased Global  Armour ,  Evasion  and  Energy Shield Halls of the Dead  -  Ngamahu's Test +5 to  Strength Halls of the Dead  -  Tasalio's Test +5 to  Intelligence Halls of the Dead  -  Tawhoa's Test +5 to  Dexterity\n\t\t\t257 container\n\t\t\t\t258 text Interludes Qimah  -  The Seven Pillars +5% to all  Elemental Resistances\n\t\t\t259 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenrites/character/Timmortal-2396/TimmortalTen, ID: skills\n\t\t\t260 image Spear Stab\n\t\t\t261 text Spear Stab\n\t\t\t262 text 17\n\t\t\t263 image Rage II\n\t\t\t264 text Rage II\n\t\t\t265 image Brutality III\n\t\t\t266 text Brutality III\n\t\t\t267 image Bleed III\n\t\t\t268 text Bleed III\n\t\t\t269 image Life Leech II\n\t\t\t270 text Life Leech II\n\t\t\t271 image Twister\n\t\t\t272 text Twister\n\t\t\t273 container\n\t\t\t\t274 text 15  /  20\n\t\t\t275 image Prolonged Duration II\n\t\t\t276 text Prolonged Duration II\n\t\t\t277 image Projectile Acceleration III\n\t\t\t278 text Projectile Acceleration III\n\t\t\t279 image Salvo\n\t\t\t280 text Salvo\n\t\t\t281 image Pinpoint Critical\n\t\t\t282 text Pinpoint Critical\n\t\t\t283 image Spear Throw\n\t\t\t284 text Spear Throw\n\t\t\t285 text 17\n\t\t\t286 image Knockback\n\t\t\t287 text Knockback\n\t\t\t288 image Gambleshot\n\t\t\t289 text Gambleshot\n\t\t\t290 image Perpetual Charge\n\t\t\t291 text Perpetual Charge\n\t\t\t292 image Ice-Tipped Arrows\n\t\t\t293 container\n\t\t\t\t294 text Ice-Tipped Arrows (trigger)\n\t\t\t295 text 14\n\t\t\t296 image Elemental Armament II\n\t\t\t297 text Elemental Armament II\n\t\t\t298 image Retreat II\n\t\t\t299 text Retreat II\n\t\t\t300 image Cooldown Recovery II\n\t\t\t301 text Cooldown Recovery II\n\t\t\t302 image Herald of Ice\n\t\t\t303 text Herald of Ice\n\t\t\t304 text 5\n\t\t\t305 image Magnified Area I\n\t\t\t306 text Magnified Area I\n\t\t\t307 image Elemental Armament II\n\t\t\t308 text Elemental Armament II\n\t\t\t309 image Longshot II\n\t\t\t310 text Longshot II\n\t\t\t311 image Sniper's Mark\n\t\t\t312 text Sniper's Mark\n\t\t\t313 text 15\n\t\t\t314 image Charge Profusion II\n\t\t\t315 text Charge Profusion II\n\t\t\t316 image Eternal Mark\n\t\t\t317 text Eternal Mark\n\t\t\t318 image Cooldown Recovery II\n\t\t\t319 text Cooldown Recovery II\n\t\t\t320 image Wind Dancer\n\t\t\t321 container\n\t\t\t\t322 text Wind Dancer (trigger)\n\t\t\t323 text 12\n\t\t\t324 image Magnified Area II\n\t\t\t325 text Magnified Area II\n\t\t\t326 image Ambush\n\t\t\t327 text Ambush\n\t\t\t328 image Pinpoint Critical\n\t\t\t329 text Pinpoint Critical\n\t\t\t330 image Whirling Slash\n\t\t\t331 text Whirling Slash\n\t\t\t332 container\n\t\t\t\t333 text 1  /  20\n\t\t\t334 image Rapid Attacks II\n\t\t\t335 text Rapid Attacks II\n\t\t\t336 image Rage III\n\t\t\t337 text Rage III\n\t\t\t338 image Blazing Critical\n\t\t\t339 text Blazing Critical\n\t\t\t340 image Barrage\n\t\t\t341 text Barrage\n\t\t\t342 text 15\n\t\t\t343 image Heightened Charges\n\t\t\t344 text Heightened Charges\n\t\t\t345 image Perpetual Charge\n\t\t\t346 text Perpetual Charge\n\t\t\t347 image Cooldown Recovery II\n\t\t\t348 text Cooldown Recovery II\n\t\t\t349 image Purity of Ice\n\t\t\t350 text Purity of Ice\n\t\t\t351 text 9\n\t\t\t352 image Cannibalism II\n\t\t\t353 text Cannibalism II\n\t\t\t354 image Vitality II\n\t\t\t355 text Vitality II\n\t\t\t356 image Virtuous Barrier\n\t\t\t357 text Virtuous Barrier\n\t\t\t358 text 17\n\t\t\t359 image Clarity II\n\t\t\t360 text Clarity II\n\t\t\t361 image Combat Frenzy\n\t\t\t362 text Combat Frenzy\n\t\t\t363 container\n\t\t\t\t364 text 10  /  5\n\t\t\t365 image Charge Profusion I\n\t\t\t366 text Charge Profusion I\n\t\t\t367 image Spear Throw\n\t\t\t368 text Spear Throw\n\t\t\t369 text 1\n\t\t\t370 image Spear Throw\n\t\t\t371 text Spear Throw\n\t\t\t372 text 1\n\t\t\t373 image Charge Regulation\n\t\t\t374 text Charge Regulation\n\t\t\t375 text 14\n\t17 container site-footer\n\t\t18 link Description: Account, Value: poe.ninja/account\n\t\t19 text Contribute\n\t\t20 link Description: Support the site, Value: poe.ninja/support\n\t\t21 text About\n\t\t22 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t23 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t24 link Description: Statistics, Value: poe.ninja/stats\n\t\t25 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t26 text Resources\n\t\t27 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t28 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - TimmortalTen - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/Timmortal-2396/TimmortalTen"
+}

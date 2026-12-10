@@ -1,0 +1,1425 @@
+{
+  "schemaVersion": 1,
+  "game": "Path of Exile 2",
+  "updatedDateMoscow": "2026-12-11",
+  "counts": {
+    "lineages": 32,
+    "logicalSnapshotReferences": 107,
+    "physicalPobFiles": 104,
+    "uniqueCodePayloads": 92,
+    "uniqueDecodedXml": 92,
+    "baseClassesObserved": 8,
+    "ascendanciesObserved": 22,
+    "uniqueNamesInSelectedContextsObserved": 94
+  },
+  "collections": [
+    {
+      "id": "0.5.5-forbidden-rites",
+      "catalog": "0.5.5-forbidden-rites/catalog.json",
+      "timeline": "0.5.5-forbidden-rites/timeline/manifest.json",
+      "lineages": 6,
+      "physicalPobFiles": 17,
+      "logicalSnapshotReferences": 20
+    },
+    {
+      "id": "collections/2026-12-11-league-closeout",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "lineages": 26,
+      "physicalPobFiles": 87,
+      "logicalSnapshotReferences": 87
+    }
+  ],
+  "observedBaseClasses": [
+    "Druid",
+    "Huntress",
+    "Mercenary",
+    "Monk",
+    "Ranger",
+    "Sorceress",
+    "Warrior",
+    "Witch"
+  ],
+  "observedAscendancies": [
+    "Acolyte of Chayula",
+    "Amazon",
+    "Blood Mage",
+    "Chronomancer",
+    "Deadeye",
+    "Disciple of Varashta",
+    "Gemling Legionnaire",
+    "Infernalist",
+    "Invoker",
+    "Lich",
+    "Martial Artist",
+    "Oracle",
+    "Pathfinder",
+    "Ritualist",
+    "Shaman",
+    "Smith of Kitava",
+    "Spirit Walker",
+    "Stormweaver",
+    "Tactician",
+    "Titan",
+    "Warbringer",
+    "Witchhunter"
+  ],
+  "builds": [
+    {
+      "id": "legacy-2026-12-08--01-gemling-twister",
+      "collection": "0.5.5-forbidden-rites",
+      "character": "ResurrectForbidden",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Mercenary",
+      "ascendancyAtCatalogSnapshot": "Gemling Legionnaire",
+      "mainSkillAtCatalogSnapshot": "Twister",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/heygyus-0416/ResurrectForbidden",
+      "catalog": "0.5.5-forbidden-rites/catalog.json",
+      "pob": "0.5.5-forbidden-rites/pob/01-gemling-twister.pob.txt",
+      "selectedContextUniqueNamesAtCatalogSnapshot": [
+        "Beira's Anguish",
+        "Guiding Palm of the Eye",
+        "Headhunter",
+        "Heart of the Well",
+        "Lavianga's Spirits",
+        "Rite of Passage",
+        "The Fall of the Axe",
+        "The Ordained",
+        "The Taming",
+        "Yoke of Suffering"
+      ]
+    },
+    {
+      "id": "legacy-2026-12-08--02-martial-artist-flicker-strike",
+      "collection": "0.5.5-forbidden-rites",
+      "character": "하데스일주년",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Monk",
+      "ascendancyAtCatalogSnapshot": "Martial Artist",
+      "mainSkillAtCatalogSnapshot": "Flicker Strike",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/%EB%B0%95%ED%83%9C%EC%A4%80-2959/%ED%95%98%EB%8D%B0%EC%8A%A4%EC%9D%BC%EC%A3%BC%EB%85%84",
+      "catalog": "0.5.5-forbidden-rites/catalog.json",
+      "pob": "0.5.5-forbidden-rites/pob/02-martial-artist-flicker-strike.pob.txt",
+      "selectedContextUniqueNamesAtCatalogSnapshot": [
+        "Heart of the Well",
+        "Kalandra's Touch",
+        "Mageblood",
+        "Nascent Hope",
+        "Rite of Passage",
+        "The Fall of the Axe"
+      ]
+    },
+    {
+      "id": "legacy-2026-12-08--03-varashta-navira-fracturing",
+      "collection": "0.5.5-forbidden-rites",
+      "character": "KingFud_Djinn_FR",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Sorceress",
+      "ascendancyAtCatalogSnapshot": "Disciple of Varashta",
+      "mainSkillAtCatalogSnapshot": "Navira's Fracturing",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/KingFud-1121/KingFud_Djinn_FR",
+      "catalog": "0.5.5-forbidden-rites/catalog.json",
+      "pob": "0.5.5-forbidden-rites/pob/03-varashta-navira-fracturing.pob.txt",
+      "selectedContextUniqueNamesAtCatalogSnapshot": [
+        "Evergrasping Ring",
+        "For Utopia",
+        "From Nothing",
+        "Lavianga's Spirits",
+        "Nascent Hope"
+      ]
+    },
+    {
+      "id": "legacy-2026-12-08--04-oracle-grim-pillars",
+      "collection": "0.5.5-forbidden-rites",
+      "character": "ArkkFR",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Druid",
+      "ascendancyAtCatalogSnapshot": "Oracle",
+      "mainSkillAtCatalogSnapshot": "Grim Pillars",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/brazwv-1435/ArkkFR",
+      "catalog": "0.5.5-forbidden-rites/catalog.json",
+      "pob": "0.5.5-forbidden-rites/pob/04-oracle-grim-pillars.pob.txt",
+      "selectedContextUniqueNamesAtCatalogSnapshot": [
+        "Heart of the Well",
+        "Mageblood",
+        "Rite of Passage",
+        "Runeseeker's Call",
+        "The Adorned",
+        "Uhtred's Chalice",
+        "Voices"
+      ]
+    },
+    {
+      "id": "legacy-2026-12-08--05-infernalist-ailment-comet",
+      "collection": "0.5.5-forbidden-rites",
+      "character": "人魚貳",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Witch",
+      "ascendancyAtCatalogSnapshot": "Infernalist",
+      "mainSkillAtCatalogSnapshot": "Comet",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/LEVEY-3488/%E4%BA%BA%E9%AD%9A%E8%B2%B3",
+      "catalog": "0.5.5-forbidden-rites/catalog.json",
+      "pob": "0.5.5-forbidden-rites/pob/05-infernalist-ailment-comet.pob.txt",
+      "selectedContextUniqueNamesAtCatalogSnapshot": [
+        "Alpha's Howl",
+        "Controlled Metamorphosis",
+        "From Nothing",
+        "Headhunter",
+        "Heart of the Well",
+        "Kalandra's Touch",
+        "Megalomaniac",
+        "Prism of Belief",
+        "Rite of Passage",
+        "Runeseeker's Call",
+        "Svalinn",
+        "The Brass Dome",
+        "Uhtred's Chalice",
+        "Voices"
+      ]
+    },
+    {
+      "id": "legacy-2026-12-08--06-deadeye-ice-shot",
+      "collection": "0.5.5-forbidden-rites",
+      "character": "Asleeem",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Ranger",
+      "ascendancyAtCatalogSnapshot": "Deadeye",
+      "mainSkillAtCatalogSnapshot": "Ice Shot",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/godlygoose101-4007/Asleeem",
+      "catalog": "0.5.5-forbidden-rites/catalog.json",
+      "pob": "0.5.5-forbidden-rites/pob/06-deadeye-ice-shot.pob.txt",
+      "selectedContextUniqueNamesAtCatalogSnapshot": [
+        "Against the Darkness",
+        "Cadiro's Gambit",
+        "Headhunter",
+        "Heart of the Well",
+        "Nascent Hope",
+        "Rite of Passage",
+        "The Fall of the Axe",
+        "Voices"
+      ]
+    },
+    {
+      "id": "forbiddenrites--ead20303cb0a",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "Druid_seis",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Druid",
+      "ascendancyAtLastCapture": "Shaman",
+      "mainSkillAtLastCapture": "Spark",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/soundigital-0919/Druid_seis#i=0&search=class%3DShaman%26min-ehp%3D100000%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--ead20303cb0a.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--ead20303cb0a:day-3",
+        "forbiddenrites--ead20303cb0a:day-5",
+        "forbiddenrites--ead20303cb0a:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "From Nothing",
+        "Kalandra's Touch",
+        "Mageblood",
+        "Morior Invictus",
+        "Prism of Belief",
+        "Rathpith Globe",
+        "Rite of Passage",
+        "Runeseeker's Call",
+        "The Adorned",
+        "Voices"
+      ]
+    },
+    {
+      "id": "forbiddenrites--809e855b580c",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "FR_DontBurnMePls",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Witch",
+      "ascendancyAtLastCapture": "Lich",
+      "mainSkillAtLastCapture": "Profane Ritual",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/TeriAllie-4452/FR_DontBurnMePls?timemachine=week-10#i=4&search=class%3DLich%26timemachine%3Dweek-1%26sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--809e855b580c.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--809e855b580c:day-4",
+        "forbiddenrites--809e855b580c:week-1",
+        "forbiddenrites--809e855b580c:week-10"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Beira's Anguish",
+        "From Nothing",
+        "Morior Invictus",
+        "Sanguis Heroum"
+      ]
+    },
+    {
+      "id": "forbiddenrites--79734f7b2e31",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "LayLuongssf",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Huntress",
+      "ascendancyAtLastCapture": "Amazon",
+      "mainSkillAtLastCapture": "Lightning Spear",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/layluong-0892/LayLuongssf#i=0&search=class%3DAmazon%26min-ehp%3D100000%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--79734f7b2e31.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--79734f7b2e31:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Controlled Metamorphosis",
+        "Heart of the Well",
+        "Horror's Flight",
+        "Kalandra's Touch",
+        "Loreweave",
+        "Mageblood",
+        "Olroth's Resolve",
+        "Rite of Passage",
+        "Sacred Flame",
+        "The Fall of the Axe",
+        "Uhtred's Chalice"
+      ]
+    },
+    {
+      "id": "forbiddenrites--a5007534c52c",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "LeBriser",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Warrior",
+      "ascendancyAtLastCapture": "Titan",
+      "mainSkillAtLastCapture": "Earthshatter",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/jayx33-1303/LeBriser#i=0&search=class%3DTitan%26sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--a5007534c52c.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--a5007534c52c:week-7",
+        "forbiddenrites--a5007534c52c:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Chernobog's Pillar",
+        "Constricting Command",
+        "Flesh Crucible",
+        "For Utopia",
+        "From Nothing",
+        "Heart of the Well",
+        "Heroic Tragedy",
+        "Kalandra's Touch",
+        "Lavianga's Spirits",
+        "Mageblood",
+        "Megalomaniac",
+        "Morior Invictus",
+        "Nascent Hope",
+        "Sadist's Mercy"
+      ]
+    },
+    {
+      "id": "forbiddenrites--b9f75c91591e",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "Lichwryt",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Witch",
+      "ascendancyAtLastCapture": "Blood Mage",
+      "mainSkillAtLastCapture": "Dark Consequences",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/DNA1122333-2133/Lichwryt#i=3&search=class%3DBlood%2BMage%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--b9f75c91591e.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--b9f75c91591e:hour-3",
+        "forbiddenrites--b9f75c91591e:hour-12",
+        "forbiddenrites--b9f75c91591e:day-1",
+        "forbiddenrites--b9f75c91591e:week-1",
+        "forbiddenrites--b9f75c91591e:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Alpha's Howl",
+        "Liminal Coil",
+        "Split Personality",
+        "Threaded Light",
+        "Uhtred's Chalice"
+      ]
+    },
+    {
+      "id": "forbiddenrites--f70a587ac309",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "Perfecta_EST",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Warrior",
+      "ascendancyAtLastCapture": "Warbringer",
+      "mainSkillAtLastCapture": "Leap Slam",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/Gwydionnn-2770/Perfecta_EST?timemachine=week-5#i=0&search=class%3DWarbringer%26timemachine%3Dweek-1%26sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--f70a587ac309.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--f70a587ac309:day-3",
+        "forbiddenrites--f70a587ac309:week-1",
+        "forbiddenrites--f70a587ac309:week-5"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Chernobog's Pillar",
+        "Controlled Metamorphosis",
+        "For Utopia",
+        "Megalomaniac",
+        "Perfidy",
+        "Sadist's Mercy",
+        "Sine Aequo",
+        "The Fall of the Axe",
+        "Xoph's Blood"
+      ]
+    },
+    {
+      "id": "forbiddenrites--3fed6e359b55",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "RRYTVVP",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Sorceress",
+      "ascendancyAtLastCapture": "Stormweaver",
+      "mainSkillAtLastCapture": "Skyfall",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/Rrytap-2601/RRYTVVP#i=7&search=class%3DStormweaver%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--3fed6e359b55.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--3fed6e359b55:hour-3",
+        "forbiddenrites--3fed6e359b55:week-1",
+        "forbiddenrites--3fed6e359b55:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "From Nothing",
+        "Kalandra's Touch",
+        "Lavianga's Spirits",
+        "Mageblood",
+        "Nascent Hope",
+        "Rathpith Globe",
+        "Rite of Passage",
+        "Runeseeker's Call",
+        "The Adorned",
+        "Voices"
+      ]
+    },
+    {
+      "id": "forbiddenrites--c080ae6fbefe",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "TimmortalTen",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Mercenary",
+      "ascendancyAtLastCapture": "Gemling Legionnaire",
+      "mainSkillAtLastCapture": "Twister",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/Timmortal-2396/TimmortalTen#i=5&search=class%3DGemling%2BLegionnaire%26skills%3DTwister",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--c080ae6fbefe.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--c080ae6fbefe:hour-18",
+        "forbiddenrites--c080ae6fbefe:day-1",
+        "forbiddenrites--c080ae6fbefe:week-1",
+        "forbiddenrites--c080ae6fbefe:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Beira's Anguish",
+        "From Nothing",
+        "Heart of the Well",
+        "Lavianga's Spirits",
+        "Mageblood",
+        "Megalomaniac",
+        "Morior Invictus",
+        "Nascent Hope",
+        "Olroth's Resolve",
+        "Rite of Passage",
+        "Sacred Flame",
+        "The Adorned",
+        "The Taming",
+        "Voices"
+      ]
+    },
+    {
+      "id": "forbiddenrites--afb29a3fcf5c",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "YugeMonke",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Huntress",
+      "ascendancyAtLastCapture": "Spirit Walker",
+      "mainSkillAtLastCapture": "Companion: Zekoa, the Headcrusher",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/Explorer-0354/YugeMonke#i=2&search=class%3DSpirit%2BWalker%26min-ehp%3D100000%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--afb29a3fcf5c.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--afb29a3fcf5c:week-7",
+        "forbiddenrites--afb29a3fcf5c:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Arakaali's Gift",
+        "Chober Chaber",
+        "Eshtera's Path",
+        "Prism of Belief",
+        "Rite of Passage",
+        "Sanguis Heroum",
+        "Sylvan's Effigy",
+        "The Adorned",
+        "Uhtred's Chalice",
+        "Voices"
+      ]
+    },
+    {
+      "id": "forbiddenrites--04f880318383",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "lullabyTurnBackTime",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Sorceress",
+      "ascendancyAtLastCapture": "Chronomancer",
+      "mainSkillAtLastCapture": "Comet",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/fishoppa-1492/lullabyTurnBackTime#i=1&search=class%3DChronomancer%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--04f880318383.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--04f880318383:hour-6",
+        "forbiddenrites--04f880318383:hour-12",
+        "forbiddenrites--04f880318383:day-1",
+        "forbiddenrites--04f880318383:week-1",
+        "forbiddenrites--04f880318383:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Arakaali's Gift",
+        "From Nothing",
+        "Headhunter",
+        "Heart of the Well",
+        "Kalandra's Touch",
+        "Megalomaniac",
+        "Prism of Belief",
+        "Rite of Passage",
+        "Sanguis Heroum",
+        "Temporalis",
+        "Uhtred's Chalice",
+        "Voices"
+      ]
+    },
+    {
+      "id": "forbiddenrites--206dba97f0f3",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "期待那就对了",
+      "league": "Forbidden Rites",
+      "mode": "SC trade",
+      "baseClass": "Huntress",
+      "ascendancyAtLastCapture": "Ritualist",
+      "mainSkillAtLastCapture": "Twister",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/lixxyang-7708/%E6%9C%9F%E5%BE%85%E9%82%A3%E5%B0%B1%E5%AF%B9%E4%BA%86#i=0&search=class%3DRitualist%26min-ehp%3D100000%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenrites--206dba97f0f3.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenrites--206dba97f0f3:week-11",
+        "forbiddenrites--206dba97f0f3:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "From Nothing",
+        "Heart of the Well",
+        "Kalandra's Touch",
+        "Lavianga's Spirits",
+        "Mageblood",
+        "Megalomaniac",
+        "Morior Invictus",
+        "Rite of Passage",
+        "Sacred Flame",
+        "Tangletongue",
+        "The Adorned",
+        "The Fall of the Axe",
+        "The Taming",
+        "Voices"
+      ]
+    },
+    {
+      "id": "forbiddenriteshc--b91bb641e73c",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "aLilGupee",
+      "league": "Forbidden Rites",
+      "mode": "HC trade",
+      "baseClass": "Mercenary",
+      "ascendancyAtLastCapture": "Witchhunter",
+      "mainSkillAtLastCapture": "Twister",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenriteshc/character/YeOldeBara-1649/aLilGupee#i=0&search=timemachine%3Dhour-3%26sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenriteshc--b91bb641e73c.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenriteshc--b91bb641e73c:hour-3",
+        "forbiddenriteshc--b91bb641e73c:hour-6",
+        "forbiddenriteshc--b91bb641e73c:hour-12",
+        "forbiddenriteshc--b91bb641e73c:day-1",
+        "forbiddenriteshc--b91bb641e73c:week-1",
+        "forbiddenriteshc--b91bb641e73c:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Berek's Pass",
+        "Valako's Roar"
+      ]
+    },
+    {
+      "id": "forbiddenriteshc--1ee8f13b782b",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "ctx_SpiritualOverflow",
+      "league": "Forbidden Rites",
+      "mode": "HC trade",
+      "baseClass": "Sorceress",
+      "ascendancyAtLastCapture": "Disciple of Varashta",
+      "mainSkillAtLastCapture": "Ruzhan's Brand",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenriteshc/character/cestarix-1846/ctx_SpiritualOverflow#i=2&search=timemachine%3Dhour-3%26sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenriteshc--1ee8f13b782b.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenriteshc--1ee8f13b782b:hour-3",
+        "forbiddenriteshc--1ee8f13b782b:hour-6",
+        "forbiddenriteshc--1ee8f13b782b:hour-12",
+        "forbiddenriteshc--1ee8f13b782b:day-1",
+        "forbiddenriteshc--1ee8f13b782b:week-1",
+        "forbiddenriteshc--1ee8f13b782b:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Evergrasping Ring"
+      ]
+    },
+    {
+      "id": "forbiddenriteshcssf--05ee397ed4d7",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "Angormus_Swords",
+      "league": "Forbidden Rites",
+      "mode": "HC SSF",
+      "baseClass": "Warrior",
+      "ascendancyAtLastCapture": "Smith of Kitava",
+      "mainSkillAtLastCapture": "Shield Wall",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenriteshcssf/character/Angormus-4067/Angormus_Swords#i=0&search=timemachine%3Dhour-3%26sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenriteshcssf--05ee397ed4d7.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenriteshcssf--05ee397ed4d7:hour-3",
+        "forbiddenriteshcssf--05ee397ed4d7:hour-6",
+        "forbiddenriteshcssf--05ee397ed4d7:hour-12",
+        "forbiddenriteshcssf--05ee397ed4d7:day-1",
+        "forbiddenriteshcssf--05ee397ed4d7:week-1",
+        "forbiddenriteshcssf--05ee397ed4d7:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Ngamahu's Chosen"
+      ]
+    },
+    {
+      "id": "forbiddenriteshcssf--aedc532a3346",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "Piioonethreenine",
+      "league": "Forbidden Rites",
+      "mode": "HC SSF",
+      "baseClass": "Sorceress",
+      "ascendancyAtLastCapture": "Chronomancer",
+      "mainSkillAtLastCapture": "Arc",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenriteshcssf/character/pikmento-2834/Piioonethreenine?timemachine=week-5#i=5&search=timemachine%3Dhour-3%26sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenriteshcssf--aedc532a3346.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenriteshcssf--aedc532a3346:hour-3",
+        "forbiddenriteshcssf--aedc532a3346:hour-6",
+        "forbiddenriteshcssf--aedc532a3346:hour-12",
+        "forbiddenriteshcssf--aedc532a3346:day-1",
+        "forbiddenriteshcssf--aedc532a3346:week-1",
+        "forbiddenriteshcssf--aedc532a3346:week-5"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": []
+    },
+    {
+      "id": "forbiddenritesssf--43c1055c6a7f",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "Atlas_BaneofSSF",
+      "league": "Forbidden Rites",
+      "mode": "SSF",
+      "baseClass": "Mercenary",
+      "ascendancyAtLastCapture": "Witchhunter",
+      "mainSkillAtLastCapture": "Oil Barrage",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenritesssf/character/Atlas2346-3844/Atlas_BaneofSSF#i=1&search=class%3DWitchhunter%26timemachine%3Dweek-1%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenritesssf--43c1055c6a7f.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenritesssf--43c1055c6a7f:hour-12",
+        "forbiddenritesssf--43c1055c6a7f:day-1",
+        "forbiddenritesssf--43c1055c6a7f:week-1",
+        "forbiddenritesssf--43c1055c6a7f:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Andvarius",
+        "Lavianga's Spirits",
+        "Prism of Belief",
+        "Sanguis Heroum",
+        "Valako's Roar"
+      ]
+    },
+    {
+      "id": "forbiddenritesssf--2a3b1efdcf15",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "FatbellyWWW",
+      "league": "Forbidden Rites",
+      "mode": "SSF",
+      "baseClass": "Monk",
+      "ascendancyAtLastCapture": "Invoker",
+      "mainSkillAtLastCapture": "Ice Strike",
+      "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenritesssf/character/Fatbelly-2936/FatbellyWWW#i=1&search=class%3DInvoker%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/forbiddenritesssf--2a3b1efdcf15.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "forbiddenritesssf--2a3b1efdcf15:hour-6",
+        "forbiddenritesssf--2a3b1efdcf15:hour-12",
+        "forbiddenritesssf--2a3b1efdcf15:day-1",
+        "forbiddenritesssf--2a3b1efdcf15:week-1",
+        "forbiddenritesssf--2a3b1efdcf15:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "For Utopia",
+        "Forgotten Warden",
+        "Mageblood",
+        "Nascent Hope",
+        "Yoke of Suffering"
+      ]
+    },
+    {
+      "id": "runesofaldur--1d892c5a82c7",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "BirDoT",
+      "league": "Runes of Aldur",
+      "mode": "SC trade",
+      "baseClass": "Monk",
+      "ascendancyAtLastCapture": "Acolyte of Chayula",
+      "mainSkillAtLastCapture": "Poisonburst Arrow",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldur/character/notarealpigeon-6571/BirDoT#i=1&search=class%3DAcolyte%2Bof%2BChayula%26min-ehp%3D100000%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/runesofaldur--1d892c5a82c7.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "runesofaldur--1d892c5a82c7:week-18",
+        "runesofaldur--1d892c5a82c7:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Beira's Anguish",
+        "Heart of the Well",
+        "Kalandra's Touch",
+        "Lavianga's Spirits",
+        "Mageblood",
+        "Megalomaniac",
+        "Morior Invictus",
+        "Nascent Hope",
+        "Rite of Passage"
+      ]
+    },
+    {
+      "id": "runesofaldur--ddedc507b09e",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "OngGiaMercenary",
+      "league": "Runes of Aldur",
+      "mode": "SC trade",
+      "baseClass": "Mercenary",
+      "ascendancyAtLastCapture": "Tactician",
+      "mainSkillAtLastCapture": "Supporting Fire",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldur/character/OngGiaChanTrau-2868/OngGiaMercenary#i=0&search=class%3DTactician%26min-ehp%3D100000%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/runesofaldur--ddedc507b09e.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "runesofaldur--ddedc507b09e:week-1",
+        "runesofaldur--ddedc507b09e:week-3",
+        "runesofaldur--ddedc507b09e:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Kalandra's Touch",
+        "Lavianga's Spirits",
+        "Mageblood",
+        "Megalomaniac",
+        "Morior Invictus",
+        "Rite of Passage",
+        "Voices"
+      ]
+    },
+    {
+      "id": "runesofaldur--bb7b3c24cf47",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "Xebbbbbbb",
+      "league": "Runes of Aldur",
+      "mode": "SC trade",
+      "baseClass": "Ranger",
+      "ascendancyAtLastCapture": "Pathfinder",
+      "mainSkillAtLastCapture": "Ice Shot",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb#i=0&search=class%3DPathfinder%26min-ehp%3D100000%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/runesofaldur--bb7b3c24cf47.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "runesofaldur--bb7b3c24cf47:day-6",
+        "runesofaldur--bb7b3c24cf47:week-1",
+        "runesofaldur--bb7b3c24cf47:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Against the Darkness",
+        "Beira's Anguish",
+        "From Nothing",
+        "Heart of the Well",
+        "Kalandra's Touch",
+        "Lavianga's Spirits",
+        "Mageblood",
+        "Megalomaniac",
+        "Morior Invictus",
+        "Nascent Hope",
+        "Olroth's Resolve",
+        "Prism of Belief",
+        "Rite of Passage",
+        "Voices"
+      ]
+    },
+    {
+      "id": "runesofaldurhc--a1fbf255c45d",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "ElliShouts",
+      "league": "Runes of Aldur",
+      "mode": "HC trade",
+      "baseClass": "Mercenary",
+      "ascendancyAtLastCapture": "Gemling Legionnaire",
+      "mainSkillAtLastCapture": "Azmerian Wolf",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurhc/character/Spectralhorror-1903/ElliShouts#i=0&search=sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/runesofaldurhc--a1fbf255c45d.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "runesofaldurhc--a1fbf255c45d:week-5",
+        "runesofaldurhc--a1fbf255c45d:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Arakaali's Gift",
+        "Beira's Anguish",
+        "Forgotten Warden",
+        "Kalandra's Touch",
+        "Lavianga's Spirits",
+        "Prism of Belief",
+        "Sanguis Heroum",
+        "Sylvan's Effigy"
+      ]
+    },
+    {
+      "id": "runesofaldurhc--e3081cdbadad",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "LeftCuppppppppppppppppp",
+      "league": "Runes of Aldur",
+      "mode": "HC trade",
+      "baseClass": "Huntress",
+      "ascendancyAtLastCapture": "Spirit Walker",
+      "mainSkillAtLastCapture": "Azmerian Wolf",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurhc/character/LeftCup-3646/LeftCuppppppppppppppppp#i=8&search=sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/runesofaldurhc--e3081cdbadad.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "runesofaldurhc--e3081cdbadad:week-6",
+        "runesofaldurhc--e3081cdbadad:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Forgotten Warden",
+        "Kalandra's Touch",
+        "Opportunity",
+        "Split Personality",
+        "Sylvan's Effigy"
+      ]
+    },
+    {
+      "id": "runesofaldurhcssf--d2036c107e24",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "gssvdbbabbava",
+      "league": "Runes of Aldur",
+      "mode": "HC SSF",
+      "baseClass": "Mercenary",
+      "ascendancyAtLastCapture": "Witchhunter",
+      "mainSkillAtLastCapture": "Shield Wall",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurhcssf/character/honneybunny-2222/gssvdbbabbava#i=9&search=sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/runesofaldurhcssf--d2036c107e24.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "runesofaldurhcssf--d2036c107e24:week-4",
+        "runesofaldurhcssf--d2036c107e24:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Decree of Acuity",
+        "From Nothing",
+        "Heart of the Well",
+        "Valako's Roar"
+      ]
+    },
+    {
+      "id": "runesofaldurhcssf--8d680cbf7d08",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "tontoroi",
+      "league": "Runes of Aldur",
+      "mode": "HC SSF",
+      "baseClass": "Monk",
+      "ascendancyAtLastCapture": "Martial Artist",
+      "mainSkillAtLastCapture": "Devour",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurhcssf/character/Ppara-6609/tontoroi#i=24&search=sort%3Dehp",
+      "card": "collections/2026-12-11-league-closeout/cards/runesofaldurhcssf--8d680cbf7d08.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "runesofaldurhcssf--8d680cbf7d08:week-2",
+        "runesofaldurhcssf--8d680cbf7d08:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Blood of the Warrior",
+        "Grip of Kulemak",
+        "Heart of the Well",
+        "Mageblood",
+        "Rite of Passage",
+        "The Fall of the Axe"
+      ]
+    },
+    {
+      "id": "runesofaldurssf--b8f731202755",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "Benkddbssf",
+      "league": "Runes of Aldur",
+      "mode": "SSF",
+      "baseClass": "Witch",
+      "ascendancyAtLastCapture": "Infernalist",
+      "mainSkillAtLastCapture": "Arc",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurssf/character/watafak301-5413/Benkddbssf#i=0&search=class%3DInfernalist%26timemachine%3Dweek-1%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/runesofaldurssf--b8f731202755.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "runesofaldurssf--b8f731202755:week-1",
+        "runesofaldurssf--b8f731202755:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Blood of the Warrior",
+        "Heart of the Well",
+        "Rite of Passage",
+        "Sacred Flame",
+        "Sacrosanctum",
+        "The Fall of the Axe"
+      ]
+    },
+    {
+      "id": "runesofaldurssf--9bbd3381b735",
+      "collection": "collections/2026-12-11-league-closeout",
+      "character": "Sheriff_Slams_Aldurably",
+      "league": "Runes of Aldur",
+      "mode": "SSF",
+      "baseClass": "Warrior",
+      "ascendancyAtLastCapture": "Titan",
+      "mainSkillAtLastCapture": "Sunder",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurssf/character/StarSheriff1511-3675/Sheriff_Slams_Aldurably#i=0&search=class%3DTitan%26timemachine%3Dweek-1%26sort%3Ddps",
+      "card": "collections/2026-12-11-league-closeout/cards/runesofaldurssf--9bbd3381b735.md",
+      "catalog": "collections/2026-12-11-league-closeout/catalog.json",
+      "snapshotIds": [
+        "runesofaldurssf--9bbd3381b735:day-1",
+        "runesofaldurssf--9bbd3381b735:week-1",
+        "runesofaldurssf--9bbd3381b735:latest"
+      ],
+      "selectedContextUniqueNamesAtLastCapture": [
+        "Astramentis",
+        "For Utopia",
+        "Heart of the Well",
+        "Rite of Passage",
+        "The Black Cat"
+      ]
+    }
+  ],
+  "qualification": "Source library. All files offline-decodable; no native numerical qualification claimed by this collection.",
+  "uniqueInSelectedContextByLineage": {
+    "Against the Darkness": [
+      "legacy-2026-12-08--06-deadeye-ice-shot",
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Alpha's Howl": [
+      "forbiddenrites--b9f75c91591e",
+      "legacy-2026-12-08--05-infernalist-ailment-comet"
+    ],
+    "Andvarius": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Arakaali's Gift": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--afb29a3fcf5c",
+      "legacy-2026-12-08--04-oracle-grim-pillars",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Astramentis": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Atziri's Splendour": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Beacon of Azis": [
+      "forbiddenrites--c080ae6fbefe",
+      "legacy-2026-12-08--01-gemling-twister"
+    ],
+    "Beira's Anguish": [
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--b9f75c91591e",
+      "forbiddenrites--c080ae6fbefe",
+      "legacy-2026-12-08--01-gemling-twister",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Berek's Pass": [
+      "forbiddenriteshc--b91bb641e73c"
+    ],
+    "Blood of the Warrior": [
+      "legacy-2026-12-08--04-oracle-grim-pillars",
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Bushwhack": [
+      "forbiddenriteshc--b91bb641e73c"
+    ],
+    "Cadiro's Gambit": [
+      "legacy-2026-12-08--06-deadeye-ice-shot"
+    ],
+    "Call of the Brotherhood": [
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Chernobog's Pillar": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Chober Chaber": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Constricting Command": [
+      "forbiddenrites--a5007534c52c"
+    ],
+    "Controlled Metamorphosis": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--f70a587ac309",
+      "legacy-2026-12-08--05-infernalist-ailment-comet"
+    ],
+    "Corpsewade": [
+      "legacy-2026-12-08--01-gemling-twister"
+    ],
+    "Darkness Enthroned": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Decree of Acuity": [
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Doedre's Tenure": [
+      "forbiddenrites--04f880318383"
+    ],
+    "Empire's Grasp": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Eshtera's Path": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Evergrasping Ring": [
+      "forbiddenriteshc--1ee8f13b782b",
+      "legacy-2026-12-08--03-varashta-navira-fracturing"
+    ],
+    "Flesh Crucible": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--a5007534c52c"
+    ],
+    "Font of Power": [
+      "legacy-2026-12-08--01-gemling-twister"
+    ],
+    "For Utopia": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--f70a587ac309",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "legacy-2026-12-08--03-varashta-navira-fracturing",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Forgotten Warden": [
+      "forbiddenritesssf--2a3b1efdcf15",
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "From Nothing": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "forbiddenrites--f70a587ac309",
+      "legacy-2026-12-08--03-varashta-navira-fracturing",
+      "legacy-2026-12-08--05-infernalist-ailment-comet",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Ghostwrithe": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Grip of Kulemak": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Guiding Palm of the Eye": [
+      "forbiddenrites--c080ae6fbefe",
+      "legacy-2026-12-08--01-gemling-twister"
+    ],
+    "Headhunter": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "legacy-2026-12-08--01-gemling-twister",
+      "legacy-2026-12-08--05-infernalist-ailment-comet",
+      "legacy-2026-12-08--06-deadeye-ice-shot"
+    ],
+    "Heart of the Well": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--c080ae6fbefe",
+      "legacy-2026-12-08--01-gemling-twister",
+      "legacy-2026-12-08--02-martial-artist-flicker-strike",
+      "legacy-2026-12-08--04-oracle-grim-pillars",
+      "legacy-2026-12-08--05-infernalist-ailment-comet",
+      "legacy-2026-12-08--06-deadeye-ice-shot",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurhcssf--d2036c107e24",
+      "runesofaldurssf--9bbd3381b735",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Heroic Tragedy": [
+      "forbiddenrites--a5007534c52c"
+    ],
+    "Horns of Bynden": [
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Horror's Flight": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Idle Hands": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Ingenuity": [
+      "forbiddenrites--3fed6e359b55",
+      "legacy-2026-12-08--04-oracle-grim-pillars"
+    ],
+    "Kalandra's Touch": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--ead20303cb0a",
+      "legacy-2026-12-08--02-martial-artist-flicker-strike",
+      "legacy-2026-12-08--05-infernalist-ailment-comet",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Lavianga's Spirits": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenritesssf--43c1055c6a7f",
+      "legacy-2026-12-08--01-gemling-twister",
+      "legacy-2026-12-08--03-varashta-navira-fracturing",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Liminal Coil": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Lochtonial Caress": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Loreweave": [
+      "forbiddenrites--79734f7b2e31"
+    ],
+    "Mageblood": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "legacy-2026-12-08--02-martial-artist-flicker-strike",
+      "legacy-2026-12-08--04-oracle-grim-pillars",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Maligaro's Virtuosity": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Megalomaniac": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--f70a587ac309",
+      "legacy-2026-12-08--05-infernalist-ailment-comet",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Meginord's Girdle": [
+      "forbiddenrites--f70a587ac309",
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Midnight Braid": [
+      "forbiddenriteshc--b91bb641e73c",
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Morior Invictus": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Nascent Hope": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "legacy-2026-12-08--02-martial-artist-flicker-strike",
+      "legacy-2026-12-08--03-varashta-navira-fracturing",
+      "legacy-2026-12-08--04-oracle-grim-pillars",
+      "legacy-2026-12-08--06-deadeye-ice-shot",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Ngamahu's Chosen": [
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Nightscale": [
+      "legacy-2026-12-08--04-oracle-grim-pillars"
+    ],
+    "Olroth's Resolve": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--c080ae6fbefe",
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Opportunity": [
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Painter's Servant": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Perfidy": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Prism of Belief": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--b9f75c91591e",
+      "forbiddenrites--ead20303cb0a",
+      "forbiddenritesssf--43c1055c6a7f",
+      "legacy-2026-12-08--05-infernalist-ailment-comet",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Rathpith Globe": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Rite of Passage": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "legacy-2026-12-08--01-gemling-twister",
+      "legacy-2026-12-08--02-martial-artist-flicker-strike",
+      "legacy-2026-12-08--04-oracle-grim-pillars",
+      "legacy-2026-12-08--05-infernalist-ailment-comet",
+      "legacy-2026-12-08--06-deadeye-ice-shot",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurssf--9bbd3381b735",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Rondel of Fragility": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Runeseeker's Call": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a",
+      "legacy-2026-12-08--04-oracle-grim-pillars",
+      "legacy-2026-12-08--05-infernalist-ailment-comet"
+    ],
+    "Sacred Flame": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--c080ae6fbefe",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Sacrosanctum": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Sadist's Mercy": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Sanguis Heroum": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--f70a587ac309",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Sine Aequo": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Split Personality": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--b9f75c91591e",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Surefooted Sigil": [
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Svalinn": [
+      "legacy-2026-12-08--05-infernalist-ailment-comet"
+    ],
+    "Sylvan's Effigy": [
+      "forbiddenrites--afb29a3fcf5c",
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Tangletongue": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--c080ae6fbefe",
+      "legacy-2026-12-08--01-gemling-twister"
+    ],
+    "Temporalis": [
+      "forbiddenrites--04f880318383"
+    ],
+    "The Adorned": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "legacy-2026-12-08--04-oracle-grim-pillars"
+    ],
+    "The Black Cat": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "The Brass Dome": [
+      "forbiddenrites--f70a587ac309",
+      "legacy-2026-12-08--05-infernalist-ailment-comet"
+    ],
+    "The Fall of the Axe": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--f70a587ac309",
+      "legacy-2026-12-08--01-gemling-twister",
+      "legacy-2026-12-08--02-martial-artist-flicker-strike",
+      "legacy-2026-12-08--06-deadeye-ice-shot",
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "The Ordained": [
+      "forbiddenrites--c080ae6fbefe",
+      "legacy-2026-12-08--01-gemling-twister"
+    ],
+    "The Prisoner's Manacles": [
+      "legacy-2026-12-08--05-infernalist-ailment-comet"
+    ],
+    "The Taming": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--c080ae6fbefe",
+      "legacy-2026-12-08--01-gemling-twister"
+    ],
+    "Thief's Torment": [
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Threaded Light": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Trenchtimbre": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Tyranny's Grip": [
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Uhtred's Chalice": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--b9f75c91591e",
+      "legacy-2026-12-08--04-oracle-grim-pillars",
+      "legacy-2026-12-08--05-infernalist-ailment-comet"
+    ],
+    "Valako's Roar": [
+      "forbiddenriteshc--1ee8f13b782b",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--43c1055c6a7f",
+      "legacy-2026-12-08--01-gemling-twister",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Voices": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "legacy-2026-12-08--04-oracle-grim-pillars",
+      "legacy-2026-12-08--05-infernalist-ailment-comet",
+      "legacy-2026-12-08--06-deadeye-ice-shot",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Wake of Destruction": [
+      "forbiddenrites--c080ae6fbefe",
+      "legacy-2026-12-08--01-gemling-twister"
+    ],
+    "Wanderlust": [
+      "forbiddenrites--04f880318383",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Waveshaper": [
+      "legacy-2026-12-08--05-infernalist-ailment-comet"
+    ],
+    "Widowhail": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Window to Paradise": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Xoph's Blood": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Yoke of Suffering": [
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "legacy-2026-12-08--01-gemling-twister"
+    ]
+  }
+}

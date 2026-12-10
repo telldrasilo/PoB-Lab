@@ -1,0 +1,166 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/Gwydionnn-2770/Perfecta_EST?timemachine=week-1#i=0&search=class%3DWarbringer%26timemachine%3Dweek-1%26sort%3Dehp",
+  "capturedAt": "2026-12-10T21:56:22.496Z",
+  "stage": "week-1",
+  "character": "Perfecta_EST",
+  "ascendancy": "Warbringer",
+  "selection": {
+    "axis": "DEFENCE_EXTREME_WITHIN_CLASS",
+    "sourceDpsDisplay": "31k",
+    "sourceEhpDisplay": "66k",
+    "skill": "Leap Slam",
+    "sourceStage": "week-1",
+    "rationale": "First row in first-week Warbringer EHP-desc list; modest displayed skill DPS and an actual early league snapshot. EHP is not maximum hit; no inferred player intent."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Warbringer&timemachine=week-1&sort=ehp",
+  "stages": [
+    {
+      "disabled": true,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": true,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": true,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": true,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": true,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": true,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": true,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": true,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": true,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": true,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - Perfecta_EST - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenrites/character/Gwydionnn-2770/Perfecta_EST?timemachine=week-1#i=0&search=class%3DWarbringer%26timemachine%3Dweek-1%26sort%3Dehp\".\n1 AXWebArea Builds - Perfecta_EST - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/Gwydionnn-2770/Perfecta_EST\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t29 link POE 2\n\t\t\t30 text POE 2\n\t\t10 link discord.gg/7qSRyKdyre\n\t\t11 link poe.ninja/support\n\t\t12 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t13 text Language\n\t\t\t14 text : \n\t\t\t15 text English\n\t\t16 link Description: Log in, Value: poe.ninja/account\n\t31 container\n\t\t32 container secondary\n\t\t\t33 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenrites\n\t\t\t34 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t35 container\n\t\t\t\t36 text Time machine\n\t\t\t\t37 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Week 1, Secondary Actions: Expand\n\t\t\t\t\t38 menu\n\t\t\t\t\t\t39 (disabled) Latest snapshot\n\t\t\t\t\t\t40 (disabled) Week 13\n\t\t\t\t\t\t41 (disabled) Week 12\n\t\t\t\t\t\t42 (disabled) Week 11\n\t\t\t\t\t\t43 (disabled) Week 10\n\t\t\t\t\t\t44 (disabled) Week 9\n\t\t\t\t\t\t45 (disabled) Week 8\n\t\t\t\t\t\t46 (disabled) Week 7\n\t\t\t\t\t\t47 (disabled) Week 6\n\t\t\t\t\t\t48 Week 5\n\t\t\t\t\t\t49 Week 4\n\t\t\t\t\t\t50 Week 3\n\t\t\t\t\t\t51 Week 2\n\t\t\t\t\t\t52 (selected) Week 1\n\t\t\t\t\t\t53 Day 6\n\t\t\t\t\t\t54 Day 5\n\t\t\t\t\t\t55 Day 4\n\t\t\t\t\t\t56 Day 3\n\t\t\t\t\t\t57 (disabled) Day 2\n\t\t\t\t\t\t58 (disabled) Day 1\n\t\t\t\t\t\t59 (disabled) Hour 18\n\t\t\t\t\t\t60 (disabled) Hour 12\n\t\t\t\t\t\t61 (disabled) Hour 6\n\t\t\t\t\t\t62 (disabled) Hour 3\n\t\t63 container\n\t\t\t64 image Warbringer\n\t\t\t65 text FORBIDDEN RITES LEAGUE\n\t\t\t66 heading Perfecta_EST, Value: 1\n\t\t\t\t67 text Perfecta_EST\n\t\t\t68 text Level 92 Warbringer\n\t\t\t69 heading PROFILE, Value: 2\n\t\t\t\t70 text PROFILE\n\t\t\t71 link Description: View Profile, Value: poe.ninja/poe2/profile/Gwydionnn-2770\n\t\t\t72 heading ACCOUNT, Value: 2\n\t\t\t\t73 text ACCOUNT\n\t\t\t74 text Gwydionnn#2770\n\t\t\t75 button Copy to clipboard\n\t\t\t76 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t77 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t79 link pob2://poeninja/overview/code\n\t\t\t80 button Export Build Planner file\n\t\t\t81 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenrites/character/Gwydionnn-2770/Perfecta_EST, ID: equipment\n\t\t\t82 text I\n\t\t\t83 text II\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 container (opacity: 0)\n\t\t\t\t87 button (opacity: 0) Search on Trade\n\t\t\t\t88 button (opacity: 0) Copy Path of Building item code\n\t\t\t89 container (opacity: 0)\n\t\t\t\t90 button (opacity: 0) Search on Trade\n\t\t\t\t91 button (opacity: 0) Copy Path of Building item code\n\t\t\t92 container (opacity: 0)\n\t\t\t\t93 button (opacity: 0) Search on Trade\n\t\t\t\t94 button (opacity: 0) Copy Path of Building item code\n\t\t\t95 container\n\t\t\t\t96 container (opacity: 0)\n\t\t\t\t\t97 button (opacity: 0) Search on Trade\n\t\t\t\t\t98 button (opacity: 0) Copy Path of Building item code\n\t\t\t99 container\n\t\t\t\t100 container (opacity: 0)\n\t\t\t\t\t101 button (opacity: 0) Search on Trade\n\t\t\t\t\t102 button (opacity: 0) Copy Path of Building item code\n\t\t\t103 container\n\t\t\t\t104 container (opacity: 0)\n\t\t\t\t\t105 button (opacity: 0) Search on Trade\n\t\t\t\t\t106 button (opacity: 0) Copy Path of Building item code\n\t\t\t107 container\n\t\t\t\t108 container (opacity: 0)\n\t\t\t\t\t109 button (opacity: 0) Search on Trade\n\t\t\t\t\t110 button (opacity: 0) Copy Path of Building item code\n\t\t\t111 container\n\t\t\t\t112 container (opacity: 0)\n\t\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container (opacity: 0)\n\t\t\t\t116 button (opacity: 0) Search on Trade\n\t\t\t\t117 button (opacity: 0) Copy Path of Building item code\n\t\t\t118 container\n\t\t\t\t119 container (opacity: 0)\n\t\t\t\t\t120 button (opacity: 0) Search on Trade\n\t\t\t\t\t121 button (opacity: 0) Copy Path of Building item code\n\t\t\t122 container (opacity: 0)\n\t\t\t\t123 button (opacity: 0) Search on Trade\n\t\t\t\t124 button (opacity: 0) Copy Path of Building item code\n\t\t\t125 container (opacity: 0)\n\t\t\t\t126 button (opacity: 0) Search on Trade\n\t\t\t\t127 button (opacity: 0) Copy Path of Building item code\n\t\t\t128 container (opacity: 0)\n\t\t\t\t129 button (opacity: 0) Search on Trade\n\t\t\t\t130 button (opacity: 0) Copy Path of Building item code\n\t\t\t131 container (opacity: 0)\n\t\t\t\t132 button (opacity: 0) Search on Trade\n\t\t\t\t133 button (opacity: 0) Copy Path of Building item code\n\t\t\t134 container (opacity: 0)\n\t\t\t\t135 button (opacity: 0) Search on Trade\n\t\t\t\t136 button (opacity: 0) Copy Path of Building item code\n\t\t\t137 heading BASE JEWELS, Value: 3\n\t\t\t\t138 text BASE JEWELS\n\t\t\t139 container\n\t\t\t\t140 image Controlled Metamorphosis Diamond\n\t\t\t\t141 container (opacity: 0)\n\t\t\t\t\t142 button (opacity: 0) Search on Trade\n\t\t\t\t\t143 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t144 text Controlled Metamorphosis Diamond\n\t\t\t145 container\n\t\t\t\t146 image From Nothing Diamond\n\t\t\t\t147 container (opacity: 0)\n\t\t\t\t\t148 button (opacity: 0) Search on Trade\n\t\t\t\t\t149 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t150 text From Nothing Diamond\n\t\t\t151 container\n\t\t\t\t152 image Megalomaniac Diamond\n\t\t\t\t153 container (opacity: 0)\n\t\t\t\t\t154 button (opacity: 0) Search on Trade\n\t\t\t\t\t155 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t156 text Megalomaniac Diamond\n\t\t\t157 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenrites/character/Gwydionnn-2770/Perfecta_EST, ID: stats\n\t\t\t158 heading CHARACTER, Value: 3\n\t\t\t\t159 text CHARACTER\n\t\t\t160 definition list\n\t\t\t\t161 container Attributes\n\t\t\t\t\t162 text Attributes\n\t\t\t\t163 container\n\t\t\t\t\t164 text 173  /  59  /  34\n\t\t\t\t165 container Movement Speed\n\t\t\t\t\t166 text Movement Speed\n\t\t\t\t167 text 120%\n\t\t\t\t168 container Charges\n\t\t\t\t\t169 text Charges\n\t\t\t\t170 container\n\t\t\t\t\t171 text 3  /  3  /  3\n\t\t\t172 heading DEFENSIVE, Value: 3\n\t\t\t\t173 text DEFENSIVE\n\t\t\t174 definition list\n\t\t\t\t175 container Life\n\t\t\t\t\t176 text Life\n\t\t\t\t177 text 2,174\n\t\t\t\t178 container Energy shield\n\t\t\t\t\t179 text Energy shield\n\t\t\t\t180 text 81\n\t\t\t\t181 container Mana\n\t\t\t\t\t182 text Mana\n\t\t\t\t183 text -\n\t\t\t\t184 container Spirit\n\t\t\t\t\t185 text Spirit\n\t\t\t\t186 text 100\n\t\t\t\t187 container Armour\n\t\t\t\t\t188 text Armour\n\t\t\t\t189 text 22,254\n\t\t\t\t190 container Damage Reduction\n\t\t\t\t\t191 text Damage Reduction\n\t\t\t\t192 container\n\t\t\t\t\t193 text 84 %  /  85 %  /  85 %  /  85 %\n\t\t\t\t194 container Evasion rating\n\t\t\t\t\t195 text Evasion rating\n\t\t\t\t196 text -\n\t\t\t\t197 container Block\n\t\t\t\t\t198 text Block\n\t\t\t\t199 text 74%\n\t\t\t\t200 container Physical taken as\n\t\t\t\t\t201 text Physical taken as\n\t\t\t\t202 container\n\t\t\t\t\t203 text 5 %\n\t\t\t\t204 container Resistances\n\t\t\t\t\t205 text Resistances\n\t\t\t\t206 container\n\t\t\t\t\t207 text 75 %  /  75 %  /  75 %  /  75 %\n\t\t\t\t208 container Effective Health Pool\n\t\t\t\t\t209 text Effective Health Pool\n\t\t\t\t210 text 66k\n\t\t\t\t211 container Max Hit\n\t\t\t\t\t212 text Max Hit\n\t\t\t\t213 container\n\t\t\t\t\t214 text 5.2k / 13k / 13k / 13k / 9.8k\n\t\t\t215 heading RECOVERY, Value: 3\n\t\t\t\t216 text RECOVERY\n\t\t\t217 definition list\n\t\t\t\t218 container Life regen\n\t\t\t\t\t219 text Life regen\n\t\t\t\t220 text 6/s\n\t\t\t\t221 container Energy shield recharge\n\t\t\t\t\t222 text Energy shield recharge\n\t\t\t\t223 text 10/s\n\t\t\t\t224 container Life recoup\n\t\t\t\t\t225 text Life recoup\n\t\t\t\t226 text 8% over 8s\n\t\t\t227 heading MAIN SKILLS, Value: 3\n\t\t\t\t228 text MAIN SKILLS\n\t\t\t229 button (collapsed) Description: Show Leap Slam details, Secondary Actions: Expand\n\t\t\t\t230 text Leap Slam\n\t\t\t\t231 container\n\t\t\t\t\t232 text 1.0 /s ·  100%  hit\n\t\t\t\t233 container\n\t\t\t\t\t234 text 2.9 m radius\n\t\t\t\t235 container\n\t\t\t\t\t236 text AVG 31k\n\t\t\t237 button (collapsed) Description: Show Volcanic Fissure details, Secondary Actions: Expand\n\t\t\t\t238 text Volcanic Fissure\n\t\t\t\t239 container\n\t\t\t\t\t240 text 1.9 /s ·  100%  hit\n\t\t\t\t241 container\n\t\t\t\t\t242 text 12 s duration\n\t\t\t\t243 container\n\t\t\t\t\t244 text 29k\n\t\t\t245 button (collapsed) Description: Show Earthshatter details, Secondary Actions: Expand\n\t\t\t\t246 text Earthshatter\n\t\t\t\t247 container\n\t\t\t\t\t248 text 1.8 /s ·  100%  hit\n\t\t\t\t249 container\n\t\t\t\t\t250 text 1.1 m radius ·  6 s duration\n\t\t\t\t251 container\n\t\t\t\t\t252 text 16k\n\t\t\t253 button (collapsed) Description: Show Forge Hammer details, Secondary Actions: Expand\n\t\t\t\t254 text Forge Hammer\n\t\t\t\t255 container\n\t\t\t\t\t256 text 0.1 /s ·  100%  hit\n\t\t\t\t257 container\n\t\t\t\t\t258 text 2.3 m radius ·  12 s duration\n\t\t\t\t259 container\n\t\t\t\t\t260 text 6.8k\n\t\t\t261 button (collapsed) Description: Show Seismic Cry details, Secondary Actions: Expand\n\t\t\t\t262 text Seismic Cry\n\t\t\t\t263 container\n\t\t\t\t\t264 text 1.9 /s ·  100%  hit\n\t\t\t\t265 container\n\t\t\t\t\t266 text 4.9 m radius\n\t\t\t\t267 container\n\t\t\t\t\t268 text 1.9k\n\t\t\t269 button (collapsed) Description: Show Harbinger of Madness details, Secondary Actions: Expand\n\t\t\t\t270 text Harbinger of Madness\n\t\t\t\t271 container\n\t\t\t\t\t272 text 100%  hit\n\t\t\t\t273 container\n\t\t\t\t\t274 text 1.5 m radius\n\t\t\t\t275 container\n\t\t\t\t\t276 text DOT 0.0k\n\t\t\t277 container\n\t\t\t\t278 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenrites/character/Gwydionnn-2770/Perfecta_EST, ID: tree\n\t\t\t\t279 text 115  /  2  /  8\n\t\t\t280 container\n\t\t\t\t281 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenrites/character/Gwydionnn-2770/Perfecta_EST/passive-tree\n\t\t\t\t282 button ENLARGE\n\t\t\t283 button ASCENDANCY & KEYSTONES\n\t\t\t\t284 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t285 text ASCENDANCY & KEYSTONES\n\t\t\t286 container\n\t\t\t\t287 image Blood Magic\n\t\t\t\t288 heading Blood Magic, Value: 4\n\t\t\t\t\t289 text Blood Magic\n\t\t\t\t290 container\n\t\t\t\t\t291 text You have no Mana\nSkill Mana Costs  Converted  to Life Costs\n\t\t\t\t292 text Keystone\n\t\t\t\t293 image Iron Reflexes\n\t\t\t\t294 heading Iron Reflexes, Value: 4\n\t\t\t\t\t295 text Iron Reflexes\n\t\t\t\t296 container\n\t\t\t\t\t297 text Converts  all  Evasion Rating  to  Armour\n\t\t\t\t298 text Keystone\n\t\t\t\t299 image Anvil's Weight\n\t\t\t\t300 heading Anvil's Weight, Value: 4\n\t\t\t\t\t301 text Anvil's Weight\n\t\t\t\t302 container\n\t\t\t\t\t303 text Break Armour  equal to 10% of  Hit Damage  dealt\n\t\t\t\t304 text Ascendancy\n\t\t\t\t305 image Renly's Training\n\t\t\t\t306 heading Renly's Training, Value: 4\n\t\t\t\t\t307 text Renly's Training\n\t\t\t\t308 container\n\t\t\t\t\t309 text Gain 35% Base Chance to  Block  from  Equipped Shield  instead of the Shield's value\n\t\t\t\t310 text Ascendancy\n\t\t\t\t311 image Turtle Charm\n\t\t\t\t312 heading Turtle Charm, Value: 4\n\t\t\t\t\t313 text Turtle Charm\n\t\t\t\t314 container\n\t\t\t\t\t315 text You take 20% of damage from  Blocked Hits\n\t\t\t\t316 container\n\t\t\t\t\t317 text Maximum  Block  chance is 75%\n\t\t\t\t318 text Ascendancy\n\t\t\t\t319 image Warcaller's Bellow\n\t\t\t\t320 heading Warcaller's Bellow, Value: 4\n\t\t\t\t\t321 text Warcaller's Bellow\n\t\t\t\t322 container\n\t\t\t\t\t323 text Warcries  Explode  Corpses  dealing 25% of their Life as  Physical  Damage\n\t\t\t\t324 container\n\t\t\t\t\t325 text Ignore  Warcry  Cooldowns\n\t\t\t\t326 text Ascendancy\n\t\t\t327 button QUEST REWARDS\n\t\t\t\t328 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t329 text QUEST REWARDS\n\t\t\t330 button Choices\n\t\t\t331 button All\n\t\t\t332 container\n\t\t\t\t333 text Act 2\n\t\t\t\t334 container\n\t\t\t\t\t335 text Valley of the Titans  -  Medallion\n\t\t\t\t336 container\n\t\t\t\t\t337 text 30% increased  Charm  Charges gained\n\t\t\t\t338 container\n\t\t\t\t\t339 text +1  Charm  Slot\n\t\t\t\t340 text Act 3\n\t\t\t\t341 container\n\t\t\t\t\t342 text The Venom Crypts  -  Venom Draught\n\t\t\t\t343 container\n\t\t\t\t\t344 text 25% increased  Stun Threshold\n\t\t\t\t345 text Act 4\n\t\t\t\t346 container\n\t\t\t\t\t347 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t348 container\n\t\t\t\t\t349 text 30% increased Life Recovery from  Flasks\n\t\t\t\t350 container\n\t\t\t\t\t351 text Whakapanu Island  -  Great White One\n\t\t\t\t352 container\n\t\t\t\t\t353 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t354 container\n\t\t\t\t\t355 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t356 container\n\t\t\t\t\t357 text +5% to  Fire Resistance\n\t\t\t\t358 container\n\t\t\t\t\t359 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t360 container\n\t\t\t\t\t361 text +5% to  Cold Resistance\n\t\t\t\t362 container\n\t\t\t\t\t363 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t364 container\n\t\t\t\t\t365 text +5% to  Lightning Resistance\n\t\t\t\t366 text Interludes\n\t\t\t\t367 container\n\t\t\t\t\t368 text Qimah  -  The Seven Pillars\n\t\t\t\t369 container\n\t\t\t\t\t370 text 15% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t371 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenrites/character/Gwydionnn-2770/Perfecta_EST, ID: skills\n\t\t\t372 image Harbinger of Madness\n\t\t\t373 text Harbinger of Madness\n\t\t\t374 text 19\n\t\t\t375 image Heft\n\t\t\t376 text Heft\n\t\t\t377 image Fire Attunement\n\t\t\t378 text Fire Attunement\n\t\t\t379 image Fire Penetration II\n\t\t\t380 text Fire Penetration II\n\t\t\t381 image Concentrated Area\n\t\t\t382 text Concentrated Area\n\t\t\t383 image Stun II\n\t\t\t384 text Stun II\n\t\t\t385 image Forge Hammer\n\t\t\t386 text Forge Hammer\n\t\t\t387 container\n\t\t\t\t388 text 18  /  20\n\t\t\t389 image Fist of War III\n\t\t\t390 text Fist of War III\n\t\t\t391 image Cooldown Recovery II\n\t\t\t392 text Cooldown Recovery II\n\t\t\t393 image Elemental Armament II\n\t\t\t394 text Elemental Armament II\n\t\t\t395 image Rageforged II\n\t\t\t396 text Rageforged II\n\t\t\t397 image Uhtred's Constellation\n\t\t\t398 text Uhtred's Constellation\n\t\t\t399 image Ancestral Cry\n\t\t\t400 container\n\t\t\t\t401 text Ancestral Cry (trigger)\n\t\t\t402 container\n\t\t\t\t403 text 19  /  20\n\t\t\t404 image Elemental Armament II\n\t\t\t405 text Elemental Armament II\n\t\t\t406 image Close Combat II\n\t\t\t407 text Close Combat II\n\t\t\t408 image Prolonged Duration II\n\t\t\t409 text Prolonged Duration II\n\t\t\t410 image Zerphi's Infamy\n\t\t\t411 text Zerphi's Infamy\n\t\t\t412 image Concentrated Area\n\t\t\t413 text Concentrated Area\n\t\t\t414 image Volcanic Fissure\n\t\t\t415 text Volcanic Fissure\n\t\t\t416 container\n\t\t\t\t417 text 19  /  20\n\t\t\t418 image Elemental Armament II\n\t\t\t419 text Elemental Armament II\n\t\t\t420 image Fire Attunement\n\t\t\t421 text Fire Attunement\n\t\t\t422 image Armour Explosion\n\t\t\t423 container\n\t\t\t\t424 text Armour Explosion (trigger)\n\t\t\t425 image Uruk's Smelting\n\t\t\t426 text Uruk's Smelting\n\t\t\t427 image Rageforged II\n\t\t\t428 text Rageforged II\n\t\t\t429 image Earthshatter\n\t\t\t430 text Earthshatter\n\t\t\t431 container\n\t\t\t\t432 text 19  /  20\n\t\t\t433 image Rageforged II\n\t\t\t434 text Rageforged II\n\t\t\t435 image Rapid Attacks II\n\t\t\t436 text Rapid Attacks II\n\t\t\t437 image Fist of War II\n\t\t\t438 text Fist of War II\n\t\t\t439 image Kaom's Madness\n\t\t\t440 text Kaom's Madness\n\t\t\t441 image Vorana's Siege\n\t\t\t442 text Vorana's Siege\n\t\t\t443 image Leap Slam\n\t\t\t444 text Leap Slam\n\t\t\t445 container\n\t\t\t\t446 text 18  /  20\n\t\t\t447 image Close Combat II\n\t\t\t448 text Close Combat II\n\t\t\t449 image Rapid Attacks II\n\t\t\t450 text Rapid Attacks II\n\t\t\t451 image Fist of War III\n\t\t\t452 text Fist of War III\n\t\t\t453 image Heft\n\t\t\t454 text Heft\n\t\t\t455 image Seismic Cry\n\t\t\t456 text Seismic Cry\n\t\t\t457 container\n\t\t\t\t458 text 18  /  20\n\t\t\t459 image Raging Cry\n\t\t\t460 text Raging Cry\n\t\t\t461 image Efficiency I\n\t\t\t462 text Efficiency I\n\t\t\t463 image Uhtred's Rite\n\t\t\t464 text Uhtred's Rite\n\t\t\t465 image Tireless\n\t\t\t466 text Tireless\n\t\t\t467 image Infernal Cry\n\t\t\t468 container\n\t\t\t\t469 text Infernal Cry (trigger)\n\t\t\t470 container\n\t\t\t\t471 text 19  /  20\n\t\t\t472 image Raging Cry\n\t\t\t473 text Raging Cry\n\t\t\t474 image Tireless\n\t\t\t475 text Tireless\n\t\t\t476 image Efficiency II\n\t\t\t477 text Efficiency II\n\t\t\t478 image Fire Attunement\n\t\t\t479 text Fire Attunement\n\t\t\t480 image Fortifying Cry\n\t\t\t481 container\n\t\t\t\t482 text Fortifying Cry (trigger)\n\t\t\t483 container\n\t\t\t\t484 text 18  /  20\n\t\t\t485 image Efficiency II\n\t\t\t486 text Efficiency II\n\t\t\t487 image Prolonged Duration II\n\t\t\t488 text Prolonged Duration II\n\t\t\t489 image Exposing Cry\n\t\t\t490 text Exposing Cry\n\t\t\t491 image Magma Barrier\n\t\t\t492 container\n\t\t\t\t493 text Magma Barrier (trigger)\n\t\t\t494 container\n\t\t\t\t495 text 17  /  20\n\t\t\t496 image Precision II\n\t\t\t497 text Precision II\n\t\t\t498 image Cannibalism I\n\t\t\t499 text Cannibalism I\n\t\t\t500 image Mace Strike\n\t\t\t501 text Mace Strike\n\t\t\t502 text 20\n\t\t\t503 image Brutality I\n\t\t\t504 text Brutality I\n\t\t\t505 image Raise Shield\n\t\t\t506 text Raise Shield\n\t\t\t507 image Stun II\n\t\t\t508 text Stun II\n\t\t\t509 image Scavenged Plating\n\t\t\t510 text Scavenged Plating\n\t\t\t511 container\n\t\t\t\t512 text 17  /  20\n\t\t\t513 image Prolonged Duration II\n\t\t\t514 text Prolonged Duration II\n\t17 container site-footer\n\t\t18 link Description: Account, Value: poe.ninja/account\n\t\t19 text Contribute\n\t\t20 link Description: Support the site, Value: poe.ninja/support\n\t\t21 text About\n\t\t22 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t23 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t24 link Description: Statistics, Value: poe.ninja/stats\n\t\t25 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t26 text Resources\n\t\t27 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t28 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - Perfecta_EST - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/Gwydionnn-2770/Perfecta_EST",
+  "league": "Forbidden Rites",
+  "leagueId": "forbiddenrites",
+  "mode": "Softcore Trade"
+}

@@ -1,0 +1,444 @@
+{
+  "capturedAt": "2026-12-10T21:57:21.805Z",
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Invoker&sort=dps",
+  "options": [
+    {
+      "disabled": true,
+      "label": "Select League",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Standard",
+      "selected": false,
+      "value": "standard"
+    },
+    {
+      "disabled": false,
+      "label": "Forbidden Rites",
+      "selected": true,
+      "value": "forbiddenrites"
+    },
+    {
+      "disabled": false,
+      "label": "Runes of Aldur",
+      "selected": false,
+      "value": "runesofaldur"
+    },
+    {
+      "disabled": false,
+      "label": "HC Forbidden Rites",
+      "selected": false,
+      "value": "forbiddenriteshc"
+    },
+    {
+      "disabled": false,
+      "label": "HC Runes of Aldur",
+      "selected": false,
+      "value": "runesofaldurhc"
+    },
+    {
+      "disabled": false,
+      "label": "SSF Forbidden Rites",
+      "selected": false,
+      "value": "forbiddenritesssf"
+    },
+    {
+      "disabled": false,
+      "label": "SSF Runes of Aldur",
+      "selected": false,
+      "value": "runesofaldurssf"
+    },
+    {
+      "disabled": false,
+      "label": "HC SSF Forbidden Rites",
+      "selected": false,
+      "value": "forbiddenriteshcssf"
+    },
+    {
+      "disabled": false,
+      "label": "HC SSF Runes of Aldur",
+      "selected": false,
+      "value": "runesofaldurhcssf"
+    },
+    {
+      "disabled": false,
+      "label": "Exilecon 2026 PoE2 Qualifier #4",
+      "selected": false,
+      "value": "exilecon2026poe2qualifier4ssf"
+    },
+    {
+      "disabled": false,
+      "label": "Exilecon 2026 PoE2 Qualifier #3",
+      "selected": false,
+      "value": "exilecon2026poe2qualifier3ssf"
+    },
+    {
+      "disabled": false,
+      "label": "Exilecon 2026 PoE2 Qualifier #2",
+      "selected": false,
+      "value": "exilecon2026poe2qualifier2ssf"
+    },
+    {
+      "disabled": false,
+      "label": "Exilecon 2026 PoE2 Qualifier #1",
+      "selected": false,
+      "value": "exilecon2026poe2qualifier1ssf"
+    },
+    {
+      "disabled": false,
+      "label": "PoEasy Eve of Exile Full Release",
+      "selected": false,
+      "value": "pl88735"
+    },
+    {
+      "disabled": false,
+      "label": "DESAFIO DOS NOOBS",
+      "selected": false,
+      "value": "pl88716"
+    },
+    {
+      "disabled": false,
+      "label": "NadanBro can trust you",
+      "selected": false,
+      "value": "pl88535"
+    },
+    {
+      "disabled": false,
+      "label": "Worlds End Dance Hall suikunlea",
+      "selected": false,
+      "value": "pl87432"
+    },
+    {
+      "disabled": false,
+      "label": "League Over Meta",
+      "selected": false,
+      "value": "pl88346"
+    },
+    {
+      "disabled": false,
+      "label": "THC IV Forbidden Rites",
+      "selected": false,
+      "value": "pl86433"
+    },
+    {
+      "disabled": false,
+      "label": "Die Doppelten EinundDreißiger",
+      "selected": false,
+      "value": "pl81612"
+    },
+    {
+      "disabled": false,
+      "label": "Full Release Stallathon",
+      "selected": false,
+      "value": "pl88398"
+    },
+    {
+      "disabled": false,
+      "label": "EsquentaDaPastrusParaUmPontoZero",
+      "selected": false,
+      "value": "pl88294"
+    },
+    {
+      "disabled": false,
+      "label": "UraLigaVDecember",
+      "selected": false,
+      "value": "pl87422"
+    },
+    {
+      "disabled": false,
+      "label": "Epic family time im gonna goon",
+      "selected": false,
+      "value": "pl87409"
+    },
+    {
+      "disabled": false,
+      "label": "The Harbingers",
+      "selected": false,
+      "value": "pl87386"
+    },
+    {
+      "disabled": false,
+      "label": "TTV StillSaneSami",
+      "selected": false,
+      "value": "pl87362"
+    },
+    {
+      "disabled": false,
+      "label": "NeonLeaguee",
+      "selected": false,
+      "value": "pl87338"
+    },
+    {
+      "disabled": false,
+      "label": "Revolution of the Ancients",
+      "selected": false,
+      "value": "pl87227"
+    },
+    {
+      "disabled": false,
+      "label": "LIGA VIITERO",
+      "selected": false,
+      "value": "pl87216"
+    },
+    {
+      "disabled": false,
+      "label": "The Unchosen Ones suikunlerguell",
+      "selected": false,
+      "value": "pl87085"
+    },
+    {
+      "disabled": false,
+      "label": "Beekeepers",
+      "selected": false,
+      "value": "pl87148"
+    },
+    {
+      "disabled": false,
+      "label": "Chiba league",
+      "selected": false,
+      "value": "pl87141"
+    },
+    {
+      "disabled": false,
+      "label": "Paszowce",
+      "selected": false,
+      "value": "pl87103"
+    },
+    {
+      "disabled": false,
+      "label": "The Unchosen Ones suikunlergue",
+      "selected": false,
+      "value": "pl87051"
+    },
+    {
+      "disabled": false,
+      "label": "The Dyck Bois",
+      "selected": false,
+      "value": "pl86814"
+    },
+    {
+      "disabled": false,
+      "label": "Qazxsw",
+      "selected": false,
+      "value": "pl87055"
+    },
+    {
+      "disabled": false,
+      "label": "Zielsko Biala",
+      "selected": false,
+      "value": "pl86974"
+    },
+    {
+      "disabled": false,
+      "label": "Delirious Deliriums",
+      "selected": false,
+      "value": "pl86944"
+    },
+    {
+      "disabled": false,
+      "label": "A New Blap",
+      "selected": false,
+      "value": "pl86937"
+    },
+    {
+      "disabled": false,
+      "label": "Fortnite Gang",
+      "selected": false,
+      "value": "pl87091"
+    },
+    {
+      "disabled": false,
+      "label": "merde a la fin",
+      "selected": false,
+      "value": "pl87366"
+    },
+    {
+      "disabled": false,
+      "label": "ZERO RNG",
+      "selected": false,
+      "value": "pl86917"
+    },
+    {
+      "disabled": false,
+      "label": "Ritual dos Macacos",
+      "selected": false,
+      "value": "pl86909"
+    },
+    {
+      "disabled": false,
+      "label": "KoumAckeyHCPL",
+      "selected": false,
+      "value": "pl87206"
+    },
+    {
+      "disabled": false,
+      "label": "RiverBank Ⅳ",
+      "selected": false,
+      "value": "pl87198"
+    },
+    {
+      "disabled": false,
+      "label": "SSnF Part One",
+      "selected": false,
+      "value": "pl86688"
+    },
+    {
+      "disabled": false,
+      "label": "Jonathans Toes",
+      "selected": false,
+      "value": "pl86443"
+    },
+    {
+      "disabled": false,
+      "label": "The Forbidden Rites of Conflux",
+      "selected": false,
+      "value": "pl86619"
+    },
+    {
+      "disabled": false,
+      "label": "Eldrehjemmet",
+      "selected": false,
+      "value": "pl86656"
+    },
+    {
+      "disabled": false,
+      "label": "CITADEL RUN",
+      "selected": false,
+      "value": "pl86429"
+    },
+    {
+      "disabled": false,
+      "label": "trying our best",
+      "selected": false,
+      "value": "pl86662"
+    },
+    {
+      "disabled": false,
+      "label": "Snail moo moo",
+      "selected": false,
+      "value": "pl86418"
+    },
+    {
+      "disabled": false,
+      "label": "JeetTTV PL Runes of Aldur",
+      "selected": false,
+      "value": "pl83142"
+    },
+    {
+      "disabled": false,
+      "label": "Wheel of Wraeclast",
+      "selected": false,
+      "value": "pl85817"
+    },
+    {
+      "disabled": false,
+      "label": "Skladic Rune Recipe League",
+      "selected": false,
+      "value": "pl85477"
+    },
+    {
+      "disabled": false,
+      "label": "Take It All suikun league",
+      "selected": false,
+      "value": "pl83280"
+    },
+    {
+      "disabled": false,
+      "label": "TAWERNA Runes of Aldur",
+      "selected": false,
+      "value": "pl83006"
+    },
+    {
+      "disabled": false,
+      "label": "Loot Goblin League Two",
+      "selected": false,
+      "value": "pl81609"
+    },
+    {
+      "disabled": false,
+      "label": "Verisium RotA",
+      "selected": false,
+      "value": "pl81544"
+    },
+    {
+      "disabled": false,
+      "label": "GPL Forbidden Rites",
+      "selected": false,
+      "value": "pl86573"
+    },
+    {
+      "disabled": false,
+      "label": "Jagodki Nadina",
+      "selected": false,
+      "value": "pl81655"
+    },
+    {
+      "disabled": false,
+      "label": "HC FRites League by Cardiff",
+      "selected": false,
+      "value": "pl86503"
+    },
+    {
+      "disabled": false,
+      "label": "A chorus of the damned suileague",
+      "selected": false,
+      "value": "pl85428"
+    },
+    {
+      "disabled": false,
+      "label": "THC League IV",
+      "selected": false,
+      "value": "pl83388"
+    },
+    {
+      "disabled": false,
+      "label": "River of the Ancients",
+      "selected": false,
+      "value": "pl83181"
+    },
+    {
+      "disabled": false,
+      "label": "HAN NAM HC",
+      "selected": false,
+      "value": "pl82824"
+    },
+    {
+      "disabled": false,
+      "label": "Requiem HC V",
+      "selected": false,
+      "value": "pl81683"
+    },
+    {
+      "disabled": false,
+      "label": "chibatest",
+      "selected": false,
+      "value": "pl87136"
+    },
+    {
+      "disabled": false,
+      "label": "mina me lâche pas",
+      "selected": false,
+      "value": "pl87365"
+    },
+    {
+      "disabled": false,
+      "label": "YunWarriorsVI",
+      "selected": false,
+      "value": "pl87061"
+    },
+    {
+      "disabled": false,
+      "label": "DDO League S II",
+      "selected": false,
+      "value": "pl86886"
+    },
+    {
+      "disabled": false,
+      "label": "Not For All League",
+      "selected": false,
+      "value": "pl82677"
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldurhcssf/character/Ppara-6609/tontoroi#i=24&search=sort%3Dehp",
+  "capturedAt": "2026-12-10T22:03:30.289Z",
+  "stage": "latest",
+  "character": "tontoroi",
+  "ascendancy": "Martial Artist",
+  "selection": {
+    "axis": "DEFENCE_EXTREME_LOW_DISPLAYED_DPS",
+    "sourceDpsDisplay": "19k",
+    "sourceEhpDisplay": "508k",
+    "skill": "Devour",
+    "sourceStage": "latest",
+    "rationale": "Latest EHP-desc list: Martial Artist with 19804 displayed Energy Shield, Chaos Inoculation, and low displayed Devour DPS; selected for a different defence/skill structure. EHP is not maximum hit; displayed skill DPS is not total actual damage."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/runesofaldurhcssf?sort=ehp",
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": true,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 27",
+      "selected": false,
+      "value": "week-27"
+    },
+    {
+      "disabled": false,
+      "label": "Week 26",
+      "selected": false,
+      "value": "week-26"
+    },
+    {
+      "disabled": false,
+      "label": "Week 25",
+      "selected": false,
+      "value": "week-25"
+    },
+    {
+      "disabled": false,
+      "label": "Week 24",
+      "selected": false,
+      "value": "week-24"
+    },
+    {
+      "disabled": false,
+      "label": "Week 23",
+      "selected": false,
+      "value": "week-23"
+    },
+    {
+      "disabled": false,
+      "label": "Week 22",
+      "selected": false,
+      "value": "week-22"
+    },
+    {
+      "disabled": false,
+      "label": "Week 21",
+      "selected": false,
+      "value": "week-21"
+    },
+    {
+      "disabled": false,
+      "label": "Week 20",
+      "selected": false,
+      "value": "week-20"
+    },
+    {
+      "disabled": false,
+      "label": "Week 19",
+      "selected": false,
+      "value": "week-19"
+    },
+    {
+      "disabled": false,
+      "label": "Week 18",
+      "selected": false,
+      "value": "week-18"
+    },
+    {
+      "disabled": false,
+      "label": "Week 17",
+      "selected": false,
+      "value": "week-17"
+    },
+    {
+      "disabled": false,
+      "label": "Week 16",
+      "selected": false,
+      "value": "week-16"
+    },
+    {
+      "disabled": false,
+      "label": "Week 15",
+      "selected": false,
+      "value": "week-15"
+    },
+    {
+      "disabled": false,
+      "label": "Week 14",
+      "selected": false,
+      "value": "week-14"
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": true,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": true,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": true,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": true,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - tontoroi - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/runesofaldurhcssf/character/Ppara-6609/tontoroi#i=24&search=sort%3Dehp\".\n1 AXWebArea Builds - tontoroi - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldurhcssf/character/Ppara-6609/tontoroi\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t30 container\n\t\t31 container secondary\n\t\t\t32 link Description: Back to search, Value: poe.ninja/poe2/builds/runesofaldurhcssf\n\t\t\t33 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t34 container\n\t\t\t\t35 text Time machine\n\t\t\t\t36 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Latest snapshot, Secondary Actions: Expand\n\t\t\t\t\t37 menu\n\t\t\t\t\t\t38 (selected) Latest snapshot\n\t\t\t\t\t\t39 Week 27\n\t\t\t\t\t\t40 Week 26\n\t\t\t\t\t\t41 Week 25\n\t\t\t\t\t\t42 Week 24\n\t\t\t\t\t\t43 Week 23\n\t\t\t\t\t\t44 Week 22\n\t\t\t\t\t\t45 Week 21\n\t\t\t\t\t\t46 Week 20\n\t\t\t\t\t\t47 Week 19\n\t\t\t\t\t\t48 Week 18\n\t\t\t\t\t\t49 Week 17\n\t\t\t\t\t\t50 Week 16\n\t\t\t\t\t\t51 Week 15\n\t\t\t\t\t\t52 Week 14\n\t\t\t\t\t\t53 Week 13\n\t\t\t\t\t\t54 Week 12\n\t\t\t\t\t\t55 Week 11\n\t\t\t\t\t\t56 Week 10\n\t\t\t\t\t\t57 Week 9\n\t\t\t\t\t\t58 Week 8\n\t\t\t\t\t\t59 Week 7\n\t\t\t\t\t\t60 Week 6\n\t\t\t\t\t\t61 Week 5\n\t\t\t\t\t\t62 Week 4\n\t\t\t\t\t\t63 Week 3\n\t\t\t\t\t\t64 Week 2\n\t\t\t\t\t\t65 (disabled) Week 1\n\t\t\t\t\t\t66 (disabled) Day 6\n\t\t\t\t\t\t67 (disabled) Day 5\n\t\t\t\t\t\t68 (disabled) Day 4\n\t\t\t\t\t\t69 (disabled) Day 3\n\t\t\t\t\t\t70 (disabled) Day 2\n\t\t\t\t\t\t71 (disabled) Day 1\n\t\t\t\t\t\t72 (disabled) Hour 18\n\t\t\t\t\t\t73 (disabled) Hour 12\n\t\t\t\t\t\t74 (disabled) Hour 6\n\t\t\t\t\t\t75 (disabled) Hour 3\n\t\t76 container\n\t\t\t77 image Martial Artist\n\t\t\t78 text HC SSF RUNES OF ALDUR LEAGUE\n\t\t\t79 heading tontoroi, Value: 1\n\t\t\t\t80 text tontoroi\n\t\t\t81 text Level 98 Martial Artist\n\t\t\t82 heading PROFILE, Value: 2\n\t\t\t\t83 text PROFILE\n\t\t\t84 link Description: View Profile, Value: poe.ninja/poe2/profile/Ppara-6609\n\t\t\t85 heading ACCOUNT, Value: 2\n\t\t\t\t86 text ACCOUNT\n\t\t\t87 text Ppara#6609\n\t\t\t88 button Copy to clipboard\n\t\t\t89 heading LAST FETCHED, Value: 2\n\t\t\t\t90 text LAST FETCHED\n\t\t\t91 text -\n\t\t\t92 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t93 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t95 link pob2://poeninja/overview/code\n\t\t\t96 button Export Build Planner file\n\t\t\t97 link Description: Equipment, Value: poe.ninja/poe2/builds/runesofaldurhcssf/character/Ppara-6609/tontoroi, ID: equipment\n\t\t\t98 text I\n\t\t\t99 text II\n\t\t\t100 text I\n\t\t\t101 text II\n\t\t\t102 container (opacity: 0)\n\t\t\t\t103 button (opacity: 0) Search on Trade\n\t\t\t\t104 button (opacity: 0) Copy Path of Building item code\n\t\t\t105 container\n\t\t\t\t106 container (opacity: 0)\n\t\t\t\t\t107 button (opacity: 0) Search on Trade\n\t\t\t\t\t108 button (opacity: 0) Copy Path of Building item code\n\t\t\t109 container\n\t\t\t\t110 container (opacity: 0)\n\t\t\t\t\t111 button (opacity: 0) Search on Trade\n\t\t\t\t\t112 button (opacity: 0) Copy Path of Building item code\n\t\t\t113 container (opacity: 0)\n\t\t\t\t114 button (opacity: 0) Search on Trade\n\t\t\t\t115 button (opacity: 0) Copy Path of Building item code\n\t\t\t116 container (opacity: 0)\n\t\t\t\t117 button (opacity: 0) Search on Trade\n\t\t\t\t118 button (opacity: 0) Copy Path of Building item code\n\t\t\t119 container (opacity: 0)\n\t\t\t\t120 button (opacity: 0) Search on Trade\n\t\t\t\t121 button (opacity: 0) Copy Path of Building item code\n\t\t\t122 container\n\t\t\t\t123 container (opacity: 0)\n\t\t\t\t\t124 button (opacity: 0) Search on Trade\n\t\t\t\t\t125 button (opacity: 0) Copy Path of Building item code\n\t\t\t126 container (opacity: 0)\n\t\t\t\t127 button (opacity: 0) Search on Trade\n\t\t\t\t128 button (opacity: 0) Copy Path of Building item code\n\t\t\t129 container\n\t\t\t\t130 container (opacity: 0)\n\t\t\t\t\t131 button (opacity: 0) Search on Trade\n\t\t\t\t\t132 button (opacity: 0) Copy Path of Building item code\n\t\t\t133 container (opacity: 0)\n\t\t\t\t134 button (opacity: 0) Search on Trade\n\t\t\t\t135 button (opacity: 0) Copy Path of Building item code\n\t\t\t136 container (opacity: 0)\n\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t\t138 button (opacity: 0) Copy Path of Building item code\n\t\t\t139 container (opacity: 0)\n\t\t\t\t140 button (opacity: 0) Search on Trade\n\t\t\t\t141 button (opacity: 0) Copy Path of Building item code\n\t\t\t142 container (opacity: 0)\n\t\t\t\t143 button (opacity: 0) Search on Trade\n\t\t\t\t144 button (opacity: 0) Copy Path of Building item code\n\t\t\t145 container (opacity: 0)\n\t\t\t\t146 button (opacity: 0) Search on Trade\n\t\t\t\t147 button (opacity: 0) Copy Path of Building item code\n\t\t\t148 heading VAAL BODY PARTS, Value: 3\n\t\t\t\t149 text VAAL BODY PARTS\n\t\t\t150 image  Combat Arm\n\t\t\t151 text Combat Arm\n\t\t\t152 image  Deflective Arm\n\t\t\t153 text Deflective Arm\n\t\t\t154 image  Surefooted Leg\n\t\t\t155 text Surefooted Leg\n\t\t\t156 image  Evasive Leg\n\t\t\t157 text Evasive Leg\n\t\t\t158 heading RUNES, Value: 3\n\t\t\t\t159 text RUNES\n\t\t\t160 container\n\t\t\t\t161 image Perfect Desert Rune\n\t\t\t\t162 button (opacity: 0) Search on Trade\n\t\t\t163 text Perfect Desert Rune\n\t\t\t164 container\n\t\t\t\t165 image Craiceann's Rune of Warding\n\t\t\t\t166 button (opacity: 0) Search on Trade\n\t\t\t167 text Craiceann's Rune of Warding\n\t\t\t168 container\n\t\t\t\t169 image Greater Storm Rune\n\t\t\t\t170 button (opacity: 0) Search on Trade\n\t\t\t171 text Greater Storm Rune\n\t\t\t172 container\n\t\t\t\t173 image Thane Grannell's Rune of Mastery\n\t\t\t\t174 button (opacity: 0) Search on Trade\n\t\t\t175 text Thane Grannell's Rune of Mastery\n\t\t\t176 container\n\t\t\t\t177 image Farrul's Rune of the Chase\n\t\t\t\t178 button (opacity: 0) Search on Trade\n\t\t\t179 text Farrul's Rune of the Chase\n\t\t\t180 heading BASE JEWELS, Value: 3\n\t\t\t\t181 text BASE JEWELS\n\t\t\t182 container\n\t\t\t\t183 image Heart of the Well Diamond\n\t\t\t\t184 container (opacity: 0)\n\t\t\t\t\t185 button (opacity: 0) Search on Trade\n\t\t\t\t\t186 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t187 text Heart of the Well Diamond\n\t\t\t188 container\n\t\t\t\t189 image Carrion Hope Time-Lost Sapphire\n\t\t\t\t190 container (opacity: 0)\n\t\t\t\t\t191 button (opacity: 0) Search on Trade\n\t\t\t\t\t192 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t193 text Carrion Hope Time-Lost Sapphire\n\t\t\t194 container\n\t\t\t\t195 image Gale Joy Time-Lost Sapphire\n\t\t\t\t196 container (opacity: 0)\n\t\t\t\t\t197 button (opacity: 0) Search on Trade\n\t\t\t\t\t198 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t199 text Gale Joy Time-Lost Sapphire\n\t\t\t200 container\n\t\t\t\t201 image Kraken Drop Sapphire\n\t\t\t\t202 container (opacity: 0)\n\t\t\t\t\t203 button (opacity: 0) Search on Trade\n\t\t\t\t\t204 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t205 text Kraken Drop Sapphire\n\t\t\t206 link Description: Stats, Value: poe.ninja/poe2/builds/runesofaldurhcssf/character/Ppara-6609/tontoroi, ID: stats\n\t\t\t207 heading CHARACTER, Value: 3\n\t\t\t\t208 text CHARACTER\n\t\t\t209 definition list\n\t\t\t\t210 container Attributes\n\t\t\t\t\t211 text Attributes\n\t\t\t\t212 container\n\t\t\t\t\t213 text 106  /  149  /  168\n\t\t\t\t214 container Movement Speed\n\t\t\t\t\t215 text Movement Speed\n\t\t\t\t216 text 159%\n\t\t\t\t217 container Item Rarity\n\t\t\t\t\t218 text Item Rarity\n\t\t\t\t219 text 30%\n\t\t\t\t220 container Charges\n\t\t\t\t\t221 text Charges\n\t\t\t\t222 container\n\t\t\t\t\t223 text 3  /  3  /  5\n\t\t\t224 heading DEFENSIVE, Value: 3\n\t\t\t\t225 text DEFENSIVE\n\t\t\t226 definition list\n\t\t\t\t227 container Life\n\t\t\t\t\t228 text Life\n\t\t\t\t229 text 1\n\t\t\t\t230 container Energy shield\n\t\t\t\t\t231 text Energy shield\n\t\t\t\t232 text 19,804\n\t\t\t\t233 container Mana\n\t\t\t\t\t234 text Mana\n\t\t\t\t235 text 748\n\t\t\t\t236 container Spirit\n\t\t\t\t\t237 text Spirit\n\t\t\t\t238 text 165\n\t\t\t\t239 container Armour\n\t\t\t\t\t240 text Armour\n\t\t\t\t241 text -\n\t\t\t\t242 container Evasion rating\n\t\t\t\t\t243 text Evasion rating\n\t\t\t\t244 text 31,393\n\t\t\t\t245 container Evade chance\n\t\t\t\t\t246 text Evade chance\n\t\t\t\t247 text 81%\n\t\t\t\t248 container Deflection rating\n\t\t\t\t\t249 text Deflection rating\n\t\t\t\t250 text 18,647\n\t\t\t\t251 container Deflect chance\n\t\t\t\t\t252 text Deflect chance\n\t\t\t\t253 text 93%\n\t\t\t\t254 container Resistances\n\t\t\t\t\t255 text Resistances\n\t\t\t\t256 container\n\t\t\t\t\t257 text 75 %  /  75 %  /  75 %  /  100 %\n\t\t\t\t258 container Effective Health Pool\n\t\t\t\t\t259 text Effective Health Pool\n\t\t\t\t260 text 421k\n\t\t\t\t261 container Max Hit\n\t\t\t\t\t262 text Max Hit\n\t\t\t\t263 container\n\t\t\t\t\t264 text 20k / 71k / 71k / 71k / ∞\n\t\t\t265 heading MAIN SKILLS, Value: 3\n\t\t\t\t266 text MAIN SKILLS\n\t\t\t267 button (collapsed) Description: Show Devour details, Secondary Actions: Expand\n\t\t\t\t268 text Devour\n\t\t\t\t269 container\n\t\t\t\t\t270 text 4.4 /s ·  27%  /  432%  crit ·  100%  hit\n\t\t\t\t271 container\n\t\t\t\t\t272 text 1.9 m radius\n\t\t\t\t273 container\n\t\t\t\t\t274 text 19k\n\t\t\t275 button (collapsed) Description: Show Rend details, Secondary Actions: Expand\n\t\t\t\t276 text Rend\n\t\t\t\t277 container\n\t\t\t\t\t278 text 2.8 /s ·  27%  /  432%  crit ·  100%  hit\n\t\t\t\t279 container\n\t\t\t\t\t280 text 31.2 s duration\n\t\t\t\t281 container\n\t\t\t\t\t282 text 7.7k\n\t\t\t283 button (collapsed) Description: Show Hollow Form details, Secondary Actions: Expand\n\t\t\t\t284 text Hollow Form\n\t\t\t\t285 container\n\t\t\t\t\t286 text 1.4 /s ·  9%  /  592%  crit ·  100%  hit\n\t\t\t\t287 container\n\t\t\t\t\t288 text 6.1 m radius\n\t\t\t\t289 container\n\t\t\t\t\t290 text 1.2k\n\t\t\t291 button (collapsed) Description: Show Pounce details, Secondary Actions: Expand\n\t\t\t\t292 text Pounce\n\t\t\t\t293 container\n\t\t\t\t\t294 text 0.2 /s ·  27%  /  432%  crit ·  100%  hit\n\t\t\t\t295 container\n\t\t\t\t\t296 text 2.2 m radius\n\t\t\t\t297 container\n\t\t\t\t\t298 text 1.1k\n\t\t\t299 button (collapsed) Description: Show Hollow Focus details, Secondary Actions: Expand\n\t\t\t\t300 text Hollow Focus\n\t\t\t\t301 container\n\t\t\t\t\t302 text 0.6 /s ·  9%  /  592%  crit ·  100%  hit\n\t\t\t\t303 container\n\t\t\t\t\t304 text 0.1k\n\t\t\t305 container\n\t\t\t\t306 link Description: Passive tree, Value: poe.ninja/poe2/builds/runesofaldurhcssf/character/Ppara-6609/tontoroi, ID: tree\n\t\t\t\t307 text 122  /  2  /  8\n\t\t\t308 container\n\t\t\t\t309 link Description: OPEN, Value: poe.ninja/poe2/builds/runesofaldurhcssf/character/Ppara-6609/tontoroi/passive-t…\n\t\t\t\t310 button ENLARGE\n\t\t\t311 button ASCENDANCY & KEYSTONES\n\t\t\t\t312 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t313 text ASCENDANCY & KEYSTONES\n\t\t\t314 container\n\t\t\t\t315 image Chaos Inoculation\n\t\t\t\t316 heading Chaos Inoculation, Value: 4\n\t\t\t\t\t317 text Chaos Inoculation\n\t\t\t\t318 container\n\t\t\t\t\t319 text Maximum Life is 1\nImmune to  Chaos  Damage and  Bleeding\n\t\t\t\t320 text Keystone\n\t\t\t\t321 image Hollow Focus Technique\n\t\t\t\t322 heading Hollow Focus Technique, Value: 4\n\t\t\t\t\t323 text Hollow Focus Technique\n\t\t\t\t324 container\n\t\t\t\t\t325 text Grants skill: Hollow Focus\n\t\t\t\t326 text Ascendancy\n\t\t\t\t327 image Hollow Form Technique\n\t\t\t\t328 heading Hollow Form Technique, Value: 4\n\t\t\t\t\t329 text Hollow Form Technique\n\t\t\t\t330 container\n\t\t\t\t\t331 text Grants skill: Hollow Form\n\t\t\t\t332 text Ascendancy\n\t\t\t\t333 image Runic Meridians\n\t\t\t\t334 heading Runic Meridians, Value: 4\n\t\t\t\t\t335 text Runic Meridians\n\t\t\t\t336 container\n\t\t\t\t\t337 text Can tattoo  Runes  onto your body, gaining\nadditional  Rune -only sockets:\n• 1 Helmet socket\n• 2 Body Armour sockets\n• 1 Gloves socket\n• 1 Boots socket\n\t\t\t\t338 text Ascendancy\n\t\t\t\t339 image Way of the Stonefist\n\t\t\t\t340 heading Way of the Stonefist, Value: 4\n\t\t\t\t\t341 text Way of the Stonefist\n\t\t\t\t342 container\n\t\t\t\t\t343 text Gloves you equip have their  Base Type  transformed to  Fists of Stone  while equipped, and\ntheir Explicit Modifiers are transformed into more powerful related Modifiers\n\t\t\t\t344 container\n\t\t\t\t\t345 text Ignore  Attribute  Requirements to equip Gloves\n\t\t\t\t346 text Ascendancy\n\t\t\t347 button QUEST REWARDS\n\t\t\t\t348 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t349 text QUEST REWARDS\n\t\t\t350 button Choices\n\t\t\t351 button All\n\t\t\t352 container\n\t\t\t\t353 text Act 2\n\t\t\t\t354 container\n\t\t\t\t\t355 text Valley of the Titans  -  Medallion\n\t\t\t\t356 container\n\t\t\t\t\t357 text 30% increased  Charm  Effect Duration\n\t\t\t\t358 container\n\t\t\t\t\t359 text +1  Charm  Slot\n\t\t\t\t360 text Act 3\n\t\t\t\t361 container\n\t\t\t\t\t362 text The Venom Crypts  -  Venom Draught\n\t\t\t\t363 text 25% increased Mana Regeneration Rate\n\t\t\t\t364 text Act 4\n\t\t\t\t365 container\n\t\t\t\t\t366 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t367 container\n\t\t\t\t\t368 text 30% increased Mana Recovery from  Flasks\n\t\t\t\t369 container\n\t\t\t\t\t370 text Whakapanu Island  -  Great White One\n\t\t\t\t371 container\n\t\t\t\t\t372 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t373 container\n\t\t\t\t\t374 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t375 container\n\t\t\t\t\t376 text +5 to  Strength\n\t\t\t\t377 container\n\t\t\t\t\t378 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t379 container\n\t\t\t\t\t380 text +5 to  Intelligence\n\t\t\t\t381 container\n\t\t\t\t\t382 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t383 container\n\t\t\t\t\t384 text +5 to  Dexterity\n\t\t\t\t385 text Interludes\n\t\t\t\t386 container\n\t\t\t\t\t387 text Qimah  -  The Seven Pillars\n\t\t\t\t388 container\n\t\t\t\t\t389 text 15% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t390 link Description: Skills, Value: poe.ninja/poe2/builds/runesofaldurhcssf/character/Ppara-6609/tontoroi, ID: skills\n\t\t\t391 image Rend\n\t\t\t392 text Rend\n\t\t\t393 text 20\n\t\t\t394 image Prolonged Duration II\n\t\t\t395 text Prolonged Duration II\n\t\t\t396 image Perpetual Charge\n\t\t\t397 text Perpetual Charge\n\t\t\t398 image Rapid Attacks III\n\t\t\t399 text Rapid Attacks III\n\t\t\t400 image Rage III\n\t\t\t401 text Rage III\n\t\t\t402 image Heightened Charges\n\t\t\t403 text Heightened Charges\n\t\t\t404 image Hollow Focus\n\t\t\t405 text Hollow Focus\n\t\t\t406 text 20\n\t\t\t407 image Cooldown Recovery II\n\t\t\t408 text Cooldown Recovery II\n\t\t\t409 image Culling Strike II\n\t\t\t410 text Culling Strike II\n\t\t\t411 image Blind II\n\t\t\t412 text Blind II\n\t\t\t413 image Living Lightning II\n\t\t\t414 container\n\t\t\t\t415 text Living Lightning II (trigger)\n\t\t\t416 image Armour Break III\n\t\t\t417 text Armour Break III\n\t\t\t418 image Hollow Form\n\t\t\t419 text Hollow Form\n\t\t\t420 text 20\n\t\t\t421 image Whirling Assault\n\t\t\t422 text Whirling Assault\n\t\t\t423 container\n\t\t\t\t424 text 21  /  20\n\t\t\t425 image Rakiata's Flow\n\t\t\t426 text Rakiata's Flow\n\t\t\t427 image Rigwald's Ferocity\n\t\t\t428 text Rigwald's Ferocity\n\t\t\t429 image Vorana's Siege\n\t\t\t430 text Vorana's Siege\n\t\t\t431 image Elemental Armament II\n\t\t\t432 text Elemental Armament II\n\t\t\t433 image Pounce\n\t\t\t434 container\n\t\t\t\t435 text Pounce (trigger)\n\t\t\t436 container\n\t\t\t\t437 text 19  /  20\n\t\t\t438 image Mark for Death II\n\t\t\t439 text Mark for Death II\n\t\t\t440 image Brutus' Brain\n\t\t\t441 text Brutus' Brain\n\t\t\t442 image Armour Break III\n\t\t\t443 text Armour Break III\n\t\t\t444 image Prolonged Duration II\n\t\t\t445 text Prolonged Duration II\n\t\t\t446 image Shocking Leap\n\t\t\t447 text Shocking Leap\n\t\t\t448 image Blasphemy\n\t\t\t449 text Blasphemy\n\t\t\t450 container\n\t\t\t\t451 text 20  /  20\n\t\t\t452 image Repulsion\n\t\t\t453 container\n\t\t\t\t454 text Repulsion (trigger)\n\t\t\t455 container\n\t\t\t\t456 text 21  /  20\n\t\t\t457 image Living Lightning II\n\t\t\t458 container\n\t\t\t\t459 text Living Lightning II (trigger)\n\t\t\t460 image Armour Break III\n\t\t\t461 text Armour Break III\n\t\t\t462 image Uruk's Smelting\n\t\t\t463 text Uruk's Smelting\n\t\t\t464 image Charge Profusion II\n\t\t\t465 text Charge Profusion II\n\t\t\t466 image Wind Dancer\n\t\t\t467 container\n\t\t\t\t468 text Wind Dancer (trigger)\n\t\t\t469 container\n\t\t\t\t470 text 19  /  20\n\t\t\t471 image Blind II\n\t\t\t472 text Blind II\n\t\t\t473 image Maim\n\t\t\t474 text Maim\n\t\t\t475 image Cooldown Recovery II\n\t\t\t476 text Cooldown Recovery II\n\t\t\t477 image Rage III\n\t\t\t478 text Rage III\n\t\t\t479 image Magnified Area II\n\t\t\t480 text Magnified Area II\n\t\t\t481 image Devour\n\t\t\t482 text Devour\n\t\t\t483 container\n\t\t\t\t484 text 19  /  20\n\t\t\t485 image Charge Profusion II\n\t\t\t486 text Charge Profusion II\n\t\t\t487 image Culling Strike II\n\t\t\t488 text Culling Strike II\n\t\t\t489 image Thrill of the Kill II\n\t\t\t490 text Thrill of the Kill II\n\t\t\t491 image Rage III\n\t\t\t492 text Rage III\n\t\t\t493 image Blazing Critical\n\t\t\t494 text Blazing Critical\n\t\t\t495 image Refutation\n\t\t\t496 text Refutation\n\t\t\t497 container\n\t\t\t\t498 text 20  /  20\n\t\t\t499 image Rapid Casting II\n\t\t\t500 text Rapid Casting II\n\t\t\t501 image Prolonged Duration II\n\t\t\t502 text Prolonged Duration II\n\t\t\t503 image Mobility\n\t\t\t504 text Mobility\n\t\t\t505 image Cooldown Recovery II\n\t\t\t506 text Cooldown Recovery II\n\t\t\t507 image Mana Remnants\n\t\t\t508 text Mana Remnants\n\t\t\t509 text 19\n\t\t\t510 image Remnant Potency I\n\t\t\t511 text Remnant Potency I\n\t\t\t512 image Harmonic Remnants II\n\t\t\t513 text Harmonic Remnants II\n\t\t\t514 image Ghost Dance\n\t\t\t515 text Ghost Dance\n\t\t\t516 container\n\t\t\t\t517 text 20  /  20\n\t\t\t518 image Cooldown Recovery II\n\t\t\t519 text Cooldown Recovery II\n\t\t\t520 image Charge Regulation\n\t\t\t521 text Charge Regulation\n\t\t\t522 container\n\t\t\t\t523 text 20  /  20\n\t18 container site-footer\n\t\t19 link Description: Account, Value: poe.ninja/account\n\t\t20 text Contribute\n\t\t21 link Description: Support the site, Value: poe.ninja/support\n\t\t22 text About\n\t\t23 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t24 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t25 link Description: Statistics, Value: poe.ninja/stats\n\t\t26 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t27 text Resources\n\t\t28 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t29 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - tontoroi - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldurhcssf/character/Ppara-6609/tontoroi",
+  "league": "HC SSF Runes of Aldur",
+  "leagueId": "runesofaldurhcssf",
+  "mode": "Hardcore SSF"
+}

@@ -1,0 +1,246 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldur/character/OngGiaChanTrau-2868/OngGiaMercenary#i=0&search=class%3DTactician%26min-ehp%3D100000%26sort%3Ddps",
+  "capturedAt": "2026-12-10T22:01:07.334Z",
+  "stage": "latest",
+  "selection": {
+    "axis": "balanced-candidate",
+    "league": "Runes of Aldur",
+    "mode": "SC trade",
+    "sourceDpsDisplay": "3.5M",
+    "sourceEhpDisplay": "465k",
+    "skill": "Supporting Fire",
+    "sourceListUrl": "https://poe.ninja/poe2/builds/runesofaldur?class=Tactician&min-ehp=100000&sort=dps",
+    "rationale": "EHP>=100k then DPS-desc within Tactician; distinct Supporting Fire archetype for later analysis"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": true,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 27",
+      "selected": false,
+      "value": "week-27"
+    },
+    {
+      "disabled": false,
+      "label": "Week 26",
+      "selected": false,
+      "value": "week-26"
+    },
+    {
+      "disabled": false,
+      "label": "Week 25",
+      "selected": false,
+      "value": "week-25"
+    },
+    {
+      "disabled": false,
+      "label": "Week 24",
+      "selected": false,
+      "value": "week-24"
+    },
+    {
+      "disabled": false,
+      "label": "Week 23",
+      "selected": false,
+      "value": "week-23"
+    },
+    {
+      "disabled": false,
+      "label": "Week 22",
+      "selected": false,
+      "value": "week-22"
+    },
+    {
+      "disabled": false,
+      "label": "Week 21",
+      "selected": false,
+      "value": "week-21"
+    },
+    {
+      "disabled": false,
+      "label": "Week 20",
+      "selected": false,
+      "value": "week-20"
+    },
+    {
+      "disabled": false,
+      "label": "Week 19",
+      "selected": false,
+      "value": "week-19"
+    },
+    {
+      "disabled": false,
+      "label": "Week 18",
+      "selected": false,
+      "value": "week-18"
+    },
+    {
+      "disabled": false,
+      "label": "Week 17",
+      "selected": false,
+      "value": "week-17"
+    },
+    {
+      "disabled": false,
+      "label": "Week 16",
+      "selected": false,
+      "value": "week-16"
+    },
+    {
+      "disabled": false,
+      "label": "Week 15",
+      "selected": false,
+      "value": "week-15"
+    },
+    {
+      "disabled": false,
+      "label": "Week 14",
+      "selected": false,
+      "value": "week-14"
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": true,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": true,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": true,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406344, Title: \"Builds - OngGiaMercenary - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/runesofaldur/character/OngGiaChanTrau-2868/OngGiaMercenary#i=0&search=class%3DTactician%26min-ehp%3D100000%26sort%3Ddps\".\n1 AXWebArea Builds - OngGiaMercenary - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldur/character/OngGiaChanTrau-2868/OngGiaMercenary\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t30 container\n\t\t31 container secondary\n\t\t\t32 link Description: Back to search, Value: poe.ninja/poe2/builds/runesofaldur\n\t\t\t33 button (disabled) Previous\n\t\t\t34 link Description: Next, Value: poe.ninja/poe2/builds/runesofaldur/character/nos4r2zod-4576/Thersander\n\t\t\t35 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t36 container\n\t\t\t\t37 text Time machine\n\t\t\t\t38 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Latest snapshot, Secondary Actions: Expand\n\t\t\t\t\t39 menu\n\t\t\t\t\t\t40 (selected) Latest snapshot\n\t\t\t\t\t\t41 Week 27\n\t\t\t\t\t\t42 Week 26\n\t\t\t\t\t\t43 Week 25\n\t\t\t\t\t\t44 Week 24\n\t\t\t\t\t\t45 Week 23\n\t\t\t\t\t\t46 Week 22\n\t\t\t\t\t\t47 Week 21\n\t\t\t\t\t\t48 Week 20\n\t\t\t\t\t\t49 Week 19\n\t\t\t\t\t\t50 Week 18\n\t\t\t\t\t\t51 Week 17\n\t\t\t\t\t\t52 Week 16\n\t\t\t\t\t\t53 Week 15\n\t\t\t\t\t\t54 Week 14\n\t\t\t\t\t\t55 Week 13\n\t\t\t\t\t\t56 Week 12\n\t\t\t\t\t\t57 Week 11\n\t\t\t\t\t\t58 Week 10\n\t\t\t\t\t\t59 Week 9\n\t\t\t\t\t\t60 Week 8\n\t\t\t\t\t\t61 Week 7\n\t\t\t\t\t\t62 Week 6\n\t\t\t\t\t\t63 Week 5\n\t\t\t\t\t\t64 Week 4\n\t\t\t\t\t\t65 Week 3\n\t\t\t\t\t\t66 Week 2\n\t\t\t\t\t\t67 Week 1\n\t\t\t\t\t\t68 (disabled) Day 6\n\t\t\t\t\t\t69 (disabled) Day 5\n\t\t\t\t\t\t70 (disabled) Day 4\n\t\t\t\t\t\t71 (disabled) Day 3\n\t\t\t\t\t\t72 (disabled) Day 2\n\t\t\t\t\t\t73 (disabled) Day 1\n\t\t\t\t\t\t74 (disabled) Hour 18\n\t\t\t\t\t\t75 (disabled) Hour 12\n\t\t\t\t\t\t76 (disabled) Hour 6\n\t\t\t\t\t\t77 (disabled) Hour 3\n\t\t78 container\n\t\t\t79 image Tactician\n\t\t\t80 text RUNES OF ALDUR LEAGUE\n\t\t\t81 heading OngGiaMercenary, Value: 1\n\t\t\t\t82 text OngGiaMercenary\n\t\t\t83 text Level 99 Tactician\n\t\t\t84 heading PROFILE, Value: 2\n\t\t\t\t85 text PROFILE\n\t\t\t86 link Description: View Profile, Value: poe.ninja/poe2/profile/OngGiaChanTrau-2868\n\t\t\t87 heading ACCOUNT, Value: 2\n\t\t\t\t88 text ACCOUNT\n\t\t\t89 text OngGiaChanTrau#2868\n\t\t\t90 button Copy to clipboard\n\t\t\t91 heading LAST FETCHED, Value: 2\n\t\t\t\t92 text LAST FETCHED\n\t\t\t93 text 11 days ago\n\t\t\t94 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t95 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t96 text field Description: Import code for Path of Building, Value: [stored separately]\n\t\t\t97 link pob2://poeninja/overview/code\n\t\t\t98 button Export Build Planner file\n\t\t\t99 link Description: Equipment, Value: poe.ninja/poe2/builds/runesofaldur/character/OngGiaChanTrau-2868/OngGiaMercenary, ID: equipment\n\t\t\t100 text I\n\t\t\t101 text II\n\t\t\t102 text I\n\t\t\t103 text II\n\t\t\t104 container\n\t\t\t\t105 container (opacity: 0)\n\t\t\t\t\t106 button (opacity: 0) Search on Trade\n\t\t\t\t\t107 button (opacity: 0) Copy Path of Building item code\n\t\t\t108 container\n\t\t\t\t109 container (opacity: 0)\n\t\t\t\t\t110 button (opacity: 0) Search on Trade\n\t\t\t\t\t111 button (opacity: 0) Copy Path of Building item code\n\t\t\t112 container (opacity: 0)\n\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container\n\t\t\t\t116 container (opacity: 0)\n\t\t\t\t\t117 button (opacity: 0) Search on Trade\n\t\t\t\t\t118 button (opacity: 0) Copy Path of Building item code\n\t\t\t119 container\n\t\t\t\t120 container (opacity: 0)\n\t\t\t\t\t121 button (opacity: 0) Search on Trade\n\t\t\t\t\t122 button (opacity: 0) Copy Path of Building item code\n\t\t\t123 container (opacity: 0)\n\t\t\t\t124 button (opacity: 0) Search on Trade\n\t\t\t\t125 button (opacity: 0) Copy Path of Building item code\n\t\t\t126 container\n\t\t\t\t127 container (opacity: 0)\n\t\t\t\t\t128 button (opacity: 0) Search on Trade\n\t\t\t\t\t129 button (opacity: 0) Copy Path of Building item code\n\t\t\t130 container\n\t\t\t\t131 container (opacity: 0)\n\t\t\t\t\t132 button (opacity: 0) Search on Trade\n\t\t\t\t\t133 button (opacity: 0) Copy Path of Building item code\n\t\t\t134 container (opacity: 0)\n\t\t\t\t135 button (opacity: 0) Search on Trade\n\t\t\t\t136 button (opacity: 0) Copy Path of Building item code\n\t\t\t137 container (opacity: 0)\n\t\t\t\t138 button (opacity: 0) Search on Trade\n\t\t\t\t139 button (opacity: 0) Copy Path of Building item code\n\t\t\t140 container (opacity: 0)\n\t\t\t\t141 button (opacity: 0) Search on Trade\n\t\t\t\t142 button (opacity: 0) Copy Path of Building item code\n\t\t\t143 container (opacity: 0)\n\t\t\t\t144 button (opacity: 0) Search on Trade\n\t\t\t\t145 button (opacity: 0) Copy Path of Building item code\n\t\t\t146 container (opacity: 0)\n\t\t\t\t147 button (opacity: 0) Search on Trade\n\t\t\t\t148 button (opacity: 0) Copy Path of Building item code\n\t\t\t149 container (opacity: 0)\n\t\t\t\t150 button (opacity: 0) Search on Trade\n\t\t\t\t151 button (opacity: 0) Copy Path of Building item code\n\t\t\t152 container (opacity: 0)\n\t\t\t\t153 button (opacity: 0) Search on Trade\n\t\t\t\t154 button (opacity: 0) Copy Path of Building item code\n\t\t\t155 heading VAAL BODY PARTS, Value: 3\n\t\t\t\t156 text VAAL BODY PARTS\n\t\t\t157 image  Deflective Arm\n\t\t\t158 text Deflective Arm\n\t\t\t159 image  Guarding Arm\n\t\t\t160 text Guarding Arm\n\t\t\t161 image  Evasive Leg\n\t\t\t162 text Evasive Leg\n\t\t\t163 image  Calm Leg\n\t\t\t164 text Calm Leg\n\t\t\t165 heading BASE JEWELS, Value: 3\n\t\t\t\t166 text BASE JEWELS\n\t\t\t167 container\n\t\t\t\t168 image Megalomaniac Diamond\n\t\t\t\t169 container (opacity: 0)\n\t\t\t\t\t170 button (opacity: 0) Search on Trade\n\t\t\t\t\t171 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t172 text Megalomaniac Diamond\n\t\t\t173 container\n\t\t\t\t174 image Voices Sapphire\n\t\t\t\t175 container (opacity: 0)\n\t\t\t\t\t176 button (opacity: 0) Search on Trade\n\t\t\t\t\t177 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t178 text Voices Sapphire\n\t\t\t179 container\n\t\t\t\t180 image Blight Eye Sapphire\n\t\t\t\t181 container (opacity: 0)\n\t\t\t\t\t182 button (opacity: 0) Search on Trade\n\t\t\t\t\t183 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t184 text Blight Eye Sapphire\n\t\t\t185 container\n\t\t\t\t186 image Carrion Curio Sapphire\n\t\t\t\t187 container (opacity: 0)\n\t\t\t\t\t188 button (opacity: 0) Search on Trade\n\t\t\t\t\t189 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t190 text Carrion Curio Sapphire\n\t\t\t191 container\n\t\t\t\t192 image Dragon Breath Sapphire\n\t\t\t\t193 container (opacity: 0)\n\t\t\t\t\t194 button (opacity: 0) Search on Trade\n\t\t\t\t\t195 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t196 text Dragon Breath Sapphire\n\t\t\t197 container\n\t\t\t\t198 image Dragon Wisdom Sapphire\n\t\t\t\t199 container (opacity: 0)\n\t\t\t\t\t200 button (opacity: 0) Search on Trade\n\t\t\t\t\t201 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t202 text Dragon Wisdom Sapphire\n\t\t\t203 container\n\t\t\t\t204 image Fulgent Ornament Sapphire\n\t\t\t\t205 container (opacity: 0)\n\t\t\t\t\t206 button (opacity: 0) Search on Trade\n\t\t\t\t\t207 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t208 text Fulgent Ornament Sapphire\n\t\t\t209 container\n\t\t\t\t210 image Honour Creed Sapphire\n\t\t\t\t211 container (opacity: 0)\n\t\t\t\t\t212 button (opacity: 0) Search on Trade\n\t\t\t\t\t213 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t214 text Honour Creed Sapphire\n\t\t\t215 container\n\t\t\t\t216 image Hypnotic Wisdom Sapphire\n\t\t\t\t217 container (opacity: 0)\n\t\t\t\t\t218 button (opacity: 0) Search on Trade\n\t\t\t\t\t219 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t220 text Hypnotic Wisdom Sapphire\n\t\t\t221 container\n\t\t\t\t222 image Luminous Prism Sapphire\n\t\t\t\t223 container (opacity: 0)\n\t\t\t\t\t224 button (opacity: 0) Search on Trade\n\t\t\t\t\t225 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t226 text Luminous Prism Sapphire\n\t\t\t227 container\n\t\t\t\t228 image Soul Eye Sapphire\n\t\t\t\t229 container (opacity: 0)\n\t\t\t\t\t230 button (opacity: 0) Search on Trade\n\t\t\t\t\t231 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t232 text Soul Eye Sapphire\n\t\t\t233 container\n\t\t\t\t234 image Spirit Heart Sapphire\n\t\t\t\t235 container (opacity: 0)\n\t\t\t\t\t236 button (opacity: 0) Search on Trade\n\t\t\t\t\t237 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t238 text Spirit Heart Sapphire\n\t\t\t239 container\n\t\t\t\t240 image Viper Heart Sapphire\n\t\t\t\t241 container (opacity: 0)\n\t\t\t\t\t242 button (opacity: 0) Search on Trade\n\t\t\t\t\t243 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t244 text Viper Heart Sapphire\n\t\t\t245 container\n\t\t\t\t246 image Viper Spark Sapphire\n\t\t\t\t247 container (opacity: 0)\n\t\t\t\t\t248 button (opacity: 0) Search on Trade\n\t\t\t\t\t249 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t250 text Viper Spark Sapphire\n\t\t\t251 container\n\t\t\t\t252 image Vivid Sliver Sapphire\n\t\t\t\t253 container (opacity: 0)\n\t\t\t\t\t254 button (opacity: 0) Search on Trade\n\t\t\t\t\t255 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t256 text Vivid Sliver Sapphire\n\t\t\t257 link Description: Stats, Value: poe.ninja/poe2/builds/runesofaldur/character/OngGiaChanTrau-2868/OngGiaMercenary, ID: stats\n\t\t\t258 heading CHARACTER, Value: 3\n\t\t\t\t259 text CHARACTER\n\t\t\t260 definition list\n\t\t\t\t261 container Attributes\n\t\t\t\t\t262 text Attributes\n\t\t\t\t263 container\n\t\t\t\t\t264 text 823  /  119  /  163\n\t\t\t\t265 container Movement Speed\n\t\t\t\t\t266 text Movement Speed\n\t\t\t\t267 text 120%\n\t\t\t\t268 container Item Rarity\n\t\t\t\t\t269 text Item Rarity\n\t\t\t\t270 text 158%\n\t\t\t\t271 container Charges\n\t\t\t\t\t272 text Charges\n\t\t\t\t273 container\n\t\t\t\t\t274 text 3  /  3  /  3\n\t\t\t275 heading DEFENSIVE, Value: 3\n\t\t\t\t276 text DEFENSIVE\n\t\t\t277 definition list\n\t\t\t\t278 container Life\n\t\t\t\t\t279 text Life\n\t\t\t\t280 text 3,062\n\t\t\t\t281 container Energy shield\n\t\t\t\t\t282 text Energy shield\n\t\t\t\t283 text 536\n\t\t\t\t284 container Mana\n\t\t\t\t\t285 text Mana\n\t\t\t\t286 text 1,000\n\t\t\t\t287 container Spirit\n\t\t\t\t\t288 text Spirit\n\t\t\t\t289 text 399\n\t\t\t\t290 container Armour\n\t\t\t\t\t291 text Armour\n\t\t\t\t292 text 36,662\n\t\t\t\t293 container Damage Reduction\n\t\t\t\t\t294 text Damage Reduction\n\t\t\t\t295 container\n\t\t\t\t\t296 text 79 %  /  84 %  /  80 %  /  80 %  /  49 %\n\t\t\t\t297 container Evasion rating\n\t\t\t\t\t298 text Evasion rating\n\t\t\t\t299 text 17,099\n\t\t\t\t300 container Evade chance\n\t\t\t\t\t301 text Evade chance\n\t\t\t\t302 text 81%\n\t\t\t\t303 container Block\n\t\t\t\t\t304 text Block\n\t\t\t\t305 text 47%\n\t\t\t\t306 container Deflection rating\n\t\t\t\t\t307 text Deflection rating\n\t\t\t\t308 text 8,798\n\t\t\t\t309 container Deflect chance\n\t\t\t\t\t310 text Deflect chance\n\t\t\t\t311 text 87%\n\t\t\t\t312 container Companion redirect\n\t\t\t\t\t313 text Companion redirect\n\t\t\t\t314 text 10%\n\t\t\t\t315 container Resistances\n\t\t\t\t\t316 text Resistances\n\t\t\t\t317 container\n\t\t\t\t\t318 text 75 %  /  64 %  /  75 %  /  72 %\n\t\t\t\t319 container Effective Health Pool\n\t\t\t\t\t320 text Effective Health Pool\n\t\t\t\t321 text 465k\n\t\t\t\t322 container Max Hit\n\t\t\t\t\t323 text Max Hit\n\t\t\t\t324 container\n\t\t\t\t\t325 text 6.3k / 18k / 13k / 17k / 14k\n\t\t\t326 heading RECOVERY, Value: 3\n\t\t\t\t327 text RECOVERY\n\t\t\t328 definition list\n\t\t\t\t329 container Life regen\n\t\t\t\t\t330 text Life regen\n\t\t\t\t331 text 30/s\n\t\t\t\t332 container Mana regen\n\t\t\t\t\t333 text Mana regen\n\t\t\t\t334 text 86/s\n\t\t\t\t335 container Energy shield recharge\n\t\t\t\t\t336 text Energy shield recharge\n\t\t\t\t337 text 67/s\n\t\t\t338 heading MAIN SKILLS, Value: 3\n\t\t\t\t339 text MAIN SKILLS\n\t\t\t340 button (collapsed) Description: Show Supporting Fire details, Secondary Actions: Expand\n\t\t\t\t341 text Supporting Fire\n\t\t\t\t342 container\n\t\t\t\t\t343 text 0.3 /s ·  100%  /  867%  crit ·  100%  hit\n\t\t\t\t344 container\n\t\t\t\t\t345 text 1  proj ·  17.6 m radius\n\t\t\t\t346 container\n\t\t\t\t\t347 text 3.5M\n\t\t\t348 button (collapsed) Description: Show Wolf Pack details, Secondary Actions: Expand\n\t\t\t\t349 text Wolf Pack\n\t\t\t\t350 container\n\t\t\t\t\t351 text 1.3 /s ·  100%  /  867%  crit ·  100%  hit\n\t\t\t\t352 container\n\t\t\t\t\t353 text 90k\n\t\t\t354 button (collapsed) Description: Show Skeletal Arsonist Minion details, Secondary Actions: Expand\n\t\t\t\t355 text Skeletal Arsonist Minion\n\t\t\t\t356 container\n\t\t\t\t\t357 text 1.3 /s ·  100%  /  867%  crit ·  100%  hit\n\t\t\t\t358 container\n\t\t\t\t\t359 text 1.7 m radius\n\t\t\t\t360 container\n\t\t\t\t\t361 text 66k\n\t\t\t362 button (collapsed) Description: Show Skeletal Sniper Minion details, Secondary Actions: Expand\n\t\t\t\t363 text Skeletal Sniper Minion\n\t\t\t\t364 container\n\t\t\t\t\t365 text 0.7 /s ·  100%  /  867%  crit ·  100%  hit\n\t\t\t\t366 container\n\t\t\t\t\t367 text 3  proj\n\t\t\t\t368 container\n\t\t\t\t\t369 text 62k\n\t\t\t370 button (collapsed) Description: Show Ravenous Swarm details, Secondary Actions: Expand\n\t\t\t\t371 text Ravenous Swarm\n\t\t\t\t372 container\n\t\t\t\t\t373 text 1.0 /s ·  100%  /  867%  crit ·  100%  hit\n\t\t\t\t374 container\n\t\t\t\t\t375 text 49k\n\t\t\t376 button (collapsed) Description: Show Skeletal Storm Mage Minion details, Secondary Actions: Expand\n\t\t\t\t377 text Skeletal Storm Mage Minion\n\t\t\t\t378 container\n\t\t\t\t\t379 text 0.8 /s ·  100%  /  867%  crit\n\t\t\t\t380 container\n\t\t\t\t\t381 text 2 c\n\t\t\t\t382 container\n\t\t\t\t\t383 text 36k\n\t\t\t384 button (collapsed) Description: Show Skeletal Frost Mage Minion details, Secondary Actions: Expand\n\t\t\t\t385 text Skeletal Frost Mage Minion\n\t\t\t\t386 container\n\t\t\t\t\t387 text 1.0 /s ·  100%  /  867%  crit\n\t\t\t\t388 container\n\t\t\t\t\t389 text 1  proj\n\t\t\t\t390 container\n\t\t\t\t\t391 text 31k\n\t\t\t392 container\n\t\t\t\t393 link Description: Passive tree, Value: poe.ninja/poe2/builds/runesofaldur/character/OngGiaChanTrau-2868/OngGiaMercenary, ID: tree\n\t\t\t\t394 text 123  /  4  /  8\n\t\t\t395 container\n\t\t\t\t396 text Loading passive tree...\n\t\t\t\t397 link Description: OPEN, Value: poe.ninja/poe2/builds/runesofaldur/character/OngGiaChanTrau-2868/OngGiaMercenary/passive-tree\n\t\t\t\t398 button ENLARGE\n\t\t\t399 button QUEST REWARDS\n\t\t\t\t400 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t401 text QUEST REWARDS\n\t\t\t402 button Choices\n\t\t\t403 button All\n\t\t\t404 container\n\t\t\t\t405 text Act 2 Valley of the Titans  -  Medallion 30% increased  Charm  Charges gained +1  Charm  Slot\n\t\t\t406 container\n\t\t\t\t407 text Act 3 The Venom Crypts  -  Venom Draught 25% increased  Stun Threshold\n\t\t\t408 container\n\t\t\t\t409 text Act 4 Abandoned Prison  -  Goddess of Justice 30% increased Life Recovery from  Flasks Whakapanu Island  -  Great White One 30% increased Global  Armour ,  Evasion  and  Energy Shield Halls of the Dead  -  Ngamahu's Test +5 to  Strength Halls of the Dead  -  Tasalio's Test +5 to  Intelligence Halls of the Dead  -  Tawhoa's Test +5 to  Dexterity\n\t\t\t410 container\n\t\t\t\t411 text Interludes Qimah  -  The Seven Pillars +5 to all  Attributes\n\t\t\t412 link Description: Skills, Value: poe.ninja/poe2/builds/runesofaldur/character/OngGiaChanTrau-2868/OngGiaMercenary, ID: skills\n\t\t\t413 image Supporting Fire\n\t\t\t414 text Supporting Fire\n\t\t\t415 text 31\n\t\t\t416 image Bidding II\n\t\t\t417 text Bidding II\n\t\t\t418 image Muster\n\t\t\t419 text Muster\n\t\t\t420 image Uul-Netol's Embrace\n\t\t\t421 text Uul-Netol's Embrace\n\t\t\t422 image Kurgal's Leash\n\t\t\t423 text Kurgal's Leash\n\t\t\t424 image Lightning Attunement\n\t\t\t425 text Lightning Attunement\n\t\t\t426 image Skeletal Sniper\n\t\t\t427 text Skeletal Sniper\n\t\t\t428 container\n\t\t\t\t429 text 32  /  20\n\t\t\t430 image Maim\n\t\t\t431 text Maim\n\t\t\t432 image Muster\n\t\t\t433 text Muster\n\t\t\t434 image Rapid Attacks II\n\t\t\t435 text Rapid Attacks II\n\t\t\t436 image Lightning Attunement\n\t\t\t437 text Lightning Attunement\n\t\t\t438 image Multishot II\n\t\t\t439 text Multishot II\n\t\t\t440 image Skeletal Frost Mage\n\t\t\t441 text Skeletal Frost Mage\n\t\t\t442 container\n\t\t\t\t443 text 30  /  20\n\t\t\t444 image Blind II\n\t\t\t445 text Blind II\n\t\t\t446 image Muster\n\t\t\t447 text Muster\n\t\t\t448 image Cold Attunement\n\t\t\t449 text Cold Attunement\n\t\t\t450 image Rapid Casting II\n\t\t\t451 text Rapid Casting II\n\t\t\t452 image Freeze\n\t\t\t453 text Freeze\n\t\t\t454 image Skeletal Storm Mage\n\t\t\t455 text Skeletal Storm Mage\n\t\t\t456 container\n\t\t\t\t457 text 30  /  20\n\t\t\t458 image Blind II\n\t\t\t459 text Blind II\n\t\t\t460 image Muster\n\t\t\t461 text Muster\n\t\t\t462 image Shock\n\t\t\t463 text Shock\n\t\t\t464 image Lightning Attunement\n\t\t\t465 text Lightning Attunement\n\t\t\t466 image Lightning Exposure\n\t\t\t467 text Lightning Exposure\n\t\t\t468 image Skeletal Reaver\n\t\t\t469 text Skeletal Reaver\n\t\t\t470 container\n\t\t\t\t471 text 30  /  20\n\t\t\t472 image Culling Strike II\n\t\t\t473 text Culling Strike II\n\t\t\t474 image Rapid Attacks II\n\t\t\t475 text Rapid Attacks II\n\t\t\t476 image Blind II\n\t\t\t477 text Blind II\n\t\t\t478 image Maim\n\t\t\t479 text Maim\n\t\t\t480 image Brutus' Brain\n\t\t\t481 text Brutus' Brain\n\t\t\t482 image Skeletal Cleric\n\t\t\t483 text Skeletal Cleric\n\t\t\t484 container\n\t\t\t\t485 text 31  /  20\n\t\t\t486 image Rapid Casting II\n\t\t\t487 text Rapid Casting II\n\t\t\t488 image Minion Mastery\n\t\t\t489 text Minion Mastery\n\t\t\t490 image Last Gasp\n\t\t\t491 text Last Gasp\n\t\t\t492 image Meat Shield II\n\t\t\t493 text Meat Shield II\n\t\t\t494 image Uhtred's Constellation\n\t\t\t495 text Uhtred's Constellation\n\t\t\t496 image Skeletal Arsonist\n\t\t\t497 text Skeletal Arsonist\n\t\t\t498 container\n\t\t\t\t499 text 30  /  20\n\t\t\t500 image Maim\n\t\t\t501 text Maim\n\t\t\t502 image Muster\n\t\t\t503 text Muster\n\t\t\t504 image Rapid Attacks II\n\t\t\t505 text Rapid Attacks II\n\t\t\t506 image Fire Attunement\n\t\t\t507 text Fire Attunement\n\t\t\t508 image Fire Penetration II\n\t\t\t509 text Fire Penetration II\n\t\t\t510 image Wolf Pack\n\t\t\t511 text Wolf Pack\n\t\t\t512 container\n\t\t\t\t513 text 32  /  20\n\t\t\t514 image Amanamu's Tithe\n\t\t\t515 text Amanamu's Tithe\n\t\t\t516 image Romira's Requital\n\t\t\t517 text Romira's Requital\n\t\t\t518 image Muster\n\t\t\t519 text Muster\n\t\t\t520 image Feeding Frenzy II\n\t\t\t521 text Feeding Frenzy II\n\t\t\t522 image Catha's Brilliance\n\t\t\t523 text Catha's Brilliance\n\t\t\t524 image Ravenous Swarm\n\t\t\t525 text Ravenous Swarm\n\t\t\t526 container\n\t\t\t\t527 text 29  /  20\n\t\t\t528 image Muster\n\t\t\t529 text Muster\n\t\t\t530 image Prolonged Duration II\n\t\t\t531 text Prolonged Duration II\n\t\t\t532 image Cooldown Recovery II\n\t\t\t533 text Cooldown Recovery II\n\t\t\t534 image Maim\n\t\t\t535 text Maim\n\t\t\t536 image Blind II\n\t\t\t537 text Blind II\n\t\t\t538 image Malice\n\t\t\t539 text Malice\n\t\t\t540 text 17\n\t\t\t541 image Prolonged Duration II\n\t\t\t542 text Prolonged Duration II\n\t\t\t543 image Vitality I\n\t\t\t544 text Vitality I\n\t\t\t545 image Clarity II\n\t\t\t546 text Clarity II\n\t\t\t547 image Upwelling II\n\t\t\t548 text Upwelling II\n\t\t\t549 image Time of Need\n\t\t\t550 text Time of Need\n\t\t\t551 container\n\t\t\t\t552 text 21  /  20\n\t\t\t553 image Her Declaration\n\t\t\t554 text Her Declaration\n\t\t\t555 image Upwelling I\n\t\t\t556 text Upwelling I\n\t\t\t557 image Cooldown Recovery II\n\t\t\t558 text Cooldown Recovery II\n\t\t\t559 image Raise Shield\n\t\t\t560 text Raise Shield\n\t\t\t561 text 1\n\t18 container site-footer\n\t\t19 link Description: Account, Value: poe.ninja/account\n\t\t20 text Contribute\n\t\t21 link Description: Support the site, Value: poe.ninja/support\n\t\t22 text About\n\t\t23 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t24 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t25 link Description: Statistics, Value: poe.ninja/stats\n\t\t26 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t27 text Resources\n\t\t28 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t29 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - OngGiaMercenary - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldur/character/OngGiaChanTrau-2868/OngGiaMercenary"
+}

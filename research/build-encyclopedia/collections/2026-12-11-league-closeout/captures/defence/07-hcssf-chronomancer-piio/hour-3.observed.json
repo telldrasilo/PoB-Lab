@@ -1,0 +1,166 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenriteshcssf/character/pikmento-2834/Piioonethreenine?timemachine=hour-3#i=5&search=timemachine%3Dhour-3%26sort%3Dehp",
+  "capturedAt": "2026-12-10T22:00:25.273Z",
+  "stage": "hour-3",
+  "character": "Piioonethreenine",
+  "ascendancy": "Chronomancer",
+  "selection": {
+    "axis": "EARLY_HCSSF_DEFENCE_VARIETY",
+    "sourceDpsDisplay": "0.7k",
+    "sourceEhpDisplay": "1.1k",
+    "skill": "Spark",
+    "sourceStage": "hour-3",
+    "rationale": "Sixth displayed EHP-desc row at Hour3; level28 Chronomancer adds spellcaster class variety to the Smith lineage. Source metrics only, EHP distinct from max hit."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/forbiddenriteshcssf?timemachine=hour-3&sort=ehp",
+  "stages": [
+    {
+      "disabled": true,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": true,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": true,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": true,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": true,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": true,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": true,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": true,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": true,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": false,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 3",
+      "selected": true,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - Piioonethreenine - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenriteshcssf/character/pikmento-2834/Piioonethreenine?timemachine=hour-3#i=5&search=timemachine%3Dhour-3%26sort%3Dehp\".\n1 AXWebArea Builds - Piioonethreenine - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenriteshcssf/character/pikmento-2834/Piioonethreenine?timemachine=hour-3#i=5&search=timemachine%3Dhour-3%26sort%3Dehp\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t30 container\n\t\t31 container secondary\n\t\t\t32 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenriteshcssf?timemachine=hour-3&sort=ehp\n\t\t\t33 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t34 container\n\t\t\t\t35 text Time machine\n\t\t\t\t36 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Hour 3, Secondary Actions: Expand\n\t\t\t\t\t37 menu\n\t\t\t\t\t\t38 (disabled) Latest snapshot\n\t\t\t\t\t\t39 (disabled) Week 13\n\t\t\t\t\t\t40 (disabled) Week 12\n\t\t\t\t\t\t41 (disabled) Week 11\n\t\t\t\t\t\t42 (disabled) Week 10\n\t\t\t\t\t\t43 (disabled) Week 9\n\t\t\t\t\t\t44 (disabled) Week 8\n\t\t\t\t\t\t45 (disabled) Week 7\n\t\t\t\t\t\t46 (disabled) Week 6\n\t\t\t\t\t\t47 Week 5\n\t\t\t\t\t\t48 Week 4\n\t\t\t\t\t\t49 Week 3\n\t\t\t\t\t\t50 Week 2\n\t\t\t\t\t\t51 Week 1\n\t\t\t\t\t\t52 Day 6\n\t\t\t\t\t\t53 Day 5\n\t\t\t\t\t\t54 Day 4\n\t\t\t\t\t\t55 Day 3\n\t\t\t\t\t\t56 Day 2\n\t\t\t\t\t\t57 Day 1\n\t\t\t\t\t\t58 Hour 18\n\t\t\t\t\t\t59 Hour 12\n\t\t\t\t\t\t60 Hour 6\n\t\t\t\t\t\t61 (selected) Hour 3\n\t\t62 container\n\t\t\t63 image Chronomancer\n\t\t\t64 text HC SSF FORBIDDEN RITES LEAGUE\n\t\t\t65 heading Piioonethreenine, Value: 1\n\t\t\t\t66 text Piioonethreenine\n\t\t\t67 text Level 28 Chronomancer\n\t\t\t68 heading PROFILE, Value: 2\n\t\t\t\t69 text PROFILE\n\t\t\t70 link Description: View Profile, Value: poe.ninja/poe2/profile/pikmento-2834\n\t\t\t71 heading ACCOUNT, Value: 2\n\t\t\t\t72 text ACCOUNT\n\t\t\t73 text pikmento#2834\n\t\t\t74 button Copy to clipboard\n\t\t\t75 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t76 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t78 link pob2://poeninja/overview/code?account=pikmento-2834&name=Piioonethreenine&overview=hc-ssf-forbidden-rites&timeMachine=hour-3\n\t\t\t79 button Export Build Planner file\n\t\t\t80 link Description: Equipment, ID: equipment, Value: poe.ninja/poe2/builds/forbiddenriteshcssf/character/pikmento-2834/Piioonethreenine?timemachine=hour-3#equipment\n\t\t\t81 text I\n\t\t\t82 text II\n\t\t\t83 text I\n\t\t\t84 text II\n\t\t\t85 container (opacity: 0)\n\t\t\t\t86 button (opacity: 0) Search on Trade\n\t\t\t\t87 button (opacity: 0) Copy Path of Building item code\n\t\t\t88 container (opacity: 0)\n\t\t\t\t89 button (opacity: 0) Search on Trade\n\t\t\t\t90 button (opacity: 0) Copy Path of Building item code\n\t\t\t91 container\n\t\t\t\t92 container (opacity: 0)\n\t\t\t\t\t93 button (opacity: 0) Search on Trade\n\t\t\t\t\t94 button (opacity: 0) Copy Path of Building item code\n\t\t\t95 container\n\t\t\t\t96 container (opacity: 0)\n\t\t\t\t\t97 button (opacity: 0) Search on Trade\n\t\t\t\t\t98 button (opacity: 0) Copy Path of Building item code\n\t\t\t99 container (opacity: 0)\n\t\t\t\t100 button (opacity: 0) Search on Trade\n\t\t\t\t101 button (opacity: 0) Copy Path of Building item code\n\t\t\t102 container (opacity: 0)\n\t\t\t\t103 button (opacity: 0) Search on Trade\n\t\t\t\t104 button (opacity: 0) Copy Path of Building item code\n\t\t\t105 container (opacity: 0)\n\t\t\t\t106 button (opacity: 0) Search on Trade\n\t\t\t\t107 button (opacity: 0) Copy Path of Building item code\n\t\t\t108 container (opacity: 0)\n\t\t\t\t109 button (opacity: 0) Search on Trade\n\t\t\t\t110 button (opacity: 0) Copy Path of Building item code\n\t\t\t111 container\n\t\t\t\t112 container (opacity: 0)\n\t\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container (opacity: 0)\n\t\t\t\t116 button (opacity: 0) Search on Trade\n\t\t\t\t117 button (opacity: 0) Copy Path of Building item code\n\t\t\t118 container (opacity: 0)\n\t\t\t\t119 button (opacity: 0) Search on Trade\n\t\t\t\t120 button (opacity: 0) Copy Path of Building item code\n\t\t\t121 container (opacity: 0)\n\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container (opacity: 0)\n\t\t\t\t125 button (opacity: 0) Search on Trade\n\t\t\t\t126 button (opacity: 0) Copy Path of Building item code\n\t\t\t127 heading BASE JEWELS, Value: 3\n\t\t\t\t128 text BASE JEWELS\n\t\t\t129 container\n\t\t\t\t130 image Soul Sliver Sapphire\n\t\t\t\t131 container (opacity: 0)\n\t\t\t\t\t132 button (opacity: 0) Search on Trade\n\t\t\t\t\t133 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t134 text Soul Sliver Sapphire\n\t\t\t135 link Description: Stats, ID: stats, Value: poe.ninja/poe2/builds/forbiddenriteshcssf/character/pikmento-2834/Piioonethreenine?timemachine=hour-3#stats\n\t\t\t136 heading CHARACTER, Value: 3\n\t\t\t\t137 text CHARACTER\n\t\t\t138 definition list\n\t\t\t\t139 container Attributes\n\t\t\t\t\t140 text Attributes\n\t\t\t\t141 container\n\t\t\t\t\t142 text 25  /  37  /  52\n\t\t\t\t143 container Movement Speed\n\t\t\t\t\t144 text Movement Speed\n\t\t\t\t145 text 106%\n\t\t\t\t146 container Charges\n\t\t\t\t\t147 text Charges\n\t\t\t\t148 container\n\t\t\t\t\t149 text 3  /  3  /  3\n\t\t\t150 heading DEFENSIVE, Value: 3\n\t\t\t\t151 text DEFENSIVE\n\t\t\t152 definition list\n\t\t\t\t153 container Life\n\t\t\t\t\t154 text Life\n\t\t\t\t155 text 546\n\t\t\t\t156 container Energy shield\n\t\t\t\t\t157 text Energy shield\n\t\t\t\t158 text 281\n\t\t\t\t159 container Mana\n\t\t\t\t\t160 text Mana\n\t\t\t\t161 text 281\n\t\t\t\t162 container Spirit\n\t\t\t\t\t163 text Spirit\n\t\t\t\t164 text 30\n\t\t\t\t165 container Armour\n\t\t\t\t\t166 text Armour\n\t\t\t\t167 text 47\n\t\t\t\t168 container Damage Taken\n\t\t\t\t\t169 text Damage Taken\n\t\t\t\t170 container\n\t\t\t\t\t171 text -30%  /  -30%  /  -30%  /  -30%  /  -30%\n\t\t\t\t172 container Evasion rating\n\t\t\t\t\t173 text Evasion rating\n\t\t\t\t174 text 63\n\t\t\t\t175 container Evade chance\n\t\t\t\t\t176 text Evade chance\n\t\t\t\t177 text 1%\n\t\t\t\t178 container Resistances\n\t\t\t\t\t179 text Resistances\n\t\t\t\t180 container\n\t\t\t\t\t181 text 36 %  /  13 %  /  -8 %  /  0 %\n\t\t\t\t182 container Effective Health Pool\n\t\t\t\t\t183 text Effective Health Pool\n\t\t\t\t184 text 1.1k\n\t\t\t\t185 container Max Hit\n\t\t\t\t\t186 text Max Hit\n\t\t\t\t187 container\n\t\t\t\t\t188 text 1.2k / 1.8k / 1.3k / 1.1k / 1.0k\n\t\t\t189 heading RECOVERY, Value: 3\n\t\t\t\t190 text RECOVERY\n\t\t\t191 definition list\n\t\t\t\t192 container Life regen\n\t\t\t\t\t193 text Life regen\n\t\t\t\t194 text 1/s\n\t\t\t\t195 container Mana regen\n\t\t\t\t\t196 text Mana regen\n\t\t\t\t197 text 11/s\n\t\t\t\t198 container Energy shield recharge\n\t\t\t\t\t199 text Energy shield recharge\n\t\t\t\t200 text 35/s\n\t\t\t201 heading MAIN SKILLS, Value: 3\n\t\t\t\t202 text MAIN SKILLS\n\t\t\t203 button (collapsed) Description: Show Spark details, Secondary Actions: Expand\n\t\t\t\t204 text Spark\n\t\t\t\t205 container\n\t\t\t\t\t206 text 2.0 /s · cannot crit\n\t\t\t\t207 container\n\t\t\t\t\t208 text 7  proj /  1 p ·  2 s duration\n\t\t\t\t209 container\n\t\t\t\t\t210 text 0.7k\n\t\t\t211 button (collapsed) Description: Show Arc details, Secondary Actions: Expand\n\t\t\t\t212 text Arc\n\t\t\t\t213 container\n\t\t\t\t\t214 text 1.0 /s\n\t\t\t\t215 container\n\t\t\t\t\t216 text 1  proj /  7 c\n\t\t\t\t217 container\n\t\t\t\t\t218 text 0.6k\n\t\t\t219 button (collapsed) Description: Show Orb of Storms details, Secondary Actions: Expand\n\t\t\t\t220 text Orb of Storms\n\t\t\t\t221 container\n\t\t\t\t\t222 text 1.5 /s\n\t\t\t\t223 container\n\t\t\t\t\t224 text 4 c ·  5.6 m radius ·  6 s duration\n\t\t\t\t225 container\n\t\t\t\t\t226 text 0.4k\n\t\t\t227 button (collapsed) Description: Show Frost Bomb details, Secondary Actions: Expand\n\t\t\t\t228 text Frost Bomb\n\t\t\t\t229 container\n\t\t\t\t\t230 text 0.2 /s\n\t\t\t\t231 container\n\t\t\t\t\t232 text 2.3 m radius\n\t\t\t\t233 container\n\t\t\t\t\t234 text 0.0k\n\t\t\t235 container\n\t\t\t\t236 link Description: Passive tree, ID: tree, Value: poe.ninja/poe2/builds/forbiddenriteshcssf/character/pikmento-2834/Piioonethreenine?timemachine=hour-3#tree\n\t\t\t\t237 text 35  /  0  /  2\n\t\t\t238 container\n\t\t\t\t239 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenriteshcssf/character/pikmento-2834/Piioonethreenine/passive-tree\n\t\t\t\t240 button ENLARGE\n\t\t\t241 button ASCENDANCY & KEYSTONES\n\t\t\t\t242 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t243 text ASCENDANCY & KEYSTONES\n\t\t\t244 container\n\t\t\t\t245 image Phased Form\n\t\t\t\t246 heading Phased Form, Value: 4\n\t\t\t\t\t247 text Phased Form\n\t\t\t\t248 text Take 30% less Damage 4 seconds after being Damaged by an Enemy  Hit , take Damage equal to 30% of that  Hit 's Damage Ascendancy\n\t\t\t249 button QUEST REWARDS\n\t\t\t\t250 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t251 text QUEST REWARDS\n\t\t\t252 text 1 uncertain\n\t\t\t253 button Choices\n\t\t\t254 button All\n\t\t\t255 container\n\t\t\t\t256 text Act 1 Freythorn  -  The King in the Mists 1 of 2 +30 to  Spirit\n\t\t\t257 container\n\t\t\t\t258 text Act 2 Valley of the Titans  -  Medallion 30% increased  Charm  Charges gained +1  Charm  Slot\n\t\t\t259 link Description: Skills, ID: skills, Value: poe.ninja/poe2/builds/forbiddenriteshcssf/character/pikmento-2834/Piioonethreenine?timemachine=hour-3#skills\n\t\t\t260 image Spark\n\t\t\t261 text Spark\n\t\t\t262 container\n\t\t\t\t263 text 7  /  5\n\t\t\t264 image Pierce I\n\t\t\t265 text Pierce I\n\t\t\t266 image Controlled Destruction\n\t\t\t267 text Controlled Destruction\n\t\t\t268 image Rapid Casting I\n\t\t\t269 text Rapid Casting I\n\t\t\t270 image Frost Bomb\n\t\t\t271 text Frost Bomb\n\t\t\t272 text 5\n\t\t\t273 image Overabundance I\n\t\t\t274 text Overabundance I\n\t\t\t275 image Spell Cascade\n\t\t\t276 text Spell Cascade\n\t\t\t277 image Potent Exposure\n\t\t\t278 text Potent Exposure\n\t\t\t279 image Elemental Weakness\n\t\t\t280 text Elemental Weakness\n\t\t\t281 text 7\n\t\t\t282 image Focused Curse\n\t\t\t283 text Focused Curse\n\t\t\t284 image Heightened Curse\n\t\t\t285 text Heightened Curse\n\t\t\t286 image Orb of Storms\n\t\t\t287 text Orb of Storms\n\t\t\t288 text 6\n\t\t\t289 image Overabundance I\n\t\t\t290 text Overabundance I\n\t\t\t291 image Unleash\n\t\t\t292 text Unleash\n\t\t\t293 image Arc\n\t\t\t294 text Arc\n\t\t\t295 text 6\n\t\t\t296 image Unleash\n\t\t\t297 text Unleash\n\t\t\t298 image Considered Casting\n\t\t\t299 text Considered Casting\n\t\t\t300 image Sigil of Power\n\t\t\t301 text Sigil of Power\n\t\t\t302 text 7\n\t\t\t303 image Prolonged Duration I\n\t\t\t304 text Prolonged Duration I\n\t\t\t305 image Freezing Mark\n\t\t\t306 text Freezing Mark\n\t\t\t307 text 7\n\t\t\t308 image Prolonged Duration I\n\t\t\t309 text Prolonged Duration I\n\t\t\t310 image Power Siphon\n\t\t\t311 text Power Siphon\n\t\t\t312 text 8\n\t\t\t313 image Flame Wall\n\t\t\t314 text Flame Wall\n\t\t\t315 text 6\n\t\t\t316 image Mana Remnants\n\t\t\t317 text Mana Remnants\n\t\t\t318 text 4\n\t18 container site-footer\n\t\t19 link Description: Account, Value: poe.ninja/account\n\t\t20 text Contribute\n\t\t21 link Description: Support the site, Value: poe.ninja/support\n\t\t22 text About\n\t\t23 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t24 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t25 link Description: Statistics, Value: poe.ninja/stats\n\t\t26 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t27 text Resources\n\t\t28 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t29 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - Piioonethreenine - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenriteshcssf/character/pikmento-2834/Piioonethreenine?timemachine=hour-3#i=5&search=timemachine%3Dhour-3%26sort%3Dehp",
+  "league": "HC SSF Forbidden Rites",
+  "leagueId": "forbiddenriteshcssf",
+  "mode": "Hardcore SSF"
+}

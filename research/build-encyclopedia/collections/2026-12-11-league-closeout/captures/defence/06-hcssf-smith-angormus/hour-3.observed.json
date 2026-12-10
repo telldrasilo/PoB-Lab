@@ -1,0 +1,166 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenriteshcssf/character/Angormus-4067/Angormus_Swords?timemachine=hour-3#i=0&search=timemachine%3Dhour-3%26sort%3Dehp",
+  "capturedAt": "2026-12-10T21:59:32.403Z",
+  "stage": "hour-3",
+  "character": "Angormus_Swords",
+  "ascendancy": "Smith of Kitava",
+  "selection": {
+    "axis": "EARLY_HCSSF_DEFENCE_HIGH",
+    "sourceDpsDisplay": "1.3k",
+    "sourceEhpDisplay": "2.0k",
+    "skill": "Shield Wall",
+    "sourceStage": "hour-3",
+    "rationale": "First displayed EHP-desc row in HC SSF at Hour3; source shows Smith of Kitava, level36 and Shield Wall. Collected as an original SSF defence-oriented selection candidate, not a proven tank."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/forbiddenriteshcssf?timemachine=hour-3&sort=ehp",
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": false,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 3",
+      "selected": true,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - Angormus_Swords - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenriteshcssf/character/Angormus-4067/Angormus_Swords?timemachine=hour-3#i=0&search=timemachine%3Dhour-3%26sort%3Dehp\".\n1 AXWebArea Builds - Angormus_Swords - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenriteshcssf/character/Angormus-4067/Angormus_Swords\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t29 link POE 2\n\t\t\t30 text POE 2\n\t\t10 link discord.gg/7qSRyKdyre\n\t\t11 link poe.ninja/support\n\t\t12 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t13 text Language\n\t\t\t14 text : \n\t\t\t15 text English\n\t\t16 link Description: Log in, Value: poe.ninja/account\n\t31 container\n\t\t32 container secondary\n\t\t\t33 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenriteshcssf\n\t\t\t34 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t35 container\n\t\t\t\t36 text Time machine\n\t\t\t\t37 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Hour 3, Secondary Actions: Expand\n\t\t\t\t\t38 menu\n\t\t\t\t\t\t39 Latest snapshot\n\t\t\t\t\t\t40 Week 13\n\t\t\t\t\t\t41 Week 12\n\t\t\t\t\t\t42 Week 11\n\t\t\t\t\t\t43 Week 10\n\t\t\t\t\t\t44 Week 9\n\t\t\t\t\t\t45 Week 8\n\t\t\t\t\t\t46 Week 7\n\t\t\t\t\t\t47 Week 6\n\t\t\t\t\t\t48 Week 5\n\t\t\t\t\t\t49 Week 4\n\t\t\t\t\t\t50 Week 3\n\t\t\t\t\t\t51 Week 2\n\t\t\t\t\t\t52 Week 1\n\t\t\t\t\t\t53 Day 6\n\t\t\t\t\t\t54 Day 5\n\t\t\t\t\t\t55 Day 4\n\t\t\t\t\t\t56 Day 3\n\t\t\t\t\t\t57 Day 2\n\t\t\t\t\t\t58 Day 1\n\t\t\t\t\t\t59 Hour 18\n\t\t\t\t\t\t60 Hour 12\n\t\t\t\t\t\t61 Hour 6\n\t\t\t\t\t\t62 (selected) Hour 3\n\t\t63 container\n\t\t\t64 image Smith of Kitava\n\t\t\t65 text HC SSF FORBIDDEN RITES LEAGUE\n\t\t\t66 heading Angormus_Swords, Value: 1\n\t\t\t\t67 text Angormus_Swords\n\t\t\t68 text Level 36 Smith of Kitava\n\t\t\t69 heading PROFILE, Value: 2\n\t\t\t\t70 text PROFILE\n\t\t\t71 link Description: View Profile, Value: poe.ninja/poe2/profile/Angormus-4067\n\t\t\t72 heading ACCOUNT, Value: 2\n\t\t\t\t73 text ACCOUNT\n\t\t\t74 text Angormus#4067\n\t\t\t75 button Copy to clipboard\n\t\t\t76 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t77 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t79 link pob2://poeninja/overview/code\n\t\t\t80 button Export Build Planner file\n\t\t\t81 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenriteshcssf/character/Angormus-4067/Angormus_Swords, ID: equipment\n\t\t\t82 text I\n\t\t\t83 text II\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 container (opacity: 0)\n\t\t\t\t87 button (opacity: 0) Search on Trade\n\t\t\t\t88 button (opacity: 0) Copy Path of Building item code\n\t\t\t89 container\n\t\t\t\t90 container (opacity: 0)\n\t\t\t\t\t91 button (opacity: 0) Search on Trade\n\t\t\t\t\t92 button (opacity: 0) Copy Path of Building item code\n\t\t\t93 container (opacity: 0)\n\t\t\t\t94 button (opacity: 0) Search on Trade\n\t\t\t\t95 button (opacity: 0) Copy Path of Building item code\n\t\t\t96 container\n\t\t\t\t97 container (opacity: 0)\n\t\t\t\t\t98 button (opacity: 0) Search on Trade\n\t\t\t\t\t99 button (opacity: 0) Copy Path of Building item code\n\t\t\t100 container\n\t\t\t\t101 container (opacity: 0)\n\t\t\t\t\t102 button (opacity: 0) Search on Trade\n\t\t\t\t\t103 button (opacity: 0) Copy Path of Building item code\n\t\t\t104 container (opacity: 0)\n\t\t\t\t105 button (opacity: 0) Search on Trade\n\t\t\t\t106 button (opacity: 0) Copy Path of Building item code\n\t\t\t107 container (opacity: 0)\n\t\t\t\t108 button (opacity: 0) Search on Trade\n\t\t\t\t109 button (opacity: 0) Copy Path of Building item code\n\t\t\t110 container (opacity: 0)\n\t\t\t\t111 button (opacity: 0) Search on Trade\n\t\t\t\t112 button (opacity: 0) Copy Path of Building item code\n\t\t\t113 container\n\t\t\t\t114 container (opacity: 0)\n\t\t\t\t\t115 button (opacity: 0) Search on Trade\n\t\t\t\t\t116 button (opacity: 0) Copy Path of Building item code\n\t\t\t117 container (opacity: 0)\n\t\t\t\t118 button (opacity: 0) Search on Trade\n\t\t\t\t119 button (opacity: 0) Copy Path of Building item code\n\t\t\t120 container (opacity: 0)\n\t\t\t\t121 button (opacity: 0) Search on Trade\n\t\t\t\t122 button (opacity: 0) Copy Path of Building item code\n\t\t\t123 container (opacity: 0)\n\t\t\t\t124 button (opacity: 0) Search on Trade\n\t\t\t\t125 button (opacity: 0) Copy Path of Building item code\n\t\t\t126 container (opacity: 0)\n\t\t\t\t127 button (opacity: 0) Search on Trade\n\t\t\t\t128 button (opacity: 0) Copy Path of Building item code\n\t\t\t129 heading BASE JEWELS, Value: 3\n\t\t\t\t130 text BASE JEWELS\n\t\t\t131 container\n\t\t\t\t132 image Apocalypse Creed Ruby\n\t\t\t\t133 container (opacity: 0)\n\t\t\t\t\t134 button (opacity: 0) Search on Trade\n\t\t\t\t\t135 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t136 text Apocalypse Creed Ruby\n\t\t\t137 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenriteshcssf/character/Angormus-4067/Angormus_Swords, ID: stats\n\t\t\t138 heading CHARACTER, Value: 3\n\t\t\t\t139 text CHARACTER\n\t\t\t140 definition list\n\t\t\t\t141 container Attributes\n\t\t\t\t\t142 text Attributes\n\t\t\t\t143 container\n\t\t\t\t\t144 text 131  /  40  /  27\n\t\t\t\t145 container Movement Speed\n\t\t\t\t\t146 text Movement Speed\n\t\t\t\t147 text 105%\n\t\t\t\t148 container Item Rarity\n\t\t\t\t\t149 text Item Rarity\n\t\t\t\t150 text 52%\n\t\t\t\t151 container Charges\n\t\t\t\t\t152 text Charges\n\t\t\t\t153 container\n\t\t\t\t\t154 text 3  /  3  /  3\n\t\t\t155 heading DEFENSIVE, Value: 3\n\t\t\t\t156 text DEFENSIVE\n\t\t\t157 definition list\n\t\t\t\t158 container Life\n\t\t\t\t\t159 text Life\n\t\t\t\t160 text 886\n\t\t\t\t161 container Energy shield\n\t\t\t\t\t162 text Energy shield\n\t\t\t\t163 text -\n\t\t\t\t164 container Mana\n\t\t\t\t\t165 text Mana\n\t\t\t\t166 text 277\n\t\t\t\t167 container Spirit\n\t\t\t\t\t168 text Spirit\n\t\t\t\t169 text 30\n\t\t\t\t170 container Armour\n\t\t\t\t\t171 text Armour\n\t\t\t\t172 text 1,799\n\t\t\t\t173 container Damage Reduction\n\t\t\t\t\t174 text Damage Reduction\n\t\t\t\t175 container\n\t\t\t\t\t176 text 20 %\n\t\t\t\t177 container Evasion rating\n\t\t\t\t\t178 text Evasion rating\n\t\t\t\t179 text 70\n\t\t\t\t180 container Evade chance\n\t\t\t\t\t181 text Evade chance\n\t\t\t\t182 text 1%\n\t\t\t\t183 container Block\n\t\t\t\t\t184 text Block\n\t\t\t\t185 text 26%\n\t\t\t\t186 container Physical taken as\n\t\t\t\t\t187 text Physical taken as\n\t\t\t\t188 container\n\t\t\t\t\t189 text 25 %\n\t\t\t\t190 container Resistances\n\t\t\t\t\t191 text Resistances\n\t\t\t\t192 container\n\t\t\t\t\t193 text 75 %  /  48 %  /  50 %  /  0 %\n\t\t\t\t194 container Effective Health Pool\n\t\t\t\t\t195 text Effective Health Pool\n\t\t\t\t196 text 2.0k\n\t\t\t\t197 container Max Hit\n\t\t\t\t\t198 text Max Hit\n\t\t\t\t199 container\n\t\t\t\t\t200 text 1.3k / 3.2k / 1.6k / 1.7k / 0.9k\n\t\t\t201 heading RECOVERY, Value: 3\n\t\t\t\t202 text RECOVERY\n\t\t\t203 definition list\n\t\t\t\t204 container Mana regen\n\t\t\t\t\t205 text Mana regen\n\t\t\t\t206 text 11/s\n\t\t\t\t207 container Life leech + on hit\n\t\t\t\t\t208 text Life leech + on hit\n\t\t\t\t209 text 22/s\n\t\t\t210 heading MAIN SKILLS, Value: 3\n\t\t\t\t211 text MAIN SKILLS\n\t\t\t212 button (collapsed) Description: Show Shield Wall details, Secondary Actions: Expand\n\t\t\t\t213 text Shield Wall\n\t\t\t\t214 container\n\t\t\t\t\t215 text 1.1 /s ·  83%  hit\n\t\t\t\t216 container\n\t\t\t\t\t217 text 2.9 m radius ·  6 s duration\n\t\t\t\t218 container\n\t\t\t\t\t219 text 1.3k\n\t\t\t220 button (collapsed) Description: Show Leap Slam details, Secondary Actions: Expand\n\t\t\t\t221 text Leap Slam\n\t\t\t\t222 container\n\t\t\t\t\t223 text 0.9 /s ·  83%  hit\n\t\t\t\t224 container\n\t\t\t\t\t225 text 2.6 m radius\n\t\t\t\t226 container\n\t\t\t\t\t227 text AVG 0.4k\n\t\t\t228 container\n\t\t\t\t229 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenriteshcssf/character/Angormus-4067/Angormus_Swords, ID: tree\n\t\t\t\t230 text 44  /  0  /  5\n\t\t\t231 container\n\t\t\t\t232 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenriteshcssf/character/Angormus-4067/Angormus_Swords/passive-tree\n\t\t\t\t233 button ENLARGE\n\t\t\t234 button ASCENDANCY & KEYSTONES\n\t\t\t\t235 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t236 text ASCENDANCY & KEYSTONES\n\t\t\t237 container\n\t\t\t\t238 image Coal Stoker\n\t\t\t\t239 heading Coal Stoker, Value: 4\n\t\t\t\t\t240 text Coal Stoker\n\t\t\t\t241 text Modifiers to  Fire Resistance  also grant  Cold and Lightning Resistance  at 50% of their value Ascendancy\n\t\t\t242 container\n\t\t\t\t243 image Molten Symbol\n\t\t\t\t244 heading Molten Symbol, Value: 4\n\t\t\t\t\t245 text Molten Symbol\n\t\t\t\t246 text Body Armour grants 25% of  Physical  Damage from  Hits  taken as  Fire  Damage Ascendancy\n\t\t\t247 container\n\t\t\t\t248 image Smith's Masterwork\n\t\t\t\t249 heading Smith's Masterwork, Value: 4\n\t\t\t\t\t250 text Smith's Masterwork\n\t\t\t\t251 text Can only use a  Normal  Body Armour +200 to  Armour  for each Connected Notable Passive Skill Allocated Ascendancy\n\t\t\t252 container\n\t\t\t\t253 image Tantalum Alloy\n\t\t\t\t254 heading Tantalum Alloy, Value: 4\n\t\t\t\t\t255 text Tantalum Alloy\n\t\t\t\t256 text Body Armour grants +75% to  Fire Resistance Ascendancy\n\t\t\t257 button QUEST REWARDS\n\t\t\t\t258 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t259 text QUEST REWARDS\n\t\t\t260 text 1 uncertain\n\t\t\t261 button Choices\n\t\t\t262 button All\n\t\t\t263 container\n\t\t\t\t264 text Act 1 Freythorn  -  The King in the Mists 1 of 2 +30 to  Spirit\n\t\t\t265 container\n\t\t\t\t266 text Act 2 Valley of the Titans  -  Medallion 30% increased  Charm  Charges gained +1  Charm  Slot\n\t\t\t267 container\n\t\t\t\t268 text Act 3 The Venom Crypts  -  Venom Draught 25% increased  Stun Threshold\n\t\t\t269 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenriteshcssf/character/Angormus-4067/Angormus_Swords, ID: skills\n\t\t\t270 image Shield Wall\n\t\t\t271 text Shield Wall\n\t\t\t272 container\n\t\t\t\t273 text 10  /  20\n\t\t\t274 image Rapid Attacks I\n\t\t\t275 text Rapid Attacks I\n\t\t\t276 image Concentrated Area\n\t\t\t277 text Concentrated Area\n\t\t\t278 image Fire Attunement\n\t\t\t279 text Fire Attunement\n\t\t\t280 image Fortifying Cry\n\t\t\t281 container\n\t\t\t\t282 text Fortifying Cry (trigger)\n\t\t\t283 text 10\n\t\t\t284 image Raging Cry\n\t\t\t285 text Raging Cry\n\t\t\t286 image Fire Attunement\n\t\t\t287 text Fire Attunement\n\t\t\t288 image Concentrated Area\n\t\t\t289 text Concentrated Area\n\t\t\t290 image Freezing Mark\n\t\t\t291 text Freezing Mark\n\t\t\t292 text 7\n\t\t\t293 image Mark of Siphoning\n\t\t\t294 text Mark of Siphoning\n\t\t\t295 image Mark for Death\n\t\t\t296 text Mark for Death\n\t\t\t297 image Leap Slam\n\t\t\t298 text Leap Slam\n\t\t\t299 text 8\n\t\t\t300 image Cadence\n\t\t\t301 text Cadence\n\t\t\t302 image Rapid Attacks I\n\t\t\t303 text Rapid Attacks I\n\t\t\t304 image Ferocious Roar\n\t\t\t305 text Ferocious Roar\n\t\t\t306 text 7\n\t\t\t307 image Infernal Cry\n\t\t\t308 container\n\t\t\t\t309 text Infernal Cry (trigger)\n\t\t\t310 text 6\n\t\t\t311 image Tireless\n\t\t\t312 text Tireless\n\t\t\t313 image Shockwave Totem\n\t\t\t314 text Shockwave Totem\n\t\t\t315 text 5\n\t\t\t316 image Urgent Totems I\n\t\t\t317 text Urgent Totems I\n\t\t\t318 image Prolonged Duration I\n\t\t\t319 text Prolonged Duration I\n\t\t\t320 image Raise Shield\n\t\t\t321 text Raise Shield\n\t\t\t322 image Magnified Area II\n\t\t\t323 text Magnified Area II\n\t\t\t324 image Herald of Ash\n\t\t\t325 text Herald of Ash\n\t\t\t326 text 5\n\t\t\t327 image Magnified Area I\n\t\t\t328 text Magnified Area I\n\t\t\t329 image Shield Charge\n\t\t\t330 text Shield Charge\n\t\t\t331 text 9\n\t\t\t332 image Sunder\n\t\t\t333 text Sunder\n\t\t\t334 text 9\n\t17 container site-footer\n\t\t18 link Description: Account, Value: poe.ninja/account\n\t\t19 text Contribute\n\t\t20 link Description: Support the site, Value: poe.ninja/support\n\t\t21 text About\n\t\t22 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t23 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t24 link Description: Statistics, Value: poe.ninja/stats\n\t\t25 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t26 text Resources\n\t\t27 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t28 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - Angormus_Swords - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenriteshcssf/character/Angormus-4067/Angormus_Swords",
+  "league": "HC SSF Forbidden Rites",
+  "leagueId": "forbiddenriteshcssf",
+  "mode": "Hardcore SSF"
+}

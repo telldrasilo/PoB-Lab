@@ -1,0 +1,1470 @@
+{
+  "leagueMode": {
+    "Forbidden Rites / HC SSF": [
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Forbidden Rites / HC trade": [
+      "forbiddenriteshc--1ee8f13b782b",
+      "forbiddenriteshc--b91bb641e73c"
+    ],
+    "Forbidden Rites / SC trade": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--b9f75c91591e",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Forbidden Rites / SSF": [
+      "forbiddenritesssf--2a3b1efdcf15",
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Runes of Aldur / HC SSF": [
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Runes of Aldur / HC trade": [
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Runes of Aldur / SC trade": [
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Runes of Aldur / SSF": [
+      "runesofaldurssf--9bbd3381b735",
+      "runesofaldurssf--b8f731202755"
+    ]
+  },
+  "baseClass": {
+    "Druid": [
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Huntress": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Mercenary": [
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Monk": [
+      "forbiddenritesssf--2a3b1efdcf15",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Ranger": [
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Sorceress": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenriteshc--1ee8f13b782b",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Warrior": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--f70a587ac309",
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Witch": [
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--b9f75c91591e",
+      "runesofaldurssf--b8f731202755"
+    ]
+  },
+  "ascendancyObserved": {
+    "Acolyte of Chayula": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Amazon": [
+      "forbiddenrites--79734f7b2e31"
+    ],
+    "Blood Mage": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Chronomancer": [
+      "forbiddenrites--04f880318383",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Deadeye": [
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Disciple of Varashta": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Gemling Legionnaire": [
+      "forbiddenrites--c080ae6fbefe",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Infernalist": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Invoker": [
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Lich": [
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Martial Artist": [
+      "forbiddenritesssf--2a3b1efdcf15",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Pathfinder": [
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Ritualist": [
+      "forbiddenrites--206dba97f0f3"
+    ],
+    "Shaman": [
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Smith of Kitava": [
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Spirit Walker": [
+      "forbiddenrites--afb29a3fcf5c",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Stormweaver": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Tactician": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Titan": [
+      "forbiddenrites--a5007534c52c",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Warbringer": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Witchhunter": [
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldurhcssf--d2036c107e24"
+    ]
+  },
+  "selectedGroupGem": {
+    "Aftershock II": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--f70a587ac309",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Arc": [
+      "forbiddenrites--04f880318383",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Atalui's Bloodletting": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Azmerian Wolf": [
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Bidding I": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Bidding II": [
+      "forbiddenriteshc--1ee8f13b782b",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Bidding III": [
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Blazing Critical": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Bleed III": [
+      "forbiddenrites--b9f75c91591e",
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Bleed IV": [
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Blindside": [
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Bone Shrapnel": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Boundless Energy II": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Branching Fissures II": [
+      "forbiddenrites--a5007534c52c"
+    ],
+    "Brink II": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Brutality I": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Burgeon II": [
+      "forbiddenrites--b9f75c91591e",
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Bursting Plague": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Cast on Critical": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Chain I": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Chaos Mastery": [
+      "forbiddenrites--809e855b580c"
+    ],
+    "Charge Profusion II": [
+      "forbiddenrites--809e855b580c",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Close Combat II": [
+      "forbiddenrites--f70a587ac309",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Comet": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Companion: Zekoa, the Headcrusher": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Concentrated Area": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Concoct II": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Considered Casting": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--b9f75c91591e",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Controlled Destruction": [
+      "forbiddenrites--04f880318383",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Crescendo II": [
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Culling Strike II": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Deadly Poison II": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Deep Cuts II": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Defy II": [
+      "forbiddenrites--a5007534c52c"
+    ],
+    "Deliberation": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "runesofaldurhc--e3081cdbadad",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Despair": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Detonate Dead": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Devour": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Dialla's Desire": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Doedre's Undoing": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Earthshatter": [
+      "forbiddenrites--a5007534c52c"
+    ],
+    "Efficiency I": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Efficiency II": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Elemental Armament I": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Elemental Armament II": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--f70a587ac309",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Elemental Focus": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Energy Retention": [
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Escalating Poison": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Essence Drain": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Execute III": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Feeding Frenzy II": [
+      "forbiddenrites--afb29a3fcf5c",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Fiery Death": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Fire Attunement": [
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Fire Penetration II": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Fist of War II": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Fist of War III": [
+      "forbiddenrites--f70a587ac309",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Fork": [
+      "forbiddenrites--79734f7b2e31",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Frost Nexus": [
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Garukhan's Resolve": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--c080ae6fbefe",
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Glacial Lance": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Grim Pillars": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Hammer of the Gods": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Heavy Swing": [
+      "forbiddenrites--f70a587ac309",
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurhcssf--d2036c107e24",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Heft": [
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--f70a587ac309",
+      "runesofaldurhcssf--d2036c107e24",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Hit and Run": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Holy Descent": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Hulking Minions": [
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Ice Bite II": [
+      "forbiddenritesssf--2a3b1efdcf15",
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Ice Shot": [
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Ice Strike": [
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Innervate": [
+      "forbiddenrites--04f880318383",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Kelari, the Tainted Sands": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Kurgal's Leash": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Leap Slam": [
+      "forbiddenrites--f70a587ac309",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Lightning Attunement": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Lightning Mastery": [
+      "forbiddenrites--04f880318383"
+    ],
+    "Lightning Spear": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Lightning Warp": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Long Fuse II": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Loyalty": [
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Magnified Area II": [
+      "forbiddenrites--f70a587ac309",
+      "forbiddenriteshc--1ee8f13b782b",
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Minion Mastery": [
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Minion Pact I": [
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Muster": [
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenriteshc--1ee8f13b782b",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Nova Projectiles I": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Oil Barrage": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Pierce I": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Pierce III": [
+      "forbiddenrites--04f880318383"
+    ],
+    "Pinpoint Critical": [
+      "forbiddenrites--b9f75c91591e",
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Plasma Blast": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Poisonburst Arrow": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Profane Ritual": [
+      "forbiddenrites--809e855b580c"
+    ],
+    "Projectile Acceleration I": [
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Projectile Acceleration III": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Prolonged Duration II": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenriteshc--b91bb641e73c",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Quarterstaff Strike": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Rage III": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Rageforged II": [
+      "forbiddenrites--c080ae6fbefe",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Raise Shield": [
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Rakiata's Flow": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Rapid Attacks I": [
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Rapid Attacks II": [
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--f70a587ac309",
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Rapid Attacks III": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Rapid Casting I": [
+      "forbiddenrites--04f880318383",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Rapid Casting II": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Rapid Casting III": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Refraction II": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Retreat I": [
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Retreat II": [
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Ricochet II": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Rigwald's Ferocity": [
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Ruzhan, the Blazing Sword": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Salvo": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Shield Wall": [
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Skyfall": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Spark": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Spell Echo": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Spell Totem": [
+      "forbiddenrites--b9f75c91591e",
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Supporting Fire": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Swift Affliction I": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Tacati's Ire": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Thrill of the Kill II": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Twister": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Uhtred's Augury": [
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Unleash": [
+      "forbiddenrites--809e855b580c",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Urgent Totems III": [
+      "forbiddenrites--b9f75c91591e",
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Uul-Netol's Embrace": [
+      "forbiddenrites--afb29a3fcf5c",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Vilenta's Propulsion": [
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Vorana's Siege": [
+      "forbiddenrites--a5007534c52c"
+    ],
+    "War Banner": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Zenith I": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Zenith II": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a"
+    ]
+  },
+  "pageMainSkill": {
+    "Arc": [
+      "forbiddenrites--04f880318383",
+      "forbiddenriteshcssf--aedc532a3346",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Azmerian Wolf": [
+      "forbiddenrites--afb29a3fcf5c",
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Ball Lightning": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Bone Cage": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Boneshatter": [
+      "forbiddenrites--a5007534c52c"
+    ],
+    "Bonestorm": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Bow Shot": [
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Coiling Bolts": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Comet": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Companion: Bloodthief Wasp": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Companion: Chyme Skitterer": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Companion: Coconut Crab": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Companion: Crag Leaper": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Companion: Pack Werewolf": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Companion: Plague Harvester": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Companion: Rabid Dog": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Companion: Skittering Jellycrab": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Companion: Snakethroat Shambler": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Companion: Zekoa, the Headcrusher": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Contagion": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Cross Slash": [
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Cull The Weak": [
+      "forbiddenrites--79734f7b2e31"
+    ],
+    "Dark Consequences": [
+      "forbiddenrites--b9f75c91591e",
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Detonate Dead": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Devour": [
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Earthshatter": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--f70a587ac309",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Elemental Surge": [
+      "forbiddenrites--79734f7b2e31"
+    ],
+    "Essence Drain": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Explosive Spear": [
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Firestorm": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Flame Wall": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Forge Hammer": [
+      "forbiddenrites--f70a587ac309",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Frost Bomb": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a",
+      "forbiddenriteshcssf--aedc532a3346",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Frost Wall": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Galvanic Shards": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Glacial Lance": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Grim Pillars": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Hammer of the Gods": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Hand of Chayula": [
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Harbinger of Madness": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Herald of Blood": [
+      "forbiddenrites--b9f75c91591e",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Hollow Focus": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Hollow Form": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Ice Shot": [
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Ice Strike": [
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Kelari's Brutality": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Kelari's Deception": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Killing Palm": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Leap Slam": [
+      "forbiddenrites--f70a587ac309",
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Lightning Spear": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Lightning Warp": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Oil Barrage": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Orb of Storms": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenriteshcssf--aedc532a3346",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Parry": [
+      "forbiddenrites--79734f7b2e31"
+    ],
+    "Perfect Strike": [
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Plasma Blast": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Poisonburst Arrow": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Pounce": [
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Power Siphon": [
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Profane Ritual": [
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Quarterstaff Strike": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Raise Shield": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Ravenous Swarm": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Rend": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Rolling Slam": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Ruzhan's Brand": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Ruzhan's Trap": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Seismic Cry": [
+      "forbiddenrites--f70a587ac309",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Shattering Palm": [
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Shield Wall": [
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Skeletal Arsonist Minion": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Skeletal Frost Mage Minion": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Skeletal Reaver Minion": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Skeletal Sniper Minion": [
+      "forbiddenriteshc--1ee8f13b782b",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Skeletal Storm Mage Minion": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Skeletal Warrior Minion": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Skyfall": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Snipe": [
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Spark": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a",
+      "forbiddenriteshcssf--aedc532a3346"
+    ],
+    "Spear Throw": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Storm Lance": [
+      "forbiddenrites--79734f7b2e31"
+    ],
+    "Sunder": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Supporting Fire": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Tempest Bell": [
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Thunderous Leap": [
+      "forbiddenrites--206dba97f0f3"
+    ],
+    "Thunderstorm": [
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Toxic Growth": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Twister": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Vine Arrow": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Volcanic Fissure": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Voltaic Barrier": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Whirling Slash": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Wild Protector": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Wolf Pack": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurssf--b8f731202755"
+    ]
+  },
+  "uniqueInSelectedContext": {
+    "Against the Darkness": [
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Alpha's Howl": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Andvarius": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Arakaali's Gift": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--afb29a3fcf5c",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Astramentis": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Atziri's Splendour": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Beacon of Azis": [
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Beira's Anguish": [
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--b9f75c91591e",
+      "forbiddenrites--c080ae6fbefe",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Berek's Pass": [
+      "forbiddenriteshc--b91bb641e73c"
+    ],
+    "Blood of the Warrior": [
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Bushwhack": [
+      "forbiddenriteshc--b91bb641e73c"
+    ],
+    "Call of the Brotherhood": [
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Chernobog's Pillar": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Chober Chaber": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Constricting Command": [
+      "forbiddenrites--a5007534c52c"
+    ],
+    "Controlled Metamorphosis": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Darkness Enthroned": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Decree of Acuity": [
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Doedre's Tenure": [
+      "forbiddenrites--04f880318383"
+    ],
+    "Empire's Grasp": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Eshtera's Path": [
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Evergrasping Ring": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Flesh Crucible": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--a5007534c52c"
+    ],
+    "For Utopia": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--f70a587ac309",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "Forgotten Warden": [
+      "forbiddenritesssf--2a3b1efdcf15",
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "From Nothing": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "forbiddenrites--f70a587ac309",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Ghostwrithe": [
+      "forbiddenritesssf--43c1055c6a7f"
+    ],
+    "Grip of Kulemak": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Guiding Palm of the Eye": [
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Headhunter": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3"
+    ],
+    "Heart of the Well": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--c080ae6fbefe",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurhcssf--d2036c107e24",
+      "runesofaldurssf--9bbd3381b735",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Heroic Tragedy": [
+      "forbiddenrites--a5007534c52c"
+    ],
+    "Horns of Bynden": [
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Horror's Flight": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c"
+    ],
+    "Idle Hands": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Ingenuity": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Kalandra's Touch": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--ead20303cb0a",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Lavianga's Spirits": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Liminal Coil": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Lochtonial Caress": [
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Loreweave": [
+      "forbiddenrites--79734f7b2e31"
+    ],
+    "Mageblood": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Maligaro's Virtuosity": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Megalomaniac": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--f70a587ac309",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Meginord's Girdle": [
+      "forbiddenrites--f70a587ac309",
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Midnight Braid": [
+      "forbiddenriteshc--b91bb641e73c",
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Morior Invictus": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Nascent Hope": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhcssf--8d680cbf7d08"
+    ],
+    "Ngamahu's Chosen": [
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Olroth's Resolve": [
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--c080ae6fbefe",
+      "runesofaldur--bb7b3c24cf47"
+    ],
+    "Opportunity": [
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Painter's Servant": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Perfidy": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Prism of Belief": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--b9f75c91591e",
+      "forbiddenrites--ead20303cb0a",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Rathpith Globe": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Rite of Passage": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e",
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurssf--9bbd3381b735",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Rondel of Fragility": [
+      "forbiddenrites--3fed6e359b55"
+    ],
+    "Runeseeker's Call": [
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "Sacred Flame": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--c080ae6fbefe",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Sacrosanctum": [
+      "runesofaldurssf--b8f731202755"
+    ],
+    "Sadist's Mercy": [
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Sanguis Heroum": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--f70a587ac309",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldurhc--a1fbf255c45d"
+    ],
+    "Sine Aequo": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Split Personality": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--b9f75c91591e",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Surefooted Sigil": [
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Sylvan's Effigy": [
+      "forbiddenrites--afb29a3fcf5c",
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Tangletongue": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Temporalis": [
+      "forbiddenrites--04f880318383"
+    ],
+    "The Adorned": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a"
+    ],
+    "The Black Cat": [
+      "runesofaldurssf--9bbd3381b735"
+    ],
+    "The Brass Dome": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "The Fall of the Axe": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--f70a587ac309",
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurssf--b8f731202755"
+    ],
+    "The Ordained": [
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "The Taming": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Thief's Torment": [
+      "forbiddenriteshcssf--05ee397ed4d7"
+    ],
+    "Threaded Light": [
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Trenchtimbre": [
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Tyranny's Grip": [
+      "runesofaldurhc--e3081cdbadad"
+    ],
+    "Uhtred's Chalice": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "Valako's Roar": [
+      "forbiddenriteshc--1ee8f13b782b",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "Voices": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "Wake of Destruction": [
+      "forbiddenrites--c080ae6fbefe"
+    ],
+    "Wanderlust": [
+      "forbiddenrites--04f880318383",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ],
+    "Widowhail": [
+      "runesofaldur--1d892c5a82c7"
+    ],
+    "Window to Paradise": [
+      "forbiddenriteshc--1ee8f13b782b"
+    ],
+    "Xoph's Blood": [
+      "forbiddenrites--f70a587ac309"
+    ],
+    "Yoke of Suffering": [
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenritesssf--2a3b1efdcf15"
+    ]
+  },
+  "cohort": {
+    "balanced-candidate": [
+      "forbiddenrites--206dba97f0f3",
+      "forbiddenrites--79734f7b2e31",
+      "forbiddenrites--afb29a3fcf5c",
+      "forbiddenrites--c080ae6fbefe",
+      "forbiddenrites--ead20303cb0a",
+      "runesofaldur--1d892c5a82c7",
+      "runesofaldur--bb7b3c24cf47",
+      "runesofaldur--ddedc507b09e"
+    ],
+    "damage-extreme-candidate": [
+      "forbiddenrites--04f880318383",
+      "forbiddenrites--3fed6e359b55",
+      "forbiddenrites--b9f75c91591e"
+    ],
+    "defence-extreme-candidate": [
+      "forbiddenrites--809e855b580c",
+      "forbiddenrites--a5007534c52c",
+      "forbiddenrites--f70a587ac309",
+      "runesofaldurhc--a1fbf255c45d",
+      "runesofaldurhc--e3081cdbadad",
+      "runesofaldurhcssf--8d680cbf7d08",
+      "runesofaldurhcssf--d2036c107e24"
+    ],
+    "mode-progression-candidate": [
+      "forbiddenriteshc--1ee8f13b782b",
+      "forbiddenriteshc--b91bb641e73c",
+      "forbiddenriteshcssf--05ee397ed4d7",
+      "forbiddenriteshcssf--aedc532a3346",
+      "forbiddenritesssf--2a3b1efdcf15",
+      "forbiddenritesssf--43c1055c6a7f",
+      "runesofaldurssf--9bbd3381b735",
+      "runesofaldurssf--b8f731202755"
+    ]
+  }
+}

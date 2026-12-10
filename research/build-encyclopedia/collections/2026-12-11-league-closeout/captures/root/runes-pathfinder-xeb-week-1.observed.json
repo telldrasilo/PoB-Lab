@@ -1,0 +1,246 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb?timemachine=week-1#i=0&search=class%3DPathfinder%26min-ehp%3D100000%26sort%3Ddps",
+  "capturedAt": "2026-12-10T22:00:42.043Z",
+  "stage": "week-1",
+  "selection": {
+    "axis": "balanced-candidate",
+    "league": "Runes of Aldur",
+    "mode": "SC trade",
+    "sourceDpsDisplay": "112M",
+    "sourceEhpDisplay": "103k",
+    "skill": "Ice Shot",
+    "sourceListUrl": "https://poe.ninja/poe2/builds/runesofaldur?class=Pathfinder&min-ehp=100000&sort=dps",
+    "rationale": "EHP>=100k then DPS-desc within Pathfinder; damage interpretation remains source-only"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 27",
+      "selected": false,
+      "value": "week-27"
+    },
+    {
+      "disabled": false,
+      "label": "Week 26",
+      "selected": false,
+      "value": "week-26"
+    },
+    {
+      "disabled": false,
+      "label": "Week 25",
+      "selected": false,
+      "value": "week-25"
+    },
+    {
+      "disabled": false,
+      "label": "Week 24",
+      "selected": false,
+      "value": "week-24"
+    },
+    {
+      "disabled": false,
+      "label": "Week 23",
+      "selected": false,
+      "value": "week-23"
+    },
+    {
+      "disabled": false,
+      "label": "Week 22",
+      "selected": false,
+      "value": "week-22"
+    },
+    {
+      "disabled": false,
+      "label": "Week 21",
+      "selected": false,
+      "value": "week-21"
+    },
+    {
+      "disabled": false,
+      "label": "Week 20",
+      "selected": false,
+      "value": "week-20"
+    },
+    {
+      "disabled": false,
+      "label": "Week 19",
+      "selected": false,
+      "value": "week-19"
+    },
+    {
+      "disabled": false,
+      "label": "Week 18",
+      "selected": false,
+      "value": "week-18"
+    },
+    {
+      "disabled": false,
+      "label": "Week 17",
+      "selected": false,
+      "value": "week-17"
+    },
+    {
+      "disabled": false,
+      "label": "Week 16",
+      "selected": false,
+      "value": "week-16"
+    },
+    {
+      "disabled": false,
+      "label": "Week 15",
+      "selected": false,
+      "value": "week-15"
+    },
+    {
+      "disabled": false,
+      "label": "Week 14",
+      "selected": false,
+      "value": "week-14"
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": true,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": true,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": true,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406344, Title: \"Builds - Xebbbbbbb - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb?timemachine=week-1#i=0&search=class%3DPathfinder%26min-ehp%3D100000%26sort%3Ddps\".\n1 AXWebArea Builds - Xebbbbbbb - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb?timemachine=week-1#i=0&search=class%3DPathfinder%26min-ehp%3D100000%26sort%3Ddps\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t18 container\n\t\t19 container secondary\n\t\t\t20 link Description: Back to search, Value: poe.ninja/poe2/builds/runesofaldur?class=Pathfinder&min-ehp=100000&sort=dps\n\t\t\t38 button (disabled) Previous\n\t\t\t21 link Description: Next, Value: poe.ninja/poe2/builds/runesofaldur/character/7dddddd-8115/%E5%95%8A%E7%8D%B5%E6%AF%92%E4%BA%BA?timemachine=week-1#i=1&search=class%3DPathfinder%26min-ehp%3D100000%26sort%3Ddps\n\t\t\t39 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t22 container\n\t\t\t\t40 text Time machine\n\t\t\t\t23 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Week 1, Secondary Actions: Expand\n\t\t\t\t\t24 menu\n\t\t\t\t\t\t41 Latest snapshot\n\t\t\t\t\t\t42 Week 27\n\t\t\t\t\t\t43 Week 26\n\t\t\t\t\t\t44 Week 25\n\t\t\t\t\t\t45 Week 24\n\t\t\t\t\t\t46 Week 23\n\t\t\t\t\t\t47 Week 22\n\t\t\t\t\t\t48 Week 21\n\t\t\t\t\t\t49 Week 20\n\t\t\t\t\t\t50 Week 19\n\t\t\t\t\t\t51 Week 18\n\t\t\t\t\t\t52 Week 17\n\t\t\t\t\t\t53 Week 16\n\t\t\t\t\t\t54 Week 15\n\t\t\t\t\t\t55 Week 14\n\t\t\t\t\t\t56 Week 13\n\t\t\t\t\t\t57 Week 12\n\t\t\t\t\t\t58 Week 11\n\t\t\t\t\t\t59 Week 10\n\t\t\t\t\t\t60 Week 9\n\t\t\t\t\t\t61 Week 8\n\t\t\t\t\t\t62 Week 7\n\t\t\t\t\t\t63 Week 6\n\t\t\t\t\t\t64 Week 5\n\t\t\t\t\t\t65 Week 4\n\t\t\t\t\t\t66 Week 3\n\t\t\t\t\t\t67 Week 2\n\t\t\t\t\t\t25 (selected) Week 1\n\t\t\t\t\t\t68 Day 6\n\t\t\t\t\t\t69 (disabled) Day 5\n\t\t\t\t\t\t70 (disabled) Day 4\n\t\t\t\t\t\t71 (disabled) Day 3\n\t\t\t\t\t\t72 (disabled) Day 2\n\t\t\t\t\t\t73 (disabled) Day 1\n\t\t\t\t\t\t74 (disabled) Hour 18\n\t\t\t\t\t\t75 (disabled) Hour 12\n\t\t\t\t\t\t76 (disabled) Hour 6\n\t\t\t\t\t\t77 (disabled) Hour 3\n\t\t78 container\n\t\t\t79 image Deadeye\n\t\t\t80 text RUNES OF ALDUR LEAGUE\n\t\t\t81 heading Xebbbbbbb, Value: 1\n\t\t\t\t82 text Xebbbbbbb\n\t\t\t83 text Level 76 Deadeye\n\t\t\t84 heading PROFILE, Value: 2\n\t\t\t\t85 text PROFILE\n\t\t\t86 link Description: View Profile, Value: poe.ninja/poe2/profile/Zeb852-7267\n\t\t\t87 heading ACCOUNT, Value: 2\n\t\t\t\t88 text ACCOUNT\n\t\t\t89 text Zeb852#7267\n\t\t\t90 button Copy to clipboard\n\t\t\t91 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t92 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t93 text field Description: Import code for Path of Building, Value: [stored separately]\n\t\t\t94 link pob2://poeninja/overview/code?account=Zeb852-7267&name=Xebbbbbbb&overview=runes-of-aldur&timeMachine=week-1\n\t\t\t95 button Export Build Planner file\n\t\t\t96 link Description: Equipment, Value: poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb?timemachine=week-1#equipment, ID: equipment\n\t\t\t97 text I\n\t\t\t98 text II\n\t\t\t99 text I\n\t\t\t100 text II\n\t\t\t101 container\n\t\t\t\t102 container (opacity: 0)\n\t\t\t\t\t103 button (opacity: 0) Search on Trade\n\t\t\t\t\t104 button (opacity: 0) Copy Path of Building item code\n\t\t\t105 container\n\t\t\t\t106 container (opacity: 0)\n\t\t\t\t\t107 button (opacity: 0) Search on Trade\n\t\t\t\t\t108 button (opacity: 0) Copy Path of Building item code\n\t\t\t109 container (opacity: 0)\n\t\t\t\t110 button (opacity: 0) Search on Trade\n\t\t\t\t111 button (opacity: 0) Copy Path of Building item code\n\t\t\t112 container (opacity: 0)\n\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container (opacity: 0)\n\t\t\t\t116 button (opacity: 0) Search on Trade\n\t\t\t\t117 button (opacity: 0) Copy Path of Building item code\n\t\t\t118 container (opacity: 0)\n\t\t\t\t119 button (opacity: 0) Search on Trade\n\t\t\t\t120 button (opacity: 0) Copy Path of Building item code\n\t\t\t121 container (opacity: 0)\n\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container\n\t\t\t\t125 container (opacity: 0)\n\t\t\t\t\t126 button (opacity: 0) Search on Trade\n\t\t\t\t\t127 button (opacity: 0) Copy Path of Building item code\n\t\t\t128 container\n\t\t\t\t129 container (opacity: 0)\n\t\t\t\t\t130 button (opacity: 0) Search on Trade\n\t\t\t\t\t131 button (opacity: 0) Copy Path of Building item code\n\t\t\t132 container\n\t\t\t\t133 container (opacity: 0)\n\t\t\t\t\t134 button (opacity: 0) Search on Trade\n\t\t\t\t\t135 button (opacity: 0) Copy Path of Building item code\n\t\t\t136 container (opacity: 0)\n\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t\t138 button (opacity: 0) Copy Path of Building item code\n\t\t\t139 container (opacity: 0)\n\t\t\t\t140 button (opacity: 0) Search on Trade\n\t\t\t\t141 button (opacity: 0) Copy Path of Building item code\n\t\t\t142 container (opacity: 0)\n\t\t\t\t143 button (opacity: 0) Search on Trade\n\t\t\t\t144 button (opacity: 0) Copy Path of Building item code\n\t\t\t145 container (opacity: 0)\n\t\t\t\t146 button (opacity: 0) Search on Trade\n\t\t\t\t147 button (opacity: 0) Copy Path of Building item code\n\t\t\t148 container (opacity: 0)\n\t\t\t\t149 button (opacity: 0) Search on Trade\n\t\t\t\t150 button (opacity: 0) Copy Path of Building item code\n\t\t\t151 heading BASE JEWELS, Value: 3\n\t\t\t\t152 text BASE JEWELS\n\t\t\t153 container\n\t\t\t\t154 image  Chilling Sapphire of Potency\n\t\t\t\t155 container (opacity: 0)\n\t\t\t\t\t156 button (opacity: 0) Search on Trade\n\t\t\t\t\t157 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t158 text Chilling Sapphire of Potency\n\t\t\t159 link Description: Stats, Value: poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb?timemachine=week-1#stats, ID: stats\n\t\t\t160 heading CHARACTER, Value: 3\n\t\t\t\t161 text CHARACTER\n\t\t\t162 definition list\n\t\t\t\t163 container Attributes\n\t\t\t\t\t164 text Attributes\n\t\t\t\t165 container\n\t\t\t\t\t166 text 44  /  184  /  97\n\t\t\t\t167 container Movement Speed\n\t\t\t\t\t168 text Movement Speed\n\t\t\t\t169 text 145%\n\t\t\t\t170 container Item Rarity\n\t\t\t\t\t171 text Item Rarity\n\t\t\t\t172 text 25%\n\t\t\t\t173 container Charges\n\t\t\t\t\t174 text Charges\n\t\t\t\t175 container\n\t\t\t\t\t176 text 3  /  3  /  3\n\t\t\t177 heading DEFENSIVE, Value: 3\n\t\t\t\t178 text DEFENSIVE\n\t\t\t179 definition list\n\t\t\t\t180 container Life\n\t\t\t\t\t181 text Life\n\t\t\t\t182 text 1,325\n\t\t\t\t183 container Energy shield\n\t\t\t\t\t184 text Energy shield\n\t\t\t\t185 text 1,575\n\t\t\t\t186 container Mana\n\t\t\t\t\t187 text Mana\n\t\t\t\t188 text 602\n\t\t\t\t189 container Spirit\n\t\t\t\t\t190 text Spirit\n\t\t\t\t191 text 100\n\t\t\t\t192 container Armour\n\t\t\t\t\t193 text Armour\n\t\t\t\t194 text -\n\t\t\t\t195 container Evasion rating\n\t\t\t\t\t196 text Evasion rating\n\t\t\t\t197 text 4,109\n\t\t\t\t198 container Evade chance\n\t\t\t\t\t199 text Evade chance\n\t\t\t\t200 text 31%\n\t\t\t\t201 container Physical taken as\n\t\t\t\t\t202 text Physical taken as\n\t\t\t\t203 container\n\t\t\t\t\t204 text 5 %\n\t\t\t\t205 container Resistances\n\t\t\t\t\t206 text Resistances\n\t\t\t\t207 container\n\t\t\t\t\t208 text 75 %  /  75 %  /  75 %  /  63 %\n\t\t\t\t209 container Effective Health Pool\n\t\t\t\t\t210 text Effective Health Pool\n\t\t\t\t211 text 8.9k\n\t\t\t\t212 container Max Hit\n\t\t\t\t\t213 text Max Hit\n\t\t\t\t214 container\n\t\t\t\t\t215 text 3.0k / 10k / 10k / 10k / 5.7k\n\t\t\t216 heading MAIN SKILLS, Value: 3\n\t\t\t\t217 text MAIN SKILLS\n\t\t\t218 text Ice Shot\n\t\t\t219 container\n\t\t\t\t220 text 23k\n\t\t\t221 text Snipe\n\t\t\t222 container\n\t\t\t\t223 text 6.5k\n\t\t\t224 container\n\t\t\t\t225 link Description: Passive tree, Value: poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb?timemachine=week-1#tree, ID: tree\n\t\t\t\t226 text 99  /  0  /  6\n\t\t\t227 container\n\t\t\t\t228 text Loading passive tree...\n\t\t\t\t229 link Description: OPEN, Value: poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb/passive-tree\n\t\t\t\t230 button ENLARGE\n\t\t\t231 button QUEST REWARDS\n\t\t\t\t232 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t233 text QUEST REWARDS\n\t\t\t234 button Choices\n\t\t\t235 button All\n\t\t\t236 container\n\t\t\t\t237 text Act 2 Valley of the Titans  -  Medallion 30% increased  Charm  Effect Duration +1  Charm  Slot\n\t\t\t238 container\n\t\t\t\t239 text Act 3 The Venom Crypts  -  Venom Draught 25% increased  Stun Threshold\n\t\t\t240 container\n\t\t\t\t241 text Act 4 Abandoned Prison  -  Goddess of Justice 30% increased Life Recovery from  Flasks Whakapanu Island  -  Great White One 30% increased Global  Armour ,  Evasion  and  Energy Shield Halls of the Dead  -  Ngamahu's Test +5% to  Fire Resistance Halls of the Dead  -  Tasalio's Test +5% to  Cold Resistance Halls of the Dead  -  Tawhoa's Test +5 to  Dexterity\n\t\t\t242 container\n\t\t\t\t243 text Interludes Qimah  -  The Seven Pillars 3% increased Movement Speed\n\t\t\t244 link Description: Skills, Value: poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb?timemachine=week-1#skills, ID: skills\n\t\t\t245 image Snipe\n\t\t\t246 text Snipe\n\t\t\t247 container\n\t\t\t\t248 text 17  /  20\n\t\t\t249 image Concentrated Area\n\t\t\t250 text Concentrated Area\n\t\t\t251 image Window of Opportunity I\n\t\t\t252 text Window of Opportunity I\n\t\t\t253 image Elemental Armament II\n\t\t\t254 text Elemental Armament II\n\t\t\t255 image Elemental Focus\n\t\t\t256 text Elemental Focus\n\t\t\t257 image Ice Shot\n\t\t\t258 text Ice Shot\n\t\t\t259 container\n\t\t\t\t260 text 17  /  20\n\t\t\t261 image Rapid Attacks II\n\t\t\t262 text Rapid Attacks II\n\t\t\t263 image Elemental Armament II\n\t\t\t264 text Elemental Armament II\n\t\t\t265 image Ice Bite II\n\t\t\t266 text Ice Bite II\n\t\t\t267 image Fork\n\t\t\t268 text Fork\n\t\t\t269 image Freezing Mark\n\t\t\t270 text Freezing Mark\n\t\t\t271 text 17\n\t\t\t272 image Eternal Mark\n\t\t\t273 text Eternal Mark\n\t\t\t274 image Charged Mark\n\t\t\t275 container\n\t\t\t\t276 text Charged Mark (trigger)\n\t\t\t277 image Prolonged Duration II\n\t\t\t278 text Prolonged Duration II\n\t\t\t279 image Herald of Ice\n\t\t\t280 text Herald of Ice\n\t\t\t281 text 14\n\t\t\t282 image Magnified Area I\n\t\t\t283 text Magnified Area I\n\t\t\t284 image Elemental Focus\n\t\t\t285 text Elemental Focus\n\t\t\t286 image Elemental Armament II\n\t\t\t287 text Elemental Armament II\n\t\t\t288 image Ice-Tipped Arrows\n\t\t\t289 container\n\t\t\t\t290 text Ice-Tipped Arrows (trigger)\n\t\t\t291 text 14\n\t\t\t292 image Magnified Area I\n\t\t\t293 text Magnified Area I\n\t\t\t294 image Elemental Armament I\n\t\t\t295 text Elemental Armament I\n\t\t\t296 image Freezing Salvo\n\t\t\t297 text Freezing Salvo\n\t\t\t298 text 17\n\t\t\t299 image Concentrated Area\n\t\t\t300 text Concentrated Area\n\t\t\t301 image Freeze\n\t\t\t302 text Freeze\n\t\t\t303 image Combat Frenzy\n\t\t\t304 text Combat Frenzy\n\t\t\t305 text 14\n\t\t\t306 image Charge Profusion I\n\t\t\t307 text Charge Profusion I\n\t\t\t308 image Wind Dancer\n\t\t\t309 container\n\t\t\t\t310 text Wind Dancer (trigger)\n\t\t\t311 text 14\n\t\t\t312 image Knockback\n\t\t\t313 text Knockback\n\t26 container site-footer\n\t\t27 link Description: Account, Value: poe.ninja/account\n\t\t28 text Contribute\n\t\t29 link Description: Support the site, Value: poe.ninja/support\n\t\t30 text About\n\t\t31 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t32 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t33 link Description: Statistics, Value: poe.ninja/stats\n\t\t34 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t35 text Resources\n\t\t36 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t37 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - Xebbbbbbb - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb?timemachine=week-1#i=0&search=class%3DPathfinder%26min-ehp%3D100000%26sort%3Ddps"
+}

@@ -1,0 +1,246 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldur/character/notarealpigeon-6571/BirDoT#i=1&search=class%3DAcolyte%2Bof%2BChayula%26min-ehp%3D100000%26sort%3Ddps",
+  "capturedAt": "2026-12-10T22:01:45.315Z",
+  "stage": "latest",
+  "selection": {
+    "axis": "balanced-candidate",
+    "league": "Runes of Aldur",
+    "mode": "SC trade",
+    "sourceDpsDisplay": "1.3M",
+    "sourceEhpDisplay": "109k",
+    "skill": "Poisonburst Arrow",
+    "sourceListUrl": "https://poe.ninja/poe2/builds/runesofaldur?class=Acolyte+of+Chayula&min-ehp=100000&sort=dps",
+    "rationale": "Diverse poison/bow setup on Acolyte, EHP>=100k and high displayed damage within class; actual poison uptime unverified"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": true,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 27",
+      "selected": false,
+      "value": "week-27"
+    },
+    {
+      "disabled": false,
+      "label": "Week 26",
+      "selected": false,
+      "value": "week-26"
+    },
+    {
+      "disabled": false,
+      "label": "Week 25",
+      "selected": false,
+      "value": "week-25"
+    },
+    {
+      "disabled": false,
+      "label": "Week 24",
+      "selected": false,
+      "value": "week-24"
+    },
+    {
+      "disabled": false,
+      "label": "Week 23",
+      "selected": false,
+      "value": "week-23"
+    },
+    {
+      "disabled": false,
+      "label": "Week 22",
+      "selected": false,
+      "value": "week-22"
+    },
+    {
+      "disabled": false,
+      "label": "Week 21",
+      "selected": false,
+      "value": "week-21"
+    },
+    {
+      "disabled": false,
+      "label": "Week 20",
+      "selected": false,
+      "value": "week-20"
+    },
+    {
+      "disabled": false,
+      "label": "Week 19",
+      "selected": false,
+      "value": "week-19"
+    },
+    {
+      "disabled": false,
+      "label": "Week 18",
+      "selected": false,
+      "value": "week-18"
+    },
+    {
+      "disabled": true,
+      "label": "Week 17",
+      "selected": false,
+      "value": "week-17"
+    },
+    {
+      "disabled": true,
+      "label": "Week 16",
+      "selected": false,
+      "value": "week-16"
+    },
+    {
+      "disabled": true,
+      "label": "Week 15",
+      "selected": false,
+      "value": "week-15"
+    },
+    {
+      "disabled": true,
+      "label": "Week 14",
+      "selected": false,
+      "value": "week-14"
+    },
+    {
+      "disabled": true,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": true,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": true,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": true,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": true,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": true,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": true,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": true,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": true,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": true,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": true,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": true,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": true,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": true,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": true,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": true,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406344, Title: \"Builds - BirDoT - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/runesofaldur/character/notarealpigeon-6571/BirDoT#i=1&search=class%3DAcolyte%2Bof%2BChayula%26min-ehp%3D100000%26sort%3Ddps\".\n1 AXWebArea Builds - BirDoT - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldur/character/notarealpigeon-6571/BirDoT\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t30 container\n\t\t31 container secondary\n\t\t\t32 link Description: Back to search, Value: poe.ninja/poe2/builds/runesofaldur\n\t\t\t33 link Description: Previous, Value: poe.ninja/poe2/builds/runesofaldur/character/rzeng-1233/%E9%9B%B6%E9%BB%9E%E4%BA%94%E4%BA%8C\n\t\t\t34 link Description: Next, Value: poe.ninja/poe2/builds/runesofaldur/character/Leonest-3812/YellowStoneHL\n\t\t\t35 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t36 container\n\t\t\t\t37 text Time machine\n\t\t\t\t38 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Latest snapshot, Secondary Actions: Expand\n\t\t\t\t\t39 menu\n\t\t\t\t\t\t40 (selected) Latest snapshot\n\t\t\t\t\t\t41 Week 27\n\t\t\t\t\t\t42 Week 26\n\t\t\t\t\t\t43 Week 25\n\t\t\t\t\t\t44 Week 24\n\t\t\t\t\t\t45 Week 23\n\t\t\t\t\t\t46 Week 22\n\t\t\t\t\t\t47 Week 21\n\t\t\t\t\t\t48 Week 20\n\t\t\t\t\t\t49 Week 19\n\t\t\t\t\t\t50 Week 18\n\t\t\t\t\t\t51 (disabled) Week 17\n\t\t\t\t\t\t52 (disabled) Week 16\n\t\t\t\t\t\t53 (disabled) Week 15\n\t\t\t\t\t\t54 (disabled) Week 14\n\t\t\t\t\t\t55 (disabled) Week 13\n\t\t\t\t\t\t56 (disabled) Week 12\n\t\t\t\t\t\t57 (disabled) Week 11\n\t\t\t\t\t\t58 (disabled) Week 10\n\t\t\t\t\t\t59 (disabled) Week 9\n\t\t\t\t\t\t60 (disabled) Week 8\n\t\t\t\t\t\t61 (disabled) Week 7\n\t\t\t\t\t\t62 (disabled) Week 6\n\t\t\t\t\t\t63 (disabled) Week 5\n\t\t\t\t\t\t64 (disabled) Week 4\n\t\t\t\t\t\t65 (disabled) Week 3\n\t\t\t\t\t\t66 (disabled) Week 2\n\t\t\t\t\t\t67 (disabled) Week 1\n\t\t\t\t\t\t68 (disabled) Day 6\n\t\t\t\t\t\t69 (disabled) Day 5\n\t\t\t\t\t\t70 (disabled) Day 4\n\t\t\t\t\t\t71 (disabled) Day 3\n\t\t\t\t\t\t72 (disabled) Day 2\n\t\t\t\t\t\t73 (disabled) Day 1\n\t\t\t\t\t\t74 (disabled) Hour 18\n\t\t\t\t\t\t75 (disabled) Hour 12\n\t\t\t\t\t\t76 (disabled) Hour 6\n\t\t\t\t\t\t77 (disabled) Hour 3\n\t\t78 container\n\t\t\t79 image Acolyte of Chayula\n\t\t\t80 text RUNES OF ALDUR LEAGUE\n\t\t\t81 heading BirDoT, Value: 1\n\t\t\t\t82 text BirDoT\n\t\t\t83 text Level 96 Acolyte of Chayula\n\t\t\t84 heading PROFILE, Value: 2\n\t\t\t\t85 text PROFILE\n\t\t\t86 link Description: View Profile, Value: poe.ninja/poe2/profile/notarealpigeon-6571\n\t\t\t87 heading ACCOUNT, Value: 2\n\t\t\t\t88 text ACCOUNT\n\t\t\t89 text notarealpigeon#6571\n\t\t\t90 button Copy to clipboard\n\t\t\t91 heading LAST FETCHED, Value: 2\n\t\t\t\t92 text LAST FETCHED\n\t\t\t93 text 3 days ago\n\t\t\t94 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t95 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t96 text field Description: Import code for Path of Building, Value: [stored separately]\n\t\t\t97 link pob2://poeninja/overview/code\n\t\t\t98 button Export Build Planner file\n\t\t\t99 link Description: Equipment, Value: poe.ninja/poe2/builds/runesofaldur/character/notarealpigeon-6571/BirDoT, ID: equipment\n\t\t\t100 text I\n\t\t\t101 text II\n\t\t\t102 text I\n\t\t\t103 text II\n\t\t\t104 container\n\t\t\t\t105 container (opacity: 0)\n\t\t\t\t\t106 button (opacity: 0) Search on Trade\n\t\t\t\t\t107 button (opacity: 0) Copy Path of Building item code\n\t\t\t108 container (opacity: 0)\n\t\t\t\t109 button (opacity: 0) Search on Trade\n\t\t\t\t110 button (opacity: 0) Copy Path of Building item code\n\t\t\t111 container\n\t\t\t\t112 container (opacity: 0)\n\t\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container (opacity: 0)\n\t\t\t\t116 button (opacity: 0) Search on Trade\n\t\t\t\t117 button (opacity: 0) Copy Path of Building item code\n\t\t\t118 container (opacity: 0)\n\t\t\t\t119 button (opacity: 0) Search on Trade\n\t\t\t\t120 button (opacity: 0) Copy Path of Building item code\n\t\t\t121 container (opacity: 0)\n\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container\n\t\t\t\t125 container (opacity: 0)\n\t\t\t\t\t126 button (opacity: 0) Search on Trade\n\t\t\t\t\t127 button (opacity: 0) Copy Path of Building item code\n\t\t\t128 container\n\t\t\t\t129 container (opacity: 0)\n\t\t\t\t\t130 button (opacity: 0) Search on Trade\n\t\t\t\t\t131 button (opacity: 0) Copy Path of Building item code\n\t\t\t132 container\n\t\t\t\t133 container (opacity: 0)\n\t\t\t\t\t134 button (opacity: 0) Search on Trade\n\t\t\t\t\t135 button (opacity: 0) Copy Path of Building item code\n\t\t\t136 container (opacity: 0)\n\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t\t138 button (opacity: 0) Copy Path of Building item code\n\t\t\t139 container (opacity: 0)\n\t\t\t\t140 button (opacity: 0) Search on Trade\n\t\t\t\t141 button (opacity: 0) Copy Path of Building item code\n\t\t\t142 container (opacity: 0)\n\t\t\t\t143 button (opacity: 0) Search on Trade\n\t\t\t\t144 button (opacity: 0) Copy Path of Building item code\n\t\t\t145 container (opacity: 0)\n\t\t\t\t146 button (opacity: 0) Search on Trade\n\t\t\t\t147 button (opacity: 0) Copy Path of Building item code\n\t\t\t148 container (opacity: 0)\n\t\t\t\t149 button (opacity: 0) Search on Trade\n\t\t\t\t150 button (opacity: 0) Copy Path of Building item code\n\t\t\t151 container (opacity: 0)\n\t\t\t\t152 button (opacity: 0) Search on Trade\n\t\t\t\t153 button (opacity: 0) Copy Path of Building item code\n\t\t\t154 heading BASE JEWELS, Value: 3\n\t\t\t\t155 text BASE JEWELS\n\t\t\t156 container\n\t\t\t\t157 image Heart of the Well Diamond\n\t\t\t\t158 container (opacity: 0)\n\t\t\t\t\t159 button (opacity: 0) Search on Trade\n\t\t\t\t\t160 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t161 text Heart of the Well Diamond\n\t\t\t162 container\n\t\t\t\t163 image Megalomaniac Diamond\n\t\t\t\t164 container (opacity: 0)\n\t\t\t\t\t165 button (opacity: 0) Search on Trade\n\t\t\t\t\t166 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t167 text Megalomaniac Diamond\n\t\t\t168 container\n\t\t\t\t169 image Carrion Star Time-Lost Emerald\n\t\t\t\t170 container (opacity: 0)\n\t\t\t\t\t171 button (opacity: 0) Search on Trade\n\t\t\t\t\t172 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t173 text Carrion Star Time-Lost Emerald\n\t\t\t174 container\n\t\t\t\t175 image Carrion Star Emerald\n\t\t\t\t176 container (opacity: 0)\n\t\t\t\t\t177 button (opacity: 0) Search on Trade\n\t\t\t\t\t178 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t179 text Carrion Star Emerald\n\t\t\t180 link Description: Stats, Value: poe.ninja/poe2/builds/runesofaldur/character/notarealpigeon-6571/BirDoT, ID: stats\n\t\t\t181 heading CHARACTER, Value: 3\n\t\t\t\t182 text CHARACTER\n\t\t\t183 definition list\n\t\t\t\t184 container Attributes\n\t\t\t\t\t185 text Attributes\n\t\t\t\t186 container\n\t\t\t\t\t187 text 88  /  166  /  67\n\t\t\t\t188 container Movement Speed\n\t\t\t\t\t189 text Movement Speed\n\t\t\t\t190 text 141%\n\t\t\t\t191 container Item Rarity\n\t\t\t\t\t192 text Item Rarity\n\t\t\t\t193 text 162%\n\t\t\t\t194 container Charges\n\t\t\t\t\t195 text Charges\n\t\t\t\t196 container\n\t\t\t\t\t197 text 3  /  3  /  3\n\t\t\t198 heading DEFENSIVE, Value: 3\n\t\t\t\t199 text DEFENSIVE\n\t\t\t200 definition list\n\t\t\t\t201 container Life\n\t\t\t\t\t202 text Life\n\t\t\t\t203 text 1,482\n\t\t\t\t204 container Energy shield\n\t\t\t\t\t205 text Energy shield\n\t\t\t\t206 text 2,466\n\t\t\t\t207 container Mana\n\t\t\t\t\t208 text Mana\n\t\t\t\t209 text 713\n\t\t\t\t210 container Spirit\n\t\t\t\t\t211 text Spirit\n\t\t\t\t212 text 220\n\t\t\t\t213 container Armour\n\t\t\t\t\t214 text Armour\n\t\t\t\t215 text 2,939\n\t\t\t\t216 container Damage Reduction\n\t\t\t\t\t217 text Damage Reduction\n\t\t\t\t218 container\n\t\t\t\t\t219 text 23 %\n\t\t\t\t220 container Evasion rating\n\t\t\t\t\t221 text Evasion rating\n\t\t\t\t222 text 53,262\n\t\t\t\t223 container Evade chance\n\t\t\t\t\t224 text Evade chance\n\t\t\t\t225 text 85%\n\t\t\t\t226 container Deflection rating\n\t\t\t\t\t227 text Deflection rating\n\t\t\t\t228 text 39,946\n\t\t\t\t229 container Deflect chance\n\t\t\t\t\t230 text Deflect chance\n\t\t\t\t231 text 95%\n\t\t\t\t232 container Resistances\n\t\t\t\t\t233 text Resistances\n\t\t\t\t234 container\n\t\t\t\t\t235 text 75 %  /  75 %  /  75 %  /  85 %\n\t\t\t\t236 container Effective Health Pool\n\t\t\t\t\t237 text Effective Health Pool\n\t\t\t\t238 text 109k\n\t\t\t\t239 container Max Hit\n\t\t\t\t\t240 text Max Hit\n\t\t\t\t241 container\n\t\t\t\t\t242 text 4.2k / 14k / 14k / 14k / 18k\n\t\t\t243 heading RECOVERY, Value: 3\n\t\t\t\t244 text RECOVERY\n\t\t\t245 definition list\n\t\t\t\t246 container Mana regen\n\t\t\t\t\t247 text Mana regen\n\t\t\t\t248 text 47/s\n\t\t\t\t249 container Energy shield recharge\n\t\t\t\t\t250 text Energy shield recharge\n\t\t\t\t251 text 308/s\n\t\t\t\t252 container Recharge delay\n\t\t\t\t\t253 text Recharge delay\n\t\t\t\t254 text 3.13s\n\t\t\t255 heading MAIN SKILLS, Value: 3\n\t\t\t\t256 text MAIN SKILLS\n\t\t\t257 button (collapsed) Description: Show Poisonburst Arrow details, Secondary Actions: Expand\n\t\t\t\t258 text Poisonburst Arrow\n\t\t\t\t259 container\n\t\t\t\t\t260 text 2.0 /s ·  50%  /  617%  crit ·  100%  hit\n\t\t\t\t261 container\n\t\t\t\t\t262 text 2  proj /  1 f ·  2.8 m radius ·  3.3 s duration\n\t\t\t\t263 container\n\t\t\t\t\t264 text DOT 1.3M\n\t\t\t265 button (collapsed) Description: Show Vine Arrow details, Secondary Actions: Expand\n\t\t\t\t266 text Vine Arrow\n\t\t\t\t267 container\n\t\t\t\t\t268 text 2.0 /s ·  50%  /  617%  crit ·  100%  hit\n\t\t\t\t269 container\n\t\t\t\t\t270 text 2  proj ·  0.9 m radius ·  9.7 s duration\n\t\t\t\t271 container\n\t\t\t\t\t272 text 249k\n\t\t\t273 button (collapsed) Description: Show Dark Consequences details, Secondary Actions: Expand\n\t\t\t\t274 text Dark Consequences\n\t\t\t\t275 container\n\t\t\t\t\t276 text 1.2 /s ·  5.0  hits/s ·  23%  /  486%  crit\n\t\t\t\t277 container\n\t\t\t\t\t278 text 1.6 m radius\n\t\t\t\t279 container\n\t\t\t\t\t280 text DOT 55k\n\t\t\t281 button (collapsed) Description: Show Toxic Growth details, Secondary Actions: Expand\n\t\t\t\t282 text Toxic Growth\n\t\t\t\t283 container\n\t\t\t\t\t284 text 2.0 /s ·  50%  /  617%  crit ·  100%  hit\n\t\t\t\t285 container\n\t\t\t\t\t286 text 7  proj ·  0.5 m radius\n\t\t\t\t287 container\n\t\t\t\t\t288 text 53k\n\t\t\t289 button (collapsed) Description: Show Herald of Blood details, Secondary Actions: Expand\n\t\t\t\t290 text Herald of Blood\n\t\t\t\t291 container\n\t\t\t\t\t292 text 1.2 /s ·  100%  hit\n\t\t\t\t293 container\n\t\t\t\t\t294 text DOT 4.8k\n\t\t\t295 container\n\t\t\t\t296 link Description: Passive tree, Value: poe.ninja/poe2/builds/runesofaldur/character/notarealpigeon-6571/BirDoT, ID: tree\n\t\t\t\t297 text 120  /  3  /  8\n\t\t\t298 container\n\t\t\t\t299 text Loading passive tree...\n\t\t\t\t300 link Description: OPEN, Value: poe.ninja/poe2/builds/runesofaldur/character/notarealpigeon-6571/BirDoT/passive-tree\n\t\t\t\t301 button ENLARGE\n\t\t\t302 button QUEST REWARDS\n\t\t\t\t303 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t304 text QUEST REWARDS\n\t\t\t305 button Choices\n\t\t\t306 button All\n\t\t\t307 container\n\t\t\t\t308 text Act 2 Valley of the Titans  -  Medallion 30% increased  Charm  Charges gained +1  Charm  Slot\n\t\t\t309 container\n\t\t\t\t310 text Act 3 The Venom Crypts  -  Venom Draught 25% increased  Stun Threshold\n\t\t\t311 container\n\t\t\t\t312 text Act 4 Abandoned Prison  -  Goddess of Justice 30% increased Life Recovery from  Flasks Whakapanu Island  -  Great White One 30% increased Global  Armour ,  Evasion  and  Energy Shield Halls of the Dead  -  Ngamahu's Test +5 to  Strength Halls of the Dead  -  Tasalio's Test +5 to  Intelligence Halls of the Dead  -  Tawhoa's Test +5 to  Dexterity\n\t\t\t313 container\n\t\t\t\t314 text Interludes Qimah  -  The Seven Pillars +5 to all  Attributes\n\t\t\t315 link Description: Skills, Value: poe.ninja/poe2/builds/runesofaldur/character/notarealpigeon-6571/BirDoT, ID: skills\n\t\t\t316 image Archon of Chayula\n\t\t\t317 container\n\t\t\t\t318 text Archon of Chayula (trigger)\n\t\t\t319 text 22\n\t\t\t320 image Withering Touch\n\t\t\t321 text Withering Touch\n\t\t\t322 image Vorana's Siege\n\t\t\t323 text Vorana's Siege\n\t\t\t324 image Poison III\n\t\t\t325 text Poison III\n\t\t\t326 image Admixture\n\t\t\t327 text Admixture\n\t\t\t328 image Prolonged Duration II\n\t\t\t329 text Prolonged Duration II\n\t\t\t330 image Vine Arrow\n\t\t\t331 text Vine Arrow\n\t\t\t332 container\n\t\t\t\t333 text 27  /  20\n\t\t\t334 image Swift Affliction II\n\t\t\t335 text Swift Affliction II\n\t\t\t336 image Deliberation\n\t\t\t337 text Deliberation\n\t\t\t338 image Magnified Area II\n\t\t\t339 text Magnified Area II\n\t\t\t340 image Stoicism II\n\t\t\t341 text Stoicism II\n\t\t\t342 image Prolonged Duration II\n\t\t\t343 text Prolonged Duration II\n\t\t\t344 image Poisonburst Arrow\n\t\t\t345 text Poisonburst Arrow\n\t\t\t346 container\n\t\t\t\t347 text 27  /  20\n\t\t\t348 image Tacati's Ire\n\t\t\t349 text Tacati's Ire\n\t\t\t350 image Deadly Poison II\n\t\t\t351 text Deadly Poison II\n\t\t\t352 image Fork\n\t\t\t353 text Fork\n\t\t\t354 image Bursting Plague\n\t\t\t355 container\n\t\t\t\t356 text Bursting Plague (trigger)\n\t\t\t357 image Bleed III\n\t\t\t358 text Bleed III\n\t\t\t359 image Blasphemy\n\t\t\t360 text Blasphemy\n\t\t\t361 container\n\t\t\t\t362 text 11  /  20\n\t\t\t363 image Repulsion\n\t\t\t364 container\n\t\t\t\t365 text Repulsion (trigger)\n\t\t\t366 container\n\t\t\t\t367 text 23  /  20\n\t\t\t368 image Doedre's Undoing\n\t\t\t369 container\n\t\t\t\t370 text Doedre's Undoing (trigger)\n\t\t\t371 image Bleed III\n\t\t\t372 text Bleed III\n\t\t\t373 image Admixture\n\t\t\t374 text Admixture\n\t\t\t375 image Poison III\n\t\t\t376 text Poison III\n\t\t\t377 container\n\t\t\t\t378 text Dark Consequences (granted)\n\t\t\t379 image Herald of Blood\n\t\t\t380 text Herald of Blood\n\t\t\t381 container\n\t\t\t\t382 text 23  /  20\n\t\t\t383 image Bleed III\n\t\t\t384 text Bleed III\n\t\t\t385 image Admixture\n\t\t\t386 text Admixture\n\t\t\t387 image Bursting Plague\n\t\t\t388 container\n\t\t\t\t389 text Bursting Plague (trigger)\n\t\t\t390 image Poison III\n\t\t\t391 text Poison III\n\t\t\t392 image Magnified Area II\n\t\t\t393 text Magnified Area II\n\t\t\t394 image Wind Dancer\n\t\t\t395 container\n\t\t\t\t396 text Wind Dancer (trigger)\n\t\t\t397 container\n\t\t\t\t398 text 23  /  20\n\t\t\t399 image Life Leech III\n\t\t\t400 text Life Leech III\n\t\t\t401 image Maim\n\t\t\t402 text Maim\n\t\t\t403 image Blind II\n\t\t\t404 text Blind II\n\t\t\t405 image Cooldown Recovery II\n\t\t\t406 text Cooldown Recovery II\n\t\t\t407 image Magnified Area II\n\t\t\t408 text Magnified Area II\n\t\t\t409 image Toxic Growth\n\t\t\t410 text Toxic Growth\n\t\t\t411 container\n\t\t\t\t412 text 27  /  20\n\t\t\t413 image Arakaali's Lust\n\t\t\t414 text Arakaali's Lust\n\t\t\t415 image Escalating Poison\n\t\t\t416 text Escalating Poison\n\t\t\t417 image Deadly Poison II\n\t\t\t418 text Deadly Poison II\n\t\t\t419 image Long Fuse II\n\t\t\t420 text Long Fuse II\n\t\t\t421 image Concentrated Area\n\t\t\t422 text Concentrated Area\n\t\t\t423 image Into the Breach\n\t\t\t424 text Into the Breach\n\t\t\t425 text 20\n\t\t\t426 image Khatal's Rejuvenation\n\t\t\t427 text Khatal's Rejuvenation\n\t\t\t428 image Remnant Potency III\n\t\t\t429 text Remnant Potency III\n\t\t\t430 image Harmonic Remnants II\n\t\t\t431 text Harmonic Remnants II\n\t\t\t432 image Mana Remnants\n\t\t\t433 text Mana Remnants\n\t\t\t434 container\n\t\t\t\t435 text 11  /  20\n\t\t\t436 image Remnant Potency III\n\t\t\t437 text Remnant Potency III\n\t\t\t438 image Harmonic Remnants II\n\t\t\t439 text Harmonic Remnants II\n\t\t\t440 image Herald of Plague\n\t\t\t441 text Herald of Plague\n\t\t\t442 text 22\n\t\t\t443 image Chaos Mastery\n\t\t\t444 text Chaos Mastery\n\t\t\t445 image Clarity II\n\t\t\t446 text Clarity II\n\t\t\t447 image Ghost Dance\n\t\t\t448 text Ghost Dance\n\t\t\t449 container\n\t\t\t\t450 text 18  /  20\n\t\t\t451 image Cooldown Recovery II\n\t\t\t452 text Cooldown Recovery II\n\t\t\t453 image Uhtred's Omen\n\t\t\t454 text Uhtred's Omen\n\t\t\t455 image Eternal Rage\n\t\t\t456 text Eternal Rage\n\t\t\t457 text 20\n\t18 container site-footer\n\t\t19 link Description: Account, Value: poe.ninja/account\n\t\t20 text Contribute\n\t\t21 link Description: Support the site, Value: poe.ninja/support\n\t\t22 text About\n\t\t23 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t24 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t25 link Description: Statistics, Value: poe.ninja/stats\n\t\t26 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t27 text Resources\n\t\t28 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t29 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - BirDoT - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/runesofaldur/character/notarealpigeon-6571/BirDoT"
+}

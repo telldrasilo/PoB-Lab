@@ -1,0 +1,163 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/Explorer-0354/YugeMonke?timemachine=week-7#i=2&search=class%3DSpirit%2BWalker%26min-ehp%3D100000%26sort%3Ddps",
+  "capturedAt": "2026-12-10T21:59:28.709Z",
+  "stage": "week-7",
+  "selection": {
+    "axis": "balanced-candidate",
+    "league": "Forbidden Rites",
+    "mode": "SC trade",
+    "sourceDpsDisplay": "21M",
+    "sourceEhpDisplay": "443k",
+    "skill": "Companion: Zekoa, the Headcrusher",
+    "sourceListUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Spirit+Walker&min-ehp=100000&sort=dps",
+    "rationale": "Companion archetype with comparatively high EHP and damage in class-filtered sample; mechanics and metric validity unverified",
+    "coverageNote": "Earliest available Week7; no league-start progression"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": true,
+      "value": "week-7"
+    },
+    {
+      "disabled": true,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": true,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": true,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": true,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": true,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": true,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": true,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": true,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": true,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406344, Title: \"Builds - YugeMonke - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenrites/character/Explorer-0354/YugeMonke?timemachine=week-7#i=2&search=class%3DSpirit%2BWalker%26min-ehp%3D100000%26sort%3Ddps\".\n1 AXWebArea Builds - YugeMonke - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/Explorer-0354/YugeMonke?timemachine=week-7\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t9 link POE 2\n\t\t\t10 text POE 2\n\t\t11 link discord.gg/7qSRyKdyre\n\t\t12 link poe.ninja/support\n\t\t13 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t14 text Language\n\t\t\t15 text : \n\t\t\t16 text English\n\t\t17 link Description: Log in, Value: poe.ninja/account\n\t30 container\n\t\t31 container secondary\n\t\t\t32 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenrites?class=Spirit+Walker&min-ehp=100000&sort=dps\n\t\t\t33 link Description: Previous, Value: poe.ninja/poe2/builds/forbiddenrites/character/Aways-0283/%E0%B8%99%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%9B%E0%B8%B4%E0%B9%89%E0%B8%A5%E0%B8%99%E0%B9%88%E0%B8%B2%E0%B8%A3%E0%B8%B1%E0%B8%81?timemachine=week-7\n\t\t\t34 link Description: Next, Value: poe.ninja/poe2/builds/forbiddenrites/character/MashiMaroa-1219/MashiMaroS?timemachine=week-7\n\t\t\t35 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t36 container\n\t\t\t\t37 text Time machine\n\t\t\t\t38 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Week 7, Secondary Actions: Expand\n\t\t\t\t\t39 menu\n\t\t\t\t\t\t40 Latest snapshot\n\t\t\t\t\t\t41 Week 13\n\t\t\t\t\t\t42 Week 12\n\t\t\t\t\t\t43 Week 11\n\t\t\t\t\t\t44 Week 10\n\t\t\t\t\t\t45 Week 9\n\t\t\t\t\t\t46 Week 8\n\t\t\t\t\t\t47 (selected) Week 7\n\t\t\t\t\t\t48 (disabled) Week 6\n\t\t\t\t\t\t49 (disabled) Week 5\n\t\t\t\t\t\t50 (disabled) Week 4\n\t\t\t\t\t\t51 (disabled) Week 3\n\t\t\t\t\t\t52 (disabled) Week 2\n\t\t\t\t\t\t53 (disabled) Week 1\n\t\t\t\t\t\t54 (disabled) Day 6\n\t\t\t\t\t\t55 (disabled) Day 5\n\t\t\t\t\t\t56 (disabled) Day 4\n\t\t\t\t\t\t57 (disabled) Day 3\n\t\t\t\t\t\t58 (disabled) Day 2\n\t\t\t\t\t\t59 (disabled) Day 1\n\t\t\t\t\t\t60 (disabled) Hour 18\n\t\t\t\t\t\t61 (disabled) Hour 12\n\t\t\t\t\t\t62 (disabled) Hour 6\n\t\t\t\t\t\t63 (disabled) Hour 3\n\t\t64 container\n\t\t\t65 image Spirit Walker\n\t\t\t66 text FORBIDDEN RITES LEAGUE\n\t\t\t67 heading YugeMonke, Value: 1\n\t\t\t\t68 text YugeMonke\n\t\t\t69 text Level 98 Spirit Walker\n\t\t\t70 heading PROFILE, Value: 2\n\t\t\t\t71 text PROFILE\n\t\t\t72 link Description: View Profile, Value: poe.ninja/poe2/profile/Explorer-0354\n\t\t\t73 heading ACCOUNT, Value: 2\n\t\t\t\t74 text ACCOUNT\n\t\t\t75 text Explorer#0354\n\t\t\t76 button Copy to clipboard\n\t\t\t77 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t78 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t79 text field Description: Import code for Path of Building, Value: [stored separately]\n\t\t\t80 link pob2://poeninja/overview/code?account=Explorer-0354&name=YugeMonke&overview=forbidden-rites&timeMachine=week-7\n\t\t\t81 button Export Build Planner file\n\t\t\t82 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenrites/character/Explorer-0354/YugeMonke?timemachine=week-7, ID: equipment\n\t\t\t83 text I\n\t\t\t84 text II\n\t\t\t85 text I\n\t\t\t86 text II\n\t\t\t87 container\n\t\t\t\t88 container (opacity: 0)\n\t\t\t\t\t89 button (opacity: 0) Search on Trade\n\t\t\t\t\t90 button (opacity: 0) Copy Path of Building item code\n\t\t\t91 container (opacity: 0)\n\t\t\t\t92 button (opacity: 0) Search on Trade\n\t\t\t\t93 button (opacity: 0) Copy Path of Building item code\n\t\t\t94 container\n\t\t\t\t95 container (opacity: 0)\n\t\t\t\t\t96 button (opacity: 0) Search on Trade\n\t\t\t\t\t97 button (opacity: 0) Copy Path of Building item code\n\t\t\t98 container\n\t\t\t\t99 container (opacity: 0)\n\t\t\t\t\t100 button (opacity: 0) Search on Trade\n\t\t\t\t\t101 button (opacity: 0) Copy Path of Building item code\n\t\t\t102 container\n\t\t\t\t103 container (opacity: 0)\n\t\t\t\t\t104 button (opacity: 0) Search on Trade\n\t\t\t\t\t105 button (opacity: 0) Copy Path of Building item code\n\t\t\t106 container\n\t\t\t\t107 container (opacity: 0)\n\t\t\t\t\t108 button (opacity: 0) Search on Trade\n\t\t\t\t\t109 button (opacity: 0) Copy Path of Building item code\n\t\t\t110 container (opacity: 0)\n\t\t\t\t111 button (opacity: 0) Search on Trade\n\t\t\t\t112 button (opacity: 0) Copy Path of Building item code\n\t\t\t113 container\n\t\t\t\t114 container (opacity: 0)\n\t\t\t\t\t115 button (opacity: 0) Search on Trade\n\t\t\t\t\t116 button (opacity: 0) Copy Path of Building item code\n\t\t\t117 container\n\t\t\t\t118 container (opacity: 0)\n\t\t\t\t\t119 button (opacity: 0) Search on Trade\n\t\t\t\t\t120 button (opacity: 0) Copy Path of Building item code\n\t\t\t121 container (opacity: 0)\n\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container (opacity: 0)\n\t\t\t\t125 button (opacity: 0) Search on Trade\n\t\t\t\t126 button (opacity: 0) Copy Path of Building item code\n\t\t\t127 container (opacity: 0)\n\t\t\t\t128 button (opacity: 0) Search on Trade\n\t\t\t\t129 button (opacity: 0) Copy Path of Building item code\n\t\t\t130 container (opacity: 0)\n\t\t\t\t131 button (opacity: 0) Search on Trade\n\t\t\t\t132 button (opacity: 0) Copy Path of Building item code\n\t\t\t133 container (opacity: 0)\n\t\t\t\t134 button (opacity: 0) Search on Trade\n\t\t\t\t135 button (opacity: 0) Copy Path of Building item code\n\t\t\t136 container (opacity: 0)\n\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t\t138 button (opacity: 0) Copy Path of Building item code\n\t\t\t139 heading BASE JEWELS, Value: 3\n\t\t\t\t140 text BASE JEWELS\n\t\t\t141 container\n\t\t\t\t142 image Megalomaniac Diamond\n\t\t\t\t143 container (opacity: 0)\n\t\t\t\t\t144 button (opacity: 0) Search on Trade\n\t\t\t\t\t145 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t146 text Megalomaniac Diamond\n\t\t\t147 container\n\t\t\t\t148 image Prism of Belief Diamond\n\t\t\t\t149 container (opacity: 0)\n\t\t\t\t\t150 button (opacity: 0) Search on Trade\n\t\t\t\t\t151 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t152 text Prism of Belief Diamond\n\t\t\t153 container\n\t\t\t\t154 image Apocalypse Glimmer Sapphire\n\t\t\t\t155 container (opacity: 0)\n\t\t\t\t\t156 button (opacity: 0) Search on Trade\n\t\t\t\t\t157 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t158 text Apocalypse Glimmer Sapphire\n\t\t\t159 container\n\t\t\t\t160 image Cataclysm Breath Diamond\n\t\t\t\t161 container (opacity: 0)\n\t\t\t\t\t162 button (opacity: 0) Search on Trade\n\t\t\t\t\t163 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t164 text Cataclysm Breath Diamond\n\t\t\t165 container\n\t\t\t\t166 image Cataclysm Drop Sapphire\n\t\t\t\t167 container (opacity: 0)\n\t\t\t\t\t168 button (opacity: 0) Search on Trade\n\t\t\t\t\t169 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t170 text Cataclysm Drop Sapphire\n\t\t\t171 container\n\t\t\t\t172 image Fulgent Pause Diamond\n\t\t\t\t173 container (opacity: 0)\n\t\t\t\t\t174 button (opacity: 0) Search on Trade\n\t\t\t\t\t175 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t176 text Fulgent Pause Diamond\n\t\t\t177 container\n\t\t\t\t178 image Kraken Wound Sapphire\n\t\t\t\t179 container (opacity: 0)\n\t\t\t\t\t180 button (opacity: 0) Search on Trade\n\t\t\t\t\t181 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t182 text Kraken Wound Sapphire\n\t\t\t183 container\n\t\t\t\t184 image Luminous Eye Sapphire\n\t\t\t\t185 container (opacity: 0)\n\t\t\t\t\t186 button (opacity: 0) Search on Trade\n\t\t\t\t\t187 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t188 text Luminous Eye Sapphire\n\t\t\t189 container\n\t\t\t\t190 image Luminous Ruin Diamond\n\t\t\t\t191 container (opacity: 0)\n\t\t\t\t\t192 button (opacity: 0) Search on Trade\n\t\t\t\t\t193 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t194 text Luminous Ruin Diamond\n\t\t\t195 container\n\t\t\t\t196 image Phoenix Star Sapphire\n\t\t\t\t197 container (opacity: 0)\n\t\t\t\t\t198 button (opacity: 0) Search on Trade\n\t\t\t\t\t199 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t200 text Phoenix Star Sapphire\n\t\t\t201 container\n\t\t\t\t202 image Plague Scar Sapphire\n\t\t\t\t203 container (opacity: 0)\n\t\t\t\t\t204 button (opacity: 0) Search on Trade\n\t\t\t\t\t205 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t206 text Plague Scar Sapphire\n\t\t\t207 container\n\t\t\t\t208 image Rapture Breath Sapphire\n\t\t\t\t209 container (opacity: 0)\n\t\t\t\t\t210 button (opacity: 0) Search on Trade\n\t\t\t\t\t211 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t212 text Rapture Breath Sapphire\n\t\t\t213 container\n\t\t\t\t214 image Soul Curio Sapphire\n\t\t\t\t215 container (opacity: 0)\n\t\t\t\t\t216 button (opacity: 0) Search on Trade\n\t\t\t\t\t217 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t218 text Soul Curio Sapphire\n\t\t\t219 container\n\t\t\t\t220 image Soul Spark Sapphire\n\t\t\t\t221 container (opacity: 0)\n\t\t\t\t\t222 button (opacity: 0) Search on Trade\n\t\t\t\t\t223 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t224 text Soul Spark Sapphire\n\t\t\t225 container\n\t\t\t\t226 image Vivid Curio Sapphire\n\t\t\t\t227 container (opacity: 0)\n\t\t\t\t\t228 button (opacity: 0) Search on Trade\n\t\t\t\t\t229 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t230 text Vivid Curio Sapphire\n\t\t\t231 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenrites/character/Explorer-0354/YugeMonke?timemachine=week-7, ID: stats\n\t\t\t232 heading CHARACTER, Value: 3\n\t\t\t\t233 text CHARACTER\n\t\t\t234 definition list\n\t\t\t\t235 container Attributes\n\t\t\t\t\t236 text Attributes\n\t\t\t\t237 container\n\t\t\t\t\t238 text 183  /  158  /  472\n\t\t\t\t239 container Movement Speed\n\t\t\t\t\t240 text Movement Speed\n\t\t\t\t241 text 175%\n\t\t\t\t242 container Item Rarity\n\t\t\t\t\t243 text Item Rarity\n\t\t\t\t244 text 166%\n\t\t\t\t245 container Charges\n\t\t\t\t\t246 text Charges\n\t\t\t\t247 container\n\t\t\t\t\t248 text 3  /  3  /  3\n\t\t\t249 heading DEFENSIVE, Value: 3\n\t\t\t\t250 text DEFENSIVE\n\t\t\t251 definition list\n\t\t\t\t252 container Life\n\t\t\t\t\t253 text Life\n\t\t\t\t254 text 1,600\n\t\t\t\t255 container Energy shield\n\t\t\t\t\t256 text Energy shield\n\t\t\t\t257 text 1,262\n\t\t\t\t258 container Mana\n\t\t\t\t\t259 text Mana\n\t\t\t\t260 text 1,581\n\t\t\t\t261 container Spirit\n\t\t\t\t\t262 text Spirit\n\t\t\t\t263 text 369\n\t\t\t\t264 container Armour\n\t\t\t\t\t265 text Armour\n\t\t\t\t266 text 1,348\n\t\t\t\t267 container Damage Reduction\n\t\t\t\t\t268 text Damage Reduction\n\t\t\t\t269 container\n\t\t\t\t\t270 text 12 %  /  2 %  /  2 %  /  2 %  /  3 %\n\t\t\t\t271 container Evasion rating\n\t\t\t\t\t272 text Evasion rating\n\t\t\t\t273 text 3,257\n\t\t\t\t274 container Evade chance\n\t\t\t\t\t275 text Evade chance\n\t\t\t\t276 text 31%\n\t\t\t\t277 container Deflection rating\n\t\t\t\t\t278 text Deflection rating\n\t\t\t\t279 text 1,540\n\t\t\t\t280 container Deflect chance\n\t\t\t\t\t281 text Deflect chance\n\t\t\t\t282 text 15%\n\t\t\t\t283 container Companion redirect\n\t\t\t\t\t284 text Companion redirect\n\t\t\t\t285 text 100%\n\t\t\t\t286 container Resistances\n\t\t\t\t\t287 text Resistances\n\t\t\t\t288 container\n\t\t\t\t\t289 text 57 %  /  52 %  /  75 %  /  75 %\n\t\t\t\t290 container Effective Health Pool\n\t\t\t\t\t291 text Effective Health Pool\n\t\t\t\t292 text 454k\n\t\t\t\t293 container Max Hit\n\t\t\t\t\t294 text Max Hit\n\t\t\t\t295 container\n\t\t\t\t\t296 text 150k / 325k / 293k / 534k / 595k\n\t\t\t297 heading RECOVERY, Value: 3\n\t\t\t\t298 text RECOVERY\n\t\t\t299 definition list\n\t\t\t\t300 container Mana regen\n\t\t\t\t\t301 text Mana regen\n\t\t\t\t302 text 39/s\n\t\t\t\t303 container Energy shield recharge\n\t\t\t\t\t304 text Energy shield recharge\n\t\t\t\t305 text 157/s\n\t\t\t\t306 container Recharge delay\n\t\t\t\t\t307 text Recharge delay\n\t\t\t\t308 text 2.82s\n\t\t\t309 heading MAIN SKILLS, Value: 3\n\t\t\t\t310 text MAIN SKILLS\n\t\t\t311 button (collapsed) Description: Show Companion: Zekoa, the Headcrusher details, Secondary Actions: Expand\n\t\t\t\t312 text Companion: Zekoa, the Headcrusher\n\t\t\t\t313 container\n\t\t\t\t\t314 text 1.2 /s ·  100%  /  865%  crit ·  100%  hit\n\t\t\t\t315 container\n\t\t\t\t\t316 text 6.1M\n\t\t\t317 button (collapsed) Description: Show Wild Protector details, Secondary Actions: Expand\n\t\t\t\t318 text Wild Protector\n\t\t\t\t319 container\n\t\t\t\t\t320 text 3.9 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t321 container\n\t\t\t\t\t322 text 631k\n\t\t\t323 button (collapsed) Description: Show Companion: Crag Leaper details, Secondary Actions: Expand\n\t\t\t\t324 text Companion: Crag Leaper\n\t\t\t\t325 container\n\t\t\t\t\t326 text 2.6 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t327 container\n\t\t\t\t\t328 text 603k\n\t\t\t329 button (collapsed) Description: Show Azmerian Wolf details, Secondary Actions: Expand\n\t\t\t\t330 text Azmerian Wolf\n\t\t\t\t331 container\n\t\t\t\t\t332 text 2.6 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t333 container\n\t\t\t\t\t334 text 544k\n\t\t\t335 button (collapsed) Description: Show Companion: Rabid Dog details, Secondary Actions: Expand\n\t\t\t\t336 text Companion: Rabid Dog\n\t\t\t\t337 container\n\t\t\t\t\t338 text 1.7 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t339 container\n\t\t\t\t\t340 text 448k\n\t\t\t341 button (collapsed) Description: Show Companion: Bloodthief Wasp details, Secondary Actions: Expand\n\t\t\t\t342 text Companion: Bloodthief Wasp\n\t\t\t\t343 container\n\t\t\t\t\t344 text 2.6 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t345 container\n\t\t\t\t\t346 text 396k\n\t\t\t347 button (collapsed) Description: Show Companion: Pack Werewolf details, Secondary Actions: Expand\n\t\t\t\t348 text Companion: Pack Werewolf\n\t\t\t\t349 container\n\t\t\t\t\t350 text 1.7 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t351 container\n\t\t\t\t\t352 text 391k\n\t\t\t353 button (collapsed) Description: Show Companion: Coconut Crab details, Secondary Actions: Expand\n\t\t\t\t354 text Companion: Coconut Crab\n\t\t\t\t355 container\n\t\t\t\t\t356 text 1.7 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t357 container\n\t\t\t\t\t358 text 300k\n\t\t\t359 button (collapsed) Description: Show Companion: Chyme Skitterer details, Secondary Actions: Expand\n\t\t\t\t360 text Companion: Chyme Skitterer\n\t\t\t\t361 container\n\t\t\t\t\t362 text 1.7 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t363 container\n\t\t\t\t\t364 text 289k\n\t\t\t365 button (collapsed) Description: Show Companion: Snakethroat Shambler details, Secondary Actions: Expand\n\t\t\t\t366 text Companion: Snakethroat Shambler\n\t\t\t\t367 container\n\t\t\t\t\t368 text 1.2 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t369 container\n\t\t\t\t\t370 text 253k\n\t\t\t371 button (collapsed) Description: Show Wolf Pack details, Secondary Actions: Expand\n\t\t\t\t372 text Wolf Pack\n\t\t\t\t373 container\n\t\t\t\t\t374 text 3.3 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t375 container\n\t\t\t\t\t376 text 83k\n\t\t\t377 button (collapsed) Description: Show Wolf Pack details, Secondary Actions: Expand\n\t\t\t\t378 text Wolf Pack\n\t\t\t\t379 container\n\t\t\t\t\t380 text 3.0 /s ·  20%  /  715%  crit ·  100%  hit\n\t\t\t\t381 container\n\t\t\t\t\t382 text 69k\n\t\t\t383 container\n\t\t\t\t384 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenrites/character/Explorer-0354/YugeMonke?timemachine=week-7, ID: tree\n\t\t\t\t385 text 122  /  4  /  8\n\t\t\t386 container\n\t\t\t\t387 text Loading passive tree...\n\t\t\t\t388 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenrites/character/Explorer-0354/YugeMonke/passive-tree\n\t\t\t\t389 button ENLARGE\n\t\t\t390 button ASCENDANCY & KEYSTONES\n\t\t\t\t391 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t392 text ASCENDANCY & KEYSTONES\n\t\t\t393 container\n\t\t\t\t394 image Giant's Blood\n\t\t\t\t395 heading Giant's Blood, Value: 4\n\t\t\t\t\t396 text Giant's Blood\n\t\t\t\t397 text You can wield  Two-Handed Axes ,  Maces  and  Swords  in one hand\nTriple  Attribute  requirements of  Martial Weapons \nInherent Life granted by  Strength  is halved Keystone\n\t\t\t398 container\n\t\t\t\t399 image Mind Over Matter\n\t\t\t\t400 heading Mind Over Matter, Value: 4\n\t\t\t\t\t401 text Mind Over Matter\n\t\t\t\t402 text All  Damage  is taken from Mana before Life\n50% less Mana Recovery Rate Keystone\n\t\t\t403 container\n\t\t\t\t404 image Trusted Kinship\n\t\t\t\t405 heading Trusted Kinship, Value: 4\n\t\t\t\t\t406 text Trusted Kinship\n\t\t\t\t407 text You can have two  Companions  of different types\n30% more  Reservation Efficiency  of  Companion  Skills\n20% less  Reservation Efficiency  of non- Companion  Skills Keystone\n\t\t\t408 button QUEST REWARDS\n\t\t\t\t409 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t410 text QUEST REWARDS\n\t\t\t411 button Choices\n\t\t\t412 button All\n\t\t\t413 container\n\t\t\t\t414 text Act 2\n\t\t\t\t415 container\n\t\t\t\t\t416 text Valley of the Titans  -  Medallion\n\t\t\t\t417 container\n\t\t\t\t\t418 text 30% increased  Charm  Charges gained\n\t\t\t\t419 container\n\t\t\t\t\t420 text +1  Charm  Slot\n\t\t\t\t421 text Act 3\n\t\t\t\t422 container\n\t\t\t\t\t423 text The Venom Crypts  -  Venom Draught\n\t\t\t\t424 text 25% increased Mana Regeneration Rate\n\t\t\t\t425 text Act 4\n\t\t\t\t426 container\n\t\t\t\t\t427 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t428 container\n\t\t\t\t\t429 text 30% increased Life Recovery from  Flasks\n\t\t\t\t430 container\n\t\t\t\t\t431 text Whakapanu Island  -  Great White One\n\t\t\t\t432 container\n\t\t\t\t\t433 text +15% of  Armour  also applies to  Elemental Damage\n\t\t\t\t434 container\n\t\t\t\t\t435 text Gain  Deflection Rating  equal to 12% of  Evasion Rating\n\t\t\t\t436 container\n\t\t\t\t\t437 text 12%  faster start of Energy Shield Recharge\n\t\t\t\t438 container\n\t\t\t\t\t439 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t440 container\n\t\t\t\t\t441 text +5 to  Strength\n\t\t\t\t442 container\n\t\t\t\t\t443 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t444 container\n\t\t\t\t\t445 text +5 to  Intelligence\n\t\t\t\t446 container\n\t\t\t\t\t447 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t448 container\n\t\t\t\t\t449 text +5 to  Dexterity\n\t\t\t\t450 text Interludes\n\t\t\t\t451 container\n\t\t\t\t\t452 text Qimah  -  The Seven Pillars\n\t\t\t\t453 container\n\t\t\t\t\t454 text +5% to all  Elemental Resistances\n\t\t\t455 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenrites/character/Explorer-0354/YugeMonke?timemachine=week-7, ID: skills\n\t\t\t456 image Mace Strike\n\t\t\t457 text Mace Strike\n\t\t\t458 container\n\t\t\t\t459 text 20  /  5\n\t\t\t460 image Life Leech I\n\t\t\t461 text Life Leech I\n\t\t\t462 image Rage III\n\t\t\t463 text Rage III\n\t\t\t464 image Bleed I\n\t\t\t465 text Bleed I\n\t\t\t466 image Ancestral Call II\n\t\t\t467 text Ancestral Call II\n\t\t\t468 image Concoct II\n\t\t\t469 text Concoct II\n\t\t\t470 image Wild Protector\n\t\t\t471 text Wild Protector\n\t\t\t472 container\n\t\t\t\t473 text 32  /  5\n\t\t\t474 image Loyalty\n\t\t\t475 text Loyalty\n\t\t\t476 image Muster\n\t\t\t477 text Muster\n\t\t\t478 image Minion Splash II\n\t\t\t479 text Minion Splash II\n\t\t\t480 image Rapid Attacks II\n\t\t\t481 text Rapid Attacks II\n\t\t\t482 image Rage III\n\t\t\t483 text Rage III\n\t\t\t484 image Azmerian Wolf\n\t\t\t485 text Azmerian Wolf\n\t\t\t486 container\n\t\t\t\t487 text 32  /  5\n\t\t\t488 image Loyalty\n\t\t\t489 text Loyalty\n\t\t\t490 image Muster\n\t\t\t491 text Muster\n\t\t\t492 image Minion Splash II\n\t\t\t493 text Minion Splash II\n\t\t\t494 image Rage III\n\t\t\t495 text Rage III\n\t\t\t496 image Rapid Attacks II\n\t\t\t497 text Rapid Attacks II\n\t\t\t498 image Wolf Pack\n\t\t\t499 text Wolf Pack\n\t\t\t500 container\n\t\t\t\t501 text 32  /  5\n\t\t\t502 image Romira's Requital\n\t\t\t503 text Romira's Requital\n\t\t\t504 image Muster\n\t\t\t505 text Muster\n\t\t\t506 image Rage III\n\t\t\t507 text Rage III\n\t\t\t508 image Minion Splash II\n\t\t\t509 text Minion Splash II\n\t\t\t510 image Catha's Brilliance\n\t\t\t511 text Catha's Brilliance\n\t\t\t512 image Companion: Crag Leaper\n\t\t\t513 text Companion: Crag Leaper\n\t\t\t514 container\n\t\t\t\t515 text 36  /  28\n\t\t\t516 image Loyalty\n\t\t\t517 text Loyalty\n\t\t\t518 image Muster\n\t\t\t519 text Muster\n\t\t\t520 image Minion Splash II\n\t\t\t521 text Minion Splash II\n\t\t\t522 image Rage III\n\t\t\t523 text Rage III\n\t\t\t524 image Rapid Attacks II\n\t\t\t525 text Rapid Attacks II\n\t\t\t526 image Companion: Bloodthief Wasp\n\t\t\t527 text Companion: Bloodthief Wasp\n\t\t\t528 container\n\t\t\t\t529 text 36  /  28\n\t\t\t530 image Loyalty\n\t\t\t531 text Loyalty\n\t\t\t532 image Muster\n\t\t\t533 text Muster\n\t\t\t534 image Minion Splash II\n\t\t\t535 text Minion Splash II\n\t\t\t536 image Rage III\n\t\t\t537 text Rage III\n\t\t\t538 image Rapid Attacks II\n\t\t\t539 text Rapid Attacks II\n\t\t\t540 image Wolf Pack\n\t\t\t541 text Wolf Pack\n\t\t\t542 container\n\t\t\t\t543 text 33  /  25\n\t\t\t544 image Loyalty\n\t\t\t545 text Loyalty\n\t\t\t546 image Muster\n\t\t\t547 text Muster\n\t\t\t548 image Minion Splash II\n\t\t\t549 text Minion Splash II\n\t\t\t550 image Rage III\n\t\t\t551 text Rage III\n\t\t\t552 image Rapid Attacks II\n\t\t\t553 text Rapid Attacks II\n\t\t\t554 image Companion: Chyme Skitterer\n\t\t\t555 text Companion: Chyme Skitterer\n\t\t\t556 container\n\t\t\t\t557 text 36  /  28\n\t\t\t558 image Loyalty\n\t\t\t559 text Loyalty\n\t\t\t560 image Muster\n\t\t\t561 text Muster\n\t\t\t562 image Minion Splash II\n\t\t\t563 text Minion Splash II\n\t\t\t564 image Rage III\n\t\t\t565 text Rage III\n\t\t\t566 image Rapid Attacks II\n\t\t\t567 text Rapid Attacks II\n\t\t\t568 image Companion: Snakethroat Shambler\n\t\t\t569 text Companion: Snakethroat Shambler\n\t\t\t570 container\n\t\t\t\t571 text 36  /  28\n\t\t\t572 image Loyalty\n\t\t\t573 text Loyalty\n\t\t\t574 image Muster\n\t\t\t575 text Muster\n\t\t\t576 image Minion Splash II\n\t\t\t577 text Minion Splash II\n\t\t\t578 image Rage III\n\t\t\t579 text Rage III\n\t\t\t580 image Rapid Attacks II\n\t\t\t581 text Rapid Attacks II\n\t\t\t582 image Companion: Pack Werewolf\n\t\t\t583 text Companion: Pack Werewolf\n\t\t\t584 container\n\t\t\t\t585 text 36  /  28\n\t\t\t586 image Loyalty\n\t\t\t587 text Loyalty\n\t\t\t588 image Muster\n\t\t\t589 text Muster\n\t\t\t590 image Minion Splash II\n\t\t\t591 text Minion Splash II\n\t\t\t592 image Rage III\n\t\t\t593 text Rage III\n\t\t\t594 image Rapid Attacks II\n\t\t\t595 text Rapid Attacks II\n\t\t\t596 image Companion: Rabid Dog\n\t\t\t597 text Companion: Rabid Dog\n\t\t\t598 container\n\t\t\t\t599 text 36  /  28\n\t\t\t600 image Loyalty\n\t\t\t601 text Loyalty\n\t\t\t602 image Muster\n\t\t\t603 text Muster\n\t\t\t604 image Minion Splash II\n\t\t\t605 text Minion Splash II\n\t\t\t606 image Rage III\n\t\t\t607 text Rage III\n\t\t\t608 image Rapid Attacks II\n\t\t\t609 text Rapid Attacks II\n\t\t\t610 image Companion: Coconut Crab\n\t\t\t611 text Companion: Coconut Crab\n\t\t\t612 container\n\t\t\t\t613 text 36  /  28\n\t\t\t614 image Loyalty\n\t\t\t615 text Loyalty\n\t\t\t616 image Muster\n\t\t\t617 text Muster\n\t\t\t618 image Minion Splash II\n\t\t\t619 text Minion Splash II\n\t\t\t620 image Rage III\n\t\t\t621 text Rage III\n\t\t\t622 image Rapid Attacks II\n\t\t\t623 text Rapid Attacks II\n\t\t\t624 image Companion: Zekoa, the Headcrusher\n\t\t\t625 text Companion: Zekoa, the Headcrusher\n\t\t\t626 container\n\t\t\t\t627 text 37  /  33\n\t\t\t628 image Feeding Frenzy II\n\t\t\t629 text Feeding Frenzy II\n\t\t\t630 image Muster\n\t\t\t631 text Muster\n\t\t\t632 image Rapid Attacks II\n\t\t\t633 text Rapid Attacks II\n\t\t\t634 image Dialla's Desire\n\t\t\t635 text Dialla's Desire\n\t\t\t636 image Uul-Netol's Embrace\n\t\t\t637 text Uul-Netol's Embrace\n\t\t\t638 image Crushing Fear\n\t\t\t639 text Crushing Fear\n\t\t\t640 text 19\n\t\t\t641 image Armour Demolisher II\n\t\t\t642 text Armour Demolisher II\n\t\t\t643 image Execute II\n\t\t\t644 text Execute II\n\t\t\t645 image Parry\n\t\t\t646 text Parry\n\t\t\t647 image Armour Demolisher II\n\t\t\t648 text Armour Demolisher II\n\t\t\t649 image Armour Break III\n\t\t\t650 text Armour Break III\n\t\t\t651 image Discipline\n\t\t\t652 text Discipline\n\t\t\t653 container\n\t\t\t\t654 text 20  /  5\n\t\t\t655 image Uruk's Smelting\n\t\t\t656 text Uruk's Smelting\n\t18 container site-footer\n\t\t19 link Description: Account, Value: poe.ninja/account\n\t\t20 text Contribute\n\t\t21 link Description: Support the site, Value: poe.ninja/support\n\t\t22 text About\n\t\t23 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t24 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t25 link Description: Statistics, Value: poe.ninja/stats\n\t\t26 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t27 text Resources\n\t\t28 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t29 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - YugeMonke - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/Explorer-0354/YugeMonke?timemachine=week-7"
+}

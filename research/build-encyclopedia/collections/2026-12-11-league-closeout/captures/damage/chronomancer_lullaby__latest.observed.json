@@ -1,0 +1,179 @@
+{
+  "character": "lullabyTurnBackTime",
+  "account": "fishoppa#1492",
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/fishoppa-1492/lullabyTurnBackTime#i=1&search=class%3DChronomancer%26sort%3Ddps",
+  "capturedAt": "2026-12-10T21:53:49.827Z",
+  "stage": {
+    "label": "Latest snapshot",
+    "value": ""
+  },
+  "selection": {
+    "axis": "damage-oriented-candidate",
+    "sourceDpsDisplay": "41M",
+    "sourceEhpDisplay": "1.5k",
+    "skill": "Comet",
+    "className": "Chronomancer",
+    "rationale": "Second displayed DPS row within the Chronomancer filter, with far lower source-reported EHP than the first row; intent and real combat performance are not inferred.",
+    "selectionUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Chronomancer&sort=dps",
+    "sourceSelectionStage": "Latest snapshot"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": true,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": false,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406347, Title: \"Builds - lullabyTurnBackTime - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenrites/character/fishoppa-1492/lullabyTurnBackTime#i=1&search=class%3DChronomancer%26sort%3Ddps\".\n0 AXWebArea Builds - lullabyTurnBackTime - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/fishoppa-1492/lullabyTurnBackTime\n\t1 container primary\n\t\t2 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t3 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t4 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t5 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t6 button (collapsed) More, Secondary Actions: Expand\n\t\t7 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t28 link POE 2\n\t\t\t29 text POE 2\n\t\t9 link discord.gg/7qSRyKdyre\n\t\t10 link poe.ninja/support\n\t\t11 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t12 text Language\n\t\t\t13 text : \n\t\t\t14 text English\n\t\t15 link Description: Log in, Value: poe.ninja/account\n\t30 container\n\t\t31 container secondary\n\t\t\t32 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenrites\n\t\t\t33 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t34 container\n\t\t\t\t35 text Time machine\n\t\t\t\t36 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Latest snapshot, Secondary Actions: Expand\n\t\t\t\t\t37 menu\n\t\t\t\t\t\t38 (selected) Latest snapshot\n\t\t\t\t\t\t39 Week 13\n\t\t\t\t\t\t40 Week 12\n\t\t\t\t\t\t41 Week 11\n\t\t\t\t\t\t42 Week 10\n\t\t\t\t\t\t43 Week 9\n\t\t\t\t\t\t44 Week 8\n\t\t\t\t\t\t45 Week 7\n\t\t\t\t\t\t46 Week 6\n\t\t\t\t\t\t47 Week 5\n\t\t\t\t\t\t48 Week 4\n\t\t\t\t\t\t49 Week 3\n\t\t\t\t\t\t50 Week 2\n\t\t\t\t\t\t51 Week 1\n\t\t\t\t\t\t52 Day 6\n\t\t\t\t\t\t53 Day 5\n\t\t\t\t\t\t54 Day 4\n\t\t\t\t\t\t55 Day 3\n\t\t\t\t\t\t56 Day 2\n\t\t\t\t\t\t57 Day 1\n\t\t\t\t\t\t58 Hour 18\n\t\t\t\t\t\t59 Hour 12\n\t\t\t\t\t\t60 Hour 6\n\t\t\t\t\t\t61 (disabled) Hour 3\n\t\t62 container\n\t\t\t63 image Chronomancer\n\t\t\t64 text FORBIDDEN RITES LEAGUE\n\t\t\t65 heading lullabyTurnBackTime, Value: 1\n\t\t\t\t66 text lullabyTurnBackTime\n\t\t\t67 text Level 100 Chronomancer\n\t\t\t68 heading PROFILE, Value: 2\n\t\t\t\t69 text PROFILE\n\t\t\t70 link Description: View Profile, Value: poe.ninja/poe2/profile/fishoppa-1492\n\t\t\t71 heading ACCOUNT, Value: 2\n\t\t\t\t72 text ACCOUNT\n\t\t\t73 text fishoppa#1492\n\t\t\t74 button Copy to clipboard\n\t\t\t75 heading LAST FETCHED, Value: 2\n\t\t\t\t76 text LAST FETCHED\n\t\t\t77 text -\n\t\t\t78 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t79 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t80 text field Description: Import code for Path of Building, Value: <POB_CODE_REDACTED>\n\t\t\t81 link pob2://poeninja/overview/code\n\t\t\t82 button Export Build Planner file\n\t\t\t83 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenrites/character/fishoppa-1492/lullabyTurnBackTime, ID: equipment\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 text I\n\t\t\t87 text II\n\t\t\t88 container\n\t\t\t\t89 container (opacity: 0)\n\t\t\t\t\t90 button (opacity: 0) Search on Trade\n\t\t\t\t\t91 button (opacity: 0) Copy Path of Building item code\n\t\t\t92 container (opacity: 0)\n\t\t\t\t93 button (opacity: 0) Search on Trade\n\t\t\t\t94 button (opacity: 0) Copy Path of Building item code\n\t\t\t95 container (opacity: 0)\n\t\t\t\t96 button (opacity: 0) Search on Trade\n\t\t\t\t97 button (opacity: 0) Copy Path of Building item code\n\t\t\t98 container\n\t\t\t\t99 container (opacity: 0)\n\t\t\t\t\t100 button (opacity: 0) Search on Trade\n\t\t\t\t\t101 button (opacity: 0) Copy Path of Building item code\n\t\t\t102 container\n\t\t\t\t103 container (opacity: 0)\n\t\t\t\t\t104 button (opacity: 0) Search on Trade\n\t\t\t\t\t105 button (opacity: 0) Copy Path of Building item code\n\t\t\t106 container\n\t\t\t\t107 container (opacity: 0)\n\t\t\t\t\t108 button (opacity: 0) Search on Trade\n\t\t\t\t\t109 button (opacity: 0) Copy Path of Building item code\n\t\t\t110 container (opacity: 0)\n\t\t\t\t111 button (opacity: 0) Search on Trade\n\t\t\t\t112 button (opacity: 0) Copy Path of Building item code\n\t\t\t113 container\n\t\t\t\t114 container (opacity: 0)\n\t\t\t\t\t115 button (opacity: 0) Search on Trade\n\t\t\t\t\t116 button (opacity: 0) Copy Path of Building item code\n\t\t\t117 container (opacity: 0)\n\t\t\t\t118 button (opacity: 0) Search on Trade\n\t\t\t\t119 button (opacity: 0) Copy Path of Building item code\n\t\t\t120 container\n\t\t\t\t121 container (opacity: 0)\n\t\t\t\t\t122 button (opacity: 0) Search on Trade\n\t\t\t\t\t123 button (opacity: 0) Copy Path of Building item code\n\t\t\t124 container (opacity: 0)\n\t\t\t\t125 button (opacity: 0) Search on Trade\n\t\t\t\t126 button (opacity: 0) Copy Path of Building item code\n\t\t\t127 container (opacity: 0)\n\t\t\t\t128 button (opacity: 0) Search on Trade\n\t\t\t\t129 button (opacity: 0) Copy Path of Building item code\n\t\t\t130 container (opacity: 0)\n\t\t\t\t131 button (opacity: 0) Search on Trade\n\t\t\t\t132 button (opacity: 0) Copy Path of Building item code\n\t\t\t133 container (opacity: 0)\n\t\t\t\t134 button (opacity: 0) Search on Trade\n\t\t\t\t135 button (opacity: 0) Copy Path of Building item code\n\t\t\t136 container (opacity: 0)\n\t\t\t\t137 button (opacity: 0) Search on Trade\n\t\t\t\t138 button (opacity: 0) Copy Path of Building item code\n\t\t\t139 heading BASE JEWELS, Value: 3\n\t\t\t\t140 text BASE JEWELS\n\t\t\t141 container\n\t\t\t\t142 image From Nothing Diamond\n\t\t\t\t143 container (opacity: 0)\n\t\t\t\t\t144 button (opacity: 0) Search on Trade\n\t\t\t\t\t145 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t146 text From Nothing Diamond\n\t\t\t147 container\n\t\t\t\t148 image Heart of the Well Diamond\n\t\t\t\t149 container (opacity: 0)\n\t\t\t\t\t150 button (opacity: 0) Search on Trade\n\t\t\t\t\t151 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t152 text Heart of the Well Diamond\n\t\t\t153 container\n\t\t\t\t154 image Megalomaniac Diamond\n\t\t\t\t155 container (opacity: 0)\n\t\t\t\t\t156 button (opacity: 0) Search on Trade\n\t\t\t\t\t157 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t158 text Megalomaniac Diamond\n\t\t\t159 container\n\t\t\t\t160 image Prism of Belief Diamond\n\t\t\t\t161 container (opacity: 0)\n\t\t\t\t\t162 button (opacity: 0) Search on Trade\n\t\t\t\t\t163 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t164 text Prism of Belief Diamond\n\t\t\t165 container\n\t\t\t\t166 image Voices Sapphire\n\t\t\t\t167 container (opacity: 0)\n\t\t\t\t\t168 button (opacity: 0) Search on Trade\n\t\t\t\t\t169 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t170 text Voices Sapphire\n\t\t\t171 container\n\t\t\t\t172 image Chimeric Solace Sapphire\n\t\t\t\t173 container (opacity: 0)\n\t\t\t\t\t174 button (opacity: 0) Search on Trade\n\t\t\t\t\t175 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t176 text Chimeric Solace Sapphire\n\t\t\t177 container\n\t\t\t\t178 image Damnation Joy Time-Lost Sapphire\n\t\t\t\t179 container (opacity: 0)\n\t\t\t\t\t180 button (opacity: 0) Search on Trade\n\t\t\t\t\t181 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t182 text Damnation Joy Time-Lost Sapphire\n\t\t\t183 container\n\t\t\t\t184 image Loath Star Sapphire\n\t\t\t\t185 container (opacity: 0)\n\t\t\t\t\t186 button (opacity: 0) Search on Trade\n\t\t\t\t\t187 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t188 text Loath Star Sapphire\n\t\t\t189 container\n\t\t\t\t190 image Maelström Solace Sapphire\n\t\t\t\t191 container (opacity: 0)\n\t\t\t\t\t192 button (opacity: 0) Search on Trade\n\t\t\t\t\t193 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t194 text Maelström Solace Sapphire\n\t\t\t195 container\n\t\t\t\t196 image Pandemonium Curio Sapphire\n\t\t\t\t197 container (opacity: 0)\n\t\t\t\t\t198 button (opacity: 0) Search on Trade\n\t\t\t\t\t199 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t200 text Pandemonium Curio Sapphire\n\t\t\t201 container\n\t\t\t\t202 image Phoenix Lens Sapphire\n\t\t\t\t203 container (opacity: 0)\n\t\t\t\t\t204 button (opacity: 0) Search on Trade\n\t\t\t\t\t205 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t206 text Phoenix Lens Sapphire\n\t\t\t207 container\n\t\t\t\t208 image Plague Glisten Sapphire\n\t\t\t\t209 container (opacity: 0)\n\t\t\t\t\t210 button (opacity: 0) Search on Trade\n\t\t\t\t\t211 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t212 text Plague Glisten Sapphire\n\t\t\t213 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenrites/character/fishoppa-1492/lullabyTurnBackTime, ID: stats\n\t\t\t214 heading CHARACTER, Value: 3\n\t\t\t\t215 text CHARACTER\n\t\t\t216 definition list\n\t\t\t\t217 container Attributes\n\t\t\t\t\t218 text Attributes\n\t\t\t\t219 container\n\t\t\t\t\t220 text 64  /  53  /  295\n\t\t\t\t221 container Movement Speed\n\t\t\t\t\t222 text Movement Speed\n\t\t\t\t223 text 131%\n\t\t\t\t224 container Item Rarity\n\t\t\t\t\t225 text Item Rarity\n\t\t\t\t226 text 128%\n\t\t\t\t227 container Charges\n\t\t\t\t\t228 text Charges\n\t\t\t\t229 container\n\t\t\t\t\t230 text 3  /  3  /  3\n\t\t\t231 heading DEFENSIVE, Value: 3\n\t\t\t\t232 text DEFENSIVE\n\t\t\t233 definition list\n\t\t\t\t234 container Life\n\t\t\t\t\t235 text Life\n\t\t\t\t236 text 1,478\n\t\t\t\t237 container Energy shield\n\t\t\t\t\t238 text Energy shield\n\t\t\t\t239 text -\n\t\t\t\t240 container Runic Ward\n\t\t\t\t\t241 text Runic Ward\n\t\t\t\t242 text 224\n\t\t\t\t243 container Mana\n\t\t\t\t\t244 text Mana\n\t\t\t\t245 text 4,532\n\t\t\t\t246 container Spirit\n\t\t\t\t\t247 text Spirit\n\t\t\t\t248 text 148\n\t\t\t\t249 container Armour\n\t\t\t\t\t250 text Armour\n\t\t\t\t251 text -\n\t\t\t\t252 container Damage Taken\n\t\t\t\t\t253 text Damage Taken\n\t\t\t\t254 container\n\t\t\t\t\t255 text -30%  /  -30%  /  -30%  /  -30%  /  -30%\n\t\t\t\t256 container Evasion rating\n\t\t\t\t\t257 text Evasion rating\n\t\t\t\t258 text 10\n\t\t\t\t259 container Resistances\n\t\t\t\t\t260 text Resistances\n\t\t\t\t261 container\n\t\t\t\t\t262 text 51 %  /  51 %  /  50 %  /  51 %\n\t\t\t\t263 container Effective Health Pool\n\t\t\t\t\t264 text Effective Health Pool\n\t\t\t\t265 text 1.5k\n\t\t\t\t266 container Max Hit\n\t\t\t\t\t267 text Max Hit\n\t\t\t\t268 container\n\t\t\t\t\t269 text 1.0k / 1.9k / 1.9k / 1.8k / 2.0k\n\t\t\t270 heading RECOVERY, Value: 3\n\t\t\t\t271 text RECOVERY\n\t\t\t272 definition list\n\t\t\t\t273 container Mana regen\n\t\t\t\t\t274 text Mana regen\n\t\t\t\t275 text 685/s\n\t\t\t\t276 container Life recoup\n\t\t\t\t\t277 text Life recoup\n\t\t\t\t278 text 30% over 8s\n\t\t\t\t279 container Mana recoup\n\t\t\t\t\t280 text Mana recoup\n\t\t\t\t281 text 7% over 8s\n\t\t\t282 heading MAIN SKILLS, Value: 3\n\t\t\t\t283 text MAIN SKILLS\n\t\t\t284 button (collapsed) Description: Show Comet details, Secondary Actions: Expand\n\t\t\t\t285 text Comet\n\t\t\t\t286 container\n\t\t\t\t\t287 text 0.7 /s ·  95%  /  1521%  crit\n\t\t\t\t288 container\n\t\t\t\t\t289 text 2 m radius\n\t\t\t\t290 container\n\t\t\t\t\t291 text 41M\n\t\t\t292 button (collapsed) Description: Show Comet details, Secondary Actions: Expand\n\t\t\t\t293 text Comet\n\t\t\t\t294 container\n\t\t\t\t\t295 text 0.7 /s ·  95%  /  1521%  crit\n\t\t\t\t296 container\n\t\t\t\t\t297 text 2.5 m radius\n\t\t\t\t298 container\n\t\t\t\t\t299 text 3.5M\n\t\t\t300 button (collapsed) Description: Show Spark details, Secondary Actions: Expand\n\t\t\t\t301 text Spark\n\t\t\t\t302 container\n\t\t\t\t\t303 text 3.8 /s ·  66%  /  1521%  crit\n\t\t\t\t304 container\n\t\t\t\t\t305 text 13  proj /  100 p ·  2.8 s duration\n\t\t\t\t306 container\n\t\t\t\t\t307 text 1.7M\n\t\t\t308 button (collapsed) Description: Show Flame Wall details, Secondary Actions: Expand\n\t\t\t\t309 text Flame Wall\n\t\t\t\t310 container\n\t\t\t\t\t311 text 2.7 /s ·  37%  /  1521%  crit\n\t\t\t\t312 container\n\t\t\t\t\t313 text 10.7 s duration\n\t\t\t\t314 container\n\t\t\t\t\t315 text 997k\n\t\t\t316 container\n\t\t\t\t317 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenrites/character/fishoppa-1492/lullabyTurnBackTime, ID: tree\n\t\t\t\t318 text 125  /  5  /  8\n\t\t\t319 container\n\t\t\t\t320 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenrites/character/fishoppa-1492/lullabyTurnBackTim…\n\t\t\t\t321 button ENLARGE\n\t\t\t322 button ASCENDANCY & KEYSTONES\n\t\t\t\t323 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t324 text ASCENDANCY & KEYSTONES\n\t\t\t325 container\n\t\t\t\t326 image Eldritch Battery\n\t\t\t\t327 heading Eldritch Battery, Value: 4\n\t\t\t\t\t328 text Eldritch Battery\n\t\t\t\t329 container\n\t\t\t\t\t330 text Convert  100% of maximum  Energy Shield  to maximum Mana\nMana Costs are Doubled\n\t\t\t\t331 text Keystone\n\t\t\t\t332 image Pain Attunement\n\t\t\t\t333 heading Pain Attunement, Value: 4\n\t\t\t\t\t334 text Pain Attunement\n\t\t\t\t335 container\n\t\t\t\t\t336 text 30% less  Critical Damage Bonus  when on Full Life\n30% more Critical Damage Bonus when on  Low Life\n\t\t\t\t337 text Keystone\n\t\t\t\t338 image Apex of the Moment\n\t\t\t\t339 heading Apex of the Moment, Value: 4\n\t\t\t\t\t340 text Apex of the Moment\n\t\t\t\t341 container\n\t\t\t\t\t342 text Enemies in your  Presence  are  Slowed  by 20%\n\t\t\t\t343 text Ascendancy\n\t\t\t\t344 image Now and Again\n\t\t\t\t345 heading Now and Again, Value: 4\n\t\t\t\t\t346 text Now and Again\n\t\t\t\t347 container\n\t\t\t\t\t348 text Cascadable Spells  have 20% chance to  Echo\n\t\t\t\t349 container\n\t\t\t\t\t350 text Repeatable Spells  have 20% chance to  Repeat\n\t\t\t\t351 text Ascendancy\n\t\t\t\t352 image Phased Form\n\t\t\t\t353 heading Phased Form, Value: 4\n\t\t\t\t\t354 text Phased Form\n\t\t\t\t355 text Take 30% less Damage\n\t\t\t\t356 container\n\t\t\t\t\t357 text 4 seconds after being Damaged by an Enemy  Hit , take Damage equal to 30% of that  Hit 's Damage\n\t\t\t\t358 text Ascendancy\n\t\t\t\t359 image Quicksand Hourglass\n\t\t\t\t360 heading Quicksand Hourglass, Value: 4\n\t\t\t\t\t361 text Quicksand Hourglass\n\t\t\t\t362 container\n\t\t\t\t\t363 text Grants  Sands of Time\n\t\t\t\t364 text Ascendancy\n\t\t\t365 button QUEST REWARDS\n\t\t\t\t366 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t367 text QUEST REWARDS\n\t\t\t368 button Choices\n\t\t\t369 button All\n\t\t\t370 container\n\t\t\t\t371 text Act 2\n\t\t\t\t372 container\n\t\t\t\t\t373 text Valley of the Titans  -  Medallion\n\t\t\t\t374 container\n\t\t\t\t\t375 text 30% increased  Charm  Charges gained\n\t\t\t\t376 container\n\t\t\t\t\t377 text +1  Charm  Slot\n\t\t\t\t378 text Act 3\n\t\t\t\t379 container\n\t\t\t\t\t380 text The Venom Crypts  -  Venom Draught\n\t\t\t\t381 text 25% increased Mana Regeneration Rate\n\t\t\t\t382 text Act 4\n\t\t\t\t383 container\n\t\t\t\t\t384 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t385 container\n\t\t\t\t\t386 text 30% increased Mana Recovery from  Flasks\n\t\t\t\t387 container\n\t\t\t\t\t388 text Whakapanu Island  -  Great White One\n\t\t\t\t389 container\n\t\t\t\t\t390 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t391 container\n\t\t\t\t\t392 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t393 container\n\t\t\t\t\t394 text +5% to  Fire Resistance\n\t\t\t\t395 container\n\t\t\t\t\t396 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t397 container\n\t\t\t\t\t398 text +5% to  Cold Resistance\n\t\t\t\t399 container\n\t\t\t\t\t400 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t401 container\n\t\t\t\t\t402 text +5% to  Lightning Resistance\n\t\t\t\t403 text Interludes\n\t\t\t\t404 container\n\t\t\t\t\t405 text Qimah  -  The Seven Pillars\n\t\t\t\t406 container\n\t\t\t\t\t407 text 15% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t408 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenrites/character/fishoppa-1492/lullabyTurnBackTime, ID: skills\n\t\t\t409 image Spellslinger\n\t\t\t410 container\n\t\t\t\t411 text Spellslinger (trigger)\n\t\t\t412 text 20\n\t\t\t413 image Flame Wall\n\t\t\t414 text Flame Wall\n\t\t\t415 container\n\t\t\t\t416 text 35  /  20\n\t\t\t417 image Arbiter's Ignition\n\t\t\t418 text Arbiter's Ignition\n\t\t\t419 image Powered by Verisium\n\t\t\t420 text Powered by Verisium\n\t\t\t421 container\n\t\t\t\t422 text 27  /  20\n\t\t\t423 image Zenith II\n\t\t\t424 text Zenith II\n\t\t\t425 image Efficiency II\n\t\t\t426 text Efficiency II\n\t\t\t427 image Cast on Critical\n\t\t\t428 container\n\t\t\t\t429 text Cast on Critical (trigger)\n\t\t\t430 text 20\n\t\t\t431 image Comet\n\t\t\t432 text Comet\n\t\t\t433 container\n\t\t\t\t434 text 39  /  23\n\t\t\t435 image Efficiency II\n\t\t\t436 text Efficiency II\n\t\t\t437 image Ixchel's Torment\n\t\t\t438 container\n\t\t\t\t439 text Ixchel's Torment (trigger)\n\t\t\t440 image Boundless Energy II\n\t\t\t441 text Boundless Energy II\n\t\t\t442 image Spell Cascade\n\t\t\t443 text Spell Cascade\n\t\t\t444 image Convalescence\n\t\t\t445 text Convalescence\n\t\t\t446 container\n\t\t\t\t447 text 34  /  20\n\t\t\t448 image Clarity II\n\t\t\t449 text Clarity II\n\t\t\t450 image Cooldown Recovery II\n\t\t\t451 text Cooldown Recovery II\n\t\t\t452 image Prolonged Duration II\n\t\t\t453 text Prolonged Duration II\n\t\t\t454 image Second Wind III\n\t\t\t455 text Second Wind III\n\t\t\t456 image Mysticism I\n\t\t\t457 text Mysticism I\n\t\t\t458 image Siphon Elements\n\t\t\t459 text Siphon Elements\n\t\t\t460 container\n\t\t\t\t461 text 22  /  20\n\t\t\t462 image Atziri's Communion\n\t\t\t463 text Atziri's Communion\n\t\t\t464 image Her Declaration\n\t\t\t465 text Her Declaration\n\t\t\t466 image Mysticism II\n\t\t\t467 text Mysticism II\n\t\t\t468 image Harmonic Remnants II\n\t\t\t469 text Harmonic Remnants II\n\t\t\t470 image Warm Blooded\n\t\t\t471 text Warm Blooded\n\t\t\t472 image Comet\n\t\t\t473 text Comet\n\t\t\t474 container\n\t\t\t\t475 text 39  /  20\n\t\t\t476 image Elemental Focus\n\t\t\t477 text Elemental Focus\n\t\t\t478 image Execute III\n\t\t\t479 text Execute III\n\t\t\t480 image Considered Casting\n\t\t\t481 text Considered Casting\n\t\t\t482 image Concentrated Area\n\t\t\t483 text Concentrated Area\n\t\t\t484 image Rakiata's Flow\n\t\t\t485 text Rakiata's Flow\n\t\t\t486 image Spark\n\t\t\t487 text Spark\n\t\t\t488 container\n\t\t\t\t489 text 38  /  20\n\t\t\t490 image Efficiency II\n\t\t\t491 text Efficiency II\n\t\t\t492 image Pierce III\n\t\t\t493 text Pierce III\n\t\t\t494 image Projectile Acceleration III\n\t\t\t495 text Projectile Acceleration III\n\t\t\t496 image Execute III\n\t\t\t497 text Execute III\n\t\t\t498 image Esh's Prowess\n\t\t\t499 text Esh's Prowess\n\t\t\t500 image Sigil of Power\n\t\t\t501 text Sigil of Power\n\t\t\t502 text 34\n\t\t\t503 image Magnified Area II\n\t\t\t504 text Magnified Area II\n\t\t\t505 image Rapid Casting II\n\t\t\t506 text Rapid Casting II\n\t\t\t507 image Prolonged Duration II\n\t\t\t508 text Prolonged Duration II\n\t\t\t509 image Mana Remnants\n\t\t\t510 text Mana Remnants\n\t\t\t511 container\n\t\t\t\t512 text 20  /  20\n\t\t\t513 image Harmonic Remnants II\n\t\t\t514 text Harmonic Remnants II\n\t\t\t515 image Remnant Potency I\n\t\t\t516 text Remnant Potency I\n\t\t\t517 image Khatal's Rejuvenation\n\t\t\t518 text Khatal's Rejuvenation\n\t\t\t519 image Soul Offering\n\t\t\t520 text Soul Offering\n\t\t\t521 text 21\n\t\t\t522 image Danse Macabre\n\t\t\t523 text Danse Macabre\n\t\t\t524 image Sacrificial Offering\n\t\t\t525 text Sacrificial Offering\n\t\t\t526 image Minion Mastery\n\t\t\t527 text Minion Mastery\n\t\t\t528 image Temporal Rift\n\t\t\t529 text Temporal Rift\n\t\t\t530 text 34\n\t\t\t531 image Cooldown Recovery I\n\t\t\t532 text Cooldown Recovery I\n\t\t\t533 image Second Wind III\n\t\t\t534 text Second Wind III\n\t\t\t535 image Elemental Conflux\n\t\t\t536 text Elemental Conflux\n\t\t\t537 container\n\t\t\t\t538 text 21  /  20\n\t\t\t539 image Fire Mastery\n\t\t\t540 text Fire Mastery\n\t\t\t541 image Blink\n\t\t\t542 text Blink\n\t\t\t543 container\n\t\t\t\t544 text 35  /  23\n\t\t\t545 image Cooldown Recovery II\n\t\t\t546 text Cooldown Recovery II\n\t\t\t547 image Sniper's Mark\n\t\t\t548 text Sniper's Mark\n\t\t\t549 container\n\t\t\t\t550 text 21  /  20\n\t\t\t551 image Freezing Mark\n\t\t\t552 text Freezing Mark\n\t\t\t553 container\n\t\t\t\t554 text 21  /  20\n\t\t\t555 image Archmage\n\t\t\t556 text Archmage\n\t\t\t557 container\n\t\t\t\t558 text 21  /  20\n\t\t\t559 image Voltaic Mark\n\t\t\t560 text Voltaic Mark\n\t\t\t561 container\n\t\t\t\t562 text 20  /  22\n\t16 container site-footer\n\t\t17 link Description: Account, Value: poe.ninja/account\n\t\t18 text Contribute\n\t\t19 link Description: Support the site, Value: poe.ninja/support\n\t\t20 text About\n\t\t21 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t22 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t23 link Description: Statistics, Value: poe.ninja/stats\n\t\t24 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t25 text Resources\n\t\t26 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t27 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 0 AXWebArea Builds - lullabyTurnBackTime - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/fishoppa-1492/lullabyTurnBackTime",
+  "codeLength": 13756,
+  "codeFile": "/workspace/shared/poe2-collection-20261211/damage/chronomancer_lullaby__latest.pob.txt",
+  "league": "Forbidden Rites",
+  "mode": "SC trade",
+  "leagueEvidence": {
+    "selectorLabel": "Forbidden Rites",
+    "selectorValue": "forbiddenrites",
+    "selectionUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Chronomancer&sort=dps"
+  },
+  "missingRequestedStages": [
+    "Hour 3"
+  ]
+}

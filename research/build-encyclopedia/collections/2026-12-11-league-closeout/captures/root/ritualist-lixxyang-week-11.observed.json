@@ -1,0 +1,163 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/lixxyang-7708/%E6%9C%9F%E5%BE%85%E9%82%A3%E5%B0%B1%E5%AF%B9%E4%BA%86?timemachine=week-11#i=0&search=class%3DRitualist%26min-ehp%3D100000%26sort%3Ddps",
+  "capturedAt": "2026-12-10T21:58:10.687Z",
+  "stage": "week-11",
+  "selection": {
+    "axis": "balanced-candidate",
+    "league": "Forbidden Rites",
+    "mode": "SC trade",
+    "sourceDpsDisplay": "14M",
+    "sourceEhpDisplay": "167k",
+    "skill": "Twister",
+    "sourceListUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Ritualist&min-ehp=100000&sort=dps",
+    "rationale": "DPS-sorted Ritualist with site EHP minimum100k; metrics unverified by local engine",
+    "coverageNote": "Earliest available is Week11; no early progression evidence"
+  },
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": true,
+      "value": "week-11"
+    },
+    {
+      "disabled": true,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": true,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": true,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": true,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": true,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": true,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": true,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": true,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": true,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": true,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": true,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": true,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": true,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406344, Title: \"Builds - 期待那就对了 - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenrites/character/lixxyang-7708/%E6%9C%9F%E5%BE%85%E9%82%A3%E5%B0%B1%E5%AF%B9%E4%BA%86?timemachine=week-11#i=0&search=class%3DRitualist%26min-ehp%3D100000%26sort%3Ddps\".\n1 AXWebArea Builds - 期待那就对了 - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/lixxyang-7708/%E6%9C%9F%E5%BE%85%E9%82%A3%E5%B0%B1%E…\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t29 link POE 2\n\t\t\t30 text POE 2\n\t\t10 link discord.gg/7qSRyKdyre\n\t\t11 link poe.ninja/support\n\t\t12 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t13 text Language\n\t\t\t14 text : \n\t\t\t15 text English\n\t\t16 link Description: Log in, Value: poe.ninja/account\n\t31 container\n\t\t32 container secondary\n\t\t\t33 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenrites\n\t\t\t34 button (disabled) Previous\n\t\t\t35 link Description: Next, Value: poe.ninja/poe2/builds/forbiddenrites/character/Gblwang-6718/BGBLwang\n\t\t\t36 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t37 container\n\t\t\t\t38 text Time machine\n\t\t\t\t39 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Week 11, Secondary Actions: Expand\n\t\t\t\t\t40 menu\n\t\t\t\t\t\t41 Latest snapshot\n\t\t\t\t\t\t42 Week 13\n\t\t\t\t\t\t43 Week 12\n\t\t\t\t\t\t44 (selected) Week 11\n\t\t\t\t\t\t45 (disabled) Week 10\n\t\t\t\t\t\t46 (disabled) Week 9\n\t\t\t\t\t\t47 (disabled) Week 8\n\t\t\t\t\t\t48 (disabled) Week 7\n\t\t\t\t\t\t49 (disabled) Week 6\n\t\t\t\t\t\t50 (disabled) Week 5\n\t\t\t\t\t\t51 (disabled) Week 4\n\t\t\t\t\t\t52 (disabled) Week 3\n\t\t\t\t\t\t53 (disabled) Week 2\n\t\t\t\t\t\t54 (disabled) Week 1\n\t\t\t\t\t\t55 (disabled) Day 6\n\t\t\t\t\t\t56 (disabled) Day 5\n\t\t\t\t\t\t57 (disabled) Day 4\n\t\t\t\t\t\t58 (disabled) Day 3\n\t\t\t\t\t\t59 (disabled) Day 2\n\t\t\t\t\t\t60 (disabled) Day 1\n\t\t\t\t\t\t61 (disabled) Hour 18\n\t\t\t\t\t\t62 (disabled) Hour 12\n\t\t\t\t\t\t63 (disabled) Hour 6\n\t\t\t\t\t\t64 (disabled) Hour 3\n\t\t65 container\n\t\t\t66 image Ritualist\n\t\t\t67 text FORBIDDEN RITES LEAGUE\n\t\t\t68 heading 期待那就对了, Value: 1\n\t\t\t\t69 text 期待那就对了\n\t\t\t70 text Level 100 Ritualist\n\t\t\t71 heading PROFILE, Value: 2\n\t\t\t\t72 text PROFILE\n\t\t\t73 link Description: View Profile, Value: poe.ninja/poe2/profile/lixxyang-7708\n\t\t\t74 heading ACCOUNT, Value: 2\n\t\t\t\t75 text ACCOUNT\n\t\t\t76 text lixxyang#7708\n\t\t\t77 button Copy to clipboard\n\t\t\t78 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t79 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t80 text field Description: Import code for Path of Building, Value: [stored separately]\n\t\t\t81 link pob2://poeninja/overview/code\n\t\t\t82 button Export Build Planner file\n\t\t\t83 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenrites/character/lixxyang-7708/%E6%9C%9F%E5%BE%85%E9%82%A3%E5%B0%B1%E…, ID: equipment\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 text I\n\t\t\t87 text II\n\t\t\t88 container (opacity: 0)\n\t\t\t\t89 button (opacity: 0) Search on Trade\n\t\t\t\t90 button (opacity: 0) Copy Path of Building item code\n\t\t\t91 container\n\t\t\t\t92 container (opacity: 0)\n\t\t\t\t\t93 button (opacity: 0) Search on Trade\n\t\t\t\t\t94 button (opacity: 0) Copy Path of Building item code\n\t\t\t95 container (opacity: 0)\n\t\t\t\t96 button (opacity: 0) Search on Trade\n\t\t\t\t97 button (opacity: 0) Copy Path of Building item code\n\t\t\t98 container\n\t\t\t\t99 container (opacity: 0)\n\t\t\t\t\t100 button (opacity: 0) Search on Trade\n\t\t\t\t\t101 button (opacity: 0) Copy Path of Building item code\n\t\t\t102 container (opacity: 0)\n\t\t\t\t103 button (opacity: 0) Search on Trade\n\t\t\t\t104 button (opacity: 0) Copy Path of Building item code\n\t\t\t105 container\n\t\t\t\t106 container (opacity: 0)\n\t\t\t\t\t107 button (opacity: 0) Search on Trade\n\t\t\t\t\t108 button (opacity: 0) Copy Path of Building item code\n\t\t\t109 container\n\t\t\t\t110 container (opacity: 0)\n\t\t\t\t\t111 button (opacity: 0) Search on Trade\n\t\t\t\t\t112 button (opacity: 0) Copy Path of Building item code\n\t\t\t113 container\n\t\t\t\t114 container (opacity: 0)\n\t\t\t\t\t115 button (opacity: 0) Search on Trade\n\t\t\t\t\t116 button (opacity: 0) Copy Path of Building item code\n\t\t\t117 container (opacity: 0)\n\t\t\t\t118 button (opacity: 0) Search on Trade\n\t\t\t\t119 button (opacity: 0) Copy Path of Building item code\n\t\t\t120 container (opacity: 0)\n\t\t\t\t121 button (opacity: 0) Search on Trade\n\t\t\t\t122 button (opacity: 0) Copy Path of Building item code\n\t\t\t123 container (opacity: 0)\n\t\t\t\t124 button (opacity: 0) Search on Trade\n\t\t\t\t125 button (opacity: 0) Copy Path of Building item code\n\t\t\t126 container (opacity: 0)\n\t\t\t\t127 button (opacity: 0) Search on Trade\n\t\t\t\t128 button (opacity: 0) Copy Path of Building item code\n\t\t\t129 container (opacity: 0)\n\t\t\t\t130 button (opacity: 0) Search on Trade\n\t\t\t\t131 button (opacity: 0) Copy Path of Building item code\n\t\t\t132 container (opacity: 0)\n\t\t\t\t133 button (opacity: 0) Search on Trade\n\t\t\t\t134 button (opacity: 0) Copy Path of Building item code\n\t\t\t135 container (opacity: 0)\n\t\t\t\t136 button (opacity: 0) Search on Trade\n\t\t\t\t137 button (opacity: 0) Copy Path of Building item code\n\t\t\t138 heading BASE JEWELS, Value: 3\n\t\t\t\t139 text BASE JEWELS\n\t\t\t140 container\n\t\t\t\t141 image Flesh Crucible Diamond\n\t\t\t\t142 container (opacity: 0)\n\t\t\t\t\t143 button (opacity: 0) Search on Trade\n\t\t\t\t\t144 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t145 text Flesh Crucible Diamond\n\t\t\t146 container\n\t\t\t\t147 image From Nothing Diamond\n\t\t\t\t148 container (opacity: 0)\n\t\t\t\t\t149 button (opacity: 0) Search on Trade\n\t\t\t\t\t150 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t151 text From Nothing Diamond\n\t\t\t152 container\n\t\t\t\t153 image Heart of the Well Diamond\n\t\t\t\t154 container (opacity: 0)\n\t\t\t\t\t155 button (opacity: 0) Search on Trade\n\t\t\t\t\t156 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t157 text Heart of the Well Diamond\n\t\t\t158 container\n\t\t\t\t159 image Megalomaniac Diamond\n\t\t\t\t160 container (opacity: 0)\n\t\t\t\t\t161 button (opacity: 0) Search on Trade\n\t\t\t\t\t162 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t163 text Megalomaniac Diamond\n\t\t\t164 container\n\t\t\t\t165 image Split Personality Ruby\n\t\t\t\t166 container (opacity: 0)\n\t\t\t\t\t167 button (opacity: 0) Search on Trade\n\t\t\t\t\t168 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t169 text Split Personality Ruby\n\t\t\t170 container\n\t\t\t\t171 image Behemoth Star Emerald\n\t\t\t\t172 container (opacity: 0)\n\t\t\t\t\t173 button (opacity: 0) Search on Trade\n\t\t\t\t\t174 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t175 text Behemoth Star Emerald\n\t\t\t176 container\n\t\t\t\t177 image Dusk Splinter Time-Lost Emerald\n\t\t\t\t178 container (opacity: 0)\n\t\t\t\t\t179 button (opacity: 0) Search on Trade\n\t\t\t\t\t180 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t181 text Dusk Splinter Time-Lost Emerald\n\t\t\t182 container\n\t\t\t\t183 image Loath Ruin Time-Lost Emerald\n\t\t\t\t184 container (opacity: 0)\n\t\t\t\t\t185 button (opacity: 0) Search on Trade\n\t\t\t\t\t186 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t187 text Loath Ruin Time-Lost Emerald\n\t\t\t188 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenrites/character/lixxyang-7708/%E6%9C%9F%E5%BE%85%E9%82%A3%E5%B0%B1%E…, ID: stats\n\t\t\t189 heading CHARACTER, Value: 3\n\t\t\t\t190 text CHARACTER\n\t\t\t191 definition list\n\t\t\t\t192 container Attributes\n\t\t\t\t\t193 text Attributes\n\t\t\t\t194 container\n\t\t\t\t\t195 text 94  /  215  /  164\n\t\t\t\t196 container Movement Speed\n\t\t\t\t\t197 text Movement Speed\n\t\t\t\t198 text 104%\n\t\t\t\t199 container Item Rarity\n\t\t\t\t\t200 text Item Rarity\n\t\t\t\t201 text 315%\n\t\t\t\t202 container Charges\n\t\t\t\t\t203 text Charges\n\t\t\t\t204 container\n\t\t\t\t\t205 text 3  /  5  /  3\n\t\t\t206 heading DEFENSIVE, Value: 3\n\t\t\t\t207 text DEFENSIVE\n\t\t\t208 definition list\n\t\t\t\t209 container Life\n\t\t\t\t\t210 text Life\n\t\t\t\t211 text 1,500\n\t\t\t\t212 container Energy shield\n\t\t\t\t\t213 text Energy shield\n\t\t\t\t214 text 6,398\n\t\t\t\t215 container Runic Ward\n\t\t\t\t\t216 text Runic Ward\n\t\t\t\t217 text 406\n\t\t\t\t218 container Mana\n\t\t\t\t\t219 text Mana\n\t\t\t\t220 text 569\n\t\t\t\t221 container Spirit\n\t\t\t\t\t222 text Spirit\n\t\t\t\t223 text 270\n\t\t\t\t224 container Armour\n\t\t\t\t\t225 text Armour\n\t\t\t\t226 text 3,628\n\t\t\t\t227 container Damage Reduction\n\t\t\t\t\t228 text Damage Reduction\n\t\t\t\t229 container\n\t\t\t\t\t230 text 27 %\n\t\t\t\t231 container Evasion rating\n\t\t\t\t\t232 text Evasion rating\n\t\t\t\t233 text 10,110\n\t\t\t\t234 container Evade chance\n\t\t\t\t\t235 text Evade chance\n\t\t\t\t236 text 58%\n\t\t\t\t237 container Deflection rating\n\t\t\t\t\t238 text Deflection rating\n\t\t\t\t239 text 5,964\n\t\t\t\t240 container Deflect chance\n\t\t\t\t\t241 text Deflect chance\n\t\t\t\t242 text 46%\n\t\t\t\t243 container Resistances\n\t\t\t\t\t244 text Resistances\n\t\t\t\t245 container\n\t\t\t\t\t246 text 75 %  /  35 %  /  75 %  /  65 %\n\t\t\t\t247 container Effective Health Pool\n\t\t\t\t\t248 text Effective Health Pool\n\t\t\t\t249 text 42k\n\t\t\t\t250 container Max Hit\n\t\t\t\t\t251 text Max Hit\n\t\t\t\t252 container\n\t\t\t\t\t253 text 7.7k / 26k / 11k / 26k / 12k\n\t\t\t254 heading RECOVERY, Value: 3\n\t\t\t\t255 text RECOVERY\n\t\t\t256 definition list\n\t\t\t\t257 container Life regen\n\t\t\t\t\t258 text Life regen\n\t\t\t\t259 text 47/s\n\t\t\t\t260 container Mana regen\n\t\t\t\t\t261 text Mana regen\n\t\t\t\t262 text 44/s\n\t\t\t\t263 container Life leech + on hit\n\t\t\t\t\t264 text Life leech + on hit\n\t\t\t\t265 text 318/s\n\t\t\t266 heading MAIN SKILLS, Value: 3\n\t\t\t\t267 text MAIN SKILLS\n\t\t\t268 button (collapsed) Description: Show Twister details, Secondary Actions: Expand\n\t\t\t\t269 text Twister\n\t\t\t\t270 container\n\t\t\t\t\t271 text 3.0 /s ·  100%  /  2505%  crit ·  100%  hit\n\t\t\t\t272 container\n\t\t\t\t\t273 text 1  proj /  100 p ·  0.5 m radius ·  5.7 s duration\n\t\t\t\t274 container\n\t\t\t\t\t275 text 1.2M\n\t\t\t276 button (collapsed) Description: Show Whirling Slash details, Secondary Actions: Expand\n\t\t\t\t277 text Whirling Slash\n\t\t\t\t278 container\n\t\t\t\t\t279 text 3.1 /s ·  100%  /  2505%  crit ·  100%  hit\n\t\t\t\t280 container\n\t\t\t\t\t281 text 90k\n\t\t\t282 container\n\t\t\t\t283 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenrites/character/lixxyang-7708/%E6%9C%9F%E5%BE%85%E9%82%A3%E5%B0%B1%E…, ID: tree\n\t\t\t\t284 text 124  /  4  /  8\n\t\t\t285 container\n\t\t\t\t286 text Loading passive tree...\n\t\t\t\t287 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenrites/character/lixxyang-7708/%E6%9C%9F%E5%BE%85%E9%82%A3%E5%B0%B1%E…\n\t\t\t\t288 button ENLARGE\n\t\t\t289 button ASCENDANCY & KEYSTONES\n\t\t\t\t290 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t291 text ASCENDANCY & KEYSTONES\n\t\t\t292 container\n\t\t\t\t293 image Dance with Death\n\t\t\t\t294 heading Dance with Death, Value: 4\n\t\t\t\t\t295 text Dance with Death\n\t\t\t\t296 container\n\t\t\t\t\t297 text 25% more Skill Speed while Off Hand is empty and you have\na  One-Handed Martial Weapon  equipped in your Main Hand\n\t\t\t\t298 text Keystone\n\t\t\t\t299 image Pain Attunement\n\t\t\t\t300 heading Pain Attunement, Value: 4\n\t\t\t\t\t301 text Pain Attunement\n\t\t\t\t302 container\n\t\t\t\t\t303 text 30% less  Critical Damage Bonus  when on Full Life\n30% more Critical Damage Bonus when on  Low Life\n\t\t\t\t304 text Keystone\n\t\t\t\t305 image Resonance\n\t\t\t\t306 heading Resonance, Value: 4\n\t\t\t\t\t307 text Resonance\n\t\t\t\t308 container\n\t\t\t\t\t309 text Gain  Power Charges  instead of  Frenzy Charges \nGain  Frenzy Charges  instead of  Endurance Charges \nGain  Endurance Charges  instead of  Power Charges\n\t\t\t\t310 text Keystone\n\t\t\t\t311 image Zealot's Oath\n\t\t\t\t312 heading Zealot's Oath, Value: 4\n\t\t\t\t\t313 text Zealot's Oath\n\t\t\t\t314 container\n\t\t\t\t\t315 text Excess Life Recovery from Regeneration is applied to  Energy Shield Energy Shield  does not Recharge\n\t\t\t\t316 text Keystone\n\t\t\t317 button QUEST REWARDS\n\t\t\t\t318 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t319 text QUEST REWARDS\n\t\t\t320 text 1 missing\n\t\t\t321 button Choices\n\t\t\t322 button All\n\t\t\t323 container\n\t\t\t\t324 text Act 2\n\t\t\t\t325 container\n\t\t\t\t\t326 text Valley of the Titans  -  Medallion\n\t\t\t\t327 container\n\t\t\t\t\t328 text 30% increased  Charm  Effect Duration\n\t\t\t\t329 container\n\t\t\t\t\t330 text +1  Charm  Slot\n\t\t\t\t331 text Act 3\n\t\t\t\t332 container\n\t\t\t\t\t333 text The Venom Crypts  -  Venom Draught\n\t\t\t\t334 container\n\t\t\t\t\t335 text 30% increased  Elemental Ailment Threshold\n\t\t\t\t336 text Act 4\n\t\t\t\t337 container\n\t\t\t\t\t338 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t339 container\n\t\t\t\t\t340 text 30% increased Mana Recovery from  Flasks\n\t\t\t\t341 container\n\t\t\t\t\t342 text Whakapanu Island  -  Great White One\n\t\t\t\t343 container\n\t\t\t\t\t344 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t345 container\n\t\t\t\t\t346 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t347 container\n\t\t\t\t\t348 text +5% to  Fire Resistance\n\t\t\t\t349 container\n\t\t\t\t\t350 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t351 container\n\t\t\t\t\t352 text +5% to  Cold Resistance\n\t\t\t\t353 container\n\t\t\t\t\t354 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t355 container\n\t\t\t\t\t356 text +5% to  Lightning Resistance\n\t\t\t\t357 text Interludes\n\t\t\t\t358 container\n\t\t\t\t\t359 text The Khari Crossing  -  Molten Shrine\n\t\t\t\t360 text Missing 5% increased maximum Life\n\t\t\t\t361 container\n\t\t\t\t\t362 text Qimah  -  The Seven Pillars\n\t\t\t\t363 container\n\t\t\t\t\t364 text +5% to all  Elemental Resistances\n\t\t\t365 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenrites/character/lixxyang-7708/%E6%9C%9F%E5%BE%85%E9%82%A3%E5%B0%B1%E…, ID: skills\n\t\t\t366 image Herald of Thunder\n\t\t\t367 text Herald of Thunder\n\t\t\t368 container\n\t\t\t\t369 text 18  /  20\n\t\t\t370 image Elemental Focus\n\t\t\t371 text Elemental Focus\n\t\t\t372 image Elemental Armament II\n\t\t\t373 text Elemental Armament II\n\t\t\t374 image Magnified Area II\n\t\t\t375 text Magnified Area II\n\t\t\t376 image Lightning Attunement\n\t\t\t377 text Lightning Attunement\n\t\t\t378 image Armour Break III\n\t\t\t379 text Armour Break III\n\t\t\t380 image Herald of Ice\n\t\t\t381 text Herald of Ice\n\t\t\t382 container\n\t\t\t\t383 text 18  /  20\n\t\t\t384 image Elemental Focus\n\t\t\t385 text Elemental Focus\n\t\t\t386 image Elemental Armament II\n\t\t\t387 text Elemental Armament II\n\t\t\t388 image Magnified Area II\n\t\t\t389 text Magnified Area II\n\t\t\t390 image Cold Attunement\n\t\t\t391 text Cold Attunement\n\t\t\t392 image Armour Break III\n\t\t\t393 text Armour Break III\n\t\t\t394 image Twister\n\t\t\t395 text Twister\n\t\t\t396 container\n\t\t\t\t397 text 27  /  20\n\t\t\t398 image Salvo\n\t\t\t399 text Salvo\n\t\t\t400 image Deliberation\n\t\t\t401 text Deliberation\n\t\t\t402 image Prolonged Duration II\n\t\t\t403 text Prolonged Duration II\n\t\t\t404 image Execute III\n\t\t\t405 text Execute III\n\t\t\t406 image Projectile Acceleration III\n\t\t\t407 text Projectile Acceleration III\n\t\t\t408 image Barrage\n\t\t\t409 text Barrage\n\t\t\t410 container\n\t\t\t\t411 text 4  /  20\n\t\t\t412 image Perpetual Charge\n\t\t\t413 text Perpetual Charge\n\t\t\t414 image Heightened Charges\n\t\t\t415 text Heightened Charges\n\t\t\t416 image Cooldown Recovery II\n\t\t\t417 text Cooldown Recovery II\n\t\t\t418 image Olroth's Conviction\n\t\t\t419 text Olroth's Conviction\n\t\t\t420 image Uhtred's Constellation\n\t\t\t421 text Uhtred's Constellation\n\t\t\t422 image Whirling Slash\n\t\t\t423 text Whirling Slash\n\t\t\t424 text 2\n\t\t\t425 image Rapid Attacks III\n\t\t\t426 text Rapid Attacks III\n\t\t\t427 image Rage III\n\t\t\t428 text Rage III\n\t\t\t429 image Magnified Area II\n\t\t\t430 text Magnified Area II\n\t\t\t431 image Heightened Accuracy I\n\t\t\t432 text Heightened Accuracy I\n\t\t\t433 image Rigwald's Ferocity\n\t\t\t434 text Rigwald's Ferocity\n\t\t\t435 image Purity of Fire\n\t\t\t436 text Purity of Fire\n\t\t\t437 text 19\n\t\t\t438 image Clarity I\n\t\t\t439 text Clarity I\n\t\t\t440 image Direstrike II\n\t\t\t441 text Direstrike II\n\t\t\t442 image Precision II\n\t\t\t443 text Precision II\n\t\t\t444 image Vitality II\n\t\t\t445 text Vitality II\n\t\t\t446 image Wind Dancer\n\t\t\t447 container\n\t\t\t\t448 text Wind Dancer (trigger)\n\t\t\t449 container\n\t\t\t\t450 text 19  /  20\n\t\t\t451 image Magnified Area II\n\t\t\t452 text Magnified Area II\n\t\t\t453 image Rage II\n\t\t\t454 text Rage II\n\t\t\t455 image Blind II\n\t\t\t456 text Blind II\n\t\t\t457 image Maim\n\t\t\t458 text Maim\n\t\t\t459 image Charge Regulation\n\t\t\t460 text Charge Regulation\n\t\t\t461 container\n\t\t\t\t462 text 19  /  20\n\t\t\t463 image Direstrike I\n\t\t\t464 text Direstrike I\n\t\t\t465 image Warm Blooded\n\t\t\t466 text Warm Blooded\n\t\t\t467 image Clarity II\n\t\t\t468 text Clarity II\n\t\t\t469 image Ghost Dance\n\t\t\t470 text Ghost Dance\n\t\t\t471 container\n\t\t\t\t472 text 19  /  20\n\t\t\t473 image Cooldown Recovery II\n\t\t\t474 text Cooldown Recovery II\n\t\t\t475 image Vitality I\n\t\t\t476 text Vitality I\n\t\t\t477 image Precision I\n\t\t\t478 text Precision I\n\t\t\t479 image Trinity\n\t\t\t480 text Trinity\n\t\t\t481 container\n\t\t\t\t482 text 20  /  20\n\t\t\t483 image Atziri's Communion\n\t\t\t484 text Atziri's Communion\n\t\t\t485 image Cold Mastery\n\t\t\t486 text Cold Mastery\n\t\t\t487 image Spear Throw\n\t\t\t488 text Spear Throw\n\t\t\t489 text 6\n\t\t\t490 image Spear Throw\n\t\t\t491 text Spear Throw\n\t\t\t492 text 1\n\t17 container site-footer\n\t\t18 link Description: Account, Value: poe.ninja/account\n\t\t19 text Contribute\n\t\t20 link Description: Support the site, Value: poe.ninja/support\n\t\t21 text About\n\t\t22 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t23 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t24 link Description: Statistics, Value: poe.ninja/stats\n\t\t25 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t26 text Resources\n\t\t27 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t28 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - 期待那就对了 - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/lixxyang-7708/%E6%9C%9F%E5%BE%85%E9%82%A3%E5%B0%B1%E…"
+}

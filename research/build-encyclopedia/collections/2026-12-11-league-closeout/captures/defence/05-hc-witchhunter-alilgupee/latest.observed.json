@@ -1,0 +1,166 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenriteshc/character/YeOldeBara-1649/aLilGupee#i=0&search=timemachine%3Dhour-3%26sort%3Dehp",
+  "capturedAt": "2026-12-10T21:59:06.595Z",
+  "stage": "latest",
+  "character": "aLilGupee",
+  "ascendancy": "Witchhunter",
+  "selection": {
+    "axis": "EARLY_HC_DEFENCE_HIGH_LOW_DISPLAYED_DPS",
+    "sourceDpsDisplay": "0.1k",
+    "sourceEhpDisplay": "1.6k",
+    "skill": "Twister",
+    "sourceStage": "hour-3",
+    "rationale": "First displayed EHP-desc row at Hour3; level27 Witchhunter contrasts with the Varashta lineage. Displayed skill DPS and EHP are source metrics, not measured combat performance."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/forbiddenriteshc?timemachine=hour-3&sort=ehp",
+  "stages": [
+    {
+      "disabled": false,
+      "label": "Latest snapshot",
+      "selected": true,
+      "value": ""
+    },
+    {
+      "disabled": false,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": false,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": false,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": false,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": false,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": false,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": false,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": false,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": false,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - aLilGupee - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenriteshc/character/YeOldeBara-1649/aLilGupee#i=0&search=timemachine%3Dhour-3%26sort%3Dehp\".\n1 AXWebArea Builds - aLilGupee - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenriteshc/character/YeOldeBara-1649/aLilGupee\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t29 link POE 2\n\t\t\t30 text POE 2\n\t\t10 link discord.gg/7qSRyKdyre\n\t\t11 link poe.ninja/support\n\t\t12 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t13 text Language\n\t\t\t14 text : \n\t\t\t15 text English\n\t\t16 link Description: Log in, Value: poe.ninja/account\n\t31 container\n\t\t32 container secondary\n\t\t\t33 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenriteshc\n\t\t\t34 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t35 container\n\t\t\t\t36 text Time machine\n\t\t\t\t37 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Latest snapshot, Secondary Actions: Expand\n\t\t\t\t\t38 menu\n\t\t\t\t\t\t39 (selected) Latest snapshot\n\t\t\t\t\t\t40 Week 13\n\t\t\t\t\t\t41 Week 12\n\t\t\t\t\t\t42 Week 11\n\t\t\t\t\t\t43 Week 10\n\t\t\t\t\t\t44 Week 9\n\t\t\t\t\t\t45 Week 8\n\t\t\t\t\t\t46 Week 7\n\t\t\t\t\t\t47 Week 6\n\t\t\t\t\t\t48 Week 5\n\t\t\t\t\t\t49 Week 4\n\t\t\t\t\t\t50 Week 3\n\t\t\t\t\t\t51 Week 2\n\t\t\t\t\t\t52 Week 1\n\t\t\t\t\t\t53 Day 6\n\t\t\t\t\t\t54 Day 5\n\t\t\t\t\t\t55 Day 4\n\t\t\t\t\t\t56 Day 3\n\t\t\t\t\t\t57 Day 2\n\t\t\t\t\t\t58 Day 1\n\t\t\t\t\t\t59 Hour 18\n\t\t\t\t\t\t60 Hour 12\n\t\t\t\t\t\t61 Hour 6\n\t\t\t\t\t\t62 Hour 3\n\t\t63 container\n\t\t\t64 image Witchhunter\n\t\t\t65 text HC FORBIDDEN RITES LEAGUE\n\t\t\t66 heading aLilGupee, Value: 1\n\t\t\t\t67 text aLilGupee\n\t\t\t68 text Level 89 Witchhunter\n\t\t\t69 heading PROFILE, Value: 2\n\t\t\t\t70 text PROFILE\n\t\t\t71 link Description: View Profile, Value: poe.ninja/poe2/profile/YeOldeBara-1649\n\t\t\t72 heading ACCOUNT, Value: 2\n\t\t\t\t73 text ACCOUNT\n\t\t\t74 text YeOldeBara#1649\n\t\t\t75 button Copy to clipboard\n\t\t\t76 heading LAST FETCHED, Value: 2\n\t\t\t\t77 text LAST FETCHED\n\t\t\t78 text -\n\t\t\t79 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t80 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t82 link pob2://poeninja/overview/code\n\t\t\t83 button Export Build Planner file\n\t\t\t84 link Description: Equipment, Value: poe.ninja/poe2/builds/forbiddenriteshc/character/YeOldeBara-1649/aLilGupee, ID: equipment\n\t\t\t85 text I\n\t\t\t86 text II\n\t\t\t87 text I\n\t\t\t88 text II\n\t\t\t89 container (opacity: 0)\n\t\t\t\t90 button (opacity: 0) Search on Trade\n\t\t\t\t91 button (opacity: 0) Copy Path of Building item code\n\t\t\t92 container\n\t\t\t\t93 container (opacity: 0)\n\t\t\t\t\t94 button (opacity: 0) Search on Trade\n\t\t\t\t\t95 button (opacity: 0) Copy Path of Building item code\n\t\t\t96 container\n\t\t\t\t97 container (opacity: 0)\n\t\t\t\t\t98 button (opacity: 0) Search on Trade\n\t\t\t\t\t99 button (opacity: 0) Copy Path of Building item code\n\t\t\t100 container\n\t\t\t\t101 container (opacity: 0)\n\t\t\t\t\t102 button (opacity: 0) Search on Trade\n\t\t\t\t\t103 button (opacity: 0) Copy Path of Building item code\n\t\t\t104 container\n\t\t\t\t105 container (opacity: 0)\n\t\t\t\t\t106 button (opacity: 0) Search on Trade\n\t\t\t\t\t107 button (opacity: 0) Copy Path of Building item code\n\t\t\t108 container\n\t\t\t\t109 container (opacity: 0)\n\t\t\t\t\t110 button (opacity: 0) Search on Trade\n\t\t\t\t\t111 button (opacity: 0) Copy Path of Building item code\n\t\t\t112 container (opacity: 0)\n\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container\n\t\t\t\t116 container (opacity: 0)\n\t\t\t\t\t117 button (opacity: 0) Search on Trade\n\t\t\t\t\t118 button (opacity: 0) Copy Path of Building item code\n\t\t\t119 container (opacity: 0)\n\t\t\t\t120 button (opacity: 0) Search on Trade\n\t\t\t\t121 button (opacity: 0) Copy Path of Building item code\n\t\t\t122 container (opacity: 0)\n\t\t\t\t123 button (opacity: 0) Search on Trade\n\t\t\t\t124 button (opacity: 0) Copy Path of Building item code\n\t\t\t125 container (opacity: 0)\n\t\t\t\t126 button (opacity: 0) Search on Trade\n\t\t\t\t127 button (opacity: 0) Copy Path of Building item code\n\t\t\t128 container (opacity: 0)\n\t\t\t\t129 button (opacity: 0) Search on Trade\n\t\t\t\t130 button (opacity: 0) Copy Path of Building item code\n\t\t\t131 container (opacity: 0)\n\t\t\t\t132 button (opacity: 0) Search on Trade\n\t\t\t\t133 button (opacity: 0) Copy Path of Building item code\n\t\t\t134 container (opacity: 0)\n\t\t\t\t135 button (opacity: 0) Search on Trade\n\t\t\t\t136 button (opacity: 0) Copy Path of Building item code\n\t\t\t137 container (opacity: 0)\n\t\t\t\t138 button (opacity: 0) Search on Trade\n\t\t\t\t139 button (opacity: 0) Copy Path of Building item code\n\t\t\t140 heading BASE JEWELS, Value: 3\n\t\t\t\t141 text BASE JEWELS\n\t\t\t142 container\n\t\t\t\t143 image Entropy Curio Emerald\n\t\t\t\t144 container (opacity: 0)\n\t\t\t\t\t145 button (opacity: 0) Search on Trade\n\t\t\t\t\t146 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t147 text Entropy Curio Emerald\n\t\t\t148 container\n\t\t\t\t149 image Sol Wound Emerald\n\t\t\t\t150 container (opacity: 0)\n\t\t\t\t\t151 button (opacity: 0) Search on Trade\n\t\t\t\t\t152 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t153 text Sol Wound Emerald\n\t\t\t154 container\n\t\t\t\t155 image Viper Star Emerald\n\t\t\t\t156 container (opacity: 0)\n\t\t\t\t\t157 button (opacity: 0) Search on Trade\n\t\t\t\t\t158 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t159 text Viper Star Emerald\n\t\t\t160 link Description: Stats, Value: poe.ninja/poe2/builds/forbiddenriteshc/character/YeOldeBara-1649/aLilGupee, ID: stats\n\t\t\t161 heading CHARACTER, Value: 3\n\t\t\t\t162 text CHARACTER\n\t\t\t163 definition list\n\t\t\t\t164 container Attributes\n\t\t\t\t\t165 text Attributes\n\t\t\t\t166 container\n\t\t\t\t\t167 text 84  /  147  /  61\n\t\t\t\t168 container Movement Speed\n\t\t\t\t\t169 text Movement Speed\n\t\t\t\t170 text 131%\n\t\t\t\t171 container Item Rarity\n\t\t\t\t\t172 text Item Rarity\n\t\t\t\t173 text 29%\n\t\t\t\t174 container Charges\n\t\t\t\t\t175 text Charges\n\t\t\t\t176 container\n\t\t\t\t\t177 text 3  /  3  /  3\n\t\t\t178 heading DEFENSIVE, Value: 3\n\t\t\t\t179 text DEFENSIVE\n\t\t\t180 definition list\n\t\t\t\t181 container Life\n\t\t\t\t\t182 text Life\n\t\t\t\t183 text 2,098\n\t\t\t\t184 container Energy shield\n\t\t\t\t\t185 text Energy shield\n\t\t\t\t186 text -\n\t\t\t\t187 container Mana\n\t\t\t\t\t188 text Mana\n\t\t\t\t189 text 508\n\t\t\t\t190 container Spirit\n\t\t\t\t\t191 text Spirit\n\t\t\t\t192 text 100\n\t\t\t\t193 container Armour\n\t\t\t\t\t194 text Armour\n\t\t\t\t195 text -\n\t\t\t\t196 container Evasion rating\n\t\t\t\t\t197 text Evasion rating\n\t\t\t\t198 text 11,827\n\t\t\t\t199 container Evade chance\n\t\t\t\t\t200 text Evade chance\n\t\t\t\t201 text 55%\n\t\t\t\t202 container Deflection rating\n\t\t\t\t\t203 text Deflection rating\n\t\t\t\t204 text 7,687\n\t\t\t\t205 container Deflect chance\n\t\t\t\t\t206 text Deflect chance\n\t\t\t\t207 text 46%\n\t\t\t\t208 container Physical taken as\n\t\t\t\t\t209 text Physical taken as\n\t\t\t\t210 container\n\t\t\t\t\t211 text 5 %\n\t\t\t\t212 container Resistances\n\t\t\t\t\t213 text Resistances\n\t\t\t\t214 container\n\t\t\t\t\t215 text 40 %  /  75 %  /  75 %  /  29 %\n\t\t\t\t216 container Effective Health Pool\n\t\t\t\t\t217 text Effective Health Pool\n\t\t\t\t218 text 28k\n\t\t\t\t219 container Max Hit\n\t\t\t\t\t220 text Max Hit\n\t\t\t\t221 container\n\t\t\t\t\t222 text 5.8k / 9.0k / 20k / 20k / 8.0k\n\t\t\t223 heading RECOVERY, Value: 3\n\t\t\t\t224 text RECOVERY\n\t\t\t225 definition list\n\t\t\t\t226 container Life regen\n\t\t\t\t\t227 text Life regen\n\t\t\t\t228 text 31/s\n\t\t\t\t229 container Mana regen\n\t\t\t\t\t230 text Mana regen\n\t\t\t\t231 text 20/s\n\t\t\t\t232 container Life leech + on hit\n\t\t\t\t\t233 text Life leech + on hit\n\t\t\t\t234 text 5/s\n\t\t\t235 heading MAIN SKILLS, Value: 3\n\t\t\t\t236 text MAIN SKILLS\n\t\t\t237 button (collapsed) Description: Show Twister details, Secondary Actions: Expand\n\t\t\t\t238 text Twister\n\t\t\t\t239 container\n\t\t\t\t\t240 text 2.1 /s ·  6%  /  212%  crit ·  100%  hit\n\t\t\t\t241 container\n\t\t\t\t\t242 text 1  proj /  100 p ·  0.5 m radius ·  5.4 s duration\n\t\t\t\t243 container\n\t\t\t\t\t244 text 17k\n\t\t\t245 button (collapsed) Description: Show Whirling Slash details, Secondary Actions: Expand\n\t\t\t\t246 text Whirling Slash\n\t\t\t\t247 container\n\t\t\t\t\t248 text 2.4 /s ·  6%  /  212%  crit ·  100%  hit\n\t\t\t\t249 container\n\t\t\t\t\t250 text 1.4k\n\t\t\t251 container\n\t\t\t\t252 link Description: Passive tree, Value: poe.ninja/poe2/builds/forbiddenriteshc/character/YeOldeBara-1649/aLilGupee, ID: tree\n\t\t\t\t253 text 112  /  0  /  8\n\t\t\t254 container\n\t\t\t\t255 text Loading passive tree...\n\t\t\t\t256 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenriteshc/character/YeOldeBara-1649/aLilGupee/passive-tree\n\t\t\t\t257 button ENLARGE\n\t\t\t258 button QUEST REWARDS\n\t\t\t\t259 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t260 text QUEST REWARDS\n\t\t\t261 text 1 missing\n\t\t\t262 button Choices\n\t\t\t263 button All\n\t\t\t264 container\n\t\t\t\t265 text Act 2 Valley of the Titans  -  Medallion 30% increased  Charm  Charges gained +1  Charm  Slot\n\t\t\t266 container\n\t\t\t\t267 text Act 3 The Venom Crypts  -  Venom Draught 25% increased  Stun Threshold\n\t\t\t268 container\n\t\t\t\t269 text Act 4 Abandoned Prison  -  Goddess of Justice 30% increased Life Recovery from  Flasks Whakapanu Island  -  Great White One 30% increased Global  Armour ,  Evasion  and  Energy Shield Eye of Hinekora  -  Navali's Rest Missing 5% increased maximum Mana Halls of the Dead  -  Ngamahu's Test +5 to  Strength Halls of the Dead  -  Tasalio's Test +5 to  Intelligence Halls of the Dead  -  Tawhoa's Test +5 to  Dexterity\n\t\t\t270 container\n\t\t\t\t271 text Interludes Qimah  -  The Seven Pillars 12% increased  Cooldown Recovery Rate\n\t\t\t272 link Description: Skills, Value: poe.ninja/poe2/builds/forbiddenriteshc/character/YeOldeBara-1649/aLilGupee, ID: skills\n\t\t\t273 image Twister\n\t\t\t274 text Twister\n\t\t\t275 container\n\t\t\t\t276 text 20  /  20\n\t\t\t277 image Elemental Armament II\n\t\t\t278 text Elemental Armament II\n\t\t\t279 image Projectile Acceleration III\n\t\t\t280 text Projectile Acceleration III\n\t\t\t281 image Salvo\n\t\t\t282 text Salvo\n\t\t\t283 image Retreat II\n\t\t\t284 text Retreat II\n\t\t\t285 image Prolonged Duration II\n\t\t\t286 text Prolonged Duration II\n\t\t\t287 image Whirling Slash\n\t\t\t288 text Whirling Slash\n\t\t\t289 text 1\n\t\t\t290 image Rage III\n\t\t\t291 text Rage III\n\t\t\t292 image Rapid Attacks III\n\t\t\t293 text Rapid Attacks III\n\t\t\t294 image Knockback\n\t\t\t295 text Knockback\n\t\t\t296 image Magnified Area II\n\t\t\t297 text Magnified Area II\n\t\t\t298 image Blazing Critical\n\t\t\t299 text Blazing Critical\n\t\t\t300 image Barrage\n\t\t\t301 text Barrage\n\t\t\t302 container\n\t\t\t\t303 text 16  /  20\n\t\t\t304 image Rapid Casting II\n\t\t\t305 text Rapid Casting II\n\t\t\t306 image Heightened Charges\n\t\t\t307 text Heightened Charges\n\t\t\t308 image Cooldown Recovery II\n\t\t\t309 text Cooldown Recovery II\n\t\t\t310 image Perpetual Charge\n\t\t\t311 text Perpetual Charge\n\t\t\t312 image Ice-Tipped Arrows\n\t\t\t313 container\n\t\t\t\t314 text Ice-Tipped Arrows (trigger)\n\t\t\t315 text 18\n\t\t\t316 image Elemental Armament II\n\t\t\t317 text Elemental Armament II\n\t\t\t318 image Retreat II\n\t\t\t319 text Retreat II\n\t\t\t320 image Cooldown Recovery II\n\t\t\t321 text Cooldown Recovery II\n\t\t\t322 image Wind Dancer\n\t\t\t323 container\n\t\t\t\t324 text Wind Dancer (trigger)\n\t\t\t325 text 17\n\t\t\t326 image Magnified Area II\n\t\t\t327 text Magnified Area II\n\t\t\t328 image Maim\n\t\t\t329 text Maim\n\t\t\t330 image Freezing Mark\n\t\t\t331 text Freezing Mark\n\t\t\t332 container\n\t\t\t\t333 text 15  /  5\n\t\t\t334 image Efficiency II\n\t\t\t335 text Efficiency II\n\t\t\t336 image Charged Mark\n\t\t\t337 container\n\t\t\t\t338 text Charged Mark (trigger)\n\t\t\t339 image Thunderous Leap\n\t\t\t340 text Thunderous Leap\n\t\t\t341 text 14\n\t\t\t342 image Rapid Attacks I\n\t\t\t343 text Rapid Attacks I\n\t\t\t344 image Charge Regulation\n\t\t\t345 text Charge Regulation\n\t\t\t346 container\n\t\t\t\t347 text 15  /  20\n\t\t\t348 image Precision I\n\t\t\t349 text Precision I\n\t\t\t350 image Combat Frenzy\n\t\t\t351 text Combat Frenzy\n\t\t\t352 container\n\t\t\t\t353 text 19  /  20\n\t\t\t354 image Charge Profusion II\n\t\t\t355 text Charge Profusion II\n\t\t\t356 image Sorcery Ward\n\t\t\t357 text Sorcery Ward\n\t\t\t358 text 19\n\t\t\t359 image Spear Throw\n\t\t\t360 text Spear Throw\n\t\t\t361 text 1\n\t\t\t362 image Parry\n\t\t\t363 text Parry\n\t\t\t364 image Spear Throw\n\t\t\t365 text Spear Throw\n\t\t\t366 text 1\n\t17 container site-footer\n\t\t18 link Description: Account, Value: poe.ninja/account\n\t\t19 text Contribute\n\t\t20 link Description: Support the site, Value: poe.ninja/support\n\t\t21 text About\n\t\t22 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t23 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t24 link Description: Statistics, Value: poe.ninja/stats\n\t\t25 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t26 text Resources\n\t\t27 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t28 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - aLilGupee - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenriteshc/character/YeOldeBara-1649/aLilGupee",
+  "league": "HC Forbidden Rites",
+  "leagueId": "forbiddenriteshc",
+  "mode": "Hardcore Trade"
+}

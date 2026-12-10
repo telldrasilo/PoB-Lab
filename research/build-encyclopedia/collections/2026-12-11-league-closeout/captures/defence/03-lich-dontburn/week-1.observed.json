@@ -1,0 +1,166 @@
+{
+  "sourceUrl": "https://poe.ninja/poe2/builds/forbiddenrites/character/TeriAllie-4452/FR_DontBurnMePls?timemachine=week-1#i=4&search=class%3DLich%26timemachine%3Dweek-1%26sort%3Dehp",
+  "capturedAt": "2026-12-10T21:56:47.495Z",
+  "stage": "week-1",
+  "character": "FR_DontBurnMePls",
+  "ascendancy": "Lich",
+  "selection": {
+    "axis": "HIGH_EHP_LOW_DISPLAYED_DPS",
+    "sourceDpsDisplay": "0.4k",
+    "sourceEhpDisplay": "102k",
+    "skill": "Profane Ritual",
+    "sourceStage": "week-1",
+    "rationale": "Top-five first-week Lich EHP row with very low displayed Profane Ritual DPS. Displayed skill DPS does not establish whole-build damage or player intent; source shows Resonance and Conduit."
+  },
+  "discoveryUrl": "https://poe.ninja/poe2/builds/forbiddenrites?class=Lich&timemachine=week-1&sort=ehp",
+  "stages": [
+    {
+      "disabled": true,
+      "label": "Latest snapshot",
+      "selected": false,
+      "value": ""
+    },
+    {
+      "disabled": true,
+      "label": "Week 13",
+      "selected": false,
+      "value": "week-13"
+    },
+    {
+      "disabled": true,
+      "label": "Week 12",
+      "selected": false,
+      "value": "week-12"
+    },
+    {
+      "disabled": true,
+      "label": "Week 11",
+      "selected": false,
+      "value": "week-11"
+    },
+    {
+      "disabled": false,
+      "label": "Week 10",
+      "selected": false,
+      "value": "week-10"
+    },
+    {
+      "disabled": false,
+      "label": "Week 9",
+      "selected": false,
+      "value": "week-9"
+    },
+    {
+      "disabled": false,
+      "label": "Week 8",
+      "selected": false,
+      "value": "week-8"
+    },
+    {
+      "disabled": false,
+      "label": "Week 7",
+      "selected": false,
+      "value": "week-7"
+    },
+    {
+      "disabled": false,
+      "label": "Week 6",
+      "selected": false,
+      "value": "week-6"
+    },
+    {
+      "disabled": false,
+      "label": "Week 5",
+      "selected": false,
+      "value": "week-5"
+    },
+    {
+      "disabled": false,
+      "label": "Week 4",
+      "selected": false,
+      "value": "week-4"
+    },
+    {
+      "disabled": false,
+      "label": "Week 3",
+      "selected": false,
+      "value": "week-3"
+    },
+    {
+      "disabled": true,
+      "label": "Week 2",
+      "selected": false,
+      "value": "week-2"
+    },
+    {
+      "disabled": false,
+      "label": "Week 1",
+      "selected": true,
+      "value": "week-1"
+    },
+    {
+      "disabled": false,
+      "label": "Day 6",
+      "selected": false,
+      "value": "day-6"
+    },
+    {
+      "disabled": false,
+      "label": "Day 5",
+      "selected": false,
+      "value": "day-5"
+    },
+    {
+      "disabled": false,
+      "label": "Day 4",
+      "selected": false,
+      "value": "day-4"
+    },
+    {
+      "disabled": true,
+      "label": "Day 3",
+      "selected": false,
+      "value": "day-3"
+    },
+    {
+      "disabled": true,
+      "label": "Day 2",
+      "selected": false,
+      "value": "day-2"
+    },
+    {
+      "disabled": true,
+      "label": "Day 1",
+      "selected": false,
+      "value": "day-1"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 18",
+      "selected": false,
+      "value": "hour-18"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 12",
+      "selected": false,
+      "value": "hour-12"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 6",
+      "selected": false,
+      "value": "hour-6"
+    },
+    {
+      "disabled": true,
+      "label": "Hour 3",
+      "selected": false,
+      "value": "hour-3"
+    }
+  ],
+  "pageObservation": "Browser tab: 1565406348, Title: \"Builds - FR_DontBurnMePls - Path of Exile 2 - poe.ninja\", URL: \"https://poe.ninja/poe2/builds/forbiddenrites/character/TeriAllie-4452/FR_DontBurnMePls?timemachine=week-1#i=4&search=class%3DLich%26timemachine%3Dweek-1%26sort%3Dehp\".\n1 AXWebArea Builds - FR_DontBurnMePls - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/TeriAllie-4452/FR_DontBurnMePls?timemachine=week-1#i=4&search=class%3DLich%26timemachine%3Dweek-1%26sort%3Dehp\n\t2 container primary\n\t\t3 link Description: logo poe.ninja, Value: poe.ninja/\n\t\t4 link Description: Economy, Value: poe.ninja/poe2/economy/standard/currency\n\t\t5 link Description: Builds, Value: poe.ninja/poe2/builds\n\t\t6 link Description: Passive Skill Tree, Value: poe.ninja/poe2/passive-skill-tree\n\t\t7 button (collapsed) More, Secondary Actions: Expand\n\t\t8 link Description: POE 1, Value: poe.ninja/poe1/builds\n\t\t29 link POE 2\n\t\t\t30 text POE 2\n\t\t10 link discord.gg/7qSRyKdyre\n\t\t11 link poe.ninja/support\n\t\t12 button (collapsed) Language: English, Secondary Actions: Expand\n\t\t\t13 text Language\n\t\t\t14 text : \n\t\t\t15 text English\n\t\t16 link Description: Log in, Value: poe.ninja/account\n\t31 container\n\t\t32 container secondary\n\t\t\t33 link Description: Back to search, Value: poe.ninja/poe2/builds/forbiddenrites?class=Lich&timemachine=week-1&sort=ehp\n\t\t\t34 link Description: Favorite, Help: Sign in to save this character, Value: poe.ninja/account\n\t\t\t35 container\n\t\t\t\t36 text Time machine\n\t\t\t\t37 pop up button (collapsed, settable) Time machine, Help: Time machine - see the league at earlier stages, Value: Week 1, Secondary Actions: Expand\n\t\t\t\t\t38 menu\n\t\t\t\t\t\t39 (disabled) Latest snapshot\n\t\t\t\t\t\t40 (disabled) Week 13\n\t\t\t\t\t\t41 (disabled) Week 12\n\t\t\t\t\t\t42 (disabled) Week 11\n\t\t\t\t\t\t43 Week 10\n\t\t\t\t\t\t44 Week 9\n\t\t\t\t\t\t45 Week 8\n\t\t\t\t\t\t46 Week 7\n\t\t\t\t\t\t47 Week 6\n\t\t\t\t\t\t48 Week 5\n\t\t\t\t\t\t49 Week 4\n\t\t\t\t\t\t50 Week 3\n\t\t\t\t\t\t51 (disabled) Week 2\n\t\t\t\t\t\t52 (selected) Week 1\n\t\t\t\t\t\t53 Day 6\n\t\t\t\t\t\t54 Day 5\n\t\t\t\t\t\t55 Day 4\n\t\t\t\t\t\t56 (disabled) Day 3\n\t\t\t\t\t\t57 (disabled) Day 2\n\t\t\t\t\t\t58 (disabled) Day 1\n\t\t\t\t\t\t59 (disabled) Hour 18\n\t\t\t\t\t\t60 (disabled) Hour 12\n\t\t\t\t\t\t61 (disabled) Hour 6\n\t\t\t\t\t\t62 (disabled) Hour 3\n\t\t63 container\n\t\t\t64 image Lich\n\t\t\t65 text FORBIDDEN RITES LEAGUE\n\t\t\t66 heading FR_DontBurnMePls, Value: 1\n\t\t\t\t67 text FR_DontBurnMePls\n\t\t\t68 text Level 97 Lich\n\t\t\t69 heading PROFILE, Value: 2\n\t\t\t\t70 text PROFILE\n\t\t\t71 link Description: View Profile, Value: poe.ninja/poe2/profile/TeriAllie-4452\n\t\t\t72 heading ACCOUNT, Value: 2\n\t\t\t\t73 text ACCOUNT\n\t\t\t74 text TeriAllie#4452\n\t\t\t75 button Copy to clipboard\n\t\t\t76 heading IMPORT CODE FOR PATH OF BUILDING, Value: 2\n\t\t\t\t77 text IMPORT CODE FOR PATH OF BUILDING\n\t\t\t79 link pob2://poeninja/overview/code?account=TeriAllie-4452&name=FR_DontBurnMePls&overview=forbidden-rites&timeMachine=week-1\n\t\t\t80 button Export Build Planner file\n\t\t\t81 link Description: Equipment, ID: equipment, Value: poe.ninja/poe2/builds/forbiddenrites/character/TeriAllie-4452/FR_DontBurnMePls?timemachine=week-1#equipment\n\t\t\t82 text I\n\t\t\t83 text II\n\t\t\t84 text I\n\t\t\t85 text II\n\t\t\t86 container (opacity: 0)\n\t\t\t\t87 button (opacity: 0) Search on Trade\n\t\t\t\t88 button (opacity: 0) Copy Path of Building item code\n\t\t\t89 container (opacity: 0)\n\t\t\t\t90 button (opacity: 0) Search on Trade\n\t\t\t\t91 button (opacity: 0) Copy Path of Building item code\n\t\t\t92 container\n\t\t\t\t93 container (opacity: 0)\n\t\t\t\t\t94 button (opacity: 0) Search on Trade\n\t\t\t\t\t95 button (opacity: 0) Copy Path of Building item code\n\t\t\t96 container\n\t\t\t\t97 container (opacity: 0)\n\t\t\t\t\t98 button (opacity: 0) Search on Trade\n\t\t\t\t\t99 button (opacity: 0) Copy Path of Building item code\n\t\t\t100 container\n\t\t\t\t101 container (opacity: 0)\n\t\t\t\t\t102 button (opacity: 0) Search on Trade\n\t\t\t\t\t103 button (opacity: 0) Copy Path of Building item code\n\t\t\t104 container (opacity: 0)\n\t\t\t\t105 button (opacity: 0) Search on Trade\n\t\t\t\t106 button (opacity: 0) Copy Path of Building item code\n\t\t\t107 container\n\t\t\t\t108 container (opacity: 0)\n\t\t\t\t\t109 button (opacity: 0) Search on Trade\n\t\t\t\t\t110 button (opacity: 0) Copy Path of Building item code\n\t\t\t111 container\n\t\t\t\t112 container (opacity: 0)\n\t\t\t\t\t113 button (opacity: 0) Search on Trade\n\t\t\t\t\t114 button (opacity: 0) Copy Path of Building item code\n\t\t\t115 container (opacity: 0)\n\t\t\t\t116 button (opacity: 0) Search on Trade\n\t\t\t\t117 button (opacity: 0) Copy Path of Building item code\n\t\t\t118 container\n\t\t\t\t119 container (opacity: 0)\n\t\t\t\t\t120 button (opacity: 0) Search on Trade\n\t\t\t\t\t121 button (opacity: 0) Copy Path of Building item code\n\t\t\t122 container (opacity: 0)\n\t\t\t\t123 button (opacity: 0) Search on Trade\n\t\t\t\t124 button (opacity: 0) Copy Path of Building item code\n\t\t\t125 container (opacity: 0)\n\t\t\t\t126 button (opacity: 0) Search on Trade\n\t\t\t\t127 button (opacity: 0) Copy Path of Building item code\n\t\t\t128 container (opacity: 0)\n\t\t\t\t129 button (opacity: 0) Search on Trade\n\t\t\t\t130 button (opacity: 0) Copy Path of Building item code\n\t\t\t131 container (opacity: 0)\n\t\t\t\t132 button (opacity: 0) Search on Trade\n\t\t\t\t133 button (opacity: 0) Copy Path of Building item code\n\t\t\t134 heading BASE JEWELS, Value: 3\n\t\t\t\t135 text BASE JEWELS\n\t\t\t136 container\n\t\t\t\t137 image From Nothing Diamond\n\t\t\t\t138 container (opacity: 0)\n\t\t\t\t\t139 button (opacity: 0) Search on Trade\n\t\t\t\t\t140 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t141 text From Nothing Diamond\n\t\t\t142 container\n\t\t\t\t143 image Dragon Eye Ruby\n\t\t\t\t144 container (opacity: 0)\n\t\t\t\t\t145 button (opacity: 0) Search on Trade\n\t\t\t\t\t146 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t147 text Dragon Eye Ruby\n\t\t\t148 container\n\t\t\t\t149 image Empyrean Bliss Ruby\n\t\t\t\t150 container (opacity: 0)\n\t\t\t\t\t151 button (opacity: 0) Search on Trade\n\t\t\t\t\t152 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t153 text Empyrean Bliss Ruby\n\t\t\t154 container\n\t\t\t\t155 image Luminous Splinter Sapphire\n\t\t\t\t156 container (opacity: 0)\n\t\t\t\t\t157 button (opacity: 0) Search on Trade\n\t\t\t\t\t158 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t159 text Luminous Splinter Sapphire\n\t\t\t160 container\n\t\t\t\t161 image Maelström Drop Sapphire\n\t\t\t\t162 container (opacity: 0)\n\t\t\t\t\t163 button (opacity: 0) Search on Trade\n\t\t\t\t\t164 button (opacity: 0) Copy Path of Building item code\n\t\t\t\t165 text Maelström Drop Sapphire\n\t\t\t166 link Description: Stats, ID: stats, Value: poe.ninja/poe2/builds/forbiddenrites/character/TeriAllie-4452/FR_DontBurnMePls?timemachine=week-1#stats\n\t\t\t167 heading CHARACTER, Value: 3\n\t\t\t\t168 text CHARACTER\n\t\t\t169 definition list\n\t\t\t\t170 container Attributes\n\t\t\t\t\t171 text Attributes\n\t\t\t\t172 container\n\t\t\t\t\t173 text 122  /  67  /  294\n\t\t\t\t174 container Movement Speed\n\t\t\t\t\t175 text Movement Speed\n\t\t\t\t176 text 124%\n\t\t\t\t177 container Item Rarity\n\t\t\t\t\t178 text Item Rarity\n\t\t\t\t179 text 30%\n\t\t\t\t180 container Charges\n\t\t\t\t\t181 text Charges\n\t\t\t\t182 container\n\t\t\t\t\t183 text 3  /  3  /  3\n\t\t\t184 heading DEFENSIVE, Value: 3\n\t\t\t\t185 text DEFENSIVE\n\t\t\t186 definition list\n\t\t\t\t187 container Life\n\t\t\t\t\t188 text Life\n\t\t\t\t189 text 2,506\n\t\t\t\t190 container Energy shield\n\t\t\t\t\t191 text Energy shield\n\t\t\t\t192 text 4,293\n\t\t\t\t193 container Mana\n\t\t\t\t\t194 text Mana\n\t\t\t\t195 text 2,334\n\t\t\t\t196 container Spirit\n\t\t\t\t\t197 text Spirit\n\t\t\t\t198 text 231\n\t\t\t\t199 container Armour\n\t\t\t\t\t200 text Armour\n\t\t\t\t201 text 11,192\n\t\t\t\t202 container Damage Reduction\n\t\t\t\t\t203 text Damage Reduction\n\t\t\t\t204 container\n\t\t\t\t\t205 text 54 %  /  49 %  /  49 %  /  49 %\n\t\t\t\t206 container Evasion rating\n\t\t\t\t\t207 text Evasion rating\n\t\t\t\t208 text 11,100\n\t\t\t\t209 container Evade chance\n\t\t\t\t\t210 text Evade chance\n\t\t\t\t211 text 54%\n\t\t\t\t212 container Block\n\t\t\t\t\t213 text Block\n\t\t\t\t214 text 32%\n\t\t\t\t215 container Deflection rating\n\t\t\t\t\t216 text Deflection rating\n\t\t\t\t217 text 12,321\n\t\t\t\t218 container Deflect chance\n\t\t\t\t\t219 text Deflect chance\n\t\t\t\t220 text 62%\n\t\t\t\t221 container Resistances\n\t\t\t\t\t222 text Resistances\n\t\t\t\t223 container\n\t\t\t\t\t224 text 75 %  /  70 %  /  69 %  /  69 %\n\t\t\t\t225 container Effective Health Pool\n\t\t\t\t\t226 text Effective Health Pool\n\t\t\t\t227 text 103k\n\t\t\t\t228 container Max Hit\n\t\t\t\t\t229 text Max Hit\n\t\t\t\t230 container\n\t\t\t\t\t231 text 7.8k / 25k / 21k / 21k / 15k\n\t\t\t232 heading RECOVERY, Value: 3\n\t\t\t\t233 text RECOVERY\n\t\t\t234 definition list\n\t\t\t\t235 container Mana regen\n\t\t\t\t\t236 text Mana regen\n\t\t\t\t237 text 66/s\n\t\t\t\t238 container Energy shield recharge\n\t\t\t\t\t239 text Energy shield recharge\n\t\t\t\t240 text 536/s\n\t\t\t\t241 container Recharge delay\n\t\t\t\t\t242 text Recharge delay\n\t\t\t\t243 text 2.56s\n\t\t\t\t244 container Life recoup\n\t\t\t\t\t245 text Life recoup\n\t\t\t\t246 text 14% over 8s\n\t\t\t247 heading MAIN SKILLS, Value: 3\n\t\t\t\t248 text MAIN SKILLS\n\t\t\t249 button (collapsed) Description: Show Profane Ritual details, Secondary Actions: Expand\n\t\t\t\t250 text Profane Ritual\n\t\t\t\t251 container\n\t\t\t\t\t252 text 2.2 m radius ·  2 s duration\n\t\t\t\t253 container\n\t\t\t\t\t254 text DOT 0.4k\n\t\t\t255 container\n\t\t\t\t256 link Description: Passive tree, ID: tree, Value: poe.ninja/poe2/builds/forbiddenrites/character/TeriAllie-4452/FR_DontBurnMePls?timemachine=week-1#tree\n\t\t\t\t257 text 119  /  1  /  8\n\t\t\t258 container\n\t\t\t\t259 link Description: OPEN, Value: poe.ninja/poe2/builds/forbiddenrites/character/TeriAllie-4452/FR_DontBurnMePls/passive-tree\n\t\t\t\t260 button ENLARGE\n\t\t\t261 button ASCENDANCY & KEYSTONES\n\t\t\t\t262 heading ASCENDANCY & KEYSTONES, Value: 3\n\t\t\t\t\t263 text ASCENDANCY & KEYSTONES\n\t\t\t264 container\n\t\t\t\t265 image Conduit\n\t\t\t\t266 heading Conduit, Value: 4\n\t\t\t\t\t267 text Conduit\n\t\t\t\t268 container\n\t\t\t\t\t269 text If you would gain a  Charge ,  Allies  in your  Presence  gain that  Charge  instead\n\t\t\t\t270 text Keystone\n\t\t\t\t271 image Resonance\n\t\t\t\t272 heading Resonance, Value: 4\n\t\t\t\t\t273 text Resonance\n\t\t\t\t274 container\n\t\t\t\t\t275 text Gain  Power Charges  instead of  Frenzy Charges \nGain  Frenzy Charges  instead of  Endurance Charges \nGain  Endurance Charges  instead of  Power Charges\n\t\t\t\t276 text Keystone\n\t\t\t\t277 image Whispers of Doom\n\t\t\t\t278 heading Whispers of Doom, Value: 4\n\t\t\t\t\t279 text Whispers of Doom\n\t\t\t\t280 container\n\t\t\t\t\t281 text You can apply an additional  Curse \nDouble Activation Delay of  Curses\n\t\t\t\t282 text Keystone\n\t\t\t\t283 image Blackened Heart\n\t\t\t\t284 heading Blackened Heart, Value: 4\n\t\t\t\t\t285 text Blackened Heart\n\t\t\t\t286 container\n\t\t\t\t\t287 text 4% increased  Magnitude  of  Unholy Might Buffs  you grant per 100 maximum Mana\n\t\t\t\t288 text Ascendancy\n\t\t\t\t289 image Crystalline Phylactery\n\t\t\t\t290 heading Crystalline Phylactery, Value: 4\n\t\t\t\t\t291 text Crystalline Phylactery\n\t\t\t\t292 container\n\t\t\t\t\t293 text Can Socket a  non-Unique Basic Jewel  into the Phylactery\n\t\t\t\t294 container\n\t\t\t\t\t295 text 100% increased Effect of bonuses gained from Socketed  Jewel\n\t\t\t\t296 container\n\t\t\t\t\t297 text 50% more Mana Cost of Skills if you have no  Energy Shield\n\t\t\t\t298 text Ascendancy\n\t\t\t\t299 image Necromantic Conduit\n\t\t\t\t300 heading Necromantic Conduit, Value: 4\n\t\t\t\t\t301 text Necromantic Conduit\n\t\t\t\t302 container\n\t\t\t\t\t303 text While you are not on  Low Mana , you and  Allies  in your  Presence  have  Unholy Might\n\t\t\t\t304 text Lose 5% of maximum Mana per Second\n\t\t\t\t305 text Ascendancy\n\t\t\t\t306 image Rupture the Soul\n\t\t\t\t307 heading Rupture the Soul, Value: 4\n\t\t\t\t\t308 text Rupture the Soul\n\t\t\t\t309 container\n\t\t\t\t\t310 text Cursed  Enemies killed by you, or by  Allies  in your  Presence , have a 33% chance to explode, dealing a quarter of their maximum Life as  Chaos  damage\n\t\t\t\t311 text Ascendancy\n\t\t\t312 button QUEST REWARDS\n\t\t\t\t313 heading QUEST REWARDS, Value: 3\n\t\t\t\t\t314 text QUEST REWARDS\n\t\t\t315 text 1 missing\n\t\t\t316 button Choices\n\t\t\t317 button All\n\t\t\t318 container\n\t\t\t\t319 text Act 2\n\t\t\t\t320 container\n\t\t\t\t\t321 text Valley of the Titans  -  Medallion\n\t\t\t\t322 container\n\t\t\t\t\t323 text 30% increased  Charm  Effect Duration\n\t\t\t\t324 container\n\t\t\t\t\t325 text +1  Charm  Slot\n\t\t\t\t326 text Act 3\n\t\t\t\t327 container\n\t\t\t\t\t328 text The Venom Crypts  -  Venom Draught\n\t\t\t\t329 container\n\t\t\t\t\t330 text 30% increased  Elemental Ailment Threshold\n\t\t\t\t331 text Act 4\n\t\t\t\t332 container\n\t\t\t\t\t333 text Abandoned Prison  -  Goddess of Justice\n\t\t\t\t334 container\n\t\t\t\t\t335 text 30% increased Life Recovery from  Flasks\n\t\t\t\t336 container\n\t\t\t\t\t337 text Whakapanu Island  -  Great White One\n\t\t\t\t338 container\n\t\t\t\t\t339 text 30% increased Global  Armour ,  Evasion  and  Energy Shield\n\t\t\t\t340 container\n\t\t\t\t\t341 text Halls of the Dead  -  Ngamahu's Test\n\t\t\t\t342 container\n\t\t\t\t\t343 text +5% to  Fire Resistance\n\t\t\t\t344 container\n\t\t\t\t\t345 text Halls of the Dead  -  Tasalio's Test\n\t\t\t\t346 container\n\t\t\t\t\t347 text +5% to  Cold Resistance\n\t\t\t\t348 container\n\t\t\t\t\t349 text Halls of the Dead  -  Tawhoa's Test\n\t\t\t\t350 container\n\t\t\t\t\t351 text +5% to  Lightning Resistance\n\t\t\t\t352 text Interludes\n\t\t\t\t353 container\n\t\t\t\t\t354 text Qimah  -  The Seven Pillars\n\t\t\t\t355 text Missing 7 choices\n\t\t\t356 link Description: Skills, ID: skills, Value: poe.ninja/poe2/builds/forbiddenrites/character/TeriAllie-4452/FR_DontBurnMePls?timemachine=week-1#skills\n\t\t\t357 image Blasphemy\n\t\t\t358 text Blasphemy\n\t\t\t359 text 15\n\t\t\t360 image Temporal Chains\n\t\t\t361 text Temporal Chains\n\t\t\t362 text 15\n\t\t\t363 image Elemental Weakness\n\t\t\t364 text Elemental Weakness\n\t\t\t365 text 15\n\t\t\t366 image Despair\n\t\t\t367 text Despair\n\t\t\t368 text 15\n\t\t\t369 image Magnified Area II\n\t\t\t370 text Magnified Area II\n\t\t\t371 image Profane Ritual\n\t\t\t372 text Profane Ritual\n\t\t\t373 text 15\n\t\t\t374 image Charge Profusion II\n\t\t\t375 text Charge Profusion II\n\t\t\t376 image Unleash\n\t\t\t377 text Unleash\n\t\t\t378 image Chaos Mastery\n\t\t\t379 text Chaos Mastery\n\t\t\t380 image Skeletal Warrior\n\t\t\t381 text Skeletal Warrior\n\t\t\t382 text 18\n\t\t\t383 image Raise Shield\n\t\t\t384 text Raise Shield\n\t\t\t385 image Charge Regulation\n\t\t\t386 text Charge Regulation\n\t\t\t387 text 14\n\t17 container site-footer\n\t\t18 link Description: Account, Value: poe.ninja/account\n\t\t19 text Contribute\n\t\t20 link Description: Support the site, Value: poe.ninja/support\n\t\t21 text About\n\t\t22 link Description: Docs & FAQ, Value: poe.ninja/docs\n\t\t23 link Description: Discord, Value: discord.gg/7qSRyKdyre\n\t\t24 link Description: Statistics, Value: poe.ninja/stats\n\t\t25 link Description: Data dumps, Value: poe.ninja/poe1/data\n\t\t26 text Resources\n\t\t27 link Description: Privacy Policy, Value: poe.ninja/privacy\n\t\t28 text poe.ninja is not affiliated with or endorsed by Grinding Gear Games.\n\nThe focused UI element is 1 AXWebArea Builds - FR_DontBurnMePls - Path of Exile 2 - poe.ninja, URL: poe.ninja/poe2/builds/forbiddenrites/character/TeriAllie-4452/FR_DontBurnMePls?timemachine=week-1#i=4&search=class%3DLich%26timemachine%3Dweek-1%26sort%3Dehp",
+  "league": "Forbidden Rites",
+  "leagueId": "forbiddenrites",
+  "mode": "Softcore Trade"
+}
