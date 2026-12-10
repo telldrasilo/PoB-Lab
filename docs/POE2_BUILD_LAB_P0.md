@@ -204,9 +204,9 @@ The candidate's Windows UNIT run passed 235 out of 240 with five platform
 skips. Its exact PowerShell catalog matrix and a temporary Windows ACL
 binding check both passed.
 
-The guest has an independently admitted root-owned
+The activation plan calls for an independently admitted root-owned
 `build-lab-runtime.json` manifest, immutable code/runtime digests and
-a separate durable admission root. The new `pobbuildlab` account uses
+a separate durable admission root. The proposed `pobbuildlab` account uses
 only the distinct `pob2-build-lab-host` identity and the root-managed
 `ssh-build-lab-entry.sh`. The key's forced command accepts exactly
 `probe-build-lab-v1` and `build-lab-v1` and requires forwarding, agent
@@ -262,3 +262,98 @@ The installed App-backed plugin still points at the existing gateway.
    existing private plugin with no input build, then confirm the three
    reimported digests from its result. Record the installed revision and LIVE
    receipt separately from development runs.
+
+## Corrections after the independent December 10 audit
+
+The source candidate is `dceb7f9ae6ad83317405153b97628d4cf25952c4`.
+The separately tested host candidate is
+`ea31eb185fd847e72c1f522c5e94de5ec476dd72`. The installed checkout remained
+`23b34287403a1e7ad09511b68e59805d2058f533` when read back.
+Windows UNIT recorded 467 passed and 40 skipped for research, 236 passed
+and five skipped for the host. The source-only PoE2 import remains opt-in
+by a separately provisioned binding. The managed gateway and plugin have
+no matching LIVE receipt.
+
+The owner read the retained R1 log for
+`b5554db6-978a-4f66-9ff8-6cc3706ead3e`. It records completed
+`managed-batches` and `parallel-isolation`, followed by
+`INSPECT_CLOSE_UNCONFIRMED / EXECUTE / SANDBOX_PROCESS_FAILED`.
+The focused PoB CI-guest check at `4b918bd76ef8e6ec519efce483d965b4ac19b608`
+reproduced failure with no worker diagnostic marker. Loading the worker
+outside its namespace demonstrated module loading followed by the expected
+sandbox refusal. The original status and the watched revision remain the
+reference for further cause verification.
+
+### Plannable availability and the first card
+
+The empty availability list returns exact recipes without engine processes.
+The complete direct Arc component list selects only B0 when the two later
+gems are absent. The worker receives sorted fixed candidate indices and
+returns only their files; each gets a fresh process. Both the published
+measurements and the native exact record must match the reimported bytes
+before any code leaves the service. In the Windows v0.24.0 test, B0 used
+two processes and produced the same XML digest as the all-components call,
+which used four. The independent review identified the earlier structured
+metric versus exact record gap, now guarded by a mismatching-metric test.
+
+The checkpoint is a level-52 Witch with one Spell Damage point (node 4739),
+weapon set 1, no ascendancy and no quest bonuses. The exact three Magic
+item-level-44 recipes each use the +24 Intelligence suffix. Lapis Amulet
+adds +15 Intelligence, Sapphire Ring adds +20% Cold Resistance and Topaz
+Ring adds +20% Lightning Resistance. Their availability is supplied by the
+caller. In the pinned data, Arc level 5 requires character level 14 and
+28 Intelligence. Orb level 5 has the same use threshold and comes from
+a tier 3 skill gem. Lightning Conduit level 13 requires level 52 and 92
+Intelligence. Rapid Casting I uses one Int support slot and a 5 Intelligence
+support budget. This setup is a mechanical checkpoint. It has 654 Life,
+no Energy Shield and uneven resistance; no campaign survivability claim
+follows from one legal import.
+
+Use Arc as the cold opener and fallback. Try Orb after confirming it is
+available. Its 23 mana cast and the remnant pickup add work before the
+infused Arc hit. Switch to Conduit only when Arc has applied Shock and
+94 mana is available. The compared Arc casts use 14 mana. Sustain,
+Shock uptime and cycle DPS remain unknown.
+
+The official 0.5.5f notes list an announcement and supporter-pack update.
+The subsequent 0.5.5h notes list separate fixes. This record retains
+the requested 0.5.5f target and does not equate v0.24.0 engine evidence
+with an in-game 0.5.5f test. The pinned engine data and native probes
+support the stated gem thresholds, item recipes and scenario conditions.
+The Act 4 -30% is a PoB preset. The 1.0 notes document changes to Arc,
+Orb remnant collection and Lightning Conduit's cooldown, so those rules
+require separate qualification. [0.5.5f](https://www.pathofexile.com/forum/view-thread/4012719)
+· [0.5.5h](https://www.pathofexile.com/forum/view-thread/4016665)
+· [1.0](https://pathofexile2.com/community/post/683)
+
+### Encyclopedia snapshot coverage
+
+Corpus at `457b2320a7602de1f64fcc63c67c0bb930e542bd`, PoB v0.23.1
+and tree `0_5`. `WIN ×2` means the original share code passed the exact
+PoE2 read-only handler with two fresh Windows engine processes, matching
+declarations, selected sets and native structures and leaving the XML
+bytes unchanged. `Alias` shares the same XML digest. `Absent` is an
+unavailable historical input. `Blocked` is a reproduced refusal.
+Metrics are conditional on each saved snapshot's actual skill, weapon,
+enemy and configuration. Endgame and early stages carry no normalized
+upgrade ranking.
+
+| Build | Latest | Hour 3 | Hour 6 | Hour 12 | Day 1 | Week 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gemling Twister | WIN ×2 | WIN ×2 | WIN ×2 | WIN ×2 | WIN ×2 | Alias latest |
+| Martial Artist Flicker Strike | Blocked ITEM, occupied gloves jewel socket | Absent | Absent | Absent | Absent | Absent |
+| Varashta Navira | Blocked R2_ITEM_IDENTITY | Absent | Absent | Absent | Absent | Absent |
+| Oracle Grim Pillars | Blocked ITEM | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | Blocked ITEM |
+| Infernalist | Blocked TREE | Absent | Absent | WIN ×2 | WIN ×2 | Blocked ITEM |
+| Deadeye Ice Shot | Blocked TREE | Absent | Absent | Absent | Absent | Blocked native TREE |
+
+Gemling day 1 has a different Heart of the Well from the final snapshot.
+Its four source lines map to six native modifiers. The verification
+checks the exact per-line structure, the PercentStat mana recovery tag
+and presence of the jewel-sourced modifiers in the calculation.
+Infernalist day 1 imports Thrashing Vines from its saved weapon set 2.
+Its two nested Sapphire minion modifiers are verified in the native
+modifier database. No claim is made about their uptime or contribution
+to the active player skill. Hour 12 imports Essence Drain; the saved
+TotalDPS field evaluates to zero and is insufficient to rank the build.
+The installed PoE2 import and remaining special jewels still need acceptance.

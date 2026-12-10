@@ -13,7 +13,7 @@
 
 ## Next actions
 
-1. Complete the managed VM CI checks for the [PoE2 Build Lab P0 candidate](docs/POE2_BUILD_LAB_P0.md). The fixed Witch case has Windows headless and independent reimport evidence on PoB 2 v0.23.1 and v0.24.0, plus matching v0.24.0 desktop GUI evidence. Active-game 0.5.5f behavior, Linux qualification of the current production-shaped worker and installed LIVE remain separate.
+1. Complete the [Build Lab P0 correction and snapshot coverage](docs/POE2_BUILD_LAB_P0.md#corrections-after-the-independent-december-10-audit). Windows native evidence covers B0 with both later gems absent, the full Witch set and fresh reimports of the Gemling timeline. Finish investigation of the current Linux sandbox failure before product activation. The requested game profile and installed LIVE retain separate acceptance.
 2. Complete the authorized Build Lab binding and managed transition after qualification. The fixed `pobadmin` route needs owner authentication for the new calculation account and guest manifest. Preserve the [production isolation requirements](docs/POE2_IMPORT_INTEGRATION.md), applicable PoE1 regression, rollback and private result check. LF-Performance-Lab remains the standing fixed Windows CI executor.
 3. The broader [diagnostic transition](docs/CI_DIAGNOSTICS.md#apply-the-scoped-transition) remains separately approved and deferred. That repair kept the project runtime. The separate VM CI worker now coordinates access with a shared guest supervisor. The optional diagnostics transition is still pending. Any future application keeps its original checks and receipts and begins from the recovered current state.
 
