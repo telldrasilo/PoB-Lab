@@ -123,6 +123,11 @@ export function lookupMechanics({ profileId, query, relation, limit = 12 } = {})
 export const BRIEF_ID = 'witch-campaign-boss-shock';
 const equipment = ['lapis-int', 'sapphire-int', 'topaz-int'];
 const buildIds = ['direct-arc', 'orb-infusion', 'conduit-payoff'];
+const jewellery = {
+  'lapis-int': { slot: 'Amulet', base: 'Lapis Amulet', implicit: '+15 to Intelligence' },
+  'sapphire-int': { slot: 'Ring 1', base: 'Sapphire Ring', implicit: '+20% to Cold Resistance' },
+  'topaz-int': { slot: 'Ring 2', base: 'Topaz Ring', implicit: '+20% to Lightning Resistance' },
+};
 
 export function planCampaignShock({ profileId, briefId, available } = {}) {
   const profile = requireProfile(profileId);
@@ -164,10 +169,20 @@ export function planCampaignShock({ profileId, briefId, available } = {}) {
       scenarioGroups: scenarioGroups[index],
     };
   });
+  const components = Object.fromEntries([
+    ...candidates.flatMap(({ groups }) => groups.flatMap(({ id, name, level, supports }) => [
+      [id, { name, level, quality: 0, type: 'skill' }],
+      ...supports.map(support => [support.id, { name: support.name, level: 1, quality: 0, type: 'support', intelligence: 5 }]),
+    ])),
+    ...equipment.map(id => [id, { ...jewellery[id], rarity: 'Magic', itemLevel: 44, explicit: '+24 to Intelligence' }]),
+  ]);
   return { profile, briefId, className: 'Witch', level: 52, equipment: [...equipment], inventory: { ...inventoryFor(profile) },
+    components,
+    checkpoint: { purpose: 'MECHANICAL_TEST', passiveNodeIds: [4739], passivePointsSpent: 1,
+      ascendancy: null, activeWeaponSet: 1, availability: 'CALLER_DECLARED' },
     campaign: { resistancePenalty: -30, questRewards: false },
     candidates, progression: {
-      minimum: ['ArcPlayer', 'SupportRapidCastingPlayer'],
+      minimum: [...candidates[0].required],
       next: 'Add Orb of Storms after obtaining a tier 3 uncut skill gem. Compare the setup on a stationary boss.',
       later: 'Try Lightning Conduit once a tier 13 uncut skill gem, the required Intelligence and a stable source of Shock are available.',
       gear: 'Check Intelligence before committing a support or upgrading the active gem. The level-52 checkpoint assumes three declared jewellery pieces and no quest rewards.',

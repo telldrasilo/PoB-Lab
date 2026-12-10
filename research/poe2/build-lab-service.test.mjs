@@ -6,7 +6,7 @@ import { inflateSync } from 'node:zlib';
 import { createServer } from 'node:http';
 import { createHandler } from '../../src/server.mjs';
 import { preparePoe2BuildLabStartup } from '../../src/poe2-readonly-startup.mjs';
-import { createBuildLabService, LOOKUP, DESIGN } from './build-lab-service.mjs';
+import { createBuildLabService, decodeBuildLabTrial, LOOKUP, DESIGN } from './build-lab-service.mjs';
 import { BRIEF_ID, CURRENT_SOURCE_PROFILE, fixedCampaignPlan } from './build-lab-plan.mjs';
 import { captureName, candidateFiles } from './build-lab-ci.mjs';
 
@@ -50,7 +50,15 @@ function fixtureRunner(behavior = '') {
     async runIsolatedTrial(bytes) {
       const r = JSON.parse(bytes.toString('utf8'));
       seen.push(r);
-      if (r.trial === '1') return wire('1', { files });
+      if (r.trial === '1') {
+        if (behavior === 'engine-failed') throw Error('INSPECT_ENGINE_FAILED');
+        const selection = Object.fromEntries(r.indices.map(index => [
+          candidateFiles[index - 1], files[candidateFiles[index - 1]],
+        ]));
+        selection[captureName] = JSON.stringify(r.indices.map(index => captured[index - 1]));
+        if (behavior === 'extra-file') selection.extra = 'unexpected';
+        return wire('1', { files: selection });
+      }
       if (behavior === 'uncertain') throw Error('INSPECT_CLOSE_UNCONFIRMED');
       assert.equal(r.xml, files[candidateFiles[r.index - 1]]);
       const sha256 = createHash('sha256').update(r.xml).digest('hex');
@@ -77,11 +85,50 @@ test('release codes only after separate reimports of each exact candidate', asyn
   }
 });
 
+test('available stages build and independently reimport only their full variants', async () => {
+  const base = plan.candidates[0].required;
+  for (const [extra, indices] of [
+    [[], [1]],
+    [['OrbOfStormsPlayer'], [1, 2]],
+    [['LightningConduitPlayer'], [1, 3]],
+    [['OrbOfStormsPlayer', 'LightningConduitPlayer'], [1, 2, 3]],
+  ]) {
+    const runner = fixtureRunner();
+    const result = await createBuildLabService(runner).call(DESIGN, { ...args, available: [...base, ...extra] });
+    assert.equal(result.status, 'REIMPORT_VERIFIED_FIXED_SCOPE');
+    assert.deepEqual(result.candidates.map(row => row.id), indices.map(index => plan.candidates[index - 1].id));
+    assert.deepEqual(runner.seen.map(row => row.index), [undefined, ...indices]);
+    for (const request of runner.seen) assert.deepEqual(request.indices, indices);
+    for (const [i, candidate] of result.candidates.entries())
+      assert.equal(inflateSync(Buffer.from(candidate.artifact.code, 'base64url')).toString(), xml(indices[i] - 1));
+    assert.equal(result.blocked.length, 3 - indices.length);
+    for (const candidate of result.blocked) {
+      assert.deepEqual(candidate.missing, [candidate.id === 'orb-infusion' ? 'OrbOfStormsPlayer' : 'LightningConduitPlayer']);
+      assert.equal(candidate.artifact, undefined);
+      assert.equal(candidate.measurements, undefined);
+    }
+    if (!indices.includes(2)) assert.equal(result.comparison.arcPreparedAverageHitDelta, null);
+  }
+});
+
+test('partial wire refuses invalid selection and reimport outside the selection', () => {
+  const bytes = fields => Buffer.from(JSON.stringify({ version: 1, plan: JSON.stringify(plan), ...fields }));
+  for (const indices of [[], [2], [3, 1], [1, 1], [1, 4], null, ['1']]) {
+    assert.throws(() => decodeBuildLabTrial(bytes({ trial: '1', indices })), /BUILD_LAB_WORKER_REQUEST/);
+  }
+  assert.throws(() => decodeBuildLabTrial(bytes({ trial: '2', indices: [1, 3], index: 2, xml: xml(1) })),
+    /BUILD_LAB_WORKER_REQUEST/);
+  assert.equal(decodeBuildLabTrial(bytes({ trial: '2', indices: [1, 3], index: 3, xml: xml(2) })).index, 3);
+});
+
 test('missing components, divergent evidence, and uncertain close never release an artifact', async () => {
   const runner = fixtureRunner('mismatch');
   const service = createBuildLabService(runner);
   const missing = await service.call(DESIGN, { ...args, available: ['ArcPlayer'] });
   assert.equal(missing.status, 'NEEDS_COMPONENTS');
+  assert.ok(missing.plan.candidates.every(candidate => candidate.missing.includes('lapis-int')));
+  assert.deepEqual(missing.plan.components['lapis-int'], { slot: 'Amulet', base: 'Lapis Amulet',
+    implicit: '+15 to Intelligence', rarity: 'Magic', itemLevel: 44, explicit: '+24 to Intelligence' });
   assert.equal(runner.seen.length, 0);
   await assert.rejects(service.call(DESIGN, args), /BUILD_LAB_REIMPORT_MISMATCH/);
   assert.equal(runner.seen.length, 2);
@@ -90,6 +137,9 @@ test('missing components, divergent evidence, and uncertain close never release 
   await assert.rejects(isolated.call(DESIGN, args), /INSPECT_CLOSE_UNCONFIRMED/);
   await assert.rejects(isolated.call(DESIGN, args), /BUILD_LAB_QUARANTINED/);
   assert.equal(uncertain.seen.length, 2);
+  const baseArgs = { ...args, available: plan.candidates[0].required };
+  await assert.rejects(createBuildLabService(fixtureRunner('engine-failed')).call(DESIGN, baseArgs), /INSPECT_ENGINE_FAILED/);
+  await assert.rejects(createBuildLabService(fixtureRunner('extra-file')).call(DESIGN, baseArgs), /BUILD_LAB_CAPTURE_INVALID/);
   const lookup = await isolated.call(LOOKUP, { profileId, query: 'shock' });
   assert.ok(lookup.entries.some(row => row.relation === 'applies'));
   assert.equal(uncertain.seen.length, 2);

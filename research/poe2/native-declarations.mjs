@@ -242,11 +242,11 @@ export function readNativeIdentityRecord(stdout,kind='actual'){
  return {inventory:wire[0],groups:wire[1],setCatalog:{specCount:catalog[0],skillSetIds:catalog[1],itemSetIds:catalog[2]},attributeChoices:attributes,
   ...(treeJewels.length?{treeJewels}:{})};
 }
-export function verifyNativeDeclarations(expected,observation,structure,native,sourceSha256){
- const treeJewels=checkedJewelRows(native.treeJewels??[]);
+export function verifyNativeTreeJewels(expected,structure,rows,sourceSha256){
+ const treeJewels=checkedJewelRows(rows??[]);
  const declaredJewels=expected.treeJewels??[];
  if(!isDeepStrictEqual(treeJewels.map(r=>r.slice(0,2)),declaredJewels)||
-  treeJewels.some(([n,i])=>!native.inventory.includes(i)||!structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Socket'&&x.mode===0&&!x.free&&!x.granted)))mismatch('TREE');
+  treeJewels.some(([n,i])=>!expected.inventory.includes(i)||!structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Socket'&&x.mode===0&&!x.free&&!x.granted)))mismatch('TREE');
  const fixedGemling=sourceSha256===GEMLING.xmlSha256;
  for(const row of treeJewels){
   if(row[4]!=='TIME_LOST_EMERALD_VERY_LARGE')continue;
@@ -257,6 +257,10 @@ export function verifyNativeDeclarations(expected,observation,structure,native,s
   if(row[5].some(n=>!structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Notable'&&
    x.mode===(fixedModes?fixedModes.find(([id])=>id===n)?.[1]:0)&&!x.free&&!x.granted)))mismatch('TREE');
  }
+ return treeJewels;
+}
+export function verifyNativeDeclarations(expected,observation,structure,native,sourceSha256){
+ const treeJewels=verifyNativeTreeJewels(expected,structure,native.treeJewels,sourceSha256);
  const c=observation?.context;
  const value=k=>c?.[k]?.status==='OBSERVED'?c[k].value:null;
  if(value('mainGroup')!==expected.mainGroup||value('itemSet')!==expected.itemSet||
