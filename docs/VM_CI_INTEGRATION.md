@@ -66,11 +66,11 @@ The existing shared VM CI directories have administrative ACLs. An ordinary non-
 
 ## Runtime transition contract
 
-The owner-reported installed PoB runtime is 4f3fee64038a18ae1f547dbd634059fcf86432e5. The installed launcher's CRLF SHA256 is C0889DD43C8EE880A6FF4AE87C1CCBB348FF4BB591561BFC29CFD53931469AAC; verify the actual bytes against the installed manifest before acting. The fixed common release was accepted with those launcher bytes.
+The transition used prior runtime `4f3fee64038a18ae1f547dbd634059fcf86432e5` and installed `23b34287403a1e7ad09511b68e59805d2058f533`. The launcher's installed CRLF SHA-256 is `C0889DD43C8EE880A6FF4AE87C1CCBB348FF4BB591561BFC29CFD53931469AAC`, as required by the existing release manifest.
 
 The ordinary Update route cannot install the full current research tree: previously accumulated startup, guest and Windows-control changes cross its protected-path boundary. An isolated topic branch also fails that updater's exact published research-tip requirement. Neither copying a new launcher nor repurposing the diagnostics migration is a valid remedy.
 
-Complete a separately reviewed PoB runtime transition using the existing managed Stop/Start, confirmed idle/admission, exact accepted target, private-state invariance, durable receipt and known-safe rollback. Retain the installed launcher byte-for-byte, the existing PoE1 profile and current shared installation. Prepare and verify the candidate before stopping the working gateway. The runtime migration package is not implemented or executed by this Check/Enroll helper.
+For a future runtime change, review an exact target and use the existing managed Stop/Start after confirming both PoB queues are idle. Verify the closed admission gate, launcher, private state and runtime before checkout. Retain the private migration journal and use its original ID with the reviewed local migration helper for rollback. Keep the checked connector source and previous runtime object available. The rollback operation rechecks the PoB queue, pinned launcher and exact configuration hash before moving the enrollment and restoring the previous runtime.
 
 ## Acceptance record
 
@@ -83,7 +83,7 @@ Implementation revision: [72be4df8a620516288f7b5790e2ffc34a045f16e](https://gith
 | New VM CI focused cases included above | 37 cases: reader 12, synchronization 10, service/startup/RPC 7, enrollment 8 |
 | Independent source review | PASS within source scope after correcting lifecycle/CAS serialization, replacement graphs/root identity, optional SQLite loading, enrollment timeout publication and UTF-8 handling |
 | git diff --check | PASS |
-| Current installed gateway observation | gateway_ready, PoE1 import/simulation enabled; old LOCAL_FIXED_CI_ONLY queue idle. This is not candidate activation or shared queue idle. |
+| Gateway before this transition | `gateway_ready`, PoE1 import/simulation enabled, legacy `LOCAL_FIXED_CI_ONLY` queue idle |
 
 The [complete local UNIT log](evidence/VM_CI_UNIT_72be4df.txt) has SHA256 ee190ecd605dd66c5ef2bb019262ebe9ec6dfee7826bb8ddbaae9ff9d52a7961. It is platform-specific source evidence; it does not replace Windows, real engine/VM or LIVE acceptance.
 
@@ -101,10 +101,31 @@ On 10 December 2026, the existing controller ran [c83a5c4313d399e2ce64e8a77bbb3c
 | R1 | Ubuntu | `5d01533c-612b-4d34-93c1-7e5e0d7e2aa6` |
 | Fixed Windows | Windows | `da7bcb9b-b5cf-4922-8571-10070f3981f8` |
 
-Windows host UNIT on that source revision recorded 454 passed and 40 skipped out of 494. The separately published, independently reviewed hosted-runtime projection [23b34287403a1e7ad09511b68e59805d2058f533](https://github.com/telldrasilo/PoB-Lab/commit/23b34287403a1e7ad09511b68e59805d2058f533) changes 11 paths from the prior installed revision `4f3fee64038a18ae1f547dbd634059fcf86432e5`. Its exact Windows runtime UNIT recorded 235 passed and 5 skipped out of 240. The projection retains the pinned PoE1 calculation path and the launcher contract; the broad research tree continues to serve as the source of VM jobs.
+Windows host UNIT on that source revision recorded 454 passed and 40 skipped out of 494. The separately published, independently reviewed Windows-host runtime projection [23b34287403a1e7ad09511b68e59805d2058f533](https://github.com/telldrasilo/PoB-Lab/commit/23b34287403a1e7ad09511b68e59805d2058f533) changes 11 paths from the prior installed revision `4f3fee64038a18ae1f547dbd634059fcf86432e5`. Its exact Windows runtime UNIT including research tests recorded 328 passed and 10 skipped out of 338, with zero failures. The projection retains the pinned PoE1 calculation path and the launcher contract; the broad research tree continues to serve as the source of VM jobs.
 
 The elevated PowerShell 5.1 transition enacted a checked enrollment, exact checkout and existing managed Stop/Start. The host recorded the launcher SHA-256 `C0889DD43C8EE880A6FF4AE87C1CCBB348FF4BB591561BFC29CFD53931469AAC`, unchanged file hashes and ACLs, unchanged engine pins, and the stopped legacy database invariance. The rehearsal restored the old revision and legacy status before reinstalling the accepted projection. The migration helper, its prepare record, checkout record and final status remain in private PoB state.
 
 The installed MCP returned `backend=vm-ci` and all four records above with `VERIFIED_CONTRACT`. The old queue history was still available as `legacy-history`. An explicit legacy submission was refused with `VM_CI_AUTOMATIC_SOURCE_WATCH`. A live call to the existing plugin returned `MEASURED_READ_ONLY` on the pinned public PoE1 fixture, with input unchanged, no save, Life `6728` and TotalDPS `211560.47733333`.
 
-The unattended check uses a subsequent legitimate `research/poe2-engine` publication. The existing gateway advances only the watched ref, and the existing watcher creates one change attempt. Freeze the published branch until all tasks finish. The install and the first four native receipts establish the baseline for that check.
+### Routine use
+
+1. With the managed PoB gateway running, publish a fast-forward update to `research/poe2-engine` and keep that published tip fixed until the attempt finishes.
+2. In PoB MCP, call `get_ci_status` and confirm `backend=vm-ci`, `registration.observed_revision` and the attempt ID. `WAITING_FOR_CI` defers source changes while PoB has pending or unresolved work. Use the existing VM CI menu for host, VM and queue diagnostics.
+3. Call `get_ci_result` with the attempt ID in `job_id`. Check the revision and all four task states. An unverified result needs reconciliation before repeating work. Manual reruns and cancellation use the VM CI menu.
+
+### Unattended acceptance on both VMs
+
+The subsequent GitHub publication [2b0759c2d912251cd1a4f007cf007922b75f8980](https://github.com/telldrasilo/PoB-Lab/commit/2b0759c2d912251cd1a4f007cf007922b75f8980) advanced only the registered research ref. The installed MCP reported `source_sync=UPDATED` at 2026-12-10T15:57:41Z. The detached source HEAD stayed `d0ec10d6f7e687fd30a382e21c1382f73097db46` with a clean worktree. The shared controller created `c4228f4d-a562-4378-84a2-2b58d8d113d1` as one `CHANGE` attempt. Linux Campaign and fixed Windows overlapped.
+
+`get_ci_result` returned the exact published SHA and four `VERIFIED_CONTRACT` receipts with `VERIFIED_STAGES` and confirmed termination.
+
+| Task | Executor | Receipt | Result |
+| --- | --- | --- | --- |
+| Campaign | Ubuntu | `ee6f01a8-8e2b-4e40-bc3a-d9643215bfc1` | PASS |
+| Endgame | Ubuntu | `bfb4c0ec-703c-4bca-b0f5-a981e482fe91` | PASS |
+| R1 | Ubuntu | `10036cea-6933-44d3-a8fd-a005881b24cf` | PASS |
+| Fixed Windows | Windows | `ae36d93a-f13c-4b91-91cf-d06a5fe02521` | PASS |
+
+After completion the gateway reported `UP_TO_DATE`, zero pending tasks and matching remote, local and observed SHAs. The history still contained exactly one attempt for that SHA after the next synchronization tick.
+
+The installed gateway and its published source are separate revisions. The migration and unattended check used the existing launcher, guest profiles and shared release. The PoE1 live smoke through the existing PoB MCP passed. The fixed Windows recipe retains the qualification limits above.
