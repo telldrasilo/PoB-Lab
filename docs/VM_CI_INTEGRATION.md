@@ -74,7 +74,18 @@ Complete a separately reviewed PoB runtime transition using the existing managed
 
 ## Acceptance record
 
-Local implementation evidence and its exact revision are recorded below after the candidate is frozen. This section is the single integration evidence record; DEVELOPMENT_STATE links here.
+Implementation revision: [72be4df8a620516288f7b5790e2ffc34a045f16e](https://github.com/telldrasilo/PoB-Lab/commit/72be4df8a620516288f7b5790e2ffc34a045f16e). The exact committed tree was checked on Linux with Node v24.22.3. A subsequent evidence-only commit adds this record and the saved log without changing executable files, tests, fixtures or workflow. This section is the single integration evidence record; DEVELOPMENT_STATE links here.
+
+| Check | Actual result |
+| --- | --- |
+| node scripts/check-source.mjs | PASS on implementation revision |
+| node --test tests/*.test.mjs research/poe2/*.test.mjs | 493/493 PASS; fail 0, cancelled 0, skipped 0, todo 0; exit 0 |
+| New VM CI focused cases included above | 37 cases: reader 12, synchronization 10, service/startup/RPC 7, enrollment 8 |
+| Independent source review | PASS within source scope after correcting lifecycle/CAS serialization, replacement graphs/root identity, optional SQLite loading, enrollment timeout publication and UTF-8 handling |
+| git diff --check | PASS |
+| Current installed gateway observation | gateway_ready, PoE1 import/simulation enabled; old LOCAL_FIXED_CI_ONLY queue idle. This is not candidate activation or shared queue idle. |
+
+The [complete local UNIT log](evidence/VM_CI_UNIT_72be4df.txt) has SHA256 ee190ecd605dd66c5ef2bb019262ebe9ec6dfee7826bb8ddbaae9ff9d52a7961. It is platform-specific source evidence; it does not replace Windows, real engine/VM or LIVE acceptance.
 
 The [local interoperability receipt](evidence/VM_CI_INTEROP_2026-12-10.json) records the unchanged dependency at dc452951fed6dbafba3076bfc4fec1500dc0910a, imported candidate file hashes and actual observations. Its marker is POB_VM_CI_INTEROP_SYNTHETIC_PASS: one disposable PoB registration, two real controller workflow attempts, eight tasks and eight explicitly synthetic receipt submissions. It exercised actual connect/observe/next/step, source snapshotting, blocked advancement while pending, reference CAS, receipt projection and no duplicate attempt on an unchanged tip. Guest dispatches and network fetches were both zero. This is Linux interoperability UNIT, not evidence that Windows or a VM ran these receipts.
 
@@ -82,8 +93,8 @@ Current native boundary:
 
 | Criterion | State |
 | --- | --- |
-| PoB-only source implementation and negative contracts | Candidate; local verification recorded below |
-| Actual existing-controller interoperability with disposable Git/SQLite and synthetic receipts | Local only; no native guest execution |
+| PoB-only source implementation and negative contracts | PASS for the local candidate scope above |
+| Actual existing-controller interoperability with disposable Git/SQLite and synthetic receipts | PASS for local interoperability only; no native guest execution |
 | Windows PowerShell 5.1 Check, ACL, enrollment and lifecycle | NOT_RUN in this Linux session |
 | Reviewed runtime migration retaining the pinned launcher | NOT_RUN |
 | Published research SHA → installed source sync → four actual VM jobs | NOT_RUN for this candidate |
