@@ -10,6 +10,7 @@ import {protectedReadFlags,sameFileSnapshot,sameFileIdentity} from '../../src/fi
 import {decodeRpcBody} from '../../src/guards.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
 import {decodeWorkerRequest,MAX_WORKER_REPLY} from './readonly-worker.mjs';
+import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
 const LIMIT=768*1024*1024, FILE_LIMIT=64*1024*1024, ENTRIES=8192;
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const fail=()=>{throw Error('POB2_SNAPSHOT_INVALID');};
@@ -148,7 +149,10 @@ const copySnapshot=async(artifact,work)=>{
  // the original and all inventoried content/executable bits stay unchanged.
  await chmod(work,0o700);
 };
-export async function createReadonlySnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expectedDigest,execute,stageSnapshot=copySnapshot}={}){
+export const createReadonlySnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,false);
+export const createBuildLabSnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,true);
+
+async function createSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expectedDigest,execute,stageSnapshot=copySnapshot}={},buildLab){
  if(typeof execute!=='function'||typeof stageSnapshot!=='function'||typeof expectedDigest!=='string'||!digestPattern.test(expectedDigest))fail();
  const artifact=await canonicalDir(artifactRoot),scratch=await canonicalDir(scratchRoot);
  if(isInside(artifact,scratch))fail();
@@ -161,9 +165,8 @@ export async function createReadonlySnapshotSupervisor({artifactRoot,scratchRoot
  let busy=false,quarantined=false;
  return async bytes=>{
   if(quarantined||busy)throw uncertain();
-  const request=decodeWorkerRequest(bytes);
-  const prepared=decodeNativeDeclarations(request.input,request.format);
-  const inputBytes=Buffer.from(prepared.xml,'utf8');
+  const request=buildLab?decodeBuildLabTrial(bytes):decodeWorkerRequest(bytes);
+  const inputBytes=buildLab?null:Buffer.from(decodeNativeDeclarations(request.input,request.format).xml,'utf8');
   const requestBytes=Buffer.from(bytes);
   busy=true;let dir,release,started=false,phase='ADMISSION';
   try{
@@ -178,12 +181,19 @@ export async function createReadonlySnapshotSupervisor({artifactRoot,scratchRoot
    const reply=await execute(work,requestBytes);
    phase='REPLY';
    if(!Buffer.isBuffer(reply)||reply.length<1||reply.length>MAX_WORKER_REPLY)throw uncertain();
-   let envelope;
-   try{envelope=decodeRpcBody(reply);}catch{throw uncertain();}
-   if(envelope?.version!==1||envelope.game!=='poe2'||!['OK','ERROR'].includes(envelope.status)||
-      envelope.error==='POB2_ENGINE_QUARANTINED')throw uncertain();
+   let inspectSucceeded=false;
+   if(buildLab){
+    try{parseBuildLabWorkerReply(new TextDecoder('utf-8',{fatal:true}).decode(reply),request.trial);}
+    catch{throw uncertain();}
+   }else{
+    let envelope;
+    try{envelope=decodeRpcBody(reply);}catch{throw uncertain();}
+    if(envelope?.version!==1||envelope.game!=='poe2'||!['OK','ERROR'].includes(envelope.status)||
+       envelope.error==='POB2_ENGINE_QUARANTINED')throw uncertain();
+    inspectSucceeded=envelope.status==='OK';
+   }
    phase='INVARIANCE';await verifyTracked(work,manifest);
-   if(envelope.status==='OK'){
+   if(inspectSucceeded){
     phase='INPUT';
     const observed=await fileRecord(join(work,'inspect','src','pob2-inspect.xml'),inputBytes.length);
     if(observed.size!==inputBytes.length||observed.sha256!==sha(inputBytes))fail();

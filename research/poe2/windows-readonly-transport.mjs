@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {decodeWorkerRequest,createReadonlyWorkerClient,MAX_WORKER_REPLY} from './readonly-worker.mjs';
 import {encodeReadonlyInspection} from './ssh-readonly-protocol.mjs';
 import {decodeRpcBody} from '../../src/guards.mjs';
+import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const fields=['vmId','mac','hostKeyAlias','projectRevision','codeDigest','runtimeDigest'];
@@ -93,8 +94,11 @@ function runBounded(spawnProcess,executable,args,{env,input=null,timeoutMs,limit
  });
 }
 
-export function createWindowsReadonlyTransport({config,platform=process.platform,env=process.env,
- project=root,spawnProcess=spawn,exists=existsSync}={}){
+export const createWindowsReadonlyTransport=options=>createTransport(options,false);
+export const createWindowsBuildLabTransport=options=>createTransport(options,true);
+
+function createTransport({config,platform=process.platform,env=process.env,
+ project=root,spawnProcess=spawn,exists=existsSync}={},buildLab){
  if(platform!=='win32')throw Error('POB2_WINDOWS_HOST_REQUIRED');
  const accepted=validate(config),childEnv=systemEnvironment(env);
  const {SystemRoot,USERPROFILE}=childEnv;
@@ -110,7 +114,8 @@ export function createWindowsReadonlyTransport({config,platform=process.platform
   join(SystemRoot,'System32','OpenSSH')].join(';');
  childEnv.PSModulePath=[...(childEnv.ProgramFiles?[join(childEnv.ProgramFiles,'WindowsPowerShell','Modules')]:[]),
   join(psHome,'Modules')].join(';');
- const expected=Buffer.from('POB2_READONLY_CONFIG_V1 '+accepted.projectRevision+' '+accepted.codeDigest+' '+accepted.runtimeDigest+'\n');
+ const prefix=buildLab?'POB2_BUILD_LAB_CONFIG_V1 ':'POB2_READONLY_CONFIG_V1 ';
+ const expected=Buffer.from(prefix+accepted.projectRevision+' '+accepted.codeDigest+' '+accepted.runtimeDigest+'\n');
  const identity=Object.freeze({projectRevision:accepted.projectRevision,codeDigest:accepted.codeDigest,runtimeDigest:accepted.runtimeDigest});
  let busy=false,quarantined=false,state='NOT_PROBED',diagnostic=null,phase=null;
  const run=(exe,args,options)=>runBounded(spawnProcess,exe,args,{env:childEnv,...options});
@@ -128,16 +133,23 @@ export function createWindowsReadonlyTransport({config,platform=process.platform
    '-o','ServerAliveInterval=15','-o','ServerAliveCountMax=2','-o','UserKnownHostsFile=~/.ssh/known_hosts',
    '-i',key,'pobreadonly@'+ip];
   phase='PROBE';
-  const probe=await run(ssh,[...sshArgs,'probe-v1'],{timeoutMs:15000,limit:16384});
+  const probe=await run(ssh,[...sshArgs,buildLab?'probe-build-lab-v1':'probe-v1'],{timeoutMs:15000,limit:16384});
   if(probe.stderr.length||!probe.stdout.equals(expected))throw failure('CONFIG_IDENTITY_MISMATCH');
   return sshArgs;
  };
  const exchange=async bytes=>{
   // Decode and copy before any asynchronous work. Request paths/commands are
   // not part of the existing worker contract and never reach native argv.
-  decodeWorkerRequest(bytes);const request=encodeReadonlyInspection(accepted,bytes);
-  if(quarantined)return errorReply('POB2_ENGINE_QUARANTINED');
-  if(busy)return errorReply('POB2_ENGINE_BUSY');
+  const decoded=(buildLab?decodeBuildLabTrial:decodeWorkerRequest)(bytes);
+  const request=encodeReadonlyInspection(accepted,bytes);
+  if(quarantined){
+   if(buildLab)throw Error('POB2_ENGINE_QUARANTINED');
+   return errorReply('POB2_ENGINE_QUARANTINED');
+  }
+  if(busy){
+   if(buildLab)throw Error('POB2_ENGINE_BUSY');
+   return errorReply('POB2_ENGINE_BUSY');
+  }
   busy=true;let dispatched=false;
   try{
    // A prior standalone probe is evidence only. Every inspection resolves
@@ -149,8 +161,13 @@ export function createWindowsReadonlyTransport({config,platform=process.platform
    dispatched=true;state='RUNNING';phase='INSPECT';
    // The guest forced entry is bounded to 180s; leave transport/termination
    // margin while keeping an absolute host deadline and no automatic retry.
-   const reply=await run(ssh,[...sshArgs,'inspect-v1'],{input:request,timeoutMs:240000,limit:MAX_WORKER_REPLY});
+   const reply=await run(ssh,[...sshArgs,buildLab?'build-lab-v1':'inspect-v1'],{input:request,timeoutMs:240000,limit:MAX_WORKER_REPLY});
    if(reply.stderr.length||!reply.stdout.length)throw failure('REPLY_UNVERIFIED');
+   if(buildLab){
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(reply.stdout);
+    parseBuildLabWorkerReply(text,decoded.trial);
+    state='IDLE';return text;
+   }
    const envelope=replyEnvelope(reply.stdout);
    if(envelope.status==='ERROR'&&envelope.error==='POB2_ENGINE_QUARANTINED'){
     quarantined=true;state='QUARANTINED';diagnostic='GUEST_QUARANTINED';return reply.stdout;
@@ -161,7 +178,9 @@ export function createWindowsReadonlyTransport({config,platform=process.platform
    if(dispatched){quarantined=true;state='QUARANTINED';throw uncertain();}
    // Resolver/probe never runs a calculation. A known pre-dispatch failure
    // is an ordinary worker error, so the existing client remains reusable.
-   state='UNAVAILABLE';return errorReply('POB2_IMPORT_FAILED');
+   state='UNAVAILABLE';
+   if(buildLab)throw Error('BUILD_LAB_EXECUTOR_UNAVAILABLE');
+   return errorReply('POB2_IMPORT_FAILED');
   }finally{busy=false;}
  };
  // Operator-local configuration check; not an MCP operation or native PASS.

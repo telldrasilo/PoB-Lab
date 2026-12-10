@@ -10,9 +10,11 @@ import {decodeRpcBody} from '../../src/guards.mjs';
 import {decodeWorkerRequest,MAX_WORKER_REPLY} from './readonly-worker.mjs';
 import {decodeReadonlyInspection,MAX_READONLY_INSPECTION} from './ssh-readonly-protocol.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
-import {createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
+import {createLinuxBuildLabRuntime,createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
+import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
 
 const CONFIG='/etc/pob-lab-poe2/runtime.json';
+const BUILD_LAB_CONFIG='/etc/pob-lab-poe2/build-lab-runtime.json';
 const INSTALL='/opt/pob-lab-poe2';
 const STATE='/var/lib/pob-lab-poe2';
 const configError=()=>Error('POB2_GUEST_CONFIG_INVALID');
@@ -99,14 +101,35 @@ export async function invokeReadonlyGuest({command,manifest,input,createRuntime=
  }
 }
 
+export async function invokeBuildLabGuest({command,manifest,input,createRuntime=createLinuxBuildLabRuntime}={}){
+ if(!['probe-build-lab-v1','build-lab-v1'].includes(command))throw Error('POB2_GUEST_COMMAND_INVALID');
+ const accepted=validateGuestManifest(manifest);
+ if(command==='probe-build-lab-v1')
+  return Buffer.from(`POB2_BUILD_LAB_CONFIG_V1 ${accepted.projectRevision} ${accepted.codeDigest} ${accepted.runtimeDigest}\n`);
+ const body=decodeReadonlyInspection(input,accepted);
+ const request=decodeBuildLabTrial(body);
+ const run=await createRuntime({
+  codeRoot:INSTALL+'/releases/'+accepted.projectRevision,
+  artifactRoot:INSTALL+'/artifacts/'+accepted.runtimeDigest,
+  scratchRoot:STATE+'/build-lab/scratch',stateRoot:STATE+'/build-lab/state',
+  expectedCodeDigest:accepted.codeDigest,expectedDigest:accepted.runtimeDigest
+ });
+ const reply=await run(body);
+ parseBuildLabWorkerReply(reply,request.trial);
+ return Buffer.from(reply);
+}
+
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  try{
   const [command,...extra]=process.argv.slice(2);
   if(process.platform!=='linux'||process.getuid()===0||userInfo().username!=='pobreadonly'||
-     extra.length||!['probe-v1','inspect-v1'].includes(command))throw Error('POB2_GUEST_COMMAND_INVALID');
-  const manifest=await readTrustedGuestManifest(CONFIG);
-  const input=command==='inspect-v1'?await readGuestRequest(process.stdin):undefined;
-  const reply=await invokeReadonlyGuest({command,manifest,input});
+     extra.length||!['probe-v1','inspect-v1','probe-build-lab-v1','build-lab-v1'].includes(command))
+    throw Error('POB2_GUEST_COMMAND_INVALID');
+  const buildLab=['probe-build-lab-v1','build-lab-v1'].includes(command);
+  const manifest=await readTrustedGuestManifest(buildLab?BUILD_LAB_CONFIG:CONFIG);
+  const input=['inspect-v1','build-lab-v1'].includes(command)?await readGuestRequest(process.stdin):undefined;
+  const invoke=buildLab?invokeBuildLabGuest:invokeReadonlyGuest;
+  const reply=await invoke({command,manifest,input});
   await new Promise((ok,bad)=>process.stdout.write(reply,e=>e?bad(e):ok()));
  }catch{process.stderr.write('POB2_READONLY_FAILED\n');process.exitCode=1;}
 }

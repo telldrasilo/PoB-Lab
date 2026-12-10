@@ -6,7 +6,7 @@
 set -euo pipefail
 umask 077
 case ${SSH_ORIGINAL_COMMAND:-} in
-  probe-v1|inspect-v1) pob_readonly_command=$SSH_ORIGINAL_COMMAND ;;
+  probe-v1|inspect-v1|probe-build-lab-v1|build-lab-v1) pob_readonly_command=$SSH_ORIGINAL_COMMAND ;;
   *) exit 64 ;;
 esac
 [[ $(/usr/bin/id -un) == pobreadonly && $(/usr/bin/id -u) != 0 ]] || exit 77

@@ -238,12 +238,11 @@ local function readback(plan, candidate, observation, structure, operations)
   }
 end
 
-function M.run(scriptDir, trial, read, write)
+local function context(scriptDir, input)
   local json = require("dkjson")
   local operations = dofile(scriptDir .. "r2-operations.lua")
   local observation = dofile(scriptDir .. "observe-build.lua")
   local structure = dofile(scriptDir .. "observe-structure.lua")
-  local input = read("build-lab-plan.json")
   local plan, _, err = json.decode(input)
   local pin = profilePins[launch.versionNumber]
   assert(not err and pin and plan.profile.engineSha == pin and plan.profile.engineVersion == launch.versionNumber
@@ -254,6 +253,18 @@ function M.run(scriptDir, trial, read, write)
   for family, count in pairs(inventory) do
     assert(plan.inventory[family] == count, "BUILD_LAB_INVENTORY_DRIFT_" .. family)
   end
+  return json, plan, operations, observation, structure
+end
+
+function M.inspectCandidate(scriptDir, input, index, bytes)
+  local _, plan, operations, observation, structure = context(scriptDir, input)
+  local candidate = assert(plan.candidates[index], "BUILD_LAB_CANDIDATE_INDEX")
+  loadBuildFromXML(bytes, "build-lab-independent")
+  return readback(plan, candidate, observation, structure, operations)
+end
+
+function M.run(scriptDir, trial, read, write)
+  local json, plan, operations, observation, structure = context(scriptDir, read("build-lab-plan.json"))
   local results = {}
   if trial == "1" then
     build.spec:SelectClass(assert(build.spec.tree.classNameMap[plan.className], "BUILD_LAB_CLASS"))

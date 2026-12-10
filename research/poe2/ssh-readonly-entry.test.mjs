@@ -5,7 +5,8 @@ import {PassThrough} from 'node:stream';
 import {mkdtemp,writeFile,readFile,rm,chmod,link,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {validateGuestManifest,readTrustedGuestManifest,readGuestRequest,invokeReadonlyGuest} from './ssh-readonly-entry.mjs';
+import {validateGuestManifest,readTrustedGuestManifest,readGuestRequest,invokeBuildLabGuest,invokeReadonlyGuest} from './ssh-readonly-entry.mjs';
+import {CURRENT_SOURCE_PROFILE,fixedCampaignPlan} from './build-lab-plan.mjs';
 import {encodeWorkerRequest,MAX_WORKER_REQUEST} from './readonly-worker.mjs';
 import {encodeReadonlyInspection,decodeReadonlyInspection,READONLY_INSPECTION_HEADER_BYTES,
  MAX_READONLY_INSPECTION} from './ssh-readonly-protocol.mjs';
@@ -13,6 +14,32 @@ const manifest={version:1,projectRevision:'a'.repeat(40),codeDigest:'b'.repeat(6
 const source=await readFile(new URL('./fixtures/public/oracle25.pob.txt',import.meta.url),'utf8');
 const body=encodeWorkerRequest(source,'code');
 const input=encodeReadonlyInspection(manifest,body);
+test('Build Lab forced commands bind a separate manifest and the canonical neutral plan',async()=>{
+ const plan=JSON.stringify(fixedCampaignPlan(CURRENT_SOURCE_PROFILE.id));
+ const request=Buffer.from(JSON.stringify({version:1,trial:'1',plan}));
+ const input=encodeReadonlyInspection(manifest,request);
+ const reply='POB2_BUILD_LAB_WIRE_V1\t{"version":1,"trial":"1","files":{}}\n';
+ let calls=0;
+ const createRuntime=async config=>{
+  calls++;
+  assert.equal(config.scratchRoot,'/var/lib/pob-lab-poe2/build-lab/scratch');
+  assert.equal(config.stateRoot,'/var/lib/pob-lab-poe2/build-lab/state');
+  assert.equal(config.expectedDigest,manifest.runtimeDigest);
+  return async bytes=>{assert.deepEqual(bytes,request);return reply;};
+ };
+ const probe=await invokeBuildLabGuest({command:'probe-build-lab-v1',manifest,createRuntime});
+ assert.match(probe.toString(),/^POB2_BUILD_LAB_CONFIG_V1 /);
+ await assert.rejects(invokeBuildLabGuest({command:'inspect-v1',manifest,input,createRuntime}),/COMMAND_INVALID/);
+ await assert.rejects(invokeReadonlyGuest({command:'build-lab-v1',manifest,input,createRuntime}),/COMMAND_INVALID/);
+ await assert.rejects(invokeBuildLabGuest({command:'build-lab-v1',manifest:{...manifest,runtimeDigest:'d'.repeat(64)},input,createRuntime}),/IDENTITY_MISMATCH/);
+ for(const bad of [Buffer.from('{}'),Buffer.from(JSON.stringify({version:1,trial:'1',plan:plan.replace('"level":52','"level":99')}))]){
+  await assert.rejects(invokeBuildLabGuest({command:'build-lab-v1',manifest,
+   input:encodeReadonlyInspection(manifest,bad),createRuntime}),/BUILD_LAB_WORKER_REQUEST/);
+ }
+ assert.equal(calls,0);
+ assert.equal((await invokeBuildLabGuest({command:'build-lab-v1',manifest,input,createRuntime})).toString(),reply);
+ assert.equal(calls,1);
+});
 test('guest command and protected configuration identity cannot select arbitrary paths or programs',async()=>{
  assert.deepEqual(validateGuestManifest(manifest),manifest);
  for(const changed of [{...manifest,version:2},{...manifest,path:'/tmp/other'},{...manifest,projectRevision:'main'},

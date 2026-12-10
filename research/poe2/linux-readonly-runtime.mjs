@@ -5,16 +5,19 @@
 import {relative,isAbsolute,sep,join} from 'node:path';
 import {realpath,open,lstat} from 'node:fs/promises';
 import {constants} from 'node:fs';
-import {createReadonlySnapshotSupervisor} from './readonly-snapshot-supervisor.mjs';
+import {createBuildLabSnapshotSupervisor,createReadonlySnapshotSupervisor} from './readonly-snapshot-supervisor.mjs';
 import {createReadonlyCodeGuard} from './readonly-code-release.mjs';
-import {createLinuxSandboxExecutor} from './linux-sandbox-executor.mjs';
+import {createLinuxBuildLabSandboxExecutor,createLinuxSandboxExecutor} from './linux-sandbox-executor.mjs';
 import {verifyLinuxSystemTool} from './linux-system-tools.mjs';
 import {decodeWorkerRequest} from './readonly-worker.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
 
 const inside=(root,p)=>{const r=relative(root,p);return !r||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));};
-export async function createLinuxReadonlyRuntime({artifactRoot,scratchRoot,stateRoot,expectedDigest,
- codeRoot,expectedCodeDigest,stageSnapshot,outerUid}={}){
+export const createLinuxReadonlyRuntime=configuration=>composeLinuxRuntime(configuration,false);
+export const createLinuxBuildLabRuntime=configuration=>composeLinuxRuntime(configuration,true);
+
+async function composeLinuxRuntime({artifactRoot,scratchRoot,stateRoot,expectedDigest,
+ codeRoot,expectedCodeDigest,stageSnapshot,outerUid}={},buildLab){
  if(process.platform!=='linux'||typeof stateRoot!=='string'||typeof codeRoot!=='string')
   throw Error('POB2_SANDBOX_CONFIG_INVALID');
  // No private durable state or mutable request tree may be exposed through
@@ -31,8 +34,12 @@ export async function createLinuxReadonlyRuntime({artifactRoot,scratchRoot,state
  let hasUnshare=false;
  try{await lstat('/usr/bin/unshare');hasUnshare=true;}catch(e){if(e.code!=='ENOENT')throw e;}
  if(hasUnshare)await verifyLinuxSystemTool('/usr/bin/unshare');
- const guarded=await createReadonlyCodeGuard({codeRoot,expectedCodeDigest,
-  execute:await createLinuxSandboxExecutor({codeRoot,outerUid})});
+ const createExecutor=buildLab?createLinuxBuildLabSandboxExecutor:createLinuxSandboxExecutor;
+ const guarded=await createReadonlyCodeGuard({codeRoot,expectedCodeDigest,execute:await createExecutor({codeRoot,outerUid})});
+ if(buildLab){
+  const run=await createBuildLabSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expectedDigest,execute:guarded,stageSnapshot});
+  return async bytes=>new TextDecoder('utf-8',{fatal:true}).decode(await run(bytes));
+ }
  const execute=async(snapshot,bytes)=>{
   const request=decodeWorkerRequest(bytes),prepared=decodeNativeDeclarations(request.input,request.format);
   // One fixed new input in a verified fresh snapshot, before read-only

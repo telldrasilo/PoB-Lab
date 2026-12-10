@@ -63,9 +63,8 @@ Shock from another enemy. Neither enters the single-target starter list.
   It returns typed blueprint IDs, requirements, scope and experiment
   results only after a verified bounded executor completes. Unknown
   profiles and unsupported interactions return explicit refusals. Native
-  comparison uses per-scenario semantics. A candidate artifact may become
-  available by opaque ID after a fresh reimport and acceptance of the
-  private storage path. No public storage or caller-provided path.
+  comparison uses per-scenario semantics. The private authenticated response
+  can deliver PoB share codes and the SHA-256 of each verified XML.
 - Preserve all five build tool names and their schemas and keep PoE2
   inspection separate. Existing VM CI executes only declared tests.
   Chat tool registration, production executor qualification, matching
@@ -136,10 +135,38 @@ one connected Witch passive in every version.
 
 The local index counts loaded definitions for the supported data families
 and keeps an explicit gap for environment mechanics. Only eight definitions
-have effect semantics in this checkpoint. The counts represent data rows,
-not combinations or validated interactions. Profile attribution remains
+have effect semantics in this checkpoint. The counts describe data rows.
+Profile attribution remains
 explicit even when the two audited releases produce identical numbers.
 
-In the installed plugin, chat lookup, the PoE2 experiment executor and
-private artifact delivery still need an accepted route. The fixed CI
-recipes use only the existing test inputs. Matching GUI and LIVE are open.
+## Managed delivery candidate
+
+The ordinary authenticated gateway has an opt-in binding for the two
+PoE2 tools. Lookup has no engine dependency once the binding is installed.
+Design accepts the fixed current profile and an explicit availability
+list. It uses one capture process and three independently supervised
+reimports. Each worker request fits the existing 64 KiB bound. The
+private response contains the native share code only after the gateway
+checks the exact XML digest and the full readback for each candidate.
+The gateway withholds every code after partial failure or uncertain
+termination. The route persists no build and uses no owner XML.
+
+The Windows host uses the existing private transport's fixed addressing,
+strict SSH host key check and permission checks. An explicit
+`POBLAB_ENABLE_POE2_BUILD_LAB` opt-in and protected `poe2-build-lab.json`
+binding are required. The Linux guest has a separately admitted
+`build-lab-runtime.json` manifest with independently checked code/runtime
+digests, a separate durable admission root and two exact forced-command
+names. The namespace guardian and its completion proof apply to each
+native process. Existing read-only import and VM CI recipe bindings keep
+their current files and command names.
+
+The local authenticated MCP test on v0.24.0 returned the three codes only
+after four native processes completed, starting with a lookup without
+an input build. The test inflated every returned code and matched all
+three XML digests. This exercised the gateway, wire and worker. The
+Windows-to-guest connection, Linux namespace execution of the new
+operation, and controlled installation need matching acceptance. The
+host check found that the production PoE2 SSH identity and guest
+bindings are absent. The installed App-backed plugin points at the
+existing gateway. Its package does not hold MCP tool implementations.

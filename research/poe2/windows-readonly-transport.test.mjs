@@ -11,7 +11,8 @@ import {EventEmitter} from 'node:events';
 import {PassThrough} from 'node:stream';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {createWindowsReadonlyTransport,createWindowsReadonlyImport} from './windows-readonly-transport.mjs';
+import {createWindowsBuildLabTransport,createWindowsReadonlyTransport,createWindowsReadonlyImport} from './windows-readonly-transport.mjs';
+import {CURRENT_SOURCE_PROFILE,fixedCampaignPlan} from './build-lab-plan.mjs';
 import {encodeWorkerRequest} from './readonly-worker.mjs';
 import {encodeReadonlyInspection} from './ssh-readonly-protocol.mjs';
 
@@ -29,7 +30,8 @@ const output=text=>'process.stdout.write('+JSON.stringify(text)+');';
 const inspect=extra=>"let parts=[];process.stdin.on('data',c=>parts.push(c));process.stdin.on('end',()=>{"+
  "if(require('node:crypto').createHash('sha256').update(Buffer.concat(parts)).digest('hex')!=="+JSON.stringify(requestDigest)+")process.exit(23);"+
  (extra??output(reply))+"});";
-const kind=args=>args.at(-1)==='probe-v1'?'probe':args.at(-1)==='inspect-v1'?'inspect':'vm';
+const kind=args=>['probe-v1','probe-build-lab-v1'].includes(args.at(-1))?'probe':
+ ['inspect-v1','build-lab-v1'].includes(args.at(-1))?'inspect':'vm';
 function harness(overrides={}){
  const calls=[];
  const options={config:{...config},platform:'win32',env:{...env},project:process.cwd(),exists:()=>true,
@@ -41,6 +43,22 @@ function harness(overrides={}){
   }};
  return {options,calls,overrides};
 }
+
+test('Build Lab transport uses only the fixed commands and requires its distinct enrolled identity',async()=>{
+ const plan=JSON.stringify(fixedCampaignPlan(CURRENT_SOURCE_PROFILE.id));
+ const request=Buffer.from(JSON.stringify({version:1,trial:'1',plan}));
+ const digest=createHash('sha256').update(encodeReadonlyInspection(config,request)).digest('hex');
+ const reply='POB2_BUILD_LAB_WIRE_V1\t{"version":1,"trial":"1","files":{}}\n';
+ const adapter=harness({inspect:inspect(output(reply)).replace(requestDigest,digest)});
+ const transport=createWindowsBuildLabTransport(adapter.options);
+ await assert.rejects(transport(Buffer.from('{}')),/BUILD_LAB_WORKER_REQUEST/);
+ assert.equal(adapter.calls.length,0);
+ await assert.rejects(transport(request),/BUILD_LAB_EXECUTOR_UNAVAILABLE/);
+ assert.equal(adapter.calls.at(-1).args.at(-1),'probe-build-lab-v1');
+ adapter.overrides.probe=output(probe.replace('POB2_READONLY_CONFIG_V1','POB2_BUILD_LAB_CONFIG_V1'));
+ assert.equal(await transport(request),reply);
+ assert.equal(adapter.calls.at(-1).args.at(-1),'build-lab-v1');
+});
 
 test('transport is lazy and fixes Windows credentials, command and scrubbed environment',async()=>{
  const f=harness(),exchange=createWindowsReadonlyTransport(f.options);

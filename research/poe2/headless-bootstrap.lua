@@ -1,5 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Shared pinned startup; only in a trusted disposable offline engine source snapshot.
+local expectedVersion = ... or "0.23.1"
+assert(expectedVersion == "0.23.1" or expectedVersion == "0.24.0", "UNREVIEWED_VERSION")
 assert(not arg[1], "UNEXPECTED_ARGUMENT")
 assert(os.getenv("CI") == "true", "EXPECTED_HEADLESS_CI_MODE")
 for _, path in ipairs({"first.run", "installed.cfg", "Settings.xml"}) do
@@ -24,7 +26,7 @@ dofile("HeadlessWrapper.lua")
 dofile = originalDofile
 assert(APP_NAME == "Path of Building (PoE2)", "WRONG_ENGINE")
 assert(launch and launch.devMode and not launch.promptMsg, "STARTUP_FAILED")
-assert(launch.versionNumber == "0.23.1", "UNREVIEWED_VERSION")
+assert(launch.versionNumber == expectedVersion, "UNREVIEWED_VERSION")
 assert(main and build and newBuild and loadBuildFromXML, "BUILD_API_UNAVAILABLE")
 assert(main.userPath == "./", "UNEXPECTED_USER_PATH")
 main.disableDevAutoSave = true
