@@ -165,12 +165,12 @@ function sandboxArguments(backend,{libraries,nodeExecutable,mounts=[],mode,paren
   '--',String(timeoutMs),mode,parentNet,String(outerUid)];
 }
 
-function runFixedSandbox(args,request,parentPid,timeoutMs){
+function runFixedSandbox(args,request,parentPid,timeoutMs,buildLab=false){
  return new Promise((ok,bad)=>{
   let child;
   try{child=spawn(tools.deadline,args,{env:{PATH:'/usr/bin:/bin',LC_ALL:'C'},shell:false,stdio:['pipe','pipe','pipe','pipe']});}
   catch{bad(uncertain('SANDBOX_SPAWN_FAILED'));return;}
-  let total=0,statusSize=0,stdout=[],status=[],fault=null,settled=false,closed=false,closeTimer,cancelTimer;
+  let total=0,statusSize=0,stdout=[],status=[],stderr=[],stderrSize=0,fault=null,settled=false,closed=false,closeTimer,cancelTimer;
   const finish=(error,value)=>{
    if(settled)return;
    settled=true;clearTimeout(timer);clearTimeout(closeTimer);clearTimeout(cancelTimer);stdout=[];status=[];
@@ -196,6 +196,7 @@ function runFixedSandbox(args,request,parentPid,timeoutMs){
   child.stderr.on('data',bytes=>{
    if(fault||closed)return;
    total+=bytes.length;
+   if(buildLab&&(stderrSize+=bytes.length)<=4096)stderr.push(bytes);
    if(total>MAX_WORKER_REPLY)stop('SANDBOX_OUTPUT_LIMIT');
   });
   child.stdio[3].on('data',bytes=>{
@@ -210,7 +211,13 @@ function runFixedSandbox(args,request,parentPid,timeoutMs){
    closed=true;
    if(fault){finish(uncertain(fault));return;}
    if(code!==0||signal){
-    finish(uncertain(signal?'SANDBOX_PROCESS_SIGNALLED':code===124?'SANDBOX_TIMEOUT':'SANDBOX_PROCESS_FAILED'));return;
+    const failure=uncertain(signal?'SANDBOX_PROCESS_SIGNALLED':code===124?'SANDBOX_TIMEOUT':'SANDBOX_PROCESS_FAILED');
+    if(buildLab&&stderrSize<=4096){
+     const tokens=Buffer.concat(stderr).toString('utf8').split('\n')
+      .map(line=>/^POE2_BUILD_LAB_WORKER_FAILED\t((?:BUILD_LAB|INSPECT)_[A-Z0-9_]{1,42})$/.exec(line)?.[1]).filter(Boolean);
+     if(tokens.length===1)failure.workerDiagnostic=tokens[0];
+    }
+    finish(failure);return;
    }
    const reply=Buffer.concat(stdout);
    if(!reply.length||!confirmedScope(Buffer.concat(status),namespace('pid').exec(parentPid)[1])){
@@ -300,6 +307,6 @@ async function buildExecutor({codeRoot,nodeExecutable=process.execPath,timeoutMs
   const args=sandboxArguments(backend,{libraries,nodeExecutable,timeoutMs,mode:buildLab?'build-lab':'worker',parentNet,outerUid,
    mounts:['--ro-bind',codeRoot,'/project','--ro-bind',snapshot,'/work'],
   });
-  return runFixedSandbox(args,request,parentPid,timeoutMs);
+  return runFixedSandbox(args,request,parentPid,timeoutMs,buildLab);
  };
 }

@@ -59,6 +59,14 @@ async function qualify(work, engineSha) {
       Math.abs(row.measurements[2].averageHit - windowsPrepared[i]) < 0.001,
     'BUILD_LAB_LINUX_PARITY');
   }
+  requests.length = 0;
+  const base = await service.call(DESIGN, {
+    profileId: profile.id, briefId: plan.briefId, available: plan.candidates[0].required,
+  });
+  insist(base.status === 'REIMPORT_VERIFIED_FIXED_SCOPE' &&
+    base.candidates.length === 1 && base.blocked.length === 2 &&
+    base.candidates[0].artifact.code === result.candidates[0].artifact.code &&
+    requests.length === 2 && requests[0] === 'capture' && requests[1] === 1, 'BUILD_LAB_LINUX_BASE_REIMPORT');
   insist((await inspectPreparedArtifact(artifactRoot)).digest === expectedDigest &&
     (await inspectPreparedArtifact(codeRoot, project)).digest === expectedCodeDigest, 'BUILD_LAB_LINUX_MUTATION');
   return { result: 'POE2_BUILD_LAB_LINUX_FIXED_REIMPORT_PASS', engineSha,
@@ -73,6 +81,7 @@ try {
   // Keep only bounded typed failure details and no XML or import code.
   const code = token => typeof token === 'string' && /^[A-Z][A-Z0-9_]{2,60}$/.test(token) ? token : null;
   console.error(JSON.stringify({ result: 'FAIL', reason: code(error?.message) ?? 'BUILD_LAB_LINUX_FAILED',
-    stage: code(error?.supervisorStage), cause: code(error?.supervisorCause ?? error?.diagnostic) }));
+    stage: code(error?.supervisorStage), cause: code(error?.supervisorCause ?? error?.diagnostic),
+    worker: code(error?.workerDiagnostic) }));
   process.exitCode = error?.message === 'INSPECT_CLOSE_UNCONFIRMED' ? 125 : 1;
 }

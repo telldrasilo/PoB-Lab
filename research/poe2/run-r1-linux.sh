@@ -3,7 +3,12 @@
 # Fixed PoE2 R1 research recipe. Run only as an unprivileged, isolated CI user.
 set -euo pipefail
 umask 077
-[[ $# == 0 && $(id -u) != 0 ]] || { echo 'R1 requires an isolated non-root user and no arguments' >&2; exit 1; }
+[[ $(id -u) != 0 ]] || { echo 'R1 requires an isolated non-root user' >&2; exit 1; }
+case $# in
+  0) ;;
+  1) [[ $1 == --build-lab-only ]] || exit 64 ;;
+  *) exit 64 ;;
+esac
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 node=$(command -v node)
 revision=$(git -C "$root" rev-parse HEAD)
@@ -59,6 +64,36 @@ offline timeout --kill-after=5 60 cc -O2 -shared -fPIC -I"$work/jit/src" "$work/
 cli="$work/jit/src/luajit"
 offline /usr/bin/env "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua/?/init.lua" "LUA_CPATH=$work/modules/?.so" "$cli" -e 'local u=require("lua-utf8");assert(u.len("\195\169x")==2)'
 profile_end runtime-build "$phase_start"
+# The owner-local diagnostic uses the same artifact and sandbox as the enrolled recipe.
+qualify_build_lab() {
+  local current_pob=473b801a0c64ab8d735f92077334e49134c4c8c5
+  local current="$work/build-lab-current"
+  mkdir -p "$current/project" "$current/scratch" "$current/state" \
+   "$current/artifact/inspect" "$current/artifact/jit/src" "$current/artifact/modules"
+  # Keep the already verified historical index and worktree intact.
+  local -a git_env=("${baseenv[@]}" GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0)
+  "${git_env[@]}" git -C "$work/pob" update-ref refs/heads/historical "$pob"
+  "${git_env[@]}" timeout --kill-after=5 240 git -C "$work/pob" -c credential.helper= fetch -q --depth=1 \
+   https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git "$current_pob"
+  [[ $(git -C "$work/pob" rev-parse FETCH_HEAD) == "$current_pob" ]]
+  git -C "$work/pob" archive "$current_pob" | tar -xf - -C "$current/artifact/inspect"
+  git -C "$root" archive "$revision" LICENSE THIRD_PARTY_NOTICES.md package.json docs research/poe2 scripts/lua src \
+   | tar -xf - -C "$current/project"
+  cp -- "$cli" "$current/artifact/jit/src/luajit"
+  cp -- "$work/modules/lua-utf8.so" "$current/artifact/modules/lua-utf8.so"
+  # The composed worker establishes its own OS namespace from the ordinary
+  # guest. If closure is uncertain, retain the private admission evidence.
+  cleanup_allowed=0
+  local rc=0
+  "${baseenv[@]}" timeout --kill-after=5 210 "$node" \
+   "$root/research/poe2/build-lab-linux-qualification.mjs" "$current" "$current_pob" || rc=$?
+  if (( rc == 0 || rc == 1 )); then cleanup_allowed=1; fi
+  (( rc == 0 )) || exit "$rc"
+}
+if [[ $# == 1 ]]; then
+  qualify_build_lab
+  exit 0
+fi
 # Each trial is extracted directly from the exact pinned objects. The paired
 # schedule therefore holds at most two complete engine trees.
 phase_start=$SECONDS
@@ -244,32 +279,8 @@ cmp -- "$work/modules/lua-utf8.so" "$work/parallel-reload/modules/lua-utf8.so"
 profile_end parallel-isolation "$phase_start"
 phase_start=$SECONDS
 
-# Exercise the composed fixed Build Lab worker against its independent current
-# pin. The old R1 contracts, engine pin and last typed receipt stay unchanged.
 rm -rf -- "$work/parallel-reload"
-current_pob=473b801a0c64ab8d735f92077334e49134c4c8c5
-current="$work/build-lab-current"
-mkdir -p "$current/project" "$current/scratch" "$current/state" \
- "$current/artifact/inspect" "$current/artifact/jit/src" "$current/artifact/modules"
-# Keep the already verified historical index and worktree intact.
-git_env=("${baseenv[@]}" GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0)
-"${git_env[@]}" git -C "$work/pob" update-ref refs/heads/historical "$pob"
-"${git_env[@]}" timeout --kill-after=5 240 git -C "$work/pob" -c credential.helper= fetch -q --depth=1 \
- https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git "$current_pob"
-[[ $(git -C "$work/pob" rev-parse FETCH_HEAD) == "$current_pob" ]]
-git -C "$work/pob" archive "$current_pob" | tar -xf - -C "$current/artifact/inspect"
-git -C "$root" archive "$revision" LICENSE THIRD_PARTY_NOTICES.md package.json docs research/poe2 scripts/lua src \
- | tar -xf - -C "$current/project"
-cp -- "$cli" "$current/artifact/jit/src/luajit"
-cp -- "$work/modules/lua-utf8.so" "$current/artifact/modules/lua-utf8.so"
-# The composed worker establishes its own OS namespace from the ordinary
-# guest. If closure is uncertain, retain the private admission evidence.
-cleanup_allowed=0
-rc=0
-"${baseenv[@]}" timeout --kill-after=5 210 "$node" \
- "$root/research/poe2/build-lab-linux-qualification.mjs" "$current" "$current_pob" || rc=$?
-if (( rc == 0 || rc == 1 )); then cleanup_allowed=1; fi
-(( rc == 0 )) || exit "$rc"
+qualify_build_lab
 profile_end build-lab-current "$phase_start"
 phase_start=$SECONDS
 # Verify the index used for each source comparison still matches the pin.

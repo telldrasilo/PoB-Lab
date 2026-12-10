@@ -5,7 +5,7 @@ import { deflateSync } from 'node:zlib';
 import { isDeepStrictEqual } from 'node:util';
 import { decodeRpcBody } from '../../src/guards.mjs';
 import { BRIEF_ID, CURRENT_SOURCE_PROFILE, PROFILE, fixedCampaignPlan, lookupMechanics, planCampaignShock } from './build-lab-plan.mjs';
-import { verifyPilotCapture, captureName, candidateFiles, transferFiles } from './build-lab-ci.mjs';
+import { verifyPilotCapture, captureName, candidateFiles } from './build-lab-ci.mjs';
 import { prepareNativeFixture } from './native-import-check.mjs';
 
 export const LOOKUP = 'pob_find_mechanics';
@@ -32,7 +32,7 @@ export const buildLabTools = Object.freeze([
   },
   {
     name: DESIGN,
-    description: 'Build and compare three fixed PoE 2 campaign Witch variants. Returns a private PoB import code only after fresh-process parity.',
+    description: 'Build available fixed PoE 2 campaign Witch variants and list blocked upgrades. An empty availability list previews exact requirements. Codes require fresh-process parity.',
     annotations: { readOnlyHint: true, destructiveHint: false },
     inputSchema: {
       type: 'object', additionalProperties: false, required: ['profileId', 'briefId', 'available'],
@@ -47,6 +47,12 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const only = (value, keys) => object(value) && Object.keys(value).every(key => keys.includes(key));
 const boundedText = (value, max) => typeof value === 'string' && value.length > 0 && Buffer.byteLength(value) <= max;
 const currentPlan = JSON.stringify(fixedCampaignPlan(CURRENT_SOURCE_PROFILE.id));
+const allIndices = Object.freeze(candidateFiles.map((_, i) => i + 1));
+
+function validSelection(indices) {
+  return Array.isArray(indices) && indices.length > 0 && indices.length <= allIndices.length &&
+    indices[0] === 1 && indices.every((index, i) => allIndices.includes(index) && (!i || index > indices[i - 1]));
+}
 
 export function decodeBuildLabTrial(bytes) {
   if (!Buffer.isBuffer(bytes) || bytes.length < 1 || bytes.length > MAX_REQUEST_BYTES) fail('BUILD_LAB_WORKER_REQUEST');
@@ -54,10 +60,11 @@ export function decodeBuildLabTrial(bytes) {
   try { request = decodeRpcBody(bytes); } catch { fail('BUILD_LAB_WORKER_REQUEST'); }
   if (!object(request) || request.version !== 1 || request.plan !== currentPlan ||
       !['1', '2'].includes(request.trial) || !only(request, request.trial === '1' ?
-        ['version', 'trial', 'plan'] : ['version', 'trial', 'plan', 'index', 'xml']))
+        ['version', 'trial', 'plan', 'indices'] : ['version', 'trial', 'plan', 'indices', 'index', 'xml']) ||
+      (request.indices !== undefined && !validSelection(request.indices)))
     fail('BUILD_LAB_WORKER_REQUEST');
   if (request.trial === '2') {
-    if (!Number.isInteger(request.index) || request.index < 1 || request.index > 3 || typeof request.xml !== 'string')
+    if (!(request.indices ?? allIndices).includes(request.index) || typeof request.xml !== 'string')
       fail('BUILD_LAB_WORKER_REQUEST');
     const { expected } = prepareNativeFixture(Buffer.from(request.xml));
     if (expected.className !== 'Witch' || expected.level !== 52 || expected.treeVersion !== '0_5')
@@ -93,8 +100,8 @@ export function parseBuildLabWorkerReply(stdout, trial) {
 export function createBuildLabService({ runIsolatedTrial } = {}) {
   if (typeof runIsolatedTrial !== 'function') throw Error('BUILD_LAB_EXECUTOR_REQUIRED');
   let busy = false, quarantined = false;
-  async function run(trial, plan, candidate) {
-    const request = JSON.stringify({ version: 1, trial, plan, ...candidate });
+  async function run(trial, indices, candidate) {
+    const request = JSON.stringify({ version: 1, trial, plan: currentPlan, indices, ...candidate });
     if (!boundedText(request, MAX_REQUEST_BYTES)) fail('BUILD_LAB_WORKER_REQUEST');
     const bytes = Buffer.from(request);
     decodeBuildLabTrial(bytes);
@@ -105,30 +112,33 @@ export function createBuildLabService({ runIsolatedTrial } = {}) {
       if (!validBuildLabArguments(name, args)) fail('BUILD_LAB_ARGUMENTS_INVALID');
       if (name === LOOKUP) return lookupMechanics(args);
       const plan = planCampaignShock(args);
-      if (plan.candidates.some(candidate => candidate.missing.length)) return { status: 'NEEDS_COMPONENTS', plan };
+      const blocked = plan.candidates.filter(candidate => candidate.missing.length);
+      const indices = allIndices.filter(index => !plan.candidates[index - 1].missing.length);
+      if (indices.length === 0) return { status: 'NEEDS_COMPONENTS', plan };
       if (quarantined) fail('BUILD_LAB_QUARANTINED');
       if (busy) fail('BUILD_LAB_BUSY');
       busy = true;
       try {
-        const encodedPlan = JSON.stringify(plan);
-        const first = await run('1', encodedPlan);
-        if (!only(first.files, transferFiles) || transferFiles.some(name => !boundedText(first.files[name], MAX_WIRE_BYTES)))
+        const selectedFiles = indices.map(index => candidateFiles[index - 1]);
+        const expectedFiles = [...selectedFiles, captureName];
+        const first = await run('1', indices);
+        if (!only(first.files, expectedFiles) || expectedFiles.some(name => !boundedText(first.files[name], MAX_WIRE_BYTES)))
           fail('BUILD_LAB_CAPTURE_INVALID');
-        const files = Object.fromEntries(transferFiles.map(name => [name, Buffer.from(first.files[name])]));
-        const report = verifyPilotCapture(files, plan.profile.id);
+        const files = Object.fromEntries(expectedFiles.map(name => [name, Buffer.from(first.files[name])]));
+        const report = verifyPilotCapture(files, plan.profile.id, indices);
         const captured = JSON.parse(files[captureName].toString('utf8'));
-        for (const [i, name] of candidateFiles.entries()) {
-          const index = i + 1;
-          const repeat = await run('2', encodedPlan, { index, xml: first.files[name] });
-          const expected = { index, exact: captured[i].exact, sha256: report.candidates[i].sha256 };
+        for (const [i, name] of selectedFiles.entries()) {
+          const repeat = await run('2', indices, { index: indices[i], xml: first.files[name] });
+          const expected = { index: indices[i], exact: captured[i].exact, sha256: report.candidates[i].sha256 };
           if (!isDeepStrictEqual(repeat.proof, expected)) fail('BUILD_LAB_REIMPORT_MISMATCH');
         }
-        const codes = candidateFiles.map(name => deflateSync(files[name]).toString('base64url'));
+        const codes = selectedFiles.map(name => deflateSync(files[name]).toString('base64url'));
         if (codes.some(code => !boundedText(code, MAX_CODE_BYTES))) fail('BUILD_LAB_CODE_LIMIT');
         return {
           status: 'REIMPORT_VERIFIED_FIXED_SCOPE', briefId: plan.briefId, ...report,
+          components: plan.components, checkpoint: plan.checkpoint, blocked,
           candidates: report.candidates.map((candidate, i) => ({
-            ...plan.candidates[i], ...candidate,
+            ...plan.candidates[indices[i] - 1], ...candidate,
             artifact: { kind: 'poe2-pob-code', id: candidate.sha256, code: codes[i] },
           })),
         };

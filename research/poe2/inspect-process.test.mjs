@@ -12,6 +12,15 @@ test('actual child failure returns only fixed error and allowlisted phase',async
  await assert.rejects(run("process.stderr.write('POB_CI_PHASE ENGINE_PHASE_IMPORT\\nsecret text');process.exitCode=3"),e=>
   e.message==='INSPECT_ENGINE_FAILED'&&e.phase==='ENGINE_PHASE_IMPORT'&&!String(e).includes('secret'));
 });
+test('Build Lab diagnostic is failure-only and restricted to one bounded marker',async()=>{
+ const token='POE2_BUILD_LAB_ASSERT_V1\tBUILD_LAB_BOOTSTRAP';
+ const fail=(text,opts)=>run("process.stderr.write("+JSON.stringify(text)+");process.exitCode=1",opts);
+ for(const text of [token+' /private/root',token+'\n'+token,token+'x','prefix '+token])
+  await assert.rejects(fail(text,{buildLabDiagnostics:true}),e=>e.diagnostic===null);
+ await assert.rejects(fail(token,{}),e=>e.diagnostic===null);
+ await assert.rejects(fail(token+'\n/private/root',{buildLabDiagnostics:true}),e=>
+  e.message==='INSPECT_ENGINE_FAILED'&&e.diagnostic==='BUILD_LAB_BOOTSTRAP'&&!String(e).includes('/private'));
+});
 test('bounded combined output, fatal UTF-8 and absolute deadline',async()=>{
  await assert.rejects(run("process.stdout.write('a'.repeat(800));process.stderr.write('b'.repeat(800))",{outputLimit:1024}),/INSPECT_OUTPUT_LIMIT/);
  await assert.rejects(run("process.stdout.write(Buffer.from([255]))"),/INSPECT_INVALID_UTF8/);

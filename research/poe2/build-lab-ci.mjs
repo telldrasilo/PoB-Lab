@@ -17,12 +17,13 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const insist = (test, code) => { if (!test) throw Error(code); };
 const value = observation => observation?.status === 'OBSERVED' ? observation.value : null;
 
-export function verifyPilotCapture(files, profileId) {
+export function verifyPilotCapture(files, profileId, indices = candidateFiles.map((_, i) => i + 1)) {
   const plan = fixedCampaignPlan(profileId);
   const captured = JSON.parse(files[captureName].toString('utf8'));
-  insist(Array.isArray(captured) && captured.length === plan.candidates.length, 'BUILD_LAB_CAPTURE_COUNT');
-  const candidates = plan.candidates.map((candidate, i) => {
-    const bytes = files[candidateFiles[i]];
+  insist(Array.isArray(captured) && captured.length === indices.length, 'BUILD_LAB_CAPTURE_COUNT');
+  const candidates = indices.map((index, i) => {
+    const candidate = plan.candidates[index - 1];
+    const bytes = files[candidateFiles[index - 1]];
     const { expected } = prepareNativeFixture(bytes);
     insist(expected.className === plan.className && expected.level === plan.level &&
       expected.treeVersion === plan.profile.treeVersion && expected.targetVersion === plan.profile.targetVersion &&
@@ -58,7 +59,8 @@ export function verifyPilotCapture(files, profileId) {
     }
     return { id: candidate.id, sha256: digest(bytes), measurements, control };
   });
-  const [direct, orb] = candidates;
+  const direct = candidates[0];
+  const orb = candidates.find(candidate => candidate.id === 'orb-infusion');
   const [basePack, baseCold, basePrepared] = direct.measurements;
   for (const candidate of candidates) {
     for (const [index, baseline] of [basePack, baseCold].entries()) {
@@ -67,13 +69,13 @@ export function verifyPilotCapture(files, profileId) {
         observed.life === baseline.life, 'BUILD_LAB_SHARED_ARC_CONTEXT');
     }
   }
-  insist(orb.measurements[2].skillPart === basePrepared.skillPart &&
+  if (orb) insist(orb.measurements[2].skillPart === basePrepared.skillPart &&
     orb.measurements[2].averageHit > basePrepared.averageHit, 'BUILD_LAB_INFUSION_DELTA');
   return {
     profile: plan.profile, captureSha256: digest(files[captureName]), candidates,
     comparison: {
       scope: 'FIXED_NATIVE_SKILL_SNAPSHOTS',
-      arcPreparedAverageHitDelta: orb.measurements[2].averageHit - basePrepared.averageHit,
+      arcPreparedAverageHitDelta: orb ? orb.measurements[2].averageHit - basePrepared.averageHit : null,
       cycleDps: null, shockUptime: null, sustain: null, ranking: 'NOT_PERFORMED',
     },
     progression: plan.progression,

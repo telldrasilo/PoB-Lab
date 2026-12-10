@@ -210,7 +210,10 @@ async function createSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expe
      sandboxCauses.has(e?.diagnostic)?e.diagnostic:
      ['INSPECT_TIMEOUT','INSPECT_OUTPUT_LIMIT','INSPECT_CLOSE_UNCONFIRMED'].includes(e?.message)?e.message:
      {REPLY:'INVALID_REPLY',INVARIANCE:'SOURCE_CHANGED',INPUT:'INPUT_CHANGED',CLEANUP:'CLEANUP_FAILED'}[phase]??'EXECUTION_FAILED';
-    throw uncertain(phase,cause);
+    const failure=uncertain(phase,cause);
+    if(buildLab&&/^(?:BUILD_LAB|INSPECT)_[A-Z0-9_]{1,42}$/.test(e?.workerDiagnostic??''))
+     failure.workerDiagnostic=e.workerDiagnostic;
+    throw failure;
    }
    try{
     if(dir)await rm(dir,{recursive:true,force:false});

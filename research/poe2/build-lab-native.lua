@@ -263,7 +263,7 @@ function M.inspectCandidate(scriptDir, input, index, bytes)
   return readback(plan, candidate, observation, structure, operations)
 end
 
-function M.run(scriptDir, trial, read, write)
+function M.run(scriptDir, trial, read, write, indices)
   local json, plan, operations, observation, structure = context(scriptDir, read("build-lab-plan.json"))
   local results = {}
   if trial == "1" then
@@ -272,20 +272,24 @@ function M.run(scriptDir, trial, read, write)
     assert(build.spec:CountAllocNodes() == 0 and #build.itemsTab.itemOrderList == 0
       and #build.skillsTab.socketGroupList == 0, "BUILD_LAB_NOT_NEUTRAL")
     local neutral = assert(build:SaveDB("build-lab-neutral"))
-    for i, candidate in ipairs(plan.candidates) do
+    indices = indices or {1, 2, 3}
+    for _, i in ipairs(indices) do
+      local candidate = assert(plan.candidates[i], "BUILD_LAB_CANDIDATE_INDEX")
       buildCandidate(plan, candidate, neutral, operations)
-      results[i] = readback(plan, candidate, observation, structure, operations)
+      results[#results + 1] = readback(plan, candidate, observation, structure, operations)
       write("build-lab-" .. i .. ".xml", assert(build:SaveDB("build-lab-" .. candidate.id)))
     end
     -- A late missing/malformed skill must not yield an accepted transaction
     -- or change the neutral snapshot used by the next request.
-    local bad = copyTable(plan.candidates[3], true)
-    bad.groups[2].name = "Unknown Spell"
-    local accepted = pcall(function()
-      buildCandidate(plan, bad, neutral, operations)
-      readback(plan, bad, observation, structure, operations)
-    end)
-    assert(not accepted, "BUILD_LAB_ACCEPTED_INVALID_GEM")
+    if #indices == #plan.candidates then
+      local bad = copyTable(plan.candidates[3], true)
+      bad.groups[2].name = "Unknown Spell"
+      local accepted = pcall(function()
+        buildCandidate(plan, bad, neutral, operations)
+        readback(plan, bad, observation, structure, operations)
+      end)
+      assert(not accepted, "BUILD_LAB_ACCEPTED_INVALID_GEM")
+    end
     loadBuildFromXML(neutral, "build-lab-neutral")
     assert(#build.skillsTab.socketGroupList == 0 and #build.itemsTab.itemOrderList == 0
       and build.spec:CountAllocNodes() == 0, "BUILD_LAB_SOURCE_CHANGED")

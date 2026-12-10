@@ -10,7 +10,7 @@ const assertPattern=/^POB2_ENGINE_ASSERT_V1\t(R2_ITEM_FIXTURE|R2_ITEM_MOD_PARSE|
 const componentPattern=/^POB2_ENGINE_COMPONENT_V1\t(TREE|GEM|ITEM|SELECTION|DECLARATION|RECORD)$/;
 const error=(code,phase,diagnostic,component)=>Object.assign(Error(code),
  {phase:phase??null,diagnostic:diagnostic??null},component?{component}:{});
-export function runInspectionChild(executable,args,{cwd,env,timeoutMs=90000,outputLimit=MAX,input=null}){
+export function runInspectionChild(executable,args,{cwd,env,timeoutMs=90000,outputLimit=MAX,input=null,buildLabDiagnostics=false}){
  if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>90000||
   !Number.isSafeInteger(outputLimit)||outputLimit<1||outputLimit>MAX||
   (input!==null&&(!Buffer.isBuffer(input)||input.length>65536)))
@@ -59,10 +59,11 @@ export function runInspectionChild(executable,args,{cwd,env,timeoutMs=90000,outp
    if(code!==0||signal){
     const lines=Buffer.concat(stderr).toString('utf8').split(/\r?\n/);
     const diagnostics=lines.map(line=>assertPattern.exec(line)?.[1]).filter(Boolean);
+    const buildLab=buildLabDiagnostics?lines.map(line=>/^POE2_BUILD_LAB_ASSERT_V1\t(BUILD_LAB_[A-Z0-9_]{1,42})$/.exec(line)?.[1]).filter(Boolean):[];
     const components=lines.map(line=>componentPattern.exec(line)?.[1]).filter(Boolean);
     const p=phase(),component=['ENGINE_PHASE_IMPORT','ENGINE_PHASE_EVIDENCE'].includes(p)&&
      components.length===1?components[0]:null;
-    finish(error('INSPECT_ENGINE_FAILED',p,diagnostics.length===1?diagnostics[0]:null,component));return;
+    finish(error('INSPECT_ENGINE_FAILED',p,buildLab.length===1?buildLab[0]:diagnostics.length===1?diagnostics[0]:null,component));return;
    }
    let result;
    try{result=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Buffer.concat(stdout));}
