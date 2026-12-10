@@ -1,0 +1,188 @@
+{
+  "revision": "4f3fee64038a18ae1f547dbd634059fcf86432e5",
+  "jobId": "9736d7b9-6c39-4957-b50a-aeb0e04ad6d8",
+  "cases": [
+    {
+      "fixture": "oracle25",
+      "sourceSha256": "d168c9b2ea1ce80df3eb3e4ab6c9382727c3602531997680685ee2396e9a2d8f",
+      "result": "VERIFIED_PUBLIC_CAMPAIGN_REPEAT_PARTIAL",
+      "version": "0.23.1",
+      "tree": "0_5",
+      "className": "Druid",
+      "level": 25,
+      "primaryAscendancy": "Druid1",
+      "skill": "Bonestorm",
+      "context": {
+        "configSet": {
+          "value": 1,
+          "status": "OBSERVED"
+        },
+        "weaponSet": {
+          "value": 1,
+          "status": "OBSERVED"
+        },
+        "skillPart": {
+          "value": null,
+          "status": "MISSING"
+        },
+        "enemyLevel": {
+          "value": 82,
+          "status": "OBSERVED"
+        },
+        "boss": {
+          "value": "Pinnacle",
+          "status": "OBSERVED"
+        },
+        "effective": {
+          "value": true,
+          "status": "OBSERVED"
+        },
+        "buffs": {
+          "value": true,
+          "status": "OBSERVED"
+        },
+        "combat": {
+          "value": true,
+          "status": "OBSERVED"
+        }
+      },
+      "stats": {
+        "Life": {
+          "value": 472,
+          "status": "OBSERVED"
+        },
+        "EnergyShield": {
+          "value": 154,
+          "status": "OBSERVED"
+        },
+        "Mana": {
+          "value": 434,
+          "status": "OBSERVED"
+        },
+        "Spirit": {
+          "value": 30,
+          "status": "OBSERVED"
+        },
+        "TotalDPS": {
+          "value": 284.89726637756576,
+          "status": "OBSERVED"
+        },
+        "AverageDamage": {
+          "value": 85.46917991326973,
+          "status": "OBSERVED"
+        }
+      },
+      "windows": "NOT_RUN",
+      "gui": "NOT_RUN",
+      "live": "NOT_RUN",
+      "independentReimport": "NOT_RUN",
+      "game1_0": "UNVERIFIED",
+      "declaredScenario": {
+        "flags": {
+          "conditionBeenHitRecently": true,
+          "conditionCritRecently": true,
+          "conditionEnemyBleeding": true,
+          "conditionEnemyChilled": true,
+          "conditionEnemyIgnited": true,
+          "conditionEnemyCriticalWeakness": null,
+          "bannerPlanted": null,
+          "buffLifetap": true
+        },
+        "enemyLevelInput": null,
+        "enemyLevelPlaceholder": 82,
+        "effectiveParity": "NOT_ESTABLISHED"
+      }
+    },
+    {
+      "fixture": "mercenary41",
+      "sourceSha256": "ee756d171ead41fdbf26a5e80806c3a6e10e490827b2f026932df9e0b8d38894",
+      "result": "VERIFIED_PUBLIC_CAMPAIGN_REPEAT_PARTIAL",
+      "version": "0.23.1",
+      "tree": "0_5",
+      "className": "Mercenary",
+      "level": 41,
+      "primaryAscendancy": "NONE",
+      "skill": "Twister",
+      "context": {
+        "configSet": {
+          "value": 1,
+          "status": "OBSERVED"
+        },
+        "weaponSet": {
+          "value": 2,
+          "status": "OBSERVED"
+        },
+        "skillPart": {
+          "value": null,
+          "status": "MISSING"
+        },
+        "enemyLevel": {
+          "value": 82,
+          "status": "OBSERVED"
+        },
+        "boss": {
+          "value": "Pinnacle",
+          "status": "OBSERVED"
+        },
+        "effective": {
+          "value": true,
+          "status": "OBSERVED"
+        },
+        "buffs": {
+          "value": true,
+          "status": "OBSERVED"
+        },
+        "combat": {
+          "value": true,
+          "status": "OBSERVED"
+        }
+      },
+      "stats": {
+        "Life": {
+          "value": 785,
+          "status": "OBSERVED"
+        },
+        "EnergyShield": {
+          "value": 15,
+          "status": "OBSERVED"
+        },
+        "Mana": {
+          "value": 313,
+          "status": "OBSERVED"
+        },
+        "Spirit": {
+          "value": 196,
+          "status": "OBSERVED"
+        },
+        "TotalDPS": {
+          "value": 774.3255986988412,
+          "status": "OBSERVED"
+        },
+        "AverageDamage": {
+          "value": 573.8465633328698,
+          "status": "OBSERVED"
+        }
+      },
+      "windows": "NOT_RUN",
+      "gui": "NOT_RUN",
+      "live": "NOT_RUN",
+      "independentReimport": "NOT_RUN",
+      "game1_0": "UNVERIFIED",
+      "declaredScenario": {
+        "flags": {
+          "conditionBeenHitRecently": true,
+          "conditionCritRecently": true,
+          "conditionEnemyBleeding": true,
+          "conditionEnemyChilled": true,
+          "conditionEnemyIgnited": true,
+          "conditionEnemyCriticalWeakness": true,
+          "bannerPlanted": true,
+          "buffLifetap": null
+        },
+        "enemyLevelInput": null,
+        "enemyLevelPlaceholder": 82,
+        "effectiveParity": "NOT_ESTABLISHED"
+      }
+    }
+  ]
+}

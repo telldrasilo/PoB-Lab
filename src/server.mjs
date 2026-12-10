@@ -187,9 +187,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const port=Number(process.env.POBLAB_PORT||8765);
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
-  let localCi=null,lifecycleAdmission=null;
+  let localCi=null,lifecycleAdmission=null,vmCiStartup=null;
   if(process.env.POBLAB_ENABLE_LOCAL_CI==='true'){
-    const execute=createSshExecutor();
     if(!process.env.LOCALAPPDATA||!isAbsolute(process.env.LOCALAPPDATA))throw Error('CI_STATE_DIR_REQUIRED');
     const dir=join(process.env.LOCALAPPDATA,'PoB-CI-Host');
     const state=lstatSync(dir);
@@ -200,13 +199,24 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
       catch(e){if(e.code!=='ENOENT')throw e;}
     }
     lifecycleAdmission=bindLifecycleAdmission(dir,process.env.POBLAB_LIFECYCLE_EPOCH);
-    const {DatabaseSync}=await import('node:sqlite');
-    localCi=createCiService({db:new DatabaseSync(path),admissionOpen:lifecycleAdmission,adapters:{
-      'linux-offline':revision=>execute(revision,'linux-offline'),
-      'linux-poe2-engine':revision=>execute(revision,'linux-poe2-engine'),
-      ...(execute.publicCampaignEnabled?{[PUBLIC_CAMPAIGN_RECIPE]:revision=>execute(revision,PUBLIC_CAMPAIGN_RECIPE)}:{}),
-      ...(execute.publicEndgameEnabled?{[PUBLIC_ENDGAME_RECIPE]:revision=>execute(revision,PUBLIC_ENDGAME_RECIPE)}:{})
-    }});
+    const {createVmCiStartup}=await import('./vm-ci-startup.mjs');
+    vmCiStartup=await createVmCiStartup({
+      stateRoot:dir,
+      runtimeRoot:fileURLToPath(new URL('../',import.meta.url)),
+      admissionOpen:lifecycleAdmission
+    });
+    if(vmCiStartup.mode==='VM_CI'){
+      localCi=vmCiStartup.service;
+    }else{
+      const execute=createSshExecutor();
+      const {DatabaseSync}=await import('node:sqlite');
+      localCi=createCiService({db:new DatabaseSync(path),admissionOpen:lifecycleAdmission,adapters:{
+        'linux-offline':revision=>execute(revision,'linux-offline'),
+        'linux-poe2-engine':revision=>execute(revision,'linux-poe2-engine'),
+        ...(execute.publicCampaignEnabled?{[PUBLIC_CAMPAIGN_RECIPE]:revision=>execute(revision,PUBLIC_CAMPAIGN_RECIPE)}:{}),
+        ...(execute.publicEndgameEnabled?{[PUBLIC_ENDGAME_RECIPE]:revision=>execute(revision,PUBLIC_ENDGAME_RECIPE)}:{})
+      }});
+    }
   }else if(process.env.POBLAB_LIFECYCLE_EPOCH!==undefined){
     throw Error('CI_LIFECYCLE_PROFILE_REQUIRED');
   }else if(process.platform==='win32'&&process.env.LOCALAPPDATA&&isAbsolute(process.env.LOCALAPPDATA)){
@@ -224,5 +234,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
+    vmCiStartup?.start();
   });
+  server.once('close',()=>vmCiStartup?.stop());
 }
