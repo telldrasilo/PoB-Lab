@@ -382,7 +382,7 @@ upgrade ranking.
 | --- | --- | --- | --- | --- | --- | --- |
 | Gemling Twister | WIN ×2 | WIN ×2 | WIN ×2 | WIN ×2 | WIN ×2 | Alias latest |
 | Martial Artist Flicker Strike | WIN ×2 partial, prefix effect unmodeled | Absent | Absent | Absent | Absent | Absent |
-| Varashta Navira | Blocked R2_ITEM_IDENTITY | Absent | Absent | Absent | Absent | Absent |
+| Varashta Navira | WIN ×2 partial, Puppet Master and Bonded effects | Absent | Absent | Absent | Absent | Absent |
 | Oracle Grim Pillars | Blocked ITEM | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | WIN ×2 |
 | Infernalist | Blocked TREE, derived socket allocations | Absent | Absent | WIN ×2 | WIN ×2 | WIN ×2 |
 | Deadeye Ice Shot | WIN ×2 | Absent | Absent | Absent | Absent | WIN ×2 |
@@ -418,6 +418,18 @@ imports retained the line and returned it as `UNMODELED`. A separate
 disposable diagnostic confirmed identical engine observations when only
 that line was omitted. The original calculation of 173,829.10348807383
 Flicker Strike average damage is partial.
+Varashta's two original-snapshot imports preserved XML
+`d8e31782e8efb3dbff6af9c6b97748ffc3555c9e170742f0e93339ab1e82d85b`.
+They verified both corrupted Time-Lost Sapphires, the Corrupted Blood
+immunity and the nine paid disconnected notable allocations from the
+corrupted From Nothing around Mind Over Matter. MAIN retained the two
+sets of radius-derived critical modifiers in Navira's minion calculation.
+The saved scenario observed 12,324 minion life, 760,934.853952 minion
+average damage and 411,761.28460606 minion TotalDPS. The pinned engine
+only partially parsed maximum Puppet Master stacks and Command Skill
+mana cost efficiency. It left the Bonded temporary minion limit and
+faster minion revival unmodeled. The result lists all four limitations
+and does not establish minion uptime or cycle DPS.
 Infernalist day 1 imports Thrashing Vines from its saved weapon set 2.
 Its two nested Sapphire minion modifiers are verified in the native
 modifier database. No claim is made about their uptime or contribution

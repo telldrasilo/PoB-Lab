@@ -3,6 +3,11 @@
 -- account fields, URLs or arbitrary text from XML.
 local M = {}
 local json = require("dkjson")
+local sourceDir=assert(debug.getinfo(1,"S").source:match("^@(.*[/\\])"),"R2_SCRIPT_PATH")
+local function varashtaContract(spec)
+  return spec.curAscendClass and spec.curAscendClass.internalId=="Sorceress3"
+    and spec.jewels[7960]==2 and spec.jewels[21984]==1 and spec.jewels[61419]==3
+end
 local null = json.null
 local slots = {"Weapon 1","Weapon 2","Weapon 1 Swap","Weapon 2 Swap",
   "Helmet","Body Armour","Gloves","Boots","Amulet","Ring 1","Ring 2","Ring 3","Belt",
@@ -874,6 +879,8 @@ function M.treeJewels(b,grants)
   local env=b.calcsTab.mainEnv
   local rows,seen,used=array(),{},{}
   local heartCount,radiusCount=0,0
+  local varashta=varashtaContract(spec)
+  local varashtaProof=varashta and dofile(sourceDir.."observe-varashta.lua")
   local active={}
   for _,nodeId in ipairs(tab.activeSocketList or {}) do active[nodeId]=true end
   for nodeId,itemId in pairs(spec.jewels) do
@@ -896,98 +903,103 @@ function M.treeJewels(b,grants)
       local voices=grants and #grants==3 and nodeId==60735 and itemId==3 and item and item.corrupted
         and item.title=="Voices" and item.baseName=="Sapphire" and item.rarity=="UNIQUE"
       assert(item and item.id==itemId and item.base and item.base.type=="Jewel" and item.type=="Jewel"
-        and not item.clusterJewel and (not item.corrupted or voices or (granted and nodeId==62152 and itemId==1))
+        and not item.clusterJewel and (not item.corrupted or varashta or voices or (granted and nodeId==62152 and itemId==1))
         and not item.mirrored and not item.sanctified
         and tab:IsItemValidForSlot(item,slot.slotName),"R2_ITEM_IDENTITY")
-      local plain=not item.base.subType and not item.jewelRadiusIndex
-      local ordinary=plain and (item.baseName=="Ruby" or item.baseName=="Emerald" or item.baseName=="Sapphire")
-        and (item.rarity=="MAGIC" or item.rarity=="RARE") and not item.limit
-      local heart=plain and item.baseName=="Diamond" and item.rarity=="UNIQUE"
-        and item.title=="Heart of the Well" and item.limit==1
-      local radius=item.baseName=="Time-Lost Emerald" and item.rarity=="RARE"
-        and item.base.subType=="Radius" and item.jewelRadiusIndex==4 and not item.limit
-      local darkness=item.baseName=="Time-Lost Diamond" and item.rarity=="UNIQUE"
-        and item.title=="Against the Darkness" and item.base.subType=="Radius" and item.jewelRadiusIndex==1 and item.limit==1
-      local sapphire=item.baseName=="Time-Lost Sapphire" and item.rarity=="RARE" and item.base.subType=="Radius"
-        and item.jewelRadiusIndex==4 and not item.limit
-      assert(ordinary or heart or radius or darkness or sapphire or voices,"R2_ITEM_IDENTITY")
-      if radius or darkness or sapphire then
-        radiusCount=radiusCount+1
-        assert(radiusCount==1,"R2_ITEM_IDENTITY")
-      end
-      if heart then heartCount=heartCount+1 end
-      if heart or darkness then
-        assert(heartCount<=1 and not env.configInput.ignoreJewelLimits
-          and type(item.jewelData)=="table" and not item.jewelData.limitDisabled
-          and not (env.itemWarnings and env.itemWarnings.jewelLimitWarning),"R2_ITEM_IDENTITY")
-      end
       assert(env.allocNodes[nodeId],"R2_ITEM_CALC_SLOT_TREE")
       assert(env.player.itemList[slot.slotName]==item,"R2_ITEM_CALC_SLOT_SELECTION")
-      assert(type(item.jewelData)=="table" and type(item.grantedSkills)=="table"
-        and #item.grantedSkills==0 and type(item.modList)=="table"
-        and #item.modList>0 and #item.modList<=128,"R2_ITEM_MOD_PARSE")
-      for k,v in pairs(item.jewelData) do
-        assert((k=="fromNothingKeystones" and type(v)=="table" and next(v)==nil)
-          or ((radius or darkness or sapphire) and k=="funcList")
-          or ((radius or sapphire) and k=="timeLostJewelRadiusOverride"),"R2_ITEM_MOD_PARSE")
-      end
-      -- Initial narrow numeric-only, non-corrupted profile. No claim that
-      -- this is full item legality or semantic support for every affix.
-      for _,key in ipairs({"implicitModLines","enchantModLines","runeModLines","buffModLines","classRequirementModLines"}) do
-        local list=item[key]
-        assert(type(list)=="table" and #list==0,"R2_ITEM_MOD_PARSE")
-      end
-      assert(type(item.explicitModLines)=="table" and #item.explicitModLines>=1
-        and #item.explicitModLines<=6,"R2_ITEM_MOD_PARSE")
-      local martial=b.spec.curAscendClass and b.spec.curAscendClass.internalId=="Monk1"
-        and tab.slots["Gloves Jewel Socket 1"] and tab.slots["Gloves Jewel Socket 1"].selItemId==10
-      local unresolvedPrefix=false
-      for _,line in ipairs(item.explicitModLines) do
-        assert(type(line.modList)=="table" and #line.modList>0 and not line.variantList,"R2_ITEM_MOD_PARSE")
-        if line.extra then
-          local mod=line.modList[1]
-          assert(martial and itemId==1 and nodeId==61419 and not unresolvedPrefix
-            and line.line=="48% increased Effect of Prefixes" and line.extra=="  of Prefixes "
-            and #line.modList==1 and mod.name=="LocalEffect" and mod.type=="INC" and mod.value==48
-            and mod.flags==0 and mod.keywordFlags==0 and #mod==0 and not mod.source,"R2_ITEM_MOD_PARSE")
-          unresolvedPrefix=true
-        end
-      end
-      local scopedMinion=ordinary and item.baseName=="Sapphire" and item.rarity=="RARE" and scopedMinionJewel(item,env)
-      if not radius and not darkness and not sapphire and not voices and not granted then
-        for _,mod in ipairs(item.modList) do
-          assert((scopedMinion and mod.name=="MinionModifier" and mod.type=="LIST")
-            or ((mod.type=="BASE" or mod.type=="INC" or mod.type=="MORE")
-            and type(mod.value)=="number" and mod.value==mod.value and math.abs(mod.value)<math.huge
-            and mod.name~="GrantedPassive"),"R2_ITEM_MOD_PARSE")
-        end
-      end
-      if heart then verifyHeartMods(item,env) end
       seen[nodeId]=itemId;used[itemId]=true
-      local row={id(nodeId),id(itemId),item.baseName,item.rarity}
-      if voices then row[5]="VOICES_TWO_CORRUPTED" end
-      if martial and itemId==1 then
-        assert(unresolvedPrefix,"R2_ITEM_MOD_PARSE")
-        verifyActiveJewelMods(item,env,5)
-        row[5]="PREFIX_EFFECT_UNMODELED"
+      if varashtaProof then
+        rows[#rows+1]=varashtaProof.verify(b,env,node,item)
+      else
+        local plain=not item.base.subType and not item.jewelRadiusIndex
+        local ordinary=plain and (item.baseName=="Ruby" or item.baseName=="Emerald" or item.baseName=="Sapphire")
+          and (item.rarity=="MAGIC" or item.rarity=="RARE") and not item.limit
+        local heart=plain and item.baseName=="Diamond" and item.rarity=="UNIQUE"
+          and item.title=="Heart of the Well" and item.limit==1
+        local radius=item.baseName=="Time-Lost Emerald" and item.rarity=="RARE"
+          and item.base.subType=="Radius" and item.jewelRadiusIndex==4 and not item.limit
+        local darkness=item.baseName=="Time-Lost Diamond" and item.rarity=="UNIQUE"
+          and item.title=="Against the Darkness" and item.base.subType=="Radius" and item.jewelRadiusIndex==1 and item.limit==1
+        local sapphire=item.baseName=="Time-Lost Sapphire" and item.rarity=="RARE" and item.base.subType=="Radius"
+          and item.jewelRadiusIndex==4 and not item.limit
+        assert(ordinary or heart or radius or darkness or sapphire or voices,"R2_ITEM_IDENTITY")
+        if radius or darkness or sapphire then
+          radiusCount=radiusCount+1
+          assert(radiusCount==1,"R2_ITEM_IDENTITY")
+        end
+        if heart then heartCount=heartCount+1 end
+        if heart or darkness then
+          assert(heartCount<=1 and not env.configInput.ignoreJewelLimits
+            and type(item.jewelData)=="table" and not item.jewelData.limitDisabled
+            and not (env.itemWarnings and env.itemWarnings.jewelLimitWarning),"R2_ITEM_IDENTITY")
+        end
+        assert(type(item.jewelData)=="table" and type(item.grantedSkills)=="table"
+          and #item.grantedSkills==0 and type(item.modList)=="table"
+          and #item.modList>0 and #item.modList<=128,"R2_ITEM_MOD_PARSE")
+        for k,v in pairs(item.jewelData) do
+          assert((k=="fromNothingKeystones" and type(v)=="table" and next(v)==nil)
+            or ((radius or darkness or sapphire) and k=="funcList")
+            or ((radius or sapphire) and k=="timeLostJewelRadiusOverride"),"R2_ITEM_MOD_PARSE")
+        end
+        -- Initial narrow numeric-only, non-corrupted profile. No claim that
+        -- this is full item legality or semantic support for every affix.
+        for _,key in ipairs({"implicitModLines","enchantModLines","runeModLines","buffModLines","classRequirementModLines"}) do
+          local list=item[key]
+          assert(type(list)=="table" and #list==0,"R2_ITEM_MOD_PARSE")
+        end
+        assert(type(item.explicitModLines)=="table" and #item.explicitModLines>=1
+          and #item.explicitModLines<=6,"R2_ITEM_MOD_PARSE")
+        local martial=b.spec.curAscendClass and b.spec.curAscendClass.internalId=="Monk1"
+          and tab.slots["Gloves Jewel Socket 1"] and tab.slots["Gloves Jewel Socket 1"].selItemId==10
+        local unresolvedPrefix=false
+        for _,line in ipairs(item.explicitModLines) do
+          assert(type(line.modList)=="table" and #line.modList>0 and not line.variantList,"R2_ITEM_MOD_PARSE")
+          if line.extra then
+            local mod=line.modList[1]
+            assert(martial and itemId==1 and nodeId==61419 and not unresolvedPrefix
+              and line.line=="48% increased Effect of Prefixes" and line.extra=="  of Prefixes "
+              and #line.modList==1 and mod.name=="LocalEffect" and mod.type=="INC" and mod.value==48
+              and mod.flags==0 and mod.keywordFlags==0 and #mod==0 and not mod.source,"R2_ITEM_MOD_PARSE")
+            unresolvedPrefix=true
+          end
+        end
+        local scopedMinion=ordinary and item.baseName=="Sapphire" and item.rarity=="RARE" and scopedMinionJewel(item,env)
+        if not radius and not darkness and not sapphire and not voices and not granted then
+          for _,mod in ipairs(item.modList) do
+            assert((scopedMinion and mod.name=="MinionModifier" and mod.type=="LIST")
+              or ((mod.type=="BASE" or mod.type=="INC" or mod.type=="MORE")
+              and type(mod.value)=="number" and mod.value==mod.value and math.abs(mod.value)<math.huge
+              and mod.name~="GrantedPassive"),"R2_ITEM_MOD_PARSE")
+          end
+        end
+        if heart then verifyHeartMods(item,env) end
+        local row={id(nodeId),id(itemId),item.baseName,item.rarity}
+        if voices then row[5]="CORRUPTED_VOICES_TWO_SOCKETS" end
+        if granted and nodeId==62152 and itemId==1 then row[5]="CORRUPTED_SAPPHIRE_CRITICAL_AILMENTS" end
+        if martial and itemId==1 then
+          assert(unresolvedPrefix,"R2_ITEM_MOD_PARSE")
+          verifyActiveJewelMods(item,env,5)
+          row[5]="PREFIX_EFFECT_UNMODELED"
+        end
+        if martial and itemId==2 then verifyActiveJewelMods(item,env,4) end
+        if scopedMinion then row[5]="SCOPED_SAPPHIRE_MINION_MODIFIERS" end
+        if heart then row[5]="HEART_OF_THE_WELL" end
+        if darkness then
+          local affected,latest=verifyAgainstDarkness(b,env,node,item)
+          row[5]=latest and "AGAINST_THE_DARKNESS_DEADEYE" or "AGAINST_THE_DARKNESS_SMALL"
+          row[6]=affected
+        end
+        if radius then
+          row[5]="TIME_LOST_EMERALD_VERY_LARGE"
+          row[6],row[7]=verifyTimeLost(b,env,node,item)
+        end
+        if sapphire then
+          row[5]="TIME_LOST_SAPPHIRE_MARTIAL"
+          row[6]=verifyMartialRadius(b,env,node,item)
+        end
+        rows[#rows+1]=row
       end
-      if martial and itemId==2 then verifyActiveJewelMods(item,env,4) end
-      if scopedMinion then row[5]="SCOPED_SAPPHIRE_MINION_MODIFIERS" end
-      if heart then row[5]="HEART_OF_THE_WELL" end
-      if darkness then
-        local affected,latest=verifyAgainstDarkness(b,env,node,item)
-        row[5]=latest and "AGAINST_THE_DARKNESS_DEADEYE" or "AGAINST_THE_DARKNESS_SMALL"
-        row[6]=affected
-      end
-      if radius then
-        row[5]="TIME_LOST_EMERALD_VERY_LARGE"
-        row[6],row[7]=verifyTimeLost(b,env,node,item)
-      end
-      if sapphire then
-        row[5]="TIME_LOST_SAPPHIRE_MARTIAL"
-        row[6]=verifyMartialRadius(b,env,node,item)
-      end
-      rows[#rows+1]=row
     end
   end
   for nodeId,slot in pairs(tab.sockets) do
@@ -1054,6 +1066,11 @@ function M.nativeIdentity(b)
   if extra then
     assert(#jewels>0,"R2_ITEM_SLOT")
     result[6]=extra
+  end
+  if varashtaContract(b.spec) then
+    assert(not extra,"R2_ITEM_SLOT")
+    result[6]=null
+    result[7]=dofile(sourceDir.."observe-varashta.lua").minion(b.calcsTab.mainEnv)
   end
   return result
 end

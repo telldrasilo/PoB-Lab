@@ -19,6 +19,7 @@ export function readNativeProjection(prepared,declarations,sourceSha256,source,k
   return {game:'poe2',sourceSha256,observation,structure,inventory,setCatalog:native.setCatalog,
    attributeChoices:native.attributeChoices,declaredActiveStructure,
    ...(native.extraSockets?{extraSockets:native.extraSockets}:{}),
+   ...(native.minion?{minion:native.minion}:{}),
    ...(fixedGemling?{fixedMainSkillProof:readFixedMainSkillProof(source)}:{}),
    ...(native.treeJewels?{treeJewels:native.treeJewels,treeJewelVerification:
      native.treeJewels.some(row=>row[4]==='TIME_LOST_EMERALD_VERY_LARGE')?'SINGLE_TIME_LOST_EMERALD_NUMERIC':
