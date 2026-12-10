@@ -47,7 +47,8 @@ local function main()
       and request.index == math.floor(request.index)
       and selected[request.index], "BUILD_LAB_WIRE_FILE")
     local outcome = buildLab.inspectCandidate(scriptDir, request.plan, request.index, request.xml)
-    result.proof = { index = request.index, exact = outcome.exact, sha256 = sha256(request.xml) }
+    result.proof = { index = request.index, exact = outcome.exact, sha256 = sha256(request.xml),
+      measurements = outcome.measurements, control = outcome.control }
   end
   phase = "BUILD_LAB_RESPONSE"
   local encoded = assert(json.encode(result))

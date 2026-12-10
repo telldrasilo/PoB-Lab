@@ -128,6 +128,11 @@ const jewellery = {
   'sapphire-int': { slot: 'Ring 1', base: 'Sapphire Ring', implicit: '+20% to Cold Resistance' },
   'topaz-int': { slot: 'Ring 2', base: 'Topaz Ring', implicit: '+20% to Lightning Resistance' },
 };
+const skillRequirements = {
+  ArcPlayer: { tier: 5, characterLevel: 14, intelligence: 28 },
+  OrbOfStormsPlayer: { tier: 3, characterLevel: 14, intelligence: 28 },
+  LightningConduitPlayer: { tier: 13, characterLevel: 52, intelligence: 92 },
+};
 
 export function planCampaignShock({ profileId, briefId, available } = {}) {
   const profile = requireProfile(profileId);
@@ -171,14 +176,15 @@ export function planCampaignShock({ profileId, briefId, available } = {}) {
   });
   const components = Object.fromEntries([
     ...candidates.flatMap(({ groups }) => groups.flatMap(({ id, name, level, supports }) => [
-      [id, { name, level, quality: 0, type: 'skill' }],
-      ...supports.map(support => [support.id, { name: support.name, level: 1, quality: 0, type: 'support', intelligence: 5 }]),
+      [id, { name, level, quality: 0, type: 'skill', requirements: { ...skillRequirements[id] } }],
+      ...supports.map(support => [support.id, { name: support.name, level: 1, quality: 0, type: 'support',
+        requirements: { tier: 1, intelligencePerSupport: 5, supportedSkillType: 'Spell' } }]),
     ])),
     ...equipment.map(id => [id, { ...jewellery[id], rarity: 'Magic', itemLevel: 44, explicit: '+24 to Intelligence' }]),
   ]);
   return { profile, briefId, className: 'Witch', level: 52, equipment: [...equipment], inventory: { ...inventoryFor(profile) },
     components,
-    checkpoint: { purpose: 'MECHANICAL_TEST', passiveNodeIds: [4739], passivePointsSpent: 1,
+    checkpoint: { purpose: 'MECHANICAL_TEST', passiveNodeIds: [4739], passivePointsSpent: 1, passiveName: 'Spell Damage',
       ascendancy: null, activeWeaponSet: 1, availability: 'CALLER_DECLARED' },
     campaign: { resistancePenalty: -30, questRewards: false },
     candidates, progression: {
