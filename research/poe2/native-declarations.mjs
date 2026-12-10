@@ -3,9 +3,30 @@
 // of PoB's forgiving loader using the already bounded native XML scanner.
 // This is not validation of every modifier, config, skill part or game rule.
 import {GEMLING,GEMLING_RADIUS_MODES} from '../../src/public-endgame-ci-receipt.mjs';
+import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {decodePob2Import} from './import-build.mjs';
 const slots=new Set(['Weapon 1','Weapon 2','Weapon 1 Swap','Weapon 2 Swap','Helmet','Body Armour','Gloves','Boots','Amulet','Ring 1','Ring 2','Ring 3','Belt','Charm 1','Charm 2','Charm 3','Flask 1','Flask 2','Arm 1','Arm 2','Leg 1','Leg 2']);
+const oracleWeekOneDigest='20763fa42c5a883ccb2692523c9a1f7a4c0a6a2edb1b270fd12ec91e2ed1fe7d';
+const martialDigest='b41e9b8ba8011254a3fa6044a371ff61838bad49287438efe5f5fdd87ec9436d';
+const deadeyeLatestDigest='4c06c3ad9e6a16e2a4446fe139ad0746b23c15e492d16caafd1072f7b4332f38';
+const varashtaDigest='d8e31782e8efb3dbff6af9c6b97748ffc3555c9e170742f0e93339ab1e82d85b';
+const oracleFinalDigest='0d1ecb72d8baf99d192cf8ffe48e4db21cefe6f72eda997d71ab86ce65e92898';
+const infernalistFinalDigest='64b4561f882282f739c8399ebe30cc5c4dc7a2cbc2be4759d982359e98caf4a0';
+const gloveSocket='Gloves Jewel Socket 1';
+const socketProfiles=new Map([
+ [oracleWeekOneDigest,{ascendancy:'Druid1',gloves:[21,20],base:'Sirenscale Gloves',helmet:'Kamasan Tiara',grants:[[11184,23,4,null]]}],
+ ['9d5155db4451c65b5f8b03afd99169b643016386d8e43c1e8823f9e9e0a2e928',
+  {ascendancy:'Witch1',gloves:[19,18],base:'Runeforged Secured Wraps',grants:null}],
+ [martialDigest,{ascendancy:'Monk1',gloves:[11,10],base:'Fists of Stone',grants:null}],
+ [deadeyeLatestDigest,{ascendancy:'Ranger1',gloves:null,helmet:'Ancestral Tiara',
+  grants:[[11184,19,7,null],[26178,3,6,60735],[62152,3,1,60735]]}],
+ [oracleFinalDigest,{ascendancy:'Druid1',gloves:[29,28],base:'Runeforged Sirenscale Gloves',helmet:'Ancestral Tiara',
+  grants:[[11184,20,5,null],[26178,9,10,55190],[62152,9,12,55190]]}],
+ [infernalistFinalDigest,{ascendancy:'Witch1',gloves:null,helmet:'Runemastered Armoured Cap',
+  grants:[[11184,19,1,null],[26178,6,9,32763],[62152,6,4,32763]]}],
+]);
+const socketProof=profile=>[profile.grants,profile.gloves];
 const unsupported=component=>{throw Object.assign(Error('POB2_NATIVE_STRUCTURE_UNSUPPORTED'),{component:component??'DECLARATION'});};
 const mismatch=component=>{throw Object.assign(Error('POB2_IMPORT_STRUCTURE_MISMATCH'),{component:component??'RECORD'});};
 const int=(s,min,max)=>{
@@ -48,7 +69,7 @@ function masteryPairs(s){
 }
 export function decodeNativeDeclarations(input,format){
  let spec=null,skillSet=null,itemSet=null,mainGroup=null,skillSetId=null,itemSetId=null,weaponSet=null;
- let group=null,seenItems=false;
+ let group=null,seenItems=false,gloveJewel=null;
  const inventory=new Set(),specs=[],skillSets=new Map(),itemSets=new Map();
  const MAX_SETS=30;
  let totalNodes=0,totalGroups=0,totalGems=0,totalSlots=0,totalJewels=0;
@@ -138,7 +159,15 @@ export function decodeNativeDeclarations(input,format){
    const n=int(a.itemId,0,2147483647);
    if(!itemSet||typeof a.name!=='string'||itemSet.seenSlots.has(a.name)||itemSet.seenSlots.size>=4096||++totalSlots>16384)unsupported();
    itemSet.seenSlots.add(a.name);
-   if(n!==0){if(!slots.has(a.name))unsupported();itemSet.equipped.set(a.name,n);}
+   if(n!==0){
+    if(a.name===gloveSocket){
+     if(gloveJewel)unsupported();
+     gloveJewel={set:itemSet.id,itemId:n};
+    }else{
+     if(!slots.has(a.name))unsupported();
+     itemSet.equipped.set(a.name,n);
+    }
+   }
   }
  }
  const decoded=decodePob2Import(input,format,(stack,name,a)=>{
@@ -158,13 +187,23 @@ export function decodeNativeDeclarations(input,format){
  itemSet=itemSets.get(itemSetId);skillSet=skillSets.get(skillSetId);
  if(!spec)unsupported('TREE');
  if(!seenItems||!itemSet||itemSet.weaponSet!==weaponSet)unsupported('ITEM');
+ const sockets=socketProfiles.get(createHash('sha256').update(decoded.xml,'utf8').digest('hex'));
+ if(Boolean(gloveJewel)!==Boolean(sockets?.gloves)||sockets&&spec.primaryAscendancy!==sockets.ascendancy)unsupported('ITEM');
+ if(gloveJewel&&(gloveJewel.set!==itemSet.id||gloveJewel.itemId!==sockets.gloves[1]||
+  itemSet.equipped.get('Gloves')!==sockets.gloves[0]||!inventory.has(gloveJewel.itemId)))unsupported('ITEM');
+ const granted=sockets?.grants??[];
+ for(const [node,source,jewel,sourceNode] of granted){
+  if((sourceNode===null?itemSet.equipped.get('Helmet'):spec.sockets.get(sourceNode))!==source||
+   spec.nodes.includes(node)||spec.sockets.get(node)!==jewel)unsupported('TREE');
+ }
  const groups=skillSet?.groups;
  if(!groups||!mainGroup||!groups[mainGroup-1]?.gems.length)unsupported('GEM');
  for(const s of specs){
   const allocated=new Set(s.nodes);
   if([...s.modes.keys()].some(n=>!allocated.has(n))||
    s.masteries.some(([n])=>!allocated.has(n))||[...s.attributeChoices.keys()].some(n=>!allocated.has(n))||
-   [...s.sockets.keys()].some(n=>!allocated.has(n)||(s.modes.get(n)??0)!==0))unsupported('TREE');
+   [...s.sockets.keys()].some(n=>(!allocated.has(n)&&!(s===spec&&granted.some(([node])=>n===node)))||
+    (s.modes.get(n)??0)!==0))unsupported('TREE');
   if([...s.sockets.values()].some(n=>!inventory.has(n)))unsupported('ITEM');
  }
  for(const s of itemSets.values())if([...s.equipped.values()].some(n=>!inventory.has(n)))unsupported('ITEM');
@@ -178,7 +217,7 @@ export function decodeNativeDeclarations(input,format){
   primaryAscendancy:spec.primaryAscendancy,nodes:spec.nodes.map(n=>[n,spec.modes.get(n)??0]),masteries:spec.masteries,groups,
   attributeChoices:[...spec.attributeChoices].sort((a,b)=>a[0]-b[0]),
   inventory:sorted(inventory),equipped:Object.fromEntries([...itemSet.equipped].sort((a,b)=>a[0].localeCompare(b[0]))),
-  ...(treeJewels.length?{treeJewels}:{})}};
+  ...(treeJewels.length?{treeJewels}:{}),...(sockets?{extraSockets:structuredClone(socketProof(sockets))}:{})}};
 }
 // Internal additional native proof; no raw item text or affix names.
 // Preserve older wire shapes; admit one fixed unique and one radius profile.
@@ -191,16 +230,31 @@ function checkedJewelRows(rows){
   const ordinary=row.length===4&&['Ruby','Emerald','Sapphire'].includes(row[2])&&['MAGIC','RARE'].includes(row[3]);
   const heart=row.length===5&&row[2]==='Diamond'&&row[3]==='UNIQUE'&&row[4]==='HEART_OF_THE_WELL';
   const scopedMinion=row.length===5&&row[2]==='Sapphire'&&row[3]==='RARE'&&row[4]==='SCOPED_SAPPHIRE_MINION_MODIFIERS';
+  const unresolvedPrefix=row.length===5&&row[2]==='Sapphire'&&row[3]==='RARE'&&row[4]==='PREFIX_EFFECT_UNMODELED';
   const radius=row.length===7&&row[2]==='Time-Lost Emerald'&&row[3]==='RARE'&&row[4]==='TIME_LOST_EMERALD_VERY_LARGE';
   const darkness=row.length===6&&row[2]==='Time-Lost Diamond'&&row[3]==='UNIQUE'&&row[4]==='AGAINST_THE_DARKNESS_SMALL';
-  if((!ordinary&&!heart&&!radius&&!scopedMinion&&!darkness)||(heart&&++hearts>1)||((radius||darkness)&&++radii>1))mismatch('TREE');
-  if(darkness){
+  const finalDarkness=row.length===6&&row[2]==='Time-Lost Diamond'&&row[3]==='UNIQUE'&&row[4]==='AGAINST_THE_DARKNESS_DEADEYE';
+  const voices=row.length===5&&row[2]==='Sapphire'&&row[3]==='UNIQUE'&&row[4]==='CORRUPTED_VOICES_TWO_SOCKETS';
+  const corruptedSapphire=row.length===5&&row[2]==='Sapphire'&&row[3]==='RARE'&&row[4]==='CORRUPTED_SAPPHIRE_CRITICAL_AILMENTS';
+  const sapphire=row.length===6&&row[2]==='Time-Lost Sapphire'&&row[3]==='RARE'&&row[4]==='TIME_LOST_SAPPHIRE_MARTIAL';
+  const varashtaSapphire=row.length===6&&row[2]==='Time-Lost Sapphire'&&row[3]==='RARE'&&row[4]==='TIME_LOST_SAPPHIRE_VARASHTA';
+  const fromNothing=row.length===6&&row[2]==='Diamond'&&row[3]==='UNIQUE'&&row[4]==='FROM_NOTHING_VARASHTA';
+  const oracleFinal=row.length===5&&['Sapphire','Diamond'].includes(row[2])&&['RARE','UNIQUE'].includes(row[3])&&row[4]==='ORACLE_FINAL_JEWEL';
+  const oracleRadius=row.length===6&&row[2]==='Time-Lost Sapphire'&&row[3]==='RARE'&&row[4]==='ORACLE_ADORNED_RADIUS';
+  const infernalistFinal=row.length===5&&['Sapphire','Diamond'].includes(row[2])&&['RARE','UNIQUE'].includes(row[3])&&
+   row[4]==='INFERNALIST_FINAL_JEWEL';
+  const infernalistRadius=row.length===6&&((row[2]==='Time-Lost Sapphire'&&row[3]==='RARE'&&row[4]==='TIME_LOST_SAPPHIRE_INFERNALIST')||
+   (row[2]==='Diamond'&&row[3]==='UNIQUE'&&['FROM_NOTHING_INFERNALIST','CONTROLLED_METAMORPHOSIS_INFERNALIST'].includes(row[4])));
+  if((!ordinary&&!heart&&!radius&&!scopedMinion&&!unresolvedPrefix&&!darkness&&!finalDarkness&&!voices&&
+   !corruptedSapphire&&!sapphire&&!varashtaSapphire&&!fromNothing&&!oracleFinal&&!oracleRadius&&!infernalistFinal&&!infernalistRadius)||
+    (heart&&++hearts>1)||((radius||darkness||finalDarkness||sapphire)&&++radii>1))mismatch('TREE');
+  if(darkness||finalDarkness||sapphire||varashtaSapphire||fromNothing||oracleRadius||infernalistRadius){
    const affected=row[5];
    if(!Array.isArray(affected)||affected.length<2||affected.length>128||
     affected.some((r,j)=>!Array.isArray(r)||r.length!==3||!Number.isSafeInteger(r[0])||
       r[0]<1||r[0]>2147483647||r[0]===row[0]||(j>0&&r[0]<=affected[j-1][0])||
       ![0,1,2].includes(r[1])||!['Normal','Notable'].includes(r[2]))||
-    !affected.some(r=>r[2]==='Normal')||!affected.some(r=>r[2]==='Notable'))mismatch('TREE');
+    ((darkness||sapphire)&&!affected.some(r=>r[2]==='Normal'))||!affected.some(r=>r[2]==='Notable'))mismatch('TREE');
   }
   if(radius){
    const ids=row[5],rolls=row[6],ranges=[[3,7],[2,3],[5,10],[5,10]];
@@ -223,7 +277,7 @@ export function readNativeIdentityRecord(stdout,kind='actual'){
  if(rows.length!==1||!rows[0].startsWith(marker)||Buffer.byteLength(rows[0])>256*1024)mismatch();
  let wire;
  try{wire=JSON.parse(rows[0].slice(marker.length));}catch{mismatch();}
- if(!Array.isArray(wire)||![4,5].includes(wire.length)||!Array.isArray(wire[0])||wire[0].length>4096||
+ if(!Array.isArray(wire)||![4,5,6,7].includes(wire.length)||!Array.isArray(wire[0])||wire[0].length>4096||
   !Array.isArray(wire[1])||wire[1].length>128)mismatch();
  const nativeId=x=>x===null||(typeof x==='string'&&/^[A-Za-z0-9_./:-]{1,120}$/.test(x));
  let previous=0;
@@ -247,10 +301,28 @@ export function readNativeIdentityRecord(stdout,kind='actual'){
    !['Strength','Dexterity','Intelligence'].includes(row[1]))mismatch('TREE');
   previous=row[0];
  }
- const treeJewels=wire.length===5?checkedJewelRows(wire[4]):[];
- if(wire.length===5&&!treeJewels.length)mismatch('TREE');
+ const treeJewels=wire.length>=5?checkedJewelRows(wire[4]):[];
+ if(wire.length>=5&&!treeJewels.length)mismatch('TREE');
+ const extraSockets=wire[5];
+ if(wire.length===6&&![...socketProfiles.values()].some(profile=>isDeepStrictEqual(extraSockets,socketProof(profile))))mismatch('ITEM');
+ const minion=wire[6];
+ if(wire.length===7&&(extraSockets!==null||!Array.isArray(minion)||minion.length!==5||
+  minion.some(n=>typeof n!=='number'||!Number.isFinite(n)||n<0)))mismatch('RECORD');
  return {inventory:wire[0],groups:wire[1],setCatalog:{specCount:catalog[0],skillSetIds:catalog[1],itemSetIds:catalog[2]},attributeChoices:attributes,
-  ...(treeJewels.length?{treeJewels}:{})};
+  ...(treeJewels.length?{treeJewels}:{}),...(extraSockets?{extraSockets}:{}),...(minion?{minion}:{})};
+}
+export function verifyNativeMinion(observation,metrics,sourceSha256){
+ if(sourceSha256!==varashtaDigest){
+  if(metrics!==undefined)mismatch('RECORD');
+  return;
+ }
+ const fields=['life','averageDamage','totalDPS','speed','critChance'];
+ const values=Array.isArray(metrics)?metrics:
+  metrics&&typeof metrics==='object'&&Object.keys(metrics).length===fields.length&&fields.every(k=>Object.hasOwn(metrics,k))?
+   fields.map(k=>metrics[k]):null;
+ if(observation?.context?.skill?.value!=='Navira, the Last Mirage'||values?.length!==fields.length||
+  values.some(n=>typeof n!=='number'||!Number.isFinite(n)||n<0)||!(values[0]>0))mismatch('RECORD');
+ return Object.fromEntries(fields.map((key,index)=>[key,values[index]]));
 }
 const deadeyeWeekOneDigest='9116a7fbfff5264e680ef723c6782b4fbea554cce017a3ca0f152cd7f863d706';
 const deadeyeWeekOneRadius=[
@@ -258,16 +330,103 @@ const deadeyeWeekOneRadius=[
  [38493,0,'Normal'],[38537,0,'Notable'],[39369,0,'Notable'],[47514,0,'Notable'],[52800,1,'Normal'],
  [54983,0,'Normal'],[55621,0,'Normal'],[61718,0,'Normal'],
 ];
+const deadeyeLatestRadius=[13407,38342,38537,39369,47514].map(id=>[id,0,'Notable']);
+const varashtaSockets=[
+ [7960,2,'TIME_LOST_SAPPHIRE_VARASHTA',[8957,14265,27626,31925,33852,38535,62210]],
+ [21984,1,'FROM_NOTHING_VARASHTA',[4931,7777,14265,18959,20032,27626,31925,33852,38535]],
+ [61419,3,'TIME_LOST_SAPPHIRE_VARASHTA',[14258,29800,50715,61354]],
+];
+const oracleRadiusNodes=new Map([
+ [21984,[[1506,0,'Notable'],[2335,0,'Notable'],[8831,0,'Notable'],[11838,0,'Notable'],[16466,0,'Notable'],
+  [24721,0,'Notable'],[26135,0,'Normal'],[35564,0,'Notable'],[41394,0,'Notable'],[43633,0,'Notable'],
+  [45319,0,'Normal'],[50498,0,'Notable'],[55041,0,'Normal'],[63400,0,'Notable']]],
+ [61834,[5009,17254,20677,24062,25971,26107,28441,32721,42760,43944,49984,51871,56453,60138,61601]
+  .map(id=>[id,0,'Notable'])],
+]);
+const infernalistRadiusNodes=[
+ [21984,8,'TIME_LOST_SAPPHIRE_INFERNALIST',
+  [1506,2335,4810,7782,8831,11838,16466,24721,26563,35564,40399,41394,43633,50498,51934,63400].map(id=>[id,0,'Notable'])],
+ [55190,7,'FROM_NOTHING_INFERNALIST',[1506,8831,11838,16466,24721,41394,43633,50498,63400].map(id=>[id,0,'Notable'])],
+ [61419,5,'CONTROLLED_METAMORPHOSIS_INFERNALIST',[[8483,1],[19125,1],[40345,2],[48699,0],[59387,0]]
+  .map(([id,mode])=>[id,mode,'Notable'])],
+];
+const martialRadius=[
+ [3640,1,'Normal'],[7847,0,'Notable'],[13407,0,'Notable'],[17101,1,'Normal'],[17724,1,'Normal'],
+ [19027,0,'Normal'],[21156,0,'Normal'],[21945,0,'Normal'],[23040,0,'Normal'],[25362,1,'Notable'],
+ [26572,0,'Normal'],[34623,0,'Normal'],[38342,0,'Notable'],[38493,0,'Normal'],[38537,0,'Notable'],
+ [39369,0,'Notable'],[47514,0,'Notable'],[54983,0,'Normal'],[55621,0,'Normal'],[61718,0,'Normal'],
+];
+export function verifyExtraSockets(expected,structure,proof,sourceSha256){
+ const profile=socketProfiles.get(sourceSha256);
+ if(!profile){
+  if(proof!==undefined||expected.extraSockets!==undefined)mismatch('ITEM');
+  return 0;
+ }
+ const equipped=(slot,itemId,base)=>structure.equipped.some(row=>row.slot===slot&&row.itemId===itemId&&row.base===base);
+ if(!isDeepStrictEqual(proof,socketProof(profile))||!isDeepStrictEqual(expected.extraSockets,socketProof(profile)))mismatch('ITEM');
+ if(profile.gloves&&(!equipped('Gloves',profile.gloves[0],profile.base)||!expected.inventory.includes(profile.gloves[1])))mismatch('ITEM');
+ for(const [nodeId,sourceId,treeJewelId,sourceNode] of profile.grants??[]){
+  if(!(sourceNode===null?equipped('Helmet',sourceId,profile.helmet):expected.treeJewels?.some(([n,i])=>n===sourceNode&&i===sourceId))||
+   !expected.treeJewels?.some(([n,i])=>n===nodeId&&i===treeJewelId)||
+   !structure.tree.allocatedNodes.some(n=>n.nodeId===nodeId&&n.type==='Socket'&&n.mode===0&&n.free&&n.granted))mismatch('TREE');
+ }
+ return profile.gloves?1:0;
+}
 export function verifyNativeTreeJewels(expected,structure,rows,sourceSha256){
  const treeJewels=checkedJewelRows(rows??[]);
  const declaredJewels=expected.treeJewels??[];
+ const granted=socketProfiles.get(sourceSha256)?.grants??[];
  if(!isDeepStrictEqual(treeJewels.map(r=>r.slice(0,2)),declaredJewels)||
-  treeJewels.some(([n,i])=>!expected.inventory.includes(i)||!structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Socket'&&x.mode===0&&!x.free&&!x.granted)))mismatch('TREE');
+  treeJewels.some(([n,i])=>!expected.inventory.includes(i)||!structure.tree.allocatedNodes.some(x=>x.nodeId===n&&x.type==='Socket'&&x.mode===0&&
+   (granted.some(([node,,item])=>n===node&&i===item)?
+    x.free&&x.granted:!x.free&&!x.granted))))mismatch('TREE');
  if(sourceSha256===deadeyeWeekOneDigest&&!treeJewels.some(row=>row[0]===32763&&row[1]===1&&
   row[4]==='AGAINST_THE_DARKNESS_SMALL'&&isDeepStrictEqual(row[5],deadeyeWeekOneRadius)))mismatch('TREE');
+ if(sourceSha256===martialDigest&&!treeJewels.some(row=>row[4]==='TIME_LOST_SAPPHIRE_MARTIAL'))mismatch('TREE');
+ const finalDarkness=treeJewels.filter(row=>row[4]==='AGAINST_THE_DARKNESS_DEADEYE');
+ const voices=treeJewels.filter(row=>row[4]==='CORRUPTED_VOICES_TWO_SOCKETS');
+ const corruptedSapphire=treeJewels.filter(row=>row[4]==='CORRUPTED_SAPPHIRE_CRITICAL_AILMENTS');
+ const varashta=treeJewels.filter(row=>['TIME_LOST_SAPPHIRE_VARASHTA','FROM_NOTHING_VARASHTA'].includes(row[4]));
+ if(sourceSha256===deadeyeLatestDigest){
+  if(finalDarkness.length!==1||finalDarkness[0][0]!==32763||finalDarkness[0][1]!==5||
+   !isDeepStrictEqual(finalDarkness[0][5],deadeyeLatestRadius)||voices.length!==1||voices[0][0]!==60735||
+   voices[0][1]!==3||expected.weaponSet!==1||corruptedSapphire.length!==1||corruptedSapphire[0][0]!==62152||
+   corruptedSapphire[0][1]!==1)mismatch('TREE');
+ }else if(finalDarkness.length||voices.length||corruptedSapphire.length)mismatch('TREE');
+ if(sourceSha256===varashtaDigest){
+  if(treeJewels.length!==3||expected.primaryAscendancy!=='Sorceress3'||expected.weaponSet!==1||
+   !isDeepStrictEqual(varashta.map(row=>[row[0],row[1],row[4],row[5]]),varashtaSockets.map(([node,item,kind,ids])=>
+    [node,item,kind,ids.map(n=>[n,0,'Notable'])]))||
+   varashta.some(row=>row[5].some(([id,mode,type])=>!structure.tree.allocatedNodes.some(node=>
+    node.nodeId===id&&node.mode===mode&&node.type===type&&!node.free&&!node.granted))))mismatch('TREE');
+ }else if(varashta.length)mismatch('TREE');
+ const oracleFinal=treeJewels.filter(row=>row[4]==='ORACLE_FINAL_JEWEL'||row[4]==='ORACLE_ADORNED_RADIUS');
+ if(sourceSha256===oracleFinalDigest){
+  const radii=oracleFinal.filter(row=>row[4]==='ORACLE_ADORNED_RADIUS');
+  if(oracleFinal.length!==12||radii.length!==2||expected.primaryAscendancy!=='Druid1'||expected.weaponSet!==1||
+   radii.some(row=>!isDeepStrictEqual(row[5],oracleRadiusNodes.get(row[0]))||row[5].some(([id,mode,type])=>
+    !structure.tree.allocatedNodes.some(node=>node.nodeId===id&&node.mode===mode&&node.type===type))))mismatch('TREE');
+ }else if(oracleFinal.length)mismatch('TREE');
+ const infernalistFinal=treeJewels.filter(row=>['INFERNALIST_FINAL_JEWEL','TIME_LOST_SAPPHIRE_INFERNALIST',
+  'FROM_NOTHING_INFERNALIST','CONTROLLED_METAMORPHOSIS_INFERNALIST'].includes(row[4]));
+ if(sourceSha256===infernalistFinalDigest){
+  const radii=infernalistFinal.filter(row=>row.length===6);
+  if(infernalistFinal.length!==10||expected.primaryAscendancy!=='Witch1'||expected.weaponSet!==1||
+   !isDeepStrictEqual(radii.map(row=>[row[0],row[1],row[4],row[5]]),infernalistRadiusNodes)||
+   radii.some(row=>row[5].some(([id,mode,type])=>!structure.tree.allocatedNodes.some(node=>
+    node.nodeId===id&&node.mode===mode&&node.type===type&&!node.free&&!node.granted))))mismatch('TREE');
+ }else if(infernalistFinal.length)mismatch('TREE');
+ const unmodeled=treeJewels.filter(row=>row[4]==='PREFIX_EFFECT_UNMODELED');
+ if(sourceSha256===martialDigest){
+  if(unmodeled.length!==1||unmodeled[0][0]!==61419||unmodeled[0][1]!==1)mismatch('TREE');
+ }else if(unmodeled.length)mismatch('TREE');
  const fixedGemling=sourceSha256===GEMLING.xmlSha256;
  for(const row of treeJewels){
-  if(row[4]==='AGAINST_THE_DARKNESS_SMALL'&&(row[0]!==32763||expected.primaryAscendancy!=='Ranger1'||
+  if(row[4]==='TIME_LOST_SAPPHIRE_MARTIAL'&&(sourceSha256!==martialDigest||row[0]!==32763||row[1]!==3||
+    expected.primaryAscendancy!=='Monk1'||expected.weaponSet!==1||!isDeepStrictEqual(row[5],martialRadius)||
+    row[5].some(([id,mode,type])=>!structure.tree.allocatedNodes.some(node=>node.nodeId===id&&node.mode===mode&&
+     node.type===type&&!node.free&&!node.granted))))mismatch('TREE');
+  if(['AGAINST_THE_DARKNESS_SMALL','AGAINST_THE_DARKNESS_DEADEYE'].includes(row[4])&&(row[0]!==32763||expected.primaryAscendancy!=='Ranger1'||
     row[5].some(([id,mode,type])=>!structure.tree.allocatedNodes.some(node=>node.nodeId===id&&node.mode===mode&&
       node.type===type&&!node.free&&!node.granted))))mismatch('TREE');
   if(row[4]!=='TIME_LOST_EMERALD_VERY_LARGE')continue;
@@ -282,16 +441,19 @@ export function verifyNativeTreeJewels(expected,structure,rows,sourceSha256){
 }
 export function verifyNativeDeclarations(expected,observation,structure,native,sourceSha256){
  const treeJewels=verifyNativeTreeJewels(expected,structure,native.treeJewels,sourceSha256);
+ const itemSocketCount=verifyExtraSockets(expected,structure,native.extraSockets,sourceSha256);
+ verifyNativeMinion(observation,native.minion,sourceSha256);
  const c=observation?.context;
  const value=k=>c?.[k]?.status==='OBSERVED'?c[k].value:null;
  if(value('mainGroup')!==expected.mainGroup||value('itemSet')!==expected.itemSet||
   value('weaponSet')!==expected.weaponSet||structure.activeSkillSet!==expected.skillSet||
-  structure.omittedOccupiedSlots!==treeJewels.length||!isDeepStrictEqual(native.setCatalog,expected.setCatalog))mismatch('SELECTION');
- // Native Save includes all non-free/non-granted allocated nodes; the initial
- // profile explicitly refuses any free/granted state rather than dropping it.
+  structure.omittedOccupiedSlots!==treeJewels.length+itemSocketCount||!isDeepStrictEqual(native.setCatalog,expected.setCatalog))mismatch('SELECTION');
+ // Native Save omits separately proven sockets granted by equipped items.
+ const granted=new Set((expected.extraSockets?.[0]??[]).map(([node])=>node));
+ const paidNodes=structure.tree.allocatedNodes.filter(n=>!granted.has(n.nodeId));
  if(value('primaryAscendancy')!==expected.primaryAscendancy||!isDeepStrictEqual(native.attributeChoices,expected.attributeChoices)||
-  structure.tree.allocatedNodes.some(n=>n.free||n.granted)||
-  !isDeepStrictEqual(structure.tree.allocatedNodes.map(n=>[n.nodeId,n.mode]),expected.nodes)||
+  paidNodes.some(n=>n.free||n.granted)||
+  !isDeepStrictEqual(paidNodes.map(n=>[n.nodeId,n.mode]),expected.nodes)||
   !isDeepStrictEqual(structure.tree.masterySelections.map(n=>[n.nodeId,n.effectId]),expected.masteries))mismatch('TREE');
  if(!isDeepStrictEqual(native.inventory,expected.inventory)||
   !isDeepStrictEqual(Object.fromEntries(structure.equipped.map(e=>[e.slot,e.itemId])),expected.equipped)||

@@ -256,7 +256,10 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   // Bound incomplete headers and bodies at the actual loopback server too.
   // requestTimeout covers reception, not the duration of a PoB calculation.
   const poe2Startup=await createPoe2ReadonlyStartup({
-    enabled:process.env.POBLAB_ENABLE_POE2_IMPORTS==='true',importsEnabled:config.importsEnabled
+    enabled:process.env.POBLAB_ENABLE_POE2_IMPORTS==='true'||(
+      process.platform==='win32'&&localCi!==null&&process.env.POBLAB_LIFECYCLE_EPOCH!==undefined&&
+      process.env.POBLAB_ENABLE_POE2_IMPORTS!=='false'
+    ),importsEnabled:config.importsEnabled
   });
   // The separately authorized, ACL-verified binding is the persistent opt-in.
   // The current managed launcher already preserves that private state on restart.

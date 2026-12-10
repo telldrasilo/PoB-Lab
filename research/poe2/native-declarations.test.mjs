@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {deflateSync} from 'node:zlib';
-import {decodeNativeDeclarations,verifyNativeDeclarations,readNativeIdentityRecord,verifyNativeTreeJewels} from './native-declarations.mjs';
+import {decodeNativeDeclarations,verifyNativeDeclarations,readNativeIdentityRecord,verifyNativeTreeJewels,verifyExtraSockets,verifyNativeMinion} from './native-declarations.mjs';
 import {makeNativeNegative} from './native-negative-fixtures.mjs';
 import {verifyInventory} from './structure-result.mjs';
 const xml='<PathOfBuilding2><Build targetVersion="0_1" level="20" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classInternalId="1" ascendancyInternalId="" secondaryAscendClassId="0" nodes="54447,4739"><WeaponSet2 nodes="4739"/><Sockets/><Overrides><AttributeOverride strNodes="" dexNodes="" intNodes=""/></Overrides></Spec></Tree><Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="nil"><Gem skillId="SparkPlayer" gemId="Metadata/Items/Gems/SkillGemSpark" variantId="Spark" level="2" quality="0" enabled="true"/></Skill></SkillSet></Skills><Items activeItemSet="1" useSecondWeaponSet="false"><Item id="1">synthetic item</Item><Item id="2">synthetic unequipped item</Item><ItemSet id="1" useSecondWeaponSet="false"><Slot name="Amulet" itemId="1"/><Slot name="Ring 1" itemId="0"/></ItemSet></Items></PathOfBuilding2>';
@@ -249,4 +249,35 @@ test('single radius jewel proof requires bounded sorted allocated common notable
   const bad=structuredClone(s);alter(bad.tree.allocatedNodes[1]);
   assert.throws(()=>verifyNativeDeclarations(e,observation,bad,n),/POB2_IMPORT_STRUCTURE_MISMATCH/);
  }
+});
+
+test('Oracle socket proof is specific to the original snapshot and both active sources',()=>{
+ const digest='20763fa42c5a883ccb2692523c9a1f7a4c0a6a2edb1b270fd12ec91e2ed1fe7d';
+ const sockets=[[[11184,23,4,null]],[21,20]];
+ const treeJewels=[[11184,4,'Sapphire','RARE']];
+ const wire=proof=>'POB2_DECLARATIONS_V1\t'+JSON.stringify([[4,20,21,23],native.groups,[1,[1],[1]],[],treeJewels,proof]);
+ const evidence=readNativeIdentityRecord(wire(sockets));
+ const expected={treeJewels:[[11184,4]],inventory:evidence.inventory,extraSockets:sockets};
+ const actual={tree:{allocatedNodes:[{nodeId:11184,type:'Socket',mode:0,free:true,granted:true}]},
+  equipped:[{slot:'Helmet',itemId:23,base:'Kamasan Tiara'},{slot:'Gloves',itemId:21,base:'Sirenscale Gloves'}]};
+ assert.equal(verifyExtraSockets(expected,actual,evidence.extraSockets,digest),1);
+ assert.deepEqual(verifyNativeTreeJewels(expected,actual,treeJewels,digest),treeJewels);
+ assert.throws(()=>readNativeIdentityRecord(wire([[[11184,23,4,null]],[21,22]])),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ assert.throws(()=>verifyExtraSockets(expected,actual,undefined,digest),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ assert.throws(()=>verifyExtraSockets(expected,actual,sockets,'0'.repeat(64)),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ assert.throws(()=>verifyExtraSockets(expected,{...actual,equipped:actual.equipped.slice(0,1)},sockets,digest),
+  /POB2_IMPORT_STRUCTURE_MISMATCH/);
+ assert.throws(()=>decodeNativeDeclarations(xml.replace('name="Amulet"','name="Gloves Jewel Socket 1"'),'xml'),
+  /POB2_NATIVE_STRUCTURE_UNSUPPORTED/);
+});
+
+test('Varashta minion records survive the worker-to-host boundary only with exact bounded fields',()=>{
+ const digest='d8e31782e8efb3dbff6af9c6b97748ffc3555c9e170742f0e93339ab1e82d85b';
+ const navira={context:{skill:{status:'OBSERVED',value:'Navira, the Last Mirage'}}};
+ const stats=verifyNativeMinion(navira,[12324,760934.853952,411761.28460606,0.54112554112554,38.88],digest);
+ assert.deepEqual(verifyNativeMinion(navira,JSON.parse(JSON.stringify(stats)),digest),stats);
+ for(const invalid of [undefined,{...stats,unvetted:1},{...stats,critChance:-1},{...stats,life:0}]){
+  assert.throws(()=>verifyNativeMinion(navira,invalid,digest),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ }
+ assert.throws(()=>verifyNativeMinion(navira,stats,'0'.repeat(64)),/POB2_IMPORT_STRUCTURE_MISMATCH/);
 });

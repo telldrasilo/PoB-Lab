@@ -88,8 +88,7 @@ export function createPoe2ReadonlyStartup({enabled=false,importsEnabled=false,en
   if(process.platform!=='win32')throw Error('POB2_WINDOWS_HOST_REQUIRED');
   if(typeof env.LOCALAPPDATA!=='string'||!isAbsolute(env.LOCALAPPDATA))invalid();
   const config=await readPoe2StartupConfiguration(join(env.LOCALAPPDATA,'PoB-CI-Host'));
-  // Construction validates the fixed host/key/component contract, but never
-  // probes or starts a VM. SSH ACL/native/managed activation gates remain.
+  await assertCalculationKey(env,'pob2-readonly-host');
   return createWindowsReadonlyImport({config,env});
  }});
 }
@@ -119,9 +118,12 @@ export function createPoe2BuildLabStartup({enabled=false,env=process.env}={}){
 // The preactivation qualification uses this same key and host admission.
 export async function admitPoe2BuildLabTransport(config,env=process.env){
  if(process.platform!=='win32')throw Error('POB2_WINDOWS_HOST_REQUIRED');
+ await assertCalculationKey(env,'pob2-build-lab-host');
+ return createWindowsBuildLabTransport({config,env});
+}
+async function assertCalculationKey(env,name){
  if(typeof env.USERPROFILE!=='string'||!isAbsolute(env.USERPROFILE))invalid();
- const key=join(env.USERPROFILE,'.ssh','pob2-build-lab-host');
+ const key=join(env.USERPROFILE,'.ssh',name);
  parents(dirname(key));ordinary(key,false);
  await assertPrivateFile(key);
- return createWindowsBuildLabTransport({config,env});
 }
