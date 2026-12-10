@@ -207,6 +207,12 @@ local martialHeart = {
   ["Gain 14% of Damage as Extra Cold Damage"] = {{"DamageGainAsCold","BASE",14}},
   ["6% increased Mana Regeneration Rate"] = {{"ManaRegen","INC",6}},
 }
+local deadeyeLatestHeart = {
+  ["Gain 18% of Damage as Extra Cold Damage"] = {{"DamageGainAsCold","BASE",18}},
+  ["Gain 15% of Damage as Extra Lightning Damage"] = {{"DamageGainAsLightning","BASE",15}},
+  ["4% increased Critical Hit Chance"] = {{"CritChance","INC",4}},
+  ["11% increased Critical Damage Bonus"] = {{"CritMultiplier","INC",11}},
+}
 local function verifyHistoricalHeart(item, env, profile)
   local rules,seen={},{}
   for _,line in ipairs(item.explicitModLines) do
@@ -263,6 +269,9 @@ local function verifyHeartMods(item,env)
       end
       if line.line=="2% increased Movement Speed" then
         return verifyHistoricalHeart(item,env,martialHeart)
+      end
+      if line.line=="Gain 18% of Damage as Extra Cold Damage" then
+        return verifyHistoricalHeart(item,env,deadeyeLatestHeart)
       end
     end
   end
@@ -572,11 +581,12 @@ end
 -- profile, their effect on allocated small/notable nodes and the MAIN DB.
 local function verifyAgainstDarkness(b,env,node,item)
   local scope="R2_ITEM_MOD_PARSE"
-  local rules={
-    ["Small Passive Skills in Radius also grant +4% to Lightning Resistance"]="Normal",
-    ["Notable Passive Skills in Radius also grant Gain 4% of Damage as Extra Cold Damage"]="Notable",
-  }
-  local names={Normal="LightningResist",Notable="DamageGainAsCold"}
+  local latest=item.id==5
+  local cold="Notable Passive Skills in Radius also grant Gain 4% of Damage as Extra Cold Damage"
+  local other=latest and "Notable Passive Skills in Radius also grant Gain 4% of Damage as Extra Chaos Damage"
+    or "Small Passive Skills in Radius also grant +4% to Lightning Resistance"
+  local names={Notable={DamageGainAsCold=true}}
+  if latest then names.Notable.DamageGainAsChaos=true else names.Normal={LightningResist=true} end
   assert(b.spec.treeVersion=="0_5" and b.spec.curAscendClass.internalId=="Ranger1"
     and node.id==32763 and not item.variantList and not item.mutated and not item.doubleCorrupted
     and #item.explicitModLines==2 and #item.modList==2 and type(item.jewelData.funcList)=="table"
@@ -589,13 +599,12 @@ local function verifyAgainstDarkness(b,env,node,item)
   end
   local callbacks,seen={},{}
   for _,line in ipairs(item.explicitModLines) do
-    local kind=rules[line.line]
-    assert(kind and not seen[kind] and #line.modList==1 and not line.custom and not line.crafted
+    assert((line.line==cold or line.line==other) and not seen[line.line] and #line.modList==1 and not line.custom and not line.crafted
       and not line.fractured and not line.mutated and not line.desecrated,scope)
     local mod=line.modList[1]
     local func=callback(mod)
     assert(not callbacks[func],scope)
-    seen[kind]=true
+    seen[line.line]=true
     callbacks[func]=mod.source
   end
   local tracked={}
@@ -622,7 +631,7 @@ local function verifyAgainstDarkness(b,env,node,item)
   local source="Tree:"..node.id
   local function checkMod(mod)
     local name,mode=mod.name,radiusTagMode(mod)
-    assert((name==names.Normal or name==names.Notable) and mod.type=="BASE"
+    assert((names.Notable[name] or (names.Normal and names.Normal[name])) and mod.type=="BASE"
       and mod.flags==0 and mod.keywordFlags==0 and mod.value==4,scope)
     local enabled=mode==0 or mode==(b.itemsTab.activeItemSet.useSecondWeaponSet and 2 or 1)
     assert((env.modDB:EvalMod(mod,nil) or 0)==(enabled and 4 or 0),"R2_ITEM_CALC_SLOT_SELECTION")
@@ -633,27 +642,30 @@ local function verifyAgainstDarkness(b,env,node,item)
   for nid,n in pairs(env.allocNodes) do
     local kind=inRadius[nid] and names[n.type] and not (n.type=="Normal" and n.isAttribute) and n.type
     local mode=n.allocMode or 0
+    local nodeMods={}
     if kind then
       local actual=b.spec.allocNodes[nid]
       assert(actual and actual.type==kind and (actual.allocMode or 0)==mode and not actual.ascendancyName
         and not actual.conqueredBy and not actual.isGrantedPassive and actual.isFreeAllocate==nil
         and #affected<128,"R2_ITEM_CALC_SLOT_TREE")
       affected[#affected+1]={id(nid),mode,kind}
-      local key=names[kind]..":"..mode
-      expected[key]=(expected[key] or 0)+1
+      for name in pairs(names[kind]) do
+        local key=name..":"..mode
+        expected[key]=(expected[key] or 0)+1
+        nodeMods[name]=true
+      end
       hits[kind]=true
     end
-    local count=0
     for _,mod in ipairs(n.finalModList) do
       if mod.source==source then
         local name,actualMode=checkMod(mod)
-        assert(name==names[kind] and actualMode==mode,"R2_ITEM_BASE_DELTA")
-        count=count+1
+        assert(nodeMods[name] and actualMode==mode,"R2_ITEM_BASE_DELTA")
+        nodeMods[name]=nil
       end
     end
-    assert(count==(kind and 1 or 0),"R2_ITEM_BASE_DELTA")
+    assert(next(nodeMods)==nil,"R2_ITEM_BASE_DELTA")
   end
-  assert(hits.Normal and hits.Notable,"R2_ITEM_CALC_SLOT_TREE")
+  assert((latest or hits.Normal) and hits.Notable,"R2_ITEM_CALC_SLOT_TREE")
   for _,mods in pairs(env.modDB.mods) do
     for _,mod in ipairs(mods) do
       if mod.source==source then
@@ -666,7 +678,7 @@ local function verifyAgainstDarkness(b,env,node,item)
   end
   for _,count in pairs(expected) do assert(count==0,"R2_ITEM_BASE_DELTA") end
   table.sort(affected,ascending)
-  return affected
+  return affected,latest
 end
 -- Narrow ordinary, Heart, and single Time-Lost profiles.
 -- Actual inclusion in the main calculation is mandatory; refusal yields no stats.
@@ -720,9 +732,9 @@ local function scopedMinionJewel(item,env)
   assert(next(active)==nil,"R2_ITEM_MOD_PARSE")
   return true
 end
-local function verifyActiveJewelMods(item,env,expectedCount)
+local function verifyActiveJewelMods(item,env,expectedCount,deadeye)
   assert(item and item.type=="Jewel" and item.baseName=="Sapphire" and item.rarity=="RARE"
-    and not item.corrupted and not item.mirrored and not item.sanctified and not item.jewelRadiusIndex
+    and (not item.corrupted or (deadeye and item.id==1)) and not item.mirrored and not item.sanctified and not item.jewelRadiusIndex
     and type(item.modList)=="table" and #item.modList==expectedCount,"R2_ITEM_IDENTITY")
   local source=item.modList[1].source
   assert(type(source)=="string","R2_ITEM_MOD_PARSE")
@@ -740,6 +752,9 @@ local function verifyActiveJewelMods(item,env,expectedCount)
     if item.id==10 and tag.type=="PercentStat" and tag.stat=="EnergyShield" and tag.percent=="6" and count==3 then
       return "AilmentThreshold"
     end
+    if deadeye and item.id==1 and tag.type=="Condition" and tag.var=="CriticalStrike" and count==2 then
+      return "CriticalStrike"
+    end
     if item.id==2 and tag.type=="PercentStat" and tag.stat=="Mana" and tag.percent==2 and count==3 then
       return "ManaOnKill"
     end
@@ -747,14 +762,16 @@ local function verifyActiveJewelMods(item,env,expectedCount)
   local checked={}
   for _,mod in ipairs(item.modList) do
     local tag=tagKind(mod)
-    assert(mod.source==source and (mod.type=="INC" or ((tag=="LifeOnKill" or tag=="AilmentThreshold" or tag=="ManaOnKill")
-      and mod.name==tag and mod.type=="BASE"))
-      and type(mod.value)=="number"
-      and mod.value==mod.value and math.abs(mod.value)<math.huge,"R2_ITEM_MOD_PARSE")
+    local numeric=(mod.type=="INC" or ((tag=="LifeOnKill" or tag=="AilmentThreshold" or tag=="ManaOnKill")
+      and mod.name==tag and mod.type=="BASE") or (deadeye and item.id==6 and mod.name=="ColdPenetration" and mod.type=="BASE"))
+      and type(mod.value)=="number" and mod.value==mod.value and math.abs(mod.value)<math.huge
+    local minion=deadeye and item.id==7 and matchesScopedMinionMod(mod,{"Damage",7},source)
+    assert(mod.source==source and (numeric or minion),"R2_ITEM_MOD_PARSE")
     assert(tag,"R2_ITEM_MOD_PARSE")
     local matched=0
     for _,active in ipairs(env.player.modDB.mods[mod.name] or {}) do
-      if active.source==source and active.type==mod.type and active.value==mod.value and active.flags==mod.flags
+      if active.source==source and active.type==mod.type and (active.value==mod.value or
+          (minion and matchesScopedMinionMod(active,{"Damage",7},source))) and active.flags==mod.flags
           and active.keywordFlags==mod.keywordFlags and tagKind(active)==tag then
         assert(not checked[active],"R2_ITEM_MOD_PARSE")
         checked[active]=true
@@ -769,13 +786,65 @@ local function verifyActiveJewelMods(item,env,expectedCount)
     end
   end
 end
--- Native active proof for occupied auxiliary slots. The host admits only
--- the two exact original snapshots that use these independently checked rows.
+local function verifyPassiveGrant(spec,env,item,slotName,valueMatches,nodeIds)
+  local grants=0
+  for _,mod in ipairs(item.modList) do
+    if mod.name=="GrantedPassive" then
+      assert(mod.type=="LIST" and valueMatches(mod.value) and mod.flags==0 and mod.keywordFlags==0
+        and #mod==0,"R2_ITEM_MOD_PARSE")
+      local resolved=spec:ResolveGrantedPassiveNodes(mod.value)
+      assert(#resolved==#nodeIds,"R2_ITEM_MOD_PARSE")
+      local ids={}
+      for _,node in ipairs(resolved) do ids[node.id]=true end
+      for _,nodeId in ipairs(nodeIds) do assert(ids[nodeId],"R2_ITEM_MOD_PARSE") end
+      local activeGrants=0
+      for _,active in ipairs(env.player.modDB.mods.GrantedPassive or {}) do
+        if active.source==mod.source then
+          assert(active.type==mod.type and valueMatches(active.value) and active.sourceSlot==slotName
+            and active.flags==0 and active.keywordFlags==0 and #active==0,"R2_ITEM_MOD_PARSE")
+          activeGrants=activeGrants+1
+        end
+      end
+      assert(activeGrants==1,"R2_ITEM_MOD_PARSE")
+      grants=grants+1
+    end
+  end
+  assert(grants==1,"R2_ITEM_MOD_PARSE")
+end
+local function verifyGrantedSocket(spec,tab,env,nodeId,jewelId)
+  local node=spec.allocNodes[nodeId]
+  local jewel=env.player.itemList["Jewel "..nodeId]
+  assert(node and node.alloc and node.sinister and node.isGrantedPassive and node.isFreeAllocate~=nil
+    and env.allocNodes[nodeId]==node and jewel and jewel==tab.items[jewelId],"R2_ITEM_SLOT")
+  return jewel
+end
+local function zarokhsGift(value) return value=="zarokh's gift" end
+-- The host admits independently verified socket rows at exact corpus digests.
 local function extraSockets(b)
   local tab,spec,env=b.itemsTab,b.spec,b.calcsTab.mainEnv
   local slot=tab.slots["Gloves Jewel Socket 1"]
-  if not slot or not slot.selItemId or slot.selItemId==0 then return nil end
   local helmet,gloves=env.player.itemList.Helmet,env.player.itemList.Gloves
+  if not slot or not slot.selItemId or slot.selItemId==0 then
+    local voices=env.player.itemList["Jewel 60735"]
+    if not (spec.curAscendClass and spec.curAscendClass.internalId=="Ranger1" and helmet and helmet.id==19
+      and voices and voices.id==3 and voices.title=="Voices") then return nil end
+    assert(helmet==tab.items[19] and helmet.baseName=="Ancestral Tiara" and tab.activeItemSet.Helmet.selItemId==19
+      and voices==tab.items[3] and voices.corrupted,"R2_ITEM_SLOT")
+    local function twoSinister(value)
+      if type(value)~="table" or value.type~="SinisterJewelSockets" or value.count~=2 then return false end
+      for k in pairs(value) do if k~="type" and k~="count" then return false end end
+      return true
+    end
+    verifyPassiveGrant(spec,env,helmet,"Helmet",zarokhsGift,{11184})
+    verifyPassiveGrant(spec,env,voices,"Jewel",twoSinister,{26178,62152})
+    local grants={{11184,19,7,null},{26178,3,6,60735},{62152,3,1,60735}}
+    for _,row in ipairs(grants) do
+      local jewel=verifyGrantedSocket(spec,tab,env,row[1],row[3])
+      assert((not not jewel.corrupted)==(row[3]==1),"R2_ITEM_IDENTITY")
+      verifyActiveJewelMods(jewel,env,4,true)
+    end
+    return {grants,null}
+  end
   local jewel=env.player.itemList[slot.slotName]
   local set=tab.activeItemSet
   local oracle=slot.selItemId==20
@@ -794,34 +863,13 @@ local function extraSockets(b)
     and jewel and jewel==tab.items[jewelId] and tab:IsItemValidForSlot(jewel,slot.slotName),"R2_ITEM_SLOT")
   verifyActiveJewelMods(jewel,env,profile[3])
   if not oracle then return {null,{gloveId,jewelId}} end
-  local node=spec.allocNodes[11184]
-  local treeJewel=env.player.itemList["Jewel 11184"]
-  assert(node and node.alloc and node.sinister and node.isGrantedPassive and node.isFreeAllocate~=nil
-    and env.allocNodes[11184]==node and treeJewel and treeJewel==tab.items[4]
-    and set.Helmet.selItemId==23 and helmet and helmet==tab.items[23] and helmet.baseName=="Kamasan Tiara","R2_ITEM_SLOT")
-  local grants=0
-  for _,mod in ipairs(helmet.modList or {}) do
-    if mod.name=="GrantedPassive" then
-      local resolved=spec:ResolveGrantedPassiveNodes(mod.value)
-      assert(mod.type=="LIST" and mod.value=="zarokh's gift" and mod.flags==0 and mod.keywordFlags==0
-        and #mod==0 and #resolved==1 and resolved[1].id==11184,"R2_ITEM_MOD_PARSE")
-      local activeGrants=0
-      for _,active in ipairs(env.player.modDB.mods.GrantedPassive or {}) do
-        if active.source==mod.source then
-          assert(active.type==mod.type and active.value==mod.value and active.sourceSlot=="Helmet"
-            and active.flags==0 and active.keywordFlags==0 and #active==0,"R2_ITEM_MOD_PARSE")
-          activeGrants=activeGrants+1
-        end
-      end
-      assert(activeGrants==1,"R2_ITEM_MOD_PARSE")
-      grants=grants+1
-    end
-  end
-  assert(grants==1,"R2_ITEM_MOD_PARSE")
+  local treeJewel=verifyGrantedSocket(spec,tab,env,11184,4)
+  assert(set.Helmet.selItemId==23 and helmet and helmet==tab.items[23] and helmet.baseName=="Kamasan Tiara","R2_ITEM_SLOT")
+  verifyPassiveGrant(spec,env,helmet,"Helmet",zarokhsGift,{11184})
   verifyActiveJewelMods(treeJewel,env,4)
-  return {{11184,23,4},{gloveId,jewelId}}
+  return {{{11184,23,4,null}},{gloveId,jewelId}}
 end
-function M.treeJewels(b,grant)
+function M.treeJewels(b,grants)
   local spec,tab=b.spec,b.itemsTab
   local env=b.calcsTab.mainEnv
   local rows,seen,used=array(),{},{}
@@ -834,18 +882,22 @@ function M.treeJewels(b,grant)
       local baseNode=spec.tree.nodes[nodeId]
       local slot=tab.sockets[nodeId]
       local item=tab.items[itemId]
-      local grantedOracle=grant and nodeId==grant[1] and itemId==grant[3]
+      local granted
+      for _,row in ipairs(grants or {}) do if nodeId==row[1] and itemId==row[3] then granted=true end end
       assert(#rows<64 and integer(nodeId,1,2147483647) and integer(itemId,1,2147483647)
         and not used[itemId] and node and baseNode and node==spec.nodes[nodeId]
         and node.alloc and node.type=="Socket" and baseNode.type=="Socket"
         and (node.allocMode or 0)==0 and not node.ascendancyName
         and not (node.expansionJewel and node.expansionJewel.parent) and not node.containJewelSocket and not node.charmSocket
-        and (grantedOracle or (not node.sinister and not node.isGrantedPassive and node.isFreeAllocate==nil))
+        and (granted or (not node.sinister and not node.isGrantedPassive and node.isFreeAllocate==nil))
         and not node.conqueredBy and active[nodeId] and slot and not slot.inactive
         and slot.nodeId==nodeId and slot.slotName=="Jewel "..nodeId and tab.slots[slot.slotName]==slot
         and slot.selItemId==itemId,"R2_ITEM_SLOT")
+      local voices=grants and #grants==3 and nodeId==60735 and itemId==3 and item and item.corrupted
+        and item.title=="Voices" and item.baseName=="Sapphire" and item.rarity=="UNIQUE"
       assert(item and item.id==itemId and item.base and item.base.type=="Jewel" and item.type=="Jewel"
-        and not item.clusterJewel and not item.corrupted and not item.mirrored and not item.sanctified
+        and not item.clusterJewel and (not item.corrupted or voices or (granted and nodeId==62152 and itemId==1))
+        and not item.mirrored and not item.sanctified
         and tab:IsItemValidForSlot(item,slot.slotName),"R2_ITEM_IDENTITY")
       local plain=not item.base.subType and not item.jewelRadiusIndex
       local ordinary=plain and (item.baseName=="Ruby" or item.baseName=="Emerald" or item.baseName=="Sapphire")
@@ -858,7 +910,7 @@ function M.treeJewels(b,grant)
         and item.title=="Against the Darkness" and item.base.subType=="Radius" and item.jewelRadiusIndex==1 and item.limit==1
       local sapphire=item.baseName=="Time-Lost Sapphire" and item.rarity=="RARE" and item.base.subType=="Radius"
         and item.jewelRadiusIndex==4 and not item.limit
-      assert(ordinary or heart or radius or darkness or sapphire,"R2_ITEM_IDENTITY")
+      assert(ordinary or heart or radius or darkness or sapphire or voices,"R2_ITEM_IDENTITY")
       if radius or darkness or sapphire then
         radiusCount=radiusCount+1
         assert(radiusCount==1,"R2_ITEM_IDENTITY")
@@ -902,7 +954,7 @@ function M.treeJewels(b,grant)
         end
       end
       local scopedMinion=ordinary and item.baseName=="Sapphire" and item.rarity=="RARE" and scopedMinionJewel(item,env)
-      if not radius and not darkness and not sapphire then
+      if not radius and not darkness and not sapphire and not voices and not granted then
         for _,mod in ipairs(item.modList) do
           assert((scopedMinion and mod.name=="MinionModifier" and mod.type=="LIST")
             or ((mod.type=="BASE" or mod.type=="INC" or mod.type=="MORE")
@@ -913,6 +965,7 @@ function M.treeJewels(b,grant)
       if heart then verifyHeartMods(item,env) end
       seen[nodeId]=itemId;used[itemId]=true
       local row={id(nodeId),id(itemId),item.baseName,item.rarity}
+      if voices then row[5]="VOICES_TWO_CORRUPTED" end
       if martial and itemId==1 then
         assert(unresolvedPrefix,"R2_ITEM_MOD_PARSE")
         verifyActiveJewelMods(item,env,5)
@@ -922,8 +975,9 @@ function M.treeJewels(b,grant)
       if scopedMinion then row[5]="SCOPED_SAPPHIRE_MINION_MODIFIERS" end
       if heart then row[5]="HEART_OF_THE_WELL" end
       if darkness then
-        row[5]="AGAINST_THE_DARKNESS_SMALL"
-        row[6]=verifyAgainstDarkness(b,env,node,item)
+        local affected,latest=verifyAgainstDarkness(b,env,node,item)
+        row[5]=latest and "AGAINST_THE_DARKNESS_DEADEYE" or "AGAINST_THE_DARKNESS_SMALL"
+        row[6]=affected
       end
       if radius then
         row[5]="TIME_LOST_EMERALD_VERY_LARGE"

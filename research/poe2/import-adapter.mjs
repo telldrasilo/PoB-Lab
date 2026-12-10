@@ -43,7 +43,7 @@ export function createPoe2ImportAdapter({inspect}={}){
    const itemSockets=verifyExtraSockets(prepared.declarations,structure,r.extraSockets,sourceSha256);
    if(structure.omittedOccupiedSlots!==treeJewels.length+itemSockets)invalid();
    return {game:'poe2',sourceSha256,observation,structure,
-    ...(treeJewels.length?{treeJewels}:{}),...(itemSockets?{extraSockets:r.extraSockets}:{}),
+    ...(treeJewels.length?{treeJewels}:{}),...(r.extraSockets?{extraSockets:r.extraSockets}:{}),
     ...(itemModifierLimitations.length?{itemModifierLimitations}:{}),
     declaredActiveStructure:'VERIFIED_NATIVE_ACTIVE_SUBSET',structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
   }catch(e){

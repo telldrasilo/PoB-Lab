@@ -385,7 +385,7 @@ upgrade ranking.
 | Varashta Navira | Blocked R2_ITEM_IDENTITY | Absent | Absent | Absent | Absent | Absent |
 | Oracle Grim Pillars | Blocked ITEM | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | WIN ×2 |
 | Infernalist | Blocked TREE, derived socket allocations | Absent | Absent | WIN ×2 | WIN ×2 | WIN ×2 |
-| Deadeye Ice Shot | Blocked TREE, derived socket allocations | Absent | Absent | Absent | Absent | WIN ×2 |
+| Deadeye Ice Shot | WIN ×2 | Absent | Absent | Absent | Absent | WIN ×2 |
 
 Gemling day 1 has a different Heart of the Well from the final snapshot.
 Its four source lines map to six native modifiers. The verification
@@ -430,13 +430,29 @@ the Darkness supplies two radius callbacks for 13 allocated non-attribute
 small or notable nodes. The MAIN modifier database retains the weapon-set-1
 condition on the affected weapon-set node. Both native imports used the
 original XML digest `9116a7fbfff5264e680ef723c6782b4fbea554cce017a3ca0f152cd7f863d706`.
-The original latest Deadeye and Infernalist files save jewel slots for
-nodes 11184, 26178 and 62152 outside the explicit node lists. The pinned
-engine allocates all three nodes during load and includes the jewels in
-MAIN. A separate observation confirmed those selections and the original
-read-only preflight continues to refuse them. Supporting both saves
-requires proof of the derived allocations and their item modifiers.
+The final Deadeye snapshot
+`4c06c3ad9e6a16e2a4446fe139ad0746b23c15e492d16caafd1072f7b4332f38`
+preserves its eight occupied tree sockets. Two fresh imports confirmed
+Zarokh's Gift from the equipped helmet and sockets 26178 and 62152 from
+the corrupted Voices. MAIN retained all three socketed Sapphire modifier
+sets, including the corrupted Sapphire's explicit critical-ailment tag.
+Against the Darkness applied both damage modifiers to the five occupied
+radius notables, and Heart of the Well retained its original four
+modifiers. The saved Ice Shot calculation observed 1,507 life and
+388,243.9994565496 average damage.
+The final Infernalist snapshot also declares slots for nodes 11184, 26178
+and 62152 outside its paid node list. Its original path remains blocked
+pending separate proof of those sources and its other occupied jewels.
 The installed PoE2 import and remaining special jewels still need acceptance.
+
+Managed VM CI replay `64c568ba-5f66-4c47-bb12-08496046f7c0` on
+`c2499e7d52a12ae61d9badc7707ac89a859237b4` completed all four tasks with
+`PASS / VERIFIED_STAGES`. Campaign, endgame, R1 and fixed Windows job IDs
+were `2ae87bc7-b2fd-4cf3-abf5-add9507b7c3b`,
+`67d599d8-1651-4e32-b840-93390e1cffd5`,
+`fd84536f-0df7-4e2b-9064-62fd90afab95` and
+`5b7fce40-1eb5-4e6e-8a41-3d3ca169fba0`. The fixed CI cases and the
+original-corpus Windows repeats above are separate evidence.
 
 The exact Deadeye host/readback candidates are research
 `c3cd36762b50477ec763f8003bc5db2cc4c0820d` and host

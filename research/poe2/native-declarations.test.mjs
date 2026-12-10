@@ -253,7 +253,7 @@ test('single radius jewel proof requires bounded sorted allocated common notable
 
 test('Oracle socket proof is specific to the original snapshot and both active sources',()=>{
  const digest='20763fa42c5a883ccb2692523c9a1f7a4c0a6a2edb1b270fd12ec91e2ed1fe7d';
- const sockets=[[11184,23,4],[21,20]];
+ const sockets=[[[11184,23,4,null]],[21,20]];
  const treeJewels=[[11184,4,'Sapphire','RARE']];
  const wire=proof=>'POB2_DECLARATIONS_V1\t'+JSON.stringify([[4,20,21,23],native.groups,[1,[1],[1]],[],treeJewels,proof]);
  const evidence=readNativeIdentityRecord(wire(sockets));
@@ -262,7 +262,7 @@ test('Oracle socket proof is specific to the original snapshot and both active s
   equipped:[{slot:'Helmet',itemId:23,base:'Kamasan Tiara'},{slot:'Gloves',itemId:21,base:'Sirenscale Gloves'}]};
  assert.equal(verifyExtraSockets(expected,actual,evidence.extraSockets,digest),1);
  assert.deepEqual(verifyNativeTreeJewels(expected,actual,treeJewels,digest),treeJewels);
- assert.throws(()=>readNativeIdentityRecord(wire([[11184,23,4],[21,22]])),/POB2_IMPORT_STRUCTURE_MISMATCH/);
+ assert.throws(()=>readNativeIdentityRecord(wire([[[11184,23,4,null]],[21,22]])),/POB2_IMPORT_STRUCTURE_MISMATCH/);
  assert.throws(()=>verifyExtraSockets(expected,actual,undefined,digest),/POB2_IMPORT_STRUCTURE_MISMATCH/);
  assert.throws(()=>verifyExtraSockets(expected,actual,sockets,'0'.repeat(64)),/POB2_IMPORT_STRUCTURE_MISMATCH/);
  assert.throws(()=>verifyExtraSockets(expected,{...actual,equipped:actual.equipped.slice(0,1)},sockets,digest),
