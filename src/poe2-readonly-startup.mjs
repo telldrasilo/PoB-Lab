@@ -109,8 +109,12 @@ export async function preparePoe2BuildLabStartup({enabled=false,loadTrial}={}){
 export function createPoe2BuildLabStartup({enabled=false,env=process.env}={}){
  return preparePoe2BuildLabStartup({enabled,loadTrial:async()=>{
   if(process.platform!=='win32')throw Error('POB2_WINDOWS_HOST_REQUIRED');
-  if(typeof env.LOCALAPPDATA!=='string'||!isAbsolute(env.LOCALAPPDATA))invalid();
+  if(typeof env.LOCALAPPDATA!=='string'||!isAbsolute(env.LOCALAPPDATA)||
+     typeof env.USERPROFILE!=='string'||!isAbsolute(env.USERPROFILE))invalid();
   const config=await readStartupConfiguration(join(env.LOCALAPPDATA,'PoB-CI-Host'),BUILD_LAB_CONFIG_NAME);
+  const key=join(env.USERPROFILE,'.ssh','pob2-build-lab-host');
+  parents(dirname(key));ordinary(key,false);
+  await assertPrivateFile(key);
   return createWindowsBuildLabTransport({config,env});
  }});
 }

@@ -240,7 +240,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   // The separately authorized, ACL-verified binding is the persistent opt-in.
   // The current managed launcher already preserves that private state on restart.
   const buildLabStartup=await createPoe2BuildLabStartup({
-    enabled:process.platform==='win32'&&process.env.POBLAB_ENABLE_POE2_BUILD_LAB!=='false'
+    enabled:process.platform==='win32'&&config.experimentsEnabled&&config.importsEnabled&&
+      localCi!==null&&process.env.POBLAB_ENABLE_POE2_BUILD_LAB!=='false'
   });
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
