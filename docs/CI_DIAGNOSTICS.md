@@ -34,7 +34,7 @@ The host independently validates exact keys, types, UTF-8, byte limits, numeric 
 
 The owner 515097e campaign passed 410 UNIT tests, compiled LuaJIT, then failed archive preparation with `Disk quota exceeded`. The old public script exited before producing its typed envelope; the dispatcher correctly kept uncertain evidence as UNVERIFIED.
 
-The prepared campaign/endgame runners reduce simultaneous complete engine copies without pruning assets or weakening the repeated native checks. An ordinary closed preparation failure now emits one existing-schema FAIL and a bounded preparation-stage marker. A timeout, signal, malformed native result or uncertain completion does not receive that classification. Full composition still needs owner-VM qualification and actual storage headroom; the local two-calculation baseline experiment alone does not establish those.
+The [two-tree schedule](POE2_IMPORT_INTEGRATION.md#public-native-qualification-preparation) counts the request snapshot and retains all assets and repeated native checks. A confirmed preparation failure emits one existing-schema FAIL and a bounded preparation-stage marker. Timeout, signal, malformed native result and uncertain completion remain distinct. Campaign, endgame and full R1 passed on the owner VM at [the tested revision](../DEVELOPMENT_STATE.md#current-dependency). Peak storage and remaining user quota were not measured.
 
 ## Controlled installation boundary
 
@@ -73,7 +73,9 @@ Before the native suites, `STREAM_CHECK` launches a child through the same worke
 
 #### Apply the scoped transition
 
-Only the separately approved transition uses `-ApprovedTransition` on the standalone entrypoint. It first completes Check, then displays one fixed Ubuntu preparation/attestation command and asks for the fresh storage-incident receipt. The existing incident-specific recovery wrapper still requires its exact acknowledgment. The host installer then checks the idle queue, performs the ordinary managed Stop and holds the lifecycle gate. Only at its explicit stopped prompt does the operator run the second fixed Ubuntu command to install the guest pair and paste the installation receipt. Receipt files stay outside the exact staged source tree.
+The original standalone `-ApprovedTransition` sequence included a storage-incident attestation and recovery before migration. [Recovery is complete](#storage-incident-recovery-record). Do not repeat it. If an entrypoint still requires a fresh incident receipt, stop before migration and review its compatibility with the recovered state.
+
+The deferred diagnostics migration still requires Check, an idle queue, the ordinary managed Stop and the lifecycle gate. Only at the installer’s explicit stopped prompt does the operator install the guest pair using the fixed Ubuntu command and supply its installation receipt. Keep receipts outside the exact staged source tree.
 
 The host migration retains the original configuration and last-update receipt, uses an exact compare-and-swap journal and the existing launcher's IN_PROGRESS barrier, verifies the guest diagnostic read, then restores the former running/stopped state. It does not submit CI. The existing decision covers this scoped operation. Newly observed failures require diagnosis. Source review alone cannot establish native acceptance. After application, independently read `pob_status`, the recovered job and CI queue through MCP before submitting the new qualification candidate.
 
@@ -87,4 +89,4 @@ The compact `POB_CI_STORAGE_FAILURE_IDLE_V1` receipt contains the log digest and
 
 `scripts/windows/Recover-PobCiStorageFailure.ps1` previews by default. After separate explicit approval, `-ApprovedApply -GuestReceipt <private-receipt-file>` requires the exact displayed acknowledgment for this job. The existing lifecycle mutex and a single SQLite transaction protect a full-row compare-and-swap and original-row/receipt recovery journal. The only result transition is **FAIL / OWNER_RECOVERY_CONFIRMED**, preserving original timestamps and UNVERIFIED evidence, with `retryPermitted: false`. No admission epoch, controller, credentials, other job or automatic submission changes. Freshness is limited to 30 minutes, not treated as proof of scope termination.
 
-This recovery must precede normal Stop and the diagnostic host migration. Re-read the exact result and queue after application. The old 51ba3db8 helper and its approval are not part of this procedure. A refusal is a new fact to inspect, not permission to expand process selection or reset the database.
+The completed recovery satisfied the incident prerequisite for normal Stop. The old 51ba3db8 helper and its approval were outside this procedure. Investigate any new refusal independently and preserve the queue history.
