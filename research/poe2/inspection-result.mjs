@@ -4,6 +4,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {createHash} from 'node:crypto';
 import {assertPob2Identity} from './import-build.mjs';
 import {prepareNativeFixture} from './native-import-check.mjs';
+import {POE2_PROFILE} from './engine-profile.mjs';
 
 const MAX=1024*1024;
 export const OBSERVATION_FIELDS=Object.freeze([
@@ -60,7 +61,7 @@ export function readInspectionRecord(stdout,kind='actual'){
  for(const name of OBSERVATION_CONTEXT_FIELDS)context[name]=readField(parts[index++],name,textFields.has(name)?'text':flags.has(name)?'flag':'number');
  for(const name of OBSERVATION_FIELDS)stats[name]=readField(parts[index++],name,'number');
  const v=name=>context[name].value;
- if(v('version')!=='0.23.1'||v('targetVersion')!=='0_1'||!/^0_[1-5]$/.test(v('tree')??'')||
+ if(v('version')!==POE2_PROFILE.engineVersion||v('targetVersion')!==POE2_PROFILE.targetVersion||!POE2_PROFILE.treeVersions.includes(v('tree'))||
   !classes.has(v('class'))||!/^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(v('primaryAscendancy')??'')||!Number.isInteger(v('level'))||v('level')<1||v('level')>100||
   typeof v('autoLevel')!=='boolean'||!Number.isInteger(v('activeSpec'))||v('activeSpec')<1||v('activeSpec')>30||
   ![1,2].includes(v('weaponSet'))||typeof v('skill')!=='string'||

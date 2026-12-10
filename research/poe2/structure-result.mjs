@@ -54,6 +54,9 @@ export function readStructureRecord(stdout,kind='actual'){
  if(!rows[0].startsWith(marker+'\t')||Buffer.byteLength(rows[0])>256*1024+marker.length+1)fail();
  let wire;
  try{wire=JSON.parse(rows[0].slice(marker.length+1));}catch{fail();}
+ return decodeStructureWire(wire);
+}
+function decodeStructureWire(wire){
  if(!exact(wire,8))fail();
  const [version,skillSet,counts,nodes,masteries,groups,equipment,omitted]=wire;
  if(version!==1||!id(skillSet)||!exact(counts,6)||!counts.every(v=>integer(v,0,4096))||
@@ -95,6 +98,27 @@ export function readStructureRecord(stdout,kind='actual'){
   counts:{ordinary:counts[0],ascendancy:counts[1],secondaryAscendancy:counts[2],sockets:counts[3],weaponSet1:counts[4],weaponSet2:counts[5]},
   allocatedNodes,masterySelections},skillGroups,equipped,omittedOccupiedSlots:omitted,
   coverage:'ACTIVE_STRUCTURE_CORE_SLOTS_ONLY'};
+}
+// Reuse the exact native structural validator for the bounded MCP projection.
+// Select only the known fields; never return arbitrary supervisor properties.
+export function projectActiveStructure(s){
+ if(s?.schemaVersion!==1||s.coverage!=='ACTIVE_STRUCTURE_CORE_SLOTS_ONLY'||
+  !bounded(s.tree?.allocatedNodes,4096)||!bounded(s.tree?.masterySelections,128)||
+  !bounded(s.skillGroups,128)||!bounded(s.equipped,slots.length))fail();
+ const c=s.tree.counts;
+ if(!c)fail();
+ const wire=[1,s.activeSkillSet,[c.ordinary,c.ascendancy,c.secondaryAscendancy,c.sockets,c.weaponSet1,c.weaponSet2],
+  s.tree.allocatedNodes.map(n=>[n.nodeId,n.mode,n.type,n.free,n.granted]),
+  s.tree.masterySelections.map(n=>[n.nodeId,n.effectId]),
+  s.skillGroups.map(g=>{
+   if(!bounded(g.gems,32))fail();
+   return [g.index,g.enabled,g.mainActiveSkill,g.slot,g.slotKind,g.gems.map(x=>[x.index,x.name,x.effectId,x.level,x.quality,x.enabled,x.origin,x.support])];
+  }),
+  s.equipped.map(e=>[e.slot,e.itemId,e.base,e.type,e.rarity,e.quality,e.requirements?.level,e.requirements?.str,e.requirements?.dex,e.requirements?.int]),
+  s.omittedOccupiedSlots];
+ const result=decodeStructureWire(wire);
+ if(Buffer.byteLength(JSON.stringify(wire))>256*1024)fail();
+ return result;
 }
 export function verifySyntheticStructure(expectedOutput,actualOutput){
  return verifySyntheticStructureValue(readStructureRecord(expectedOutput,'expected'),readStructureRecord(actualOutput));

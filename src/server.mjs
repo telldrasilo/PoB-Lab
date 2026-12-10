@@ -16,6 +16,8 @@ import {PUBLIC_ENDGAME_RECIPE} from './public-endgame-ci-receipt.mjs';
 import {createSshExecutor} from './local-ci-ssh.mjs';
 import {bindLifecycleAdmission} from './local-ci-admission.mjs';
 import {createRequestDrain} from './request-drain.mjs';
+import {createPoe2BuildLabStartup} from './poe2-readonly-startup.mjs';
+import {buildLabTools, LOOKUP, DESIGN, validBuildLabArguments} from '../research/poe2/build-lab-service.mjs';
 
 const ciTools=[
   {name:'get_ci_status',description:'Read local PoB fixed CI status and enrolled recipes. Does not start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
@@ -45,7 +47,9 @@ export const MAX_ACTIVE_RPC=8;
 export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
-  importsEnabled=false,localCi=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
+  importsEnabled=false,localCi=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,
+  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2BuildLab=null}) {
+  if(poe2BuildLab!==null&&typeof poe2BuildLab?.call!=='function')throw Error('INVALID_POE2_BUILD_LAB');
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
      !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
     throw Error('INVALID_RPC_LIMITS');
@@ -54,7 +58,8 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       input:{type:'string',minLength:1,maxLength:MAX_IMPORT_INPUT_BYTES},format:{enum:['xml','code']},query:querySchema,
       ...(experimentsEnabled?{changes:experimentTool.inputSchema.properties.changes}:{})
     },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{})}};
-  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[])];
+  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[]),
+    ...(poe2BuildLab?buildLabTools:[])];
   const drain=createRequestDrain({admissionOpen:lifecycleAdmission??(()=>true),maxActive:maxActiveRpc});
   return async(req,res)=>{
     let release=null;
@@ -126,7 +131,10 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         return err(-32602,'INVALID_TOOL_PARAMETERS_ENVELOPE');
       const {name}=msg.params, args=msg.params.arguments??{};
       if(!activeTools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
-      if(name==='submit_ci_job'){
+      const buildLabCall=name===LOOKUP||name===DESIGN;
+      if(buildLabCall){
+        if(!validBuildLabArguments(name,args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='submit_ci_job'){
         if(!noExtra(args,['recipe','revision'])||!CI_RECIPES.includes(args.recipe)||!validRevision(args.revision))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='get_ci_result'){
         if(!noExtra(args,['job_id'])||!validJobId(args.job_id))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
@@ -143,7 +151,8 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       }
       try{
         let result;
-        if(name==='submit_ci_job')result=localCi.submit(args);
+        if(buildLabCall)result=await poe2BuildLab.call(name,args);
+        else if(name==='submit_ci_job')result=localCi.submit(args);
         else if(name==='get_ci_status')result=localCi.status();
         else if(name==='get_ci_result')result=localCi.result(args.job_id);
         else if(name==='pob_status')result=lab.status();
@@ -228,9 +237,15 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   }
   // Bound incomplete headers and bodies at the actual loopback server too.
   // requestTimeout covers reception, not the duration of a PoB calculation.
+  // The separately authorized, ACL-verified binding is the persistent opt-in.
+  // The current managed launcher already preserves that private state on restart.
+  const buildLabStartup=await createPoe2BuildLabStartup({
+    enabled:process.platform==='win32'&&process.env.POBLAB_ENABLE_POE2_BUILD_LAB!=='false'
+  });
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
-    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,lifecycleAdmission
+    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,lifecycleAdmission,
+    poe2BuildLab:buildLabStartup.poe2BuildLab
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
