@@ -1,6 +1,6 @@
 # PoB Lab — лаборатория билдов Path of Exile 1
 
-**Статус 29.11.2026:** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), режим стабилизации релиза 0.2.0, граница функциональности `208a2f2`. Последняя завершённая полная Linux-регрессия `a31fbb5`: [165/165 UNIT](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457570/job/141366852255), [реальный PoB и независимый реимпорт PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457683/job/141366853020). Windows на текущем коде ещё не проверен; исторический Windows PASS `11566e3` не переносится на новую ревизию. GUI/LIVE остаются отдельными этапами. [Релизная приёмка](docs/RELEASE_STABILIZATION.md), [состояние](DEVELOPMENT_STATE.md). Не сливать и не развёртывать без отдельного разрешения.
+**Историческая приёмка 29.11.2026.** [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30) фиксировал этап стабилизации 0.2.0 с границей функциональности `208a2f2`. Последняя завершённая полная Linux-регрессия `a31fbb5`: [165/165 UNIT](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457570/job/141366852255), [реальный PoB и независимый реимпорт PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/46269457683/job/141366853020). Для этого исторического кандидата Windows-проверка оставалась открытой. Отдельный Windows PASS `11566e3` не переносится на новую ревизию. GUI/LIVE остаются отдельными этапами. [Релизная приёмка](docs/RELEASE_STABILIZATION.md), [состояние](DEVELOPMENT_STATE.md). Не сливать и не развёртывать без отдельного разрешения.
 
 Ранее, 12.11.2026, на прежней версии были проверены основные GUI/headless показатели Hierophant 97 и локальные эксперименты. Приведённые ниже исторические операторские инструкции не являются разрешением на обновление установленного сервера.
 
@@ -14,9 +14,9 @@ ChatGPT private plugin → существующий аутентифициров
 
 **Импорт внешнего билда (#39, черновик):** отдельный локальный флаг `-EnableImports` включает `pob_import_build` (XML или native PoB export code). `-EnableExperiments` дополнительно разрешает те же ограниченные изменения в копии импортированного билда. Без сетевых URL, сохранения в Builds и изменения оригинала. Подготовка и приёмка: [IMPORT_ACCEPTANCE](docs/IMPORT_ACCEPTANCE.md).
 
-## CI: отдельная Ubuntu VM и Windows
+## Локальные тесты через VM CI
 
-Linux UNIT для активного PR #30 выполняется на `pob-linux-ci` (Hyper-V, Ubuntu Server 26.04.1 LTS, 6 vCPU, 8 ГБ фиксированной RAM, динамический VHDX 50 ГБ). GitHub Runner работает как systemd-служба от `pobrunner`; открытые SSH/PowerShell/VMConnect не нужны. Windows UNIT и реальный headless остаются на `windows-latest`. Реальный Linux headless и независимый реимпорт подтверждены на предыдущих ревизиях; текущий кандидат требует собственных результатов. CI не заменяет локальный Windows MCP и его туннель, не использует пользовательские XML и не развёртывает код. [Эксплуатация, диагностика и стратегия CI](docs/CI_INFRASTRUCTURE.md).
+Откройте **VM CI → 1 Status** на компьютере владельца. Для наблюдаемой ветки PoB локальные Linux-сценарии выполняются в **PoB-CI**, а фиксированная нативная Windows-квалификация — в **LF-Performance-Lab** через PowerShell Direct. Для результатов используйте **5 Show** и ID попытки. [Запуск, диагностика и границы проверок](docs/CI_INFRASTRUCTURE.md).
 
 ## Windows: подготовка
 
@@ -197,7 +197,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-gr
 ## Основные документы
 
 - [Оперативное состояние разработки](DEVELOPMENT_STATE.md)
-- [CI: инфраструктура и операторский регламент](docs/CI_INFRASTRUCTURE.md)
+- [VM CI для Ubuntu и Windows](docs/CI_INFRASTRUCTURE.md)
 - [Модель ветвления, issues и выпуск](docs/REPOSITORY_WORKFLOW.md)
 - [Roadmap 3.30](docs/AUTONOMOUS_ROADMAP_330.md)
 - [Приватные варианты и безопасный реимпорт](docs/SAFE_EXPORT_330.md)
