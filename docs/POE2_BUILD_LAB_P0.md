@@ -531,8 +531,16 @@ result `VM_CI_RECEIPT_UNVERIFIED`. The installed controller reported its
 queue idle, then admitted one explicit rerun of the same project and
 source as `8dc9999f-65e9-411b-b25b-95c3ce71f8db`. The rerun passed fixed
 Windows; the campaign job `7139135f-af37-4416-9260-8acbd77354ff`
-returned `PROCESS_FAILED / engine / 128 / UNKNOWN` with termination
-confirmed, again projected as `VM_CI_RECEIPT_UNVERIFIED`.
+and endgame job `827f8e6e-7c80-42e9-9e1f-a0bd6075b294` returned
+`PROCESS_FAILED / engine / 128 / UNKNOWN`. R1 job
+`b529f34d-24b3-4dd5-9e62-2a76c74d1473` returned the same status after
+510/510 UNIT cases. The fixed guest diagnostic read a stable log
+(SHA-256 `80a9e7abc625c3a965dca4bcaa603cf542a707b641d864c3296de9a06fd90ac4`)
+showing `curl 92` and an HTTP/2 `CANCEL` during the dependency fetch.
+The archive calculation had not started. The controller confirmed
+termination for all three Linux failures; the PoB receipt projection
+reports `UNVERIFIED` for the rerun. Exact Linux qualification of the
+five-snapshot archive extension remains open.
 
 **Installed acceptance.** The installed Windows host read back as
 `68fa247f92c362bc1220e8de6ec51b3e4e41ff83`. Its plugin reports
