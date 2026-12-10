@@ -5,12 +5,26 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash,randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync,mkdirSync,copyFileSync,readFileSync,writeFileSync,realpathSync,statSync,readdirSync,rmSync,symlinkSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,copyFileSync,readFileSync,writeFileSync,realpathSync,statSync,readdirSync,rmSync,symlinkSync,linkSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {checkVmCiEnrollment,findVmCiEnrollment,assertVmCiEnrollmentStopped} from '../scripts/ci/connect-pob-vm-ci.mjs';
-import {VM_CI_REF,VM_CI_URL} from '../src/vm-ci-files.mjs';
+import {VM_CI_REF,VM_CI_URL,ordinaryVmCiPath,pinVmCiGit} from '../src/vm-ci-files.mjs';
+
+test('known executable hard link still requires its digest and private file links stay refused',t=>{
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'pob-hardlink-')));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const exe=join(root,'git.exe'),other=join(root,'alias.exe');
+  writeFileSync(exe,'fixture executable bytes');
+  linkSync(exe,other);
+  assert.throws(()=>ordinaryVmCiPath(exe),/VM_CI_BINDING_UNVERIFIED/);
+  const digest=createHash('sha256').update(readFileSync(exe)).digest('hex');
+  const verify=pinVmCiGit(exe,digest);
+  verify();
+  writeFileSync(other,'changed executable bytes');
+  assert.throws(verify,/VM_CI_BINDING_UNVERIFIED/);
+});
 
 const git=(root,...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 function fixture(t){
@@ -22,6 +36,7 @@ function fixture(t){
         '-Mode','EnsureDirectory','-Path',stateRoot],{stdio:'pipe'});
   }else mkdirSync(stateRoot,{mode:0o700});
   git(sourceRoot,'init','--initial-branch=research/poe2-engine');
+  git(sourceRoot,'config','core.autocrlf','false');
   git(sourceRoot,'config','user.name','Enrollment fixture');git(sourceRoot,'config','user.email','fixture@example.invalid');
   git(sourceRoot,'remote','add','origin',VM_CI_URL);
   writeFileSync(join(sourceRoot,'fixture.txt'),'preserve checkout\n');git(sourceRoot,'add','.');git(sourceRoot,'commit','-m','fixture');

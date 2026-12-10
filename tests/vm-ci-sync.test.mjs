@@ -17,10 +17,11 @@ function fixture(t){
   const root=mkdtempSync(join(tmpdir(),'pob-vm-sync-')),remote=join(root,'remote'),sourceRoot=join(root,'source'),state=join(root,'state');
   mkdirSync(remote);mkdirSync(state);
   git(remote,'init','--initial-branch=research/poe2-engine');
+  git(remote,'config','core.autocrlf','false');
   git(remote,'config','user.name','VM CI Fixture');git(remote,'config','user.email','fixture@example.invalid');
   writeFileSync(join(remote,'source.txt'),'one\n');git(remote,'add','.');git(remote,'commit','-m','initial');
   const old=git(remote,'rev-parse','HEAD');
-  git(root,'clone',remote,sourceRoot);git(sourceRoot,'remote','set-url','origin',VM_CI_URL);
+  git(root,'clone','-c','core.autocrlf=false',remote,sourceRoot);git(sourceRoot,'remote','set-url','origin',VM_CI_URL);
   git(sourceRoot,'switch','--detach',old);
   const dbPath=join(root,'queue.sqlite'),db=new DatabaseSync(dbPath),legacyDbPath=join(state,'ci.sqlite'),legacy=new DatabaseSync(legacyDbPath);
   db.exec("CREATE TABLE instance(id INTEGER,scope TEXT); INSERT INTO instance VALUES(1,'managed'); CREATE TABLE control(id INTEGER,paused INTEGER); INSERT INTO control VALUES(1,0); CREATE TABLE repos(id TEXT,root TEXT,ref TEXT,head TEXT,issue TEXT,enabled INTEGER); CREATE TABLE runs(id TEXT,repo TEXT,parent TEXT,kind TEXT,created INTEGER,plan TEXT); CREATE TABLE tasks(run TEXT,name TEXT,state TEXT,reason TEXT,remote TEXT,binding TEXT,started INTEGER,finished INTEGER,result TEXT)");

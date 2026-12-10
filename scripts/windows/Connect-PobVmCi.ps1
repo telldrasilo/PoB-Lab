@@ -119,7 +119,7 @@ function Get-Connection{
     Assert-Hash $node $manifest.node;Assert-Hash $git $manifest.git;Assert-Hash $launcher $manifest.pob.hash
     $raw=Read-Small $bindingsPath
     if(-not $raw.TrimStart().StartsWith('[')){throw 'VM_CI_BINDING_UNVERIFIED'}
-    $bindings=@($raw | ConvertFrom-Json)
+    $bindings=$raw | ConvertFrom-Json
     if($bindings.Count -lt 1 -or $bindings.Count -gt 32){throw 'VM_CI_BINDING_UNVERIFIED'}
     $selected=@($bindings | Where-Object {$_.project -ceq 'pob' -and $_.ref -ceq $ref})
     if($selected.Count -ne 1 -or -not (Exact-Keys $selected[0] @('project','path','ref'))){throw 'VM_CI_BINDING_UNVERIFIED'}

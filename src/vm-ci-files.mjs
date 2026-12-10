@@ -11,11 +11,11 @@ export const VM_CI_REF='refs/heads/research/poe2-engine';
 export const VM_CI_URL='https://github.com/telldrasilo/PoB-Lab.git';
 const fail=()=>{throw Error('VM_CI_BINDING_UNVERIFIED');};
 export const samePath=(a,b)=>process.platform==='win32'?resolve(a).toLowerCase()===resolve(b).toLowerCase():resolve(a)===resolve(b);
-export function ordinaryVmCiPath(path,directory=false){
+export function ordinaryVmCiPath(path,directory=false,pinnedExecutable=false){
   if(typeof path!=='string'||!isAbsolute(path))fail();
   const s=lstatSync(path,{bigint:true});
   if(s.isSymbolicLink()||(directory?!s.isDirectory():!s.isFile())||!samePath(path,realpathSync.native(path)))fail();
-  if(!directory&&s.nlink!==1n)fail();
+  if(!directory&&!pinnedExecutable&&s.nlink!==1n)fail();
   return s;
 }
 export function ordinaryVmCiParents(path){
@@ -58,9 +58,16 @@ export async function readVmCiBinding(stateRoot){
 }
 export function pinVmCiGit(path,sha256){
   ordinaryVmCiParents(dirname(path));
-  const before=ordinaryVmCiPath(path);
+  // Git for Windows can install the same pinned binary under multiple names.
+  // This exception applies to the hashed executable, never private data.
+  const executable=()=>ordinaryVmCiPath(path,false,true);
+  const before=executable();
   if(before.size<1n||before.size>64n*1024n*1024n)fail();
-  if(createHash('sha256').update(readFileSync(path)).digest('hex')!==sha256||
-     !sameFileSnapshot(before,ordinaryVmCiPath(path)))fail();
-  return ()=>{if(!sameFileSnapshot(before,ordinaryVmCiPath(path)))fail();};
+  const verify=()=>{
+    if(!sameFileSnapshot(before,executable())||
+       createHash('sha256').update(readFileSync(path)).digest('hex')!==sha256||
+       !sameFileSnapshot(before,executable()))fail();
+  };
+  verify();
+  return verify;
 }
