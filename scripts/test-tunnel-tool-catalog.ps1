@@ -34,12 +34,22 @@ foreach($experiments in @($false,$true)){
     if($imports){$names+='pob_import_build'}
     Expect-Rejection ($names+$ci) $experiments $imports
     $expected=$names+$ci
-    $actual=Assert-PobTunnelToolCatalog -Names $expected -EnableExperiments:$experiments -EnableImports:$imports -EnableLocalCi
+    $actual=Assert-PobTunnelToolCatalog -Names $expected -EnableExperiments:$experiments -EnableImports:$imports -EnableLocalCi -EnablePoe2BuildLab:$false
     if($actual -cne ($expected -join ',')){throw 'CI catalog not accepted'}
     $rejected=$false
-    try{Assert-PobTunnelToolCatalog -Names $names -EnableExperiments:$experiments -EnableImports:$imports -EnableLocalCi | Out-Null}
+    try{Assert-PobTunnelToolCatalog -Names $names -EnableExperiments:$experiments -EnableImports:$imports -EnableLocalCi -EnablePoe2BuildLab:$false | Out-Null}
     catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
     if(-not $rejected){throw 'Missing CI tools accepted'}
   }
+}
+$managed=@($base+@('pob_simulate','pob_import_build')+$ci)
+$poe2=@('pob_find_mechanics','pob_design_poe2_build')
+$actual=Assert-PobTunnelToolCatalog -Names ($managed+$poe2) -EnableExperiments -EnableImports -EnableLocalCi -EnablePoe2BuildLab
+if($actual -cne (($managed+$poe2) -join ',')){throw 'Build Lab catalog not accepted'}
+foreach($names in @($managed,($managed+$poe2[0]),($managed+@($poe2[1],$poe2[0])))){
+  $rejected=$false
+  try{Assert-PobTunnelToolCatalog -Names $names -EnableExperiments -EnableImports -EnableLocalCi -EnablePoe2BuildLab | Out-Null}
+  catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
+  if(-not $rejected){throw 'Unsafe Build Lab catalog accepted'}
 }
 Write-Host 'WINDOWS_TUNNEL_EXACT_CATALOG_MATRIX_PASSED'

@@ -122,10 +122,10 @@ export async function invokeBuildLabGuest({command,manifest,input,createRuntime=
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  try{
   const [command,...extra]=process.argv.slice(2);
-  if(process.platform!=='linux'||process.getuid()===0||userInfo().username!=='pobreadonly'||
+  const buildLab=['probe-build-lab-v1','build-lab-v1'].includes(command);
+  if(process.platform!=='linux'||process.getuid()===0||userInfo().username!==(buildLab?'pobbuildlab':'pobreadonly')||
      extra.length||!['probe-v1','inspect-v1','probe-build-lab-v1','build-lab-v1'].includes(command))
     throw Error('POB2_GUEST_COMMAND_INVALID');
-  const buildLab=['probe-build-lab-v1','build-lab-v1'].includes(command);
   const manifest=await readTrustedGuestManifest(buildLab?BUILD_LAB_CONFIG:CONFIG);
   const input=['inspect-v1','build-lab-v1'].includes(command)?await readGuestRequest(process.stdin):undefined;
   const invoke=buildLab?invokeBuildLabGuest:invokeReadonlyGuest;

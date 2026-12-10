@@ -256,9 +256,11 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const poe2Requested=process.env.POBLAB_ENABLE_POE2_IMPORTS==='true';
   const poe2Startup=await createPoe2ReadonlyStartup({enabled:poe2Requested,importsEnabled:config.importsEnabled});
   if(poe2Requested)console.log('PoE2 read-only binding '+poe2Startup.state+(poe2Startup.reason?': '+poe2Startup.reason:''));
-  const buildLabRequested=process.env.POBLAB_ENABLE_POE2_BUILD_LAB==='true';
+  const buildLabRequested=process.platform==='win32'&&config.experimentsEnabled&&config.importsEnabled&&
+    localCi!==null&&process.env.POBLAB_ENABLE_POE2_BUILD_LAB!=='false';
   const buildLabStartup=await createPoe2BuildLabStartup({enabled:buildLabRequested});
-  if(buildLabRequested)console.log('PoE2 Build Lab binding '+buildLabStartup.state+(buildLabStartup.reason?': '+buildLabStartup.reason:''));
+  if(buildLabRequested&&buildLabStartup.reason!=='POB2_HOST_CONFIG_MISSING')
+    console.log('PoE2 Build Lab binding '+buildLabStartup.state+(buildLabStartup.reason?': '+buildLabStartup.reason:''));
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
     lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,localCiDiagnostics,lifecycleAdmission,managedStatus,

@@ -139,6 +139,31 @@ have effect semantics in this checkpoint. The counts describe data rows.
 Profile attribution remains
 explicit even when the two audited releases produce identical numbers.
 
+## Windows and GUI evidence
+
+Research revision `2ef99945d0a1237cc794df8f0b64758906177a08` ran the full
+Windows UNIT suite with 464 passes, 40 platform skips and zero failures.
+The local test log SHA-256 is
+`fb9133a296f70030e38653d0436e515cbb61cfb2c48d1ca65ed0c21260c2c703`.
+Its shared VM CI attempt is `0e5a1339-a2cf-4065-9dad-37a57fa4f763`.
+Campaign, endgame and fixed Windows reported verified receipts
+`b2d8089a-2afa-496b-b29e-ae8e07a3a2f6`,
+`cdc8851b-1166-4e0a-a21d-129b89799608` and
+`d05fd515-747a-4c8c-9f36-c9c029adef94`.
+Those recipes retain v0.23.1.
+
+The official portable v0.24.0 Windows GUI opened all three exact reimported
+XMLs. The official archive SHA-256 was
+`21cc9027d50ecdbca77bf6ff317aa9fc00f4f31ad49de81c39fb970ad207857a`.
+The UI showed 24.5 average hit for Arc against a regular level-52 target
+and 17.2 against the cold boss. The prepared boss showed 22.3 for Arc,
+67.4 for infused Arc and 243.7 for Lightning Conduit at explicitly entered
+30% Shock. Conduit showed 117.4 in its separate cold control, 94 mana
+and 8.019 seconds of displayed cooldown. Arc showed 14 mana, and the
+checkpoint showed 654 Life and 17.7 mana regeneration per second. No
+GUI scenario edit was saved. The SHA-256 of each reopened XML still
+matched the Windows reimport evidence above.
+
 ## Managed delivery candidate
 
 The ordinary authenticated gateway has an opt-in binding for the two
@@ -151,22 +176,72 @@ checks the exact XML digest and the full readback for each candidate.
 The gateway withholds every code after partial failure or uncertain
 termination. The route persists no build and uses no owner XML.
 
-The Windows host uses the existing private transport's fixed addressing,
-strict SSH host key check and permission checks. An explicit
-`POBLAB_ENABLE_POE2_BUILD_LAB` opt-in and protected `poe2-build-lab.json`
-binding are required. The Linux guest has a separately admitted
-`build-lab-runtime.json` manifest with independently checked code/runtime
-digests, a separate durable admission root and two exact forced-command
-names. The namespace guardian and its completion proof apply to each
-native process. Existing read-only import and VM CI recipe bindings keep
-their current files and command names.
+The protected `poe2-build-lab.json` file enables the pair in the existing
+managed Windows profile. `POBLAB_ENABLE_POE2_BUILD_LAB=false` is a local
+disable switch. The loopback gateway and existing tunnel both require
+private ACLs. The ordered catalog checker expects precisely the two extra
+tools after the existing entries only under that binding.
+The [Windows host candidate](https://github.com/telldrasilo/PoB-Lab/commit/58151b31637833e8e96dd516729172413db65c5c)
+was prepared from installed `23b34287403a1e7ad09511b68e59805d2058f533`.
+It keeps the launcher and PoE1 engine pins. The exact catalog helper is a
+protected runtime file. Its transition uses the reviewed managed Stop and
+Start with a rollback receipt, outside ordinary Update.
+The candidate's Windows UNIT run passed 235 out of 240 with five platform
+skips. Its exact PowerShell catalog matrix and a temporary Windows ACL
+binding check both passed.
+
+The guest has an independently admitted root-owned
+`build-lab-runtime.json` manifest, immutable code/runtime digests and
+a separate durable admission root. The new `pobbuildlab` account uses
+only the distinct `pob2-build-lab-host` identity and the root-managed
+`ssh-build-lab-entry.sh`. The key's forced command accepts exactly
+`probe-build-lab-v1` and `build-lab-v1` and requires forwarding, agent
+and PTY restrictions. The existing namespace guardian and its completion
+proof apply to each process. The historical read-only import and CI keep
+their own identities, ephemeral test inputs and command allowlists.
 
 The local authenticated MCP test on v0.24.0 returned the three codes only
 after four native processes completed, starting with a lookup without
 an input build. The test inflated every returned code and matched all
 three XML digests. This exercised the gateway, wire and worker. The
-Windows-to-guest connection, Linux namespace execution of the new
-operation, and controlled installation need matching acceptance. The
-host check found that the production PoE2 SSH identity and guest
-bindings are absent. The installed App-backed plugin points at the
-existing gateway. Its package does not hold MCP tool implementations.
+Windows-to-guest connection and controlled installation need matching
+acceptance. A follow-up within the enrolled R1 recipe exercises the
+composed Linux namespace worker at v0.24.0 after retaining the original
+v0.23.1 tests and receipt schema. The qualification invokes four isolated
+processes and compares the three prepared-window numbers and decoded
+artifacts. The probe through the documented `pobadmin` path resolved the
+registered host and required interactive authentication. An owner-authenticated
+Ubuntu session is needed for the approved one-time provisioning after checks.
+The installed App-backed plugin still points at the existing gateway.
+
+### Activation checklist
+
+1. Freeze the accepted research and Windows host revisions. Stage clean,
+   exact source and runtime archives from the qualified research SHA and
+   v0.24.0 pin. Validate their project and runtime inventories with
+   `inspectPreparedArtifact` and retain reviewed digests before installation.
+   The current-engine qualification runs unprivileged from ordinary Ubuntu
+   and accepts the prepared fixed layout `artifact`, `project`, `scratch`
+   and `state`.
+2. Use the documented `pobadmin` session to establish the dedicated
+   unprivileged account and a root-controlled restricted authorized key.
+   Put the reviewed controller and wrapper under
+   `/opt/pob-lab-poe2/build-lab-controller`, production code under
+   `/opt/pob-lab-poe2/releases/<projectRevision>` and the runtime under
+   `/opt/pob-lab-poe2/artifacts/<runtimeDigest>`. Keep the account's
+   private scratch and durable state in `/var/lib/pob-lab-poe2/build-lab`.
+   The manifest `/etc/pob-lab-poe2/build-lab-runtime.json` contains version 1,
+   projectRevision, codeDigest and runtimeDigest, with read access for
+   the calculation account and write access for the trusted administrator.
+3. Keep the separate Windows key under the owner's protected `.ssh`
+   directory and use the existing strictly verified guest host identity.
+   Probe both the allowed typed identity response and refusal of an
+   unapproved command before a native request. Verify the complete private
+   reply through Windows SSH and retain timing and completion evidence.
+4. Prepare the protected host binding and reviewed runtime transition only
+   after the applicable checks. Check the exact old and new ordered catalogs,
+   retain the existing managed launcher and snapshots, and verify rollback
+   from a confirmed stopped state. Confirm both approved tools from the
+   existing private plugin with no input build, then confirm the three
+   reimported digests from its result. Record the installed revision and LIVE
+   receipt separately from development runs.

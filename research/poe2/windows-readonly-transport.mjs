@@ -107,7 +107,8 @@ function createTransport({config,platform=process.platform,env=process.env,
  const psHome=join(SystemRoot,'System32','WindowsPowerShell','v1.0');
  const ps=join(psHome,'powershell.exe'),ssh=join(SystemRoot,'System32','OpenSSH','ssh.exe');
  const resolver=resolve(project,'scripts','ci','resolve-pob-ci.ps1');
- const key=join(USERPROFILE,'.ssh','pob2-readonly-host'),known=join(USERPROFILE,'.ssh','known_hosts');
+ const key=join(USERPROFILE,'.ssh',buildLab?'pob2-build-lab-host':'pob2-readonly-host');
+ const known=join(USERPROFILE,'.ssh','known_hosts');
  try{if(![ps,ssh,resolver,key,known].every(exists))throw Error();}
  catch{throw Error('POB2_HOST_COMPONENT_MISSING');}
  childEnv.Path=[join(SystemRoot,'System32'),SystemRoot,join(SystemRoot,'System32','Wbem'),psHome,
@@ -131,7 +132,7 @@ function createTransport({config,platform=process.platform,env=process.env,
    '-o','ClearAllForwardings=yes','-o','IdentitiesOnly=yes','-o','PasswordAuthentication=no',
    '-o','KbdInteractiveAuthentication=no','-o','PreferredAuthentications=publickey','-o','ConnectTimeout=5',
    '-o','ServerAliveInterval=15','-o','ServerAliveCountMax=2','-o','UserKnownHostsFile=~/.ssh/known_hosts',
-   '-i',key,'pobreadonly@'+ip];
+   '-i',key,(buildLab?'pobbuildlab@':'pobreadonly@')+ip];
   phase='PROBE';
   const probe=await run(ssh,[...sshArgs,buildLab?'probe-build-lab-v1':'probe-v1'],{timeoutMs:15000,limit:16384});
   if(probe.stderr.length||!probe.stdout.equals(expected))throw failure('CONFIG_IDENTITY_MISMATCH');
