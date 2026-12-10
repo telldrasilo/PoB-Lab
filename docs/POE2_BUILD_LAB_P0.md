@@ -498,3 +498,57 @@ The exact Deadeye host/readback candidates are research
 Windows imports through the candidate `pob_import_build` HTTP handler.
 A temporary copy with a different lightning resistance roll returned
 `R2_ITEM_MOD_PARSE`. No installed readback is attributed to either candidate.
+
+### Acceptance by exact revision
+
+**G1 development candidate.** Research
+`b15c5f4a308d25ef04d4189ac593d054d3ee3464` completed managed VM CI run
+`913b7196-8eb5-466e-b25a-ead55d8a897b` with four
+`PASS / VERIFIED_STAGES` receipts. The candidate loopback HTTP checks on
+Windows exercised mechanic search, full progression and direct Arc alone.
+Ubuntu staging independently generated and reimported all three fixed
+candidates using PoB v0.24.0. The prepared runtime digest is
+`a92bbbe7ef1b2ad51c7d34e6d9873f55350f16e742c168b554440b3faa7fff27`.
+The Windows host candidate is
+`28f81e73b77dc4e10b3b9f4fc0d207365e52857e`. Guest enrollment tooling is
+`bec7bafedd6c8e21c6ce3fdb384a1b5abd1d6483`.
+
+**G2 development candidate.** The corpus-wide Windows results above use
+research `19669ca0d3c6ed1f17c162f0f4e48934e96c51ae` and host candidate
+`781191d003ed8d260ea431e6472676da16063792`. The exact host candidate's
+Windows `npm run check` completed with 237 passed, five skipped and no
+failures. The PoB v0.23.1 Linux R1
+recipe includes the original Gemling latest and day 1 and Oracle,
+Infernalist and Varashta latest snapshots. It checks source identity,
+two separate engine runs, expected scope and scratch and state cleanup.
+Managed run `b1a30528-fe90-46d4-b7fb-f11e85fa01d3` passed campaign,
+endgame and fixed Windows. R1 ran 510/510 UNIT cases successfully. The
+fixed guest diagnostic then identified a reset connection during the
+dependency fetch, before engine startup. The controller recorded
+`PROCESS_FAILED` and confirmed termination for R1 job
+`00dbd7bd-8969-42a9-9528-e70c00f40a81`. The PoB receipt projection kept the
+result `VM_CI_RECEIPT_UNVERIFIED`. The installed controller reported its
+queue idle, then admitted one explicit rerun of the same project and
+source as `8dc9999f-65e9-411b-b25b-95c3ce71f8db`. The rerun passed fixed
+Windows; the campaign job `7139135f-af37-4416-9260-8acbd77354ff`
+returned `PROCESS_FAILED / engine / 128 / UNKNOWN` with termination
+confirmed, again projected as `VM_CI_RECEIPT_UNVERIFIED`.
+
+**Installed acceptance.** The installed Windows host read back as
+`68fa247f92c362bc1220e8de6ec51b3e4e41ff83`. Its plugin reports
+`gateway_ready`. The Build Lab guest returned a preparation receipt.
+The actual fixed Build Lab SSH probe returned authentication failure.
+The archive route needs its own authorized read-only guest account and
+Windows binding. Its guest preparation and enrollment tooling is
+`71f7b0077f6a2189b425863f85dccfceb9e7f71d`. The Windows promotion package
+`584693eedb8a30cd6409a4d5b3a89206d396ed76` pins the two host candidates
+above. Archive promotion requires the installed G1 host and its
+protected binding first. With temporary Git checkouts, native fixtures
+passed `Preflight` and `Check` in mixed case for each profile, refused
+wrong revisions, an existing target binding and an absent guest receipt,
+and observed no launcher call or installation writes. The fixtures
+substituted the SSH transport checks.
+Both installed LIVE gates are `NO-GO` pending successful
+guest probes, the exact host readback and tests through the installed
+plugin. The existing VM CI diagnostic route was used for unattended
+follow-up.
