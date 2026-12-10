@@ -132,8 +132,8 @@ function M.oracleGlove(env,item)
     and #item.modList==5,"R2_ITEM_IDENTITY")
   checkMods(item,env.itemModDB.mods,1)
   checkSuffixEffect(item)
-  local weapon,boots=env.player.itemList["Weapon 1"],env.player.itemList.Boots
-  assert(weapon and weapon.id==26 and boots and boots.id==32,"R2_ITEM_IDENTITY")
+  local weapon,offhand,boots=env.player.itemList["Weapon 1"],env.player.itemList["Weapon 2"],env.player.itemList.Boots
+  assert(weapon and weapon.id==26 and offhand and offhand.id==30 and boots and boots.id==32,"R2_ITEM_IDENTITY")
   local function checkUnparsed(item,prefix,total)
     local count=0
     for _,line in ipairs(item.runeModLines) do
@@ -145,6 +145,7 @@ function M.oracleGlove(env,item)
     assert(count==total,"R2_ITEM_MOD_PARSE")
   end
   checkUnparsed(weapon,"^Bonded: ",5)
+  checkUnparsed(offhand,"^Bonded: Minions have 50%% increased Cooldown Recovery Rate for Command Skills$",1)
   checkUnparsed(boots,"Movement Speed",1)
   checkUnparsed(boots,"Energy Shield Recharge Rate",1)
 end

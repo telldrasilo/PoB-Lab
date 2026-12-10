@@ -373,7 +373,8 @@ PoE2 read-only handler with two fresh Windows engine processes, matching
 declarations, selected sets and native structures and leaving the XML
 bytes unchanged. `Alias` shares the same XML digest. `Absent` is an
 unavailable historical input. `Blocked` is a reproduced refusal. A partial
-calculation exposes any unresolved item modifier in the result.
+calculation exposes the unresolved item modifiers identified by its
+snapshot checks.
 Metrics are conditional on each saved snapshot's actual skill, weapon,
 enemy and configuration. Endgame and early stages carry no normalized
 upgrade ranking.
@@ -407,8 +408,9 @@ The helmet and corrupted Voices granted three occupied sockets. The
 Adorned applied its 48% modifier to eligible corrupted rare jewels
 including both radius Sapphires. The readback verified 14 affected nodes
 at one radius and 15 at the other, including all corresponding MAIN
-modifiers. The result exposes unmodeled suffix-effect, Bonded and
-movement-speed lines. The saved Grim Pillars
+modifiers. The result exposes eleven limitations for unmodeled
+suffix-effect, Bonded and movement-speed lines, including the offhand's
+Bonded command skill cooldown recovery. The saved Grim Pillars
 scenario returned 1,551 life and 1,052,377.05 average damage.
 Infernalist week 1 passed the same two Windows input forms at original XML
 digest `9d5155db4451c65b5f8b03afd99169b643016386d8e43c1e8823f9e9e0a2e928`.

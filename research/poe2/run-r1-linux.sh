@@ -73,7 +73,7 @@ qualify_archive() {
    "$archive/artifact/home" "$archive/artifact/tmp"
   fetch "$work/encyclopedia" https://github.com/telldrasilo/PoB-Lab.git "$corpus" objects
   git -C "$work/encyclopedia" archive "$corpus" "$fixtures/pob" "$fixtures/timeline/pob" | tar -xf - -C "$archive/corpus"
-  git -C "$work/pob" archive "$pob" | tar -xf - -C "$archive/artifact/inspect"
+  stage_engine "$archive/artifact/inspect"
   git -C "$root" archive "$revision" LICENSE THIRD_PARTY_NOTICES.md package.json docs research/poe2 scripts/lua src \
    | tar -xf - -C "$archive/project"
   cp -- "$cli" "$archive/artifact/jit/src/luajit"
