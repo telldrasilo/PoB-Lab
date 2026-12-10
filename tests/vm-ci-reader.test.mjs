@@ -169,6 +169,10 @@ test('confirmed failures and cancellations are distinct from unverified executio
  const f=fixture();try{
   const failed=f.addRun({state:'FAIL',evidence:{state:'FAIL',stage:'unit',exitCode:1}});
   assert.equal(f.reader.result(failed.id).run.state,'FAIL');
+  for(const exitCode of [124,125,128,137,255]){
+   const unresolved=f.addRun({state:'FAIL',evidence:{state:'FAIL',stage:'unit',exitCode}});
+   assert.equal(f.reader.result(unresolved.id).run.state,'UNVERIFIED');
+  }
   const timeout=f.addRun({state:'FAIL',reason:'GUEST_TIMEOUT',evidence:{stage:'timeout',exitCode:124}});
   assert.equal(f.reader.result(timeout.id).run.tasks[0].evidence.coverage,'CONFIRMED_GUEST_TIMEOUT');
   const before=f.addRun({state:'CANCELLED',reason:'BEFORE_DISPATCH',receipt:false});

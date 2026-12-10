@@ -150,6 +150,7 @@ function evidenceOf(e,job,state){
   return {...e,fullWindowsEngine:'NOT_ESTABLISHED',gui:'NOT_RUN',independentReimport:'NOT_RUN',game1_0:'UNVERIFIED',live:'NOT_RUN'};
  }
  if(state==='FAIL'&&!['public-complete','endgame-complete'].includes(e.stage)){
+  check(e.exitCode<128&&e.exitCode!==124&&e.exitCode!==125);
   const wire=`POB_CI_RESULT\t${'a'.repeat(40)}\t${e.stage}\t${e.exitCode}${e.diagnostic===undefined?'':'\t'+e.diagnostic}`;
   const parsed=parseCiReceipt('a'.repeat(40),wire);
   check(parsed.state==='FAIL'&&same(e,parsed)&&(job.recipe!=='linux-offline'||e.stage!=='engine'));
