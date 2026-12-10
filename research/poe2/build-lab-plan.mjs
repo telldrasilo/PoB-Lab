@@ -129,9 +129,9 @@ const jewellery = {
   'topaz-int': { slot: 'Ring 2', base: 'Topaz Ring', implicit: '+20% to Lightning Resistance' },
 };
 const skillRequirements = {
-  ArcPlayer: { tier: 5, characterLevel: 14, intelligence: 28 },
-  OrbOfStormsPlayer: { tier: 3, characterLevel: 14, intelligence: 28 },
-  LightningConduitPlayer: { tier: 13, characterLevel: 52, intelligence: 92 },
+  ArcPlayer: { tier: 5, uncutSkillGemLevel: 5, characterLevel: 14, intelligence: 28 },
+  OrbOfStormsPlayer: { tier: 3, uncutSkillGemLevel: 5, characterLevel: 14, intelligence: 28 },
+  LightningConduitPlayer: { tier: 13, uncutSkillGemLevel: 13, characterLevel: 52, intelligence: 92 },
 };
 
 export function planCampaignShock({ profileId, briefId, available } = {}) {
@@ -168,7 +168,7 @@ export function planCampaignShock({ profileId, briefId, available } = {}) {
       fallback: 'Cast Arc without Shock assumed. Reposition while waiting for mana or the setup skill.',
       groups: groups.map((key, i) => {
         const gem = catalog.find(entry => entry.id === key);
-        return { id: key, name: gem.name, level: key === 'LightningConduitPlayer' ? 13 : 5,
+        return { id: key, name: gem.name, level: skillRequirements[key].uncutSkillGemLevel,
           supports: i === 0 ? [{ id: 'SupportRapidCastingPlayer', name: 'Rapid Casting I' }] : [] };
       }),
       scenarioGroups: scenarioGroups[index],
@@ -189,8 +189,8 @@ export function planCampaignShock({ profileId, briefId, available } = {}) {
     campaign: { resistancePenalty: -30, questRewards: false },
     candidates, progression: {
       minimum: [...candidates[0].required],
-      next: 'Add Orb of Storms after obtaining a tier 3 uncut skill gem. Compare the setup on a stationary boss.',
-      later: 'Try Lightning Conduit once a tier 13 uncut skill gem, the required Intelligence and a stable source of Shock are available.',
+      next: 'Add Orb of Storms at gem level 5. Use a level 5 Uncut Skill Gem to engrave or upgrade it, then compare the setup on a stationary boss.',
+      later: 'Try Lightning Conduit at gem level 13 once you meet its Intelligence requirement and can reliably apply Shock. A level 13 Uncut Skill Gem makes this gem.',
       gear: 'Check Intelligence before committing a support or upgrading the active gem. The level-52 checkpoint assumes three declared jewellery pieces and no quest rewards.',
     } };
 }

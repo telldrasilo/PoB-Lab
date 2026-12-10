@@ -37,7 +37,8 @@ export const buildLabTools = Object.freeze([
     inputSchema: {
       type: 'object', additionalProperties: false, required: ['profileId', 'briefId', 'available'],
       properties: { profileId: { const: CURRENT_SOURCE_PROFILE.id }, briefId: { const: BRIEF_ID },
-        available: { type: 'array', maxItems: components.length, uniqueItems: true, items: { enum: components } } },
+        available: { type: 'array', maxItems: components.length, uniqueItems: true, items: { enum: components },
+          description: 'Each ID confirms the exact component from the preview, including gem level, quality and item recipe.' } },
     },
   },
 ]);
