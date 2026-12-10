@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Candidate only. The trusted supervisor owns isolation and actual native readback.
 import {createHash} from 'node:crypto';
-import {decodeNativeDeclarations,verifyNativeTreeJewels,verifyOracleSockets} from './native-declarations.mjs';
+import {decodeNativeDeclarations,verifyNativeTreeJewels,verifyExtraSockets} from './native-declarations.mjs';
 import {OBSERVATION_FIELDS,OBSERVATION_CONTEXT_FIELDS,verifyInspectionIdentity} from './inspection-result.mjs';
 import {projectActiveStructure} from './structure-result.mjs';
 import {POE2_PROFILE} from './engine-profile.mjs';
@@ -38,10 +38,10 @@ export function createPoe2ImportAdapter({inspect}={}){
    const structure=projectActiveStructure(r.structure);
    if(structure.activeSkillSet!==prepared.declarations.skillSet)invalid();
    const treeJewels=verifyNativeTreeJewels(prepared.declarations,structure,r.treeJewels,sourceSha256);
-   const itemSockets=verifyOracleSockets(prepared.declarations,structure,r.oracleSockets,sourceSha256);
+   const itemSockets=verifyExtraSockets(prepared.declarations,structure,r.extraSockets,sourceSha256);
    if(structure.omittedOccupiedSlots!==treeJewels.length+itemSockets)invalid();
    return {game:'poe2',sourceSha256,observation,structure,
-    ...(treeJewels.length?{treeJewels}:{}),...(itemSockets?{oracleSockets:r.oracleSockets}:{}),
+    ...(treeJewels.length?{treeJewels}:{}),...(itemSockets?{extraSockets:r.extraSockets}:{}),
     declaredActiveStructure:'VERIFIED_NATIVE_ACTIVE_SUBSET',structuralVerification:'PARTIAL',game1_0:'UNVERIFIED'};
   }catch(e){
    if(e?.message==='INSPECT_CLOSE_UNCONFIRMED'){quarantined=true;throw Error('POB2_ENGINE_QUARANTINED');}

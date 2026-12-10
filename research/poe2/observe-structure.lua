@@ -180,7 +180,7 @@ local gemlingDayOneHeart = {
 }
 local function verifyHeartModShape(mod, rule)
   if mod.name~=rule[1] or mod.type~=rule[2] or mod.value~=rule[3]
-    or mod.flags~=0 or mod.keywordFlags~=0 or #mod~=(rule[4] and 1 or 0) then return false end
+    or mod.flags~=(rule[5] or 0) or mod.keywordFlags~=0 or #mod~=(rule[4] and 1 or 0) then return false end
   if rule[4] then
     local tag=mod[1]
     if type(tag)~="table" then return false end
@@ -195,6 +195,12 @@ local deadeyeWeekOneHeart = {
   ["Recover 2% of maximum Mana on Kill"] = {{"ManaOnKill","BASE",1,{type="PercentStat",stat="Mana",percent=2}}},
   ["Gain 9% of Damage as Extra Chaos Damage"] = {{"DamageGainAsChaos","BASE",9}},
 }
+local infernalistWeekOneHeart = {
+  ["Gain 13% of Damage as Extra Lightning Damage"] = {{"DamageGainAsLightning","BASE",13}},
+  ["7% increased Critical Damage Bonus"] = {{"CritMultiplier","INC",7}},
+  ["6% increased Critical Spell Damage Bonus"] = {{"CritMultiplier","INC",6,nil,ModFlag.Spell}},
+  ["13% increased Mana Cost Efficiency"] = {{"ManaCostEfficiency","INC",13}},
+}
 local function verifyHistoricalHeart(item, env, profile)
   local rules,seen={},{}
   for _,line in ipairs(item.explicitModLines) do
@@ -205,23 +211,37 @@ local function verifyHistoricalHeart(item, env, profile)
     seen[line.line]=true
     for index,rule in ipairs(expected) do
       assert(verifyHeartModShape(line.modList[index],rule),"R2_ITEM_MOD_PARSE")
-      rules[rule[1]]=rule
+      rules[#rules+1]=rule
     end
   end
-  for _,mod in ipairs(item.modList) do
-    local rule=rules[mod.name]
-    assert(rule and verifyHeartModShape(mod,rule),"R2_ITEM_MOD_PARSE")
+  assert(#rules==#item.modList,"R2_ITEM_MOD_PARSE")
+  local observed,calculated,sources={},{},{}
+  for _,rule in ipairs(rules) do
+    local source
+    for _,mod in ipairs(item.modList) do
+      if verifyHeartModShape(mod,rule) then
+        assert(not source and not observed[mod] and type(mod.source)=="string","R2_ITEM_MOD_PARSE")
+        observed[mod]=true
+        source=mod.source
+      end
+    end
+    assert(source,"R2_ITEM_MOD_PARSE")
+    sources[source]=true
     local inCalculation=0
-    for _,active in ipairs(env.player.modDB.mods[mod.name] or {}) do
-      if active.source==mod.source then
-        assert(verifyHeartModShape(active,rule),"R2_ITEM_MOD_PARSE")
+    for _,active in ipairs(env.player.modDB.mods[rule[1]] or {}) do
+      if active.source==source and verifyHeartModShape(active,rule) then
+        assert(not calculated[active],"R2_ITEM_MOD_PARSE")
+        calculated[active]=true
         inCalculation=inCalculation+1
       end
     end
     assert(inCalculation==1,"R2_ITEM_MOD_PARSE")
-    rules[mod.name]=nil
   end
-  assert(next(rules)==nil,"R2_ITEM_MOD_PARSE")
+  for _,mods in pairs(env.player.modDB.mods) do
+    for _,active in ipairs(mods) do
+      if sources[active.source] then assert(calculated[active],"R2_ITEM_MOD_PARSE") end
+    end
+  end
 end
 local function verifyHeartMods(item,env)
   assert(not item.variantList and not item.mutated and not item.doubleCorrupted
@@ -231,6 +251,9 @@ local function verifyHeartMods(item,env)
     for _,line in ipairs(item.explicitModLines) do
       if line.line=="Recover 2% of maximum Mana on Kill" then
         return verifyHistoricalHeart(item,env,deadeyeWeekOneHeart)
+      end
+      if line.line=="6% increased Critical Spell Damage Bonus" then
+        return verifyHistoricalHeart(item,env,infernalistWeekOneHeart)
       end
     end
   end
@@ -592,19 +615,29 @@ local function verifyActiveJewelMods(item,env,expectedCount)
     and type(item.modList)=="table" and #item.modList==expectedCount,"R2_ITEM_IDENTITY")
   local source=item.modList[1].source
   assert(type(source)=="string","R2_ITEM_MOD_PARSE")
-  local function fixedTag(mod)
-    return #mod==0 or (#mod==1 and type(mod[1])=="table" and mod[1].type=="Global"
-      and next(mod[1])=="type" and next(mod[1],"type")==nil)
+  local function tagKind(mod)
+    if #mod==0 then return "None" end
+    if #mod~=1 or type(mod[1])~="table" then return nil end
+    local tag=mod[1]
+    local count=0
+    for _ in pairs(tag) do count=count+1 end
+    if tag.type=="Global" and count==1 then return "Global" end
+    if item.id==18 and tag.type=="Condition" and tag.var=="Shapeshifted" and count==2 then return "Shapeshifted" end
+    if item.id==18 and tag.type=="PercentStat" and tag.stat=="Life" and tag.percent==1 and count==3 then
+      return "LifeOnKill"
+    end
   end
   local checked={}
   for _,mod in ipairs(item.modList) do
-    assert(mod.source==source and mod.type=="INC" and type(mod.value)=="number"
+    local tag=tagKind(mod)
+    assert(mod.source==source and (mod.type=="INC" or (tag=="LifeOnKill" and mod.name=="LifeOnKill" and mod.type=="BASE"))
+      and type(mod.value)=="number"
       and mod.value==mod.value and math.abs(mod.value)<math.huge,"R2_ITEM_MOD_PARSE")
-    assert(fixedTag(mod),"R2_ITEM_MOD_PARSE")
+    assert(tag,"R2_ITEM_MOD_PARSE")
     local matched=0
     for _,active in ipairs(env.player.modDB.mods[mod.name] or {}) do
       if active.source==source and active.type==mod.type and active.value==mod.value and active.flags==mod.flags
-          and active.keywordFlags==mod.keywordFlags and #active==#mod and fixedTag(active) then
+          and active.keywordFlags==mod.keywordFlags and tagKind(active)==tag then
         assert(not checked[active],"R2_ITEM_MOD_PARSE")
         checked[active]=true
         matched=matched+1
@@ -618,28 +651,33 @@ local function verifyActiveJewelMods(item,env,expectedCount)
     end
   end
 end
--- Native active proof for the exact Oracle source allowed by the host.
--- The paid passive list excludes the helmet-granted socket.
-local function oracleSockets(b)
+-- Native active proof for occupied auxiliary slots. The host admits only
+-- the two exact original snapshots that use these independently checked rows.
+local function extraSockets(b)
   local tab,spec,env=b.itemsTab,b.spec,b.calcsTab.mainEnv
   local slot=tab.slots["Gloves Jewel Socket 1"]
   if not slot or not slot.selItemId or slot.selItemId==0 then return nil end
   local helmet,gloves=env.player.itemList.Helmet,env.player.itemList.Gloves
   local jewel=env.player.itemList[slot.slotName]
-  local node=spec.allocNodes[11184]
-  local treeJewel=env.player.itemList["Jewel 11184"]
   local set=tab.activeItemSet
+  local oracle=slot.selItemId==20
+  local gloveId,jewelId,base=21,20,"Sirenscale Gloves"
+  if not oracle then gloveId,jewelId,base=19,18,"Runeforged Secured Wraps" end
   assert(slot.slotName=="Gloves Jewel Socket 1" and slot.slotNum==1
-    and slot.parentSlot==tab.slots.Gloves and not slot.inactive and slot.selItemId==20
-    and set==tab.itemSets[tab.activeItemSetId] and set[slot.slotName].selItemId==20
-    and set.Gloves.selItemId==21 and set.Helmet.selItemId==23
-    and gloves and gloves==tab.items[21] and gloves.baseName=="Sirenscale Gloves"
+    and slot.parentSlot==tab.slots.Gloves and not slot.inactive and slot.selItemId==jewelId
+    and set==tab.itemSets[tab.activeItemSetId] and set[slot.slotName].selItemId==jewelId
+    and set.Gloves.selItemId==gloveId
+    and gloves and gloves==tab.items[gloveId] and gloves.baseName==base
     and gloves.jewelSocketCount==1 and gloves.socketedJewelEffectModifier==1
     and gloves.runes and gloves.runes[1]=="Cadigan's Epiphany"
-    and jewel and jewel==tab.items[20] and tab:IsItemValidForSlot(jewel,slot.slotName),"R2_ITEM_SLOT")
+    and jewel and jewel==tab.items[jewelId] and tab:IsItemValidForSlot(jewel,slot.slotName),"R2_ITEM_SLOT")
+  verifyActiveJewelMods(jewel,env,oracle and 5 or 4)
+  if not oracle then return {null,{gloveId,jewelId}} end
+  local node=spec.allocNodes[11184]
+  local treeJewel=env.player.itemList["Jewel 11184"]
   assert(node and node.alloc and node.sinister and node.isGrantedPassive and node.isFreeAllocate~=nil
     and env.allocNodes[11184]==node and treeJewel and treeJewel==tab.items[4]
-    and helmet and helmet==tab.items[23] and helmet.baseName=="Kamasan Tiara","R2_ITEM_SLOT")
+    and set.Helmet.selItemId==23 and helmet and helmet==tab.items[23] and helmet.baseName=="Kamasan Tiara","R2_ITEM_SLOT")
   local grants=0
   for _,mod in ipairs(helmet.modList or {}) do
     if mod.name=="GrantedPassive" then
@@ -660,10 +698,9 @@ local function oracleSockets(b)
   end
   assert(grants==1,"R2_ITEM_MOD_PARSE")
   verifyActiveJewelMods(treeJewel,env,4)
-  verifyActiveJewelMods(jewel,env,5)
-  return {11184,23,4,21,20}
+  return {{11184,23,4},{gloveId,jewelId}}
 end
-function M.treeJewels(b,oracle)
+function M.treeJewels(b,grant)
   local spec,tab=b.spec,b.itemsTab
   local env=b.calcsTab.mainEnv
   local rows,seen,used=array(),{},{}
@@ -676,7 +713,7 @@ function M.treeJewels(b,oracle)
       local baseNode=spec.tree.nodes[nodeId]
       local slot=tab.sockets[nodeId]
       local item=tab.items[itemId]
-      local grantedOracle=oracle and nodeId==oracle[1] and itemId==oracle[3]
+      local grantedOracle=grant and nodeId==grant[1] and itemId==grant[3]
       assert(#rows<64 and integer(nodeId,1,2147483647) and integer(itemId,1,2147483647)
         and not used[itemId] and node and baseNode and node==spec.nodes[nodeId]
         and node.alloc and node.type=="Socket" and baseNode.type=="Socket"
@@ -814,8 +851,8 @@ function M.nativeIdentity(b)
   local result={inventory,groups,{#tree.specList,
     catalog(skills.skillSetOrderList,skills.skillSets,skills.activeSkillSetId,activeSkills),
     catalog(items.itemSetOrderList,items.itemSets,items.activeItemSetId,items.activeItemSet)},M.attributeChoices(b)}
-  local extra=oracleSockets(b)
-  local jewels=M.treeJewels(b,extra)
+  local extra=extraSockets(b)
+  local jewels=M.treeJewels(b,extra and extra[1])
   if #jewels>0 then result[5]=jewels end
   if extra then
     assert(#jewels>0,"R2_ITEM_SLOT")

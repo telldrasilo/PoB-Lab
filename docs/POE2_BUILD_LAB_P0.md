@@ -383,7 +383,7 @@ upgrade ranking.
 | Martial Artist Flicker Strike | Blocked ITEM, occupied gloves jewel socket | Absent | Absent | Absent | Absent | Absent |
 | Varashta Navira | Blocked R2_ITEM_IDENTITY | Absent | Absent | Absent | Absent | Absent |
 | Oracle Grim Pillars | Blocked ITEM | WIN ×2 | Alias hour 3 | Alias hour 3 | WIN ×2 | WIN ×2 |
-| Infernalist | Blocked TREE, derived socket allocations | Absent | Absent | WIN ×2 | WIN ×2 | Blocked ITEM |
+| Infernalist | Blocked TREE, derived socket allocations | Absent | Absent | WIN ×2 | WIN ×2 | WIN ×2 |
 | Deadeye Ice Shot | Blocked TREE, derived socket allocations | Absent | Absent | Absent | Absent | WIN ×2 |
 
 Gemling day 1 has a different Heart of the Well from the final snapshot.
@@ -399,6 +399,12 @@ It also confirms the equipped gloves' Cadigan's Epiphany rune, their active
 Sapphire and the exact modifiers of both jewels in MAIN. The calculation
 observed Grim Pillars average damage of 84,934.1775 under the saved config.
 The admission applies to this original snapshot digest.
+Infernalist week 1 passed the same two Windows input forms at original XML
+digest `9d5155db4451c65b5f8b03afd99169b643016386d8e43c1e8823f9e9e0a2e928`.
+The glove Sapphire retained its Shapeshifted condition and life-on-kill
+PercentStat modifier. MAIN also retained the two distinct critical damage
+modifiers from Heart of the Well, including the spell-only flag. The saved
+scenario returned 1,841 life and 131,515.9112096 Living Bomb average damage.
 Infernalist day 1 imports Thrashing Vines from its saved weapon set 2.
 Its two nested Sapphire minion modifiers are verified in the native
 modifier database. No claim is made about their uptime or contribution
