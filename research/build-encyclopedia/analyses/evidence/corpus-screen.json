@@ -1,0 +1,3583 @@
+{
+  "dataRevision": "9ed75b79767f4005a4f23b9d210de1ec4e269972",
+  "status": "SOURCE_STRUCTURE_SCREEN_ONLY",
+  "counts": {
+    "physicalFiles": 104,
+    "distinctXml": 92,
+    "filesWithConditionalPair": 3,
+    "distinctXmlWithConditionalPair": 2,
+    "filesWithCachedAttributeGap": 18,
+    "distinctXmlWithCachedAttributeGap": 17,
+    "filesWithCachedNegativeSpirit": 26,
+    "distinctXmlWithCachedNegativeSpirit": 26
+  },
+  "interpretation": "Screening leads in selected XML declarations/cached outputs. Not a representative sample, a failure rate, a legal-build verdict, or validation of simultaneous active conditions. Pair node presence does not establish native effect for every build/jewel/weapon context.",
+  "records": [
+    {
+      "path": "0.5.5-forbidden-rites/pob/01-gemling-twister.pob.txt",
+      "sourceFileSha256": "f4a898a36162c6d80e2c9caf49eed98bbb65c7773dd4864bcfcbc5724c2efe2f",
+      "decodedXmlSha256": "38c5338bf478cc44f587726b59a8c39f5e0d462deeb55ac1ebabef6c8eb397c0",
+      "build": {
+        "ascendClassName": "Gemling Legionnaire",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "100",
+        "mainSocketGroup": "14",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Salvo",
+        "Projectile Acceleration III",
+        "Elemental Armament II",
+        "Garukhan's Resolve",
+        "Rakiata's Flow"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -39,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/pob/02-martial-artist-flicker-strike.pob.txt",
+      "sourceFileSha256": "2adacaaf0dabcfb29076bf28b1a76f53c12124262e99074ca611dbb1137b64b5",
+      "decodedXmlSha256": "b41e9b8ba8011254a3fa6044a371ff61838bad49287438efe5f5fdd87ec9436d",
+      "build": {
+        "ascendClassName": "Martial Artist",
+        "characterLevelAutoMode": "false",
+        "className": "Monk",
+        "level": "100",
+        "mainSocketGroup": "11",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Flicker Strike",
+        "Elemental Armament II",
+        "Vorana's Siege",
+        "Perpetual Charge",
+        "Close Combat II",
+        "Hit and Run"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -93,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/pob/03-varashta-navira-fracturing.pob.txt",
+      "sourceFileSha256": "44d6f579f29374625040280323bbcc93b5647ec667c0454ff2b3062e9c3983f3",
+      "decodedXmlSha256": "d8e31782e8efb3dbff6af9c6b97748ffc3555c9e170742f0e93339ab1e82d85b",
+      "build": {
+        "ascendClassName": "Disciple of Varashta",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "100",
+        "mainSocketGroup": "2",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Navira, the Last Mirage",
+        "Bidding III",
+        "Muster",
+        "Frost Nexus",
+        "Encroaching Ground",
+        "Rakiata's Flow"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Str",
+          "cachedActual": 32,
+          "cachedRequired": 75
+        }
+      ],
+      "cachedSpiritUnreserved": -6,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/pob/04-oracle-grim-pillars.pob.txt",
+      "sourceFileSha256": "6bb1d68cb2076d56784d6435b7ebcb57b163f68f3d25807e2668e5cf8c8513a8",
+      "decodedXmlSha256": "0d1ecb72d8baf99d192cf8ffe48e4db21cefe6f72eda997d71ab86ce65e92898",
+      "build": {
+        "ascendClassName": "Oracle",
+        "characterLevelAutoMode": "false",
+        "className": "Druid",
+        "level": "100",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Spell Totem",
+        "Grim Pillars",
+        "Rakiata's Flow",
+        "Vorana's Siege",
+        "Urgent Totems III",
+        "Execute III"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "2",
+        "mainActiveSkillCalcs": "2"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 59,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/pob/05-infernalist-ailment-comet.pob.txt",
+      "sourceFileSha256": "0a162060a3fc58dcf6f82bd0df0c13bc77066e76379a7dee402c0c528bbf812d",
+      "decodedXmlSha256": "64b4561f882282f739c8399ebe30cc5c4dc7a2cbc2be4759d982359e98caf4a0",
+      "build": {
+        "ascendClassName": "Infernalist",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "100",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Cast on Elemental Ailment",
+        "Dialla's Desire",
+        "Rakiata's Flow",
+        "Comet",
+        "Boundless Energy II",
+        "Uhtred's Augury"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "2",
+        "mainActiveSkillCalcs": "2"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -150,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/pob/06-deadeye-ice-shot.pob.txt",
+      "sourceFileSha256": "b91d160acc1a5c757deeca3d6efbe7ed99c301bcaec1252431c9df119369030c",
+      "decodedXmlSha256": "4c06c3ad9e6a16e2a4446fe139ad0746b23c15e492d16caafd1072f7b4332f38",
+      "build": {
+        "ascendClassName": "Deadeye",
+        "characterLevelAutoMode": "false",
+        "className": "Ranger",
+        "level": "100",
+        "mainSocketGroup": "5",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ice Shot",
+        "Elemental Armament II",
+        "Ice Bite II",
+        "Fork",
+        "Garukhan's Resolve",
+        "Rakiata's Flow"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/01-gemling-twister/day-1.pob.txt",
+      "sourceFileSha256": "09b98873e0d599609761bee743df4cca585ee8a6f4b0364b7a176b363dc13d7c",
+      "decodedXmlSha256": "19ba67bbe8457e9593e0c594fc926899095f46acbb39d293794c815e3da0b69b",
+      "build": {
+        "ascendClassName": "Gemling Legionnaire",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "97",
+        "mainSocketGroup": "13",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Salvo",
+        "Projectile Acceleration III",
+        "Elemental Armament II",
+        "Retreat II",
+        "Pinpoint Critical"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 1,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/01-gemling-twister/hour-12.pob.txt",
+      "sourceFileSha256": "62717667493b010fa79412bb246797420784b44b2b08b57e633d27f5b8d86b01",
+      "decodedXmlSha256": "a56d7349c58aa304df1f8975e14f9034665ffac4e8c95dde61434631fac80155",
+      "build": {
+        "ascendClassName": "Gemling Legionnaire",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "89",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Salvo",
+        "Projectile Acceleration III",
+        "Elemental Armament II",
+        "Retreat II",
+        "Pinpoint Critical"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 57,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/01-gemling-twister/hour-3.pob.txt",
+      "sourceFileSha256": "36e4ae5e54e379e37470f27b2f54762026a5e622c301990ae0931dd4eb7f498a",
+      "decodedXmlSha256": "ee756d171ead41fdbf26a5e80806c3a6e10e490827b2f026932df9e0b8d38894",
+      "build": {
+        "ascendClassName": "None",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "41",
+        "mainSocketGroup": "8",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Salvo",
+        "Projectile Acceleration I",
+        "Elemental Armament II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Int",
+          "cachedActual": 43,
+          "cachedRequired": 51
+        }
+      ],
+      "cachedSpiritUnreserved": 53,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/01-gemling-twister/hour-6.pob.txt",
+      "sourceFileSha256": "db0a9fe93dfdc97849387621473f7ae41b23a0b6788f77abff7fd45d27798d89",
+      "decodedXmlSha256": "67a83824cf46a4bf9308ded71719a1d7cf73757d544d76b355764c9c847344c1",
+      "build": {
+        "ascendClassName": "None",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "71",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Salvo",
+        "Projectile Acceleration III",
+        "Elemental Armament II",
+        "Retreat II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 32,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/04-oracle-grim-pillars/day-1.pob.txt",
+      "sourceFileSha256": "252c23156b7421fe8c87752f697aab4812b3f6cb0e83578d80f5082c273a51aa",
+      "decodedXmlSha256": "d686f36c17bd45f717cd1f724f58a56759d930f972320b2b32217afe0c99cf1e",
+      "build": {
+        "ascendClassName": "Oracle",
+        "characterLevelAutoMode": "false",
+        "className": "Druid",
+        "level": "83",
+        "mainSocketGroup": "4",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Spell Totem",
+        "Grim Pillars",
+        "Magnified Area II",
+        "Urgent Totems III",
+        "Efficiency II",
+        "Cold Mastery"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "2",
+        "mainActiveSkillCalcs": "2"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 241,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/04-oracle-grim-pillars/hour-3.pob.txt",
+      "sourceFileSha256": "77337d2c990bea096a3ebb027818523e93003b325d7a158abb1e3fbe0799ed04",
+      "decodedXmlSha256": "d168c9b2ea1ce80df3eb3e4ab6c9382727c3602531997680685ee2396e9a2d8f",
+      "build": {
+        "ascendClassName": "Oracle",
+        "characterLevelAutoMode": "false",
+        "className": "Druid",
+        "level": "25",
+        "mainSocketGroup": "2",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Bonestorm",
+        "Burgeon I",
+        "Zenith I",
+        "Considered Casting"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/04-oracle-grim-pillars/week-1.pob.txt",
+      "sourceFileSha256": "5f9c9f9f48ddc577e36b882754ae888d3097209a1ff84e49b0c0d669a8737f9e",
+      "decodedXmlSha256": "20763fa42c5a883ccb2692523c9a1f7a4c0a6a2edb1b270fd12ec91e2ed1fe7d",
+      "build": {
+        "ascendClassName": "Oracle",
+        "characterLevelAutoMode": "false",
+        "className": "Druid",
+        "level": "98",
+        "mainSocketGroup": "7",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Spell Totem",
+        "Grim Pillars",
+        "Rakiata's Flow",
+        "Vorana's Siege",
+        "Urgent Totems III",
+        "Cold Mastery"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "2",
+        "mainActiveSkillCalcs": "2"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 174,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/05-infernalist-ailment-comet/day-1.pob.txt",
+      "sourceFileSha256": "217b342846d4c8ce6ecf689e52dd20babe7cd14f68d31bba55843d68a2822319",
+      "decodedXmlSha256": "f10b3700475f4ba92c681436bff221c0df3d680195e23cf2945d151141a54ef1",
+      "build": {
+        "ascendClassName": "Infernalist",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "80",
+        "mainSocketGroup": "11",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Thrashing Vines",
+        "Heft",
+        "Considered Casting",
+        "Physical Mastery",
+        "Concentrated Area"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/05-infernalist-ailment-comet/hour-12.pob.txt",
+      "sourceFileSha256": "a8ac83d44dc80e68a77ce1b7a7b2af0706e5616f7ee1308df0342469b4d5f96c",
+      "decodedXmlSha256": "8e9620af407fadb86a4ca59c04aaab1ef7f6de6ddb6595ec8c2ab320b64a4005",
+      "build": {
+        "ascendClassName": "Infernalist",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "53",
+        "mainSocketGroup": "9",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Essence Drain",
+        "Chain II",
+        "Swift Affliction I",
+        "Considered Casting",
+        "Intense Agony"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -102,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/05-infernalist-ailment-comet/week-1.pob.txt",
+      "sourceFileSha256": "c7bc5c7b7e3382e98004eb5966d03d39931737b1eebb0730f49706236f3b4996",
+      "decodedXmlSha256": "9d5155db4451c65b5f8b03afd99169b643016386d8e43c1e8823f9e9e0a2e928",
+      "build": {
+        "ascendClassName": "Infernalist",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "98",
+        "mainSocketGroup": "4",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Cast on Elemental Ailment",
+        "Living Bomb",
+        "Elemental Focus",
+        "Arbiter's Ignition",
+        "Boundless Energy II",
+        "Ignite III"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "2",
+        "mainActiveSkillCalcs": "2"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -68,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "0.5.5-forbidden-rites/timeline/pob/06-deadeye-ice-shot/week-1.pob.txt",
+      "sourceFileSha256": "9f1fc01ddd0bab23432d09a776c272a820d61794f36058176c4a2f2fe354273b",
+      "decodedXmlSha256": "9116a7fbfff5264e680ef723c6782b4fbea554cce017a3ca0f152cd7f863d706",
+      "build": {
+        "ascendClassName": "Deadeye",
+        "characterLevelAutoMode": "false",
+        "className": "Ranger",
+        "level": "98",
+        "mainSocketGroup": "4",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ice Shot",
+        "Elemental Armament II",
+        "Ice Bite II",
+        "Fork",
+        "Garukhan's Resolve",
+        "Rakiata's Flow"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 18,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/bloodmage_lichwryt__day-1.pob.txt",
+      "sourceFileSha256": "f1cb1e6f092948177f7ebece575cc47b79346d1d03d797e516c7c0c346edf4ac",
+      "decodedXmlSha256": "3c92a15b47864b0aa0520b8afb58c4552a17f447ccf0796f009b9caff97c2e49",
+      "build": {
+        "ascendClassName": "Lich",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "76",
+        "mainSocketGroup": "3",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Essence Drain",
+        "Swift Affliction I",
+        "Zenith I",
+        "Chain I",
+        "Considered Casting"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 40,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/bloodmage_lichwryt__hour-12.pob.txt",
+      "sourceFileSha256": "5b9e46307685772f4109373f5b0d1d8543e0adc6381c4e68261a768f0a84ec91",
+      "decodedXmlSha256": "16f2c1950b818fe351053bf1919fcad163ea8f63648f01c9d367a65ba292986e",
+      "build": {
+        "ascendClassName": "Lich",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "53",
+        "mainSocketGroup": "2",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Essence Drain",
+        "Swift Affliction I",
+        "Zenith I",
+        "Chain I"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/bloodmage_lichwryt__hour-3.pob.txt",
+      "sourceFileSha256": "22395fbd6d624acbcffc9e9d533270960a0e73ad1df0dd38c167fca4765a28df",
+      "decodedXmlSha256": "41d15ee0fb92eac68b79820cb241de9d3404ffff42ee1b0e4630e6cea47162e2",
+      "build": {
+        "ascendClassName": "None",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "11",
+        "mainSocketGroup": "2",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Essence Drain",
+        "Swift Affliction I",
+        "Zenith I"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/bloodmage_lichwryt__latest.pob.txt",
+      "sourceFileSha256": "bef2eb03d13a5ea402f041195652b346c6238ec4bac2f14bfff7e9d52448b8de",
+      "decodedXmlSha256": "2c516383fafa94eee1b8a8dd996bbf5b0bcbae8e82e5b3490379f749b09c15d3",
+      "build": {
+        "ascendClassName": "Blood Mage",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "97",
+        "mainSocketGroup": "6",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Spell Totem",
+        "Despair",
+        "Grim Pillars",
+        "Urgent Totems III",
+        "Rapid Casting II",
+        "Doedre's Undoing"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "4",
+        "mainActiveSkillCalcs": "4"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -67,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/bloodmage_lichwryt__week-1.pob.txt",
+      "sourceFileSha256": "fb0c705f93b262e354c7c33ddfafb37009ba6645428813f2eebda4f94a16a8db",
+      "decodedXmlSha256": "b36355417955d261d09304c5e2554e983f0801c87026b62d59fc7f248448d6be",
+      "build": {
+        "ascendClassName": "Blood Mage",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "94",
+        "mainSocketGroup": "6",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Plasma Blast",
+        "Bleed III",
+        "Deep Cuts II",
+        "Concoct II",
+        "Pinpoint Critical",
+        "Burgeon II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 1,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/chronomancer_lullaby__day-1.pob.txt",
+      "sourceFileSha256": "3b326aa71ae689a27d680a7bbccb607aa1394a687928b8c4c03f64bd317ea1ab",
+      "decodedXmlSha256": "c17789b4781c1d772b5f3e4df285a81993591c71eac195502e5ea100ea709e0d",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "80",
+        "mainSocketGroup": "11",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Arc",
+        "Considered Casting",
+        "Innervate",
+        "Deliberation",
+        "Lightning Mastery"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/chronomancer_lullaby__hour-12.pob.txt",
+      "sourceFileSha256": "36b99674ec4edb110518bb4818d66012143309225d964ac25ecd8ca6f69cf6fa",
+      "decodedXmlSha256": "c281c6453841dc5398eee198bc7924f927c6f5428d75e7a1036dd38849a0c5aa",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "74",
+        "mainSocketGroup": "9",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Arc",
+        "Considered Casting",
+        "Innervate",
+        "Deliberation",
+        "Lightning Mastery"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/chronomancer_lullaby__hour-6.pob.txt",
+      "sourceFileSha256": "d9913b171c8394d153bac96003b160dbad44a3c61b67b8e8367c9389f8009c9a",
+      "decodedXmlSha256": "005fa5cc464133f1312d166440de3be97b182b0b176e020829eed9ac3f28de3c",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "37",
+        "mainSocketGroup": "7",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Spark",
+        "Controlled Destruction",
+        "Considered Casting",
+        "Rapid Casting I"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/chronomancer_lullaby__latest.pob.txt",
+      "sourceFileSha256": "f8ca5b77b188eced5e85c55d37de775e1bccf5fb4846f633cab5e6e686fef201",
+      "decodedXmlSha256": "d409b5eef8d708a1ef0fbca191ae516654a7795555153a20b2ca60a0b9a09e02",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "100",
+        "mainSocketGroup": "13",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Comet",
+        "Elemental Focus",
+        "Execute III",
+        "Considered Casting",
+        "Concentrated Area",
+        "Rakiata's Flow"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Dex",
+          "cachedActual": 53,
+          "cachedRequired": 157
+        }
+      ],
+      "cachedSpiritUnreserved": -264,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/chronomancer_lullaby__week-1.pob.txt",
+      "sourceFileSha256": "d7cbbed60e75bd8e59a241140cee89d4b6826c52352082aef382282f037582ca",
+      "decodedXmlSha256": "37b483ab62060d3577c31bbcf10a966a8895398eceae2e9f53ef3a6b3a21e77f",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "97",
+        "mainSocketGroup": "11",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Spark",
+        "Efficiency II",
+        "Pierce III",
+        "Projectile Acceleration III",
+        "Execute III",
+        "Rakiata's Flow"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -278,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/runes_ssf_infernalist_benk__latest.pob.txt",
+      "sourceFileSha256": "dcf2cd0e4356acfb26ec156d0460dced83587bca203b1cd3d20bd7ec72872e36",
+      "decodedXmlSha256": "6fdbf41529833e0869ff126e2c6b0d58b3feac0a2fa18f93c430f343c8be9aca",
+      "build": {
+        "ascendClassName": "Infernalist",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "100",
+        "mainSocketGroup": "5",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Lightning Warp",
+        "Deliberation",
+        "Magnified Area II",
+        "Rapid Casting III",
+        "Minion Pact I",
+        "Innervate"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 1,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/runes_ssf_infernalist_benk__week-1.pob.txt",
+      "sourceFileSha256": "8a30e7d499485f28964316be28e85ed35b46d89df88cd4e701bac1ab68f21973",
+      "decodedXmlSha256": "e3b951df040e24962866437402878daaa0661e09623ab422566cf9562c4b0acf",
+      "build": {
+        "level": "88",
+        "className": "Witch",
+        "ascendClassName": "Infernalist",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "3",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Detonate Dead",
+        "Bone Shrapnel",
+        "Spell Echo",
+        "Fiery Death",
+        "Magnified Area II"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -55,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/runes_ssf_titan_sheriff__day-1.pob.txt",
+      "sourceFileSha256": "3e975955f6d84c92b276c8484071aaeb38ffc08aad99d755d8d9d48dd11ac53d",
+      "decodedXmlSha256": "63e5756bce115f60062af09cdc038c18ff182bc4124711e55f90a8817aefede3",
+      "build": {
+        "level": "70",
+        "className": "Warrior",
+        "ascendClassName": "Titan",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "7",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "War Banner",
+        "Prolonged Duration II",
+        "Refraction II",
+        "Efficiency I"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -86,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/runes_ssf_titan_sheriff__latest.pob.txt",
+      "sourceFileSha256": "a374714935be2e1579d7e70374e06bed2eb021c8540a1ae4c5de66eee0a3352a",
+      "decodedXmlSha256": "a10228a59b22a4886442433584646934397b0de212826a47eba3abef9f1adeb0",
+      "build": {
+        "ascendClassName": "Titan",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "97",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Leap Slam",
+        "Fist of War III",
+        "Holy Descent",
+        "Atalui's Bloodletting",
+        "Elemental Armament II",
+        "Aftershock II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 1,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/runes_ssf_titan_sheriff__week-1.pob.txt",
+      "sourceFileSha256": "687f2ef605c2ce91c9491ca731efef2ae64a4a05c55927e2208f44ca779c7266",
+      "decodedXmlSha256": "78207c5c16efefec496e4e7a12d459d814573cc9c2eb2c83fc6594cc4b92d9e5",
+      "build": {
+        "level": "93",
+        "className": "Warrior",
+        "ascendClassName": "Titan",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "9",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Hammer of the Gods",
+        "Heft",
+        "Heavy Swing",
+        "Fist of War III",
+        "Rageforged II"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/ssf_invoker_fatbelly__day-1.pob.txt",
+      "sourceFileSha256": "dace9aeac9d82785cad35dffb6bf9b021fa172d539b30e1680ed2f8f98562acf",
+      "decodedXmlSha256": "eb42361be32c18eae676732004efd27b45838a2a396a6d0e996923d3dbdabc61",
+      "build": {
+        "ascendClassName": "Martial Artist",
+        "characterLevelAutoMode": "false",
+        "className": "Monk",
+        "level": "79",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Retreat II",
+        "Frost Nexus",
+        "Projectile Acceleration III",
+        "Salvo"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 60,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/ssf_invoker_fatbelly__hour-12.pob.txt",
+      "sourceFileSha256": "393bea900da170b1f6ad30c07ac7d84239ec1209839a9dde0c8399f7b822747b",
+      "decodedXmlSha256": "5f09fd09aaa7a0448440217a40322e871846111523bfac925f4cee0fa9176e25",
+      "build": {
+        "ascendClassName": "Martial Artist",
+        "characterLevelAutoMode": "false",
+        "className": "Monk",
+        "level": "70",
+        "mainSocketGroup": "11",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Retreat II",
+        "Frost Nexus",
+        "Projectile Acceleration III",
+        "Salvo"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 60,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/ssf_invoker_fatbelly__hour-6.pob.txt",
+      "sourceFileSha256": "6499e445c750dfa35c8b37333162f04f9ffbbab0d847358e295cf01705178530",
+      "decodedXmlSha256": "7571559c003f2c28f1b8ec1df83ece25830f856b2961120aed36ff96db7e96cf",
+      "build": {
+        "ascendClassName": "Martial Artist",
+        "characterLevelAutoMode": "false",
+        "className": "Monk",
+        "level": "43",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Retreat I",
+        "Frost Nexus",
+        "Projectile Acceleration I"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 50,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/ssf_invoker_fatbelly__latest.pob.txt",
+      "sourceFileSha256": "710ea7b49bf109841ea3c838eac52e46d5a0caa5e24a3d1f19cd3c8b9c196f78",
+      "decodedXmlSha256": "a5c47a2cc4e9e618da547ff9ee1a5e372c8b4433d7fd6f0ba98577612043c2fc",
+      "build": {
+        "ascendClassName": "Invoker",
+        "characterLevelAutoMode": "false",
+        "className": "Monk",
+        "level": "94",
+        "mainSocketGroup": "7",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ice Strike",
+        "Concentrated Area",
+        "Elemental Armament II",
+        "Crescendo II",
+        "Ice Bite II",
+        "Rapid Attacks II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 18,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/ssf_invoker_fatbelly__week-1.pob.txt",
+      "sourceFileSha256": "39b265f52ac9283b66ff166e0cfdb8893787df8c42c516c8d1b249c42c4cac5e",
+      "decodedXmlSha256": "0eeba325fb31142f99a05a0bc54ece34cb4278d742181ad0001819daf5e2ca6f",
+      "build": {
+        "ascendClassName": "Invoker",
+        "characterLevelAutoMode": "false",
+        "className": "Monk",
+        "level": "93",
+        "mainSocketGroup": "7",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ice Strike",
+        "Concentrated Area",
+        "Elemental Armament II",
+        "Crescendo II",
+        "Ice Bite II",
+        "Rapid Attacks II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 7,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/ssf_witchhunter_atlas__day-1.pob.txt",
+      "sourceFileSha256": "0218bbac64491c38b3116247290263e205ef7f7eb3e063d33f14f3ce7af9439c",
+      "decodedXmlSha256": "d1dccb2560c25b189eb520adcb0cc6a1a6286771daa0a58de3ab1efe48a5608c",
+      "build": {
+        "ascendClassName": "Witchhunter",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "39",
+        "mainSocketGroup": "8",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Glacial Lance",
+        "Rapid Attacks I",
+        "Elemental Armament I"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Int",
+          "cachedActual": 53,
+          "cachedRequired": 57
+        }
+      ],
+      "cachedSpiritUnreserved": 100,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/ssf_witchhunter_atlas__hour-12.pob.txt",
+      "sourceFileSha256": "53a8d0968c7d3e75aacc0e0d99679a8131a1e8c9cbb200c0f15372d231c2634b",
+      "decodedXmlSha256": "3c9ce14074a5c61825453e8f12dfab895b161b98828b2f8e78e2223f33865837",
+      "build": {
+        "ascendClassName": "Witchhunter",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "30",
+        "mainSocketGroup": "5",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Lightning Spear",
+        "Innervate",
+        "Minion Pact I",
+        "Elemental Armament II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 100,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/ssf_witchhunter_atlas__latest.pob.txt",
+      "sourceFileSha256": "cf884d9df498707d015cf5ddc1ea1d0635b72d0fc0ca3aae204890f2d065f1d6",
+      "decodedXmlSha256": "fd8f72f419488022626190c87d38062b8455d37ebe798555a7c525ee4ecb61ed",
+      "build": {
+        "ascendClassName": "Witchhunter",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "87",
+        "mainSocketGroup": "7",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Oil Barrage",
+        "Nova Projectiles I",
+        "Ricochet II",
+        "Hit and Run",
+        "Salvo",
+        "Rapid Attacks II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Dex",
+          "cachedActual": 125,
+          "cachedRequired": 147
+        },
+        {
+          "attribute": "Int",
+          "cachedActual": 81,
+          "cachedRequired": 106
+        }
+      ],
+      "cachedSpiritUnreserved": 9,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/ssf_witchhunter_atlas__week-1.pob.txt",
+      "sourceFileSha256": "d788c34fbd2a835a779ef551a458e84cf2d9cadc969e19d00c4177a0e070d7a2",
+      "decodedXmlSha256": "7c10ac0932d09bed7d67b777c418b92952c147c9fcc4d8260ad677c87aae4dcc",
+      "build": {
+        "ascendClassName": "Witchhunter",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "82",
+        "mainSocketGroup": "6",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Oil Barrage",
+        "Nova Projectiles I",
+        "Burgeon II",
+        "Hit and Run",
+        "Salvo"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Dex",
+          "cachedActual": 118,
+          "cachedRequired": 126
+        },
+        {
+          "attribute": "Int",
+          "cachedActual": 105,
+          "cachedRequired": 113
+        }
+      ],
+      "cachedSpiritUnreserved": 26,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/stormweaver_rrytvvp__hour-3.pob.txt",
+      "sourceFileSha256": "50719b8e575dfe2a2368cb8a7b16b349ecf07138d8e46e4a607abcc661a3f325",
+      "decodedXmlSha256": "355e596425422c1b2caa21d6f1b0196fadc6d819cb53c1369500d87b867b61cd",
+      "build": {
+        "ascendClassName": "None",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "17",
+        "mainSocketGroup": "3",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Spark",
+        "Pierce I",
+        "Zenith I"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 134,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/stormweaver_rrytvvp__latest.pob.txt",
+      "sourceFileSha256": "5ef4cca79ae0f8dd39cd7fd3e8285a47249a4745d8530dd06c30db71cb3f71b5",
+      "decodedXmlSha256": "503cbeef53965aef6cd108f741c02342d5c6112249af2b7a1c71f842ee897f4c",
+      "build": {
+        "ascendClassName": "Stormweaver",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "99",
+        "mainSocketGroup": "4",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Skyfall",
+        "Elemental Focus",
+        "Execute III",
+        "Concentrated Area",
+        "Considered Casting",
+        "Rakiata's Flow"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/damage/stormweaver_rrytvvp__week-1.pob.txt",
+      "sourceFileSha256": "7e11985fa04cc3da50ef4b7a1a310fc4bca0ace709d3088f83f21dd965863341",
+      "decodedXmlSha256": "b779498e34c8e6393fd545f3c7d6b0164686e079cfb3629f04c3c15ad0f94a38",
+      "build": {
+        "ascendClassName": "Stormweaver",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "91",
+        "mainSocketGroup": "2",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Cast on Critical",
+        "Comet",
+        "Boundless Energy II",
+        "Execute III",
+        "Efficiency II",
+        "Zenith II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "2",
+        "mainActiveSkillCalcs": "2"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -167,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/01-titan-lebriser/latest.pob.txt",
+      "sourceFileSha256": "079153940a4a3cfa49cebd8c06e65318abe0a4dfca8308378e4164fac1661281",
+      "decodedXmlSha256": "fe66851579b28066cae22ab77e0e8fd70a8df5ef8ceb6ac22cb3ca7bed4fd6a7",
+      "build": {
+        "ascendClassName": "Titan",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "96",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Earthshatter",
+        "Rakiata's Flow",
+        "Vorana's Siege",
+        "Defy II",
+        "Aftershock II",
+        "Branching Fissures II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -99,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/01-titan-lebriser/week-7.pob.txt",
+      "sourceFileSha256": "8cf54d50d27bf7c4878e1b9b3feeef5f3dc5988cf53791990f6671de2f497d2d",
+      "decodedXmlSha256": "241d1a41f7f8c6465253a18c470ee084d1c5889b9b882ce6a5d82392b61459fa",
+      "build": {
+        "ascendClassName": "Titan",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "96",
+        "mainSocketGroup": "11",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Earthshatter",
+        "Defy II",
+        "Rakiata's Flow",
+        "Aftershock II",
+        "Branching Fissures II",
+        "Vorana's Siege"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -99,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/02-warbringer-perfecta/day-3.pob.txt",
+      "sourceFileSha256": "14b8b5416d43ff7f977cc2fdd0d50025a5305cfa60c21a0c08fa6f33f3ac34a7",
+      "decodedXmlSha256": "87a0139ed37ad975f9d0c706b8b1f0f12ec7d64e0b934bfc85fe46bfb8d71cf8",
+      "build": {
+        "ascendClassName": "Warbringer",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "88",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Leap Slam",
+        "Aftershock II",
+        "Fist of War II",
+        "Magnified Area II",
+        "Brink II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/02-warbringer-perfecta/week-1.pob.txt",
+      "sourceFileSha256": "a9ff882a2ac0d3a2d99f779a1b46c070462b0ad671794642ee425496c73e896b",
+      "decodedXmlSha256": "9278c147f219b0d84d6ff09a1a4436a82cae012d5ba6cc521ee0bee22222bcf8",
+      "build": {
+        "ascendClassName": "Warbringer",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "92",
+        "mainSocketGroup": "8",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Leap Slam",
+        "Close Combat II",
+        "Rapid Attacks II",
+        "Fist of War III",
+        "Heft"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 5,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/02-warbringer-perfecta/week-5.pob.txt",
+      "sourceFileSha256": "e7eb62156441a7aa5ba06f68059271df376c2514325e3cbd26f5483bcf4df781",
+      "decodedXmlSha256": "e84d930fbad3c7089ba2aeec10df411828c17e144e06bb0d19266f94a3b2f5a0",
+      "build": {
+        "ascendClassName": "Warbringer",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "94",
+        "mainSocketGroup": "8",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Leap Slam",
+        "Close Combat II",
+        "Elemental Armament II",
+        "Heavy Swing",
+        "Heft"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 5,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/03-lich-dontburn/day-4.pob.txt",
+      "sourceFileSha256": "152a3a7b80f1934de72a1d2aef83a01caf908ad79bdb591f844fe2ef1f362765",
+      "decodedXmlSha256": "2896e0346291d3d1363a76c2dc5f464666547f47f09bf4a7e8bd2c4b6f82a903",
+      "build": {
+        "ascendClassName": "Lich",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "96",
+        "mainSocketGroup": "4",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Profane Ritual",
+        "Charge Profusion II",
+        "Unleash",
+        "Chaos Mastery"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 21,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/03-lich-dontburn/week-1.pob.txt",
+      "sourceFileSha256": "4d82de4c06e32c238a78b9b23687029ede07e35dccad6068bade5b5d6cc3a885",
+      "decodedXmlSha256": "5865598078f202eacd428c4a07c5d1e81d369bafe9463120f316597a95ce88d7",
+      "build": {
+        "ascendClassName": "Lich",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "97",
+        "mainSocketGroup": "4",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Profane Ritual",
+        "Charge Profusion II",
+        "Unleash",
+        "Chaos Mastery"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 21,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/03-lich-dontburn/week-10.pob.txt",
+      "sourceFileSha256": "2fd3b8bde12e2eabb5254cfd97be2c0cfa7168a2df90a68281b78885991fb0f8",
+      "decodedXmlSha256": "0972f7f8e8ec841da7a3ec6ae214c25c6e8664fa9649c71633a764d455e6bb18",
+      "build": {
+        "ascendClassName": "Lich",
+        "characterLevelAutoMode": "false",
+        "className": "Witch",
+        "level": "99",
+        "mainSocketGroup": "4",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Profane Ritual",
+        "Charge Profusion II",
+        "Unleash",
+        "Chaos Mastery"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 12,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/04-hc-varashta-spiritualoverflow/day-1.pob.txt",
+      "sourceFileSha256": "809194215e97c8b15ca66a88e9f581e8321bc59a8860c55439b411f0df8bc7c0",
+      "decodedXmlSha256": "36ea9ce5acf00f68f4206d2433d52b1adfa276cc32eeca0fa2b9b71b6e95e65f",
+      "build": {
+        "ascendClassName": "Disciple of Varashta",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "77",
+        "mainSocketGroup": "2",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ruzhan, the Blazing Sword",
+        "Bidding II",
+        "Muster",
+        "Fire Penetration II",
+        "Long Fuse II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 17,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/04-hc-varashta-spiritualoverflow/hour-12.pob.txt",
+      "sourceFileSha256": "149c64524ebdb8740911976eb0dc06e62d2c7662f46bb32301497a77f144a9b1",
+      "decodedXmlSha256": "0a1c02d252280bac3b80b3ff2db340d2b4ae796edaf47cc513577ad560257e11",
+      "build": {
+        "ascendClassName": "Disciple of Varashta",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "63",
+        "mainSocketGroup": "2",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ruzhan, the Blazing Sword",
+        "Bidding I",
+        "Muster",
+        "Fire Penetration II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -22,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/04-hc-varashta-spiritualoverflow/hour-3.pob.txt",
+      "sourceFileSha256": "adf31805f49c38e52c8457087010a22f924a15d81fab28ce2c3ff03b5e66a6be",
+      "decodedXmlSha256": "db96be3230eb71963b1d5a2f93041df26c940c53b767522b88052d161edbd899",
+      "build": {
+        "ascendClassName": "Disciple of Varashta",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "30",
+        "mainSocketGroup": "1",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Kelari, the Tainted Sands",
+        "Bidding I",
+        "Brutality I"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 29,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/04-hc-varashta-spiritualoverflow/hour-6.pob.txt",
+      "sourceFileSha256": "ab8fbd68304668a087a3767a32ee01af5f45f3f5d8a0483da0e0f685be8e4c17",
+      "decodedXmlSha256": "f6755805f52284c859de1eb0da04515b2f4e5940b0f33c91873f81b6f7468828",
+      "build": {
+        "ascendClassName": "Disciple of Varashta",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "50",
+        "mainSocketGroup": "2",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ruzhan, the Blazing Sword",
+        "Bidding I",
+        "Muster",
+        "Magnified Area II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -23,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/04-hc-varashta-spiritualoverflow/latest.pob.txt",
+      "sourceFileSha256": "809194215e97c8b15ca66a88e9f581e8321bc59a8860c55439b411f0df8bc7c0",
+      "decodedXmlSha256": "36ea9ce5acf00f68f4206d2433d52b1adfa276cc32eeca0fa2b9b71b6e95e65f",
+      "build": {
+        "ascendClassName": "Disciple of Varashta",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "77",
+        "mainSocketGroup": "2",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ruzhan, the Blazing Sword",
+        "Bidding II",
+        "Muster",
+        "Fire Penetration II",
+        "Long Fuse II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 17,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/04-hc-varashta-spiritualoverflow/week-1.pob.txt",
+      "sourceFileSha256": "809194215e97c8b15ca66a88e9f581e8321bc59a8860c55439b411f0df8bc7c0",
+      "decodedXmlSha256": "36ea9ce5acf00f68f4206d2433d52b1adfa276cc32eeca0fa2b9b71b6e95e65f",
+      "build": {
+        "ascendClassName": "Disciple of Varashta",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "77",
+        "mainSocketGroup": "2",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ruzhan, the Blazing Sword",
+        "Bidding II",
+        "Muster",
+        "Fire Penetration II",
+        "Long Fuse II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 17,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/05-hc-witchhunter-alilgupee/day-1.pob.txt",
+      "sourceFileSha256": "f11280d94e7df38db9889b525e99d9afd722e89d1e92e4689de7316f27634ffa",
+      "decodedXmlSha256": "3b86dce5667825498a5dc778c311f17221b5490a59ee603a2ae10db8ef463523",
+      "build": {
+        "ascendClassName": "Witchhunter",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "76",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Elemental Armament II",
+        "Projectile Acceleration III",
+        "Salvo",
+        "Retreat II",
+        "Prolonged Duration II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/05-hc-witchhunter-alilgupee/hour-12.pob.txt",
+      "sourceFileSha256": "478b8795bea02656f2367521c18662ccc14b9d0aeed593297853750dacc1e805",
+      "decodedXmlSha256": "dbaced09bcfc65d4ac9c659a223c7609b88c289672b11d15f3dd28340bdeece0",
+      "build": {
+        "ascendClassName": "Witchhunter",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "54",
+        "mainSocketGroup": "11",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Frost Nexus",
+        "Projectile Acceleration I",
+        "Salvo",
+        "Retreat II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 4,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/05-hc-witchhunter-alilgupee/hour-3.pob.txt",
+      "sourceFileSha256": "d971f0ca9649bf57d9a3a2d657fc62775a43ed1238f10bb2c227a69ea3b064d3",
+      "decodedXmlSha256": "8b10e049425c313d7e386bdb6ec270e7c24dcd779e69fec4604989bed38e7437",
+      "build": {
+        "ascendClassName": "Witchhunter",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "27",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Frost Nexus",
+        "Projectile Acceleration I",
+        "Retreat I"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/05-hc-witchhunter-alilgupee/hour-6.pob.txt",
+      "sourceFileSha256": "ad30703444f313aafbaec55e4dbf73275154ecf14c48420ffd2db88fa19c7aa1",
+      "decodedXmlSha256": "e50e0362f3b8019a16b50a3f52bf414540215816688f92ee797d156641634d5a",
+      "build": {
+        "ascendClassName": "Witchhunter",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "45",
+        "mainSocketGroup": "11",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Frost Nexus",
+        "Projectile Acceleration I",
+        "Salvo"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 4,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/05-hc-witchhunter-alilgupee/latest.pob.txt",
+      "sourceFileSha256": "24a69155cc5e1cf84dbfe0b87ba1381e1c83db92f7875d6783b77cd6ae089163",
+      "decodedXmlSha256": "bdade42a3e08976338d05570e0ef144969f55537aee9377a15fa78ea6168232e",
+      "build": {
+        "ascendClassName": "Witchhunter",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "89",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Elemental Armament II",
+        "Projectile Acceleration III",
+        "Salvo",
+        "Retreat II",
+        "Prolonged Duration II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [
+        "17955",
+        "5227"
+      ],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Int",
+          "cachedActual": 61,
+          "cachedRequired": 62
+        }
+      ],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/05-hc-witchhunter-alilgupee/week-1.pob.txt",
+      "sourceFileSha256": "24a69155cc5e1cf84dbfe0b87ba1381e1c83db92f7875d6783b77cd6ae089163",
+      "decodedXmlSha256": "bdade42a3e08976338d05570e0ef144969f55537aee9377a15fa78ea6168232e",
+      "build": {
+        "ascendClassName": "Witchhunter",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "89",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Elemental Armament II",
+        "Projectile Acceleration III",
+        "Salvo",
+        "Retreat II",
+        "Prolonged Duration II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [
+        "17955",
+        "5227"
+      ],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Int",
+          "cachedActual": 61,
+          "cachedRequired": 62
+        }
+      ],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/06-hcssf-smith-angormus/day-1.pob.txt",
+      "sourceFileSha256": "37ab9b2f624afd0b9b73a21e83058885fcf25de5386f2e80304dec878f263d15",
+      "decodedXmlSha256": "98d2695581c6cf14c153014b28540b520731d42edb20ba01390f54b3c80f8cf4",
+      "build": {
+        "ascendClassName": "Smith of Kitava",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "61",
+        "mainSocketGroup": "3",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Raise Shield",
+        "Blindside",
+        "Rapid Attacks I",
+        "Concentrated Area"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/06-hcssf-smith-angormus/hour-12.pob.txt",
+      "sourceFileSha256": "37ab9b2f624afd0b9b73a21e83058885fcf25de5386f2e80304dec878f263d15",
+      "decodedXmlSha256": "98d2695581c6cf14c153014b28540b520731d42edb20ba01390f54b3c80f8cf4",
+      "build": {
+        "ascendClassName": "Smith of Kitava",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "61",
+        "mainSocketGroup": "3",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Raise Shield",
+        "Blindside",
+        "Rapid Attacks I",
+        "Concentrated Area"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/06-hcssf-smith-angormus/hour-3.pob.txt",
+      "sourceFileSha256": "267a5ebd555d6574caa102569e909e706fb8eff00d47d370524da0209ab69777",
+      "decodedXmlSha256": "3059f1bff5997a42a44e664bb0445d4d4007ffbad504b5db2b060c44e4f4b196",
+      "build": {
+        "ascendClassName": "Smith of Kitava",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "36",
+        "mainSocketGroup": "3",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Shield Wall",
+        "Rapid Attacks I",
+        "Concentrated Area",
+        "Fire Attunement"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/06-hcssf-smith-angormus/hour-6.pob.txt",
+      "sourceFileSha256": "f39e5a1a0a61a9b7304b71c532f6f3572785435ddc829320b4e8a09b0ae11a2e",
+      "decodedXmlSha256": "80634cca4f6a97f0febc2bb124f8116dac7279e790d3be12fcef33cd14af37bf",
+      "build": {
+        "ascendClassName": "Smith of Kitava",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "56",
+        "mainSocketGroup": "4",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Shield Wall",
+        "Rapid Attacks II",
+        "Heavy Swing",
+        "Magnified Area II",
+        "Fire Attunement"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/06-hcssf-smith-angormus/latest.pob.txt",
+      "sourceFileSha256": "37ab9b2f624afd0b9b73a21e83058885fcf25de5386f2e80304dec878f263d15",
+      "decodedXmlSha256": "98d2695581c6cf14c153014b28540b520731d42edb20ba01390f54b3c80f8cf4",
+      "build": {
+        "ascendClassName": "Smith of Kitava",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "61",
+        "mainSocketGroup": "3",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Raise Shield",
+        "Blindside",
+        "Rapid Attacks I",
+        "Concentrated Area"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/06-hcssf-smith-angormus/week-1.pob.txt",
+      "sourceFileSha256": "37ab9b2f624afd0b9b73a21e83058885fcf25de5386f2e80304dec878f263d15",
+      "decodedXmlSha256": "98d2695581c6cf14c153014b28540b520731d42edb20ba01390f54b3c80f8cf4",
+      "build": {
+        "ascendClassName": "Smith of Kitava",
+        "characterLevelAutoMode": "false",
+        "className": "Warrior",
+        "level": "61",
+        "mainSocketGroup": "3",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Raise Shield",
+        "Blindside",
+        "Rapid Attacks I",
+        "Concentrated Area"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/07-hcssf-chronomancer-piio/day-1.pob.txt",
+      "sourceFileSha256": "7bfa5fd879a9780a6baea381e277f7c05fb7fb79f62de93ee14b11cb861f5929",
+      "decodedXmlSha256": "168cd9834916bb5900f1843e3226bdb99f05c65e43dbe1b3455101417edc6787",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "40",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Arc",
+        "Unleash",
+        "Considered Casting",
+        "Controlled Destruction"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/07-hcssf-chronomancer-piio/hour-12.pob.txt",
+      "sourceFileSha256": "7bfa5fd879a9780a6baea381e277f7c05fb7fb79f62de93ee14b11cb861f5929",
+      "decodedXmlSha256": "168cd9834916bb5900f1843e3226bdb99f05c65e43dbe1b3455101417edc6787",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "40",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Arc",
+        "Unleash",
+        "Considered Casting",
+        "Controlled Destruction"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/07-hcssf-chronomancer-piio/hour-3.pob.txt",
+      "sourceFileSha256": "e6663e3eaad34b43b7f8a5d75ae5ceb9319c4a5d3df2b01021edbefb804362fa",
+      "decodedXmlSha256": "89f81ae15be950da766afa0263bbc536cf4efe59a811aa5e622296f2cf5b8f0a",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "28",
+        "mainSocketGroup": "6",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Spark",
+        "Pierce I",
+        "Controlled Destruction",
+        "Rapid Casting I"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/07-hcssf-chronomancer-piio/hour-6.pob.txt",
+      "sourceFileSha256": "7bfa5fd879a9780a6baea381e277f7c05fb7fb79f62de93ee14b11cb861f5929",
+      "decodedXmlSha256": "168cd9834916bb5900f1843e3226bdb99f05c65e43dbe1b3455101417edc6787",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "40",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Arc",
+        "Unleash",
+        "Considered Casting",
+        "Controlled Destruction"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/07-hcssf-chronomancer-piio/week-1.pob.txt",
+      "sourceFileSha256": "7bfa5fd879a9780a6baea381e277f7c05fb7fb79f62de93ee14b11cb861f5929",
+      "decodedXmlSha256": "168cd9834916bb5900f1843e3226bdb99f05c65e43dbe1b3455101417edc6787",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "40",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Arc",
+        "Unleash",
+        "Considered Casting",
+        "Controlled Destruction"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/07-hcssf-chronomancer-piio/week-5.pob.txt",
+      "sourceFileSha256": "7bfa5fd879a9780a6baea381e277f7c05fb7fb79f62de93ee14b11cb861f5929",
+      "decodedXmlSha256": "168cd9834916bb5900f1843e3226bdb99f05c65e43dbe1b3455101417edc6787",
+      "build": {
+        "ascendClassName": "Chronomancer",
+        "characterLevelAutoMode": "false",
+        "className": "Sorceress",
+        "level": "40",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Arc",
+        "Unleash",
+        "Considered Casting",
+        "Controlled Destruction"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/08-runes-hc-gemling-ellishouts/latest.pob.txt",
+      "sourceFileSha256": "d43607815a49a1aaca5fd629877bb5f9812be866d7e55eadc9b633b7d04a32f1",
+      "decodedXmlSha256": "326cd3264102a1af05f5f525ce0df7255bf8d86d8c4bc2edb5730bc492d1bd35",
+      "build": {
+        "level": "97",
+        "className": "Mercenary",
+        "ascendClassName": "Gemling Legionnaire",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Azmerian Wolf",
+        "Loyalty",
+        "Bidding III",
+        "Hulking Minions",
+        "Muster",
+        "Feeding Frenzy II"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [
+        "17955",
+        "5227"
+      ],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 207,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/08-runes-hc-gemling-ellishouts/week-5.pob.txt",
+      "sourceFileSha256": "56fc871335619bc571e633ad8ac6db6cb57531fc5c75dc9b4373cf18d861b47e",
+      "decodedXmlSha256": "961ffedd7729bb0516b4905caa7cc5812bc63dea2783bb19e8350c59baf89776",
+      "build": {
+        "level": "92",
+        "className": "Mercenary",
+        "ascendClassName": "Gemling Legionnaire",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Azmerian Wolf",
+        "Loyalty",
+        "Bidding III",
+        "Feeding Frenzy II",
+        "Muster",
+        "Minion Mastery"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 202,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/09-runes-hc-spiritwalker-leftcup/latest.pob.txt",
+      "sourceFileSha256": "f3eeef30ae73a64140893a965937b5ee7fda5437b1aa9afa5e03eeef4dcfb21e",
+      "decodedXmlSha256": "3e4437b9b8666293e39f6301a9e803d8976f407f12102db0a671d14250a809c0",
+      "build": {
+        "level": "95",
+        "className": "Huntress",
+        "ascendClassName": "Spirit Walker",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "3",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Azmerian Wolf",
+        "Uhtred's Augury",
+        "Loyalty",
+        "Rapid Attacks II"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Int",
+          "cachedActual": 75,
+          "cachedRequired": 114
+        }
+      ],
+      "cachedSpiritUnreserved": 274,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/09-runes-hc-spiritwalker-leftcup/week-6.pob.txt",
+      "sourceFileSha256": "1d798ed0c736648c6bd29b3e972623099ab62073ecbb8563b10f1cebbe22e311",
+      "decodedXmlSha256": "321bfd7e4dc59207a30c7cf7da3d2218424c205bcbd88221cd5cea9e8c682674",
+      "build": {
+        "level": "94",
+        "className": "Huntress",
+        "ascendClassName": "Spirit Walker",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "2",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Azmerian Wolf",
+        "Uhtred's Augury",
+        "Loyalty",
+        "Rapid Attacks II",
+        "Deliberation"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Int",
+          "cachedActual": 80,
+          "cachedRequired": 114
+        }
+      ],
+      "cachedSpiritUnreserved": 236,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/10-runes-hcssf-martialartist-tontoroi/latest.pob.txt",
+      "sourceFileSha256": "bde6b3c1187fb3d10ce182d3f5acd0bb9cfcfdb47df600aca24ec9357b5e8167",
+      "decodedXmlSha256": "ce6729ad4704d6dac83db83fd82bf198ae94bf91f858214a2e11f1105d59ee59",
+      "build": {
+        "level": "98",
+        "className": "Monk",
+        "ascendClassName": "Martial Artist",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "10",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Devour",
+        "Charge Profusion II",
+        "Culling Strike II",
+        "Thrill of the Kill II",
+        "Rage III",
+        "Blazing Critical"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 0,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/10-runes-hcssf-martialartist-tontoroi/week-2.pob.txt",
+      "sourceFileSha256": "7030c6d0a4b63fafbdd765a34e8b7c71412514760262becdabde16ccbc4203d1",
+      "decodedXmlSha256": "383dee8d2ea3acae05ef30dfa286fa8b9dd5a0d995be9dc5d59e832906e7bd0a",
+      "build": {
+        "level": "93",
+        "className": "Monk",
+        "ascendClassName": "Martial Artist",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "8",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Quarterstaff Strike",
+        "Magnified Area II",
+        "Rapid Attacks III",
+        "Heavy Swing"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Str",
+          "cachedActual": 60,
+          "cachedRequired": 75
+        },
+        {
+          "attribute": "Int",
+          "cachedActual": 81,
+          "cachedRequired": 86
+        }
+      ],
+      "cachedSpiritUnreserved": 5,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/11-runes-hcssf-witchhunter-gssv/latest.pob.txt",
+      "sourceFileSha256": "d21d8dac836939e4c71f1514165b0c27395a53d47683bf04d8923d9994decdd7",
+      "decodedXmlSha256": "4abfe8c90654b177a77657f18439b45d3f27544e622f0fc61c327ec115d7e0e6",
+      "build": {
+        "level": "96",
+        "className": "Mercenary",
+        "ascendClassName": "Witchhunter",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "4",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Shield Wall",
+        "Bleed IV",
+        "Heft",
+        "Close Combat II",
+        "Rakiata's Flow",
+        "Heavy Swing"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Int",
+          "cachedActual": 63,
+          "cachedRequired": 70
+        }
+      ],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/11-runes-hcssf-witchhunter-gssv/week-4.pob.txt",
+      "sourceFileSha256": "53bf0830a3c7a2a70177d703e7a1c83de529901bb3fbaab2327333fd843cdae8",
+      "decodedXmlSha256": "9c2b1ad0e0dd77fe9bb7e9d09b79a0650972be46d8833b10d48afe643349fc62",
+      "build": {
+        "level": "95",
+        "className": "Mercenary",
+        "ascendClassName": "Witchhunter",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "3",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Shield Wall",
+        "Bleed IV",
+        "Heft",
+        "Close Combat II",
+        "Fire Attunement",
+        "Heavy Swing"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Int",
+          "cachedActual": 62,
+          "cachedRequired": 70
+        }
+      ],
+      "cachedSpiritUnreserved": -50,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/amazon-layluong-latest.pob.txt",
+      "sourceFileSha256": "af1732c82f53451b7742784d00ceb33e98c7f83adf21986c72c530995aa26c4e",
+      "decodedXmlSha256": "3a995fd8bd77cfb8b75d99aaee3583ab98a8bcaa2a7105222857529079e07c15",
+      "build": {
+        "ascendClassName": "Amazon",
+        "characterLevelAutoMode": "false",
+        "className": "Huntress",
+        "level": "99",
+        "mainSocketGroup": "19",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Lightning Spear",
+        "Fork",
+        "Execute III",
+        "Elemental Armament II",
+        "Rakiata's Flow",
+        "Garukhan's Resolve"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Str",
+          "cachedActual": 107,
+          "cachedRequired": 115
+        },
+        {
+          "attribute": "Int",
+          "cachedActual": 84,
+          "cachedRequired": 114
+        }
+      ],
+      "cachedSpiritUnreserved": -50,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/ritualist-lixxyang-latest.pob.txt",
+      "sourceFileSha256": "f2b72eaed4c4745cdb271dffe4ab45bd7953e4e6147499c05a25d3bf00e01c52",
+      "decodedXmlSha256": "64547987ad5811b324840a53e991ca0779fff70fe1ee32ebd653396edc326220",
+      "build": {
+        "ascendClassName": "Ritualist",
+        "characterLevelAutoMode": "false",
+        "className": "Huntress",
+        "level": "100",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Rakiata's Flow",
+        "Elemental Armament II",
+        "Salvo",
+        "Execute III",
+        "Projectile Acceleration III"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -97,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/ritualist-lixxyang-week-11.pob.txt",
+      "sourceFileSha256": "9bbc27b76b14e384a24451556082f305f43017967bb1989dbccd85848152f2b3",
+      "decodedXmlSha256": "b15e0b6d050e76b14198e4da1ba68c7257987f944a938403394fb1fc1f9bd673",
+      "build": {
+        "ascendClassName": "Ritualist",
+        "characterLevelAutoMode": "false",
+        "className": "Huntress",
+        "level": "100",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Salvo",
+        "Deliberation",
+        "Prolonged Duration II",
+        "Execute III",
+        "Projectile Acceleration III"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 45,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/runes-acolyte-birdot-latest.pob.txt",
+      "sourceFileSha256": "0e96e9f82d942163a4d564ecbad3239b19eaddec0ff1780e66777ff88ad67d49",
+      "decodedXmlSha256": "6e4916de90ceeadad1048a318d57be5b69bf2dd1dc6bf896e323712ba1b8d76b",
+      "build": {
+        "ascendClassName": "Acolyte of Chayula",
+        "characterLevelAutoMode": "false",
+        "className": "Monk",
+        "level": "96",
+        "mainSocketGroup": "5",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Poisonburst Arrow",
+        "Tacati's Ire",
+        "Deadly Poison II",
+        "Fork",
+        "Bursting Plague",
+        "Bleed III"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Str",
+          "cachedActual": 88,
+          "cachedRequired": 157
+        }
+      ],
+      "cachedSpiritUnreserved": -100,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/runes-acolyte-birdot-week-18.pob.txt",
+      "sourceFileSha256": "9f29fb2e82db269d52e250f4aa9e6060f0021cf1b46c5e7d2dea7fbd8c6dd85d",
+      "decodedXmlSha256": "3889ec3ea920dd5e5c821b8abd20083774374d83bfdef077d75fcc0cd49a0817",
+      "build": {
+        "ascendClassName": "Acolyte of Chayula",
+        "characterLevelAutoMode": "false",
+        "className": "Monk",
+        "level": "93",
+        "mainSocketGroup": "5",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Poisonburst Arrow",
+        "Fork",
+        "Bursting Plague",
+        "Escalating Poison",
+        "Deadly Poison II",
+        "Bleed III"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Str",
+          "cachedActual": 112,
+          "cachedRequired": 157
+        }
+      ],
+      "cachedSpiritUnreserved": -100,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/runes-pathfinder-xeb-day-6.pob.txt",
+      "sourceFileSha256": "abe1cf263f053ff7907157baaabbc22a42f778610aeaa16064fd50f9854c141f",
+      "decodedXmlSha256": "5c532e64f80f018814eefa79f71984fcba374c8a08256f75a583a8fb93035c44",
+      "build": {
+        "level": "68",
+        "className": "Ranger",
+        "ascendClassName": "Deadeye",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "2",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ice Shot",
+        "Rapid Attacks I",
+        "Elemental Armament II",
+        "Ice Bite II",
+        "Fork"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/runes-pathfinder-xeb-latest.pob.txt",
+      "sourceFileSha256": "43d3a14c238beb630ad833701d62fb0f5997c179b6805e40ba760643d6482200",
+      "decodedXmlSha256": "3bd6bf36e4d4f67649ed348571b3e6c7ca063438915fdc0c8c81d61737841358",
+      "build": {
+        "ascendClassName": "Pathfinder",
+        "characterLevelAutoMode": "false",
+        "className": "Ranger",
+        "level": "99",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ice Shot",
+        "Rigwald's Ferocity",
+        "Rakiata's Flow",
+        "Garukhan's Resolve",
+        "Execute III",
+        "Rageforged II"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Str",
+          "cachedActual": 100,
+          "cachedRequired": 157
+        }
+      ],
+      "cachedSpiritUnreserved": -261,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/runes-pathfinder-xeb-week-1.pob.txt",
+      "sourceFileSha256": "6a70b3720e11e294b363c8b2ae7b780fe9eb2d1c4c9d5af1e6833e6b06142d54",
+      "decodedXmlSha256": "17496f0e4e24fa7040eff9273396022758f62e45adf96fa3cdeaa7190b827e94",
+      "build": {
+        "level": "76",
+        "className": "Ranger",
+        "ascendClassName": "Deadeye",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "2",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Ice Shot",
+        "Rapid Attacks II",
+        "Elemental Armament II",
+        "Ice Bite II",
+        "Fork"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 10,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/runes-tactician-onggia-latest.pob.txt",
+      "sourceFileSha256": "e78412ef59d62b14810b49d12c682bb6d3264e2c9ff64d52e3811a45466e94ee",
+      "decodedXmlSha256": "123b531949a01f4e056d16315a79413db16cf0b1b55081eee8e844158a3a1685",
+      "build": {
+        "ascendClassName": "Tactician",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "99",
+        "mainSocketGroup": "1",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Supporting Fire",
+        "Bidding II",
+        "Muster",
+        "Uul-Netol's Embrace",
+        "Kurgal's Leash",
+        "Lightning Attunement"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -37,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/runes-tactician-onggia-week-1.pob.txt",
+      "sourceFileSha256": "73554f46d3360e37d6fcd91fa1e3a022005c5e89b87ab7c3427128dbe3c2f08b",
+      "decodedXmlSha256": "f66da0c97656dce6395fe1b1524514d6941b54ae513375231a04501b7be93c34",
+      "build": {
+        "level": "69",
+        "className": "Mercenary",
+        "ascendClassName": "Tactician",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Supporting Fire",
+        "Bidding III",
+        "Muster",
+        "Kurgal's Leash",
+        "Fire Attunement"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 52,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/runes-tactician-onggia-week-3.pob.txt",
+      "sourceFileSha256": "543a7574d73b4a44e90559a0dfda3f6ced0dae44462593baf41ce277b2b22968",
+      "decodedXmlSha256": "48a422e12bddefd178993ce0e1b910b24c237abdd12b162866ded3f5fd8fecbd",
+      "build": {
+        "level": "94",
+        "className": "Mercenary",
+        "ascendClassName": "Tactician",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Supporting Fire",
+        "Bidding III",
+        "Muster",
+        "Kurgal's Leash",
+        "Hulking Minions",
+        "Lightning Attunement"
+      ],
+      "selectedMainGroupAttributes": {
+        "mainActiveSkillCalcs": "1",
+        "includeInFullDPS": "nil",
+        "enabled": "true",
+        "mainActiveSkill": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 32,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/shaman-druid-seis-day-3.pob.txt",
+      "sourceFileSha256": "26626811d1531f3dfd457f0deb91d03189a98d0f31adda068dc43dd828513d9e",
+      "decodedXmlSha256": "eddf4fa131ea67290a7580ef9c9e45b0b30928b16d3dde28b75ebf15989c0c34",
+      "build": {
+        "ascendClassName": "Shaman",
+        "characterLevelAutoMode": "false",
+        "className": "Druid",
+        "level": "77",
+        "mainSocketGroup": "6",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Cast on Critical",
+        "Comet",
+        "Zenith II",
+        "Boundless Energy II",
+        "Energy Retention"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "2",
+        "mainActiveSkillCalcs": "2"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 19,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/shaman-druid-seis-day-5.pob.txt",
+      "sourceFileSha256": "26626811d1531f3dfd457f0deb91d03189a98d0f31adda068dc43dd828513d9e",
+      "decodedXmlSha256": "eddf4fa131ea67290a7580ef9c9e45b0b30928b16d3dde28b75ebf15989c0c34",
+      "build": {
+        "ascendClassName": "Shaman",
+        "characterLevelAutoMode": "false",
+        "className": "Druid",
+        "level": "77",
+        "mainSocketGroup": "6",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Cast on Critical",
+        "Comet",
+        "Zenith II",
+        "Boundless Energy II",
+        "Energy Retention"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "2",
+        "mainActiveSkillCalcs": "2"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 19,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/shaman-druid-seis-latest.pob.txt",
+      "sourceFileSha256": "fb9b61eaf1da119ad02030858168d4762740fac3726f7e5f325e18f3072429d1",
+      "decodedXmlSha256": "fca05e6b6f3ddc9cf24e2168e4c95063481a95a91a2fa850a934016e2126c213",
+      "build": {
+        "ascendClassName": "Shaman",
+        "characterLevelAutoMode": "false",
+        "className": "Druid",
+        "level": "98",
+        "mainSocketGroup": "8",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Spell Totem",
+        "Spark",
+        "Rakiata's Flow",
+        "Execute III",
+        "Urgent Totems III",
+        "Vilenta's Propulsion"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "2",
+        "mainActiveSkillCalcs": "2"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [
+        {
+          "attribute": "Dex",
+          "cachedActual": 42,
+          "cachedRequired": 50
+        }
+      ],
+      "cachedSpiritUnreserved": 77,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/spiritwalker-yugemonke-latest.pob.txt",
+      "sourceFileSha256": "d9bd96cef3d7f623c4452fd67711d8a09f6bb50e3056255a5e0f3bec3e2449fe",
+      "decodedXmlSha256": "57d5a50d51f85b85a92d8ee070efb3f7e9e7df59e73f352602cd221ace8daf56",
+      "build": {
+        "ascendClassName": "Spirit Walker",
+        "characterLevelAutoMode": "false",
+        "className": "Huntress",
+        "level": "99",
+        "mainSocketGroup": "10",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Companion: Zekoa, the Headcrusher",
+        "Feeding Frenzy II",
+        "Muster",
+        "Rapid Attacks II",
+        "Heft",
+        "Uul-Netol's Embrace"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -108,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/spiritwalker-yugemonke-week-7.pob.txt",
+      "sourceFileSha256": "4d0118cd70114f5911551776959f6d69a4594c1b7ec87ec570b283fa52f33587",
+      "decodedXmlSha256": "800133ba45916453c5a34707847d4361b0b8285346944344a605ec06f1cbd122",
+      "build": {
+        "ascendClassName": "Spirit Walker",
+        "characterLevelAutoMode": "false",
+        "className": "Huntress",
+        "level": "98",
+        "mainSocketGroup": "16",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Companion: Zekoa, the Headcrusher",
+        "Feeding Frenzy II",
+        "Muster",
+        "Rapid Attacks II",
+        "Dialla's Desire",
+        "Uul-Netol's Embrace"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -42,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/timmortalten-day-1.pob.txt",
+      "sourceFileSha256": "b77499e1f93829b60d1e5e58ba534cbbbcdf7e3d2871ed10aa189c2a68ec898c",
+      "decodedXmlSha256": "c001b90b32ec4ac084a01011e667112a87385b26a54f3e3fa2073fb9cf4c445b",
+      "build": {
+        "ascendClassName": "Gemling Legionnaire",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "74",
+        "mainSocketGroup": "11",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Prolonged Duration II",
+        "Projectile Acceleration III",
+        "Salvo",
+        "Pinpoint Critical"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 102,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/timmortalten-hour-18.pob.txt",
+      "sourceFileSha256": "b77499e1f93829b60d1e5e58ba534cbbbcdf7e3d2871ed10aa189c2a68ec898c",
+      "decodedXmlSha256": "c001b90b32ec4ac084a01011e667112a87385b26a54f3e3fa2073fb9cf4c445b",
+      "build": {
+        "ascendClassName": "Gemling Legionnaire",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "74",
+        "mainSocketGroup": "11",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Prolonged Duration II",
+        "Projectile Acceleration III",
+        "Salvo",
+        "Pinpoint Critical"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 102,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/timmortalten-latest.pob.txt",
+      "sourceFileSha256": "e007c91c651a0c863367e5e3401b89e01d533d0390361c364ee5c69d6df1990c",
+      "decodedXmlSha256": "e664432526ce24318a555fee4dc7be9aa4aa889911c9d9a8f3f25d59129f1856",
+      "build": {
+        "ascendClassName": "Gemling Legionnaire",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "100",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Projectile Acceleration III",
+        "Rageforged II",
+        "Execute III",
+        "Rakiata's Flow",
+        "Garukhan's Resolve"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": -88,
+      "cachedNegativeSpirit": true,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/root/timmortalten-week-1.pob.txt",
+      "sourceFileSha256": "70f075d9d739a6d5697e672477247e23054f49238326936a5bf828f594e4f6cd",
+      "decodedXmlSha256": "841ea0454bcc4809ec9208d4d0d209e51214863081350cb3b9ac61e92dc911f1",
+      "build": {
+        "ascendClassName": "Gemling Legionnaire",
+        "characterLevelAutoMode": "false",
+        "className": "Mercenary",
+        "level": "98",
+        "mainSocketGroup": "13",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "selectedMainGroupGems": [
+        "Twister",
+        "Retreat II",
+        "Elemental Armament II",
+        "Salvo",
+        "Projectile Acceleration III",
+        "Pinpoint Critical"
+      ],
+      "selectedMainGroupAttributes": {
+        "enabled": "true",
+        "includeInFullDPS": "nil",
+        "label": "",
+        "mainActiveSkill": "1",
+        "mainActiveSkillCalcs": "1"
+      },
+      "explicitlyAllocatedConditionalPair": [],
+      "cachedAttributeGaps": [],
+      "cachedSpiritUnreserved": 2,
+      "cachedNegativeSpirit": false,
+      "snapshotHasBeenRecalculatedByThisScreen": false
+    }
+  ]
+}

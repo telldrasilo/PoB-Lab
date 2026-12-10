@@ -1,0 +1,3817 @@
+{
+  "analysisId": "xeb-ascendancy-change",
+  "scope": "Offline original XML inspection, source-model reading, set differences and static tree geometry. No native PoB calculations, no game validation, no claim of player intent.",
+  "dataRevision": "9ed75b79767f4005a4f23b9d210de1ec4e269972",
+  "mechanicalSource": {
+    "repository": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
+    "revision": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+    "profile": "v0.24.0 / tree 0_5",
+    "exactHistoricalGamePatch": null,
+    "compatibilityWithHistoricalSnapshot": "NOT_ESTABLISHED",
+    "filesSha256": {
+      "src/TreeData/0_5/tree.json": "9839df342fa3a52fa7dd7c8bc790919f606ab85d52d9d6984249ad73e57fa7ec",
+      "src/Data/Skills/sup_dex.lua": "d47478e912b683b24b1ea92388f6c4a993f97038d4a18a49710a743394cabb5f",
+      "src/Data/Skills/sup_str.lua": "02f01358216789d1c415d3dc94da6c9cb11d635995b0954d9d5829222840fda6",
+      "src/Data/Skills/act_str.lua": "2860cae594d0c41cc9b77035011677c2ba02c8109acae230c516a2b74fa1e674",
+      "src/Data/Skills/act_int.lua": "da6cfd70e6e1335e48653b8a2d6574fe45da98909660cd7582b28dd37b7ae716",
+      "src/Data/Skills/other.lua": "a252b9a688e9faba876528ce3e36aa741e6c93463ee72fdf86bcb5561097d544",
+      "src/Modules/Data.lua": "38f7fb0d08aa4ccbe29e9ef0342e8218c626c7b20ed146a2eb3d2c034ca285bd",
+      "src/Data/Misc.lua": "21addc73f772e558143a89c3e45d62e838524f1a968aabe03521254d4ce133c9",
+      "src/Classes/PassiveTree.lua": "d441a1b8a2dc3f8416f1f4c8b43d07fc410a6afce3410ea909e911e3f1298f15"
+    }
+  },
+  "stages": {
+    "day-6": {
+      "pobPath": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-pathfinder-xeb-day-6.pob.txt",
+      "pobFileSha256": "abe1cf263f053ff7907157baaabbc22a42f778610aeaa16064fd50f9854c141f",
+      "codeSha256": "b1b281b4ed173e150fb801839e4615b9d43de4ff78f3e15dbe10290fb63db1dd",
+      "xmlSha256": "5c532e64f80f018814eefa79f71984fcba374c8a08256f75a583a8fb93035c44",
+      "observationPath": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-pathfinder-xeb-day-6.observed.json",
+      "observationFileSha256": "570b1704c8beb7346b777449747472ba7c3759151d4280762044263a2c7f3ea5",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb?timemachine=day-6#i=0&search=class%3DPathfinder%26min-ehp%3D100000%26sort%3Ddps",
+      "capturedAt": "2026-12-10T22:00:40.872Z",
+      "build": {
+        "level": "68",
+        "className": "Ranger",
+        "ascendClassName": "Deadeye",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "2",
+        "viewMode": "TREE"
+      },
+      "skillSet": {
+        "activeSkillSet": "1"
+      },
+      "itemSet": {
+        "useSecondWeaponSet": "false",
+        "title": "Default",
+        "id": "1"
+      },
+      "treeVersion": "0_5",
+      "nodeIds": [
+        "14539",
+        "2582",
+        "21336",
+        "4313",
+        "35901",
+        "35234",
+        "3987",
+        "38676",
+        "56493",
+        "34233",
+        "1841",
+        "61461",
+        "51707",
+        "32155",
+        "26068",
+        "16142",
+        "28044",
+        "28992",
+        "46782",
+        "28835",
+        "41096",
+        "12761",
+        "43877",
+        "64213",
+        "32701",
+        "6789",
+        "32319",
+        "24287",
+        "46854",
+        "28050",
+        "43691",
+        "43082",
+        "62984",
+        "12033",
+        "36931",
+        "17367",
+        "63888",
+        "56045",
+        "50459",
+        "11825",
+        "61246",
+        "46990",
+        "52501",
+        "3543",
+        "48198",
+        "60735",
+        "55429",
+        "14725",
+        "60700",
+        "37389",
+        "60505",
+        "50884",
+        "5305",
+        "27705",
+        "57615",
+        "53149",
+        "56847",
+        "56651",
+        "52800",
+        "144",
+        "21746",
+        "25055",
+        "62841",
+        "42794",
+        "54984",
+        "53941",
+        "53938",
+        "34015",
+        "53698",
+        "51522",
+        "49220",
+        "28061",
+        "32683",
+        "48836",
+        "48773",
+        "31433",
+        "22795",
+        "41580",
+        "33542",
+        "20916",
+        "42416",
+        "31825",
+        "48116",
+        "15975",
+        "35878",
+        "44776",
+        "30",
+        "3431",
+        "44974",
+        "22049",
+        "41875",
+        "36576",
+        "27910",
+        "38728",
+        "26598",
+        "24647",
+        "12611",
+        "25700",
+        "40068",
+        "42781"
+      ],
+      "sockets": [
+        {
+          "nodeId": "60735",
+          "itemId": "15"
+        }
+      ],
+      "cachedStats": {
+        "TotalDPS": "11047.146741041",
+        "CombinedDPS": "11047.71771149",
+        "FullDPS": "0",
+        "Speed": "2.0844",
+        "PreEffectiveCritChance": "7.03",
+        "CritChance": "7.03",
+        "CritMultiplier": "2.45",
+        "TotalEHP": "5754.4778707011",
+        "PhysicalMaximumHitTaken": "2104",
+        "FireMaximumHitTaken": "4850",
+        "ColdMaximumHitTaken": "5361",
+        "LightningMaximumHitTaken": "7275",
+        "ChaosMaximumHitTaken": "5712",
+        "Life": "1162",
+        "LifeUnreserved": "1162",
+        "LifeUnreservedPercent": "100",
+        "EnergyShield": "875",
+        "Evasion": "4145",
+        "DeflectionRating": "538.85",
+        "EffectiveMovementSpeedMod": "1.426",
+        "MovementSpeedWhileUsingSkill": "0.4278",
+        "FireResist": "61",
+        "ColdResist": "65",
+        "LightningResist": "75",
+        "ChaosResist": "72",
+        "Mana": "589",
+        "ManaCost": "40",
+        "ManaPerSecondCost": "83.376",
+        "ManaRegenRecovery": "30.6",
+        "ManaLeechGainRate": "28.565993213437",
+        "RageCost": "0",
+        "RageRegenRecovery": "0",
+        "Spirit": "100",
+        "SpiritUnreserved": "10",
+        "Str": "34",
+        "ReqStr": "30",
+        "Dex": "160",
+        "ReqDex": "103",
+        "Int": "77",
+        "ReqInt": "57",
+        "PowerCharges": "0",
+        "PowerChargesMax": "3",
+        "FrenzyCharges": "0",
+        "EnduranceCharges": "0"
+      },
+      "cachedStatsQualification": "source-export cache, NOT recomputed; missing fields omitted, not zero",
+      "skillGroups": [
+        {
+          "index": 1,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Snipe",
+              "level": "14",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Concentrated Area",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Window of Opportunity I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Armament II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Focus",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Ice Shot",
+              "level": "14",
+              "quality": "20",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Rapid Attacks I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Armament II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Ice Bite II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Fork",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Freezing Mark",
+              "level": "14",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Eternal Mark",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Charged Mark",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Prolonged Duration II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Herald of Ice",
+              "level": "14",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Magnified Area I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Focus",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Armament II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Ice-Tipped Arrows",
+              "level": "12",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Magnified Area I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Armament I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Freezing Salvo",
+              "level": "14",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Concentrated Area",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Freeze",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Combat Frenzy",
+              "level": "14",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Charge Profusion I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Wind Dancer",
+              "level": "14",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Knockback",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        }
+      ],
+      "itemSlots": [
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Gloves",
+            "itemId": "9"
+          },
+          "name": "Sol Clutches",
+          "uniqueId": "9057597d7c6b1bf20e0249666ef2f85d3fa79e5b3b04c854d5e96ff7261dd99f",
+          "rawItemTextSha256": "400fadb9321e16e9013b40a2816460c15700897b1fa25aec09ed795e9c35163e"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Weapon 1",
+            "itemId": "7"
+          },
+          "name": "Demon Rain",
+          "uniqueId": "f03ed0fb1f27547f3f33b2f707a31201f4b6b18b7d3e60f5983c9d54918c2e0d",
+          "rawItemTextSha256": "91f6cd79f49140579ead1e7f3bbc12c9fc98295728c426bfc1cde0bddf5a2a85"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "active": "true",
+            "name": "Charm 1",
+            "itemId": "12"
+          },
+          "name": "Investigator's Topaz Charm of the Wide",
+          "uniqueId": "a24a84ba9f9b54ce29711ac796a37ca4bba029c2e4db312b6cd6ecd7f21a012c",
+          "rawItemTextSha256": "6906d346da375445cea78dad6eb8c62ce73259e245ee3dffbd9d5123fa7ea32b"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Belt",
+            "itemId": "8"
+          },
+          "name": "Midnight Braid",
+          "uniqueId": "caa5c007429fbcf7520d600b5c1f7fdf3244def06af1c74f14c9bc3bd1508d31",
+          "rawItemTextSha256": "a7ca70701e7f7d01c8c054f9962203c2c0a9226bd25ec3e5839115609fb0f951"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Helmet",
+            "itemId": "1"
+          },
+          "name": "Horror Shelter",
+          "uniqueId": "42b73fa77996e4767ab1982d9fb9c80d08c6890208b7dcf02519bb4a2759d3c0",
+          "rawItemTextSha256": "55747d254d457f31286aa67ea9f6ac8012ae47b1ee45e0241a3d4a90564cc6a7"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "active": "true",
+            "name": "Charm 2",
+            "itemId": "13"
+          },
+          "name": "Examiner's Amethyst Charm of the Medic",
+          "uniqueId": "51b46042a41722cf256987644cc1b2f2bbff2bf028ab220592528655f5b8dfe9",
+          "rawItemTextSha256": "da25a70a3a71e6712999087e36063e0605d1c7ee5a9f6cc00c193413bb3e9e72"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "active": "true",
+            "name": "Flask 2",
+            "itemId": "14"
+          },
+          "name": "Abundant Transcendent Mana Flask of the Sylvan",
+          "uniqueId": "f562089dcb60f762b6cee245060c9af57ecdc26cc6fb9494170aa1939a4476e8",
+          "rawItemTextSha256": "eae77cd8faa013e8ea1de92829638d87a82760f8a3ca2ef696dbd5da31479816"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "active": "true",
+            "name": "Flask 1",
+            "itemId": "11"
+          },
+          "name": "Abundant Transcendent Life Flask of the Verdant",
+          "uniqueId": "3939f92ce614509ece2090193f7649fb67acf151e455a81e0b4692ce9aa70e22",
+          "rawItemTextSha256": "c2f7b184aa8cfd299d781deddc9cdd5c0321d5bb15b31f89a8ea8344aa58caf0"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Amulet",
+            "itemId": "5"
+          },
+          "name": "Glyph Idol",
+          "uniqueId": "3f465f95f20f82cf31bf635ddb748743cee8a7053d060301db05c52d49958854",
+          "rawItemTextSha256": "ecc85bb6f0a498fc88bf8043188b1bb5bdc87bae584ef322c87d814807d4ea1d"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Weapon 2",
+            "itemId": "6"
+          },
+          "name": "Agony Rod",
+          "uniqueId": "6642a6efd96faea02ac47485ccfa10470affa1dd80e37c2e239dc3ae6c7ff17a",
+          "rawItemTextSha256": "8a76295c2155d1ad8f9c7cf94d5669b69c256ef77ddecbc18432ff400c0ac8d1"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Boots",
+            "itemId": "10"
+          },
+          "name": "Golem Track",
+          "uniqueId": "3957076906fe99ce69bbfa79ecbf94b6389355dd1e492ea6129819e194ad5e73",
+          "rawItemTextSha256": "e6f656baf3067e5812900750cf0a485619ad8d7b3abc7a4a483eda6b988d1a42"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Ring 2",
+            "itemId": "4"
+          },
+          "name": "Vortex Band",
+          "uniqueId": "03c9baba3be04c7d0ef41b3783815049c2a6341d0220bc97091f0da07f810aca",
+          "rawItemTextSha256": "e872d91727c97fe2b94eced60e19a77ccf5571fd04fe3ce1abdd1f4cf4362f40"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Ring 1",
+            "itemId": "3"
+          },
+          "name": "Rapture Loop",
+          "uniqueId": "d3e7592b59516bcf864f758af401f84f5894ce4ad885dbdb78071bbe027c2321",
+          "rawItemTextSha256": "6a53f380b9928c77d537e4ff0c827fce88b83e97d50c8da4ca2ce0c4658401f8"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Body Armour",
+            "itemId": "2"
+          },
+          "name": "Viper Veil",
+          "uniqueId": "f629a558218ed31f2f863833ae9d3cf6621358d6e3f833800fa312bb5c0cb4e1",
+          "rawItemTextSha256": "0e088a6431e5d50e93035a26a6061a6375c1d8d99045e71ee031fac3e4585a33"
+        }
+      ],
+      "importantItemTexts": {
+        "1": "Rarity: RARE\nHorror Shelter\nSolid Mask\nEvasion: 149\nEnergy Shield: 48\nUnique ID: 42b73fa77996e4767ab1982d9fb9c80d08c6890208b7dcf02519bb4a2759d3c0\nItem Level: 68\nQuality: 20\nSockets: S\nRune: Greater Desert Rune\nLevelReq: 45\nImplicits: 3\n{enchant}{rune}+18% to Fire Resistance\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n8% increased Evasion and Energy Shield\n+85 to maximum Life\n+36 to maximum Mana\n+32% to Fire Resistance\n+14% to Lightning Resistance\n+9% to Chaos Resistance",
+        "2": "Rarity: RARE\nViper Veil\nSleek Jacket\nEvasion: 849\nEnergy Shield: 259\nUnique ID: f629a558218ed31f2f863833ae9d3cf6621358d6e3f833800fa312bb5c0cb4e1\nItem Level: 82\nQuality: 20\nSockets: S S\nRune: Greater Iron Rune\nRune: Greater Storm Rune\nLevelReq: 65\nImplicits: 4\n{enchant}{rune}18% increased Armour, Evasion and Energy Shield\n{enchant}{rune}+18% to Lightning Resistance\n{enchant}{rune}Bonded: +40 to maximum Life\n{enchant}{rune}Bonded: +40 to maximum Mana\n{desecrated}+141 to Evasion Rating\n{desecrated}+43 to maximum Energy Shield\n{desecrated}48% increased Evasion and Energy Shield\n{desecrated}25% reduced Attribute Requirements\n{desecrated}+38% to Cold Resistance\n{desecrated}+22% to Chaos Resistance\nCorrupted",
+        "6": "Rarity: RARE\nAgony Rod\nBroadhead Quiver\nUnique ID: 6642a6efd96faea02ac47485ccfa10470affa1dd80e37c2e239dc3ae6c7ff17a\nItem Level: 65\nLevelReq: 0\nImplicits: 1\nAdds 1 to 3 Physical Damage to Attacks\nAdds 12 to 19 Physical Damage to Attacks\nAdds 1 to 16 Lightning damage to Attacks\n+38 to Accuracy Rating\n32% increased Critical Damage Bonus for Attack Damage\n13% increased Attack Speed\nGain 21 Life per enemy killed",
+        "7": "Rarity: RARE\nDemon Rain\nMilitant Bow\nUnique ID: f03ed0fb1f27547f3f33b2f707a31201f4b6b18b7d3e60f5983c9d54918c2e0d\nItem Level: 62\nQuality: 20\nSockets: S S\nRune: Greater Glacial Rune\nRune: Greater Glacial Rune\nLevelReq: 62\nImplicits: 2\n{enchant}{rune}Adds 18 to 30 Cold Damage\n{enchant}{rune}Bonded: 60% increased Freeze Buildup\n54% increased Physical Damage\nAdds 20 to 42 Physical Damage\nAdds 18 to 31 Cold Damage\n+104 to Accuracy Rating\n+2.03% to Critical Hit Chance\n20% reduced Attribute Requirements\n+3 to Level of all Projectile Skills",
+        "8": "Rarity: UNIQUE\nMidnight Braid\nRawhide Belt\nCharm Slots: 1\nUnique ID: caa5c007429fbcf7520d600b5c1f7fdf3244def06af1c74f14c9bc3bd1508d31\nItem Level: 42\nLevelReq: 0\nImplicits: 2\n23% increased Life Recovery from Flasks\nHas 1 Charm Slot\n+50 to maximum Mana\n+8% to all Elemental Resistances\n50% of Damage taken Recouped as Mana"
+      },
+      "configInputs": [
+        {
+          "name": "questAct 2Valley of the TitansMedallion",
+          "string": "30% increased Charm Effect Duration  +1 Charm Slot"
+        },
+        {
+          "name": "conditionEnemyChilled",
+          "boolean": "true"
+        },
+        {
+          "name": "questAct 4Abandoned PrisonGoddess of Justice",
+          "string": "30% increased Life Recovery from Flasks"
+        },
+        {
+          "name": "multiplierNearbyRareOrUniqueEnemies",
+          "number": "1"
+        },
+        {
+          "name": "conditionEnemyBleeding",
+          "boolean": "true"
+        },
+        {
+          "name": "questAct 3Venom CryptsVenom Draught",
+          "string": "25% increased Stun Threshold"
+        },
+        {
+          "name": "conditionCritRecently",
+          "boolean": "true"
+        },
+        {
+          "name": "conditionBeenHitRecently",
+          "boolean": "true"
+        },
+        {
+          "name": "multiplierNearbyEnemies",
+          "number": "1"
+        },
+        {
+          "name": "DisableEHPGainOnBlock",
+          "boolean": "true"
+        },
+        {
+          "name": "questInterlude 2QimahSeven Pillars",
+          "string": "3% increased Movement Speed"
+        },
+        {
+          "name": "questAct 4Halls Of The DeadNgamahu's Test",
+          "string": "+5% to Fire Resistance"
+        },
+        {
+          "name": "questAct 4Halls Of The DeadTasalio's Test",
+          "string": "+5% to Cold Resistance"
+        },
+        {
+          "name": "questAct 4Eye of HinekoraTribal Medicine",
+          "string": "30% increased Global Armour, Evasion and Energy Shield"
+        },
+        {
+          "name": "questAct 4Halls Of The DeadTawhoa's Test",
+          "string": "+5 to Dexterity"
+        },
+        {
+          "name": "conditionEnemyIgnited",
+          "boolean": "true"
+        }
+      ],
+      "allocatedNamedNodes": [
+        {
+          "id": "3987",
+          "name": "Skill Speed",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "4% increased Skill Speed"
+          ]
+        },
+        {
+          "id": "56493",
+          "name": "Agile Succession",
+          "ascendancy": null,
+          "stats": [
+            "6% increased Attack Speed",
+            "30% increased Evasion Rating if you have Hit an Enemy Recently"
+          ]
+        },
+        {
+          "id": "34233",
+          "name": "Flow State",
+          "ascendancy": null,
+          "stats": [
+            "5% increased Skill Speed",
+            "15% increased Mana Regeneration Rate"
+          ]
+        },
+        {
+          "id": "61461",
+          "name": "Projectile Speed",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "10% increased Projectile Speed"
+          ]
+        },
+        {
+          "id": "51707",
+          "name": "Enhanced Reflexes",
+          "ascendancy": null,
+          "stats": [
+            "20% increased Evasion Rating",
+            "Gain Deflection Rating equal to 5% of Evasion Rating",
+            "8% increased Dexterity"
+          ]
+        },
+        {
+          "id": "16142",
+          "name": "Deep Freeze",
+          "ascendancy": null,
+          "stats": [
+            "20% increased Freeze Buildup",
+            "Enemies Frozen by you have -8% to Cold Resistance"
+          ]
+        },
+        {
+          "id": "28044",
+          "name": "Coming Calamity",
+          "ascendancy": null,
+          "stats": [
+            "40% increased Cold Damage while affected by Herald of Ice",
+            "40% increased Fire Damage while affected by Herald of Ash",
+            "40% increased Lightning Damage while affected by Herald of Thunder"
+          ]
+        },
+        {
+          "id": "28992",
+          "name": "Honed Instincts",
+          "ascendancy": null,
+          "stats": [
+            "8% increased Projectile Speed",
+            "8% increased Attack Speed",
+            "+10 to Dexterity"
+          ]
+        },
+        {
+          "id": "46854",
+          "name": "Projectile Speed",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "10% increased Projectile Speed"
+          ]
+        },
+        {
+          "id": "43082",
+          "name": "Acceleration",
+          "ascendancy": null,
+          "stats": [
+            "3% increased Movement Speed",
+            "10% increased Skill Speed"
+          ]
+        },
+        {
+          "id": "62984",
+          "name": "Mindful Awareness",
+          "ascendancy": null,
+          "stats": [
+            "24% increased Evasion Rating",
+            "24% increased maximum Energy Shield"
+          ]
+        },
+        {
+          "id": "12033",
+          "name": "Endless Munitions",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "Skills fire an additional Projectile"
+          ]
+        },
+        {
+          "id": "36931",
+          "name": "Concussive Attack",
+          "ascendancy": null,
+          "stats": [
+            "25% increased Attack Damage",
+            "5% chance to Daze on Hit"
+          ]
+        },
+        {
+          "id": "46990",
+          "name": "Deadeye",
+          "ascendancy": "Deadeye",
+          "stats": []
+        },
+        {
+          "id": "48198",
+          "name": "Step Like Mist",
+          "ascendancy": null,
+          "stats": [
+            "4% increased Movement Speed",
+            "15% increased Mana Regeneration Rate",
+            "+5 to Dexterity and Intelligence"
+          ]
+        },
+        {
+          "id": "50884",
+          "name": "Primal Sundering",
+          "ascendancy": null,
+          "stats": [
+            "Damage Penetrates 12% Elemental Resistances",
+            "8% increased Area of Effect for Attacks"
+          ]
+        },
+        {
+          "id": "53941",
+          "name": "Shimmering",
+          "ascendancy": null,
+          "stats": [
+            "10% faster start of Energy Shield Recharge",
+            "20% increased Evasion Rating if you haven't been Hit Recently",
+            "3% increased Movement Speed while you have Energy Shield"
+          ]
+        },
+        {
+          "id": "49220",
+          "name": "Flow Like Water",
+          "ascendancy": null,
+          "stats": [
+            "8% increased Attack and Cast Speed",
+            "+5 to Dexterity and Intelligence"
+          ]
+        },
+        {
+          "id": "32683",
+          "name": "Essence of the Mountain",
+          "ascendancy": null,
+          "stats": [
+            "Gain 5% of Damage as Extra Cold Damage",
+            "20% increased Freeze Buildup"
+          ]
+        },
+        {
+          "id": "31433",
+          "name": "Catalysis",
+          "ascendancy": null,
+          "stats": [
+            "20% increased Elemental Damage with Attacks",
+            "5% of Physical Damage from Hits taken as Damage of a Random Element"
+          ]
+        },
+        {
+          "id": "41580",
+          "name": "Maiming Strike",
+          "ascendancy": null,
+          "stats": [
+            "25% increased Attack Damage",
+            "Attacks have 25% chance to Maim on Hit"
+          ]
+        },
+        {
+          "id": "33542",
+          "name": "Quick Fingers",
+          "ascendancy": null,
+          "stats": [
+            "+24% Surpassing chance to fire an additional Arrow"
+          ]
+        },
+        {
+          "id": "20916",
+          "name": "Blinding Strike",
+          "ascendancy": null,
+          "stats": [
+            "24% increased Attack Damage",
+            "10% chance to Blind Enemies on Hit with Attacks"
+          ]
+        },
+        {
+          "id": "42416",
+          "name": "Projectile Proximity Specialisation",
+          "ascendancy": "Deadeye",
+          "stats": []
+        },
+        {
+          "id": "30",
+          "name": "Gathering Winds",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "Gain Tailwind on Skill use",
+            "Lose all Tailwind when Hit"
+          ]
+        },
+        {
+          "id": "44974",
+          "name": "Hail",
+          "ascendancy": null,
+          "stats": [
+            "Empowered Attacks Gain 16% of Damage as Extra Cold Damage"
+          ]
+        },
+        {
+          "id": "41875",
+          "name": "Point Blank",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "Projectiles deal 20% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres"
+          ]
+        },
+        {
+          "id": "12611",
+          "name": "Harness the Elements",
+          "ascendancy": null,
+          "stats": [
+            "20% increased Damage for each type of Elemental Ailment on Enemy"
+          ]
+        },
+        {
+          "id": "42781",
+          "name": "Clean Shot",
+          "ascendancy": null,
+          "stats": [
+            "15% chance to Pierce an Enemy",
+            "15% increased Projectile Damage"
+          ]
+        }
+      ]
+    },
+    "week-1": {
+      "pobPath": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-pathfinder-xeb-week-1.pob.txt",
+      "pobFileSha256": "6a70b3720e11e294b363c8b2ae7b780fe9eb2d1c4c9d5af1e6833e6b06142d54",
+      "codeSha256": "76485ec5be9a2468f2ea4a7f7a4f3646d46e3725129a83776d0843d3aabbae14",
+      "xmlSha256": "17496f0e4e24fa7040eff9273396022758f62e45adf96fa3cdeaa7190b827e94",
+      "observationPath": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-pathfinder-xeb-week-1.observed.json",
+      "observationFileSha256": "04cb84469713f6a4d135c26a36853d489b31c810f6b944d58aa2cc1c5726c69b",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb?timemachine=week-1#i=0&search=class%3DPathfinder%26min-ehp%3D100000%26sort%3Ddps",
+      "capturedAt": "2026-12-10T22:00:42.043Z",
+      "build": {
+        "level": "76",
+        "className": "Ranger",
+        "ascendClassName": "Deadeye",
+        "targetVersion": "0_1",
+        "characterLevelAutoMode": "false",
+        "mainSocketGroup": "2",
+        "viewMode": "TREE"
+      },
+      "skillSet": {
+        "activeSkillSet": "1"
+      },
+      "itemSet": {
+        "useSecondWeaponSet": "false",
+        "title": "Default",
+        "id": "1"
+      },
+      "treeVersion": "0_5",
+      "nodeIds": [
+        "42781",
+        "2582",
+        "18818",
+        "17548",
+        "50912",
+        "33366",
+        "4313",
+        "21112",
+        "35234",
+        "3987",
+        "36576",
+        "10944",
+        "61461",
+        "2936",
+        "22049",
+        "53941",
+        "28044",
+        "28992",
+        "38459",
+        "46782",
+        "28835",
+        "62464",
+        "12761",
+        "48116",
+        "64213",
+        "32701",
+        "6789",
+        "32319",
+        "65009",
+        "61196",
+        "63888",
+        "62984",
+        "53698",
+        "24287",
+        "46854",
+        "28050",
+        "43691",
+        "43082",
+        "32545",
+        "54983",
+        "38537",
+        "3431",
+        "61246",
+        "17367",
+        "54984",
+        "60505",
+        "50459",
+        "11825",
+        "57615",
+        "46990",
+        "57088",
+        "28086",
+        "48198",
+        "55621",
+        "55429",
+        "14725",
+        "56847",
+        "56651",
+        "56045",
+        "55193",
+        "5305",
+        "27705",
+        "17854",
+        "60735",
+        "61373",
+        "48836",
+        "39369",
+        "144",
+        "21746",
+        "25055",
+        "62841",
+        "42794",
+        "29517",
+        "52800",
+        "13419",
+        "34015",
+        "49220",
+        "54557",
+        "48773",
+        "21314",
+        "32683",
+        "38493",
+        "11604",
+        "31433",
+        "22795",
+        "38993",
+        "33542",
+        "20916",
+        "42416",
+        "26598",
+        "41580",
+        "15975",
+        "40068",
+        "9421",
+        "30",
+        "5988",
+        "11526",
+        "14958",
+        "41875",
+        "12033",
+        "35901",
+        "21336",
+        "12249",
+        "24647",
+        "12611",
+        "19156",
+        "34233",
+        "13407"
+      ],
+      "sockets": [
+        {
+          "nodeId": "60735",
+          "itemId": "16"
+        }
+      ],
+      "cachedStats": {
+        "TotalDPS": "22916.941323324",
+        "CombinedDPS": "22919.336991558",
+        "FullDPS": "0",
+        "Speed": "2.12625",
+        "PreEffectiveCritChance": "23.296",
+        "CritChance": "23.296",
+        "CritMultiplier": "3.14",
+        "TotalEHP": "8910.1322172606",
+        "PhysicalMaximumHitTaken": "3008",
+        "FireMaximumHitTaken": "10357",
+        "ColdMaximumHitTaken": "10357",
+        "LightningMaximumHitTaken": "10357",
+        "ChaosMaximumHitTaken": "5709",
+        "Life": "1325",
+        "LifeUnreserved": "1325",
+        "LifeUnreservedPercent": "100",
+        "EnergyShield": "1575",
+        "Evasion": "4109",
+        "DeflectionRating": "0",
+        "EffectiveMovementSpeedMod": "1.455",
+        "MovementSpeedWhileUsingSkill": "0.4365",
+        "FireResist": "75",
+        "ColdResist": "75",
+        "LightningResist": "75",
+        "ChaosResist": "63",
+        "Mana": "602",
+        "ManaCost": "44",
+        "ManaPerSecondCost": "93.555",
+        "ManaRegenRecovery": "31.3",
+        "ManaLeechGainRate": "66.450467299513",
+        "RageCost": "0",
+        "RageRegenRecovery": "0",
+        "Spirit": "100",
+        "SpiritUnreserved": "10",
+        "Str": "44",
+        "ReqStr": "30",
+        "Dex": "184",
+        "ReqDex": "134",
+        "Int": "97",
+        "ReqInt": "77",
+        "PowerCharges": "0",
+        "PowerChargesMax": "3",
+        "FrenzyCharges": "0",
+        "EnduranceCharges": "0"
+      },
+      "cachedStatsQualification": "source-export cache, NOT recomputed; missing fields omitted, not zero",
+      "skillGroups": [
+        {
+          "index": 1,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Snipe",
+              "level": "17",
+              "quality": "20",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Concentrated Area",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Window of Opportunity I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Armament II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Focus",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Ice Shot",
+              "level": "17",
+              "quality": "20",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Rapid Attacks II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Armament II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Ice Bite II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Fork",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Freezing Mark",
+              "level": "17",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Eternal Mark",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Charged Mark",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Prolonged Duration II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Herald of Ice",
+              "level": "14",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Magnified Area I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Focus",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Armament II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Ice-Tipped Arrows",
+              "level": "14",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Magnified Area I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Elemental Armament I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Freezing Salvo",
+              "level": "17",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Concentrated Area",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Freeze",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Combat Frenzy",
+              "level": "14",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Charge Profusion I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Wind Dancer",
+              "level": "14",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Knockback",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        }
+      ],
+      "itemSlots": [
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Gloves",
+            "itemId": "9"
+          },
+          "name": "Sol Clutches",
+          "uniqueId": "9057597d7c6b1bf20e0249666ef2f85d3fa79e5b3b04c854d5e96ff7261dd99f",
+          "rawItemTextSha256": "400fadb9321e16e9013b40a2816460c15700897b1fa25aec09ed795e9c35163e"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Weapon 1",
+            "itemId": "2"
+          },
+          "name": "Mind Thunder",
+          "uniqueId": "3dcc44b82938b6aed0394303d1254161d5ce15638a10c60752a473a47d8d534b",
+          "rawItemTextSha256": "2b992e93e619b11975f6b9b3f33cf73d418fbcead92bbfe2dad2412d63e331af"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "active": "true",
+            "name": "Charm 1",
+            "itemId": "14"
+          },
+          "name": "Clinician's Golden Charm of the Continuous",
+          "uniqueId": "073d7b04c8a087f7e58fdb228b512a7c15cf5c494b08bdad313bd13760fa2781",
+          "rawItemTextSha256": "03964622dfe91a2717125404d8a4fb6b085c32fcc71dcdf3f9ba7cc0a51dfa49"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Belt",
+            "itemId": "4"
+          },
+          "name": "Spirit Twine",
+          "uniqueId": "de993a94cb224c7a958263a1ef2bb2db6e70e7b60eb7de7a1bb5946eb56d9e6d",
+          "rawItemTextSha256": "d2e101db8da0a9771e5cd8ec910d9b5fa28a8c37cf87348a0ced3517d2f73869"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Helmet",
+            "itemId": "8"
+          },
+          "name": "Maelstrom Dome",
+          "uniqueId": "98c8c52a17ba257e49a41542f918012284277f6019b0649ef7383230b4fd5bc8",
+          "rawItemTextSha256": "f77cfdd570ad8f85b610f946e65f608dd5d1c21a38f7093dd6130f5fc1aecc05"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "active": "true",
+            "name": "Charm 2",
+            "itemId": "13"
+          },
+          "name": "Examiner's Amethyst Charm of the Medic",
+          "uniqueId": "51b46042a41722cf256987644cc1b2f2bbff2bf028ab220592528655f5b8dfe9",
+          "rawItemTextSha256": "da25a70a3a71e6712999087e36063e0605d1c7ee5a9f6cc00c193413bb3e9e72"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "active": "true",
+            "name": "Flask 2",
+            "itemId": "11"
+          },
+          "name": "Lavianga's Spirits",
+          "uniqueId": "2df02a0deb62769e6ab29b868b3b3ca9f3f99f5fb986e8d5727fdda9c9576118",
+          "rawItemTextSha256": "0ab4d5e20229035a4a79f21f6118d4fde0da183a928203fee3fa0c6383adfabb"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "active": "true",
+            "name": "Flask 1",
+            "itemId": "12"
+          },
+          "name": "Abundant Transcendent Life Flask of the Verdant",
+          "uniqueId": "3939f92ce614509ece2090193f7649fb67acf151e455a81e0b4692ce9aa70e22",
+          "rawItemTextSha256": "c2f7b184aa8cfd299d781deddc9cdd5c0321d5bb15b31f89a8ea8344aa58caf0"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "active": "true",
+            "name": "Charm 3",
+            "itemId": "15"
+          },
+          "name": "Investigator's Thawing Charm of the Foliage",
+          "uniqueId": "b7153df90912c9efc1caa646cc833074cf930ede374bf1ea6bccd5223e504ebd",
+          "rawItemTextSha256": "9abaefcca77b281f810c675b2eb33ba9bda9405e9a56acad9c62a5150895e9a5"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Amulet",
+            "itemId": "6"
+          },
+          "name": "Glyph Idol",
+          "uniqueId": "3f465f95f20f82cf31bf635ddb748743cee8a7053d060301db05c52d49958854",
+          "rawItemTextSha256": "ecc85bb6f0a498fc88bf8043188b1bb5bdc87bae584ef322c87d814807d4ea1d"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Weapon 2",
+            "itemId": "7"
+          },
+          "name": "Soul Shot",
+          "uniqueId": "321b646623cf0ee4f3d357932b9576ef6f0884ef280cd9f8bf596caef0f76b1a",
+          "rawItemTextSha256": "35cfe618d9050c1c9620686a4d6fc840f9a5633a26744981988862a237471dd6"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Boots",
+            "itemId": "10"
+          },
+          "name": "Golem Track",
+          "uniqueId": "3957076906fe99ce69bbfa79ecbf94b6389355dd1e492ea6129819e194ad5e73",
+          "rawItemTextSha256": "e6f656baf3067e5812900750cf0a485619ad8d7b3abc7a4a483eda6b988d1a42"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Ring 2",
+            "itemId": "5"
+          },
+          "name": "Vortex Band",
+          "uniqueId": "03c9baba3be04c7d0ef41b3783815049c2a6341d0220bc97091f0da07f810aca",
+          "rawItemTextSha256": "e872d91727c97fe2b94eced60e19a77ccf5571fd04fe3ce1abdd1f4cf4362f40"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Ring 1",
+            "itemId": "3"
+          },
+          "name": "Rapture Loop",
+          "uniqueId": "d3e7592b59516bcf864f758af401f84f5894ce4ad885dbdb78071bbe027c2321",
+          "rawItemTextSha256": "6a53f380b9928c77d537e4ff0c827fce88b83e97d50c8da4ca2ce0c4658401f8"
+        },
+        {
+          "attributes": {
+            "itemPbURL": "",
+            "name": "Body Armour",
+            "itemId": "1"
+          },
+          "name": "Viper Veil",
+          "uniqueId": "f629a558218ed31f2f863833ae9d3cf6621358d6e3f833800fa312bb5c0cb4e1",
+          "rawItemTextSha256": "f29eeb8a2f068ba8b27d77e92d9f08bbc5088a776a52890e2dc1d843ebe51f58"
+        }
+      ],
+      "importantItemTexts": {
+        "1": "Rarity: RARE\nViper Veil\nSleek Jacket\nEvasion: 757\nEnergy Shield: 231\nUnique ID: f629a558218ed31f2f863833ae9d3cf6621358d6e3f833800fa312bb5c0cb4e1\nItem Level: 82\nQuality: 20\nSockets: S S\nRune: Greater Storm Rune\nRune: Greater Storm Rune\nLevelReq: 65\nImplicits: 3\n{enchant}{rune}+36% to Lightning Resistance\n{enchant}{rune}Bonded: +40 to maximum Life\n{enchant}{rune}Bonded: +40 to maximum Mana\n{desecrated}+141 to Evasion Rating\n{desecrated}+43 to maximum Energy Shield\n{desecrated}48% increased Evasion and Energy Shield\n{desecrated}25% reduced Attribute Requirements\n{desecrated}+38% to Cold Resistance\n{desecrated}+22% to Chaos Resistance\nCorrupted",
+        "2": "Rarity: RARE\nMind Thunder\nIronwood Shortbow\nUnique ID: 3dcc44b82938b6aed0394303d1254161d5ce15638a10c60752a473a47d8d534b\nItem Level: 81\nQuality: 20\nSockets: S S\nRune: Greater Iron Rune\nRune: Greater Iron Rune\nLevelReq: 67\nImplicits: 2\n{enchant}{rune}36% increased Physical Damage\n{enchant}{rune}Bonded: 40% increased effect of Fully Broken Armour\n{desecrated}Adds 9 to 13 Fire Damage\n115% increased Physical Damage\n+4.4% to Critical Hit Chance\n+16 to Dexterity\nGrants 4 Life per Enemy Hit\n{crafted}Adds 21 to 41 Physical Damage",
+        "4": "Rarity: RARE\nSpirit Twine\nLinen Belt\nCharm Slots: 2\nUnique ID: de993a94cb224c7a958263a1ef2bb2db6e70e7b60eb7de7a1bb5946eb56d9e6d\nItem Level: 73\nLevelReq: 0\nImplicits: 2\n22% increased Mana Recovery from Flasks\nHas 2 Charm Slots\n+94 to maximum Life\n+26 to maximum Mana\n36% increased Flask Mana Recovery rate\n+16% to Fire Resistance\n+36% to Cold Resistance\n+26% to Lightning Resistance",
+        "7": "Rarity: RARE\nSoul Shot\nVisceral Quiver\nUnique ID: 321b646623cf0ee4f3d357932b9576ef6f0884ef280cd9f8bf596caef0f76b1a\nItem Level: 81\nLevelReq: 64\nImplicits: 1\n26% increased Critical Hit Chance for Attacks\n{desecrated}Adds 14 to 21 Physical Damage to Attacks\n{desecrated}Adds 11 to 19 Cold damage to Attacks\n{desecrated}Adds 1 to 31 Lightning damage to Attacks\n{desecrated}+1 to Level of all Projectile Skills\n{desecrated}12% increased Critical Hit Chance for Attacks\n{desecrated}15% increased Critical Damage Bonus for Attack Damage\nCorrupted",
+        "8": "Rarity: RARE\nMaelstrom Dome\nSandsworn Tiara\nEnergy Shield: 297\nUnique ID: 98c8c52a17ba257e49a41542f918012284277f6019b0649ef7383230b4fd5bc8\nItem Level: 71\nQuality: 20\nSockets: S\nRune: Greater Desert Rune\nLevelReq: 54\nImplicits: 3\n{enchant}{rune}+18% to Fire Resistance\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n+44 to maximum Energy Shield\n103% increased Energy Shield\n+57 to Accuracy Rating\n+30 to maximum Life\n21% increased Critical Hit Chance\n+39% to Fire Resistance\n15% increased Light Radius",
+        "11": "Rarity: UNIQUE\nLavianga's Spirits\nGargantuan Mana Flask\nUnique ID: 2df02a0deb62769e6ab29b868b3b3ca9f3f99f5fb986e8d5727fdda9c9576118\nItem Level: 80\nQuality: 7\nLevelReq: 49\nImplicits: 0\nThis Flask cannot be Used but applies its Effect constantly\n76% reduced Amount Recovered"
+      },
+      "configInputs": [
+        {
+          "name": "questAct 2Valley of the TitansMedallion",
+          "string": "30% increased Charm Effect Duration  +1 Charm Slot"
+        },
+        {
+          "name": "conditionEnemyChilled",
+          "boolean": "true"
+        },
+        {
+          "name": "questAct 4Abandoned PrisonGoddess of Justice",
+          "string": "30% increased Life Recovery from Flasks"
+        },
+        {
+          "name": "multiplierNearbyRareOrUniqueEnemies",
+          "number": "1"
+        },
+        {
+          "name": "conditionEnemyBleeding",
+          "boolean": "true"
+        },
+        {
+          "name": "questAct 3Venom CryptsVenom Draught",
+          "string": "25% increased Stun Threshold"
+        },
+        {
+          "name": "conditionCritRecently",
+          "boolean": "true"
+        },
+        {
+          "name": "conditionBeenHitRecently",
+          "boolean": "true"
+        },
+        {
+          "name": "multiplierNearbyEnemies",
+          "number": "1"
+        },
+        {
+          "name": "DisableEHPGainOnBlock",
+          "boolean": "true"
+        },
+        {
+          "name": "questInterlude 2QimahSeven Pillars",
+          "string": "3% increased Movement Speed"
+        },
+        {
+          "name": "questAct 4Halls Of The DeadNgamahu's Test",
+          "string": "+5% to Fire Resistance"
+        },
+        {
+          "name": "questAct 4Halls Of The DeadTasalio's Test",
+          "string": "+5% to Cold Resistance"
+        },
+        {
+          "name": "questAct 4Eye of HinekoraTribal Medicine",
+          "string": "30% increased Global Armour, Evasion and Energy Shield"
+        },
+        {
+          "name": "questAct 4Halls Of The DeadTawhoa's Test",
+          "string": "+5 to Dexterity"
+        },
+        {
+          "name": "conditionEnemyIgnited",
+          "boolean": "true"
+        }
+      ],
+      "allocatedNamedNodes": [
+        {
+          "id": "42781",
+          "name": "Clean Shot",
+          "ascendancy": null,
+          "stats": [
+            "15% chance to Pierce an Enemy",
+            "15% increased Projectile Damage"
+          ]
+        },
+        {
+          "id": "17548",
+          "name": "Moment of Truth",
+          "ascendancy": null,
+          "stats": [
+            "25% increased Critical Damage Bonus if you've dealt a Non-Critical Hit Recently",
+            "15% increased Critical Hit Chance"
+          ]
+        },
+        {
+          "id": "50912",
+          "name": "Imbibed Power",
+          "ascendancy": null,
+          "stats": [
+            "6% increased Attack Speed during any Flask Effect",
+            "25% increased Damage during any Flask Effect"
+          ]
+        },
+        {
+          "id": "3987",
+          "name": "Skill Speed",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "4% increased Skill Speed"
+          ]
+        },
+        {
+          "id": "61461",
+          "name": "Projectile Speed",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "10% increased Projectile Speed"
+          ]
+        },
+        {
+          "id": "53941",
+          "name": "Shimmering",
+          "ascendancy": null,
+          "stats": [
+            "10% faster start of Energy Shield Recharge",
+            "20% increased Evasion Rating if you haven't been Hit Recently",
+            "3% increased Movement Speed while you have Energy Shield"
+          ]
+        },
+        {
+          "id": "28044",
+          "name": "Coming Calamity",
+          "ascendancy": null,
+          "stats": [
+            "40% increased Cold Damage while affected by Herald of Ice",
+            "40% increased Fire Damage while affected by Herald of Ash",
+            "40% increased Lightning Damage while affected by Herald of Thunder"
+          ]
+        },
+        {
+          "id": "28992",
+          "name": "Honed Instincts",
+          "ascendancy": null,
+          "stats": [
+            "8% increased Projectile Speed",
+            "8% increased Attack Speed",
+            "+10 to Dexterity"
+          ]
+        },
+        {
+          "id": "38459",
+          "name": "Disorientation",
+          "ascendancy": null,
+          "stats": [
+            "25% increased Blind duration",
+            "25% increased Damage with Hits against Blinded Enemies"
+          ]
+        },
+        {
+          "id": "62984",
+          "name": "Mindful Awareness",
+          "ascendancy": null,
+          "stats": [
+            "24% increased Evasion Rating",
+            "24% increased maximum Energy Shield"
+          ]
+        },
+        {
+          "id": "46854",
+          "name": "Projectile Speed",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "10% increased Projectile Speed"
+          ]
+        },
+        {
+          "id": "43082",
+          "name": "Acceleration",
+          "ascendancy": null,
+          "stats": [
+            "3% increased Movement Speed",
+            "10% increased Skill Speed"
+          ]
+        },
+        {
+          "id": "38537",
+          "name": "Heartstopping",
+          "ascendancy": null,
+          "stats": [
+            "+10 to Intelligence",
+            "20% increased Critical Hit Chance"
+          ]
+        },
+        {
+          "id": "46990",
+          "name": "Deadeye",
+          "ascendancy": "Deadeye",
+          "stats": []
+        },
+        {
+          "id": "48198",
+          "name": "Step Like Mist",
+          "ascendancy": null,
+          "stats": [
+            "4% increased Movement Speed",
+            "15% increased Mana Regeneration Rate",
+            "+5 to Dexterity and Intelligence"
+          ]
+        },
+        {
+          "id": "55193",
+          "name": "Subterfuge Mask",
+          "ascendancy": null,
+          "stats": [
+            "+1 to Evasion Rating per 1 Item Energy Shield on Equipped Helmet"
+          ]
+        },
+        {
+          "id": "17854",
+          "name": "Escape Velocity",
+          "ascendancy": null,
+          "stats": [
+            "3% increased Movement Speed",
+            "30% increased Evasion Rating"
+          ]
+        },
+        {
+          "id": "39369",
+          "name": "Struck Through",
+          "ascendancy": null,
+          "stats": [
+            "Attacks have +1% to Critical Hit Chance"
+          ]
+        },
+        {
+          "id": "49220",
+          "name": "Flow Like Water",
+          "ascendancy": null,
+          "stats": [
+            "8% increased Attack and Cast Speed",
+            "+5 to Dexterity and Intelligence"
+          ]
+        },
+        {
+          "id": "32683",
+          "name": "Essence of the Mountain",
+          "ascendancy": null,
+          "stats": [
+            "Gain 5% of Damage as Extra Cold Damage",
+            "20% increased Freeze Buildup"
+          ]
+        },
+        {
+          "id": "31433",
+          "name": "Catalysis",
+          "ascendancy": null,
+          "stats": [
+            "20% increased Elemental Damage with Attacks",
+            "5% of Physical Damage from Hits taken as Damage of a Random Element"
+          ]
+        },
+        {
+          "id": "33542",
+          "name": "Quick Fingers",
+          "ascendancy": null,
+          "stats": [
+            "+24% Surpassing chance to fire an additional Arrow"
+          ]
+        },
+        {
+          "id": "20916",
+          "name": "Blinding Strike",
+          "ascendancy": null,
+          "stats": [
+            "24% increased Attack Damage",
+            "10% chance to Blind Enemies on Hit with Attacks"
+          ]
+        },
+        {
+          "id": "42416",
+          "name": "Projectile Proximity Specialisation",
+          "ascendancy": "Deadeye",
+          "stats": []
+        },
+        {
+          "id": "41580",
+          "name": "Maiming Strike",
+          "ascendancy": null,
+          "stats": [
+            "25% increased Attack Damage",
+            "Attacks have 25% chance to Maim on Hit"
+          ]
+        },
+        {
+          "id": "9421",
+          "name": "Snowpiercer",
+          "ascendancy": null,
+          "stats": [
+            "Damage Penetrates 15% Cold Resistance",
+            "+10 to Intelligence"
+          ]
+        },
+        {
+          "id": "30",
+          "name": "Gathering Winds",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "Gain Tailwind on Skill use",
+            "Lose all Tailwind when Hit"
+          ]
+        },
+        {
+          "id": "11526",
+          "name": "Sniper",
+          "ascendancy": null,
+          "stats": [
+            "Arrows gain Critical Hit Chance as they travel farther, up to",
+            "40% increased Critical Hit Chance after 7 metres"
+          ]
+        },
+        {
+          "id": "41875",
+          "name": "Point Blank",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "Projectiles deal 20% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres"
+          ]
+        },
+        {
+          "id": "12033",
+          "name": "Endless Munitions",
+          "ascendancy": "Deadeye",
+          "stats": [
+            "Skills fire an additional Projectile"
+          ]
+        },
+        {
+          "id": "12611",
+          "name": "Harness the Elements",
+          "ascendancy": null,
+          "stats": [
+            "20% increased Damage for each type of Elemental Ailment on Enemy"
+          ]
+        },
+        {
+          "id": "19156",
+          "name": "Immaterial",
+          "ascendancy": null,
+          "stats": [
+            "50% increased Evasion Rating if Energy Shield Recharge has started in the past 2 seconds",
+            "30% increased Evasion Rating while you have Energy Shield"
+          ]
+        },
+        {
+          "id": "34233",
+          "name": "Flow State",
+          "ascendancy": null,
+          "stats": [
+            "5% increased Skill Speed",
+            "15% increased Mana Regeneration Rate"
+          ]
+        },
+        {
+          "id": "13407",
+          "name": "Heartbreaking",
+          "ascendancy": null,
+          "stats": [
+            "25% increased Critical Damage Bonus",
+            "+10 to Strength"
+          ]
+        }
+      ]
+    },
+    "latest": {
+      "pobPath": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-pathfinder-xeb-latest.pob.txt",
+      "pobFileSha256": "43d3a14c238beb630ad833701d62fb0f5997c179b6805e40ba760643d6482200",
+      "codeSha256": "6e1410cd9ba02f033b7d8ab0aa89874d8b7f1051917f640b52a3e77237a65d5e",
+      "xmlSha256": "3bd6bf36e4d4f67649ed348571b3e6c7ca063438915fdc0c8c81d61737841358",
+      "observationPath": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-pathfinder-xeb-latest.observed.json",
+      "observationFileSha256": "8f1fc9bdd9fc9be5d72e77521caa35ecc5988c9f03bd25b9d38c52cc9838cbba",
+      "sourceUrl": "https://poe.ninja/poe2/builds/runesofaldur/character/Zeb852-7267/Xebbbbbbb#i=0&search=class%3DPathfinder%26min-ehp%3D100000%26sort%3Ddps",
+      "capturedAt": "2026-12-10T22:00:34.180Z",
+      "build": {
+        "ascendClassName": "Pathfinder",
+        "characterLevelAutoMode": "false",
+        "className": "Ranger",
+        "level": "99",
+        "mainSocketGroup": "12",
+        "targetVersion": "0_1",
+        "viewMode": "TREE"
+      },
+      "skillSet": {
+        "activeSkillSet": "1"
+      },
+      "itemSet": {
+        "id": "1",
+        "title": "Default",
+        "useSecondWeaponSet": "true"
+      },
+      "treeVersion": "0_5",
+      "nodeIds": [
+        "328",
+        "722",
+        "1583",
+        "2582",
+        "2936",
+        "3251",
+        "3336",
+        "3458",
+        "4140",
+        "5009",
+        "5314",
+        "5802",
+        "6772",
+        "7960",
+        "9798",
+        "10131",
+        "11741",
+        "11825",
+        "12120",
+        "12183",
+        "12498",
+        "12795",
+        "13407",
+        "13537",
+        "14267",
+        "14446",
+        "15343",
+        "15625",
+        "15775",
+        "16433",
+        "16460",
+        "17088",
+        "17254",
+        "17854",
+        "18049",
+        "18314",
+        "20677",
+        "21112",
+        "21984",
+        "22811",
+        "23040",
+        "23253",
+        "23382",
+        "24287",
+        "24786",
+        "24868",
+        "25971",
+        "26034",
+        "26196",
+        "26556",
+        "27705",
+        "28050",
+        "28982",
+        "28992",
+        "29009",
+        "29306",
+        "29611",
+        "29959",
+        "30341",
+        "30615",
+        "30657",
+        "30808",
+        "31433",
+        "31765",
+        "32474",
+        "32763",
+        "33722",
+        "33736",
+        "34015",
+        "34324",
+        "34473",
+        "35901",
+        "36231",
+        "36676",
+        "37691",
+        "38143",
+        "38463",
+        "38493",
+        "38537",
+        "39131",
+        "39369",
+        "39569",
+        "41768",
+        "42750",
+        "42794",
+        "42805",
+        "43746",
+        "44299",
+        "45609",
+        "45885",
+        "46454",
+        "46554",
+        "46882",
+        "47168",
+        "47374",
+        "47931",
+        "47976",
+        "48116",
+        "48773",
+        "49356",
+        "49455",
+        "49984",
+        "50104",
+        "50459",
+        "50635",
+        "51606",
+        "51741",
+        "52191",
+        "54521",
+        "54983",
+        "54984",
+        "55048",
+        "55190",
+        "56265",
+        "56453",
+        "56651",
+        "56776",
+        "56838",
+        "57821",
+        "58593",
+        "59093",
+        "59362",
+        "59538",
+        "59657",
+        "60138",
+        "60239",
+        "60362",
+        "60505",
+        "60735",
+        "60764",
+        "61356",
+        "61403",
+        "61419",
+        "61601",
+        "61834",
+        "61991",
+        "62464",
+        "62677",
+        "63888",
+        "65204"
+      ],
+      "sockets": [
+        {
+          "itemId": "6",
+          "nodeId": "7960"
+        },
+        {
+          "itemId": "5",
+          "nodeId": "11184"
+        },
+        {
+          "itemId": "2",
+          "nodeId": "21984"
+        },
+        {
+          "itemId": "7",
+          "nodeId": "26178"
+        },
+        {
+          "itemId": "3",
+          "nodeId": "26196"
+        },
+        {
+          "itemId": "9",
+          "nodeId": "32763"
+        },
+        {
+          "itemId": "12",
+          "nodeId": "46882"
+        },
+        {
+          "itemId": "4",
+          "nodeId": "55190"
+        },
+        {
+          "itemId": "8",
+          "nodeId": "60735"
+        },
+        {
+          "itemId": "1",
+          "nodeId": "61419"
+        },
+        {
+          "itemId": "11",
+          "nodeId": "61834"
+        },
+        {
+          "itemId": "10",
+          "nodeId": "62152"
+        }
+      ],
+      "cachedStats": {
+        "TotalDPS": "111958485.49569",
+        "CombinedDPS": "116318020.76163",
+        "FullDPS": "0",
+        "Speed": "3.1428",
+        "PreEffectiveCritChance": "49.687988",
+        "CritChance": "74.687014485119",
+        "CritMultiplier": "20.81",
+        "CritBifurcates": "1.3305656503354",
+        "TotalEHP": "103334.22406537",
+        "PhysicalMaximumHitTaken": "7553",
+        "FireMaximumHitTaken": "25011",
+        "ColdMaximumHitTaken": "25011",
+        "LightningMaximumHitTaken": "25011",
+        "ChaosMaximumHitTaken": "15080",
+        "Life": "1455",
+        "LifeUnreserved": "494",
+        "LifeUnreservedPercent": "33.951890034364",
+        "EnergyShield": "6466",
+        "Evasion": "25654",
+        "DeflectionRating": "13596.62",
+        "EffectiveMovementSpeedMod": "2.102",
+        "MovementSpeedWhileUsingSkill": "1.123519",
+        "FireResist": "75",
+        "ColdResist": "75",
+        "LightningResist": "75",
+        "ChaosResist": "75",
+        "Mana": "814",
+        "ManaCost": "122.60869565217",
+        "ManaPerSecondCost": "385.33460869565",
+        "ManaRegenRecovery": "58.6",
+        "ManaLeechGainRate": "0",
+        "Rage": "30",
+        "RageCost": "0",
+        "RageRegenRecovery": "4.5",
+        "Spirit": "221",
+        "SpiritUnreserved": "-261",
+        "Str": "100",
+        "ReqStr": "157",
+        "Dex": "163",
+        "ReqDex": "163",
+        "Int": "161",
+        "ReqInt": "157",
+        "PowerCharges": "5",
+        "PowerChargesMax": "5",
+        "FrenzyCharges": "3",
+        "EnduranceCharges": "3"
+      },
+      "cachedStatsQualification": "source-export cache, NOT recomputed; missing fields omitted, not zero",
+      "skillGroups": [
+        {
+          "index": 1,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Bow Shot",
+              "level": "20",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Mana Leech",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Elemental Armament II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Ice Bite II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Rapid Attacks II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Projectile Acceleration III",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Power Siphon",
+              "level": "18",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Charge Profusion II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Rapid Casting II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Mobility",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Blazing Critical",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Pinnacle of Power",
+              "level": "20",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Heightened Charges",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Prolonged Duration II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Perpetual Charge",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Cold Mastery",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil"
+          },
+          "gems": [
+            {
+              "nameSpec": "Discipline",
+              "level": "19",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Vitality I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil"
+          },
+          "gems": [
+            {
+              "nameSpec": "Azmerian Wolf",
+              "level": "19",
+              "quality": "0",
+              "corruptLevel": "0"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Eternal Rage",
+              "level": "18",
+              "quality": "0",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Uruk's Smelting",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Direstrike I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Clarity I",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil"
+          },
+          "gems": [
+            {
+              "nameSpec": "Combat Frenzy",
+              "level": "20",
+              "quality": "20",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Charge Profusion II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil"
+          },
+          "gems": [
+            {
+              "nameSpec": "War Banner",
+              "level": "19",
+              "quality": "20",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Vitality II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Clarity II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Freezing Mark",
+              "level": "20",
+              "quality": "20",
+              "corruptLevel": "0"
+            },
+            {
+              "nameSpec": "Eternal Mark",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Charged Mark",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Prolonged Duration II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Mark of Siphoning II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Efficiency II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Mana Remnants",
+              "level": "20",
+              "quality": "20",
+              "corruptLevel": "1"
+            },
+            {
+              "nameSpec": "Remnant Potency III",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Harmonic Remnants II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Khatal's Rejuvenation",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Wind Dancer",
+              "level": "20",
+              "quality": "20",
+              "corruptLevel": "1"
+            },
+            {
+              "nameSpec": "Knockback",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Blind II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Maim",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Magnified Area II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Cooldown Recovery II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 12,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Ice Shot",
+              "level": "20",
+              "quality": "23",
+              "corruptLevel": "1"
+            },
+            {
+              "nameSpec": "Rigwald's Ferocity",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Rakiata's Flow",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Garukhan's Resolve",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Execute III",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Rageforged II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 13,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil"
+          },
+          "gems": [
+            {
+              "nameSpec": "Berserk",
+              "level": "20",
+              "quality": "20",
+              "corruptLevel": "1"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 14,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil"
+          },
+          "gems": [
+            {
+              "nameSpec": "Trinity",
+              "level": "20",
+              "quality": "20",
+              "corruptLevel": "1"
+            },
+            {
+              "nameSpec": "Cold Mastery",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Atziri's Communion",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 15,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil"
+          },
+          "gems": [
+            {
+              "nameSpec": "Charge Regulation",
+              "level": "20",
+              "quality": "20",
+              "corruptLevel": "1"
+            },
+            {
+              "nameSpec": "Direstrike II",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Uhtred's Omen",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 16,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "1"
+          },
+          "gems": [
+            {
+              "nameSpec": "Elemental Conflux",
+              "level": "20",
+              "quality": "23",
+              "corruptLevel": "1"
+            },
+            {
+              "nameSpec": "Cold Mastery",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Dialla's Desire",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            },
+            {
+              "nameSpec": "Uhtred's Augury",
+              "level": "1",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "true"
+            }
+          ]
+        },
+        {
+          "index": 17,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil",
+            "slot": "Weapon 1",
+            "source": "Item:14:Adonia's Ego, Siphoning Wand"
+          },
+          "gems": [
+            {
+              "nameSpec": "Power Siphon",
+              "level": "18",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "nil"
+            }
+          ]
+        },
+        {
+          "index": 18,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil",
+            "slot": "Weapon 1",
+            "source": "Item:14:Adonia's Ego, Siphoning Wand"
+          },
+          "gems": [
+            {
+              "nameSpec": "Pinnacle of Power",
+              "level": "20",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "nil"
+            }
+          ]
+        },
+        {
+          "index": 19,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil",
+            "slot": "Weapon 2",
+            "source": "Item:17:Sylvan's Effigy, Stoic Sceptre"
+          },
+          "gems": [
+            {
+              "nameSpec": "Discipline",
+              "level": "19",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "nil"
+            }
+          ]
+        },
+        {
+          "index": 20,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil",
+            "slot": "Weapon 2",
+            "source": "Item:17:Sylvan's Effigy, Stoic Sceptre"
+          },
+          "gems": [
+            {
+              "nameSpec": "Azmerian Wolf",
+              "level": "19",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "nil"
+            }
+          ]
+        },
+        {
+          "index": 21,
+          "attributes": {
+            "enabled": "true",
+            "mainActiveSkill": "nil",
+            "slot": "Amulet",
+            "source": "Item:16:Pain Locket, Absent Amulet"
+          },
+          "gems": [
+            {
+              "nameSpec": "Eternal Rage",
+              "level": "18",
+              "quality": "0",
+              "corruptLevel": "nil"
+            }
+          ],
+          "distinctGemEnableFlags": [
+            {
+              "enabled": "true",
+              "weaponSet1": "true",
+              "weaponSet2": "nil"
+            }
+          ]
+        }
+      ],
+      "itemSlots": [
+        {
+          "attributes": {
+            "itemId": "14",
+            "itemPbURL": "",
+            "name": "Weapon 1"
+          },
+          "name": "Adonia's Ego",
+          "uniqueId": "350df0f3bfca643888ca59c0cc2a58d14fefe0bcf010cfbae465d147c81fc6f5",
+          "rawItemTextSha256": "c91411c9b25e537957388c9f59735c0bc5a5bb08f7ea41bbf78cb3d6ac0f4a85"
+        },
+        {
+          "attributes": {
+            "itemId": "24",
+            "itemPbURL": "",
+            "name": "Weapon 1 Swap"
+          },
+          "name": "Vengeance Rain",
+          "uniqueId": "b49c3785fee468c7489e9ac0179b143960c069ecc02d0268e2b5e05766e1e9dd",
+          "rawItemTextSha256": "e79cc82c97367457626f14fdad5457c71d7cc64e61d4a5684a420e09dda47aa4"
+        },
+        {
+          "attributes": {
+            "itemId": "17",
+            "itemPbURL": "",
+            "name": "Weapon 2"
+          },
+          "name": "Sylvan's Effigy",
+          "uniqueId": "69708367b3e88fde94e1c1f83c73b9e5e1e09b9bf701a5bc611482e64900c544",
+          "rawItemTextSha256": "d5a3fb5c1d5ceb084747283e3ba70beda26eccc6ee99d7b8a934249dbcbacb4d"
+        },
+        {
+          "attributes": {
+            "itemId": "13",
+            "itemPbURL": "",
+            "name": "Weapon 2 Swap"
+          },
+          "name": "Dread Spear",
+          "uniqueId": "876db3013a8fa34585754925c85506e9d37d43d4180e36c671ce9448bd19997f",
+          "rawItemTextSha256": "d2a2c0bf2c98ede402f41f880ff7d8515d5159272e1ccea90660b58223383009"
+        },
+        {
+          "attributes": {
+            "itemId": "25",
+            "itemPbURL": "",
+            "name": "Helmet"
+          },
+          "name": "Armageddon Peak",
+          "uniqueId": "48d6e8a2ac2b846d539248d3f6a67a80a3756add8b85a356c4e2643f97e1a9ef",
+          "rawItemTextSha256": "61b031c6355ee3d68527cb831ce7d9c0f09bb4272d8cd9d98503703eacac3878"
+        },
+        {
+          "attributes": {
+            "itemId": "22",
+            "itemPbURL": "",
+            "name": "Body Armour"
+          },
+          "name": "Morior Invictus",
+          "uniqueId": "4a134f07abf6b615088d0ee3a501acf8668e34ff002d5dd4ab00b30d0bcfb0b8",
+          "rawItemTextSha256": "f7e9791e8740e1a0316773a6759472bd11dbfbe7af8f2b2d1bfb915714377024"
+        },
+        {
+          "attributes": {
+            "itemId": "18",
+            "itemPbURL": "",
+            "name": "Gloves"
+          },
+          "name": "Pandemonium Fingers",
+          "uniqueId": "cdc811ac053482bdd3eb7ac8cd8c88b613a0d71d02a31a697c787ab3531fea98",
+          "rawItemTextSha256": "0f3442aad0954b21b97af76b94832a8c10d91dd2a165c3a9423726bcf2fa6dfb"
+        },
+        {
+          "attributes": {
+            "itemId": "29",
+            "itemPbURL": "",
+            "name": "Boots"
+          },
+          "name": "Viper Slippers",
+          "uniqueId": "63840e08adb8ac171a1f4d0dddf7407987041bd74a679b7b94173d7521f2b333",
+          "rawItemTextSha256": "724802822312c49fac0abf732d4a1a2a6d1dbb968439c1276f7d9737da7bc886"
+        },
+        {
+          "attributes": {
+            "itemId": "16",
+            "itemPbURL": "",
+            "name": "Amulet"
+          },
+          "name": "Pain Locket",
+          "uniqueId": "778e7a6a194d2c00f1ca0bd1af0ca2eb557a0abc0a6d50908b1922564ba134c5",
+          "rawItemTextSha256": "c6ac2b395f396adfaa41ee064360a55cb0346b5ccb86d75266af051192340745"
+        },
+        {
+          "attributes": {
+            "itemId": "15",
+            "itemPbURL": "",
+            "name": "Ring 1"
+          },
+          "name": "Ghoul Eye",
+          "uniqueId": "6487bc7781f7642716db92f5a7ea0dbe0180996f1fb0bad7e7e5eae9246240db",
+          "rawItemTextSha256": "0861edac5c2f33d91c23d09a18288c464696d577488e9c32457d671d4fd4e4a3"
+        },
+        {
+          "attributes": {
+            "itemId": "28",
+            "itemPbURL": "",
+            "name": "Ring 2"
+          },
+          "name": "Kalandra's Touch",
+          "uniqueId": "1a9264c5da05ca11e745032de62f11f858c541cd7903c3978e81eb1d7ea35263",
+          "rawItemTextSha256": "c91384f953038f127123e738f047da8454b83b1dca71b36efebdd2a8f0bf81a0"
+        },
+        {
+          "attributes": {
+            "itemId": "27",
+            "itemPbURL": "",
+            "name": "Belt"
+          },
+          "name": "Mageblood",
+          "uniqueId": "888268f69afc4d72bf00cd5ee3aba4e4e9735f604a321667a88c69fbe313b7ac",
+          "rawItemTextSha256": "6b72bccc297358ce55b1487d99c6f19b99d9b11ab50cd4dd39b5dd93ef52be1b"
+        },
+        {
+          "attributes": {
+            "active": "true",
+            "itemId": "19",
+            "itemPbURL": "",
+            "name": "Charm 1"
+          },
+          "name": "Beira's Anguish",
+          "uniqueId": "df7d6d0a3096dfb82579a8b4ea8232018424d6872bfaf48b540efd86afd63cba",
+          "rawItemTextSha256": "e342c36af0d23eae4cf145e4994791870d2e19ea27f964659d3d890d0350774f"
+        },
+        {
+          "attributes": {
+            "active": "true",
+            "itemId": "26",
+            "itemPbURL": "",
+            "name": "Charm 2"
+          },
+          "name": "Rite of Passage",
+          "uniqueId": "c76cb2eb132c05171df2c1d8564ebbeb79b18c64759f2f72ff12357647f4e15f",
+          "rawItemTextSha256": "8c23b82885b86167aae1ff18c98b4fe6367005cfdd877716e61b76c73236b27a"
+        },
+        {
+          "attributes": {
+            "active": "true",
+            "itemId": "20",
+            "itemPbURL": "",
+            "name": "Charm 3"
+          },
+          "name": "Nascent Hope",
+          "uniqueId": "3decd0bf10c7e004e171fcaecef28c626ceea67631f0a07b5e999d8646191a33",
+          "rawItemTextSha256": "350eb698b4cb0da4a9f4ed332e900954d7531dc86bf6dcb8a6dcc307d028b66c"
+        },
+        {
+          "attributes": {
+            "active": "true",
+            "itemId": "23",
+            "itemPbURL": "",
+            "name": "Flask 1"
+          },
+          "name": "Olroth's Resolve",
+          "uniqueId": "6e4bc7334bf18fbe60acd82f5592478559ee8d70fdb95341ecab0599451cbe22",
+          "rawItemTextSha256": "9ff3716b367accbcbbffc7f86638355ca0a1147ea8c0c6d5d57fce928861d055"
+        },
+        {
+          "attributes": {
+            "active": "true",
+            "itemId": "21",
+            "itemPbURL": "",
+            "name": "Flask 2"
+          },
+          "name": "Lavianga's Spirits",
+          "uniqueId": "e5e9ca1699c7ab04bc8768bded640ed1297035099a874a28dd9d8c27b4f3651a",
+          "rawItemTextSha256": "ca392d720c44f1bb4573af40f99c2d238cc715feb547cd740ac9b3ad3f0ebb9a"
+        }
+      ],
+      "importantItemTexts": {
+        "3": "Rarity: UNIQUE\nPrism of Belief\nDiamond\nUnique ID: c5f7d6e69759073fdfd1a829035dbe9d7482d49713f0036bb94572e6b5bdf83c\nItem Level: 84\nLevelReq: 0\nLimited to: 1\nImplicits: 0\n+3 to Level of all Ice Shot Skills\nCorrupted",
+        "6": "Rarity: UNIQUE\nFrom Nothing\nDiamond\nUnique ID: 1c5e7129e1f28c4e3dbcdc70e66d43bbf5d2b0986ead5e1920d60cd0d40a7524\nItem Level: 82\nLevelReq: 0\nRadius: Small\nLimited to: 1\nImplicits: 0\nPassives in Radius of Resonance can be Allocated\nwithout being connected to your tree\nCorrupted",
+        "8": "Rarity: RARE\nCarrion Bliss\nTime-Lost Emerald\nUnique ID: 86f6adf91897e1062f016c06aec5bd656f816d827fac0f0c2096c0b713096e38\nItem Level: 80\nLevelReq: 0\nRadius: Very Large\nImplicits: 0\nNotable Passive Skills in Radius also grant 8% increased Critical Hit Chance for Attacks\nNotable Passive Skills in Radius also grant 12% increased Critical Damage Bonus for Attack Damage\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Bows\nSmall Passive Skills in Radius also grant 3% increased Damage with Bows\nUpgrades Radius to Very Large",
+        "9": "Rarity: UNIQUE\nAgainst the Darkness\nTime-Lost Diamond\nUnique ID: a7547de4fd6d9e06e7d336d1c2e024c3ca5fa803ab739c13d5b9583450282569\nItem Level: 82\nLevelReq: 0\nRadius: Small\nLimited to: 1\nImplicits: 0\nNotable Passive Skills in Radius also grant Gain 4% of Damage as Extra Fire Damage\nNotable Passive Skills in Radius also grant Gain 6% of Damage as Extra Lightning Damage\nCorrupted",
+        "11": "Rarity: RARE\nGlyph Creed\nTime-Lost Emerald\nUnique ID: 8127645be88f199137dccb7cbb4a126d3ff85eba4907a132785ba4f892438f2f\nItem Level: 80\nLevelReq: 0\nRadius: Very Large\nImplicits: 0\nNotable Passive Skills in Radius also grant 12% increased Critical Damage Bonus for Attack Damage\nNotable Passive Skills in Radius also grant 3% increased Projectile Speed\nNotable Passive Skills in Radius also grant 8% increased Critical Hit Chance for Attacks\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Bows\nUpgrades Radius to Very Large",
+        "13": "Rarity: RARE\nDread Spear\nVisceral Quiver\nUnique ID: 876db3013a8fa34585754925c85506e9d37d43d4180e36c671ce9448bd19997f\nItem Level: 84\nLevelReq: 65\nImplicits: 3\n{enchant}+76 to Accuracy Rating\n{enchant}+21 to maximum Mana\n30% increased Critical Hit Chance for Attacks\n16% increased Attack Speed\nAdds 1 to 71 Lightning damage to Attacks\n55% increased Damage with Bow Skills\n45% increased Projectile Speed\n+59% Surpassing chance to fire an additional Arrow\n39% increased Critical Damage Bonus for Attack Damage\nTwice Corrupted",
+        "14": "Rarity: UNIQUE\nAdonia's Ego\nSiphoning Wand\nUnique ID: 350df0f3bfca643888ca59c0cc2a58d14fefe0bcf010cfbae465d147c81fc6f5\nItem Level: 81\nQuality: 20\nSockets: S S\nRune: Rune of Acrobatics\nRune: Rune of Vitality\nLevelReq: 65\nImplicits: 6\n{enchant}{rune}+80 to maximum Life\n{enchant}{rune}Bonded: 15% increased amount of Life Leeched\n{enchant}{rune}Flasks gain 0.2 charges per Second\n{enchant}{rune}Bonded: Charms gain 0.25 charges per Second\nGrants Skill: Level 18 Power Siphon\nGrants Skill: Pinnacle of Power\n+115 to maximum Mana\n+3 to Level of all Spell Skills\n25% increased Cast Speed\n-10% to all Elemental Resistances per Power Charge\n-1 to Maximum Power Charges\nCorrupted",
+        "16": "Rarity: RARE\nPain Locket\nAbsent Amulet\nUnique ID: 778e7a6a194d2c00f1ca0bd1af0ca2eb557a0abc0a6d50908b1922564ba134c5\nItem Level: 79\nLevelReq: 50\nImplicits: 4\n{enchant}Allocates Thaumaturgic Generator\n-1 Prefix Modifier allowed\n-1 Suffix Modifier allowed\nGrants Skill: Level 18 Eternal Rage\n39% increased Critical Damage Bonus\n+4 to Level of all Projectile Skills\n40% increased Global Armour, Evasion and Energy Shield\n+51 to Spirit\nSanctified",
+        "17": "Rarity: UNIQUE\nSylvan's Effigy\nStoic Sceptre\nSpirit: 165\nUnique ID: 69708367b3e88fde94e1c1f83c73b9e5e1e09b9bf701a5bc611482e64900c544\nItem Level: 84\nQuality: 20\nSockets: S\nRune: Hawk Idol\nLevelReq: 62\nImplicits: 5\n{enchant}{rune}Bonded: 8% increased Attack Speed while your Companion is in your Presence\n{enchant}{rune}Companions have 12% increased Attack Speed\n{enchant}Allies in your Presence deal 29% increased Damage\nGrants Skill: Level 19 Discipline\nGrants Skill: Level 19 Azmerian Wolf\n65% increased Spirit\nAllies in your Presence Regenerate 75 Life per second\n+9 to all Attributes\nCompanions deal 100% increased damage to your Marked targets\nYou can have any number of Companions of different types\nCorrupted",
+        "18": "Rarity: RARE\nPandemonium Fingers\nVaal Gloves\nEnergy Shield: 61\nUnique ID: cdc811ac053482bdd3eb7ac8cd8c88b613a0d71d02a31a697c787ab3531fea98\nItem Level: 80\nQuality: 20\nSockets: S S\nRune: Kolr's Hunt\nRune: Idol of Sirrius\nLevelReq: 75\nImplicits: 4\n{enchant}{rune}8% increased Attack Speed\n{enchant}{rune}Bonded: 20% increased Projectile Damage\n{enchant}{rune}Bonded: 20% reduced Slowing Potency of Debuffs on You\n{enchant}{rune}Can roll Marksman modifiers\n15% increased Attack Speed\nAdds 17 to 29 Physical Damage to Attacks\nAdds 2 to 59 Lightning damage to Attacks\n40% increased Projectile Speed\n+2 to Level of all Projectile Skills\n29% increased Critical Damage Bonus",
+        "21": "Rarity: UNIQUE\nLavianga's Spirits\nGargantuan Mana Flask\nUnique ID: e5e9ca1699c7ab04bc8768bded640ed1297035099a874a28dd9d8c27b4f3651a\nItem Level: 82\nQuality: 20\nLevelReq: 49\nImplicits: 0\nThis Flask cannot be Used but applies its Effect constantly\n70% reduced Amount Recovered",
+        "22": "Rarity: UNIQUE\nMorior Invictus\nGrand Regalia\nArmour: 1168\nEvasion: 1074\nEnergy Shield: 330\nUnique ID: 4a134f07abf6b615088d0ee3a501acf8668e34ff002d5dd4ab00b30d0bcfb0b8\nItem Level: 84\nQuality: 20\nSockets: S S S S S\nRune: Fox Idol\nRune: Craiceann's Rune of Recovery\nRune: Rabbit Idol\nRune: Idol of Eramir\nRune: Rune of Foundations\nLevelReq: 65\nImplicits: 14\n{enchant}{rune}+30 to Armour\n{enchant}{rune}+30 to Evasion Rating\n{enchant}{rune}+10 to maximum Energy Shield\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}12% increased Rarity of Items found\n{enchant}{rune}Bonded: +5% to Quality of all Skills\n{enchant}{rune}30% increased Energy Shield Recharge Rate\n{enchant}{rune}Bonded: Gain additional Ailment Threshold equal to 50% of maximum Energy Shield\n{enchant}{rune}Skills have 10% chance to not remove Charges but still count as consuming them\n{enchant}{rune}Bonded: 15% chance for Charms you use to not consume Charges\n{enchant}{rune}Bonded: 10% increased Quantity of Gold Dropped by Slain Enemies\n{enchant}{rune}Idols socketed in this item gain the benefits of their Bonded modifiers\n{enchant}{rune}Bonded: Gain additional Stun Threshold equal to 50% of maximum Energy Shield\n359% increased Armour, Evasion and Energy Shield\n+12% to Chaos Resistance per Socket filled\n12% increased Global Armour, Evasion and Energy Shield per Socket filled\n+14 to Spirit per Socket filled\nCorrupted",
+        "24": "Rarity: RARE\nVengeance Rain\nWarmonger Bow\nUnique ID: b49c3785fee468c7489e9ac0179b143960c069ecc02d0268e2b5e05766e1e9dd\nItem Level: 82\nQuality: 26\nSockets: S S S\nRune: Farrul's Rune of the Hunt\nRune: Saqawal's Rune of the Sky\nRune: Serle's Triumph\nLevelReq: 77\nImplicits: 5\n{enchant}{rune}+1 Suffix Modifier allowed\n{enchant}{rune}Bonded: +1 to Level of all Attack Skills\n{enchant}{rune}50% increased Attack Damage against Rare or Unique Enemies\n{enchant}{rune}Bonded: 8% chance to gain an additional random Charge when you gain a Charge\n{enchant}{rune}Gain 5% of Damage as Extra Damage of all Elements\n+4.99% to Critical Hit Chance\n173% increased Physical Damage\nAdds 10 to 234 Lightning Damage\n+25% to Critical Damage Bonus\n+4 to Level of all Projectile Skills\n+196% Surpassing chance to fire an additional Arrow\nAdds 30 to 65 Physical Damage\nCorrupted",
+        "25": "Rarity: RARE\nArmageddon Peak\nAncestral Tiara\nEnergy Shield: 517\nUnique ID: 48d6e8a2ac2b846d539248d3f6a67a80a3756add8b85a356c4e2643f97e1a9ef\nItem Level: 82\nQuality: 22\nSockets: S S S\nRune: Idol of Eeshta\nRune: Raven-Touched Shard\nRune: Legacy of Greymake\nLevelReq: 80\nImplicits: 6\n{enchant}{rune}+50 to all Attributes\n{enchant}{rune}15% increased Cost Efficiency\n{enchant}{rune}Bonded: +1 Maximum Life per Level\n{enchant}{rune}Bonded: Meta Skills have 15% increased Reservation Efficiency\n{enchant}{rune}Raven-Touched\n{enchant}Allocates Zarokh's Gift\n+72 to maximum Energy Shield\n98% increased Energy Shield\n36% increased Energy Shield\n+35 to maximum Life\n+31 to Intelligence\n+44% to Lightning Resistance\n+26% to Chaos Resistance\nCorrupted",
+        "27": "Rarity: UNIQUE\nMageblood\nUtility Belt\nCharm Slots: 3\nUnique ID: 888268f69afc4d72bf00cd5ee3aba4e4e9735f604a321667a88c69fbe313b7ac\nItem Level: 81\nLevelReq: 55\nImplicits: 2\nHas 3 Charm Slots\n20% of Flask Recovery applied Instantly\nLegacy of Silver\nLegacy of Silver\nLegacy of Jade\nLegacy of Quicksilver\nAll Mage's Legacies have 50% increased effect per duplicate Mage's Legacy you have\nCorrupted",
+        "28": "Rarity: UNIQUE\nKalandra's Touch\nRing\nUnique ID: 1a9264c5da05ca11e745032de62f11f858c541cd7903c3978e81eb1d7ea35263\nItem Level: 80\nLevelReq: 0\nImplicits: 0\nReflects opposite Ring",
+        "29": "Rarity: RARE\nViper Slippers\nDaggerfoot Shoes\nEvasion: 528\nEnergy Shield: 168\nUnique ID: 63840e08adb8ac171a1f4d0dddf7407987041bd74a679b7b94173d7521f2b333\nItem Level: 82\nQuality: 25\nSockets: S S\nRune: Farrul's Rune of the Chase\nRune: Tecrod's Gaze\nLevelReq: 80\nImplicits: 3\n{enchant}{rune}8% increased Movement Speed\n{enchant}{rune}16% increased Movement Speed when on Low Life\n{enchant}{rune}Bonded: 16% increased Cooldown Recovery Rate\n100% increased Evasion and Energy Shield\n+71 to Evasion Rating\n+24 to maximum Energy Shield\n+45% to Lightning Resistance\nGain Deflection Rating equal to 23% of Evasion Rating\n60% increased effect of Socketed Augment Items\n35% increased Movement Speed\nCorrupted"
+      },
+      "configInputs": [
+        {
+          "boolean": "true",
+          "name": "DisableEHPGainOnBlock"
+        },
+        {
+          "boolean": "true",
+          "name": "bannerPlanted"
+        },
+        {
+          "name": "bannerValour",
+          "number": "50"
+        },
+        {
+          "boolean": "true",
+          "name": "conditionCritRecently"
+        },
+        {
+          "boolean": "true",
+          "name": "conditionEnemyBleeding"
+        },
+        {
+          "boolean": "true",
+          "name": "conditionEnemyBlinded"
+        },
+        {
+          "boolean": "true",
+          "name": "conditionEnemyChilled"
+        },
+        {
+          "boolean": "true",
+          "name": "conditionEnemyDazed"
+        },
+        {
+          "boolean": "true",
+          "name": "conditionEnemyIgnited"
+        },
+        {
+          "boolean": "true",
+          "name": "conditionMoving"
+        },
+        {
+          "name": "multiplierNearbyEnemies",
+          "number": "1"
+        },
+        {
+          "name": "multiplierNearbyRareOrUniqueEnemies",
+          "number": "1"
+        },
+        {
+          "name": "multiplierRage",
+          "number": "30"
+        },
+        {
+          "name": "questAct 2Valley of the TitansMedallion",
+          "string": "30% increased Charm Effect Duration  +1 Charm Slot"
+        },
+        {
+          "name": "questAct 3Venom CryptsVenom Draught",
+          "string": "25% increased Stun Threshold"
+        },
+        {
+          "name": "questAct 4Abandoned PrisonGoddess of Justice",
+          "string": "30% increased Life Recovery from Flasks"
+        },
+        {
+          "name": "questAct 4Eye of HinekoraTribal Medicine",
+          "string": "30% increased Global Armour, Evasion and Energy Shield"
+        },
+        {
+          "name": "questAct 4Halls Of The DeadNgamahu's Test",
+          "string": "+5% to Fire Resistance"
+        },
+        {
+          "name": "questAct 4Halls Of The DeadTasalio's Test",
+          "string": "+5% to Cold Resistance"
+        },
+        {
+          "name": "questAct 4Halls Of The DeadTawhoa's Test",
+          "string": "+5 to Dexterity"
+        },
+        {
+          "name": "questInterlude 2QimahSeven Pillars",
+          "string": "3% increased Movement Speed"
+        },
+        {
+          "boolean": "true",
+          "name": "useEnduranceCharges"
+        },
+        {
+          "boolean": "true",
+          "name": "useFrenzyCharges"
+        },
+        {
+          "boolean": "true",
+          "name": "usePowerCharges"
+        }
+      ],
+      "allocatedNamedNodes": [
+        {
+          "id": "1583",
+          "name": "Pathfinder",
+          "ascendancy": "Pathfinder",
+          "stats": []
+        },
+        {
+          "id": "5009",
+          "name": "Seeing Stars",
+          "ascendancy": null,
+          "stats": [
+            "10% chance to Daze on Hit",
+            "25% increased Daze Duration"
+          ]
+        },
+        {
+          "id": "5802",
+          "name": "Stand and Deliver",
+          "ascendancy": null,
+          "stats": [
+            "Projectiles have 40% increased Critical Damage Bonus against Enemies within 2m",
+            "Projectiles deal 25% increased Damage with Hits against Enemies within 2m"
+          ]
+        },
+        {
+          "id": "9798",
+          "name": "Skill Speed",
+          "ascendancy": "Pathfinder",
+          "stats": [
+            "4% increased Skill Speed"
+          ]
+        },
+        {
+          "id": "12183",
+          "name": "Passive Points",
+          "ascendancy": "Pathfinder",
+          "stats": [
+            "Grants 1 Passive Skill Point"
+          ]
+        },
+        {
+          "id": "12795",
+          "name": "Path of the Sorceress",
+          "ascendancy": "Pathfinder",
+          "stats": [
+            "Can Allocate Passive Skills from the Sorceress's starting point",
+            "Grants 4 Passive Skill Point"
+          ]
+        },
+        {
+          "id": "13407",
+          "name": "Heartbreaking",
+          "ascendancy": null,
+          "stats": [
+            "25% increased Critical Damage Bonus",
+            "+10 to Strength"
+          ]
+        },
+        {
+          "id": "16433",
+          "name": "Path Seeker",
+          "ascendancy": "Pathfinder",
+          "stats": []
+        },
+        {
+          "id": "17254",
+          "name": "Spell Haste",
+          "ascendancy": null,
+          "stats": [
+            "15% increased Evasion Rating",
+            "8% increased Cast Speed"
+          ]
+        },
+        {
+          "id": "17854",
+          "name": "Escape Velocity",
+          "ascendancy": null,
+          "stats": [
+            "3% increased Movement Speed",
+            "30% increased Evasion Rating"
+          ]
+        },
+        {
+          "id": "20677",
+          "name": "For the Jugular",
+          "ascendancy": null,
+          "stats": [
+            "25% increased Critical Damage Bonus",
+            "+10 to Intelligence"
+          ]
+        },
+        {
+          "id": "22811",
+          "name": "The Wild Cat",
+          "ascendancy": null,
+          "stats": [
+            "Gain Deflection Rating equal to 12% of Evasion Rating",
+            "40% increased Evasion Rating while moving",
+            "+10 to Dexterity"
+          ]
+        },
+        {
+          "id": "24868",
+          "name": "Relentless Pursuit",
+          "ascendancy": "Pathfinder",
+          "stats": [
+            "Your speed is unaffected by Slows"
+          ]
+        },
+        {
+          "id": "25971",
+          "name": "Tenfold Attacks",
+          "ascendancy": null,
+          "stats": [
+            "4% increased Attack Speed",
+            "6% increased Attack Speed if you've been Hit Recently",
+            "+10 to Strength"
+          ]
+        },
+        {
+          "id": "28992",
+          "name": "Honed Instincts",
+          "ascendancy": null,
+          "stats": [
+            "8% increased Projectile Speed",
+            "8% increased Attack Speed",
+            "+10 to Dexterity"
+          ]
+        },
+        {
+          "id": "29306",
+          "name": "Chakra of Thought",
+          "ascendancy": null,
+          "stats": [
+            "8% of Damage is taken from Mana before Life",
+            "15% increased Attack Speed while not on Low Mana"
+          ]
+        },
+        {
+          "id": "30341",
+          "name": "Master Fletching",
+          "ascendancy": null,
+          "stats": [
+            "20% increased bonuses gained from Equipped Quiver"
+          ]
+        },
+        {
+          "id": "31433",
+          "name": "Catalysis",
+          "ascendancy": null,
+          "stats": [
+            "20% increased Elemental Damage with Attacks",
+            "5% of Physical Damage from Hits taken as Damage of a Random Element"
+          ]
+        },
+        {
+          "id": "33736",
+          "name": "Skill Speed",
+          "ascendancy": "Pathfinder",
+          "stats": [
+            "4% increased Skill Speed"
+          ]
+        },
+        {
+          "id": "34324",
+          "name": "Spectral Ward",
+          "ascendancy": null,
+          "stats": [
+            "+1 to Maximum Energy Shield per 12 Item Evasion on Equipped Body Armour"
+          ]
+        },
+        {
+          "id": "34473",
+          "name": "Spaghettification",
+          "ascendancy": null,
+          "stats": [
+            "3% increased Movement Speed",
+            "29% increased Chaos Damage",
+            "+13 to all Attributes",
+            "-7% to Chaos Resistance",
+            "23% reduced Light Radius"
+          ]
+        },
+        {
+          "id": "36676",
+          "name": "Passive Points",
+          "ascendancy": "Pathfinder",
+          "stats": [
+            "Grants 1 Passive Skill Point"
+          ]
+        },
+        {
+          "id": "38537",
+          "name": "Heartstopping",
+          "ascendancy": null,
+          "stats": [
+            "+10 to Intelligence",
+            "20% increased Critical Hit Chance"
+          ]
+        },
+        {
+          "id": "39369",
+          "name": "Struck Through",
+          "ascendancy": null,
+          "stats": [
+            "Attacks have +1% to Critical Hit Chance"
+          ]
+        },
+        {
+          "id": "44299",
+          "name": "Enhanced Barrier",
+          "ascendancy": null,
+          "stats": [
+            "25% increased maximum Energy Shield",
+            "5% of Maximum Life Converted to Energy Shield"
+          ]
+        },
+        {
+          "id": "46454",
+          "name": "Traveller's Wisdom",
+          "ascendancy": "Pathfinder",
+          "stats": [
+            "Attribute Passive Skills can instead grant 5% increased Damage",
+            "Attribute Passive Skills can instead grant 5% increased Armour, Evasion and Energy Shield",
+            "Attribute Passive Skills can instead grant 5% increased Cost Efficiency"
+          ]
+        },
+        {
+          "id": "49356",
+          "name": "First Principle of the Hollow",
+          "ascendancy": null,
+          "stats": [
+            "20% increased Evasion Rating",
+            "20% increased maximum Energy Shield",
+            "+5% to Cold Resistance",
+            "+5% to Lightning Resistance"
+          ]
+        },
+        {
+          "id": "49984",
+          "name": "Spellblade",
+          "ascendancy": null,
+          "stats": [
+            "32% increased Spell Damage while wielding a Melee Weapon",
+            "+10 to Dexterity"
+          ]
+        },
+        {
+          "id": "51606",
+          "name": "Freedom of Movement",
+          "ascendancy": null,
+          "stats": [
+            "20% increased Evasion Rating",
+            "10% reduced Slowing Potency of Debuffs on You",
+            "5% reduced Movement Speed Penalty from using Skills while moving"
+          ]
+        },
+        {
+          "id": "52191",
+          "name": "Event Horizon",
+          "ascendancy": null,
+          "stats": [
+            "53% increased Chaos Damage",
+            "Lose 3% of maximum Life and Energy Shield when you use a Chaos Skill"
+          ]
+        },
+        {
+          "id": "55048",
+          "name": "Pain Attunement",
+          "ascendancy": null,
+          "stats": [
+            "30% less Critical Damage Bonus when on Full Life",
+            "30% more Critical Damage Bonus when on Low Life"
+          ]
+        },
+        {
+          "id": "56265",
+          "name": "Throatseeker",
+          "ascendancy": null,
+          "stats": [
+            "60% increased Critical Damage Bonus",
+            "20% reduced Critical Hit Chance"
+          ]
+        },
+        {
+          "id": "56453",
+          "name": "Killer Instinct",
+          "ascendancy": null,
+          "stats": [
+            "40% increased Attack Damage while on Full Life",
+            "60% increased Attack Damage while on Low Life"
+          ]
+        },
+        {
+          "id": "56776",
+          "name": "Cooked",
+          "ascendancy": null,
+          "stats": [
+            "60% increased Critical Damage Bonus",
+            "25% reduced Armour, Evasion and Energy Shield"
+          ]
+        },
+        {
+          "id": "59657",
+          "name": "First Teachings of the Keeper",
+          "ascendancy": null,
+          "stats": [
+            "+5% to Fire Resistance",
+            "+5% to Chaos Resistance",
+            "Gain Deflection Rating equal to 8% of Evasion Rating",
+            "10% faster start of Energy Shield Recharge"
+          ]
+        },
+        {
+          "id": "60138",
+          "name": "Stylebender",
+          "ascendancy": null,
+          "stats": [
+            "Hits Break 30% increased Armour on targets with Ailments",
+            "+10 to Strength",
+            "25% increased Physical Damage"
+          ]
+        },
+        {
+          "id": "60764",
+          "name": "Feathered Fletching",
+          "ascendancy": null,
+          "stats": [
+            "Increases and Reductions to Projectile Speed also apply to Damage with Bows"
+          ]
+        },
+        {
+          "id": "61601",
+          "name": "True Strike",
+          "ascendancy": null,
+          "stats": [
+            "+10 to Dexterity",
+            "20% increased Critical Hit Chance"
+          ]
+        },
+        {
+          "id": "61991",
+          "name": "Running Assault",
+          "ascendancy": "Pathfinder",
+          "stats": [
+            "Cannot be Heavy Stunned while Sprinting",
+            "30% less Movement Speed Penalty from using Skills while moving"
+          ]
+        },
+        {
+          "id": "65204",
+          "name": "Overflowing Power",
+          "ascendancy": null,
+          "stats": [
+            "+2 to Maximum Power Charges"
+          ]
+        }
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "from": "day-6",
+      "to": "week-1",
+      "treeNodes": {
+        "shared": 73,
+        "removed": 27,
+        "added": 35
+      },
+      "qualification": "raw ID set difference, not respec cost or proof of allocation legality"
+    },
+    {
+      "from": "week-1",
+      "to": "latest",
+      "treeNodes": {
+        "shared": 27,
+        "removed": 81,
+        "added": 113
+      },
+      "qualification": "raw ID set difference, not respec cost or proof of allocation legality"
+    }
+  ],
+  "staticRadiusAnalysis": {
+    "method": "x=group.x+sin(orbitAngle)*orbitRadius; y=group.y-cos(orbitAngle)*orbitRadius; group JSON list indexed with groupId-1 verified by membership; source radius * PassiveTreeJewelDistanceMultiplier1.2; euclidean distance <= radius. Same formula as PassiveTree.lua geometry, not execution of native engine.",
+    "results": [
+      {
+        "itemId": "8",
+        "socketNodeId": "60735",
+        "baseRadius": 1500,
+        "distanceMultiplier": 1.2,
+        "effectiveRadius": 1800.0,
+        "allocatedNonAscendancyNotablesInside": [
+          {
+            "id": "5802",
+            "name": "Stand and Deliver",
+            "distance": 1224.521696
+          },
+          {
+            "id": "17854",
+            "name": "Escape Velocity",
+            "distance": 796.865543
+          },
+          {
+            "id": "31433",
+            "name": "Catalysis",
+            "distance": 1023.958699
+          },
+          {
+            "id": "51606",
+            "name": "Freedom of Movement",
+            "distance": 791.268179
+          },
+          {
+            "id": "56776",
+            "name": "Cooked",
+            "distance": 1374.743354
+          }
+        ]
+      },
+      {
+        "itemId": "11",
+        "socketNodeId": "61834",
+        "baseRadius": 1500,
+        "distanceMultiplier": 1.2,
+        "effectiveRadius": 1800.0,
+        "allocatedNonAscendancyNotablesInside": [
+          {
+            "id": "5009",
+            "name": "Seeing Stars",
+            "distance": 924.802808
+          },
+          {
+            "id": "17254",
+            "name": "Spell Haste",
+            "distance": 903.112099
+          },
+          {
+            "id": "20677",
+            "name": "For the Jugular",
+            "distance": 1793.636413
+          },
+          {
+            "id": "25971",
+            "name": "Tenfold Attacks",
+            "distance": 924.831786
+          },
+          {
+            "id": "49984",
+            "name": "Spellblade",
+            "distance": 662.0
+          },
+          {
+            "id": "52191",
+            "name": "Event Horizon",
+            "distance": 1765.890601
+          },
+          {
+            "id": "56453",
+            "name": "Killer Instinct",
+            "distance": 662.0
+          },
+          {
+            "id": "60138",
+            "name": "Stylebender",
+            "distance": 662.0
+          },
+          {
+            "id": "61601",
+            "name": "True Strike",
+            "distance": 1537.041747
+          }
+        ]
+      },
+      {
+        "itemId": "9",
+        "socketNodeId": "32763",
+        "baseRadius": 1000,
+        "distanceMultiplier": 1.2,
+        "effectiveRadius": 1200.0,
+        "allocatedNonAscendancyNotablesInside": [
+          {
+            "id": "13407",
+            "name": "Heartbreaking",
+            "distance": 881.948473
+          },
+          {
+            "id": "38537",
+            "name": "Heartstopping",
+            "distance": 567.427462
+          },
+          {
+            "id": "39369",
+            "name": "Struck Through",
+            "distance": 774.258598
+          }
+        ]
+      }
+    ],
+    "qualification": "geometric coverage in pinned tree only, not numerical contribution, support for every modifier, jewel activation legality or optimality"
+  },
+  "rageBalanceIllustration": {
+    "sourceSupport": "SupportRageforgedPlayerTwo",
+    "costPerUse": 10,
+    "skipProbabilityFromSupport": 0.3,
+    "cachedAttacksPerSecond": 3.1428,
+    "cachedRageRegenerationPerSecond": 4.5,
+    "expectedSpendPerSecondIgnoringOtherModifiers": 21.999599999999997,
+    "assumptions": [
+      "all these uses qualify for Rageforged",
+      "only stated support skip is counted",
+      "no additional generation or consumption reduction",
+      "continuous attacking at cached rate"
+    ],
+    "qualification": "illustrative budget check, not native DPS/sustain simulation or proof that the character cannot sustain"
+  }
+}
