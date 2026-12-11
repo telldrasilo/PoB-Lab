@@ -19,8 +19,16 @@ Package 1 is an independently reviewed internal candidate on product revision
 all four VM CI jobs. The Windows qualification replayed 30 public records
 and refused seven perturbed exports. See the [canonical record](docs/POE2_BUILD_EXPERIMENTS.md#evidence-on-2026-12-11)
 for the exact receipts, hosted failures and release boundary. Activation,
-GUI and LIVE of the new tools remain outstanding. Packages 2 and 3 are
-separate follow-ups.
+GUI and LIVE of the new tools remain outstanding.
+
+The follow-up implementation briefs are now in the repository:
+[Package 2 — action sequences](docs/POE2_BUILD_PACKAGE_2.md) and
+[Package 3 — combinations and progression](docs/POE2_BUILD_PACKAGE_3.md).
+They are prepared tasks, not implemented capabilities. For continuation in
+this workstream, Codex should read the applicable brief and its prerequisites
+directly; no additional handoff file from chat is required. The
+[package map](docs/POE2_BUILD_EXPERIMENTS.md#follow-up-development-packages)
+keeps their order and dependencies beside Package 1.
 
 ## Next actions
 
