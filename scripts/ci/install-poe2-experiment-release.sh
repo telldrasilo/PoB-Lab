@@ -5,10 +5,8 @@
 set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 umask 022
-[[ ( $# == 5 || ( $# == 6 && $6 == --restore-entry ) ) && $EUID == 0 && ${SUDO_USER:-} == pobadmin ]] || exit 64
+[[ $# == 5 && $EUID == 0 && ${SUDO_USER:-} == pobadmin ]] || exit 64
 archive=$1 revision=$2 archive_sha=$3 runtime_digest=$4 old_entry_sha=$5
-operation=install
-if [[ $# == 6 ]]; then operation=restore; fi
 [[ $revision =~ ^[a-f0-9]{40}$ && $archive_sha =~ ^[a-f0-9]{64}$ &&
    $runtime_digest =~ ^[a-f0-9]{64}$ && $old_entry_sha =~ ^[a-f0-9]{64}$ ]] || exit 65
 root=/opt/pob-lab-poe2
@@ -147,22 +145,17 @@ bash -n "$new_entry"
 new_entry_sha=$(sha "$new_entry")
 observed_entry=$(sha "$entry")
 [[ $observed_entry == "$old_entry_sha" || $observed_entry == "$new_entry_sha" ]] || fail PREVIOUS_BINDING
-backup=$(dirname -- "$entry")/ssh-build-lab-entry.before-experiment
+backup=$etc/ssh-build-lab-entry.before-experiment
+journal=$etc/experiment-entry-rollback.json
+printf '{"oldEntrySha256":"%s","newEntrySha256":"%s","legacyManifestSha256":"%s"}\n' \
+  "$old_entry_sha" "$new_entry_sha" "$legacy_digest" > "$scratch/rollback.json"
+if [[ -e $journal || -L $journal ]]; then
+  matching_file "$journal" && cmp -s -- "$journal" "$scratch/rollback.json" || fail ROLLBACK_RECORD
+elif [[ $observed_entry == "$new_entry_sha" ]]; then
+  fail ROLLBACK_RECORD
+fi
 if [[ $observed_entry == "$new_entry_sha" ]]; then
   matching_file "$backup" && [[ $(sha "$backup") == "$old_entry_sha" ]] || fail BACKUP
-fi
-if [[ $operation == restore ]]; then
-  if [[ $observed_entry == "$new_entry_sha" ]]; then
-    [[ ! -e $state/experiment/state/active && ! -L $state/experiment/state/active ]] || fail ACTIVE_SCOPE
-    legacy=$(/usr/sbin/runuser -u "$account" -- /usr/bin/env -i SSH_ORIGINAL_COMMAND=probe-build-lab-v1 "$backup")
-    [[ $legacy == POB2_BUILD_LAB_CONFIG_V1\ * && $(sha "$entry") == "$new_entry_sha" ]] || fail PROBE
-    replacement=$(mktemp "$(dirname -- "$entry")/.experiment-entry.XXXXXXXX")
-    install -m 0755 -- "$backup" "$replacement"
-    mv -T -- "$replacement" "$entry"
-  fi
-  [[ $(sha "$entry") == "$old_entry_sha" && $(sha "$old_manifest") == "$legacy_digest" ]] || fail READBACK
-  printf '%s\n' 'POE2_EXPERIMENT_GUEST_ENTRY_RESTORED'
-  exit 0
 fi
 for dest in "$release" "$controller"; do
   if [[ ! -e $dest && ! -L $dest ]]; then
@@ -201,6 +194,13 @@ experiment=$(/usr/sbin/runuser -u "$account" -- /usr/bin/env -i SSH_ORIGINAL_COM
 if [[ $observed_entry != "$new_entry_sha" ]]; then
   if [[ ! -e $backup && ! -L $backup ]]; then cp -a -- "$entry" "$backup"; fi
   matching_file "$backup" && [[ $(sha "$backup") == "$old_entry_sha" ]] || fail BACKUP
+  if [[ ! -e $journal && ! -L $journal ]]; then
+    staged_journal=$(mktemp "$etc/.experiment-rollback.XXXXXXXX")
+    install -m 0644 -- "$scratch/rollback.json" "$staged_journal"
+    ln -T -- "$staged_journal" "$journal"
+    unlink -- "$staged_journal"
+  fi
+  matching_file "$journal" && cmp -s -- "$journal" "$scratch/rollback.json" || fail ROLLBACK_RECORD
   replacement=$(mktemp "$(dirname -- "$entry")/.experiment-entry.XXXXXXXX")
   install -m 0755 -- "$new_entry" "$replacement"
   mv -T -- "$replacement" "$entry"
