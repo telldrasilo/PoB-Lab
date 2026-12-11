@@ -260,9 +260,19 @@ matched the reviewed host revision and the protected outcome was
   direct Arc (`8198b1ef2369a4bb6502be2f7c457f2b11bcacbfe8ab2d9413a300a89fe77378`)
   after reimport and named the missing Orb of Storms / Lightning Conduit.
   The existing Shock lookup returned seven mechanics.
-- **Package 1 connector LIVE pending.** The chat still advertised its old
-  search schema and omitted `pob_experiment_poe2_build`. The owner was asked
-  to refresh the existing app catalog. The authenticated gateway result
-  covers the installed Windows and guest calculation path.
+- **Technique search connector LIVE PASS.** After the owner refreshed
+  PoB-Lab, `Blood Magic Atalui` returned `PARTIAL_TECHNIQUE_CATALOG`,
+  leading card `techniques/local-and-global-costs.md` and the 16-card
+  encyclopedia coverage through the connected app.
+- **Oracle25 export connector reimport PASS.** A repeated experiment on
+  the installed gateway confirmed +1 LightningResist in both scenarios
+  and returned the same independently verified artifact. The connected
+  PoB-Lab app then imported that native share code, reported the exact
+  artifact SHA-256 above and recalculated LightningResist from -49 on
+  the source to -48 on the candidate.
+- **Full Package 1 connector LIVE pending.** This chat's connector tool
+  list still omits `pob_experiment_poe2_build`. Its experiment calculation
+  was verified on the installed authenticated gateway. Direct execution
+  of that command through the connected app remains pending.
 
 The pinned PoB profile's game-patch compatibility remains unverified.
