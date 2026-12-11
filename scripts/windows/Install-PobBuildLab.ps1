@@ -7,20 +7,26 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$Revision,
     [ValidatePattern('^[A-Za-z0-9_-]{1,1024}$')][string]$GuestReceiptToken,
     [Parameter(ParameterSetName='BuildLab')][string]$BuildLabCandidate,
-    [Parameter(ParameterSetName='Archive')][string]$ArchiveCandidate
+    [Parameter(ParameterSetName='Archive')][string]$ArchiveCandidate,
+    [Parameter(ParameterSetName='Tunnel')][string]$TunnelCandidate
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $repo='D:\PoB-Lab-Git'
 $archive=$PSBoundParameters.ContainsKey('ArchiveCandidate')
+$tunnel=$PSBoundParameters.ContainsKey('TunnelCandidate')
+$requireArchive=$archive -or $tunnel
 $externalBuildLab=$PSBoundParameters.ContainsKey('BuildLabCandidate')
 $buildLabRevision='0d6df92261c0876f3b7a3b642a870d8437c33c65'
-if($archive -and $Revision -cne 'f7003efc5bd1453b01197ab20ca465633ccbdfa8'){throw 'ARCHIVE_HOST_REVISION_REVIEW'}
+$archiveRevision='f7003efc5bd1453b01197ab20ca465633ccbdfa8'
+if($archive -and $Revision -cne $archiveRevision){throw 'ARCHIVE_HOST_REVISION_REVIEW'}
+if($tunnel -and $Revision -cne '8345a0b10c18eb57e0c59ce191e235c09ae23473'){throw 'POE2_TUNNEL_REVISION_REVIEW'}
 if($externalBuildLab -and $Revision -cne $buildLabRevision){throw 'BUILD_LAB_HOST_REVISION_REVIEW'}
-$previous=if($archive){$buildLabRevision}else{'68fa247f92c362bc1220e8de6ec51b3e4e41ff83'}
-$candidate=if($archive){$ArchiveCandidate}elseif($externalBuildLab){$BuildLabCandidate}else{Join-Path $PSScriptRoot '../..'}
+$previous=if($tunnel){$archiveRevision}elseif($archive){$buildLabRevision}else{'68fa247f92c362bc1220e8de6ec51b3e4e41ff83'}
+$candidate=if($tunnel){$TunnelCandidate}elseif($archive){$ArchiveCandidate}elseif($externalBuildLab){$BuildLabCandidate}else{Join-Path $PSScriptRoot '../..'}
 $source=(Resolve-Path -LiteralPath $candidate).Path
-$profile=if($archive){'POE2_ARCHIVE'}else{'POE2_BUILD_LAB'}
+$guestProfile=if($requireArchive){'POE2_ARCHIVE'}else{'POE2_BUILD_LAB'}
+$profile=if($tunnel){'POE2_TUNNEL'}else{$guestProfile}
 $state=Join-Path $env:LOCALAPPDATA 'PoB-CI-Host'
 $program=Join-Path $env:LOCALAPPDATA 'McpLaunchers\PoB-Lab-Managed'
 $controller=Join-Path $program 'ManagedPoBLauncher.ps1'
@@ -32,8 +38,8 @@ $utf8=[Text.UTF8Encoding]::new($false,$true)
 $lastUpdate=Join-Path $state 'last-update.json'
 $buildLabBinding=Join-Path $state 'poe2-build-lab.json'
 $readOnlyBinding=Join-Path $state 'poe2-readonly.json'
-$binding=if($archive){$readOnlyBinding}else{$buildLabBinding}
-$preservedBinding=if($archive){$buildLabBinding}else{$readOnlyBinding}
+$binding=if($requireArchive){$readOnlyBinding}else{$buildLabBinding}
+$preservedBinding=if($requireArchive){$buildLabBinding}else{$readOnlyBinding}
 $epoch=Join-Path $state 'ci-admission.epoch'
 $guard=Join-Path $state 'managed-no-hooks'
 . (Join-Path $PSScriptRoot 'DiagnosticsMigration.ps1')
@@ -116,7 +122,11 @@ $allowed=@(
     'scripts/ci/check-poe2-build-lab-transport.mjs','scripts/lib/tunnel-tool-catalog.ps1','scripts/test-tunnel-tool-catalog.ps1',
     'scripts/windows/Install-PobBuildLab.ps1','src/poe2-readonly-startup.mjs','src/server.mjs','tests/poe2-import-routing.test.mjs'
 )
-if($archive){
+if($tunnel){
+    $allowed=@('scripts/start-graphite-tunnel.ps1','scripts/poe2-tunnel-stdio.mjs','tests/poe2-tunnel-stdio.test.mjs')
+    Assert-Private $preservedBinding
+    CheckPrivateBinding
+}elseif($archive){
     $allowed=@(
         'research/poe2/import-adapter.mjs','research/poe2/native-declarations.mjs','research/poe2/native-declarations.test.mjs',
         'research/poe2/windows-readonly-transport.mjs','scripts/ci/check-poe2-archive-transport.mjs',
@@ -129,19 +139,21 @@ if($changed.Count -ne $allowed.Count -or @($changed | Where-Object {
  }).Count -ne 0 -or (Git $source @('ls-tree','-r',$Revision)) -match '(?m)^(120000|160000) |\t.+/(\.gitattributes|\.gitmodules)$'){
     throw 'BUILD_LAB_PACKAGE_REVIEW'
 }
-if((File-Hash $binding) -cne 'ABSENT'){throw 'BUILD_LAB_BINDING_EXISTS'}
+if(-not $tunnel -and (File-Hash $binding) -cne 'ABSENT'){throw 'BUILD_LAB_BINDING_EXISTS'}
 if($Action -eq 'Preflight'){
     [ordered]@{result=($profile+'_HOST_PREFLIGHT');installedRevision=$previous;hostRevision=$Revision} | ConvertTo-Json -Compress
     return
 }
 if(-not $GuestReceiptToken){throw 'POE2_GUEST_RECEIPT_REQUIRED'}
-$transportScript=if($archive){'scripts/ci/check-poe2-archive-transport.mjs'}else{'scripts/ci/check-poe2-build-lab-transport.mjs'}
+$transportScript=if($requireArchive){'scripts/ci/check-poe2-archive-transport.mjs'}else{'scripts/ci/check-poe2-build-lab-transport.mjs'}
 $checkTransport=Join-Path $source $transportScript
 $result=(Run $node @($checkTransport,$GuestReceiptToken) 1800) | ConvertFrom-Json
-if($result.result -cne ($profile+'_SSH_REIMPORT_PASS')){throw 'BUILD_LAB_TRANSPORT_UNVERIFIED'}
+if($result.result -cne ($guestProfile+'_SSH_REIMPORT_PASS')){throw 'BUILD_LAB_TRANSPORT_UNVERIFIED'}
+$bindingBytes=Json-Bytes $result.binding
+if($tunnel -and (File-Hash $binding) -cne (Sha $bindingBytes)){throw 'ARCHIVE_BINDING_UNVERIFIED'}
 if($Action -eq 'Check'){
     $checked=[ordered]@{result=$result.result;hostRevision=$Revision}
-    if($archive){$checked['snapshots']=$result.results}
+    if($requireArchive){$checked['snapshots']=$result.results}
     else{$checked['base']=$result.base;$checked['full']=$result.full}
     $checked | ConvertTo-Json -Depth 5 -Compress
     return
@@ -155,6 +167,7 @@ $sentinelHash='ABSENT';$updateHash='ABSENT';$updateBytes=$null
 $protected=@($controller,(Join-Path $program 'ManagedUpdate.ps1'),(Join-Path $program 'PoBWorkerJob.cs'),
     (Join-Path $repo 'workspace/secrets/pob-ci-host.json'),(Join-Path $repo 'workspace/secrets/mcp-authorization.txt'),
     (Join-Path $state 'vm-ci.json'),$preservedBinding,(Join-Path $state 'managed-lifecycle.enabled'))
+if($tunnel){$protected+=$binding}
 $baseline=@{}
 function LockLifecycle{
     try{$script:lifecycleHeld=$lifecycleMutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$script:lifecycleHeld=$true}
@@ -229,7 +242,7 @@ try{
     }
     $attempt=[Guid]::NewGuid().ToString('N')
     $started=[DateTime]::UtcNow.ToString('o')
-    $journalPrefix=if($archive){'archive-install-'}else{'build-lab-install-'}
+    $journalPrefix=if($tunnel){'tunnel-install-'}elseif($archive){'archive-install-'}else{'build-lab-install-'}
     $journal=Join-Path $state ($journalPrefix+$attempt)
     New-Item -ItemType Directory -Path $journal | Out-Null
     Assert-Private $journal $true
@@ -242,19 +255,19 @@ try{
     $restore=$true
     Write-Bytes $lastUpdate $sentinel $updateHash
     SwitchHead $Revision
-    $bytes=Json-Bytes $result.binding
-    $bindingHash=Sha $bytes
-    Write-Bytes $binding $bytes
+    $bindingHash=Sha $bindingBytes
+    if(-not $tunnel){Write-Bytes $binding $bindingBytes}
     CheckPrivateBinding
+    if((File-Hash $binding) -cne $bindingHash){throw 'BUILD_LAB_BINDING_CHANGED'}
     AssertProtected
-    Write-Bytes (Join-Path $journal 'binding.json') $bytes
+    if(-not $tunnel){Write-Bytes (Join-Path $journal 'binding.json') $bindingBytes}
     RestoreUpdate
     UnlockLifecycle
     $stopped=$false
     $ready=Controller 'Start'
     if($ready -cne 'TRANSPORT_STARTED'){throw 'BUILD_LAB_RESTART_UNVERIFIED'}
-    AssertActivatedCatalog -RequireArchive:$archive
-    if((Run $node @($checkTransport,$GuestReceiptToken,'--probe-only') 160) -cne ($profile+'_SSH_PROBE_PASS')){
+    AssertActivatedCatalog -RequireArchive:$requireArchive
+    if((Run $node @($checkTransport,$GuestReceiptToken,'--probe-only') 160) -cne ($guestProfile+'_SSH_PROBE_PASS')){
         throw 'BUILD_LAB_TRANSPORT_UNVERIFIED'
     }
     AssertHead $repo $Revision
@@ -278,7 +291,7 @@ try{
             if($current -cnotin @($Revision,$previous)){throw 'BUILD_LAB_SOURCE_CHANGED'}
             AssertHead $repo $current
             $actualBinding=File-Hash $binding
-            if($actualBinding -cne 'ABSENT'){
+            if(-not $tunnel -and $actualBinding -cne 'ABSENT'){
                 if($actualBinding -cne $bindingHash){throw 'BUILD_LAB_BINDING_CHANGED'}
                 [IO.File]::Delete($binding)
             }
@@ -288,7 +301,7 @@ try{
             $stopped=$false
             $oldReady=Controller 'Start'
             if($oldReady -cne 'TRANSPORT_STARTED'){throw 'BUILD_LAB_PREVIOUS_RESTART_UNVERIFIED'}
-            if($archive){AssertActivatedCatalog}
+            if($requireArchive){AssertActivatedCatalog -RequireArchive:$tunnel}
             Write-Bytes (Join-Path $journal 'outcome.json') (Json-Bytes @{state='ROLLED_BACK_RUNNING';revision=$previous})
             $restore=$false
         }catch{
