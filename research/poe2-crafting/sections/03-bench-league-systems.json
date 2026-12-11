@@ -1,0 +1,1812 @@
+{
+  "section_id": "03-bench-league-systems",
+  "title": "Верстаки, специальные валюты и лиговые системы",
+  "checked_at": "2026-12-11",
+  "sources": [
+    {
+      "id": "systems.patch-1-0",
+      "title": "GGG: Content Update 1.0.0",
+      "url": "https://pathofexile2.com/community/post/683",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Полный официальный текст проверен. Здесь только короткие уточнения имени верстака, fracture, закреплённой замены Conquerors и упоминания Genesis; бюджет страницы общий для всех разделов."
+    },
+    {
+      "id": "systems.patch-0-5",
+      "title": "GGG: Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Исторические правила 0.5: Runeforging, переход Fate of the Vaal в core, отключение Recombinator. Не доказательство доступности всех старых наград в 1.0."
+    },
+    {
+      "id": "systems.bench-recipes",
+      "title": "Forge recipes / Reforging Bench",
+      "url": "https://poe2db.tw/us/Reforging_Bench",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Таблица содержит также рецепты других устройств. Место операции проверяется отдельно; название страницы отстаёт от переименования в 1.0."
+    },
+    {
+      "id": "systems.utzaal",
+      "title": "Treasures of Utzaal: quest data",
+      "url": "https://poe2db.tw/us/Treasures_of_Utzaal",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    },
+    {
+      "id": "systems.pearlescent",
+      "title": "Pearlescent Amulet: recipe",
+      "url": "https://poe2db.tw/us/Pearlescent_Amulet",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    },
+    {
+      "id": "systems.diamond",
+      "title": "Diamond: recipe",
+      "url": "https://poe2db.tw/us/Diamond",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    },
+    {
+      "id": "systems.genesis",
+      "title": "The Genesis Tree: rewards and passives",
+      "url": "https://poe2db.tw/us/The_Genesis_Tree",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используется краткая карта наград и принцип выбора узлов; дерево из 178 узлов и таблицы модификаторов не воспроизводятся."
+    },
+    {
+      "id": "systems.wombgifts",
+      "title": "PoE 2 Wombgifts",
+      "url": "https://poe2db.tw/us/Wombgifts",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    },
+    {
+      "id": "systems.ancient-wombgift-poe1",
+      "title": "Ancient Wombgift — PoE 1",
+      "url": "https://poedb.tw/us/Ancient_Wombgift",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Намеренно источник первой игры: только для разграничения двух Genesis-систем, не для рецепта PoE 2."
+    },
+    {
+      "id": "systems.grasping",
+      "title": "Grasping Mail: recipe and base properties",
+      "url": "https://poe2db.tw/us/Grasping_Mail",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    },
+    {
+      "id": "systems.aldur",
+      "title": "Runes of Aldur: Remnant descriptions",
+      "url": "https://poe2db.tw/us/Runes_of_Aldur",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Для этого раздела: только Remnant encounter и границы рецептов; не таблица рун или Alloys."
+    },
+    {
+      "id": "systems.runeshapes",
+      "title": "Runeshape Combinations",
+      "url": "https://poe2db.tw/us/Runeshape_Combinations",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Каталог результатов и требований уровня. Неозаглавленные числа рядом с предметами не интерпретируются как цена или вероятность."
+    },
+    {
+      "id": "systems.runeforging",
+      "title": "Verisium Runeforging: recipe data",
+      "url": "https://poe2db.tw/us/Runeforging",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используются строки рецептов; историческое объяснение сверяется с официальным 0.5. Полный каталог баз не копируется."
+    },
+    {
+      "id": "systems.rusted-cuirass",
+      "title": "Runeforged Rusted Cuirass",
+      "url": "https://poe2db.tw/us/Runeforged_Rusted_Cuirass",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    },
+    {
+      "id": "systems.recombinator",
+      "title": "Recombinator record",
+      "url": "https://poe2db.tw/us/Recombinator",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Историческое описание и запись объекта; не подтверждение восстановления системы после 0.5."
+    },
+    {
+      "id": "systems.fractured",
+      "title": "Fractured Modifiers",
+      "url": "https://poe2db.tw/us/Fractured_Modifiers",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Общий принцип закрепления. Старое условие ≥4 modifiers уточнено официальным 1.0 до ≥4 fracturable modifiers."
+    },
+    {
+      "id": "systems.mirrored",
+      "title": "Mirrored Items",
+      "url": "https://poe2db.tw/us/Mirrored_Items",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    },
+    {
+      "id": "systems.currency-tab-lock",
+      "title": "Hinekora tooltip in Currency Tab",
+      "url": "https://poe2db.tw/us/Currency_Tab",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используется только tooltip Hinekora’s Lock: просмотр следующей валютной операции и потеря предсказания после изменения."
+    },
+    {
+      "id": "systems.lock",
+      "title": "Hinekora’s Lock: item identity",
+      "url": "https://poe2db.tw/us/Hinekoras_Lock",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальная страница подтверждает предмет и ID; правило взято из игрового tooltip в Currency Tab. Gold в Currency Exchange не цена применения."
+    },
+    {
+      "id": "systems.conquerors",
+      "title": "Conquerors of Wraeclast: published materials",
+      "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Опубликованы подробные свойства шести материалов; у остальных показаны названия без достаточного описания. Stack Size не расход операции."
+    },
+    {
+      "id": "systems.minimum-modifier-level",
+      "title": "Minimum Modifier Level: eligibility rule",
+      "url": "https://poe2db.tw/us/Minimum_Modifier_Level",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровой словарь запрещает валюту на предмете ниже её Minimum Modifier Level; здесь же перечислены три Bloodvials с порогом 65."
+    },
+    {
+      "id": "systems.temple",
+      "title": "Atziri’s Temple: rooms and devices",
+      "url": "https://poe2db.tw/us/Atziris_Temple",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Краткая карта устройств. Take не считается подтверждённой ценой. Смешанные исторические описания и текущие записи требуют проверки конкретной комнаты."
+    },
+    {
+      "id": "systems.split-boundary",
+      "title": "PoE 2 currency catalogue: coverage boundary",
+      "url": "https://poe2db.tw/us/Stackable_Currency",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используется только как граница исследованного набора: отсутствие подтверждённого item-splitting не доказывает невозможность будущей механики."
+    },
+    {
+      "id": "systems.equipment",
+      "title": "Equipment: Architect’s Orb / Orb of Extraction",
+      "url": "https://poe2db.tw/us/Equipment",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используются только два игровых tooltip, без остальных предметов страницы."
+    },
+    {
+      "id": "systems.fate-items",
+      "title": "Fate of the Vaal: currency tooltips",
+      "url": "https://poe2db.tw/us/Fate_of_the_Vaal_items",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Краткие правила Infusers, Crystallised Corruption и Vaal Cultivation Orb. Заголовок 0.4 указывает происхождение семейства, не доказательство отмены текущего tooltip."
+    },
+    {
+      "id": "systems.corrupted-sacrifice",
+      "title": "Corrupted Items: sacrifice tooltips",
+      "url": "https://poe2db.tw/us/Corrupted_Items",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используются только четыре Orbs of Sacrifice. Общий keyword Corrupted описан в базовом разделе; суммарный бюджет страницы согласован."
+    },
+    {
+      "id": "systems.tablet",
+      "title": "Tablets: Ancient Infuser",
+      "url": "https://poe2db.tw/us/Tablets",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровой tooltip; модель вероятностей и серверное применение не проверялись."
+    },
+    {
+      "id": "systems.soulcore",
+      "title": "Soul Core: Core Destabiliser",
+      "url": "https://poe2db.tw/us/Soul_Core",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используется только tooltip Core Destabiliser, не каталог Soul Cores."
+    },
+    {
+      "id": "systems.siphoner",
+      "title": "Vaal Siphoner: glossary and tooltip",
+      "url": "https://poe2db.tw/us/Vaal_Siphoner",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Glossary уточняет: случайный мод понижает tier, а не обязательно удаляется. Остальные значения перебрасываются в указанном интервале."
+    },
+    {
+      "id": "systems.cultivation",
+      "title": "Vaal Cultivation Orb: individual record and modified unique catalogue",
+      "url": "https://poe2db.tw/us/Vaal_Cultivation_Orb",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальный ID и каталог специальных вариантов. Перечень 48 uniques и их модификаторы не воспроизводятся."
+    },
+    {
+      "id": "systems.architect",
+      "title": "Architect’s Orb: individual record",
+      "url": "https://poe2db.tw/us/Architects_Orb",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Идентификатор предмета; tooltip взят из Equipment."
+    },
+    {
+      "id": "systems.crystallised",
+      "title": "Crystallised Corruption: individual record",
+      "url": "https://poe2db.tw/us/Crystallised_Corruption",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Идентификатор предмета; tooltip взят из Fate of the Vaal items."
+    },
+    {
+      "id": "systems.ancient-infuser",
+      "title": "Ancient Infuser: individual record",
+      "url": "https://poe2db.tw/us/Ancient_Infuser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Идентификатор предмета; tooltip взят из Tablets."
+    },
+    {
+      "id": "systems.core-destabiliser",
+      "title": "Core Destabiliser: individual record",
+      "url": "https://poe2db.tw/us/Core_Destabiliser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Идентификатор; неподтверждённые вероятности из Community Wiki не используются."
+    },
+    {
+      "id": "systems.extraction",
+      "title": "Orb of Extraction: individual record",
+      "url": "https://poe2db.tw/us/Orb_of_Extraction",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Идентификатор предмета; ограничение Socket-Bound взято из игрового tooltip Equipment."
+    },
+    {
+      "id": "systems.vaal-armourer",
+      "title": "Vaal Armourer’s Infuser: individual record",
+      "url": "https://poe2db.tw/us/Vaal_Armourers_Infuser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальный ID; tooltip семейства приведён в Fate of the Vaal items."
+    },
+    {
+      "id": "systems.vaal-blacksmith",
+      "title": "Vaal Blacksmith’s Infuser: individual record",
+      "url": "https://poe2db.tw/us/Vaal_Blacksmiths_Infuser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальный ID; tooltip семейства приведён в Fate of the Vaal items."
+    },
+    {
+      "id": "systems.vaal-arcanist",
+      "title": "Vaal Arcanist’s Infuser: individual record",
+      "url": "https://poe2db.tw/us/Vaal_Arcanists_Infuser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальный ID; tooltip семейства приведён в Fate of the Vaal items."
+    },
+    {
+      "id": "systems.vaal-catalysing",
+      "title": "Vaal Catalysing Infuser: individual record",
+      "url": "https://poe2db.tw/us/Vaal_Catalysing_Infuser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальный ID; tooltip семейства приведён в Fate of the Vaal items."
+    },
+    {
+      "id": "systems.sanctified",
+      "title": "Sanctified Items — игровой glossary",
+      "url": "https://poe2db.tw/us/Sanctified_Items",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитан опубликованный glossary: множитель каждого мода и ограничение дальнейших операций; распределение и округления не заданы."
+    },
+    {
+      "id": "systems.rog-operations",
+      "title": "Rog — таблица Rog mods /13",
+      "url": "https://poe2db.tw/us/Rog",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Использован блок Rog mods /13 с текстом игровых операций. Наличие строк в данных не подтверждает доступность NPC и механики в текущей лиге."
+    }
+  ],
+  "cards": [
+    {
+      "id": "bench.forgemaster",
+      "title_ru": "Верстак кузнеца: назначение и открытие",
+      "title_en": "Forgemaster's Bench",
+      "aliases": [
+        "Reforging Bench",
+        "Forgemaster Bench",
+        "перековка",
+        "3 к 1"
+      ],
+      "tags": [
+        "bench",
+        "recipes",
+        "campaign"
+      ],
+      "summary": "В 1.0 прежний Reforging Bench называется Forgemaster’s Bench. Это верстак рецептов обмена; новый лиговый Reforging описан отдельно.",
+      "applicability": "transition",
+      "version_note": "Переименование подтверждено 1.0. Квестовая запись ещё использует старое название.",
+      "requires": [
+        "Доступ открывает Treasures of Utzaal: победить Mektul, забрать Hammer of Kamasa и передать Oswald.",
+        "Для каждого рецепта нужны указанные ингредиенты."
+      ],
+      "effect": [
+        "Выдаёт предмет по принятому рецепту обмена."
+      ],
+      "preserves": [],
+      "risks": [
+        "Ингредиенты расходуются; ценные экземпляры не следует класть в обмен без проверки результата."
+      ],
+      "use_cases": [
+        "Превратить лишние материалы в нужную базу или следующую ступень ресурса."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Выбрать конкретный рецепт из связанных карточек.",
+        "Проверить ингредиенты и подсказку верстака, затем подтвердить обмен."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Полный контракт общего обмена экипировки 3:1 — сохранение ilvl, качества, сокетов и особых состояний — не подтверждён первичным текстом 1.0 в этом наборе."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Верстак не задаёт единого распределения исходов для всех рецептов."
+      },
+      "source_ids": [
+        "systems.patch-1-0",
+        "systems.utzaal",
+        "systems.bench-recipes"
+      ]
+    },
+    {
+      "id": "bench.resource-upgrades",
+      "title_ru": "Повышение ступени ресурсов на верстаке",
+      "title_en": "Three-to-one resource recipes",
+      "aliases": [],
+      "tags": [
+        "bench",
+        "currency",
+        "waystones"
+      ],
+      "summary": "В таблице рецептов есть обмен трёх одинаковых ресурсов на один следующей ступени.",
+      "applicability": "documented",
+      "version_note": "Срез данных 11.12.2026; конкретный доступный рецепт проверяется в текущем клиенте.",
+      "requires": [
+        "3 одинаковые Lesser Rune → 1 Rune; 3 Rune → 1 Greater Rune того же вида.",
+        "Для перечисленных Essences: 3 Lesser → 1 обычная; 3 обычные → 1 Greater.",
+        "3 Waystone одного тира от 1 до 14 → 1 Waystone следующего тира.",
+        "Для Liquid Emotions действует своя опубликованная цепочка 3:1."
+      ],
+      "effect": [
+        "Расходуются три единицы входа, получается одна единица указанного выхода."
+      ],
+      "preserves": [],
+      "risks": [
+        "Улучшение ресурса сокращает запас для альтернативных действий."
+      ],
+      "use_cases": [
+        "Получить недостающую ступень из излишков."
+      ],
+      "avoid_when": [
+        "Не распространять 3:1 автоматически на Perfect, Potent, Ancient и любые новые материалы."
+      ],
+      "sequence": [
+        "Найти точную строку рецепта; сверить входное и выходное название."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Не все типы ресурсов имеют такой рецепт; правила модификаторов результата Waystone здесь не установлены."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Для перечисленных строк известен тип выхода; его случайные свойства отдельно не моделируются."
+      },
+      "source_ids": [
+        "systems.bench-recipes"
+      ]
+    },
+    {
+      "id": "bench.pearlescent-amulet",
+      "title_ru": "Получение Pearlescent Amulet",
+      "title_en": "Pearlescent Amulet recipe",
+      "aliases": [
+        "перламутровый амулет"
+      ],
+      "tags": [
+        "bench",
+        "amulet",
+        "base"
+      ],
+      "summary": "Jade Amulet + Amber Amulet + Lapis Amulet дают Pearlescent Amulet.",
+      "applicability": "documented",
+      "version_note": "Рецепт присутствует в текущей записи предмета.",
+      "requires": [
+        "По одному амулету каждой из трёх указанных баз."
+      ],
+      "effect": [
+        "Получается база с implicit сопротивления всем стихиям 7–10%."
+      ],
+      "preserves": [],
+      "risks": [
+        "Три исходных амулета расходуются; их полезные свойства не следует считать перенесёнными."
+      ],
+      "use_cases": [
+        "Подготовить амулетную базу под дальнейший крафт."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Выбрать дешёвые подходящие ингредиенты.",
+        "Проверить, что верстак показывает Pearlescent Amulet."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Рарность входа, итоговый ilvl и распределение новых аффиксов не выводятся из одной строки рецепта."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Тип базы задан; шансы итоговых аффиксов не установлены."
+      },
+      "source_ids": [
+        "systems.pearlescent"
+      ]
+    },
+    {
+      "id": "bench.diamond",
+      "title_ru": "Получение Diamond и Time-Lost Diamond",
+      "title_en": "Diamond jewel recipes",
+      "aliases": [
+        "алмаз",
+        "самоцвет",
+        "Time-Lost Diamond"
+      ],
+      "tags": [
+        "bench",
+        "jewel",
+        "base"
+      ],
+      "summary": "Ruby + Emerald + Sapphire дают Diamond; для Time-Lost Diamond нужны соответствующие три Time-Lost базы.",
+      "applicability": "documented",
+      "version_note": "Рецепты опубликованы в данных; это обмен баз, а не гарантированное объединение аффиксов входных самоцветов.",
+      "requires": [
+        "По одному Ruby, Emerald и Sapphire либо по одному Time-Lost Ruby, Time-Lost Emerald и Time-Lost Sapphire."
+      ],
+      "effect": [
+        "Создаётся Diamond соответствующего семейства."
+      ],
+      "preserves": [],
+      "risks": [
+        "Все три исходника расходуются."
+      ],
+      "use_cases": [
+        "Подготовить другую базу самоцвета."
+      ],
+      "avoid_when": [
+        "Не жертвовать хорошими самоцветами в надежде автоматически скопировать их свойства."
+      ],
+      "sequence": [
+        "Сверить обычное или Time-Lost семейство.",
+        "Проверить рецепт перед подтверждением."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Сохранение уровня/рарности и шансы модификаторов требуют отдельного подтверждения."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Известен результат по базе, но не распределение его аффиксов."
+      },
+      "source_ids": [
+        "systems.diamond",
+        "systems.bench-recipes"
+      ]
+    },
+    {
+      "id": "system.genesis-tree",
+      "title_ru": "Genesis Tree: выращивание награды",
+      "title_en": "The Genesis Tree",
+      "aliases": [
+        "Древо зарождения",
+        "генезис",
+        "Wombgift",
+        "Hiveblood"
+      ],
+      "tags": [
+        "breach",
+        "generation",
+        "jewellery"
+      ],
+      "summary": "Genesis создаёт новый предмет из Wombgift и Hiveblood; выбранные узлы дерева направляют результат.",
+      "applicability": "documented",
+      "version_note": "Genesis упомянуто в 1.0. Доступ к дереву и цену выращивания проверять в своей лиге.",
+      "requires": [
+        "Подходящее womb и Wombgift; требуемый Hiveblood указан интерфейсом."
+      ],
+      "effect": [
+        "Lavish → валюта; Signet → кольцо; Ornate → амулет; Banded → пояс; Revelatory → Breachstone.",
+        "Узлы могут менять допустимые базы, типы модификаторов, минимальные уровни модов и дополнительные награды."
+      ],
+      "preserves": [],
+      "risks": [
+        "Выбор ветки может исключить нужный тип результата."
+      ],
+      "use_cases": [
+        "Сначала получить подходящую заготовку, затем решать, стоит ли её дорабатывать."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Выбрать целевой класс награды.",
+        "Проверить выбранные узлы и исключения.",
+        "Узнать расход Hiveblood для конкретного Wombgift и вырастить награду."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Общее распределение баз и аффиксов, стоимость каждой конфигурации и число попыток до целевого предмета не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Отдельный процент на узле не равен вероятности получить весь желаемый предмет."
+      },
+      "source_ids": [
+        "systems.genesis",
+        "systems.wombgifts",
+        "systems.patch-1-0"
+      ]
+    },
+    {
+      "id": "bench.grasping-mail",
+      "title_ru": "Обмен Breach Rings на Grasping Mail",
+      "title_en": "Grasping Mail recipe",
+      "aliases": [],
+      "tags": [
+        "breach",
+        "recipe",
+        "body-armour"
+      ],
+      "summary": "В Genesis Tree указан рецепт: 60 Breach Rings → одна неопознанная rare Grasping Mail.",
+      "applicability": "documented",
+      "version_note": "Рецепт и база опубликованы в текущем срезе PoE 2 DB.",
+      "requires": [
+        "60 Breach Rings; доступ к соответствующему обмену Genesis."
+      ],
+      "effect": [
+        "Grasping Mail допускает модификаторы колец и применение Catalysts."
+      ],
+      "preserves": [],
+      "risks": [
+        "Расходуется весь набор колец."
+      ],
+      "use_cases": [
+        "Получить необычную нагрудную базу под отдельный проект."
+      ],
+      "avoid_when": [
+        "Не считать этот рецепт операцией обычного трёхместного верстака."
+      ],
+      "sequence": [
+        "Отложить ценные кольца.",
+        "Проверить рецепт в Genesis, выполнить обмен, определить пригодность полученной базы."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Распределение аффиксов и правила итогового ilvl здесь не подтверждены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Гарантирована указанная категория результата, не нужные аффиксы."
+      },
+      "source_ids": [
+        "systems.grasping"
+      ]
+    },
+    {
+      "id": "system.ancient-wombgift-boundary",
+      "title_ru": "Ancient Wombgift: разграничение двух игр",
+      "title_en": "Ancient Wombgift — game boundary",
+      "aliases": [
+        "AncientWombgift",
+        "древний Wombgift",
+        "Foulborn",
+        "Grafts"
+      ],
+      "tags": [
+        "scope-boundary",
+        "genesis"
+      ],
+      "summary": "Найденная карточка Ancient Wombgift относится к PoE 1. Её рецепт уникальных предметов не включён в текущий маршрут PoE 2.",
+      "applicability": "unresolved",
+      "version_note": "PoE 2 имеет собственный набор Wombgifts; совпадение названия Genesis не переносит между играми рецепты.",
+      "requires": [],
+      "effect": [],
+      "preserves": [],
+      "risks": [],
+      "use_cases": [
+        "Проверить игру источника при чтении старого или смешанного гайда."
+      ],
+      "avoid_when": [
+        "Не планировать в PoE 2 Ancient Wombgift, Foulborn или Graft на основании страницы poedb.tw."
+      ],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Подтверждённый рецепт Ancient Wombgift именно для PoE 2 не найден."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это граница доказательств, не рецепт."
+      },
+      "source_ids": [
+        "systems.ancient-wombgift-poe1",
+        "systems.wombgifts"
+      ]
+    },
+    {
+      "id": "system.runic-remnants",
+      "title_ru": "Runic Remnants и рецепты символов",
+      "title_en": "Runic Remnants / Runeshape Combinations",
+      "aliases": [
+        "Runic Recipes",
+        "рунические останки",
+        "рецепты Aldur"
+      ],
+      "tags": [
+        "aldur",
+        "encounter",
+        "generation"
+      ],
+      "summary": "Runeshapes выбирают награду Remnant; предмет получают после успешного боя.",
+      "applicability": "transition",
+      "version_note": "Описанные правила встреч относятся к 0.5. Каталог рецептов проверен 11.12.2026; частота встреч и перенос всех рецептов по лигам не установлены.",
+      "requires": [
+        "Подходящий Remnant, доступные слоты и открытый рецепт."
+      ],
+      "effect": [
+        "Дополнительные символы добавляют волны и свойства противников; монстры могут дать Verisium."
+      ],
+      "preserves": [],
+      "risks": [
+        "Награда зависит от завершения боя, а не только от выбора рецепта."
+      ],
+      "use_cases": [
+        "Выбрать полезный ресурс из реально доступных комбинаций."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Проверить уровень, слоты и доступные результаты.",
+        "Сопоставить награду со сложностью боя.",
+        "Начать и завершить встречу."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Частоты нужных Remnants, шанс победы и численная цена рецепта в ресурсах не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Каталог комбинаций не является моделью вероятностей добычи."
+      },
+      "source_ids": [
+        "systems.aldur",
+        "systems.runeshapes"
+      ]
+    },
+    {
+      "id": "system.runeforging-armour",
+      "title_ru": "Runeforging: защитные базы",
+      "title_en": "Verisium Runeforging — armour",
+      "aliases": [
+        "Verisium Anvil",
+        "руническая ковка"
+      ],
+      "tags": [
+        "aldur",
+        "base",
+        "armour",
+        "runic-ward"
+      ],
+      "summary": "Runeforging превращает подходящую броню в базу с Runic Ward за Verisium.",
+      "applicability": "transition",
+      "version_note": "Основные правила введены в 0.5; для применения в 1.0 проверять точный рецепт и его доступность.",
+      "requires": [
+        "Разблокированный рецепт и подходящая база.",
+        "Пример из данных: Rusted Cuirass + 20 Verisium → Runeforged Rusted Cuirass."
+      ],
+      "effect": [
+        "Для баз ниже уровня 55 описано добавление Ward без потери исходной защиты; более высокие базы обменивают часть защиты на Ward."
+      ],
+      "preserves": [],
+      "risks": [
+        "Большая цифра Ward сама по себе не доказывает прирост выживаемости билда."
+      ],
+      "use_cases": [
+        "Сравнить новую защитную базу с исходной до дорогой доработки."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Проверить итоговую базу, требования и цену.",
+        "Сравнить Armour/Evasion/ES и Ward.",
+        "Применять только после проверки предпросмотра."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Сохранение всех конкретных роллов, сокетов, качества и нестандартных состояний необходимо сверять в операции."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Пример задаёт конкретную базу; случайные дополнительные эффекты не предполагаются."
+      },
+      "source_ids": [
+        "systems.patch-0-5",
+        "systems.rusted-cuirass",
+        "systems.runeforging"
+      ]
+    },
+    {
+      "id": "system.runeforging-unique",
+      "title_ru": "Runeforging: уникальные и Kalguuran предметы",
+      "title_en": "Unique and Kalguuran Runeforging",
+      "aliases": [],
+      "tags": [
+        "aldur",
+        "unique",
+        "base"
+      ],
+      "summary": "Для подходящих uniques Runeforging меняет базу; Kalguuran варианты имеют отдельные рецепты.",
+      "applicability": "transition",
+      "version_note": "Историческое правило 0.5: после открытия unique-рецептов можно повышать базы оружия/брони, выпадающих ниже 55. В 1.0 сверять точный предмет и рецепт.",
+      "requires": [
+        "Поддерживаемый unique и ресурсы конкретной строки рецепта."
+      ],
+      "effect": [
+        "У оружия повышается базовый урон; броня получает другую защитную основу с Ward.",
+        "В каталоге есть отдельные Runeforged/Runemastered варианты с Verisium либо Exceptional Verisium и crest."
+      ],
+      "preserves": [],
+      "risks": [
+        "Нельзя переносить цену или результат одного unique на другой."
+      ],
+      "use_cases": [
+        "Продлить полезность определённого уникального свойства, если новая база подходит билду."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Найти точную пару вход→выход.",
+        "Сравнить требования, встроенные навыки и защиту/урон."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Полные правила сохранения нестандартных модификаторов и доступность всех crest-рецептов в текущей лиге не подтверждены."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это каталог преобразований, не универсальный шанс улучшения уникального предмета."
+      },
+      "source_ids": [
+        "systems.patch-0-5",
+        "systems.runeforging"
+      ]
+    },
+    {
+      "id": "system.recombinator-status",
+      "title_ru": "Рекомбинация: историческая система, доступность не подтверждена",
+      "title_en": "Recombinator status",
+      "aliases": [
+        "Recombination",
+        "рекомбинатор",
+        "Omen of Recombination"
+      ],
+      "tags": [
+        "expedition",
+        "legacy",
+        "availability"
+      ],
+      "summary": "В 0.5 GGG отключила Recombinator и удалила Omen of Recombination. Подтверждения восстановления в 1.0 не найдено.",
+      "applicability": "legacy",
+      "version_note": "Последнее найденное явное правило доступности — отключение 0.5. Старый объект/страница в базе не означает, что устройством можно пользоваться.",
+      "requires": [],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Покупка доноров под недоступный маршрут замораживает бюджет."
+      ],
+      "use_cases": [],
+      "avoid_when": [
+        "Не использовать старые калькуляторы PoE 1 или гайды 0.2 как доказательство рабочего PoE 2-крафта 1.0."
+      ],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Возврат устройства, новая стоимость, допустимые входы и вероятности потребуют отдельного подтверждения."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Действующая модель рекомбинации не установлена."
+      },
+      "source_ids": [
+        "systems.patch-0-5",
+        "systems.recombinator"
+      ]
+    },
+    {
+      "id": "special.fracturing-orb",
+      "title_ru": "Fracturing Orb: закрепление случайного модификатора",
+      "title_en": "Fracturing Orb",
+      "aliases": [
+        "fracture",
+        "фрактура",
+        "расколотый модификатор"
+      ],
+      "tags": [
+        "currency",
+        "rare",
+        "fractured"
+      ],
+      "summary": "Одна Fracturing Orb закрепляет случайный допустимый модификатор rare-предмета.",
+      "applicability": "transition",
+      "version_note": "Официальное уточнение 1.0 имеет приоритет над старым tooltip, считающим просто общее число модификаторов.",
+      "requires": [
+        "Rare-предмет с минимум четырьмя модификаторами, допускающими fracture; desecrated-моды исключены.",
+        "1 Fracturing Orb на применение."
+      ],
+      "effect": [
+        "Выбранный случайным образом мод становится постоянным: обычным изменением его нельзя удалить или перебросить."
+      ],
+      "preserves": [],
+      "risks": [
+        "Можно навсегда закрепить бесполезное свойство."
+      ],
+      "use_cases": [
+        "Сделать ценный мод основой последующей доработки, принимая риск неудачи."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Определить, какие модификаторы действительно допускают fracture.",
+        "Решить, приемлем ли каждый возможный закрепляемый мод.",
+        "Только затем применять валюту."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Равномерность выбора не подтверждена; правило 1/N не принимается автоматически."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Из текста «random» не следует равная вероятность каждого допустимого мода."
+      },
+      "source_ids": [
+        "systems.fractured",
+        "systems.patch-1-0"
+      ]
+    },
+    {
+      "id": "special.mirror-of-kalandra",
+      "title_ru": "Mirror of Kalandra: копия готового предмета",
+      "title_en": "Mirror of Kalandra",
+      "aliases": [
+        "зеркало Каландры",
+        "mirrored"
+      ],
+      "tags": [
+        "currency",
+        "copy",
+        "mirrored"
+      ],
+      "summary": "Mirror создаёт Mirrored-копию предмета. Большинство способов дальнейшей модификации к такой копии неприменимы.",
+      "applicability": "documented",
+      "version_note": "Правило опубликовано в текущем keyword Mirrored Items; все исключения не перечислены.",
+      "requires": [
+        "Допустимый оригинал и 1 Mirror of Kalandra."
+      ],
+      "effect": [
+        "Создаётся копия с состоянием Mirrored."
+      ],
+      "preserves": [],
+      "risks": [],
+      "use_cases": [
+        "Получить копию уже готового результата."
+      ],
+      "avoid_when": [
+        "Не рассматривать зеркало как дешёвую резервную копию промежуточной заготовки."
+      ],
+      "sequence": [
+        "Проверить, что оригинал уже имеет нужные свойства.",
+        "Уточнить совместимость любых планируемых последующих действий с Mirrored."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Полный список допустимых оригиналов и исключений для изменения копии не следует из краткого keyword."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Здесь нет выбора нового набора аффиксов."
+      },
+      "source_ids": [
+        "systems.mirrored"
+      ]
+    },
+    {
+      "id": "special.hinekoras-lock",
+      "title_ru": "Hinekora’s Lock: просмотр следующего результата",
+      "title_en": "Hinekora's Lock",
+      "aliases": [
+        "Hinekoras Lock",
+        "лок",
+        "лок Хинекоры",
+        "предсказание"
+      ],
+      "tags": [
+        "currency",
+        "preview",
+        "risk"
+      ],
+      "summary": "Lock позволяет заранее увидеть результат следующей валютной операции над предметом; любое изменение снимает предсказание.",
+      "applicability": "documented",
+      "version_note": "Правило опубликовано в актуальном игровом tooltip; совместимость с конкретными новыми устройствами отдельно не подтверждена.",
+      "requires": [
+        "Подходящий предмет и 1 Hinekora’s Lock."
+      ],
+      "effect": [
+        "Открывает предварительный результат следующего применения валюты."
+      ],
+      "preserves": [],
+      "risks": [
+        "Промежуточное изменение тратит возможность использовать увиденное предсказание."
+      ],
+      "use_cases": [
+        "Оценить риск дорогого необратимого валютного шага."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Завершить необходимые подготовительные изменения.",
+        "Применить Lock и проверить нужное валютное действие.",
+        "Сохранить предмет неизменным до выбранного действия."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Предсказание не означает, что любой станок, Omen или новый лиговый шаг поддерживается."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Предварительный просмотр не является опубликованной вероятностной моделью."
+      },
+      "source_ids": [
+        "systems.currency-tab-lock",
+        "systems.lock"
+      ]
+    },
+    {
+      "id": "special.splitting-boundary",
+      "title_ru": "Splitting: рецепт PoE 2 не подтверждён",
+      "title_en": "Item splitting — unverified boundary",
+      "aliases": [
+        "split item",
+        "beast splitting",
+        "разделение предмета",
+        "Fractured Fossil"
+      ],
+      "tags": [
+        "scope-boundary"
+      ],
+      "summary": "Подтверждённого способа разделить предмет PoE 2 на два с распределением его модификаторов в исследованном наборе нет.",
+      "applicability": "unresolved",
+      "version_note": "Отсутствие подтверждения не объявляется вечным запретом игры.",
+      "requires": [],
+      "effect": [],
+      "preserves": [],
+      "risks": [],
+      "use_cases": [],
+      "avoid_when": [
+        "Не заменять понятие fracture рецептом splitting из PoE 1.",
+        "Не строить PoE 2-маршрут через Beastcrafting, Harvest или fossils без отдельного актуального первоисточника."
+      ],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Нужен PoE 2-источник с конкретным устройством/ресурсом, входом и выходом."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Действующая операция не установлена."
+      },
+      "source_ids": [
+        "systems.split-boundary",
+        "systems.fractured"
+      ]
+    },
+    {
+      "id": "system.conquerors-reforging",
+      "title_ru": "Conquerors: новый Reforging и закреплённая замена",
+      "title_en": "Conquerors of Wraeclast Reforging",
+      "aliases": [
+        "Reforging 1.0",
+        "Forgemark",
+        "Bloodmark",
+        "перековка Conquerors"
+      ],
+      "tags": [
+        "conquerors",
+        "league",
+        "fractured"
+      ],
+      "summary": "Материалы Conquerors предназначены для замены выбранного ненужного свойства; новый результат закрепляется.",
+      "applicability": "transition",
+      "version_note": "Документация запуска 1.0. Наличие и получение материалов в Standard/старых Early Access-лигах не предполагается.",
+      "requires": [
+        "Доступ к системе Conquerors и материал подходящего класса."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Замена может закрепить невыгодный результат и ухудшить дальнейшую заготовку."
+      ],
+      "use_cases": [
+        "Рассмотреть замену конкретного лишнего свойства после проверки полного предпросмотра."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Определить класс предмета и допустимое свойство.",
+        "Сверить полный расход и результат в интерфейсе."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Точная стоимость, число одновременных замен, повторяемость на предмете, пулы и веса, совместимость с особыми состояниями."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Выбор удаляемого свойства не гарантирует нужное новое свойство."
+      },
+      "source_ids": [
+        "systems.conquerors",
+        "systems.fractured",
+        "systems.patch-1-0"
+      ]
+    },
+    {
+      "id": "system.forgemarks",
+      "title_ru": "Forgemarks: три опубликованных материала",
+      "title_en": "Forgemark materials",
+      "aliases": [
+        "Crimson Iron",
+        "Scarlet Hide",
+        "Vermilion Gold"
+      ],
+      "tags": [
+        "conquerors",
+        "league",
+        "rare"
+      ],
+      "summary": "Crimson Iron — оружие/колчан; Scarlet Hide — броня/пояс; Vermilion Gold — амулет/кольцо.",
+      "applicability": "transition",
+      "version_note": "Опубликованные tooltips 1.0; свойства материалов других ступеней не переносятся на эти три.",
+      "requires": [
+        "Rare-предмет соответствующего класса с item level не выше 64."
+      ],
+      "effect": [
+        "Выбранный модификатор заменяется Forgemark."
+      ],
+      "preserves": [],
+      "risks": [
+        "Размер стака 20 не означает цену 20 за операцию."
+      ],
+      "use_cases": [],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Расход единиц на замену, перечень результатов и взаимодействия ещё требуют подтверждения интерфейсом."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Распределение Forgemark не опубликовано в использованных данных."
+      },
+      "source_ids": [
+        "systems.conquerors"
+      ]
+    },
+    {
+      "id": "system.bloodmarks",
+      "title_ru": "Bloodmarks: три опубликованные Bloodvials",
+      "title_en": "Bloodmark materials",
+      "aliases": [
+        "Bloodvial of Komaki",
+        "Bloodvial of Eldra",
+        "Bloodvial of Rithva"
+      ],
+      "tags": [
+        "conquerors",
+        "league",
+        "suffix"
+      ],
+      "summary": "Komaki — оружие/колчан; Eldra — броня/пояс; Rithva — амулет/кольцо.",
+      "applicability": "transition",
+      "version_note": "Опубликованные tooltips 1.0; ограничение Minimum Modifier Level сверено с игровым словарём.",
+      "requires": [
+        "Rare-предмет нужного класса и выбранный suffix.",
+        "Item level не ниже 65."
+      ],
+      "effect": [
+        "Заменяет выбранный suffix на Bloodmark; указан минимум уровня модификатора 65."
+      ],
+      "preserves": [],
+      "risks": [],
+      "use_cases": [],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [
+        "Общее правило Minimum Modifier Level — basic.minimum-modifier-level."
+      ],
+      "unknowns": [
+        "Полный расход, новый пул и правила допустимости предмета."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Вероятности Bloodmark неизвестны."
+      },
+      "source_ids": [
+        "systems.conquerors",
+        "systems.minimum-modifier-level"
+      ]
+    },
+    {
+      "id": "system.conquerors-material-gaps",
+      "title_ru": "Новые материалы без полного подтверждения",
+      "title_en": "Additional Conquerors materials — coverage gaps",
+      "aliases": [],
+      "tags": [
+        "conquerors",
+        "coverage-gap"
+      ],
+      "summary": "В индексе также есть Sanguine/Sovereign Iron, Crimson Copper, Incurable/Undying Hide, Crimson Leather, Auric/Eternal Gold, Crimson Silver, Raw Bloodstone, Bloodvial of Sevira и Mark of Silas.",
+      "applicability": "unresolved",
+      "version_note": "Имена обнаружены в 1.0; достаточных описаний операций не найдено.",
+      "requires": [],
+      "effect": [],
+      "preserves": [],
+      "risks": [],
+      "use_cases": [],
+      "avoid_when": [
+        "Не назначать эффект, стоимость или место в крафтовой последовательности только по названию."
+      ],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Точные требования, действие, получение и ограничения каждого перечисленного материала."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Модель не построена."
+      },
+      "source_ids": [
+        "systems.conquerors"
+      ]
+    },
+    {
+      "id": "system.vaal-temple-map",
+      "title_ru": "Храм Ваал: карта устройств",
+      "title_en": "Atziri's Temple crafting rooms",
+      "aliases": [
+        "Fate of the Vaal",
+        "Vaal Temple",
+        "Incursion",
+        "храм Атзири"
+      ],
+      "tags": [
+        "vaal",
+        "temple",
+        "bench"
+      ],
+      "summary": "Храм содержит отдельные устройства для разных стадий крафта; конкретный эффект зависит от комнаты и её уровня.",
+      "applicability": "transition",
+      "version_note": "Fate of the Vaal перенесён в core в 0.5. Таблица устройств содержит исторические и текущие записи; актуальную комнату нужно сверять в клиенте.",
+      "requires": [
+        "Доступ к нужной комнате; для некоторых кузниц требуется питание Generator."
+      ],
+      "effect": [
+        "Smithy: качество, сокет либо качество сверх обычного предела.",
+        "Alchemy Lab: изменение Soul Core; Thaumaturge: качество или повторная коррупция gem.",
+        "Corruption Chamber: обычная либо повторная коррупция экипировки/самоцвета.",
+        "Другие устройства: превращение unique, corruption Tablet, извлечение augments и аналоги Alchemy/Regal/Exalted."
+      ],
+      "preserves": [],
+      "risks": [
+        "Некоторые комнаты дестабилизируются после применения; старые схемы удержания комнат не гарантируются."
+      ],
+      "use_cases": [],
+      "avoid_when": [],
+      "sequence": [
+        "Определить именно действие устройства.",
+        "Проверить исходный предмет и смысл вариантов награды до применения."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Поле Take в базе не используется как доказательство цены; полный расход и распределение исходов уточняются отдельно."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "У разных устройств разные риски; общей вероятности успешного храмового крафта нет."
+      },
+      "source_ids": [
+        "systems.temple",
+        "systems.patch-0-5"
+      ]
+    },
+    {
+      "id": "special.architects-orb",
+      "title_ru": "Architect’s Orb: повторное изменение осквернённого предмета",
+      "title_en": "Architect's Orb",
+      "aliases": [
+        "Architects Orb",
+        "сфера архитектора",
+        "double corruption"
+      ],
+      "tags": [
+        "vaal",
+        "currency",
+        "corrupted"
+      ],
+      "summary": "Непредсказуемо меняет уже Corrupted экипировку или jewel; предмет может быть уничтожен.",
+      "applicability": "documented",
+      "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+      "requires": [
+        "Corrupted Equipment либо Jewel.",
+        "1 Architect’s Orb."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Полная потеря целевого предмета."
+      ],
+      "use_cases": [
+        "Рискованный дополнительный шаг, когда исходный результат уже можно пожертвовать."
+      ],
+      "avoid_when": [
+        "Не применять к единственному рабочему предмету без приемлемой замены."
+      ],
+      "sequence": [
+        "Оценить цену потери предмета.",
+        "Сверить допустимость цели.",
+        "Применить только при принятом риске."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Список исходов, их веса, сохранение отдельных модов и совместимость с Lock не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+      },
+      "source_ids": [
+        "systems.equipment",
+        "systems.architect"
+      ]
+    },
+    {
+      "id": "special.crystallised-corruption",
+      "title_ru": "Crystallised Corruption: работа с Corrupted skill gem",
+      "title_en": "Crystallised Corruption",
+      "aliases": [
+        "кристаллизованная порча",
+        "Crystallized Corruption"
+      ],
+      "tags": [
+        "vaal",
+        "gem",
+        "corrupted"
+      ],
+      "summary": "Непредсказуемо меняет осквернённый камень умения или уничтожает его.",
+      "applicability": "documented",
+      "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+      "requires": [
+        "Corrupted Skill Gem; 1 Crystallised Corruption."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Можно потерять камень целиком."
+      ],
+      "use_cases": [
+        "Дополнительный эксперимент с уже осквернённым камнем."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Сначала обеспечить рабочую замену навыка.",
+        "Проверить цель и связанные эффекты Omens."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Веса исходов, точные изменения уровня/качества/сокетов и все ограничения не следуют из краткого tooltip."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+      },
+      "source_ids": [
+        "systems.fate-items",
+        "systems.crystallised"
+      ]
+    },
+    {
+      "id": "special.ancient-infuser",
+      "title_ru": "Ancient Infuser: осквернение Tablet",
+      "title_en": "Ancient Infuser",
+      "aliases": [
+        "древний инфузор",
+        "corrupt tablet"
+      ],
+      "tags": [
+        "vaal",
+        "tablet",
+        "endgame"
+      ],
+      "summary": "Меняет свойства Tablet непредсказуемо и делает его Corrupted.",
+      "applicability": "documented",
+      "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+      "requires": [
+        "Подходящий Tablet; 1 Ancient Infuser."
+      ],
+      "effect": [
+        "Изменённый Tablet получает состояние Corrupted."
+      ],
+      "preserves": [],
+      "risks": [
+        "Результат может оказаться хуже исходного маршрута карт."
+      ],
+      "use_cases": [
+        "Доработать расходуемый endgame-ресурс с принятым риском."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Проверить, для какого контента нужен Tablet.",
+        "Оценить достаточность текущего варианта перед изменением."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Пул результатов, шансы и правила повторного применения не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+      },
+      "source_ids": [
+        "systems.tablet",
+        "systems.ancient-infuser"
+      ]
+    },
+    {
+      "id": "special.vaal-cultivation-orb",
+      "title_ru": "Vaal Cultivation Orb: два разных преобразования uniques",
+      "title_en": "Vaal Cultivation Orb",
+      "aliases": [
+        "cultivation",
+        "культивация уникального предмета",
+        "Morphology Mechanism"
+      ],
+      "tags": [
+        "vaal",
+        "unique",
+        "corrupted"
+      ],
+      "summary": "На Corrupted Vaal Unique заменяет до двух модификаторов; другой unique превращает в Corrupted unique того же класса предметов.",
+      "applicability": "documented",
+      "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+      "requires": [
+        "Подходящий unique; 1 Vaal Cultivation Orb."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Для другого unique не обещано сохранение имени или ценной исходной способности."
+      ],
+      "use_cases": [
+        "Рассматривать специальный изменённый вариант заранее выбранного Vaal unique."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Установить, относится ли цель к Vaal Unique.",
+        "Проверить возможные модификаторы конкретного предмета.",
+        "Применить только после выбора допустимого риска."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Вероятности замен, выбор нового unique и сохранение сокетов/качества/прочих состояний не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+      },
+      "source_ids": [
+        "systems.fate-items",
+        "systems.cultivation"
+      ]
+    },
+    {
+      "id": "special.core-destabiliser",
+      "title_ru": "Core Destabiliser: изменение Soul Core",
+      "title_en": "Core Destabiliser",
+      "aliases": [
+        "дестабилизатор ядра",
+        "Soul Core Infuser"
+      ],
+      "tags": [
+        "vaal",
+        "soul-core",
+        "currency"
+      ],
+      "summary": "Непредсказуемо меняет Soul Core; возможна потеря ядра.",
+      "applicability": "documented",
+      "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+      "requires": [
+        "Подходящий Soul Core; 1 Core Destabiliser."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Исходное ядро может быть уничтожено."
+      ],
+      "use_cases": [
+        "Эксперимент с лишним ядром, если его текущая функция не нужна."
+      ],
+      "avoid_when": [
+        "Не включать будущий результат в обязательный баланс характеристик билда."
+      ],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Полный серверный пул исходов и вероятности не подтверждены игровым tooltip."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+      },
+      "source_ids": [
+        "systems.soulcore",
+        "systems.core-destabiliser"
+      ]
+    },
+    {
+      "id": "special.orb-of-extraction",
+      "title_ru": "Orb of Extraction: вернуть augments ценой предмета",
+      "title_en": "Orb of Extraction",
+      "aliases": [
+        "извлечение рун",
+        "Extraction Workbench"
+      ],
+      "tags": [
+        "vaal",
+        "socket",
+        "destruction"
+      ],
+      "summary": "Уничтожает экипировку и возвращает её augments, кроме Socket-Bound.",
+      "applicability": "documented",
+      "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+      "requires": [
+        "Предмет с нужными извлекаемыми augments; 1 Orb of Extraction."
+      ],
+      "effect": [],
+      "preserves": [
+        "Возвращаются только augments, для которых нет Socket-Bound."
+      ],
+      "risks": [
+        "Сам предмет исчезает; Socket-Bound дополнения этим способом не спасаются."
+      ],
+      "use_cases": [
+        "Перенести дорогие извлекаемые дополнения с уже ненужной экипировки."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Прочитать состояние каждого дополнения.",
+        "Сравнить стоимость возвращаемых augments с предметом и валютой.",
+        "Извлекать только после решения пожертвовать экипировкой."
+      ],
+      "interactions": [],
+      "unknowns": [],
+      "probability": {
+        "status": "not_applicable",
+        "note": "В tooltip не заявлена случайность извлечения."
+      },
+      "source_ids": [
+        "systems.equipment",
+        "systems.extraction"
+      ]
+    },
+    {
+      "id": "special.vaal-infusers",
+      "title_ru": "Vaal Infusers: качество сверх обычного предела",
+      "title_en": "Vaal quality Infusers",
+      "aliases": [
+        "Vaal Armourer’s Infuser",
+        "Vaal Blacksmith’s Infuser",
+        "Vaal Arcanist’s Infuser",
+        "Vaal Catalysing Infuser",
+        "ваал качество",
+        "Vaal Armourer's Infuser",
+        "Vaal Blacksmith's Infuser",
+        "Vaal Arcanist's Infuser"
+      ],
+      "tags": [
+        "vaal",
+        "quality",
+        "currency"
+      ],
+      "summary": "Повышают качество с возможностью выйти за обычный максимум на величину до 10 процентных пунктов; могут осквернить предмет.",
+      "applicability": "documented",
+      "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+      "requires": [
+        "1 Infuser подходящего вида на применение."
+      ],
+      "effect": [
+        "Armourer’s — броня; Blacksmith’s — Martial Weapon; Arcanist’s — wand/staff/sceptre; Catalysing — кольцо/амулет."
+      ],
+      "preserves": [],
+      "risks": [
+        "Corrupted ограничит многие последующие операции."
+      ],
+      "use_cases": [
+        "Финальная доработка качества, если дальнейшая обычная обработка уже не обязательна."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Проверить текущий максимум качества именно этой вещи.",
+        "Завершить необходимые шаги, несовместимые с Corrupted.",
+        "Применить подходящий Infuser."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Шанс corruption, распределение прибавки, повторяемость и доступность для исходно Corrupted требуют отдельного подтверждения."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+      },
+      "source_ids": [
+        "systems.fate-items",
+        "systems.vaal-armourer",
+        "systems.vaal-blacksmith",
+        "systems.vaal-arcanist",
+        "systems.vaal-catalysing"
+      ]
+    },
+    {
+      "id": "special.orbs-of-sacrifice",
+      "title_ru": "Orbs of Sacrifice: усиление corruption enchantment",
+      "title_en": "Orbs of Sacrifice",
+      "aliases": [
+        "Yaomac’s Orb of Sacrifice",
+        "Kopec’s Orb of Sacrifice",
+        "Kamasa’s Orb of Sacrifice",
+        "Yugul’s Orb of Sacrifice",
+        "сферы жертвоприношения",
+        "Yaomac's Orb of Sacrifice",
+        "Kopec's Orb of Sacrifice",
+        "Kamasa's Orb of Sacrifice",
+        "Yugul's Orb of Sacrifice"
+      ],
+      "tags": [
+        "vaal",
+        "rare",
+        "enchantment"
+      ],
+      "summary": "Усиливают Corruption Enchantment на rare-предмете и удаляют один случайный модификатор.",
+      "applicability": "documented",
+      "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+      "requires": [
+        "Rare-предмет с подходящим Corruption Enchantment.",
+        "1 Orb нужного семейства: Yaomac — оружие/колчан; Kopec — броня; Kamasa — амулет/кольцо/пояс; Yugul — jewel."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Утрата обычного ценного свойства может перевесить выгоду от enchantment."
+      ],
+      "use_cases": [
+        "Сопоставить полезность усиленного enchantment с потерей каждого возможного удаляемого свойства."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Найти соответствующий усиленный enchantment для целевого предмета.",
+        "Проверить допустимость цели и принять риск удаления."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Веса выбора удаляемого мода, взаимодействие с fracture и возможность повторения не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+      },
+      "source_ids": [
+        "systems.corrupted-sacrifice"
+      ]
+    },
+    {
+      "id": "special.vaal-siphoner",
+      "title_ru": "Vaal Siphoner: изменение после убийств",
+      "title_en": "Vaal Siphoner",
+      "aliases": [
+        "сифон Ваал",
+        "incubator",
+        "siphon"
+      ],
+      "tags": [
+        "vaal",
+        "jewellery",
+        "corrupted",
+        "delayed"
+      ],
+      "summary": "На Corrupted rare-украшение добавляет счётчик убийств; завершение понижает tier случайного модификатора и улучшает числовые значения остальных.",
+      "applicability": "documented",
+      "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+      "requires": [
+        "Corrupted Rare Jewellery; 1 Vaal Siphoner и выполнение указанного счётчика."
+      ],
+      "effect": [
+        "Остальные модификаторы получают случайное значение между текущим и 110% максимума своего диапазона."
+      ],
+      "preserves": [],
+      "risks": [
+        "Понизиться может ключевой модификатор."
+      ],
+      "use_cases": [
+        "Доработать украшение, если приемлем обмен одного tier на лучшие значения других свойств."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Оценить последствия понижения каждого мода.",
+        "Проверить счётчик и допустимость предмета.",
+        "После завершения заново оценить весь предмет."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Равномерность выбора мода, веса значений, универсальный порог убийств и повторяемость не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Интервал значений описан; форма распределения и шанс каждого выбора неизвестны."
+      },
+      "source_ids": [
+        "systems.siphoner"
+      ]
+    },
+    {
+      "id": "special.sanctified-items",
+      "title_ru": "Освящение и состояние Sanctified",
+      "title_en": "Sanctified Items",
+      "aliases": [
+        "освящение",
+        "санктификация",
+        "sanctify",
+        "sanctification"
+      ],
+      "tags": [
+        "sanctified",
+        "divine",
+        "omen",
+        "finishing"
+      ],
+      "summary": "Sanctify умножает текущее значение каждого модификатора на случайный коэффициент и переводит предмет в состояние Sanctified.",
+      "applicability": "documented",
+      "version_note": "Срез игрового glossary 11.12.2026. Приведено текущее описание; шаг, округление и численные вероятности не выводятся из диапазона.",
+      "requires": [
+        "Для описанного пути нужен Rare, активный Omen of Sanctification и Divine Orb; см. omen.sanctification."
+      ],
+      "effect": [
+        "Опубликованный диапазон множителя — 78–122% для каждого модификатора.",
+        "Большинство способов крафта и модификации после этого недоступны."
+      ],
+      "preserves": [
+        "Описана операция над текущими значениями, а не получение нового набора аффиксов."
+      ],
+      "risks": [
+        "Важное значение может уменьшиться.",
+        "Из ограниченной применимости последующих действий нельзя вывести универсальный способ исправления."
+      ],
+      "use_cases": [
+        "Оценить завершающее преобразование уже пригодного предмета."
+      ],
+      "avoid_when": [
+        "Предмет ещё требует обычных улучшений.",
+        "Потеря значения обязательной характеристики делает предмет непригодным."
+      ],
+      "sequence": [
+        "Зафиксировать готовый предмет и минимально приемлемые значения.",
+        "Проверить ограничения будущих операций до Sanctify.",
+        "Оценить предмет повторно после результата."
+      ],
+      "interactions": [
+        "Не смешивать Sanctified с Corrupted или Fractured: это разные состояния.",
+        "Триггер Omen of Sanctification описан в omen.sanctification."
+      ],
+      "unknowns": [
+        "Источник не задаёт распределение коэффициентов, независимость выборов, округления и полный список исключений из запрета дальнейших операций."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Диапазон известен; вероятность улучшения конкретного мода или всех модов сразу не установлена."
+      },
+      "source_ids": [
+        "systems.sanctified"
+      ]
+    },
+    {
+      "id": "system.rog-crafting",
+      "title_ru": "Rog: опубликованные операции и границы доступности",
+      "title_en": "Rog Crafting Operations",
+      "aliases": [
+        "Рог",
+        "крафт Рога",
+        "Expedition crafting",
+        "Rog mods"
+      ],
+      "tags": [
+        "rog",
+        "expedition",
+        "vendor",
+        "availability"
+      ],
+      "summary": "В данных Rog опубликованы 13 вариантов операций. Их наличие показывает словарь действий, но не подтверждает доступный маршрут крафта в нашей текущей лиге.",
+      "applicability": "unresolved",
+      "version_note": "Срез 11.12.2026. Полный текущий контракт NPC, предложений и стоимости для 1.0 не установлен; готовый рецепт из PoE 1 не переносится.",
+      "requires": [
+        "До применения нужно подтвердить доступность самого NPC/интерфейса и текст конкретного предложения."
+      ],
+      "effect": [
+        "В таблице есть смена всех префиксов либо суффиксов, переброс значений отдельного мода либо выбранной стороны.",
+        "Также перечислены добавление префикса/суффикса, удаление мода с минимальным modifier level или всей стороны.",
+        "Остальные группы: повышение мода на один tier, заполнение свободных позиций и добавление мода с переходом в Rare."
+      ],
+      "preserves": [
+        "Сохранение свойств зависит от конкретного предложения; общего обещания нет."
+      ],
+      "risks": [
+        "Переброс или удаление стороны затрагивает уже полезные свойства.",
+        "Строка в базе может относиться к недоступной или изменённой версии механики."
+      ],
+      "use_cases": [
+        "Распознать предложение в интерфейсе и определить затрагиваемые свойства предмета."
+      ],
+      "avoid_when": [
+        "Доступность в текущей лиге или фактический текст предложения не подтверждены."
+      ],
+      "sequence": [
+        "Проверить действующий интерфейс и исходный предмет.",
+        "Сопоставить полное предложение с состоянием предмета.",
+        "Принять решение только после проверки цены и потерь."
+      ],
+      "interactions": [
+        "Связанные системы Remnants и Runeforging имеют собственные карточки; их нельзя автоматически считать операциями Rog."
+      ],
+      "unknowns": [
+        "Не установлены текущая доступность, тип оплаты, правила пропуска/повтора, веса предложений и полная матрица допустимых баз."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Частоты предложений, исходов и цена успешного результата неизвестны."
+      },
+      "source_ids": [
+        "systems.rog-operations"
+      ]
+    }
+  ]
+}

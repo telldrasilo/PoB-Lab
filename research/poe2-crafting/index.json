@@ -1,0 +1,1611 @@
+{
+  "schema_version": 1,
+  "game": "Path of Exile 2",
+  "knowledge_version": "1.0.0-research.1",
+  "checked_at": "2026-12-11",
+  "target_patch": "1.0.0 transition",
+  "scope": "Crafting knowledge; not a probability model or installed MCP feature",
+  "status_semantics": {
+    "documented": "Правило найдено в источнике",
+    "transition": "Требуется сверка версии",
+    "legacy": "Историческое правило",
+    "unresolved": "Не установлено полностью"
+  },
+  "counts": {
+    "cards": 191,
+    "sources": 230,
+    "unique_source_urls": 218,
+    "documented": 156,
+    "transition": 20,
+    "legacy": 9,
+    "unresolved": 6
+  },
+  "sections": [
+    {
+      "id": "01-basics-currency",
+      "title": "Основы предмета, обычная валюта, качество и базовая порча",
+      "file": "sections/01-basics-currency.json",
+      "chapter": "chapters/01-basics-currency.md",
+      "sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821",
+      "cards": 34
+    },
+    {
+      "id": "02-essence-omens-abyss",
+      "title": "Сущности, предзнаменования и осквернение Бездной",
+      "file": "sections/02-essence-omens-abyss.json",
+      "chapter": "chapters/02-essence-omens-abyss.md",
+      "sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a",
+      "cards": 85
+    },
+    {
+      "id": "03-bench-league-systems",
+      "title": "Верстаки, специальные валюты и лиговые системы",
+      "file": "sections/03-bench-league-systems.json",
+      "chapter": "chapters/03-bench-league-systems.md",
+      "sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f",
+      "cards": 31
+    },
+    {
+      "id": "04-alloys-flux",
+      "title": "Сплавы Alloys и преобразование Flux",
+      "file": "sections/04-alloys-flux.json",
+      "chapter": "chapters/04-alloys-flux.md",
+      "sha256": "89c7fad401dd2d855372a914fda5dd816b20bf451704559201b4e9ccef03edba",
+      "cards": 15
+    },
+    {
+      "id": "05-augments-catalysts-liquids",
+      "title": "Вставки, катализаторы и Liquid Emotions",
+      "file": "sections/05-augments-catalysts-liquids.json",
+      "chapter": "chapters/05-augments-catalysts-liquids.md",
+      "sha256": "73b7e82e3be935ebe0849d425e864b38f027eb3af4f492b0dff0a475339d1193",
+      "cards": 11
+    },
+    {
+      "id": "06-gems-item-classes",
+      "title": "Камни навыков и особенности классов предметов",
+      "file": "sections/06-gems-item-classes.json",
+      "chapter": "chapters/06-gems-item-classes.md",
+      "sha256": "d817f1421b461aaa663e5c557b6086a37b7c33bd6332a72f3989000ac8432f7f",
+      "cards": 11
+    },
+    {
+      "id": "07-methodology",
+      "title": "Методика рецептов, вероятностей и работы с источниками",
+      "file": "sections/07-methodology.json",
+      "chapter": "chapters/07-methodology.md",
+      "sha256": "600327420bd411c764f1f9a6c0325bf43a965b372c4ac784773adb9c62f6c176",
+      "cards": 4
+    }
+  ],
+  "cards": [
+    {
+      "id": "basic.item-state",
+      "title_ru": "Предмет как исходное состояние крафта",
+      "title_en": "Item state",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#basicitem-state",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "basic.rarity-affixes",
+      "title_ru": "Редкость, префиксы и суффиксы",
+      "title_en": "Item rarity and affixes",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#basicrarity-affixes",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "basic.modified-affix-limits",
+      "title_ru": "Изменённые пределы аффиксов",
+      "title_en": "Changes to Allowed Modifier Count",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#basicmodified-affix-limits",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "basic.minimum-modifier-level",
+      "title_ru": "Минимальный уровень нового модификатора",
+      "title_en": "Minimum Modifier Level",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#basicminimum-modifier-level",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "basic.maximum-item-level",
+      "title_ru": "Максимальный уровень допустимой базы",
+      "title_en": "Maximum Item Level",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#basicmaximum-item-level",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "basic.exceptional-items",
+      "title_ru": "Исключительная база для дальнейшего крафта",
+      "title_en": "Exceptional Item",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#basicexceptional-items",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "basic.quality",
+      "title_ru": "Качество: эффект, обычный предел и предел 1.0",
+      "title_en": "Quality",
+      "applicability": "transition",
+      "location": "chapters/01-basics-currency.md#basicquality",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "basic.corrupted-items",
+      "title_ru": "Порча как ограничение дальнейших операций",
+      "title_en": "Corrupted Items",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#basiccorrupted-items",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.scroll-of-wisdom",
+      "title_ru": "Опознание предмета",
+      "title_en": "Scroll of Wisdom",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyscroll-of-wisdom",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.orb-of-transmutation",
+      "title_ru": "Начало магического предмета",
+      "title_en": "Orb of Transmutation",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyorb-of-transmutation",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.orb-of-augmentation",
+      "title_ru": "Добавление мода магическому предмету",
+      "title_en": "Orb of Augmentation",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyorb-of-augmentation",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.regal-orb",
+      "title_ru": "Сохранить магические моды и перейти в Rare",
+      "title_en": "Regal Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyregal-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.orb-of-alchemy",
+      "title_ru": "Получить четыре новых мода через Alchemy",
+      "title_en": "Orb of Alchemy",
+      "applicability": "transition",
+      "location": "chapters/01-basics-currency.md#currencyorb-of-alchemy",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.exalted-orb",
+      "title_ru": "Заполнить свободное место редкого предмета",
+      "title_en": "Exalted Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyexalted-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.chaos-orb",
+      "title_ru": "Случайная замена одного мода",
+      "title_en": "Chaos Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencychaos-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.orb-of-annulment",
+      "title_ru": "Освободить позицию случайным удалением",
+      "title_en": "Orb of Annulment",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyorb-of-annulment",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.divine-orb",
+      "title_ru": "Переброс числовых значений",
+      "title_en": "Divine Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencydivine-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.orb-of-chance",
+      "title_ru": "Попытка получить Unique с риском потери базы",
+      "title_en": "Orb of Chance",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyorb-of-chance",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.greater-orb-of-transmutation",
+      "title_ru": "Большая версия сферы превращения",
+      "title_en": "Greater Orb of Transmutation",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencygreater-orb-of-transmutation",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.perfect-orb-of-transmutation",
+      "title_ru": "Совершенная версия сферы превращения",
+      "title_en": "Perfect Orb of Transmutation",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyperfect-orb-of-transmutation",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.greater-orb-of-augmentation",
+      "title_ru": "Большая версия сферы усиления",
+      "title_en": "Greater Orb of Augmentation",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencygreater-orb-of-augmentation",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.perfect-orb-of-augmentation",
+      "title_ru": "Совершенная версия сферы усиления",
+      "title_en": "Perfect Orb of Augmentation",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyperfect-orb-of-augmentation",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.greater-regal-orb",
+      "title_ru": "Большая версия царственной сферы",
+      "title_en": "Greater Regal Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencygreater-regal-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.perfect-regal-orb",
+      "title_ru": "Совершенная версия царственной сферы",
+      "title_en": "Perfect Regal Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyperfect-regal-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.greater-exalted-orb",
+      "title_ru": "Большая версия возвышенной сферы",
+      "title_en": "Greater Exalted Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencygreater-exalted-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.perfect-exalted-orb",
+      "title_ru": "Совершенная версия возвышенной сферы",
+      "title_en": "Perfect Exalted Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyperfect-exalted-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.greater-chaos-orb",
+      "title_ru": "Большая версия сферы хаоса",
+      "title_en": "Greater Chaos Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencygreater-chaos-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.perfect-chaos-orb",
+      "title_ru": "Совершенная версия сферы хаоса",
+      "title_en": "Perfect Chaos Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyperfect-chaos-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.vaal-orb",
+      "title_ru": "Порча предмета через Vaal Orb",
+      "title_en": "Vaal Orb",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyvaal-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.blacksmiths-whetstone",
+      "title_ru": "Качество боевого оружия",
+      "title_en": "Blacksmith's Whetstone",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyblacksmiths-whetstone",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.armourers-scrap",
+      "title_ru": "Качество доспеха",
+      "title_en": "Armourer's Scrap",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyarmourers-scrap",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.arcanists-etcher",
+      "title_ru": "Качество жезла, посоха или скипетра",
+      "title_en": "Arcanist's Etcher",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyarcanists-etcher",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.glassblowers-bauble",
+      "title_ru": "Качество флакона",
+      "title_en": "Glassblower's Bauble",
+      "applicability": "documented",
+      "location": "chapters/01-basics-currency.md#currencyglassblowers-bauble",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "currency.artificers-orb",
+      "title_ru": "Добавление гнезда усиления",
+      "title_en": "Artificer’s Orb",
+      "applicability": "transition",
+      "location": "chapters/01-basics-currency.md#currencyartificers-orb",
+      "source_file": "sections/01-basics-currency.json"
+    },
+    {
+      "id": "essence.workflow",
+      "title_ru": "Как выбрать ступень сущности",
+      "title_en": "Essence tiers and workflow",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceworkflow",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.upgrade",
+      "title_ru": "Повышение ступени через перековку",
+      "title_en": "Three-to-one Essence upgrade",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceupgrade",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.rare-replacement",
+      "title_ru": "Perfect и особые сущности: цена гарантии",
+      "title_en": "Perfect and corrupted Essence replacement",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencerare-replacement",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.body",
+      "title_ru": "Тело — плоское здоровье",
+      "title_en": "Essence of the Body",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilybody",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.mind",
+      "title_ru": "Разум — плоская мана",
+      "title_en": "Essence of the Mind",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilymind",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.enhancement",
+      "title_ru": "Усиление — местные защитные показатели",
+      "title_en": "Essence of Enhancement",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyenhancement",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.abrasion",
+      "title_ru": "Истирание — добавленный физический урон",
+      "title_en": "Essence of Abrasion",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyabrasion",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.flames",
+      "title_ru": "Пламя — добавленный огненный урон",
+      "title_en": "Essence of Flames",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyflames",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.ice",
+      "title_ru": "Лёд — добавленный холодный урон",
+      "title_en": "Essence of Ice",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyice",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.electricity",
+      "title_ru": "Электричество — добавленный урон молнией",
+      "title_en": "Essence of Electricity",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyelectricity",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.ruin",
+      "title_ru": "Разрушение — сопротивление хаосу",
+      "title_en": "Essence of Ruin",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyruin",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.battle",
+      "title_ru": "Битва — точность",
+      "title_en": "Essence of Battle",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilybattle",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.sorcery",
+      "title_ru": "Колдовство — урон заклинаний",
+      "title_en": "Essence of Sorcery",
+      "applicability": "transition",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilysorcery",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.haste",
+      "title_ru": "Спешка — скорость атак",
+      "title_en": "Essence of Haste",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyhaste",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.infinite",
+      "title_ru": "Бесконечность — атрибут",
+      "title_en": "Essence of the Infinite",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyinfinite",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.seeking",
+      "title_ru": "Поиск — шанс критического удара",
+      "title_en": "Essence of Seeking",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyseeking",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.insulation",
+      "title_ru": "Изоляция — сопротивление огню",
+      "title_en": "Essence of Insulation",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyinsulation",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.thawing",
+      "title_ru": "Оттаивание — сопротивление холоду",
+      "title_en": "Essence of Thawing",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilythawing",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.grounding",
+      "title_ru": "Заземление — сопротивление молнии",
+      "title_en": "Essence of Grounding",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilygrounding",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.alacrity",
+      "title_ru": "Проворство — скорость сотворения",
+      "title_en": "Essence of Alacrity",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyalacrity",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.opulence",
+      "title_ru": "Изобилие — редкость находок",
+      "title_en": "Essence of Opulence",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilyopulence",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.family.command",
+      "title_ru": "Командование — урон союзников",
+      "title_en": "Essence of Command",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencefamilycommand",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.body",
+      "title_ru": "Perfect the Body — Жизнь в процентах",
+      "title_en": "Perfect Essence of the Body",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectbody",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.mind",
+      "title_ru": "Perfect the Mind — Мана в процентах",
+      "title_en": "Perfect Essence of the Mind",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectmind",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.enhancement",
+      "title_ru": "Perfect Enhancement — Глобальные защитные показатели",
+      "title_en": "Perfect Essence of Enhancement",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectenhancement",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.abrasion",
+      "title_ru": "Perfect Abrasion — Дополнительный физический урон",
+      "title_en": "Perfect Essence of Abrasion",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectabrasion",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.flames",
+      "title_ru": "Perfect Flames — Дополнительный огненный урон",
+      "title_en": "Perfect Essence of Flames",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectflames",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.ice",
+      "title_ru": "Perfect Ice — Дополнительный холодный урон",
+      "title_en": "Perfect Essence of Ice",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectice",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.electricity",
+      "title_ru": "Perfect Electricity — Дополнительный урон молнией",
+      "title_en": "Perfect Essence of Electricity",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectelectricity",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.ruin",
+      "title_ru": "Perfect Ruin — Получение физического урона как хаоса",
+      "title_en": "Perfect Essence of Ruin",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectruin",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.battle",
+      "title_ru": "Perfect Battle — Уровни атакующих навыков",
+      "title_en": "Perfect Essence of Battle",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectbattle",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.sorcery",
+      "title_ru": "Perfect Sorcery — Уровни заклинаний",
+      "title_en": "Perfect Essence of Sorcery",
+      "applicability": "transition",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectsorcery",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.haste",
+      "title_ru": "Perfect Haste — Onslaught после убийства",
+      "title_en": "Perfect Essence of Haste",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfecthaste",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.infinite",
+      "title_ru": "Perfect the Infinite — Атрибут в процентах",
+      "title_en": "Perfect Essence of the Infinite",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectinfinite",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.seeking",
+      "title_ru": "Perfect Seeking — Защита от критических попаданий",
+      "title_en": "Perfect Essence of Seeking",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectseeking",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.insulation",
+      "title_ru": "Perfect Insulation — Recoup от огня",
+      "title_en": "Perfect Essence of Insulation",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectinsulation",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.thawing",
+      "title_ru": "Perfect Thawing — Recoup от холода",
+      "title_en": "Perfect Essence of Thawing",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectthawing",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.grounding",
+      "title_ru": "Perfect Grounding — Recoup от молнии",
+      "title_en": "Perfect Essence of Grounding",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectgrounding",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.alacrity",
+      "title_ru": "Perfect Alacrity — Эффективность затрат маны",
+      "title_en": "Perfect Essence of Alacrity",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectalacrity",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.opulence",
+      "title_ru": "Perfect Opulence — Количество выпадающего золота",
+      "title_en": "Perfect Essence of Opulence",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectopulence",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.perfect.command",
+      "title_ru": "Perfect Command — Сила аур",
+      "title_en": "Perfect Essence of Command",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essenceperfectcommand",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.special.hysteria",
+      "title_ru": "Hysteria: эффект определяется слотом",
+      "title_en": "Essence of Hysteria",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencespecialhysteria",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.special.delirium",
+      "title_ru": "Delirium: случайный notable на броне",
+      "title_en": "Essence of Delirium",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencespecialdelirium",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.special.horror",
+      "title_ru": "Horror: усиление вставленных Augments",
+      "title_en": "Essence of Horror",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencespecialhorror",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.special.insanity",
+      "title_ru": "Insanity: два enchantments при corruption",
+      "title_en": "Essence of Insanity",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencespecialinsanity",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.special.abyss",
+      "title_ru": "Essence of the Abyss: подготовить метку",
+      "title_en": "Essence of the Abyss",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#essencespecialabyss",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "essence.special.breach",
+      "title_ru": "Essence of the Breach: предел качества и fracture",
+      "title_en": "Essence of the Breach",
+      "applicability": "transition",
+      "location": "chapters/02-essence-omens-abyss.md#essencespecialbreach",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.activation",
+      "title_ru": "Активация и совместимость Omens",
+      "title_en": "Omen activation and compatibility",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenactivation",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.whittling",
+      "title_ru": "Whittling: удалить свойство минимального уровня",
+      "title_en": "Omen of Whittling",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenwhittling",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.erasure",
+      "title_ru": "Erasure: сторона удаления Chaos",
+      "title_en": "Omen of Sinistral Erasure / Dextral Erasure",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenerasure",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.exaltation",
+      "title_ru": "Exaltation: сторона добавления",
+      "title_en": "Omen of Sinistral Exaltation / Dextral Exaltation",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenexaltation",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.annulment",
+      "title_ru": "Annulment: сторона удаления",
+      "title_en": "Omen of Sinistral Annulment / Dextral Annulment",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenannulment",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.greater-exaltation",
+      "title_ru": "Greater Exaltation: добавить два свойства",
+      "title_en": "Omen of Greater Exaltation",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omengreater-exaltation",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.legacy.alchemy",
+      "title_ru": "Исторические Alchemy",
+      "title_en": "Omen of Sinistral Alchemy / Dextral Alchemy",
+      "applicability": "legacy",
+      "location": "chapters/02-essence-omens-abyss.md#omenlegacyalchemy",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.legacy.coronation",
+      "title_ru": "Исторические Coronation",
+      "title_en": "Omen of Sinistral Coronation / Dextral Coronation",
+      "applicability": "legacy",
+      "location": "chapters/02-essence-omens-abyss.md#omenlegacycoronation",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.legacy.greater-annulment",
+      "title_ru": "Исторический Greater Annulment",
+      "title_en": "Omen of Greater Annulment",
+      "applicability": "legacy",
+      "location": "chapters/02-essence-omens-abyss.md#omenlegacygreater-annulment",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.legacy.homogenising",
+      "title_ru": "Homogenising: исторический выбор типа",
+      "title_en": "Omen of Homogenising Exaltation / Coronation",
+      "applicability": "legacy",
+      "location": "chapters/02-essence-omens-abyss.md#omenlegacyhomogenising",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.legacy.corruption",
+      "title_ru": "Corruption: историческое исключение пустого исхода",
+      "title_en": "Omen of Corruption",
+      "applicability": "legacy",
+      "location": "chapters/02-essence-omens-abyss.md#omenlegacycorruption",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.legacy.recombination",
+      "title_ru": "Удалённый Omen of Recombination",
+      "title_en": "Omen of Recombination",
+      "applicability": "legacy",
+      "location": "chapters/02-essence-omens-abyss.md#omenlegacyrecombination",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.blessed",
+      "title_ru": "The Blessed: числовые implicit",
+      "title_en": "Omen of the Blessed",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenblessed",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.chaotic-waystones",
+      "title_ru": "Chaotic Omens: исключить семейства модов Waystone",
+      "title_en": "Omen of Chaotic Rarity / Quantity / Monsters / Effectiveness",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenchaotic-waystones",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.chance",
+      "title_ru": "Omen of Chance: сохранить базу при неудаче",
+      "title_en": "Omen of Chance",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenchance",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.ancients",
+      "title_ru": "The Ancients: уникальный предмет того же класса",
+      "title_en": "Omen of the Ancients",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenancients",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.sanctification",
+      "title_ru": "Omen of Sanctification: запуск освящения",
+      "title_en": "Omen of Sanctification",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omensanctification",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.crystallisation",
+      "title_ru": "Crystallisation: контролировать сторону потери",
+      "title_en": "Omen of Sinistral / Dextral Crystallisation",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omencrystallisation",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.catalysing",
+      "title_ru": "Catalysing Exaltation: качество за смещение пула",
+      "title_en": "Omen of Catalysing Exaltation",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omencatalysing",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.abyssal-echoes",
+      "title_ru": "Abyssal Echoes: повторный набор при раскрытии",
+      "title_en": "Omen of Abyssal Echoes",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenabyssal-echoes",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.lich-pool",
+      "title_ru": "Личи: Ulaman, Amanamu и Kurgal",
+      "title_en": "Omen of the Sovereign / Liege / Blackblooded",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenlich-pool",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.necromancy",
+      "title_ru": "Necromancy: сторона Desecration",
+      "title_en": "Omen of Sinistral / Dextral Necromancy",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omennecromancy",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.light",
+      "title_ru": "Omen of Light: снять только Desecrated",
+      "title_en": "Omen of Light",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omenlight",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.putrefaction",
+      "title_ru": "Putrefaction: нерешённое противоречие лимитов",
+      "title_en": "Omen of Putrefaction",
+      "applicability": "unresolved",
+      "location": "chapters/02-essence-omens-abyss.md#omenputrefaction",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.economy",
+      "title_ru": "Gambling и Bartering: соседние экономические действия",
+      "title_en": "Omen of Gambling / Bartering",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omeneconomy",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "omen.coverage",
+      "title_ru": "Что не является крафтом аффиксов",
+      "title_en": "Other Omen families",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#omencoverage",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.desecration",
+      "title_ru": "Desecration: нанести скрытое свойство",
+      "title_en": "Desecration and Unrevealed modifiers",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abyssdesecration",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.well-of-souls",
+      "title_ru": "Well of Souls: выбрать результат раскрытия",
+      "title_en": "Well of Souls reveal",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abysswell-of-souls",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.bones.gnawed",
+      "title_ru": "Gnawed: кости для невысокого уровня",
+      "title_en": "Gnawed Jawbone / Rib / Collarbone",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abyssbonesgnawed",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.bones.preserved",
+      "title_ru": "Preserved: обычные кости",
+      "title_en": "Preserved Jawbone / Rib / Collarbone",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abyssbonespreserved",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.bones.ancient",
+      "title_ru": "Ancient: нижняя граница уровня мода",
+      "title_en": "Ancient Jawbone / Rib / Collarbone",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abyssbonesancient",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.bones.cranium",
+      "title_ru": "Preserved Cranium: редкие самоцветы",
+      "title_en": "Preserved Cranium",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abyssbonescranium",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.bones.vertebrae",
+      "title_ru": "Preserved Vertebrae: историческое осквернение карт",
+      "title_en": "Preserved Vertebrae",
+      "applicability": "legacy",
+      "location": "chapters/02-essence-omens-abyss.md#abyssbonesvertebrae",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.bones.altered-collarbone",
+      "title_ru": "Altered Collarbone: otherworldly-ветка",
+      "title_en": "Altered Collarbone",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abyssbonesaltered-collarbone",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.retry",
+      "title_ru": "Повторная попытка после неудачного раскрытия",
+      "title_en": "Desecration retry with Omen of Light",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abyssretry",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.mark-route",
+      "title_ru": "Метка Бездны: гарантированная цель замены",
+      "title_en": "Mark of the Abyssal Lord route",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abyssmark-route",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.unstable",
+      "title_ru": "Unstable Desecration: риск уничтожения",
+      "title_en": "Unstable Desecration",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abyssunstable",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "abyss.acquisition",
+      "title_ru": "Откуда берутся кости и Abyss Omens",
+      "title_en": "Abyss crafting acquisition",
+      "applicability": "documented",
+      "location": "chapters/02-essence-omens-abyss.md#abyssacquisition",
+      "source_file": "sections/02-essence-omens-abyss.json"
+    },
+    {
+      "id": "bench.forgemaster",
+      "title_ru": "Верстак кузнеца: назначение и открытие",
+      "title_en": "Forgemaster's Bench",
+      "applicability": "transition",
+      "location": "chapters/03-bench-league-systems.md#benchforgemaster",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "bench.resource-upgrades",
+      "title_ru": "Повышение ступени ресурсов на верстаке",
+      "title_en": "Three-to-one resource recipes",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#benchresource-upgrades",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "bench.pearlescent-amulet",
+      "title_ru": "Получение Pearlescent Amulet",
+      "title_en": "Pearlescent Amulet recipe",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#benchpearlescent-amulet",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "bench.diamond",
+      "title_ru": "Получение Diamond и Time-Lost Diamond",
+      "title_en": "Diamond jewel recipes",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#benchdiamond",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.genesis-tree",
+      "title_ru": "Genesis Tree: выращивание награды",
+      "title_en": "The Genesis Tree",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#systemgenesis-tree",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "bench.grasping-mail",
+      "title_ru": "Обмен Breach Rings на Grasping Mail",
+      "title_en": "Grasping Mail recipe",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#benchgrasping-mail",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.ancient-wombgift-boundary",
+      "title_ru": "Ancient Wombgift: разграничение двух игр",
+      "title_en": "Ancient Wombgift — game boundary",
+      "applicability": "unresolved",
+      "location": "chapters/03-bench-league-systems.md#systemancient-wombgift-boundary",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.runic-remnants",
+      "title_ru": "Runic Remnants и рецепты символов",
+      "title_en": "Runic Remnants / Runeshape Combinations",
+      "applicability": "transition",
+      "location": "chapters/03-bench-league-systems.md#systemrunic-remnants",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.runeforging-armour",
+      "title_ru": "Runeforging: защитные базы",
+      "title_en": "Verisium Runeforging — armour",
+      "applicability": "transition",
+      "location": "chapters/03-bench-league-systems.md#systemruneforging-armour",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.runeforging-unique",
+      "title_ru": "Runeforging: уникальные и Kalguuran предметы",
+      "title_en": "Unique and Kalguuran Runeforging",
+      "applicability": "transition",
+      "location": "chapters/03-bench-league-systems.md#systemruneforging-unique",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.recombinator-status",
+      "title_ru": "Рекомбинация: историческая система, доступность не подтверждена",
+      "title_en": "Recombinator status",
+      "applicability": "legacy",
+      "location": "chapters/03-bench-league-systems.md#systemrecombinator-status",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.fracturing-orb",
+      "title_ru": "Fracturing Orb: закрепление случайного модификатора",
+      "title_en": "Fracturing Orb",
+      "applicability": "transition",
+      "location": "chapters/03-bench-league-systems.md#specialfracturing-orb",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.mirror-of-kalandra",
+      "title_ru": "Mirror of Kalandra: копия готового предмета",
+      "title_en": "Mirror of Kalandra",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialmirror-of-kalandra",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.hinekoras-lock",
+      "title_ru": "Hinekora’s Lock: просмотр следующего результата",
+      "title_en": "Hinekora's Lock",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialhinekoras-lock",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.splitting-boundary",
+      "title_ru": "Splitting: рецепт PoE 2 не подтверждён",
+      "title_en": "Item splitting — unverified boundary",
+      "applicability": "unresolved",
+      "location": "chapters/03-bench-league-systems.md#specialsplitting-boundary",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.conquerors-reforging",
+      "title_ru": "Conquerors: новый Reforging и закреплённая замена",
+      "title_en": "Conquerors of Wraeclast Reforging",
+      "applicability": "transition",
+      "location": "chapters/03-bench-league-systems.md#systemconquerors-reforging",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.forgemarks",
+      "title_ru": "Forgemarks: три опубликованных материала",
+      "title_en": "Forgemark materials",
+      "applicability": "transition",
+      "location": "chapters/03-bench-league-systems.md#systemforgemarks",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.bloodmarks",
+      "title_ru": "Bloodmarks: три опубликованные Bloodvials",
+      "title_en": "Bloodmark materials",
+      "applicability": "transition",
+      "location": "chapters/03-bench-league-systems.md#systembloodmarks",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.conquerors-material-gaps",
+      "title_ru": "Новые материалы без полного подтверждения",
+      "title_en": "Additional Conquerors materials — coverage gaps",
+      "applicability": "unresolved",
+      "location": "chapters/03-bench-league-systems.md#systemconquerors-material-gaps",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.vaal-temple-map",
+      "title_ru": "Храм Ваал: карта устройств",
+      "title_en": "Atziri's Temple crafting rooms",
+      "applicability": "transition",
+      "location": "chapters/03-bench-league-systems.md#systemvaal-temple-map",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.architects-orb",
+      "title_ru": "Architect’s Orb: повторное изменение осквернённого предмета",
+      "title_en": "Architect's Orb",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialarchitects-orb",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.crystallised-corruption",
+      "title_ru": "Crystallised Corruption: работа с Corrupted skill gem",
+      "title_en": "Crystallised Corruption",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialcrystallised-corruption",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.ancient-infuser",
+      "title_ru": "Ancient Infuser: осквернение Tablet",
+      "title_en": "Ancient Infuser",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialancient-infuser",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.vaal-cultivation-orb",
+      "title_ru": "Vaal Cultivation Orb: два разных преобразования uniques",
+      "title_en": "Vaal Cultivation Orb",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialvaal-cultivation-orb",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.core-destabiliser",
+      "title_ru": "Core Destabiliser: изменение Soul Core",
+      "title_en": "Core Destabiliser",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialcore-destabiliser",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.orb-of-extraction",
+      "title_ru": "Orb of Extraction: вернуть augments ценой предмета",
+      "title_en": "Orb of Extraction",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialorb-of-extraction",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.vaal-infusers",
+      "title_ru": "Vaal Infusers: качество сверх обычного предела",
+      "title_en": "Vaal quality Infusers",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialvaal-infusers",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.orbs-of-sacrifice",
+      "title_ru": "Orbs of Sacrifice: усиление corruption enchantment",
+      "title_en": "Orbs of Sacrifice",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialorbs-of-sacrifice",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.vaal-siphoner",
+      "title_ru": "Vaal Siphoner: изменение после убийств",
+      "title_en": "Vaal Siphoner",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialvaal-siphoner",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "special.sanctified-items",
+      "title_ru": "Освящение и состояние Sanctified",
+      "title_en": "Sanctified Items",
+      "applicability": "documented",
+      "location": "chapters/03-bench-league-systems.md#specialsanctified-items",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "system.rog-crafting",
+      "title_ru": "Rog: опубликованные операции и границы доступности",
+      "title_en": "Rog Crafting Operations",
+      "applicability": "unresolved",
+      "location": "chapters/03-bench-league-systems.md#systemrog-crafting",
+      "source_file": "sections/03-bench-league-systems.json"
+    },
+    {
+      "id": "alloy.operation",
+      "title_ru": "Как применять Alloys",
+      "title_en": "Alloy crafting",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloyoperation",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.runic",
+      "title_ru": "Рунический сплав",
+      "title_en": "Runic Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloyrunic",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.adaptive",
+      "title_ru": "Адаптивный сплав",
+      "title_en": "Adaptive Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloyadaptive",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.protective",
+      "title_ru": "Защитный сплав",
+      "title_en": "Protective Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloyprotective",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.expansive",
+      "title_ru": "Расширяющий сплав",
+      "title_en": "Expansive Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloyexpansive",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.swift",
+      "title_ru": "Быстрый сплав",
+      "title_en": "Swift Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloyswift",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.cyclonic",
+      "title_ru": "Циклонический сплав",
+      "title_en": "Cyclonic Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloycyclonic",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.prismatic",
+      "title_ru": "Призматический сплав",
+      "title_en": "Prismatic Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloyprismatic",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.mystic",
+      "title_ru": "Мистический сплав",
+      "title_en": "Mystic Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloymystic",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.sovereign",
+      "title_ru": "Властный сплав",
+      "title_en": "Sovereign Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloysovereign",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.celestial",
+      "title_ru": "Небесный сплав",
+      "title_en": "Celestial Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloycelestial",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.transcendent",
+      "title_ru": "Трансцендентный сплав",
+      "title_en": "Transcendent Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloytranscendent",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.runebinder",
+      "title_ru": "Сплав Руновяза",
+      "title_en": "The Runebinder's Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloyrunebinder",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "alloy.runefather",
+      "title_ru": "Сплав Прародителя рун",
+      "title_en": "The Runefather's Alloy",
+      "applicability": "documented",
+      "location": "chapters/04-alloys-flux.md#alloyrunefather",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "flux.conversion",
+      "title_ru": "Flux: смена типа сопротивления",
+      "title_en": "Resistance Fluxes",
+      "applicability": "transition",
+      "location": "chapters/04-alloys-flux.md#fluxconversion",
+      "source_file": "sections/04-alloys-flux.json"
+    },
+    {
+      "id": "socket.augments",
+      "title_ru": "Вставки в экипировку: Rune, Soul Core, Idol",
+      "title_en": "Equipment Augments",
+      "applicability": "documented",
+      "location": "chapters/05-augments-catalysts-liquids.md#socketaugments",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "socket.bound",
+      "title_ru": "Необратимые вставки Socket-bound",
+      "title_en": "Socket-bound Augments",
+      "applicability": "documented",
+      "location": "chapters/05-augments-catalysts-liquids.md#socketbound",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "socket.special-transformations",
+      "title_ru": "Вставки, меняющие правила крафта",
+      "title_en": "Craft-altering Augments",
+      "applicability": "documented",
+      "location": "chapters/05-augments-catalysts-liquids.md#socketspecial-transformations",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "socket.bonded",
+      "title_ru": "Когда работают дополнительные строки Bonded",
+      "title_en": "Bonded Modifiers",
+      "applicability": "documented",
+      "location": "chapters/05-augments-catalysts-liquids.md#socketbonded",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "catalyst.jewellery",
+      "title_ru": "Качество колец и амулетов",
+      "title_en": "Jewellery Catalysts",
+      "applicability": "documented",
+      "location": "chapters/05-augments-catalysts-liquids.md#catalystjewellery",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "catalyst.refined",
+      "title_ru": "Качество самоцветов",
+      "title_en": "Refined Catalysts",
+      "applicability": "documented",
+      "location": "chapters/05-augments-catalysts-liquids.md#catalystrefined",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "catalyst.families",
+      "title_ru": "Семейства катализаторов",
+      "title_en": "Catalyst Families",
+      "applicability": "documented",
+      "location": "chapters/05-augments-catalysts-liquids.md#catalystfamilies",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "liquid.instill-amulet",
+      "title_ru": "Instilling амулета",
+      "title_en": "Amulet Instilling",
+      "applicability": "documented",
+      "location": "chapters/05-augments-catalysts-liquids.md#liquidinstill-amulet",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "liquid.basic-jewel",
+      "title_ru": "Liquid Emotions для обычных самоцветов",
+      "title_en": "Basic Jewel Liquid Crafting",
+      "applicability": "transition",
+      "location": "chapters/05-augments-catalysts-liquids.md#liquidbasic-jewel",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "liquid.ancient-jewel",
+      "title_ru": "Ancient Liquid Emotions для Time-Lost Jewels",
+      "title_en": "Ancient Liquid Emotions",
+      "applicability": "documented",
+      "location": "chapters/05-augments-catalysts-liquids.md#liquidancient-jewel",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "liquid.waystone-legacy",
+      "title_ru": "Историческая намазка Waystones",
+      "title_en": "Removed Waystone Instilling",
+      "applicability": "legacy",
+      "location": "chapters/05-augments-catalysts-liquids.md#liquidwaystone-legacy",
+      "source_file": "sections/05-augments-catalysts-liquids.json"
+    },
+    {
+      "id": "gem.cutting-level",
+      "title_ru": "Создание и повышение уровня камней",
+      "title_en": "Gemcutting and Gem Levels",
+      "applicability": "documented",
+      "location": "chapters/06-gems-item-classes.md#gemcutting-level",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "gem.jewellers",
+      "title_ru": "Количество поддержек: три Jeweller’s Orb",
+      "title_en": "Jeweller’s Orbs",
+      "applicability": "documented",
+      "location": "chapters/06-gems-item-classes.md#gemjewellers",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "gem.quality",
+      "title_ru": "Качество камня",
+      "title_en": "Gemcutter’s Prism",
+      "applicability": "documented",
+      "location": "chapters/06-gems-item-classes.md#gemquality",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "gem.reshaping",
+      "title_ru": "Возврат огранённого камня в Uncut",
+      "title_en": "Gem Reshaping",
+      "applicability": "documented",
+      "location": "chapters/06-gems-item-classes.md#gemreshaping",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "class.jewels",
+      "title_ru": "Самоцветы: сначала определить семейство",
+      "title_en": "Jewel Crafting Families",
+      "applicability": "documented",
+      "location": "chapters/06-gems-item-classes.md#classjewels",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "class.flasks-charms",
+      "title_ru": "Флаконы и обереги",
+      "title_en": "Flask and Charm Crafting",
+      "applicability": "documented",
+      "location": "chapters/06-gems-item-classes.md#classflasks-charms",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "class.waystones",
+      "title_ru": "Подготовка Waystones",
+      "title_en": "Waystone Crafting",
+      "applicability": "documented",
+      "location": "chapters/06-gems-item-classes.md#classwaystones",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "class.tablets",
+      "title_ru": "Крафт Tablets и разрешения Атласа",
+      "title_en": "Tablet Crafting Permissions",
+      "applicability": "transition",
+      "location": "chapters/06-gems-item-classes.md#classtablets",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "class.relics",
+      "title_ru": "Реликвии испытания",
+      "title_en": "Relic Crafting Boundaries",
+      "applicability": "unresolved",
+      "location": "chapters/06-gems-item-classes.md#classrelics",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "resource.salvage",
+      "title_ru": "Salvage и возврат материалов",
+      "title_en": "Salvage",
+      "applicability": "transition",
+      "location": "chapters/06-gems-item-classes.md#resourcesalvage",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "resource.disenchant",
+      "title_ru": "Распыление предметов у торговца",
+      "title_en": "Disenchanting",
+      "applicability": "transition",
+      "location": "chapters/06-gems-item-classes.md#resourcedisenchant",
+      "source_file": "sections/06-gems-item-classes.json"
+    },
+    {
+      "id": "method.recipe",
+      "title_ru": "Как составлять проверяемый рецепт",
+      "title_en": "Recipe Evidence Contract",
+      "applicability": "documented",
+      "location": "chapters/07-methodology.md#methodrecipe",
+      "source_file": "sections/07-methodology.json"
+    },
+    {
+      "id": "method.probability",
+      "title_ru": "Когда можно называть вероятность",
+      "title_en": "Probability Evidence",
+      "applicability": "documented",
+      "location": "chapters/07-methodology.md#methodprobability",
+      "source_file": "sections/07-methodology.json"
+    },
+    {
+      "id": "method.tools",
+      "title_ru": "Что дают PoE2DB, Craft of Exile и PoB",
+      "title_en": "Roles of Research Tools",
+      "applicability": "documented",
+      "location": "chapters/07-methodology.md#methodtools",
+      "source_file": "sections/07-methodology.json"
+    },
+    {
+      "id": "method.poe1-boundary",
+      "title_ru": "Не переносить рецепты PoE 1 автоматически",
+      "title_en": "PoE 1 Recipe Boundary",
+      "applicability": "documented",
+      "location": "chapters/07-methodology.md#methodpoe1-boundary",
+      "source_file": "sections/07-methodology.json"
+    }
+  ]
+}

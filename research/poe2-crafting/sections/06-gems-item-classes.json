@@ -1,0 +1,664 @@
+{
+  "section_id": "06-gems-item-classes",
+  "title": "Камни навыков и особенности классов предметов",
+  "checked_at": "2026-12-11",
+  "sources": [
+    {
+      "id": "classes.tips",
+      "title": "Встроенные игровые подсказки HelpfulTips",
+      "url": "https://poe2db.tw/us/HelpfulTips",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверено по опубликованному игровому тексту; без выполнения операции в игре."
+    },
+    {
+      "id": "classes.prism",
+      "title": "Gemcutter's Prism",
+      "url": "https://poe2db.tw/us/Gemcutters_Prism",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Tooltip прочитан в живом браузере."
+    },
+    {
+      "id": "classes.lesser-jeweller",
+      "title": "Lesser Jeweller's Orb",
+      "url": "https://poe2db.tw/us/Lesser_Jewellers_Orb",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Tooltip прочитан в живом браузере: fewer than3, sets3."
+    },
+    {
+      "id": "classes.greater-jeweller",
+      "title": "Greater Jeweller's Orb",
+      "url": "https://poe2db.tw/us/Greater_Jewellers_Orb",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Tooltip прочитан в живом браузере: fewer than4, sets4; не обязательно ровно3."
+    },
+    {
+      "id": "classes.perfect-jeweller",
+      "title": "Perfect Jeweller's Orb",
+      "url": "https://poe2db.tw/us/Perfect_Jewellers_Orb",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Tooltip прочитан в живом браузере: fewer than5, sets5; не обязательно ровно4."
+    },
+    {
+      "id": "classes.patch10",
+      "title": "GGG: Content Update 1.0.0",
+      "url": "https://pathofexile2.com/community/post/683",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Корневой исследователь прочитал раздел Gem Reshaping в живом официальном посте."
+    },
+    {
+      "id": "classes.jewels",
+      "title": "Jewels: базы и игровой glossary",
+      "url": "https://poe2db.tw/us/Jewels",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверено по опубликованному игровому тексту; без выполнения операции в игре."
+    },
+    {
+      "id": "classes.flasks",
+      "title": "Flasks: игровой glossary",
+      "url": "https://poe2db.tw/us/Flasks",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверено по опубликованному игровому тексту; без выполнения операции в игре."
+    },
+    {
+      "id": "classes.charms",
+      "title": "Charms: игровой glossary",
+      "url": "https://poe2db.tw/us/Charms",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверено по опубликованному игровому тексту; без выполнения операции в игре."
+    },
+    {
+      "id": "classes.waystones",
+      "title": "Waystones: игровой glossary",
+      "url": "https://poe2db.tw/us/Waystones",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверено по опубликованному игровому тексту; без выполнения операции в игре."
+    },
+    {
+      "id": "classes.tablets",
+      "title": "Tablets: текущие Atlas-разрешения",
+      "url": "https://poe2db.tw/us/Tablets",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверено по опубликованному игровому тексту; без выполнения операции в игре."
+    },
+    {
+      "id": "classes.relics",
+      "title": "Relics: игровой glossary",
+      "url": "https://poe2db.tw/us/Relics",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверено по опубликованному игровому тексту; без выполнения операции в игре."
+    },
+    {
+      "id": "classes.patch05",
+      "title": "GGG: Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Использована только строка Salvage для качества от Breach Catalysts; не выводим из неё коэффициент возврата."
+    },
+    {
+      "id": "classes.patch010c",
+      "title": "GGG: 0.1.0c Patch Notes",
+      "url": "https://www.pathofexile.com/forum/view-thread/3611708",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Историческое первичное подтверждение Disenchant Rare с шестью модами. Нельзя считать его полной актуальной таблицей выходов 1.0."
+    }
+  ],
+  "cards": [
+    {
+      "id": "gem.cutting-level",
+      "title_ru": "Создание и повышение уровня камней",
+      "title_en": "Gemcutting and Gem Levels",
+      "aliases": [
+        "огранка",
+        "uncut",
+        "неограненный",
+        "неогранённый",
+        "уровень камня",
+        "level gem"
+      ],
+      "tags": [
+        "gem",
+        "progression"
+      ],
+      "summary": "Uncut Skill Gem используется для создания навыка или повышения уровня существующего камня.",
+      "applicability": "documented",
+      "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+      "requires": [
+        "Подходящий тип и уровень Uncut; доступный в интерфейсе вариант навыка."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Повышение уровня может увеличить требования и затраты ресурсов билда."
+      ],
+      "use_cases": [
+        "Усилить основной навык или открыть новую связку."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Сравнить требования и расходы до повышения; выбрать существующий камень, если цель — его развитие."
+      ],
+      "interactions": [
+        "Support, Spirit и предметом предоставленный навык имеют собственные способы получения; не применять один рецепт ко всем."
+      ],
+      "unknowns": [
+        "Все особые случаи сохранения качества/сокетов при переходах между версиями камней не проверены."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+      },
+      "source_ids": [
+        "classes.tips"
+      ]
+    },
+    {
+      "id": "gem.jewellers",
+      "title_ru": "Количество поддержек: три Jeweller’s Orb",
+      "title_en": "Jeweller’s Orbs",
+      "aliases": [
+        "линки",
+        "линковка",
+        "6 линк",
+        "5 линк",
+        "сокеты камня",
+        "Lesser Jeweller",
+        "Greater Jeweller",
+        "Perfect Jeweller"
+      ],
+      "tags": [
+        "gem",
+        "socket",
+        "support"
+      ],
+      "summary": "Lesser задаёт 3, Greater — 4, Perfect — 5 Support Gem Sockets на Skill Gem.",
+      "applicability": "documented",
+      "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+      "requires": [
+        "Камень навыка с числом сокетов меньше устанавливаемого значения."
+      ],
+      "effect": [
+        "Текущий tooltip Greater/Perfect не требует промежуточной ступени: условие — меньше 4/5 соответственно."
+      ],
+      "preserves": [
+        "Это установка числа сокетов; не случайный переброс линков экипировки."
+      ],
+      "risks": [
+        "Не переносить старый обязательный маршрут 2→3→4→5 без сверки текущего tooltip."
+      ],
+      "use_cases": [
+        "Получить место под дополнительную подходящую поддержку."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Сначала выбрать реально полезную поддержку и проверить стоимость навыка; затем выбрать валюту по целевому числу сокетов."
+      ],
+      "interactions": [
+        "Не создаёт Augment Sockets на оружии или броне."
+      ],
+      "unknowns": [],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+      },
+      "source_ids": [
+        "classes.lesser-jeweller",
+        "classes.greater-jeweller",
+        "classes.perfect-jeweller"
+      ]
+    },
+    {
+      "id": "gem.quality",
+      "title_ru": "Качество камня",
+      "title_en": "Gemcutter’s Prism",
+      "aliases": [
+        "gcp",
+        "призма",
+        "качество камня",
+        "Gemcutter"
+      ],
+      "tags": [
+        "gem",
+        "quality"
+      ],
+      "summary": "Prism улучшает качество Skill Gem; полезность определяется собственным quality-бонусом навыка.",
+      "applicability": "documented",
+      "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+      "requires": [
+        "Камень навыка, принимающий обычное улучшение качества."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Качество не заменяет уровень и не обязано давать прямой процент урона."
+      ],
+      "use_cases": [
+        "Усилить конкретный полезный параметр навыка."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Прочитать строку quality-бонуса текущего навыка до расхода."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Из выбранного текущего tooltip не подтверждён прирост за одну Prism; старое патч-значение не объявляется проверенным1.0."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+      },
+      "source_ids": [
+        "classes.prism"
+      ]
+    },
+    {
+      "id": "gem.reshaping",
+      "title_ru": "Возврат огранённого камня в Uncut",
+      "title_en": "Gem Reshaping",
+      "aliases": [
+        "перековать камень",
+        "вернуть uncut",
+        "reshape",
+        "Hooded One",
+        "Человек в капюшоне"
+      ],
+      "tags": [
+        "gem",
+        "1.0",
+        "conversion"
+      ],
+      "summary": "В 1.0 Hooded One за золото возвращает Skill/Support Gem в соответствующий Uncut того же уровня. Камни, не создаваемые из Uncut, исключены.",
+      "applicability": "documented",
+      "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+      "requires": [
+        "Подходящий камень и оплата золотом."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Не считать качество, сокеты и любые улучшения переносимыми без проверки окна подтверждения."
+      ],
+      "use_cases": [
+        "Смена навыка при сохранении уровня доступного Uncut."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Проверить результат и цену в интерфейсе до подтверждения."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Не квалифицированы стоимость и судьба качества/сокетов во всех случаях."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+      },
+      "source_ids": [
+        "classes.patch10"
+      ]
+    },
+    {
+      "id": "class.jewels",
+      "title_ru": "Самоцветы: сначала определить семейство",
+      "title_en": "Jewel Crafting Families",
+      "aliases": [
+        "самоцветы",
+        "джевел",
+        "jewel",
+        "timeless",
+        "time lost",
+        "ruby",
+        "emerald",
+        "sapphire",
+        "diamond"
+      ],
+      "tags": [
+        "jewel",
+        "base",
+        "routing"
+      ],
+      "summary": "Basic, Time-Lost и Timeless — разные семейства. Смешение названий ведёт к неподходящему рецепту.",
+      "applicability": "documented",
+      "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+      "requires": [],
+      "effect": [
+        "Basic даёт перечисленные свойства; другие семейства могут влиять на пассивы в радиусе."
+      ],
+      "preserves": [],
+      "risks": [
+        "Не переносить общий лимит Rare экипировки на любой Jewel.",
+        "Rare Time-Lost для Ancient Emotions не равен Unique Timeless с seed."
+      ],
+      "use_cases": [
+        "Выбрать между обычным роллом, Liquid Emotions, Refined Catalyst и специальной операцией."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Считать точный класс, редкость, текст модов и состояния; затем открыть карточки соответствующих операций."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Все лимиты и особые взаимодействия 1.0 по каждому Jewel требуют конкретной базы."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+      },
+      "source_ids": [
+        "classes.jewels"
+      ]
+    },
+    {
+      "id": "class.flasks-charms",
+      "title_ru": "Флаконы и обереги",
+      "title_en": "Flask and Charm Crafting",
+      "aliases": [
+        "фласки",
+        "банки",
+        "чармы",
+        "обереги",
+        "flask crafting",
+        "charm crafting"
+      ],
+      "tags": [
+        "flask",
+        "charm",
+        "recovery",
+        "charges"
+      ],
+      "summary": "Улучшение этих предметов нужно оценивать по восстановлению, длительности, расходу и поступлению зарядов.",
+      "applicability": "documented",
+      "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+      "requires": [
+        "Подходящая база и допустимая для её редкости операция."
+      ],
+      "effect": [
+        "Flasks восстанавливают Life/Mana, Charms автоматически срабатывают по своему условию; обе системы расходуют заряды."
+      ],
+      "preserves": [],
+      "risks": [
+        "Бонус восстановления без устойчивых зарядов может не решать проблему билда."
+      ],
+      "use_cases": [
+        "Выбрать полезный префикс/суффикс и качество под фактический режим игры."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Сначала проверить базу и условие работы; затем подходящие обычные валюты; оценить заряды и восстановление вместе."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Полная матрица допустимой валюты и предельной редкости для всех вариантов1.0 не проверена; Rare не предполагается автоматически."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+      },
+      "source_ids": [
+        "classes.flasks",
+        "classes.charms"
+      ]
+    },
+    {
+      "id": "class.waystones",
+      "title_ru": "Подготовка Waystones",
+      "title_en": "Waystone Crafting",
+      "aliases": [
+        "карты",
+        "ролл карт",
+        "waystone",
+        "вейстоун",
+        "камень пути"
+      ],
+      "tags": [
+        "waystone",
+        "endgame",
+        "risk"
+      ],
+      "summary": "Модификация Waystone повышает награды и опасность области; высокий tier повышает уровень содержимого.",
+      "applicability": "documented",
+      "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+      "requires": [
+        "Камень подходящего уровня и перечень модов, с которыми билд способен справиться."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Доходность нельзя оценить без риска потерять заход."
+      ],
+      "use_cases": [
+        "Выбрать карту, которую текущий билд действительно пройдёт."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Проверить все моды после каждого изменения; отдельно решить, допустима ли порча."
+      ],
+      "interactions": [
+        "Instilling Liquid Emotions для Waystones — историческая отменённая операция; см. liquid.waystone-legacy.",
+        "Обмен уровней относится к Forgemaster; Preserved Vertebrae имеет собственный исторический статус."
+      ],
+      "unknowns": [
+        "Не задана универсальная доходность, вероятность выпадения или оптимальное число модов."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+      },
+      "source_ids": [
+        "classes.waystones"
+      ]
+    },
+    {
+      "id": "class.tablets",
+      "title_ru": "Крафт Tablets и разрешения Атласа",
+      "title_en": "Tablet Crafting Permissions",
+      "aliases": [
+        "таблетки",
+        "планшеты",
+        "скрижали",
+        "tablet",
+        "Reverse Transcription",
+        "Partial Translation"
+      ],
+      "tags": [
+        "tablet",
+        "atlas",
+        "unlock",
+        "endgame"
+      ],
+      "summary": "Возможность повысить Tablet до Rare зависит от разрешений Атласа; это часть входных условий крафта.",
+      "applicability": "transition",
+      "version_note": "Текущий каталог показывает новые Atlas-узлы; старый рецепт с одним универсальным разблокированием через Arbiter нельзя механически перенести.",
+      "requires": [
+        "Проверить свои открытые узлы и разрешения персонажа."
+      ],
+      "effect": [
+        "Reverse Transcription и Partial Translation содержат разрешение Rare и +1 Maximum Modifier."
+      ],
+      "preserves": [],
+      "risks": [
+        "Чужая инструкция может предполагать доступ, которого у персонажа ещё нет."
+      ],
+      "use_cases": [],
+      "avoid_when": [],
+      "sequence": [
+        "Проверить фактические разрешения; затем редкость, свободные позиции и допустимую валюту."
+      ],
+      "interactions": [
+        "Ancient Infuser — отдельная операция порчи Tablet."
+      ],
+      "unknowns": [
+        "Фактический1.0полный набор комбинаций разрешений и исключений не принят в игре."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+      },
+      "source_ids": [
+        "classes.tablets"
+      ]
+    },
+    {
+      "id": "class.relics",
+      "title_ru": "Реликвии испытания",
+      "title_en": "Relic Crafting Boundaries",
+      "aliases": [
+        "реликвии",
+        "реликты",
+        "relic",
+        "Sekhemas",
+        "секхемы"
+      ],
+      "tags": [
+        "relic",
+        "trial",
+        "base"
+      ],
+      "summary": "Реликвии изменяют Trial of the Sekhemas и имеют собственные размеры и свойства. Они не обычная экипировка.",
+      "applicability": "unresolved",
+      "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+      "requires": [
+        "Точная база, редкость и место в Relic Altar."
+      ],
+      "effect": [
+        "Выбранные реликвии нельзя менять во время активного Trial; обычные сохраняются между испытаниями."
+      ],
+      "preserves": [],
+      "risks": [
+        "Уникальные реликвии могут явно уничтожаться при применении — читать конкретный текст."
+      ],
+      "use_cases": [
+        "Подобрать свойства для испытания с учётом размеров реликвий."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Изменения и подбор выполнять до старта Trial; допустимость валюты проверять отдельно."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Полная матрица валютного крафта реликвий1.0 в этом срезе не установлена."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+      },
+      "source_ids": [
+        "classes.relics"
+      ]
+    },
+    {
+      "id": "resource.salvage",
+      "title_ru": "Salvage и возврат материалов",
+      "title_en": "Salvage",
+      "aliases": [
+        "разобрать",
+        "разбор",
+        "переработка",
+        "salvage",
+        "вернуть катализатор",
+        "salvage bench"
+      ],
+      "tags": [
+        "resource",
+        "quality",
+        "destruction"
+      ],
+      "summary": "Разбор — способ возврата материалов из ненужной базы. С 0.5 документирован частичный возврат Breach Catalysts из альтернативного качества.",
+      "applicability": "transition",
+      "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+      "requires": [
+        "Предмет должен приниматься текущим интерфейсом Salvage."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Разбор расходует сам предмет; сравнить ценность базы с возвратом."
+      ],
+      "use_cases": [
+        "Вернуть часть материала из предмета, который больше не нужен."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Сначала исключить полезную базу для крафта или Forge-рецепта; затем проверить показанный результат разбора."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Полная таблица выходов 1.0, округления, фрагментов и исключений не подтверждена; количество не обещается."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+      },
+      "source_ids": [
+        "classes.patch05"
+      ]
+    },
+    {
+      "id": "resource.disenchant",
+      "title_ru": "Распыление предметов у торговца",
+      "title_en": "Disenchanting",
+      "aliases": [
+        "дизэнчант",
+        "дизенчант",
+        "распыление",
+        "disenchant",
+        "currency shards"
+      ],
+      "tags": [
+        "resource",
+        "vendor",
+        "shards"
+      ],
+      "summary": "Disenchant превращает принимаемый предмет в материалы; текущую таблицу следует проверять по конкретному входу, не подменяя её старой сводкой.",
+      "applicability": "transition",
+      "version_note": "Первичное подтверждение 0.1.0c историческое: Rare с шестью модами давал два Regal Shards. Полная актуальная матрица 1.0 не подтверждена.",
+      "requires": [
+        "Предмет должен приниматься действующим интерфейсом Disenchant; точный выход проверяется перед обменом."
+      ],
+      "effect": [
+        "Исторический пример установлен официальным патчноутом; перенос этого количества на произвольную редкость или число модов не обоснован."
+      ],
+      "preserves": [],
+      "risks": [
+        "При выборе переработки учитывать потерю самой базы и её ценность для другого использования."
+      ],
+      "use_cases": [
+        "Сравнить переработку ненужной вещи с её дальнейшим развитием, Forge-рецептом или Salvage."
+      ],
+      "avoid_when": [
+        "Предмет может закрыть потребность нашего билда или является полезной исходной базой."
+      ],
+      "sequence": [
+        "Сначала оценить предмет как базу и возможный ингредиент.",
+        "Проверить конкретный результат интерфейса и актуальное описание.",
+        "Только затем решать об обмене."
+      ],
+      "interactions": [
+        "Disenchant и Salvage — отдельные способы переработки, таблицы результатов нельзя смешивать."
+      ],
+      "unknowns": [
+        "Не подтверждены полные актуальные выходы Magic/Rare/Unique, исключения, переработка валюты и поведение специальных камней."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Это обмен; неизвестная таблица выходов не превращается в случайную модель."
+      },
+      "source_ids": [
+        "classes.patch010c"
+      ]
+    }
+  ]
+}

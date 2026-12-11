@@ -1,0 +1,844 @@
+{
+  "section_id": "04-alloys-flux",
+  "title": "Сплавы Alloys и преобразование Flux",
+  "checked_at": "2026-12-11",
+  "sources": [
+    {
+      "id": "finish.patch05",
+      "title": "GGG: Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Общее ограничение Crafted; не копия патчноута."
+    },
+    {
+      "id": "finish.patch10",
+      "title": "GGG: Content Update 1.0.0",
+      "url": "https://pathofexile2.com/community/post/683",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитан видимый официальный пост GGG в браузере 11 декабря 2026; web-извлечение возвращало оболочку."
+    },
+    {
+      "id": "finish.alloy.runic",
+      "title": "Runic Alloy",
+      "url": "https://poe2db.tw/us/Runic_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.adaptive",
+      "title": "Adaptive Alloy",
+      "url": "https://poe2db.tw/us/Adaptive_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.protective",
+      "title": "Protective Alloy",
+      "url": "https://poe2db.tw/us/Protective_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.expansive",
+      "title": "Expansive Alloy",
+      "url": "https://poe2db.tw/us/Expansive_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.swift",
+      "title": "Swift Alloy",
+      "url": "https://poe2db.tw/us/Swift_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.cyclonic",
+      "title": "Cyclonic Alloy",
+      "url": "https://poe2db.tw/us/Cyclonic_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.prismatic",
+      "title": "Prismatic Alloy",
+      "url": "https://poe2db.tw/us/Prismatic_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.mystic",
+      "title": "Mystic Alloy",
+      "url": "https://poe2db.tw/us/Mystic_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.sovereign",
+      "title": "Sovereign Alloy",
+      "url": "https://poe2db.tw/us/Sovereign_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.celestial",
+      "title": "Celestial Alloy",
+      "url": "https://poe2db.tw/us/Celestial_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.transcendent",
+      "title": "Transcendent Alloy",
+      "url": "https://poe2db.tw/us/Transcendent_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.runebinder",
+      "title": "The Runebinder's Alloy",
+      "url": "https://poe2db.tw/us/The_Runebinders_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.alloy.runefather",
+      "title": "The Runefather's Alloy",
+      "url": "https://poe2db.tw/us/The_Runefathers_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.flux.blazing",
+      "title": "Blazing Flux",
+      "url": "https://poe2db.tw/us/Blazing_Flux",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.flux.chilling",
+      "title": "Chilling Flux",
+      "url": "https://poe2db.tw/us/Chilling_Flux",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.flux.crackling",
+      "title": "Crackling Flux",
+      "url": "https://poe2db.tw/us/Crackling_Flux",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.flux.void",
+      "title": "Void Flux",
+      "url": "https://poe2db.tw/us/Void_Flux",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    }
+  ],
+  "cards": [
+    {
+      "id": "alloy.operation",
+      "title_ru": "Как применять Alloys",
+      "title_en": "Alloy crafting",
+      "aliases": [
+        "сплавы",
+        "аллой",
+        "алой",
+        "Alloys",
+        "Verisium Alloy"
+      ],
+      "tags": [
+        "crafted",
+        "замена",
+        "редкий",
+        "Runes of Aldur"
+      ],
+      "summary": "Сплав заменяет случайный мод редкого предмета заданным Crafted-модом. Нужный результат зависит от класса экипировки.",
+      "applicability": "documented",
+      "version_note": "Срез 2026-12-11; перед применением сверить патч и tooltip предмета.",
+      "requires": [
+        "Редкий предмет из перечня выбранного сплава.",
+        "Проверить уже имеющийся Crafted-мод: обычный лимит — один; Desecrated учитывается отдельно."
+      ],
+      "effect": [
+        "Удаление случайного модификатора и добавление заданного сплавом."
+      ],
+      "preserves": [
+        "Не обещает сохранения каждого ценного аффикса: его может выбрать удаление."
+      ],
+      "risks": [
+        "Гарантирован добавляемый мод, а не безопасное удаление."
+      ],
+      "use_cases": [
+        "Нужен конкретный специальный мод, недоступный обычному заполнению слотов."
+      ],
+      "avoid_when": [
+        "Потеря любого из текущих ценных модов неприемлема."
+      ],
+      "sequence": [
+        "Сначала выбрать результат по классу; затем проверить слот Crafted и взаимодействие с Omen of Sinistral Crystallisation / Omen of Dextral Crystallisation."
+      ],
+      "interactions": [
+        "Эссенции Perfect и другие источники Crafted конкурируют за соответствующий лимит."
+      ],
+      "unknowns": [
+        "Не установлены вероятности выбора удаляемого мода и получение материалов в каждой лиге."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Нет проверенного распределения удаления для всех состояний предмета."
+      },
+      "source_ids": [
+        "finish.alloy.runic",
+        "finish.patch05"
+      ]
+    },
+    {
+      "id": "alloy.runic",
+      "title_ru": "Рунический сплав",
+      "title_en": "Runic Alloy",
+      "aliases": [
+        "Runic Alloy",
+        "Рунический сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "кольцо: плоский Runic Ward; амулет: процент максимального Runic Ward; пояс: скорость его восстановления. Все эти моды — префиксы."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.runic"
+      ]
+    },
+    {
+      "id": "alloy.adaptive",
+      "title_ru": "Адаптивный сплав",
+      "title_en": "Adaptive Alloy",
+      "aliases": [
+        "Adaptive Alloy",
+        "Адаптивный сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Посох/жезл: добавочный огненный урон при условии while missing Runic Ward; скипетр: шанс Puppet Master при Command Skill — префиксы. Перчатки: скорость атаки при while missing Runic Ward — суффикс. Условие не подменяется требованием нулевого Runic Ward."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.adaptive"
+      ]
+    },
+    {
+      "id": "alloy.protective",
+      "title_ru": "Защитный сплав",
+      "title_en": "Protective Alloy",
+      "aliases": [
+        "Protective Alloy",
+        "Защитный сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Пояс: восстановление Runic Ward при использовании Charm — префикс. Оружие: максимум Runic Ward; щиты: восстановление при блоке — суффиксы. Конкретный класс сверить в таблице."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.protective"
+      ]
+    },
+    {
+      "id": "alloy.expansive",
+      "title_ru": "Расширяющий сплав",
+      "title_en": "Expansive Alloy",
+      "aliases": [
+        "Expansive Alloy",
+        "Расширяющий сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Перчатки: дальность сбора Remnants; нагрудник: область Presence; ботинки: лимит временных миньонов — суффиксы. Шлем: эффективность затрат маны — префикс."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.expansive"
+      ]
+    },
+    {
+      "id": "alloy.swift",
+      "title_ru": "Быстрый сплав",
+      "title_en": "Swift Alloy",
+      "aliases": [
+        "Swift Alloy",
+        "Быстрый сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Перчатки: скорость сотворения; кольца: скорость атаки; щиты и фокусы: скорость установки тотемов — суффиксы. Пояс отсутствует в текущей таблице допустимых целей."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.swift",
+        "finish.patch10"
+      ]
+    },
+    {
+      "id": "alloy.cyclonic",
+      "title_ru": "Циклонический сплав",
+      "title_en": "Cyclonic Alloy",
+      "aliases": [
+        "Cyclonic Alloy",
+        "Циклонический сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Нагрудник: ослабление замедлений; ботинки: длительность навыков; перчатки: длительность наносящих урон состояний; шлем: длительность Archon — суффиксы."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.cyclonic"
+      ]
+    },
+    {
+      "id": "alloy.prismatic",
+      "title_ru": "Призматический сплав",
+      "title_en": "Prismatic Alloy",
+      "aliases": [
+        "Prismatic Alloy",
+        "Призматический сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Перчатки: пробивание стихийных сопротивлений — префикс. Martial Weapon: сила состояний; посох/жезл/фокус: эффект Exposure; скипетр: сила состояний миньонов — суффиксы."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.prismatic"
+      ]
+    },
+    {
+      "id": "alloy.mystic",
+      "title_ru": "Мистический сплав",
+      "title_en": "Mystic Alloy",
+      "aliases": [
+        "Mystic Alloy",
+        "Мистический сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Шлем: область заклинаний; перчатки: область атак; ботинки: Spirit; колчан: шанс Chain для атак снарядами (Projectile Attacks); посох/жезл/скипетр: лимит Elemental Infusions — суффиксы."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.mystic"
+      ]
+    },
+    {
+      "id": "alloy.sovereign",
+      "title_ru": "Властный сплав",
+      "title_en": "Sovereign Alloy",
+      "aliases": [
+        "Sovereign Alloy",
+        "Властный сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Оружие: эффект установленных Augments — суффикс. Броня и перечисленные щиты: процент Runic Ward — префикс. Не добавляет новый сокет.",
+        "Кольца, амулеты и пояса: 20–30% increased Explicit Resistance Modifier magnitudes — префикс."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.sovereign"
+      ]
+    },
+    {
+      "id": "alloy.celestial",
+      "title_ru": "Небесный сплав",
+      "title_en": "Celestial Alloy",
+      "aliases": [
+        "Celestial Alloy",
+        "Небесный сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "В текущей таблице 1.0 Martial Weapon получает Critical Hit Chance; старые материалы об Attack Speed устарели.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Посох/жезл: мана и +1 к Spell Skills. Martial Weapon: Accuracy и 5–8% increased Critical Hit Chance. Это гибридные префиксы; две строки не означают два слота."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.celestial",
+        "finish.patch10"
+      ]
+    },
+    {
+      "id": "alloy.transcendent",
+      "title_ru": "Трансцендентный сплав",
+      "title_en": "Transcendent Alloy",
+      "aliases": [
+        "Transcendent Alloy",
+        "Трансцендентный сплав"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Посох/жезл/фокус: скорость сотворения и добавочный холод от стихийного урона. Martial Weapon: физический урон и все атрибуты. Гибридные суффиксы."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.transcendent"
+      ]
+    },
+    {
+      "id": "alloy.runebinder",
+      "title_ru": "Сплав Руновяза",
+      "title_en": "The Runebinder's Alloy",
+      "aliases": [
+        "The Runebinder's Alloy",
+        "Сплав Руновяза"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Посох: шанс Nature’s Archon при Overgrow; жезл: лимит Elemental Skills; скипетр: максимум Puppet Master; арбалет: лимит Ballista Totems; лук: эффект Mark Skills — суффиксы."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.runebinder"
+      ]
+    },
+    {
+      "id": "alloy.runefather",
+      "title_ru": "Сплав Прародителя рун",
+      "title_en": "The Runefather's Alloy",
+      "aliases": [
+        "The Runefather's Alloy",
+        "Сплав Прародителя рун"
+      ],
+      "tags": [
+        "alloy",
+        "crafted",
+        "сплав"
+      ],
+      "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+      "applicability": "documented",
+      "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+      "requires": [
+        "Правила alloy.operation и один из классов, перечисленных ниже."
+      ],
+      "effect": [
+        "Булава: шанс сохранить часть Glory; боевой посох: дополнительные удары Tempest Bell; копьё: дальность оружия; талисман: вклад молнии в Flammability/Ignite — суффиксы."
+      ],
+      "preserves": [],
+      "risks": [
+        "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+      ],
+      "use_cases": [
+        "Сопоставление результата сплава с задачей билда."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Численная вероятность удачного полного крафта не задана."
+      },
+      "source_ids": [
+        "finish.alloy.runefather"
+      ]
+    },
+    {
+      "id": "flux.conversion",
+      "title_ru": "Flux: смена типа сопротивления",
+      "title_en": "Resistance Fluxes",
+      "aliases": [
+        "флюкс",
+        "флакс",
+        "перекрасить резист",
+        "сменить сопротивление",
+        "Blazing Flux",
+        "Chilling Flux",
+        "Crackling Flux",
+        "Void Flux"
+      ],
+      "tags": [
+        "resistance",
+        "conversion",
+        "1.0",
+        "сопротивления"
+      ],
+      "summary": "Blazing, Chilling, Crackling и Void Flux переводят подходящий мод в огонь, холод, молнию или хаос соответственно.",
+      "applicability": "transition",
+      "version_note": "В 1.0 меняется один случайный мод; создание нескольких модов одного типа исключено. Некоторые категории PoE2DB ещё показывают старое «all».",
+      "requires": [
+        "Magic или Rare; один соответствующий Flux на применение.",
+        "Blazing: Cold/Lightning→Fire; Chilling: Fire/Lightning→Cold; Crackling: Fire/Cold→Lightning; Void: Fire/Cold/Lightning→Chaos.",
+        "Подходящий мод с эквивалентом в таблице выбранного Flux; таблица не разрешает обратное Chaos→стихия."
+      ],
+      "effect": [
+        "Применяется новая операция одного случайного мода; таблицы Mod Equivalencies задают соответствующие семейства и диапазоны."
+      ],
+      "preserves": [
+        "Не следует считать проценты сопротивлений неизменными: эквивалент Chaos может иметь другой диапазон."
+      ],
+      "risks": [
+        "Нельзя строить маршрут на старом одновременном преобразовании всех сопротивлений."
+      ],
+      "use_cases": [
+        "Перебалансировка сопротивлений на подходящем предмете."
+      ],
+      "avoid_when": [
+        "Нельзя потерять конкретное сопротивление, а выбрать мод вручную операция не позволяет."
+      ],
+      "sequence": [
+        "Сверить 1.0 tooltip, подходящие исходные моды и конечный диапазон."
+      ],
+      "interactions": [
+        "Aldur Augments, меняющие моды оружия при вставке, — отдельная операция."
+      ],
+      "unknowns": [
+        "Не подтверждены веса выбора и все взаимодействия с Fractured/особенными модами."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Случайный выбор не означает доказанную равновероятность."
+      },
+      "source_ids": [
+        "finish.patch10",
+        "finish.flux.blazing",
+        "finish.flux.chilling",
+        "finish.flux.crackling",
+        "finish.flux.void"
+      ]
+    }
+  ]
+}

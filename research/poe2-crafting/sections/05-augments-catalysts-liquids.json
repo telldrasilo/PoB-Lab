@@ -1,0 +1,644 @@
+{
+  "section_id": "05-augments-catalysts-liquids",
+  "title": "Вставки, катализаторы и Liquid Emotions",
+  "checked_at": "2026-12-11",
+  "sources": [
+    {
+      "id": "enhance.augment",
+      "title": "Augments: игровые правила",
+      "url": "https://poe2db.tw/us/Augment",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитано описание игры на PoE2DB; это публикация данных, не проверка в игровом клиенте."
+    },
+    {
+      "id": "enhance.socket-bound",
+      "title": "Socket-bound Augments: необратимость и специальные эффекты",
+      "url": "https://poe2db.tw/us/Socket-bound_Augments",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитано описание игры на PoE2DB; это публикация данных, не проверка в игровом клиенте."
+    },
+    {
+      "id": "enhance.bonded",
+      "title": "Bonded Modifiers",
+      "url": "https://poe2db.tw/us/Bonded_Modifiers",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитано описание игры на PoE2DB; это публикация данных, не проверка в игровом клиенте."
+    },
+    {
+      "id": "enhance.catalysts",
+      "title": "Каталог двух категорий Catalysts",
+      "url": "https://poe2db.tw/us/Catalysts",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитано описание игры на PoE2DB; это публикация данных, не проверка в игровом клиенте."
+    },
+    {
+      "id": "enhance.flesh",
+      "title": "Flesh Catalyst",
+      "url": "https://poe2db.tw/us/Flesh_Catalyst",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Текст живой карточки прочитан в браузере; web-извлечение показывало только metadata."
+    },
+    {
+      "id": "enhance.refined-flesh",
+      "title": "Refined Flesh Catalyst",
+      "url": "https://poe2db.tw/us/Refined_Flesh_Catalyst",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Текст живой карточки прочитан в браузере; web-извлечение показывало только metadata."
+    },
+    {
+      "id": "enhance.liquids",
+      "title": "Liquid Emotions: Instilling и каталог",
+      "url": "https://poe2db.tw/us/Liquid_Emotions",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровой glossary Instilling; старые строки эффектов Waystones не считаются действующими."
+    },
+    {
+      "id": "enhance.paranoia",
+      "title": "Liquid Paranoia",
+      "url": "https://poe2db.tw/us/Liquid_Paranoia",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Живая карточка в браузере подтверждает Rare Basic Jewel, Crafted и Withered Willow; значения отличаются от кэша категории."
+    },
+    {
+      "id": "enhance.ancient",
+      "title": "Ancient Liquid Emotions",
+      "url": "https://poe2db.tw/us/Ancient_Liquid_Emotions",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитано описание игры на PoE2DB; это публикация данных, не проверка в игровом клиенте."
+    },
+    {
+      "id": "enhance.ancient-contempt",
+      "title": "Ancient Potent Liquid Contempt",
+      "url": "https://poe2db.tw/us/Ancient_Potent_Liquid_Contempt",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Живое описание в браузере: Rare Time-Lost Jewel, Crafted Fractured, +1 к противоположному типу аффикса."
+    },
+    {
+      "id": "enhance.patch04",
+      "title": "GGG: Content Update 0.4.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3883495",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Отмена Instilling Waystones подтверждена в видимом официальном посте и поисковом извлечении."
+    }
+  ],
+  "cards": [
+    {
+      "id": "socket.augments",
+      "title_ru": "Вставки в экипировку: Rune, Soul Core, Idol",
+      "title_en": "Equipment Augments",
+      "aliases": [
+        "руны",
+        "сокеты",
+        "сокетаблы",
+        "socketables",
+        "soul core",
+        "ядра душ",
+        "идолы",
+        "талисманы вставки",
+        "Rune Sockets",
+        "Augment Sockets"
+      ],
+      "tags": [
+        "equipment",
+        "socket",
+        "rune",
+        "soul core",
+        "idol"
+      ],
+      "summary": "Rune, Soul Core и Idol относятся к Augments. Их эффект определяется классом предмета, куда вставка установлена.",
+      "applicability": "documented",
+      "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+      "requires": [
+        "Подходящий Augment Socket, класс экипировки, уровень и указанный на вставке лимит."
+      ],
+      "effect": [
+        "Обычную установленную вставку можно заменить другой; обычное извлечение не разрешено."
+      ],
+      "preserves": [
+        "Замена вставки не является получением старой вставки обратно."
+      ],
+      "risks": [
+        "Socket-bound подчиняется более строгому правилу; не применять общую заменяемость к нему."
+      ],
+      "use_cases": [
+        "Закрыть сопротивления, добавить ресурс или свойство без обычного рандомного ролла аффикса."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Сначала проверить ограничения всей экипировки; затем выбрать строку эффекта для нужного слота."
+      ],
+      "interactions": [
+        "Artificer создаёт сокет; Jeweller работает с камнем навыка, не с этими сокетами."
+      ],
+      "unknowns": [
+        "Все числовые socket caps классов и особые случаи 1.0 не квалифицированы."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+      },
+      "source_ids": [
+        "enhance.augment"
+      ]
+    },
+    {
+      "id": "socket.bound",
+      "title_ru": "Необратимые вставки Socket-bound",
+      "title_en": "Socket-bound Augments",
+      "aliases": [
+        "socket bound",
+        "привязка к сокету",
+        "не вытащить руну",
+        "не заменить руну"
+      ],
+      "tags": [
+        "irreversible",
+        "socket"
+      ],
+      "summary": "Socket-bound занимает сокет без возможности извлечения или замены, включая специальные способы извлечения.",
+      "applicability": "documented",
+      "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+      "requires": [
+        "Явная пометка Socket-bound на вставке."
+      ],
+      "effect": [
+        "Слот становится постоянно занятым этой вставкой."
+      ],
+      "preserves": [],
+      "risks": [
+        "Orb of Extraction не возвращает Socket-bound."
+      ],
+      "use_cases": [
+        "Завершение продуманной базы после проверки эффекта."
+      ],
+      "avoid_when": [
+        "Ещё выбираем между разными вставками."
+      ],
+      "sequence": [
+        "Отложить установку до решения о базе и дальнейшем крафте."
+      ],
+      "interactions": [],
+      "unknowns": [],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+      },
+      "source_ids": [
+        "enhance.socket-bound"
+      ]
+    },
+    {
+      "id": "socket.special-transformations",
+      "title_ru": "Вставки, меняющие правила крафта",
+      "title_en": "Craft-altering Augments",
+      "aliases": [
+        "Serle's Triumph",
+        "Cadigan's Epiphany",
+        "Passion of Aldur",
+        "Breath of Aldur",
+        "Ire of Aldur",
+        "Betrayal of Aldur",
+        "Uhtred's Sidereus",
+        "Kolr's Hunt",
+        "Vorana's Carnage",
+        "Thrud's Might",
+        "Medved's Tending",
+        "Katla's Gloom"
+      ],
+      "tags": [
+        "socket",
+        "modifier pool",
+        "conversion",
+        "affix limit"
+      ],
+      "summary": "Некоторые Augments меняют саму базу или доступные моды. Это нужно учитывать до дальнейшего ролла.",
+      "applicability": "documented",
+      "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+      "requires": [],
+      "effect": [
+        "Serle: дополнительный суффикс. Cadigan: сокеты Augments перчаток заменяются сокетом самоцвета.",
+        "Passion/Breath/Ire/Betrayal of Aldur: преобразование типов модов оружия в Fire/Cold/Lightning/Chaos.",
+        "Uhtred — Chronomancy на ботинках; Kolr — Marksman на перчатках; Vorana — Berserking на шлеме; Thrud — Destruction на оружии; Medved — Soul на нагруднике; Katla — Decay на перчатках."
+      ],
+      "preserves": [],
+      "risks": [
+        "Эти вставки Socket-bound; расширенный пул не гарантирует выпадения нужного мода."
+      ],
+      "use_cases": [],
+      "avoid_when": [],
+      "sequence": [
+        "Проверить описание именно своей вставки до ролла предмета."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Вероятности новых модов и совместимость всех специальных преобразований не установлены."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Добавление в пул не задаёт вероятность выбора."
+      },
+      "source_ids": [
+        "enhance.socket-bound"
+      ]
+    },
+    {
+      "id": "socket.bonded",
+      "title_ru": "Когда работают дополнительные строки Bonded",
+      "title_en": "Bonded Modifiers",
+      "aliases": [
+        "bonded",
+        "связанные моды",
+        "Shaman",
+        "Wisdom of the Maji",
+        "Fox Idol"
+      ],
+      "tags": [
+        "socket",
+        "bonded",
+        "conditional"
+      ],
+      "summary": "Строки Bonded требуют источника, разрешающего получать их бонусы. Одного наличия текста на вставке недостаточно.",
+      "applicability": "documented",
+      "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+      "requires": [
+        "Подходящее разрешение Bonded для данного типа вставок."
+      ],
+      "effect": [
+        "Wisdom of the Maji распространяется на Runes и Idols; Fox Idol на нагруднике разрешает Bonded для других Idols в этом предмете, но не активирует собственный Bonded."
+      ],
+      "preserves": [],
+      "risks": [
+        "Числа в старом каталоге Bonded отстают от текущих карточек; не использовать их как 1.0 таблицу значений."
+      ],
+      "use_cases": [
+        "Проверка, какие строки реально дадут прибавку билду."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Подтвердить разрешение, тип вставки и слот; только после этого оценивать бонус."
+      ],
+      "interactions": [],
+      "unknowns": [],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+      },
+      "source_ids": [
+        "enhance.bonded"
+      ]
+    },
+    {
+      "id": "catalyst.jewellery",
+      "title_ru": "Качество колец и амулетов",
+      "title_en": "Jewellery Catalysts",
+      "aliases": [
+        "катализатор",
+        "качество бижутерии",
+        "ring quality",
+        "amulet quality"
+      ],
+      "tags": [
+        "quality",
+        "ring",
+        "amulet",
+        "catalyst"
+      ],
+      "summary": "Обычный Catalyst добавляет качество выбранного семейства модов кольцу или амулету.",
+      "applicability": "documented",
+      "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+      "requires": [
+        "Кольцо или амулет; исключения других баз проверяются отдельно по их тексту."
+      ],
+      "effect": [
+        "Другой тип качества заменяется, а не складывается с новым."
+      ],
+      "preserves": [
+        "Выбор семейства качества не является гарантированным добавлением такого аффикса."
+      ],
+      "risks": [
+        "Можно заменить уже полезное качество неподходящим."
+      ],
+      "use_cases": [
+        "Усиление подходящих существующих модов."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Сравнить прибавку по полезным модам и выбрать одно семейство."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Не назначены универсальный прирост за одну единицу и цена доведения до предела."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+      },
+      "source_ids": [
+        "enhance.flesh",
+        "enhance.catalysts"
+      ]
+    },
+    {
+      "id": "catalyst.refined",
+      "title_ru": "Качество самоцветов",
+      "title_en": "Refined Catalysts",
+      "aliases": [
+        "refined",
+        "рафинированный катализатор",
+        "качество самоцвета"
+      ],
+      "tags": [
+        "quality",
+        "jewel",
+        "catalyst"
+      ],
+      "summary": "Refined Catalyst предназначен для Jewels; обычные катализаторы колец и амулетов не подменяют его.",
+      "applicability": "documented",
+      "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+      "requires": [
+        "Самоцвет, принимающий соответствующий Refined Catalyst."
+      ],
+      "effect": [
+        "Качество усиливает указанное семейство модов; иной тип качества заменяется."
+      ],
+      "preserves": [],
+      "risks": [],
+      "use_cases": [
+        "Усилить подходящие моды выбранного самоцвета."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Сначала выбрать сам самоцвет и важные строки, затем семейство качества."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Применимость к отдельным изменённым/уникальным самоцветам требует проверки конкретного предмета."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+      },
+      "source_ids": [
+        "enhance.refined-flesh"
+      ]
+    },
+    {
+      "id": "catalyst.families",
+      "title_ru": "Семейства катализаторов",
+      "title_en": "Catalyst Families",
+      "aliases": [
+        "Flesh",
+        "Neural",
+        "Carapace",
+        "Uul-Netol",
+        "Xoph",
+        "Tul",
+        "Esh",
+        "Chayula",
+        "Reaver",
+        "Sibilant",
+        "Skittering",
+        "Adaptive",
+        "Necrotic"
+      ],
+      "tags": [
+        "catalyst",
+        "lookup",
+        "quality"
+      ],
+      "summary": "Соответствие названий типам свойств; Refined использует те же семейства для Jewels.",
+      "applicability": "documented",
+      "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+      "requires": [],
+      "effect": [
+        "Flesh — Life; Neural — Mana; Carapace — Armour/Evasion/Energy Shield.",
+        "Uul-Netol — Physical; Xoph — Fire; Tul — Cold; Esh — Lightning; Chayula — Chaos.",
+        "Reaver — Attack; Sibilant — Caster; Skittering — Speed; Adaptive — Attributes; Necrotic — Minion."
+      ],
+      "preserves": [],
+      "risks": [],
+      "use_cases": [
+        "Найти нужное семейство после выбора полезных модов."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+      },
+      "source_ids": [
+        "enhance.catalysts"
+      ]
+    },
+    {
+      "id": "liquid.instill-amulet",
+      "title_ru": "Instilling амулета",
+      "title_en": "Amulet Instilling",
+      "aliases": [
+        "анойнт",
+        "анноинт",
+        "масла",
+        "намазка",
+        "Distilled Emotions",
+        "Liquid Emotions",
+        "Withered Willow",
+        "жидкие эмоции"
+      ],
+      "tags": [
+        "amulet",
+        "instill",
+        "passive",
+        "delirium"
+      ],
+      "summary": "Liquid Emotions позволяют добавить амулету Notable с дерева. Уже взятый на дереве тот же Notable не удваивается.",
+      "applicability": "documented",
+      "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+      "requires": [
+        "Амулет и рецепт нужного Notable; интерфейс Withered Willow."
+      ],
+      "effect": [
+        "Добавляется Instilled-модификатор с выбранным Notable."
+      ],
+      "preserves": [],
+      "risks": [
+        "Проверять рецепт актуального дерева; название из старого билда может соответствовать старой версии узла."
+      ],
+      "use_cases": [
+        "Получить важный Notable без прокладки пути по дереву."
+      ],
+      "avoid_when": [],
+      "sequence": [
+        "Оценить эффект узла для билда; проверить, не выделен ли он; сопоставить рецепт с текущими Liquid Emotions."
+      ],
+      "interactions": [
+        "Особые амулеты могут явно разрешать дополнительные Instilled-моды."
+      ],
+      "unknowns": [
+        "Стоимость, сохранение при каждом специальном преобразовании и полный набор 1.0 рецептов не квалифицированы."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+      },
+      "source_ids": [
+        "enhance.liquids",
+        "enhance.paranoia"
+      ]
+    },
+    {
+      "id": "liquid.basic-jewel",
+      "title_ru": "Liquid Emotions для обычных самоцветов",
+      "title_en": "Basic Jewel Liquid Crafting",
+      "aliases": [
+        "крафт самоцвета эмоциями",
+        "Liquid Paranoia",
+        "Ruby",
+        "Emerald",
+        "Sapphire",
+        "обычный самоцвет"
+      ],
+      "tags": [
+        "jewel",
+        "crafted",
+        "delirium",
+        "replacement"
+      ],
+      "summary": "Применение к Rare Basic Jewel заменяет случайный мод гарантированным Crafted-модом, зависящим от эмоции и базы самоцвета.",
+      "applicability": "transition",
+      "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+      "requires": [
+        "Редкий Basic Jewel подходящего типа."
+      ],
+      "effect": [
+        "Например, Paranoia: Ruby получает Attack Damage как префикс, Sapphire — Cast Speed как суффикс, Emerald — Attack Speed как суффикс."
+      ],
+      "preserves": [],
+      "risks": [
+        "Удаление случайно; наличие гарантированного нового свойства не защищает ценное старое."
+      ],
+      "use_cases": [],
+      "avoid_when": [],
+      "sequence": [
+        "Выбрать эмоцию по таблице базы; проверить Crafted-лимит и риск удаления."
+      ],
+      "interactions": [
+        "Катализатор качества — отдельная операция."
+      ],
+      "unknowns": [
+        "Числовые роллы 1.0: живая карточка Paranoia расходится с кэшем категории; перечитывать перед конкретным рецептом."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Распределение удаления не подтверждено."
+      },
+      "source_ids": [
+        "enhance.paranoia"
+      ]
+    },
+    {
+      "id": "liquid.ancient-jewel",
+      "title_ru": "Ancient Liquid Emotions для Time-Lost Jewels",
+      "title_en": "Ancient Liquid Emotions",
+      "aliases": [
+        "древние эмоции",
+        "Ancient Potent Liquid Contempt",
+        "Time-Lost Jewel",
+        "таймлост",
+        "Ancient Liquid Contempt"
+      ],
+      "tags": [
+        "jewel",
+        "crafted",
+        "fractured",
+        "delirium"
+      ],
+      "summary": "Древние эмоции предназначены для Time-Lost Jewels. Это отдельная ветвь от обычных Basic Jewels.",
+      "applicability": "documented",
+      "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+      "requires": [
+        "Подходящий редкий Time-Lost Jewel; проверить требования конкретной эмоции."
+      ],
+      "effect": [
+        "Ancient Potent Liquid Contempt заменяет случайный мод Crafted Fractured-модом: префикс разрешает дополнительный суффикс, суффикс — дополнительный префикс."
+      ],
+      "preserves": [],
+      "risks": [
+        "Полученный мод уже Fractured; его нельзя рассматривать как свободно удаляемый временный этап."
+      ],
+      "use_cases": [],
+      "avoid_when": [],
+      "sequence": [
+        "Заранее пересчитать лимиты обеих сторон и полезность пожертвованного слота."
+      ],
+      "interactions": [],
+      "unknowns": [
+        "Не составлена полная таблица вероятностей всех Ancient-вариантов."
+      ],
+      "probability": {
+        "status": "unknown",
+        "note": "Подтверждён текст операции, не распределение полного результата."
+      },
+      "source_ids": [
+        "enhance.ancient",
+        "enhance.ancient-contempt"
+      ]
+    },
+    {
+      "id": "liquid.waystone-legacy",
+      "title_ru": "Историческая намазка Waystones",
+      "title_en": "Removed Waystone Instilling",
+      "aliases": [
+        "намазать карту",
+        "масла на карту",
+        "делириум карты",
+        "Distilled Emotions Waystones",
+        "Waystone instilling"
+      ],
+      "tags": [
+        "legacy",
+        "waystone",
+        "delirium"
+      ],
+      "summary": "Instilling Waystones с помощью Liquid Emotions отменён в 0.4.",
+      "applicability": "legacy",
+      "version_note": "GGG 0.4 прямо отменяет операцию. Сохранённые строки эффектов карт на валюте не доказывают её возврат.",
+      "requires": [
+        "Для актуального маршрута крафта не использовать."
+      ],
+      "effect": [],
+      "preserves": [],
+      "risks": [
+        "Старые гайды и строки PoE2DB могут предлагать недоступный шаг."
+      ],
+      "use_cases": [
+        "Объяснить, почему старый рецепт не следует повторять в текущем патче."
+      ],
+      "avoid_when": [],
+      "sequence": [],
+      "interactions": [],
+      "unknowns": [
+        "В источниках 1.0 подтверждения возврата не найдено."
+      ],
+      "probability": {
+        "status": "not_applicable",
+        "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+      },
+      "source_ids": [
+        "enhance.patch04"
+      ]
+    }
+  ]
+}
