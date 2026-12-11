@@ -18,7 +18,7 @@ import {withCiDiagnostics,withVmCiDiagnostics} from './local-ci-diagnostics.mjs'
 import {bindLifecycleAdmission,bindProductAdmission} from './local-ci-admission.mjs';
 import {createRequestDrain} from './request-drain.mjs';
 import {createManagedStatus} from './managed-status.mjs';
-import {createPoe2BuildLabStartup,createPoe2ExperimentStartup,createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
+import {createPoe2BuildLabStartup,createPoe2ExperimentStartup,createPoe2MigrationStartup,createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
 import {buildLabTools, LOOKUP, DESIGN, validBuildLabArguments} from '../research/poe2/build-lab-service.mjs';
 import {EXPERIMENT,experimentTool as poe2ExperimentTool,migrationDesignSchema,migrationExperimentTool,
   validExperimentArguments,validMigrationDesignArguments,validMigrationExperimentArguments} from '../research/poe2/build-experiment-contract.mjs';
@@ -320,10 +320,16 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const experimentStartup=await createPoe2ExperimentStartup({enabled:experimentRequested});
   if(experimentRequested&&experimentStartup.reason!=='POB2_HOST_CONFIG_MISSING')
     console.log('PoE2 experiment binding '+experimentStartup.state+(experimentStartup.reason?': '+experimentStartup.reason:''));
+  const migrationStartup=await createPoe2MigrationStartup({
+    enabled:Boolean(poe2Startup.poe2Import&&buildLabStartup.poe2BuildLab&&experimentStartup.poe2Experiment),
+    historicalImport:poe2Startup.poe2Import
+  });
+  if(migrationStartup.state!=='DISABLED')
+    console.log('PoE2 1.0 binding '+migrationStartup.state+(migrationStartup.reason?': '+migrationStartup.reason:''));
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
     lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,localCiDiagnostics,lifecycleAdmission,managedStatus,
-    poe2Import:poe2Startup.poe2Import,poe2BuildLab:buildLabStartup.poe2BuildLab,poe2Experiment:experimentStartup.poe2Experiment
+    poe2Import:migrationStartup.poe2Import,poe2BuildLab:buildLabStartup.poe2BuildLab,poe2Experiment:experimentStartup.poe2Experiment,poe2Migration:migrationStartup.poe2Migration
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));

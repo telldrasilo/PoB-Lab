@@ -5,9 +5,11 @@ import {lstatSync,realpathSync,openSync,fstatSync,readSync,closeSync} from 'node
 import {join,resolve,dirname,isAbsolute} from 'node:path';
 import {protectedReadFlags,sameFileSnapshot,sameFileIdentity} from './file-identity.mjs';
 import {assertPrivateDirectory,assertPrivateFile} from './private-directory.mjs';
-import {createWindowsBuildLabTransport,createWindowsExperimentTransport,createWindowsReadonlyImport} from '../research/poe2/windows-readonly-transport.mjs';
+import {createWindowsBuildLabTransport,createWindowsExperimentTransport,createWindowsMigrationTransport,createWindowsReadonlyImport} from '../research/poe2/windows-readonly-transport.mjs';
 import {createBuildLabService} from '../research/poe2/build-lab-service.mjs';
 import {createBuildExperimentService} from '../research/poe2/build-experiment-result.mjs';
+import {createMigrationImportAdapter} from '../research/poe2/migration-1_0-gem.mjs';
+import {createMigrationBuildLab} from '../research/poe2/migration-1_0-build-lab.mjs';
 
 const CONFIG_NAME='poe2-readonly.json',MAX_CONFIG_BYTES=2048;
 const BUILD_LAB_CONFIG_NAME='poe2-build-lab.json';
@@ -166,4 +168,24 @@ async function assertCalculationKey(env,name){
  const key=join(env.USERPROFILE,'.ssh',name);
  parents(dirname(key));ordinary(key,false);
  await assertPrivateFile(key);
+}
+
+
+// Optional release binding, reusing the same calculation account and key.
+// A missing 1.0 binding does not disable existing operations.
+export async function preparePoe2MigrationStartup({enabled=false,historicalImport,loadTrial}={}){
+ const result=(state,reason=null,poe2Import=historicalImport??null,poe2Migration=null)=>
+  Object.freeze({state,reason,poe2Import,poe2Migration});
+ if(enabled!==true)return result('DISABLED');
+ try{
+  if(typeof historicalImport!=='function'||typeof loadTrial!=='function')invalid();
+  const runFresh=await loadTrial();
+  return result('CANDIDATE_BOUND',null,createMigrationImportAdapter({runFresh,historicalImport}),
+   createMigrationBuildLab(runFresh));
+ }catch(error){return result('UNAVAILABLE',reasons.has(error?.message)?error.message:'POB2_STARTUP_UNVERIFIED');}
+}
+export function createPoe2MigrationStartup({enabled=false,historicalImport,env=process.env}={}){
+ return preparePoe2MigrationStartup({enabled,historicalImport,
+  loadTrial:()=>loadBuildLabTransport(env,root=>readStartupConfiguration(root,'poe2-migration-1_0.json'),
+   createWindowsMigrationTransport)});
 }

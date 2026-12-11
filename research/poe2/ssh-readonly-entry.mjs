@@ -10,14 +10,16 @@ import {decodeRpcBody} from '../../src/guards.mjs';
 import {decodeWorkerRequest,MAX_WORKER_REPLY} from './readonly-worker.mjs';
 import {decodeReadonlyInspection,MAX_READONLY_INSPECTION} from './ssh-readonly-protocol.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
-import {createLinuxBuildLabRuntime,createLinuxExperimentRuntime,createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
+import {createLinuxBuildLabRuntime,createLinuxExperimentRuntime,createLinuxMigrationRuntime,createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
 import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
 import {decodeExperimentSource,decodeExperimentTrial,EXPERIMENT_REPLY_LIMIT} from './build-experiment-contract.mjs';
 import {parseExperimentReply} from './build-experiment-result.mjs';
+import {decodeMigrationFrame,decodeMigrationTrial,checkMigrationReply,MIGRATION_FRAME_LIMIT,MIGRATION_TRIAL_REPLY_LIMIT} from './migration-1_0-wire.mjs';
 
 const CONFIG='/etc/pob-lab-poe2/runtime.json';
 const BUILD_LAB_CONFIG='/etc/pob-lab-poe2/build-lab-runtime.json';
 const EXPERIMENT_CONFIG='/etc/pob-lab-poe2/experiment-runtime.json';
+const MIGRATION_CONFIG='/etc/pob-lab-poe2/migration-1_0-runtime.json';
 const INSTALL='/opt/pob-lab-poe2';
 const STATE='/var/lib/pob-lab-poe2';
 const configError=()=>Error('POB2_GUEST_CONFIG_INVALID');
@@ -54,8 +56,8 @@ export async function readTrustedGuestManifest(path,{ownerUid=0}={}){
  }catch{throw configError();}finally{if(f)await f.close();}
 }
 
-export function readGuestRequest(stream,{deadlineMs=10000}={}){
- if(!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000)throw Error('POB2_WORKER_PROTOCOL_INVALID');
+export function readGuestRequest(stream,{deadlineMs=10000,maxBytes=MAX_READONLY_INSPECTION}={}){
+ if(![MAX_READONLY_INSPECTION,MIGRATION_FRAME_LIMIT].includes(maxBytes)||!Number.isSafeInteger(deadlineMs)||deadlineMs<1||deadlineMs>10000)throw Error('POB2_WORKER_PROTOCOL_INVALID');
  return new Promise((ok,bad)=>{
   const parts=[];let size=0,done=false;
   const finish=(error,result)=>{
@@ -66,7 +68,7 @@ export function readGuestRequest(stream,{deadlineMs=10000}={}){
   };
   const data=chunk=>{
    const bytes=Buffer.from(chunk);size+=bytes.length;
-   if(size>MAX_READONLY_INSPECTION){finish(true);return;}parts.push(bytes);
+   if(size>maxBytes){finish(true);return;}parts.push(bytes);
   };
   const end=()=>{if(!size){finish(true);return;}finish(false,Buffer.concat(parts,size));};
   const errorHandler=()=>finish(true);
@@ -148,18 +150,40 @@ export async function invokeExperimentGuest({command,manifest,input,createRuntim
  return reply;
 }
 
+const migrationCommands=['probe-migration-1_0-v1','migration-1_0-v1'];
+export async function invokeMigrationGuest({command,manifest,input,createRuntime=createLinuxMigrationRuntime}={}){
+ if(!migrationCommands.includes(command))throw Error('POB2_GUEST_COMMAND_INVALID');
+ const accepted=validateGuestManifest(manifest);
+ if(command==='probe-migration-1_0-v1')
+  return Buffer.from(['POB2_MIGRATION_1_0_CONFIG_V1',accepted.projectRevision,accepted.codeDigest,accepted.runtimeDigest].join(' ')+'\n');
+ const body=decodeMigrationFrame(input,accepted),request=decodeMigrationTrial(body);
+ const run=await createRuntime({
+  codeRoot:INSTALL+'/releases/'+accepted.projectRevision,
+  artifactRoot:INSTALL+'/artifacts/'+accepted.runtimeDigest,
+  scratchRoot:STATE+'/migration-1_0/scratch',stateRoot:STATE+'/migration-1_0/state',
+  expectedCodeDigest:accepted.codeDigest,expectedDigest:accepted.runtimeDigest
+ });
+ const stdout=await run(body);
+ checkMigrationReply(stdout,request);
+ const reply=Buffer.from(stdout.trimEnd().split(/\r?\n/).at(-1)+'\n');
+ if(reply.length>MIGRATION_TRIAL_REPLY_LIMIT)throw Error('POB2_MIGRATION_WIRE_INVALID');
+ return reply;
+}
+
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  try{
   const [command,...extra]=process.argv.slice(2);
+  const migration=migrationCommands.includes(command);
   const experiment=experimentCommands.includes(command);
   const buildLab=['probe-build-lab-v1','build-lab-v1'].includes(command);
   if(process.platform!=='linux'||process.getuid()===0||
-     userInfo().username!==(buildLab||experiment?'pobbuildlab':'pobreadonly')||
-     extra.length||!(['probe-v1','inspect-v1'].includes(command)||buildLab||experiment))
+     userInfo().username!==(buildLab||experiment||migration?'pobbuildlab':'pobreadonly')||
+     extra.length||!(['probe-v1','inspect-v1'].includes(command)||buildLab||experiment||migration))
     throw Error('POB2_GUEST_COMMAND_INVALID');
-  const manifest=await readTrustedGuestManifest(experiment?EXPERIMENT_CONFIG:buildLab?BUILD_LAB_CONFIG:CONFIG);
-  const input=['inspect-v1','build-lab-v1','experiment-v1'].includes(command)?await readGuestRequest(process.stdin):undefined;
-  const invoke=experiment?invokeExperimentGuest:buildLab?invokeBuildLabGuest:invokeReadonlyGuest;
+  const manifest=await readTrustedGuestManifest(migration?MIGRATION_CONFIG:experiment?EXPERIMENT_CONFIG:buildLab?BUILD_LAB_CONFIG:CONFIG);
+  const input=['inspect-v1','build-lab-v1','experiment-v1','migration-1_0-v1'].includes(command)?
+   await readGuestRequest(process.stdin,migration?{maxBytes:MIGRATION_FRAME_LIMIT}:{}):undefined;
+  const invoke=migration?invokeMigrationGuest:experiment?invokeExperimentGuest:buildLab?invokeBuildLabGuest:invokeReadonlyGuest;
   const reply=await invoke({command,manifest,input});
   await new Promise((ok,bad)=>process.stdout.write(reply,e=>e?bad(e):ok()));
  }catch{process.stderr.write('POB2_READONLY_FAILED\n');process.exitCode=1;}

@@ -8,6 +8,8 @@ case ${SSH_ORIGINAL_COMMAND:-} in
     controller=/opt/pob-lab-poe2/build-lab-controller/research/poe2/ssh-readonly-entry.mjs ;;
   probe-experiment-v1|experiment-v1)
     controller=/opt/pob-lab-poe2/experiment-controller/research/poe2/ssh-readonly-entry.mjs ;;
+  probe-migration-1_0-v1|migration-1_0-v1)
+    controller=/opt/pob-lab-poe2/migration-1_0-controller/research/poe2/ssh-readonly-entry.mjs ;;
   *) exit 64 ;;
 esac
 [[ $(/usr/bin/id -un) == pobbuildlab && $(/usr/bin/id -u) != 0 ]] || exit 77
