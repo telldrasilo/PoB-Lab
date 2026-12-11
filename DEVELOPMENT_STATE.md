@@ -13,8 +13,8 @@
 
 ## Next actions
 
-1. Complete G1 guest enrollment and the Build Lab Windows transition after qualification. Owner authentication on the fixed `pobadmin` route is pending. Verify the full and direct-only cases through the installed plugin. [Build Lab acceptance](docs/POE2_BUILD_LAB_P0.md#acceptance-by-exact-revision)
-2. Complete the separate G2 guest enrollment and archive Windows binding after qualification and G1 installation. Apply the [production isolation requirements](docs/POE2_IMPORT_INTEGRATION.md), PoE 1 regression checks and rollback procedure. [Encyclopedia coverage](docs/POE2_BUILD_LAB_P0.md#encyclopedia-snapshot-coverage)
+1. G1 and G2 guest profiles and Windows bindings are installed. Complete the full and direct-only G1 cases from a fresh ChatGPT conversation with the refreshed plugin. [Build Lab acceptance](docs/POE2_BUILD_LAB_P0.md#acceptance-by-exact-revision)
+2. Complete G2 through the same ChatGPT plugin with the explicit PoE 2 selector and a cold repeat of an original historical snapshot. The installed gateway qualified the complete encyclopedia corpus. [Encyclopedia coverage](docs/POE2_BUILD_LAB_P0.md#encyclopedia-snapshot-coverage)
 3. Use the installed fixed Ubuntu diagnostic route for bounded CI observations. LF-Performance-Lab remains the standing fixed Windows CI executor. [Diagnostics contract](docs/CI_DIAGNOSTICS.md)
 4. After LIVE acceptance, use the separate [merge assessment and character sync research](https://github.com/telldrasilo/PoB-Lab/blob/ba9ebf4b99e552d6f4dec1549c53349bc34e49a7/docs/POE2_CHARACTER_SYNC_RESEARCH.md).
 

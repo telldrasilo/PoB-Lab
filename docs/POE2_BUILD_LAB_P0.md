@@ -509,12 +509,12 @@ Windows exercised mechanic search, full progression and direct Arc alone.
 Ubuntu staging independently generated and reimported all three fixed
 candidates using PoB v0.24.0. The prepared runtime digest is
 `a92bbbe7ef1b2ad51c7d34e6d9873f55350f16e742c168b554440b3faa7fff27`.
-The Windows host candidate is
-`28f81e73b77dc4e10b3b9f4fc0d207365e52857e`. Guest enrollment tooling is
+The initial Windows host candidate was
+`28f81e73b77dc4e10b3b9f4fc0d207365e52857e`. Initial guest enrollment tooling was
 `bec7bafedd6c8e21c6ce3fdb384a1b5abd1d6483`.
 
 **G2 development candidate.** The corpus-wide Windows results above use
-research `19669ca0d3c6ed1f17c162f0f4e48934e96c51ae` and host candidate
+research `19669ca0d3c6ed1f17c162f0f4e48934e96c51ae` and the initial host candidate
 `781191d003ed8d260ea431e6472676da16063792`. The exact host candidate's
 Windows `npm run check` completed with 237 passed, five skipped and no
 failures. The PoB v0.23.1 Linux R1
@@ -539,24 +539,103 @@ and endgame job `827f8e6e-7c80-42e9-9e1f-a0bd6075b294` returned
 showing `curl 92` and an HTTP/2 `CANCEL` during the dependency fetch.
 The archive calculation had not started. The controller confirmed
 termination for all three Linux failures; the PoB receipt projection
-reports `UNVERIFIED` for the rerun. Exact Linux qualification of the
-five-snapshot archive extension remains open.
+reports `UNVERIFIED` for that rerun.
 
-**Installed acceptance.** The installed Windows host read back as
-`68fa247f92c362bc1220e8de6ec51b3e4e41ff83`. Its plugin reports
-`gateway_ready`. The Build Lab guest returned a preparation receipt.
-The actual fixed Build Lab SSH probe returned authentication failure.
-The archive route needs its own authorized read-only guest account and
-Windows binding. Its guest preparation and enrollment tooling is
-`71f7b0077f6a2189b425863f85dccfceb9e7f71d`. The Windows promotion package
-`584693eedb8a30cd6409a4d5b3a89206d396ed76` pins the two host candidates
-above. Archive promotion requires the installed G1 host and its
+Subsequent exact rerun `7edc298e-0a57-407f-a003-efe4037010ef` passed all
+four stages. The campaign, endgame, R1 and fixed Windows job IDs were
+`8ee8b213-53b6-4370-aa0f-42b33c1a99e4`,
+`c4ed7f94-6cdd-4d9a-8d36-c532e591e8de`,
+`0c603eb3-8618-4e0b-976a-82116c57d281` and
+`6afdc689-520b-4580-bad3-10d6ad4fda77`. The fixed Ubuntu diagnostic
+matched the exact R1 recipe and revision, recorded 510/510 UNIT and
+read both `POE2_ARCHIVE_LINUX_REIMPORT_PASS` for the five originals and
+`POE2_BUILD_LAB_LINUX_FIXED_REIMPORT_PASS` for the three current candidates.
+The bounded read reported the full log SHA-256
+`84752a49457c8b3482064cea6646001954392c496dd55fd8ca6b9060e13d9552`.
+
+**Installed acceptance.** The original Windows host read back as
+`68fa247f92c362bc1220e8de6ec51b3e4e41ff83` with plugin status
+`gateway_ready`. The initial Build Lab preparation receipt preceded
+a fixed SSH authentication refusal. The shared guest preparation and
+enrollment package for the separate profiles is
+`f1a4b41ed9ecc8a8886c024a723bc404fcc9c9a5`. The previous guest installer
+returned exit 65 in the independent project inventory, before writing
+the Build Lab SSH key. GNU `cp --no-preserve=mode` reset executable
+regular files to non-executable permissions. The correction retains
+the qualified execute bits while still clearing group/other write and
+special bits and verifying the same code and runtime digests. The actual
+Ubuntu paired probe recorded source mode 755, original copy 644 and
+corrected copy 755 with equal bytes. Both dedicated guest installs
+returned installation receipts. The fixed SSH probes independently
+matched both manifests. The G2 runtime digest is
+`fe6e27a24b66579f40286abc7790c85b054805ace8d44ff6934b31a6cecbaee3`.
+
+The first Windows G1 transition reached the binding write and then
+rolled back to the original host with `ROLLED_BACK_RUNNING`. The actual
+Windows PowerShell 5.1 catalog invocation reproduced
+`NativeCommandError` from the successful ACL helper's progress
+stream under the launcher's `Stop` preference. The corrected
+catalog check consumes the helper's bounded stdout receipt and
+requires exit 0 without changing the caller's error preference.
+The actual Windows test accepts the protected binding and rejects an
+extra Everyone rule, a missing binding and an out-of-order tool list.
+The corrected host revisions are G1
+`0d6df92261c0876f3b7a3b642a870d8437c33c65` and G2
+`f7003efc5bd1453b01197ab20ca465633ccbdfa8`. The Windows promotion
+package `352f4f34b62be2f3ef1d11e3c7e652dd676bac48` pins these exact
+hosts. Archive promotion requires the installed G1 host and its
 protected binding first. With temporary Git checkouts, native fixtures
 passed `Preflight` and `Check` in mixed case for each profile, refused
 wrong revisions, an existing target binding and an absent guest receipt,
 and observed no launcher call or installation writes. The fixtures
 substituted the SSH transport checks.
-Both installed LIVE gates are `NO-GO` pending successful
-guest probes, the exact host readback and tests through the installed
-plugin. The existing VM CI diagnostic route was used for unattended
-follow-up.
+Both corrected Windows transitions completed with `TRANSPORT_STARTED`.
+G1 attempt `90b82010bea84d0f9abb5108394ffe67` ran on its exact host.
+The authenticated installed gateway independently issued direct Arc
+from the base-only request, retained its XML digest in the full
+request and listed the two missing later gems for the blocked variants.
+G2 attempt `3785fd64834145ebb0d9b238b46171ac` installed
+`f7003efc5bd1453b01197ab20ca465633ccbdfa8` before the tunnel correction.
+The installed archive gateway independently reimported Gemling latest,
+Gemling day 1 and Varashta latest with their original XML digests,
+three tree jewels each, and respective limitation totals of zero, zero
+and four. The public legacy import smoke passed before and after the
+transition with identical source digest and declared engine pins.
+The installed archive gateway also repeated the entire 17-original
+corpus in 34 cold imports with matching exact XML digests and responses.
+Its four partial results were Martial Artist (1 limitation), Varashta
+(4), Oracle (11) and Infernalist (12).
+The restored current gateway answered the existing ChatGPT plugin's
+`pob_status` and returned the exact VM CI run with four PASS.
+
+The actual local stdio bridge of the installed tunnel advertised ten
+tools including both Build Lab operations and the optional PoE2
+import selector. The previous 30-second bridge returned JSON-RPC
+`-32000` for the full scenario at 30,010 ms. The PoB-only correction
+sets a 90-second deadline for the exact Build Lab design method.
+The candidate reuses the existing stdio/authentication layer and
+retains default deadlines for mechanics lookup, archive and PoE 1.
+Before activation, the actual candidate bridge completed mechanics
+lookup in 11 ms, direct Arc in 14,817 ms and the full scenario in
+30,229 ms. Gemling day 1 returned and reimported identically in
+7,617 and 12,290 ms at the default deadline. The candidate host is
+`8345a0b10c18eb57e0c59ce191e235c09ae23473` with 238 Windows tests
+passed and five skipped. The exact Windows promotion package is
+`fb6470e75245f49b416ee8522918d0fa46af3f43`.
+Transition `c6437102da124e3a8f771b718b5e6997` completed with
+`TRANSPORT_STARTED`. The clean installed Windows readback is
+`8345a0b10c18eb57e0c59ce191e235c09ae23473` and the running tunnel
+uses the installed PoB-specific bridge. Both guest bindings were
+retained byte-for-byte. Through the installed stdio bridge, the G1
+mechanics, direct and full operations passed in 10, 14,623 and
+29,449 ms respectively. Through the same installed bridge, G2 returned
+the original Gemling day-1 digest and its three jewels on both runs,
+completed in 6,869 and 6,533 ms.
+
+The conversation's tool registry still exposed its
+previous eight-tool schema after the owner refreshed the connection
+and mentioned the plugin again during the active conversation.
+Installed gateway acceptance is `PASS` for both scopes. Live calls
+to the new operations from a fresh ChatGPT conversation remain a
+separate pending gate. Use the existing PoB-Lab connection after
+[tool metadata refresh](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata).
