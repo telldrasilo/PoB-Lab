@@ -164,8 +164,10 @@ async function openRuntime(revision,migration){
   },
   async qualifyGemComparison(capture,reimport,files){
    const {qualifyMigrationGem}=await import('./migration-1_0-gem-qualification.mjs');
-   return qualifyMigrationGem(capture,reimport,files,async (_phase,gemInput)=>
-    (await execute('migration-1_0-gem-worker.lua',{gemInput})).stdout);
+   return qualifyMigrationGem(capture,reimport,files,async (phase,gemInput)=>{
+    const entry=phase==='summoner-fixture'?'migration-1_0-minion-fixture.lua':'migration-1_0-gem-worker.lua';
+    return (await execute(entry,{gemInput})).stdout;
+   });
   },
   verify,runtimeSha256:Object.freeze({...runtime})
  });

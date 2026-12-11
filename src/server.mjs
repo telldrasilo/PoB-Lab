@@ -20,7 +20,9 @@ import {createRequestDrain} from './request-drain.mjs';
 import {createManagedStatus} from './managed-status.mjs';
 import {createPoe2BuildLabStartup,createPoe2ExperimentStartup,createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
 import {buildLabTools, LOOKUP, DESIGN, validBuildLabArguments} from '../research/poe2/build-lab-service.mjs';
-import {EXPERIMENT,experimentTool as poe2ExperimentTool,validExperimentArguments} from '../research/poe2/build-experiment-contract.mjs';
+import {EXPERIMENT,experimentTool as poe2ExperimentTool,migrationDesignSchema,migrationExperimentTool,
+  validExperimentArguments,validMigrationDesignArguments,validMigrationExperimentArguments} from '../research/poe2/build-experiment-contract.mjs';
+import {MIGRATION_1_0_PROFILE,publicMigrationFailure} from '../research/poe2/migration-1_0-profile.mjs';
 import {lookupTechniques,validTechniqueLookup} from '../research/poe2/build-techniques.mjs';
 
 const ciTools=[
@@ -52,12 +54,14 @@ export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
   importsEnabled=false,localCi=null,localCiDiagnostics=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,
-  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Import=null,poe2BuildLab=null,poe2Experiment=null,managedStatus=null}) {
+  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Import=null,poe2BuildLab=null,poe2Experiment=null,poe2Migration=null,managedStatus=null}) {
   if(poe2Import!==null&&typeof poe2Import!=='function')throw Error('INVALID_POE2_ADAPTER');
   if(poe2BuildLab!==null&&typeof poe2BuildLab?.call!=='function')throw Error('INVALID_POE2_BUILD_LAB');
   // Trusted composition for an isolated candidate. Installed startup does
   // not supply a binding or activate the candidate tool schema.
   if(poe2Experiment!==null&&typeof poe2Experiment!=='function')throw Error('INVALID_POE2_EXPERIMENT');
+  if(poe2Migration!==null&&(typeof poe2Migration!=='function'||!poe2BuildLab||!poe2Experiment||
+    !experimentsEnabled||!importsEnabled||!poe2Import))throw Error('INVALID_POE2_MIGRATION_BINDING');
   const dualImport=importsEnabled&&poe2Import!==null;
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
      !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
@@ -69,6 +73,9 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       ...(experimentsEnabled?{changes:experimentTool.inputSchema.properties.changes}:{})
     },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{}),...(dualImport?{allOf:[{if:{required:['game'],properties:{game:{const:'poe2'}}},then:{not:{anyOf:[{required:['query']},{required:['changes']}]}}}]}:{})}};
   const candidateLookup=tool=>{
+    if(poe2Migration&&tool.name===DESIGN)return {...tool,
+      description:'Compare fixed campaign Witch (0.24.0) or Lightning Arrow Ranger (0.25.0) variants. An empty availability list previews the required components.',
+      inputSchema:{type:'object',oneOf:[tool.inputSchema,migrationDesignSchema]}};
     if(!poe2Experiment||tool.name!==LOOKUP)return tool;
     const legacy=tool.inputSchema;
     const inputSchema={...legacy,properties:{...legacy.properties,kind:{const:'techniques'}},
@@ -77,7 +84,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
     return {...tool,description:tool.description+' Use kind=techniques to search the pinned research corpus.',inputSchema};
   };
   const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[]),
-    ...(poe2BuildLab?buildLabTools.map(candidateLookup):[]),...(poe2Experiment?[poe2ExperimentTool]:[])];
+    ...(poe2BuildLab?buildLabTools.map(candidateLookup):[]),...(poe2Experiment?[poe2Migration?migrationExperimentTool:poe2ExperimentTool]:[])];
   const drain=createRequestDrain({admissionOpen:lifecycleAdmission??(()=>true),maxActive:maxActiveRpc});
   return async(req,res)=>{
     let release=null;
@@ -150,9 +157,13 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       const {name}=msg.params, args=msg.params.arguments??{};
       if(!activeTools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
       const buildLabCall=name===LOOKUP||name===DESIGN;
+      const migrationCall=(name===EXPERIMENT||name===DESIGN)&&args.profileId===MIGRATION_1_0_PROFILE.id;
       const techniqueCall=Boolean(poe2Experiment&&name===LOOKUP&&args.kind==='techniques');
       if(techniqueCall){
         if(!validTechniqueLookup(args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(migrationCall){
+        if(!poe2Migration||!(name===DESIGN?validMigrationDesignArguments(args):validMigrationExperimentArguments(args)))
+          return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(buildLabCall){
         if(!validBuildLabArguments(name,args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name===EXPERIMENT){
@@ -177,6 +188,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       try{
         let result;
         if(techniqueCall)result=lookupTechniques(args);
+        else if(migrationCall)result=await poe2Migration(name,args);
         else if(buildLabCall)result=await poe2BuildLab.call(name,args);
         else if(name===EXPERIMENT)result=await poe2Experiment(args);
         else if(name==='submit_ci_job')result=localCi.submit(args);
@@ -204,7 +216,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         return ok({content:[{type:'text',text:JSON.stringify(result)}]});
       }catch(error){
         const raw=String(error?.message||'');
-        const safe=name===EXPERIMENT?
+        const safe=(migrationCall||(name==='pob_import_build'&&args.game==='poe2'))&&publicMigrationFailure(raw)?raw:name===EXPERIMENT?
           (/^POE2_EXPERIMENT_[A-Z_]{1,50}$/.test(raw)?raw:'OPERATION_FAILED'):
           name==='pob_import_build'&&args.game==='poe2'?
           (['INVALID_POB2_IMPORT','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_ENGINE_BUSY','POB2_ENGINE_QUARANTINED','POB2_IMPORT_FAILED'].includes(raw)?raw:'OPERATION_FAILED'):

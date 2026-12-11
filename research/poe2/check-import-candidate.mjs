@@ -7,9 +7,10 @@ import {createHandler} from '../../src/server.mjs';
 import {Readable} from 'node:stream';
 import {isDeepStrictEqual as same} from 'node:util';
 const token='synthetic-native-gateway-qualification';
-async function request(handler,args){
+export const importThroughHandler=(handler,args)=>callThroughHandler(handler,'pob_import_build',args);
+export async function callThroughHandler(handler,name,args){
  const body=Buffer.from(JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',
-  params:{name:'pob_import_build',arguments:args}}));
+  params:{name,arguments:args}}));
  const req=Object.assign(Readable.from([body]),{method:'POST',url:'/mcp',
   headers:{authorization:'Bearer '+token,'content-length':String(body.length)},complete:true,aborted:false});
  let status,reply;
@@ -33,7 +34,7 @@ export async function verifyCandidateProjection(input,inspect){
  const handler=createHandler({token,importsEnabled:true,poe2Import:adapter,
   lab:{importBuild(){legacyCalls++;throw Error('WRONG_ENGINE');}}});
  let projected;
- try{projected=await request(handler,{game:'poe2',input,format:'code'});}
+ try{projected=await importThroughHandler(handler,{game:'poe2',input,format:'code'});}
  catch(e){throw error??e;}
  if(calls!==1||legacyCalls!==0||projected.game!=='poe2'||
     projected.sourceSha256!==native.sourceSha256||!same(projected.observation,native.observation)||

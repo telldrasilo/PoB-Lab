@@ -118,7 +118,7 @@ try {
 
   if ($Full) {
     Write-Host 'Running full upstream MCP integration smoke...'
-    & node.exe $mcpTest
+    & node.exe (Join-Path $project 'scripts\verify-upstream-mcp.mjs')
     $mcpCode = $LASTEXITCODE
     if ($mcpCode -ne 0) {
       throw "MCP_INTEGRATION_SMOKE_FAILED (exit $mcpCode). Engine not approved."

@@ -6,6 +6,8 @@ import {test} from 'node:test';
 import {createHandler} from '../../src/server.mjs';
 import {EXPERIMENT,experimentProfile} from './build-experiment-contract.mjs';
 import {LOOKUP,DESIGN} from './build-lab-service.mjs';
+import {createMigrationBuildLab} from './migration-1_0-build-lab.mjs';
+import {MIGRATION_1_0_PROFILE} from './migration-1_0-profile.mjs';
 
 const invalid=-32602;
 const secret='candidate-qualification-loopback-token';
@@ -31,6 +33,48 @@ const profileId=experimentProfile.id;
 const lookup={profileId,query:'Minion Pact',kind:'techniques'};
 const experiment={version:1,game:'poe2',profileId,input:'synthetic',format:'code',
  action:{sourceGroup:1,weaponSet:1,skillId:'ArcPlayer'},operations:[],scenarios:[{}]};
+
+test('the isolated 1.0 binding admits only its own design and gem operation',async()=>{
+ const profileId=MIGRATION_1_0_PROFILE.id;
+ const design={briefId:'ranger-lightning-arrow-campaign',profileId,available:[]};
+ const args={...experiment,profileId,operations:[{type:'setGemLevel',group:1,skillId:'ArcPlayer',level:2}]};
+ const actual=createMigrationBuildLab(()=>{throw Error('UNEXPECTED_NATIVE_CALL');});
+ await gateway({poe2Import:()=>({}),poe2Experiment:()=>({historical:true})},async rpc=>{
+  assert.equal((await rpc(...call(DESIGN,design))).error.code,invalid);
+  assert.equal((await rpc(...call(EXPERIMENT,args))).error.code,invalid);
+ });
+ await gateway({experimentsEnabled:true,poe2Import:()=>({}),poe2Experiment:()=>({historical:true}),
+  poe2Migration:(name,request)=>name===DESIGN?actual(name,request):{group:request.action.sourceGroup}},async rpc=>{
+  const list=(await rpc('tools/list')).result.tools;
+  for(const name of [EXPERIMENT,DESIGN])assert.equal(list.find(t=>t.name===name).inputSchema.oneOf.length,2);
+  assert.equal(read(await rpc(...call(DESIGN,design))).status,'NEEDS_COMPONENTS');
+  assert.equal(read(await rpc(...call(EXPERIMENT,experiment))).historical,true);
+  assert.equal(read(await rpc(...call(EXPERIMENT,args))).group,1);
+  const toggle={type:'toggleSupport',group:1,skillId:'SupportRapidCastingPlayer',enabled:true};
+  assert.equal(read(await rpc(...call(EXPERIMENT,{...args,operations:[toggle]}))).group,1);
+  for(const change of [{operations:[{...toggle,skillId:'OtherSupport'}]},
+   {operations:[{...toggle,group:2}]},
+   {action:{...args.action,skillId:toggle.skillId},operations:[toggle]}])
+   assert.equal((await rpc(...call(EXPERIMENT,{...args,...change}))).error.code,invalid);
+  for(const change of [{scenarios:[{leeching:true}]},{operations:[]},{action:{...args.action,sourceGroup:2}},
+   {action:{...args.action,skillPart:2}},{exportScenario:2}])
+   assert.equal((await rpc(...call(EXPERIMENT,{...args,...change}))).error.code,invalid);
+  assert.equal((await rpc(...call(DESIGN,design),'invalid')).error,'UNAUTHORIZED');
+ });
+});
+
+test('explicit PoE2 import relays only recognized migration refusal codes',async()=>{
+ let message='POB2_MIGRATION_MIXED_PROFILE';
+ await gateway({poe2Import:()=>{throw Error(message);}},async rpc=>{
+  const invoke=()=>rpc(...call('pob_import_build',{game:'poe2',input:'fixture',format:'code'}));
+  for(const reason of ['POB2_MIGRATION_MIXED_PROFILE','POB2_0250_DECLARATION_UNSUPPORTED','POB2_MIGRATION_LOSSY_IMPORT']){
+   message=reason;
+   assert.equal((await invoke()).result.content[0].text,reason);
+  }
+  message='POB2_MIGRATION_UNLISTED_PRIVATE_DETAIL';
+  assert.equal((await invoke()).result.content[0].text,'OPERATION_FAILED');
+ });
+});
 
 test('default catalog keeps legacy Build Lab and rejects candidate tools and lookup arguments',async()=>{
  await gateway({},async rpc=>{

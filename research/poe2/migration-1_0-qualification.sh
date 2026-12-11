@@ -7,13 +7,22 @@ qualify_migration_1_0() {
   local base="$work/migration-1_0" stage trial name rc input script
   mkdir "$base"
   fetch "$base/pob" https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git "$migration_pin" objects
-  for trial in capture reimport gem-baseline gem-edit gem-repeat gem-cold gem-refuse; do
+  for trial in capture reimport gem-baseline gem-edit gem-repeat gem-cold gem-refuse gem-import gem-import-repeat gem-import-cold \
+    gem-ranger-design gem-ranger-baseline gem-ranger-edit gem-ranger-repeat gem-ranger-cold \
+    gem-dot-baseline gem-dot-edit gem-dot-repeat gem-dot-cold gem-dot-refuse \
+    gem-support-baseline gem-support-edit gem-support-repeat gem-support-cold \
+    gem-support-noop-baseline gem-support-noop-edit gem-support-noop-repeat gem-opaque-item \
+    gem-summoner-fixture gem-zombie-baseline gem-zombie-edit gem-zombie-repeat gem-zombie-cold gem-empty-meta gem-third-set; do
     input=/dev/null
     script=migration-1_0-smoke.lua
     if [[ $trial == gem-* ]]; then
       "$node" "$root/research/poe2/migration-1_0-gem-qualification.mjs" "$base" "${trial#gem-}"
       input="$base/$trial.in"
       script=migration-1_0-gem-worker.lua
+      if [[ $trial == gem-summoner-fixture ]]; then
+        input=/dev/null
+        script=migration-1_0-minion-fixture.lua
+      fi
     fi
     stage="$base/$trial"
     mkdir -p "$stage/engine" "$stage/home" "$stage/tmp" "$stage/native"

@@ -134,7 +134,7 @@ function fixedWindowsCases(){
  return windowsCases;
 }
 const restrictions={windows:'NOT_RUN',gui:'NOT_RUN',independentReimport:'NOT_RUN',game1_0:'UNVERIFIED',live:'NOT_RUN'};
-function evidenceOf(e,job,state){
+function evidenceOf(e,job,state,revision){
  check(object(e)&&Number.isInteger(e.exitCode)&&e.exitCode>=0&&e.exitCode<=255&&
   (state==='PASS'?e.exitCode===0:e.exitCode!==0));
  if(e.stage==='timeout'){
@@ -150,9 +150,14 @@ function evidenceOf(e,job,state){
   return {...e,fullWindowsEngine:'NOT_ESTABLISHED',gui:'NOT_RUN',independentReimport:'NOT_RUN',game1_0:'UNVERIFIED',live:'NOT_RUN'};
  }
  if(state==='FAIL'&&!['public-complete','endgame-complete'].includes(e.stage)){
-  check(e.exitCode<128&&e.exitCode!==124&&e.exitCode!==125);
-  const wire=`POB_CI_RESULT\t${'a'.repeat(40)}\t${e.stage}\t${e.exitCode}${e.diagnostic===undefined?'':'\t'+e.diagnostic}`;
-  const parsed=parseCiReceipt('a'.repeat(40),wire);
+  const wire=`POB_CI_RESULT\t${revision}\t${e.stage}\t${e.exitCode}${e.diagnostic===undefined?'':'\t'+e.diagnostic}`;
+  const parsed=parseCiReceipt(revision,wire);
+  if(parsed.state==='UNVERIFIED'){
+   check(['fetch','revision','unit','engine'].includes(parsed.stage)&&
+    (job.recipe!=='linux-offline'||parsed.stage!=='engine')&&
+    ['FAIL','UNVERIFIED'].includes(e.state)&&same(e,{...parsed,state:e.state}));
+   return parsed;
+  }
   check(parsed.state==='FAIL'&&same(e,parsed)&&(job.recipe!=='linux-offline'||e.stage!=='engine'));
   return {...parsed,coverage:'LINUX_PROCESS_FAILED',live:'NOT_RUN'};
  }
@@ -212,7 +217,11 @@ function taskOf(row,job,revision,details){
    return {...summary,evidence_status:'CONFIRMED_TERMINATION'};
   }
   check(receipt.reason===(row.state==='PASS'?'VERIFIED_STAGES':receipt.evidence?.stage==='timeout'?'GUEST_TIMEOUT':'PROCESS_FAILED'));
-  const evidence=evidenceOf(receipt.evidence,job,row.state);
+  const evidence=evidenceOf(receipt.evidence,job,row.state,revision);
+  if(evidence.state==='UNVERIFIED'){
+   return {...summary,state:'UNVERIFIED',reported_state:row.state,
+    reason:'VM_CI_RECEIPT_UNVERIFIED',evidence_status:'UNVERIFIED',...(details?{evidence}:{})};
+  }
   return {...summary,evidence_status:'VERIFIED_CONTRACT',...(details?{evidence}:{} )};
  }catch{return {...summary,state:'UNVERIFIED',reported_state:STATES.includes(row.state)?row.state:null,
   reason:'VM_CI_RECEIPT_UNVERIFIED',evidence_status:'UNVERIFIED'};}

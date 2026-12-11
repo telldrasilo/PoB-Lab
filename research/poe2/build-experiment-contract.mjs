@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {deflateSync} from 'node:zlib';
 import {CURRENT_SOURCE_PROFILE} from './build-lab-plan.mjs';
 import {decodePob2Import, MAX_IMPORT_INPUT_BYTES} from './import-build.mjs';
+import {MIGRATION_1_0_PROFILE} from './migration-1_0-profile.mjs';
 
 export const experimentProfile = CURRENT_SOURCE_PROFILE;
 export const EXPERIMENT = 'pob_experiment_poe2_build';
@@ -53,6 +54,23 @@ export const experimentTool = {
  description:'Compare a supported imported PoE 2 build and one edited variant under the same static conditions. An optional private PoB code requires a fresh-process reimport. Does not save or modify the source.',
  inputSchema:toolSchema,
 };
+const migrationSchema=shape({
+ ...toolSchema.properties,profileId:fixed(MIGRATION_1_0_PROFILE.id),
+ action:shape({sourceGroup:group,skillId:token,weaponSet:integer(1,2)}),
+ operations:boundedArray({oneOf:[operation('setGemLevel',{group,skillId:token,level:integer(1,20)}),
+  operation('toggleSupport',{group,skillId:fixed('SupportRapidCastingPlayer'),enabled:boolean})]},1,1),
+ scenarios:boundedArray(shape({}),1,1),exportScenario:fixed(1),
+},toolSchema.required);
+export const migrationExperimentTool={...experimentTool,inputSchema:{type:'object',oneOf:[toolSchema,migrationSchema]}};
+export const validMigrationExperimentArguments=args=>admits(args,migrationSchema)&&
+ args.action.sourceGroup===args.operations[0].group&&(args.operations[0].type==='toggleSupport'?
+  args.action.skillId!==args.operations[0].skillId:args.action.skillId===args.operations[0].skillId);
+export const rangerRequirements=Object.freeze(['normal-crude-bow','LightningArrowPlayer-level-1','LightningArrowPlayer-level-2']);
+export const migrationDesignSchema=shape({
+ profileId:fixed(MIGRATION_1_0_PROFILE.id),briefId:fixed('ranger-lightning-arrow-campaign'),
+ available:{...boundedArray(enumeration(...rangerRequirements),0,rangerRequirements.length),uniqueItems:true},
+});
+export const validMigrationDesignArguments=args=>matches(args,migrationDesignSchema)&&new Set(args.available).size===args.available.length;
 const wireSchema = shape({
  version:fixed(1), game:fixed('poe2'),profileId:fixed(experimentProfile.id),
  input:boundedInput,format:fixed('code'),action,operations,scenarios,exportScenario,

@@ -173,6 +173,15 @@ test('confirmed failures and cancellations are distinct from unverified executio
    const unresolved=f.addRun({state:'FAIL',evidence:{state:'FAIL',stage:'unit',exitCode}});
    assert.equal(f.reader.result(unresolved.id).run.state,'UNVERIFIED');
   }
+  const fetchFailure={state:'FAIL',stage:'fetch',exitCode:128,diagnostic:'NETWORK_UNAVAILABLE'};
+  const fetch=f.addRun({state:'FAIL',evidence:fetchFailure});
+  const read=()=>f.reader.result(fetch.id).run.tasks[0];
+  assert.equal(read().state,'UNVERIFIED');
+  assert.deepEqual(read().evidence,{...fetchFailure,state:'UNVERIFIED'});
+  f.updateReceipt(fetch,r=>{r.evidence.diagnostic='unbounded detail';});
+  assert.equal(read().evidence,undefined);
+  f.updateReceipt(fetch,r=>{r.evidence=fetchFailure;r.terminationVerified=false;});
+  assert.equal(read().evidence,undefined);
   const timeout=f.addRun({state:'FAIL',reason:'GUEST_TIMEOUT',evidence:{stage:'timeout',exitCode:124}});
   assert.equal(f.reader.result(timeout.id).run.tasks[0].evidence.coverage,'CONFIRMED_GUEST_TIMEOUT');
   const before=f.addRun({state:'CANCELLED',reason:'BEFORE_DISPATCH',receipt:false});

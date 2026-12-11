@@ -24,6 +24,24 @@ export const MIGRATION_1_0_PROFILE=Object.freeze({
 
 const slots=Object.freeze(['Weapon 1','Weapon 2','Weapon 1 Swap','Weapon 2 Swap',
  'Weapon 1 Set 3','Weapon 2 Set 3']);
+// Only fixed, public reasons may cross the native worker or the MCP boundary.
+const nativeReasons=new Set(('ARGUMENT DESIGN DESIGN_CLASS DESIGN_GEM DESIGN_PASSIVES DESIGN_READBACK DESIGN_WEAPON '+
+ 'ENGINE GEM_IDENTITY GEM_LEVEL GEM_READBACK GEM_REQUIREMENTS IMPORT LOSSY_IMPORT PROFILE META_TRIGGER_UNSUPPORTED MINION_READBACK MINION_UNSUPPORTED '+
+ 'SUPPORT_UNSUPPORTED SUPPORT_IDENTITY SUPPORT_MISSING SUPPORT_NO_CHANGE SUPPORT_READBACK SUPPORT_BUDGET_UNSUPPORTED SUPPORT_REQUIREMENTS SUPPORT_NOT_APPLIED UNPARSED_ITEM_MOD '+
+ 'REMOVED_GROUP_UNSUPPORTED SAVE SELECTED_GROUP THIRD_SET_UNSUPPORTED WEAPON_READBACK XML').split(' '));
+for(const section of ['BUILD','TREE','SPEC','ITEMS','ITEMSET','SKILLS','SKILLSET','CONFIG','CONFIGSET']){
+ nativeReasons.add('MISSING_'+section);
+ nativeReasons.add('MULTIPLE_'+section);
+}
+export const validMigrationNativeReason=code=>typeof code==='string'&&code.startsWith('MIGRATION_')&&
+ nativeReasons.has(code.slice('MIGRATION_'.length));
+const adapterReasons=new Set(('ARGUMENT ASCENDANCY BASELINE_REPEAT BUSY CONFIG_SET DESIGN_IDENTITY DESIGN_READBACK '+
+ 'DESIGN_REPLY EXECUTOR EXPORT GEM_IDENTITY IDENTITY INCOMPARABLE ITEM MAIN_SKILL_UNSUPPORTED METRICS MIXED_PROFILE '+
+ 'QUARANTINED REIMPORT REPLY SELECTION SOURCE_SIZE').split(' '));
+export function publicMigrationFailure(code){
+ return code==='POB2_0250_DECLARATION_UNSUPPORTED'||(typeof code==='string'&&code.startsWith('POB2_MIGRATION_')&&
+  (validMigrationNativeReason(code.slice(5))||adapterReasons.has(code.slice('POB2_MIGRATION_'.length))));
+}
 const fail=()=>{throw Error('POB2_0250_DECLARATION_UNSUPPORTED');};
 const insist=value=>{if(!value)fail();};
 function integer(value,min,max){
