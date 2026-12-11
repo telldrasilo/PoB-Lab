@@ -38,6 +38,22 @@ import {OBSERVATION_FIELDS,OBSERVATION_CONTEXT_FIELDS} from '../research/poe2/in
 import {readStructureRecord} from '../research/poe2/structure-result.mjs';
 const input=await readFile(new URL('../research/poe2/fixtures/public/oracle25.pob.txt',import.meta.url),'utf8');
 const p=decodeNativeDeclarations(input,'code'),obs=value=>({value,status:'OBSERVED'});
+test('newer weapon declarations refuse public legacy-tree imports before native dispatch',async()=>{
+ let count=0;const adapter=createPoe2ImportAdapter({inspect:async()=>{count++;return fixture();}});
+ const cases=[
+  p.xml.replace('<Items ','<Items weaponSet="3" '),
+  p.xml.replace('<ItemSet ','<ItemSet weaponSet="3" '),
+  p.xml.replace('</Spec>','<WeaponSet3 nodes=""/></Spec>'),
+  p.xml.replace('<Skill ','<Skill set3="true" '),
+  p.xml.replace('</ItemSet>','<Slot name="Weapon 1 Set 3" itemId="0"/></ItemSet>'),
+ ];
+ for(const xml of cases){
+  await assert.rejects(adapter(xml,'xml'),/POB2_NATIVE_STRUCTURE_UNSUPPORTED/);
+  await assert.rejects(adapter(deflateSync(xml).toString('base64url'),'code'),/POB2_NATIVE_STRUCTURE_UNSUPPORTED/);
+ }
+ assert.equal(count,0);
+ assert.equal((await adapter(input,'code')).game,'poe2');assert.equal(count,1);
+});
 function fixture(){
  const context=Object.fromEntries(OBSERVATION_CONTEXT_FIELDS.map(k=>[k,{value:null,status:'MISSING'}]));
  for(const [k,v] of Object.entries({version:'0.23.1',targetVersion:p.expected.targetVersion,tree:p.expected.treeVersion,class:p.expected.className,level:p.expected.level,autoLevel:p.expected.autoLevel,activeSpec:p.expected.activeSpec,weaponSet:p.declarations.weaponSet,effective:true}))context[k]=obs(v);

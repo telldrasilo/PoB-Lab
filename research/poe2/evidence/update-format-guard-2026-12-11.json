@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "scope": "LOCAL_DECLARATION_PARSER_NO_NATIVE_EXECUTION",
+  "sourceBase": "19669ca0d3c6ed1f17c162f0f4e48934e96c51ae",
+  "fixture": "research/poe2/fixtures/public/oracle25.pob.txt",
+  "upstreamRevision": "7de4b423be69f8b1d794ca69c1b533ff244a3684",
+  "candidateModuleSha256": "72d02997c0f4c2dd02ea71ef4528f2015b0982c25c30fac2eb99c547697c8e7d",
+  "cases": [
+    {
+      "id": "legacy",
+      "previous": {
+        "state": "ACCEPTED",
+        "weaponSet": 1
+      },
+      "candidate": {
+        "state": "ACCEPTED",
+        "weaponSet": 1
+      }
+    },
+    {
+      "id": "integer-only-existing-refusal",
+      "previous": {
+        "state": "REFUSED",
+        "reason": "POB2_NATIVE_STRUCTURE_UNSUPPORTED",
+        "component": "ITEM"
+      },
+      "candidate": {
+        "state": "REFUSED",
+        "reason": "POB2_NATIVE_STRUCTURE_UNSUPPORTED",
+        "component": "ITEM"
+      }
+    },
+    {
+      "id": "hybrid-items",
+      "previous": {
+        "state": "ACCEPTED",
+        "weaponSet": 1
+      },
+      "candidate": {
+        "state": "REFUSED",
+        "reason": "POB2_NATIVE_STRUCTURE_UNSUPPORTED",
+        "component": "ITEM"
+      }
+    },
+    {
+      "id": "hybrid-itemset",
+      "previous": {
+        "state": "ACCEPTED",
+        "weaponSet": 1
+      },
+      "candidate": {
+        "state": "REFUSED",
+        "reason": "POB2_NATIVE_STRUCTURE_UNSUPPORTED",
+        "component": "ITEM"
+      }
+    },
+    {
+      "id": "third-tree-set",
+      "previous": {
+        "state": "ACCEPTED",
+        "weaponSet": 1
+      },
+      "candidate": {
+        "state": "REFUSED",
+        "reason": "POB2_NATIVE_STRUCTURE_UNSUPPORTED",
+        "component": "TREE"
+      }
+    },
+    {
+      "id": "third-skill-set",
+      "previous": {
+        "state": "ACCEPTED",
+        "weaponSet": 1
+      },
+      "candidate": {
+        "state": "REFUSED",
+        "reason": "POB2_NATIVE_STRUCTURE_UNSUPPORTED",
+        "component": "GEM"
+      }
+    },
+    {
+      "id": "third-empty-slot",
+      "previous": {
+        "state": "ACCEPTED",
+        "weaponSet": 1
+      },
+      "candidate": {
+        "state": "REFUSED",
+        "reason": "POB2_NATIVE_STRUCTURE_UNSUPPORTED",
+        "component": "ITEM"
+      }
+    }
+  ]
+}

@@ -79,6 +79,47 @@ test('native serialized unset weapon set and secondary ascendancy preserve no-se
   xml.replaceAll('useSecondWeaponSet="false"','useSecondWeaponSet="garbage"')])
   assert.throws(()=>decodeNativeDeclarations(altered,'xml'),/POB2_NATIVE_STRUCTURE_UNSUPPORTED/);
 });
+test('legacy weapon selections remain supported; integer selectors also refuse hybrid declarations',()=>{
+ const second=xml.replaceAll('useSecondWeaponSet="false"','useSecondWeaponSet="true"');
+ assert.deepEqual(decodeNativeDeclarations(second,'xml').declarations,{...parsed(),weaponSet:2});
+ const cases=[
+  // Integer-only exports were already unsupported: keep that boundary.
+  xml.replaceAll('useSecondWeaponSet="false"','weaponSet="1"'),
+ ];
+ for(const selected of [1,2,3]){
+  cases.push(xml.replace('<Items activeItemSet="1"',`<Items weaponSet="${selected}" activeItemSet="1"`),
+   xml.replace('<ItemSet id="1"',`<ItemSet weaponSet="${selected}" id="1"`));
+ }
+ const items=xml.match(/<ItemSet\b[^>]*>[\s\S]*?<\/ItemSet>/)[0];
+ cases.push(xml.replace(items,items+items.replace('id="1"','id="9" weaponSet="3"')));
+ for(const altered of cases){
+  for(const [input,format] of [[altered,'xml'],[deflateSync(altered).toString('base64url'),'code']])
+   assert.throws(()=>decodeNativeDeclarations(input,format),
+    e=>e.message==='POB2_NATIVE_STRUCTURE_UNSUPPORTED'&&e.component==='ITEM');
+ }
+});
+test('third weapon-set declarations are refused even when empty or in inactive sets',()=>{
+ const legacy=xml.replace('<Skill ','<Skill set1="true" set2="false" ')
+  .replace('name="Ring 1" itemId="0"','name="Weapon 1 Jewel Socket 1" itemId="0"');
+ assert.deepEqual(decodeNativeDeclarations(legacy,'xml').declarations,parsed());
+ const cases=[];
+ for(const nodes of ['','54447'])cases.push([xml.replace('</Spec>',`<WeaponSet3 nodes="${nodes}"/></Spec>`),'TREE']);
+ for(const enabled of ['true','false'])cases.push([xml.replace('<Skill ',`<Skill set3="${enabled}" `),'GEM']);
+ for(const slot of ['Weapon 1 Set 3','Weapon 2 Set 3']){
+  cases.push([xml.replace('</ItemSet>',`<Slot name="${slot}" itemId="0"/></ItemSet>`),'ITEM']);
+ }
+ for(const [tag,field,component] of [['Spec','<WeaponSet3 nodes="54447"/>','TREE'],
+  ['SkillSet','set3="true"','GEM'],['ItemSet','<Slot name="Weapon 1 Set 3" itemId="0"/>','ITEM']]){
+  const section=xml.match(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}>`))[0];
+  const inactive=tag==='SkillSet'?section.replace('<Skill ',`<Skill ${field} `):section.replace(`</${tag}>`,`${field}</${tag}>`);
+  cases.push([xml.replace(section,section+inactive.replace('id="1"','id="9"')),component]);
+ }
+ for(const [altered,component] of cases){
+  for(const [input,format] of [[altered,'xml'],[deflateSync(altered).toString('base64url'),'code']])
+   assert.throws(()=>decodeNativeDeclarations(input,format),
+    e=>e.message==='POB2_NATIVE_STRUCTURE_UNSUPPORTED'&&e.component===component);
+ }
+});
 test('fixed negative fixture transformations change only the designated native declaration',()=>{
  for(const [kind,component] of [['bad-node','TREE'],['bad-variant','GEM'],['bad-item','ITEM']]){
   const fixture=makeNativeNegative(xml,kind);

@@ -43,7 +43,14 @@ const flag=(s,defaultValue)=>{
 // CreateItemSet leaves useSecondWeaponSet unset; Save stringifies it.
 // ItemsTab:Load treats only "true" as the second set. Accept only the
 // native serialized nil/false/true spellings, not arbitrary strings.
-const weaponSetId=s=>s==='nil'?1:flag(s)?2:1;
+// Later serializers use integer weaponSet and third-set declarations.
+// The pinned observer cannot verify those semantics, including hybrids
+// that also retain the legacy boolean selector.
+const weaponSetId=a=>{
+ if(a.weaponSet!==undefined)unsupported();
+ const s=a.useSecondWeaponSet;
+ return s==='nil'?1:flag(s)?2:1;
+};
 const token=s=>{
  if(typeof s!=='string'||!/^[A-Za-z0-9_./:-]{1,120}$/.test(s))unsupported();
  return s;
@@ -84,7 +91,7 @@ export function decodeNativeDeclarations(input,format){
    }else if(name==='Items'){
     if(seenItems)unsupported();seenItems=true;
     itemSetId=id(a.activeItemSet);
-    weaponSet=weaponSetId(a.useSecondWeaponSet);
+    weaponSet=weaponSetId(a);
    }
   }else if(path==='PathOfBuilding2/Tree'&&name==='Spec'){
    if(specs.length>=MAX_SETS)unsupported();
@@ -106,6 +113,8 @@ export function decodeNativeDeclarations(input,format){
    for(const n of ids(a.nodes)){
     if(spec.modes.has(n))unsupported();spec.modes.set(n,name==='WeaponSet1'?1:2);
    }
+  }else if(path==='PathOfBuilding2/Tree/Spec'&&name==='WeaponSet3'){
+   unsupported();
   }else if(path==='PathOfBuilding2/Tree/Spec'&&name==='Sockets'){
    if(!spec||spec.seenSockets||Object.keys(a).length!==0)unsupported('TREE');
    spec.seenSockets=true;
@@ -133,7 +142,7 @@ export function decodeNativeDeclarations(input,format){
     skillSet={id:n,groups:[]};skillSets.set(n,skillSet);group=null;
    }
   }else if(path==='PathOfBuilding2/Skills/SkillSet'&&name==='Skill'){
-   if(!skillSet||skillSet.groups.length>=128||++totalGroups>512||a.active!==undefined)unsupported();
+   if(!skillSet||skillSet.groups.length>=128||++totalGroups>512||a.active!==undefined||a.set3!==undefined)unsupported();
    const slot=a.slot??null;
    if(slot!==null&&!slots.has(slot))unsupported();
    group={enabled:flag(a.enabled),selector:a.mainActiveSkill===undefined||a.mainActiveSkill==='nil'?1:int(a.mainActiveSkill,1,1024),
@@ -152,12 +161,13 @@ export function decodeNativeDeclarations(input,format){
    else if(name==='ItemSet'){
     const n=id(a.id);
     if(itemSets.size>=MAX_SETS||itemSets.has(n))unsupported();
-    itemSet={id:n,weaponSet:weaponSetId(a.useSecondWeaponSet),equipped:new Map(),seenSlots:new Set()};
+    itemSet={id:n,weaponSet:weaponSetId(a),equipped:new Map(),seenSlots:new Set()};
     itemSets.set(n,itemSet);
    }
   }else if(path==='PathOfBuilding2/Items/ItemSet'&&name==='Slot'){
    const n=int(a.itemId,0,2147483647);
    if(!itemSet||typeof a.name!=='string'||itemSet.seenSlots.has(a.name)||itemSet.seenSlots.size>=4096||++totalSlots>16384)unsupported();
+   if(a.name==='Weapon 1 Set 3'||a.name==='Weapon 2 Set 3')unsupported();
    itemSet.seenSlots.add(a.name);
    if(n!==0){
     if(a.name===gloveSocket){

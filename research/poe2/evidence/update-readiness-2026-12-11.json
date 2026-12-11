@@ -1,0 +1,586 @@
+{
+  "schemaVersion": 1,
+  "scope": "SOURCE_BYTES_ONLY",
+  "status": "NOT_QUALIFIED",
+  "observedDate": "2026-12-11",
+  "upstreamRepository": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2",
+  "purpose": "Prepare a separate qualification of an exact upstream candidate; this record does not alter runtime pins or qualify PoE 2 1.0.",
+  "observations": {
+    "releaseCheck": {
+      "checkedAt": "2026-12-11T08:01:54Z",
+      "latestEndpoint": "https://api.github.com/repos/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/latest",
+      "latestRelease": {
+        "tag": "v0.24.0",
+        "publishedAt": "2026-12-08T15:37:53Z",
+        "prerelease": false,
+        "draft": false,
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/tag/v0.24.0",
+        "revision": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+        "revisionSource": "https://api.github.com/repos/PathOfBuildingCommunity/PathOfBuilding-PoE2/git/ref/tags/v0.24.0",
+        "revisionCheckedAt": "2026-12-11T08:02:58Z"
+      },
+      "listingEndpoint": "https://api.github.com/repos/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases?per_page=8",
+      "releaseWindow": [
+        {
+          "tag": "v0.24.0",
+          "publishedAt": "2026-12-08T15:37:53Z",
+          "prerelease": false,
+          "draft": false
+        },
+        {
+          "tag": "v0.23.1",
+          "publishedAt": "2026-07-28T01:26:32Z",
+          "prerelease": false,
+          "draft": false
+        },
+        {
+          "tag": "v0.23.0",
+          "publishedAt": "2026-07-24T23:35:05Z",
+          "prerelease": false,
+          "draft": false
+        },
+        {
+          "tag": "v0.22.0",
+          "publishedAt": "2026-06-30T15:30:29Z",
+          "prerelease": false,
+          "draft": false
+        },
+        {
+          "tag": "v0.21.1",
+          "publishedAt": "2026-06-23T05:51:33Z",
+          "prerelease": false,
+          "draft": false
+        },
+        {
+          "tag": "v0.21.0",
+          "publishedAt": "2026-06-13T03:01:17Z",
+          "prerelease": false,
+          "draft": false
+        },
+        {
+          "tag": "v0.20.0",
+          "publishedAt": "2026-06-11T02:06:03Z",
+          "prerelease": false,
+          "draft": false
+        },
+        {
+          "tag": "v0.19.0",
+          "publishedAt": "2026-06-05T22:44:27Z",
+          "prerelease": false,
+          "draft": false
+        }
+      ],
+      "limitation": "The latest-release endpoint and the most recent eight public release records were checked. No prerelease appeared in that window; this is not a claim about all historical releases or future changes."
+    },
+    "auditedCandidate": {
+      "revision": "7de4b423be69f8b1d794ca69c1b533ff244a3684",
+      "committerDate": "2026-12-11T07:41:03Z",
+      "label": "Frozen dev candidate observed earlier in this session; not the branch HEAD at the final API check.",
+      "comparisonToRelease": {
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/compare/473b801a0c64ab8d735f92077334e49134c4c8c5...7de4b423be69f8b1d794ca69c1b533ff244a3684",
+        "aheadBy": 63,
+        "behindBy": 0,
+        "changedPaths": 241
+      }
+    },
+    "latestDevCheck": {
+      "checkedAt": "2026-12-11T08:01:54Z",
+      "source": "https://api.github.com/repos/PathOfBuildingCommunity/PathOfBuilding-PoE2/branches/dev",
+      "revision": "45fa34211c8f920adbe704b239be1159bfb96861",
+      "committerDate": "2026-12-11T07:54:18Z",
+      "comparisonFromAuditedCandidate": {
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/compare/7de4b423be69f8b1d794ca69c1b533ff244a3684...45fa34211c8f920adbe704b239be1159bfb96861",
+        "aheadBy": 2,
+        "changedPaths": [
+          {
+            "path": "CONTRIBUTING.md",
+            "status": "modified"
+          },
+          {
+            "path": "docs/updatingUniques.md",
+            "status": "added"
+          }
+        ]
+      },
+      "assessment": "The two later commits change documentation only. The audits below still identify and hash the frozen candidate, not this later HEAD."
+    },
+    "betaCheck": {
+      "checkedAt": "2026-12-11T08:02:58Z",
+      "source": "https://api.github.com/repos/PathOfBuildingCommunity/PathOfBuilding-PoE2/branches/beta",
+      "revision": "631eb78827749d94428c25d14b1b321478dac5c8",
+      "committerDate": "2026-12-08T15:47:24Z",
+      "sourceAuditPerformed": false
+    },
+    "inheritedTag": {
+      "checkedAt": "2026-12-11T08:02:58Z",
+      "name": "v1.0.0",
+      "revision": "231ac3969327832856192d0879da76309a3b0f1f",
+      "committerDate": "2016-08-30T10:24:17Z",
+      "refSource": "https://api.github.com/repos/PathOfBuildingCommunity/PathOfBuilding-PoE2/git/ref/tags/v1.0.0",
+      "commitSource": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/commit/231ac3969327832856192d0879da76309a3b0f1f",
+      "fact": "This tag points to a 2016 commit inherited from the older repository history. It is not evidence of a newly published PoB for PoE 2 1.0."
+    }
+  },
+  "method": {
+    "sourceReads": "Raw Git commit/tree/blob objects from a separately prepared local clone. The audit itself sets GIT_NO_LAZY_FETCH=1 and does not fetch, checkout, import or evaluate upstream code.",
+    "selectedTree": "1_0",
+    "briefs": [
+      "witch-campaign-boss-shock",
+      "duelist-charged-slash-ready-stance"
+    ],
+    "parserScope": "Exact literal gem display names, their grantedEffectId values and literal skill-table declaration IDs in seven selected skill files. Comments, quoted prose and substring matches do not establish a declaration.",
+    "excludedFromQualification": [
+      "Complete gem and item coverage",
+      "Calculation-rule correctness",
+      "Effective Lua execution semantics",
+      "Adapter and weapon-set compatibility",
+      "Native execution",
+      "Independent reimport",
+      "GUI validation",
+      "Live MCP validation"
+    ],
+    "reproduction": "node research/poe2/update-source-audit.mjs --repo LOCAL_UPSTREAM_CLONE --revision EXACT_SHA_FROM_CANDIDATES --tree 1_0 --brief BRIEF_ID_FROM_METHOD",
+    "missingObjectBehavior": "SOURCE_AUDIT_OBJECT_UNAVAILABLE, no automatic network fetch",
+    "tests": "node --test research/poe2/update-source-audit.test.mjs",
+    "auditor": {
+      "path": "research/poe2/update-source-audit.mjs",
+      "sha256": "de47506c715dd7db44edcc0755d3168f31cc0c5627df954605f8160251b3e69b",
+      "testPath": "research/poe2/update-source-audit.test.mjs",
+      "testSha256": "387f36ab897c7d6a6726fb73a5ce65073f427d29d5ffed56abcf76084fd15634"
+    },
+    "focusedTests": {
+      "command": "node --test research/poe2/update-source-audit.test.mjs",
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "candidates": [
+    {
+      "label": "release-v0.24.0",
+      "schemaVersion": 1,
+      "revision": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+      "scope": "SOURCE_BYTES_ONLY",
+      "status": "NOT_QUALIFIED",
+      "manifestVersion": "0.24.0",
+      "declaredTargetVersion": "0_1",
+      "declaredTreeVersions": [
+        "0_1",
+        "0_2",
+        "0_3",
+        "0_4",
+        "0_5"
+      ],
+      "requestedTree": {
+        "version": "1_0",
+        "declared": false,
+        "sourcePresent": false
+      },
+      "files": [
+        {
+          "path": "manifest.xml",
+          "status": "FOUND",
+          "bytes": 231401,
+          "gitBlobSha": "e27c59278471e8c2e51d77f898f4c354b46c201a",
+          "sha256": "26b90935bb28779ff61df755e928e1798aeebe5f48e57c7c7c84ee5047f6f48c"
+        },
+        {
+          "path": "src/GameVersions.lua",
+          "status": "FOUND",
+          "bytes": 1039,
+          "gitBlobSha": "0f9c554acea9a2262cd3fe02c96634ffbc531f94",
+          "sha256": "7e672e7aa27d20c2c851d3fd3d509c7fb16148f6bc0ac836466669ca4fde905e"
+        },
+        {
+          "path": "src/Data/Gems.lua",
+          "status": "FOUND",
+          "bytes": 513374,
+          "gitBlobSha": "45bfb07ba3551149a86d96fb8f5f3938445ad9f3",
+          "sha256": "9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a"
+        },
+        {
+          "path": "src/Data/Skills/act_str.lua",
+          "status": "FOUND",
+          "bytes": 1261034,
+          "gitBlobSha": "6cf0aaaa48bc9ca7a120c8de97074e8e0b7f02e5",
+          "sha256": "2860cae594d0c41cc9b77035011677c2ba02c8109acae230c516a2b74fa1e674"
+        },
+        {
+          "path": "src/Data/Skills/act_dex.lua",
+          "status": "FOUND",
+          "bytes": 703567,
+          "gitBlobSha": "11b14f4313f69900c8bf6b34b5c7f93cbd7b46b7",
+          "sha256": "4da51913bf22066af7be1a7a0ce5d3763adae18b5c5e0ff23ef1630da67762b6"
+        },
+        {
+          "path": "src/Data/Skills/act_int.lua",
+          "status": "FOUND",
+          "bytes": 1420987,
+          "gitBlobSha": "547fe1e017f525c83cd855628c54c37688792df6",
+          "sha256": "da6cfd70e6e1335e48653b8a2d6574fe45da98909660cd7582b28dd37b7ae716"
+        },
+        {
+          "path": "src/Data/Skills/sup_str.lua",
+          "status": "FOUND",
+          "bytes": 277107,
+          "gitBlobSha": "da18dc97ba900ddcda6a581c2ab097716d421139",
+          "sha256": "02f01358216789d1c415d3dc94da6c9cb11d635995b0954d9d5829222840fda6"
+        },
+        {
+          "path": "src/Data/Skills/sup_dex.lua",
+          "status": "FOUND",
+          "bytes": 194710,
+          "gitBlobSha": "de327a0d879c88cfb2eba716109d298b95138e94",
+          "sha256": "d47478e912b683b24b1ea92388f6c4a993f97038d4a18a49710a743394cabb5f"
+        },
+        {
+          "path": "src/Data/Skills/sup_int.lua",
+          "status": "FOUND",
+          "bytes": 358879,
+          "gitBlobSha": "25e27b56a22a5aab7bcbbe48eb1fa7404ceb6adf",
+          "sha256": "602614e225770f23d39ddc244500f72e333d0ba5bd976aef0e21620a546c0889"
+        },
+        {
+          "path": "src/Data/Skills/other.lua",
+          "status": "FOUND",
+          "bytes": 1172492,
+          "gitBlobSha": "f7ba893aaa4fc8afed0bd505755e511ab30528c2",
+          "sha256": "a252b9a688e9faba876528ce3e36aa741e6c93463ee72fdf86bcb5561097d544"
+        },
+        {
+          "path": "src/TreeData/1_0/tree.lua",
+          "status": "MISSING",
+          "bytes": null,
+          "gitBlobSha": null,
+          "sha256": null
+        }
+      ],
+      "qualification": {
+        "gamePatch": "UNVERIFIED",
+        "fullDataCoverage": "NOT_ESTABLISHED",
+        "native": "NOT_RUN",
+        "independentReimport": "NOT_RUN",
+        "gui": "NOT_RUN",
+        "live": "NOT_RUN"
+      },
+      "limitation": "Literal declarations and source hashes are evidence for planning. They do not prove effective Lua behavior, complete game data, adapter compatibility or gameplay correctness.",
+      "briefAudits": [
+        {
+          "briefId": "witch-campaign-boss-shock",
+          "requiredSkills": [
+            {
+              "name": "Arc",
+              "expectedEffectId": "ArcPlayer",
+              "status": "REGISTERED_AND_DECLARED",
+              "sourceRows": [
+                {
+                  "gemId": "Metadata/Items/Gems/SkillGemArc",
+                  "name": "Arc",
+                  "grantedEffectId": "ArcPlayer",
+                  "definitions": [
+                    "src/Data/Skills/act_int.lua"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Orb of Storms",
+              "expectedEffectId": "OrbOfStormsPlayer",
+              "status": "REGISTERED_AND_DECLARED",
+              "sourceRows": [
+                {
+                  "gemId": "Metadata/Items/Gems/SkillGemOrbOfStorms",
+                  "name": "Orb of Storms",
+                  "grantedEffectId": "OrbOfStormsPlayer",
+                  "definitions": [
+                    "src/Data/Skills/act_int.lua"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Lightning Conduit",
+              "expectedEffectId": "LightningConduitPlayer",
+              "status": "REGISTERED_AND_DECLARED",
+              "sourceRows": [
+                {
+                  "gemId": "Metadata/Items/Gems/SkillGemLightningConduit",
+                  "name": "Lightning Conduit",
+                  "grantedEffectId": "LightningConduitPlayer",
+                  "definitions": [
+                    "src/Data/Skills/act_int.lua"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Rapid Casting I",
+              "expectedEffectId": "SupportRapidCastingPlayer",
+              "status": "REGISTERED_AND_DECLARED",
+              "sourceRows": [
+                {
+                  "gemId": "Metadata/Items/Gems/SkillGemRapidCastingSupport",
+                  "name": "Rapid Casting I",
+                  "grantedEffectId": "SupportRapidCastingPlayer",
+                  "definitions": [
+                    "src/Data/Skills/sup_int.lua"
+                  ]
+                }
+              ]
+            }
+          ],
+          "sourceChecks": {
+            "metadataReadable": true,
+            "selectedTreeDeclaredAndPresent": false,
+            "allSelectedFilesPresent": false,
+            "requiredSkillsRegisteredAndDeclared": true
+          },
+          "sourceGaps": [
+            "MISSING_SOURCE:src/TreeData/1_0/tree.lua",
+            "TREE_NOT_DECLARED:1_0"
+          ]
+        },
+        {
+          "briefId": "duelist-charged-slash-ready-stance",
+          "requiredSkills": [
+            {
+              "name": "Ready Stance",
+              "expectedEffectId": null,
+              "status": "NOT_FOUND",
+              "sourceRows": []
+            },
+            {
+              "name": "Charged Slash",
+              "expectedEffectId": null,
+              "status": "NOT_FOUND",
+              "sourceRows": []
+            }
+          ],
+          "sourceChecks": {
+            "metadataReadable": true,
+            "selectedTreeDeclaredAndPresent": false,
+            "allSelectedFilesPresent": false,
+            "requiredSkillsRegisteredAndDeclared": false
+          },
+          "sourceGaps": [
+            "MISSING_SOURCE:src/TreeData/1_0/tree.lua",
+            "REQUIRED_SKILL_NOT_FOUND:Ready Stance",
+            "REQUIRED_SKILL_NOT_FOUND:Charged Slash",
+            "TREE_NOT_DECLARED:1_0"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "frozen-dev-candidate",
+      "schemaVersion": 1,
+      "revision": "7de4b423be69f8b1d794ca69c1b533ff244a3684",
+      "scope": "SOURCE_BYTES_ONLY",
+      "status": "NOT_QUALIFIED",
+      "manifestVersion": "0.24.0",
+      "declaredTargetVersion": "0_1",
+      "declaredTreeVersions": [
+        "0_1",
+        "0_2",
+        "0_3",
+        "0_4",
+        "0_5",
+        "1_0"
+      ],
+      "requestedTree": {
+        "version": "1_0",
+        "declared": true,
+        "sourcePresent": true
+      },
+      "files": [
+        {
+          "path": "manifest.xml",
+          "status": "FOUND",
+          "bytes": 231289,
+          "gitBlobSha": "33d8762ece2489a9d13b72031a62cb0b61384f49",
+          "sha256": "4d757ccfc9a57cd31e03a599e317ae074d92a23747a484433519e11d8d0d666f"
+        },
+        {
+          "path": "src/GameVersions.lua",
+          "status": "FOUND",
+          "bytes": 1095,
+          "gitBlobSha": "0faeb83f46a28c6bbc0f22105c830185f39b324e",
+          "sha256": "61b2a4f2c081059ded90fac10881d365bd381dd1c27bd79681a9766793133d97"
+        },
+        {
+          "path": "src/Data/Gems.lua",
+          "status": "FOUND",
+          "bytes": 516362,
+          "gitBlobSha": "f2925b484fc0718fc95f4ee1286f0391265cbd26",
+          "sha256": "28649ca509d1356fc44be7c020611c09bd189e385e6908955ae92d8855cf5ff6"
+        },
+        {
+          "path": "src/Data/Skills/act_str.lua",
+          "status": "FOUND",
+          "bytes": 1260958,
+          "gitBlobSha": "0436d88037849a4c47731ed38103374864344d9d",
+          "sha256": "5d64ffa435c3e94624cd33a0d514d97e1d02c0106cfc12693180447433462a68"
+        },
+        {
+          "path": "src/Data/Skills/act_dex.lua",
+          "status": "FOUND",
+          "bytes": 703567,
+          "gitBlobSha": "11b14f4313f69900c8bf6b34b5c7f93cbd7b46b7",
+          "sha256": "4da51913bf22066af7be1a7a0ce5d3763adae18b5c5e0ff23ef1630da67762b6"
+        },
+        {
+          "path": "src/Data/Skills/act_int.lua",
+          "status": "FOUND",
+          "bytes": 1468943,
+          "gitBlobSha": "f2ecf15d47d1ef8412a7bd68257ae6d5171147e9",
+          "sha256": "b5542825318d7863bb5569c1f383ecc9f3aab47de1f439e15d0f69cb7e705355"
+        },
+        {
+          "path": "src/Data/Skills/sup_str.lua",
+          "status": "FOUND",
+          "bytes": 277107,
+          "gitBlobSha": "da18dc97ba900ddcda6a581c2ab097716d421139",
+          "sha256": "02f01358216789d1c415d3dc94da6c9cb11d635995b0954d9d5829222840fda6"
+        },
+        {
+          "path": "src/Data/Skills/sup_dex.lua",
+          "status": "FOUND",
+          "bytes": 194839,
+          "gitBlobSha": "5f9a0eed3e17f2d90fa0cc909b29851c85f88bd3",
+          "sha256": "ee983fbbc1ca3a6fbb641eaaaec9692d33dd30111044c0e9f82510af2a91cf7c"
+        },
+        {
+          "path": "src/Data/Skills/sup_int.lua",
+          "status": "FOUND",
+          "bytes": 374293,
+          "gitBlobSha": "9661dd4ac3932f1f243215409f0c0970a7f3c9ce",
+          "sha256": "5f24cac637549e13b6d67d9f692753fb94638f0bf0e37abb1ac34f98bf6a0f39"
+        },
+        {
+          "path": "src/Data/Skills/other.lua",
+          "status": "FOUND",
+          "bytes": 1172402,
+          "gitBlobSha": "c197abec48f3bac0cd0d8b97a6b9da020a0d2c22",
+          "sha256": "5af3c9dec27fc6bddb7c06b5a82e52c25014238302be5913797df372de0db9d7"
+        },
+        {
+          "path": "src/TreeData/1_0/tree.lua",
+          "status": "FOUND",
+          "bytes": 2786374,
+          "gitBlobSha": "399cb21690d87e564b8be2851fde0268790fad58",
+          "sha256": "482e422c324a764949509b7f5dfe35d89e1ae04a877059ad52c603bf719086da"
+        }
+      ],
+      "qualification": {
+        "gamePatch": "UNVERIFIED",
+        "fullDataCoverage": "NOT_ESTABLISHED",
+        "native": "NOT_RUN",
+        "independentReimport": "NOT_RUN",
+        "gui": "NOT_RUN",
+        "live": "NOT_RUN"
+      },
+      "limitation": "Literal declarations and source hashes are evidence for planning. They do not prove effective Lua behavior, complete game data, adapter compatibility or gameplay correctness.",
+      "briefAudits": [
+        {
+          "briefId": "witch-campaign-boss-shock",
+          "requiredSkills": [
+            {
+              "name": "Arc",
+              "expectedEffectId": "ArcPlayer",
+              "status": "REGISTERED_AND_DECLARED",
+              "sourceRows": [
+                {
+                  "gemId": "Metadata/Items/Gems/SkillGemArc",
+                  "name": "Arc",
+                  "grantedEffectId": "ArcPlayer",
+                  "definitions": [
+                    "src/Data/Skills/act_int.lua"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Orb of Storms",
+              "expectedEffectId": "OrbOfStormsPlayer",
+              "status": "REGISTERED_AND_DECLARED",
+              "sourceRows": [
+                {
+                  "gemId": "Metadata/Items/Gems/SkillGemOrbOfStorms",
+                  "name": "Orb of Storms",
+                  "grantedEffectId": "OrbOfStormsPlayer",
+                  "definitions": [
+                    "src/Data/Skills/act_int.lua"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Lightning Conduit",
+              "expectedEffectId": "LightningConduitPlayer",
+              "status": "REGISTERED_AND_DECLARED",
+              "sourceRows": [
+                {
+                  "gemId": "Metadata/Items/Gems/SkillGemLightningConduit",
+                  "name": "Lightning Conduit",
+                  "grantedEffectId": "LightningConduitPlayer",
+                  "definitions": [
+                    "src/Data/Skills/act_int.lua"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Rapid Casting I",
+              "expectedEffectId": "SupportRapidCastingPlayer",
+              "status": "REGISTERED_AND_DECLARED",
+              "sourceRows": [
+                {
+                  "gemId": "Metadata/Items/Gems/SkillGemRapidCastingSupport",
+                  "name": "Rapid Casting I",
+                  "grantedEffectId": "SupportRapidCastingPlayer",
+                  "definitions": [
+                    "src/Data/Skills/sup_int.lua"
+                  ]
+                }
+              ]
+            }
+          ],
+          "sourceChecks": {
+            "metadataReadable": true,
+            "selectedTreeDeclaredAndPresent": true,
+            "allSelectedFilesPresent": true,
+            "requiredSkillsRegisteredAndDeclared": true
+          },
+          "sourceGaps": []
+        },
+        {
+          "briefId": "duelist-charged-slash-ready-stance",
+          "requiredSkills": [
+            {
+              "name": "Ready Stance",
+              "expectedEffectId": null,
+              "status": "NOT_FOUND",
+              "sourceRows": []
+            },
+            {
+              "name": "Charged Slash",
+              "expectedEffectId": null,
+              "status": "NOT_FOUND",
+              "sourceRows": []
+            }
+          ],
+          "sourceChecks": {
+            "metadataReadable": true,
+            "selectedTreeDeclaredAndPresent": true,
+            "allSelectedFilesPresent": true,
+            "requiredSkillsRegisteredAndDeclared": false
+          },
+          "sourceGaps": [
+            "REQUIRED_SKILL_NOT_FOUND:Ready Stance",
+            "REQUIRED_SKILL_NOT_FOUND:Charged Slash"
+          ]
+        }
+      ]
+    }
+  ],
+  "conclusion": "Tree 1_0 source is available in the frozen dev candidate. The established Witch brief has literal registrations and definitions; Ready Stance and Charged Slash are absent from the selected gem registry at both audited revisions. All results remain NOT_QUALIFIED; game 1.0 compatibility remains UNVERIFIED."
+}

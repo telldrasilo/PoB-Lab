@@ -498,3 +498,147 @@ The exact Deadeye host/readback candidates are research
 Windows imports through the candidate `pob_import_build` HTTP handler.
 A temporary copy with a different lightning resistance roll returned
 `R2_ITEM_MOD_PARSE`. No installed readback is attributed to either candidate.
+
+## 11 December — connected import and update readiness
+
+Work started from research
+`19669ca0d3c6ed1f17c162f0f4e48934e96c51ae`. Integration draft #43
+remained at `1a2a399b6990ca0ce6c5e3ea3929e646622f1739`; all eight
+common governance blobs matched the research tree. The encyclopedia was
+read at `68c564e2f87bc8c8141577ef7d9bb02e05b1e9bc` without editing it.
+The owner reported maintenance on the PoE2 website. These checks use
+existing public fixtures and do not depend on personal character export.
+
+### Observed connected import
+
+The existing private `pob_import_build` route accepted explicit
+`game: "poe2"` with the original Oracle25 and Mercenary41 share codes.
+Each input was called twice. Full JSON responses matched exactly within
+each pair, including the source XML SHA-256, selected structure, scenario,
+stats and missing-data statuses. Both report PoB2 **0.23.1**, target
+`0_1`, tree `0_5`, `VERIFIED_NATIVE_ACTIVE_SUBSET`,
+`structuralVerification: PARTIAL` and `game1_0: UNVERIFIED`.
+
+| Original input | Observed selected state | Life / ES | Reported TotalDPS | Calls |
+| --- | --- | --- | ---: | ---: |
+| Oracle25 | Druid1, level 25, Bonestorm group 2, weapon set 1 | 472 / 154 | 284.89726637756576 | 2 identical |
+| Mercenary41 | no ascendancy, level 41, Twister group 8, weapon set 2 | 785 / 15 | 774.3255986988412 | 2 identical |
+
+These are the saved enemy-82/Pinnacle scenarios with effective, buffs and
+combat enabled. They are not normalized campaign damage comparisons.
+`skillPart` and the three net-recovery fields remain `MISSING`.
+Mercenary's saved source cache records Intelligence 43 against a
+requirement of 51; the response does not report every gem requirement.
+Successful import is not a whole-build legality or sustain verdict.
+
+A controlled in-memory copy of Oracle25 changes only the Item 7 boots
+line `+11% to Lightning Resistance` to `+12% to Lightning Resistance`.
+This stays within the 11–15 range of `LightningResist2` in the pinned
+[v0.23.1 item data](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/7d6f530cbdab20389ff8bc6ba97a37ac27f74e41/src/Data/ModItem.lua);
+the source boots are item level 15. Two calls of that copy also matched.
+Observed LightningResist changed **−49 → −48**, LightningMaximumHitTaken
+**420 → 423**, and TotalEHP **481.0275015067961 → 481.98192115264214**.
+All other exposed stats, context and structure stayed equal. Original
+fixture bytes were rehashed and unchanged. No candidate export is stored
+or general affix/mutation support claimed.
+
+The full unique responses, repeat hashes, input hashes, exact change and
+pre-change CI attempt are recorded once in
+[connected-import-2026-12-11.json](../research/poe2/evidence/connected-import-2026-12-11.json).
+Two calls through one route are an operational repeat, not independent
+proof of a fresh process or general export/reimport. Available
+`pob_status` reports `gateway_ready` and `330-bounded-import-1`, but
+does not expose the installed project SHA. Therefore runtime attribution
+and the full LIVE gate remain open. This is separate from Build Lab
+design/export on v0.24.0 and from the source-format guard below.
+
+### Actual upstream state and repeatable preparation
+
+The checked [stable release is v0.24.0](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/tag/v0.24.0),
+source `473b801a0c64ab8d735f92077334e49134c4c8c5`, published
+8 December. The audited development source is
+[`7de4b423be69f8b1d794ca69c1b533ff244a3684`](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/7de4b423be69f8b1d794ca69c1b533ff244a3684).
+It declares and contains tree `1_0`; its manifest still says 0.24.0
+and its target remains `0_1`. Neither string identifies complete
+game-data compatibility. Exact gem registrations for the requested
+**Charged Slash** and **Ready Stance** are absent from this source's gem registry.
+An inherited `v1.0.0` tag points to 2016 history, not a new PoB2
+release for the game's 1.0 update.
+
+At 08:01:54 UTC the dev branch had advanced to
+`45fa34211c8f920adbe704b239be1159bfb96861`. Its two additional commits
+change only `CONTRIBUTING.md` and `docs/updatingUniques.md`. The audit
+continues to identify the frozen `7de4b423…` source explicitly.
+
+[update-source-audit.mjs](../research/poe2/update-source-audit.mjs)
+reads selected Git objects from a separately prepared local source clone.
+It requires an exact 40-hex commit, disables Git lazy fetching, and
+neither executes Lua nor installs dependencies. It records file identities,
+the tree declaration and actual tree file, target/manifest values, and
+gem-to-granted-effect-to-skill-definition links for a fixed brief.
+Unknown or missing data stays explicit. Its result is always
+`NOT_QUALIFIED`: source availability is a prerequisite, not a native,
+gameplay, release or pin-admission result.
+
+Example, with an already populated source clone:
+
+```sh
+node research/poe2/update-source-audit.mjs \
+  --repo /path/to/upstream \
+  --revision 7de4b423be69f8b1d794ca69c1b533ff244a3684 \
+  --tree 1_0 --brief witch-campaign-boss-shock
+
+node research/poe2/update-source-audit.mjs \
+  --repo /path/to/upstream \
+  --revision 7de4b423be69f8b1d794ca69c1b533ff244a3684 \
+  --tree 1_0 --brief duelist-charged-slash-ready-stance
+```
+
+The static stable/dev results and their exact file hashes are in
+[update-readiness-2026-12-11.json](../research/poe2/evidence/update-readiness-2026-12-11.json).
+No new upstream revision was executed or admitted by this package.
+
+### New export-format boundary
+
+The audited upstream
+[ItemsTab](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/7de4b423be69f8b1d794ca69c1b533ff244a3684/src/Classes/ItemsTab.lua)
+prefers integer `weaponSet` and saves it on Items/ItemSet.
+[SkillsTab](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/7de4b423be69f8b1d794ca69c1b533ff244a3684/src/Classes/SkillsTab.lua)
+saves `set3`, and
+[PassiveSpec](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/7de4b423be69f8b1d794ca69c1b533ff244a3684/src/Classes/PassiveSpec.lua)
+supports the third tree set. The enrolled v0.23.1 observer verifies only
+the older boolean weapon selection and two sets.
+
+An integer-only export was already refused before this change. The
+demonstrated gap was narrower: a legacy-tree XML retaining its old
+boolean could also declare integer `weaponSet="3"`, a third tree set,
+a skill's third-set flag or an empty third-set equipment slot and still
+be parsed as the legacy selected set. The new declaration guard refuses
+those unsupported fields before dispatching the native engine, including
+inactive sets and empty third-set declarations. Existing legacy
+`nil/false/true` and first/second-set behavior remain supported.
+
+The [before/after parser evidence](../research/poe2/evidence/update-format-guard-2026-12-11.json)
+uses the exact original Oracle25 fixture and records the previous source
+SHA and candidate module hash. Focused tests cover XML and code,
+active/inactive declarations, zero inspector calls on refusal and a
+successful legacy call after the refusals. This source change is not
+represented as installed-runtime acceptance.
+
+### Remaining qualification
+
+Local validation of this source package used Node 24.24.0:
+`node --test --test-reporter=spec tests/*.test.mjs research/poe2/*.test.mjs`
+passed **523/523**, with zero failures or skips (7.588 seconds).
+`node scripts/check-source.mjs` and `git diff --check` passed. This is
+local source validation. Exact-revision managed VM receipts are separate;
+the pre-change four-task PASS is retained with its original source SHA.
+
+A matching 1.0 candidate must first have the required game data and
+reviewed format semantics. Then use the existing isolated qualification
+path for version readback, both-game regression, native public scenarios,
+actual third-set semantics and applicable independent reimport/GUI
+criteria. The current PoB2 0.23.1 enrollment and the separately authorized
+0.24.0 research profile stay unchanged. Whole-cycle recovery, game-client
+parity and the owner's actual build remain separate work; website
+maintenance does not prevent the public-source preparation above.

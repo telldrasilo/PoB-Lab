@@ -1,0 +1,3535 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-11 07:58:34 UTC",
+  "scope": "CONNECTED_READONLY_IMPORT_OBSERVATION_NOT_DEPLOYMENT_OR_GAME_QUALIFICATION",
+  "project": "telldrasilo/PoB-Lab",
+  "reviewedSourceBase": "19669ca0d3c6ed1f17c162f0f4e48934e96c51ae",
+  "sourceFixturesRef": "19669ca0d3c6ed1f17c162f0f4e48934e96c51ae",
+  "installedProjectRevision": null,
+  "installedProjectRevisionStatus": "UNVERIFIED_NOT_RETURNED_BY_POB_STATUS",
+  "runtimeStatus": {
+    "service": "pob-lab",
+    "status": "gateway_ready",
+    "engine": "pinned_headless_readonly",
+    "can_simulate": true,
+    "can_import": true,
+    "adapter_revision": "330-bounded-import-1",
+    "lua_enabled": true,
+    "security": "loopback_bearer_and_secure_tunnel",
+    "limitations": "GUI skill-part and 3.30 numerical parity are not verified; experiments only on isolated copies"
+  },
+  "baselineCiAttempt": {
+    "run_id": "7edc298e-0a57-407f-a003-efe4037010ef",
+    "parent_run_id": "8dc9999f-65e9-411b-b25b-95c3ce71f8db",
+    "kind": "RERUN",
+    "created_utc_ms": 1796969587157,
+    "revision": "19669ca0d3c6ed1f17c162f0f4e48934e96c51ae",
+    "source_digest": "fc4ee1c404d7d46a3cdf1ec2ff684c806a36bfb7400f880bbdc8954b6d63750b",
+    "workflow": "pob-native",
+    "state": "PASS",
+    "tasks": [
+      {
+        "name": "campaign",
+        "recipe": "linux-poe2-public-campaign",
+        "profile": "linux",
+        "state": "PASS",
+        "reason": "VERIFIED_STAGES",
+        "job_id": "8ee8b213-53b6-4370-aa0f-42b33c1a99e4",
+        "started_utc_ms": 1796969593707,
+        "finished_utc_ms": 1796969725030,
+        "duration_ms": 131323,
+        "evidence_status": "VERIFIED_CONTRACT"
+      },
+      {
+        "name": "endgame",
+        "recipe": "linux-poe2-public-endgame",
+        "profile": "linux",
+        "state": "PASS",
+        "reason": "VERIFIED_STAGES",
+        "job_id": "c4ed7f94-6cdd-4d9a-8d36-c532e591e8de",
+        "started_utc_ms": 1796969726963,
+        "finished_utc_ms": 1796969830359,
+        "duration_ms": 103396,
+        "evidence_status": "VERIFIED_CONTRACT"
+      },
+      {
+        "name": "r1",
+        "recipe": "linux-poe2-engine",
+        "profile": "linux",
+        "state": "PASS",
+        "reason": "VERIFIED_STAGES",
+        "job_id": "0c603eb3-8618-4e0b-976a-82116c57d281",
+        "started_utc_ms": 1796969833073,
+        "finished_utc_ms": 1796970193987,
+        "duration_ms": 360914,
+        "evidence_status": "VERIFIED_CONTRACT"
+      },
+      {
+        "name": "windows-native",
+        "recipe": "windows-poe2-fixed",
+        "profile": "windows",
+        "state": "PASS",
+        "reason": "VERIFIED_STAGES",
+        "job_id": "6afdc689-520b-4580-bad3-10d6ad4fda77",
+        "started_utc_ms": 1796969593716,
+        "finished_utc_ms": 1796969830335,
+        "duration_ms": 236619,
+        "evidence_status": "VERIFIED_CONTRACT"
+      }
+    ],
+    "live": "NOT_RUN"
+  },
+  "boundaries": [
+    "Existing connected pob_import_build route only; no deployment or profile/pin change in this observation.",
+    "Two sequential calls are an operational repeat, not independent proof of fresh native process or general export/reimport.",
+    "All observed responses report PoB2 0.23.1, target 0_1, tree 0_5, partial structural verification and game1_0 UNVERIFIED.",
+    "Saved campaign scenario uses enemy82/Pinnacle with effective/buffs/combat true; it is not a normalized campaign comparison.",
+    "Net recovery fields and skillPart are MISSING; no whole-cycle sustain or whole-build legality assertion.",
+    "Mercenary source cache records Int43 below ReqInt51; the response does not expose all gem attribute requirements.",
+    "The new source-format guard is a separate uninstalled source change, not tested through this connected runtime."
+  ],
+  "cases": [
+    {
+      "id": "oracle25",
+      "path": "research/poe2/fixtures/public/oracle25.pob.txt",
+      "fileSha256": "77337d2c990bea096a3ebb027818523e93003b325d7a158abb1e3fbe0799ed04",
+      "codeSha256": "e34be7180aee1292d686288c8c231c087b48a91342283eb22439b61458a266b8",
+      "xmlSha256": "d168c9b2ea1ce80df3eb3e4ab6c9382727c3602531997680685ee2396e9a2d8f",
+      "calls": 2,
+      "exactResponseEquality": true,
+      "responseSha256": [
+        "edf9d0838821750fbc39d4b65d512b55c58f3de3975b7c42090ef81a1d1b9e82",
+        "edf9d0838821750fbc39d4b65d512b55c58f3de3975b7c42090ef81a1d1b9e82"
+      ],
+      "response": {
+        "game": "poe2",
+        "sourceSha256": "d168c9b2ea1ce80df3eb3e4ab6c9382727c3602531997680685ee2396e9a2d8f",
+        "observation": {
+          "game": "poe2",
+          "schemaVersion": 1,
+          "context": {
+            "version": {
+              "value": "0.23.1",
+              "status": "OBSERVED"
+            },
+            "targetVersion": {
+              "value": "0_1",
+              "status": "OBSERVED"
+            },
+            "tree": {
+              "value": "0_5",
+              "status": "OBSERVED"
+            },
+            "class": {
+              "value": "Druid",
+              "status": "OBSERVED"
+            },
+            "primaryAscendancy": {
+              "value": "Druid1",
+              "status": "OBSERVED"
+            },
+            "level": {
+              "value": 25,
+              "status": "OBSERVED"
+            },
+            "autoLevel": {
+              "value": false,
+              "status": "OBSERVED"
+            },
+            "activeSpec": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "itemSet": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "configSet": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "weaponSet": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "mainGroup": {
+              "value": 2,
+              "status": "OBSERVED"
+            },
+            "skill": {
+              "value": "Bonestorm",
+              "status": "OBSERVED"
+            },
+            "skillPart": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyLevel": {
+              "value": 82,
+              "status": "OBSERVED"
+            },
+            "boss": {
+              "value": "Pinnacle",
+              "status": "OBSERVED"
+            },
+            "effective": {
+              "value": true,
+              "status": "OBSERVED"
+            },
+            "buffs": {
+              "value": true,
+              "status": "OBSERVED"
+            },
+            "combat": {
+              "value": true,
+              "status": "OBSERVED"
+            },
+            "configuredShock": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "configuredShockEffect": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "effectiveShock": {
+              "value": false,
+              "status": "OBSERVED"
+            },
+            "enemyFireResist": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyColdResist": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyLightningResist": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyChaosResist": {
+              "value": null,
+              "status": "MISSING"
+            }
+          },
+          "stats": {
+            "Life": {
+              "value": 472,
+              "status": "OBSERVED"
+            },
+            "LifeUnreserved": {
+              "value": 472,
+              "status": "OBSERVED"
+            },
+            "Mana": {
+              "value": 434,
+              "status": "OBSERVED"
+            },
+            "ManaUnreserved": {
+              "value": 434,
+              "status": "OBSERVED"
+            },
+            "EnergyShield": {
+              "value": 154,
+              "status": "OBSERVED"
+            },
+            "Spirit": {
+              "value": 30,
+              "status": "OBSERVED"
+            },
+            "SpiritReserved": {
+              "value": 30,
+              "status": "OBSERVED"
+            },
+            "SpiritUnreserved": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "Str": {
+              "value": 21,
+              "status": "OBSERVED"
+            },
+            "Dex": {
+              "value": 17,
+              "status": "OBSERVED"
+            },
+            "Int": {
+              "value": 68,
+              "status": "OBSERVED"
+            },
+            "Armour": {
+              "value": 149,
+              "status": "OBSERVED"
+            },
+            "Evasion": {
+              "value": 192,
+              "status": "OBSERVED"
+            },
+            "EvadeChance": {
+              "value": 2,
+              "status": "OBSERVED"
+            },
+            "BlockChance": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "SpellBlockChance": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "FireResist": {
+              "value": -23,
+              "status": "OBSERVED"
+            },
+            "ColdResist": {
+              "value": 9,
+              "status": "OBSERVED"
+            },
+            "LightningResist": {
+              "value": -49,
+              "status": "OBSERVED"
+            },
+            "ChaosResist": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "PhysicalMaximumHitTaken": {
+              "value": 640,
+              "status": "OBSERVED"
+            },
+            "FireMaximumHitTaken": {
+              "value": 509,
+              "status": "OBSERVED"
+            },
+            "ColdMaximumHitTaken": {
+              "value": 666,
+              "status": "OBSERVED"
+            },
+            "LightningMaximumHitTaken": {
+              "value": 420,
+              "status": "OBSERVED"
+            },
+            "ChaosMaximumHitTaken": {
+              "value": 549,
+              "status": "OBSERVED"
+            },
+            "TotalEHP": {
+              "value": 481.0275015067961,
+              "status": "OBSERVED"
+            },
+            "NetLifeRegen": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "NetManaRegen": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "NetEnergyShieldRegen": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "TotalDPS": {
+              "value": 284.89726637756576,
+              "status": "OBSERVED"
+            },
+            "AverageDamage": {
+              "value": 85.46917991326973,
+              "status": "OBSERVED"
+            },
+            "Speed": {
+              "value": 7.759999999999999,
+              "status": "OBSERVED"
+            },
+            "HitChance": {
+              "value": 100,
+              "status": "OBSERVED"
+            },
+            "ManaCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "ManaPerSecondCost": {
+              "value": 31,
+              "status": "OBSERVED"
+            },
+            "LifeCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "LifePerSecondCost": {
+              "value": 3,
+              "status": "OBSERVED"
+            },
+            "ESCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "ESPerSecondCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "CurrentShock": {
+              "value": 0,
+              "status": "OBSERVED"
+            }
+          }
+        },
+        "structure": {
+          "schemaVersion": 1,
+          "activeSkillSet": 1,
+          "tree": {
+            "counts": {
+              "ordinary": 31,
+              "ascendancy": 2,
+              "secondaryAscendancy": 0,
+              "sockets": 0,
+              "weaponSet1": 0,
+              "weaponSet2": 0
+            },
+            "allocatedNodes": [
+              {
+                "nodeId": 1433,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 5571,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 6008,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 6898,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 11335,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 12430,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 12462,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 13233,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 14294,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 17517,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 17584,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 17655,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 25429,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 28446,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 29652,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 30979,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 32194,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 34096,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 38103,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 38856,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 39130,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 42761,
+                "mode": 0,
+                "type": "AscendClassStart",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 44733,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 46358,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 48530,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 49357,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 49363,
+                "mode": 0,
+                "type": "Keystone",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 50084,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 50423,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 50558,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 56090,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 58096,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 61444,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 61525,
+                "mode": 0,
+                "type": "ClassStart",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 64299,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              }
+            ],
+            "masterySelections": []
+          },
+          "skillGroups": [
+            {
+              "index": 1,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Mana Drain",
+                  "effectId": "ManaDrainPlayer",
+                  "level": 8,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Bonestorm",
+                  "effectId": "BonestormPlayer",
+                  "level": 7,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Burgeon I",
+                  "effectId": "SupportBurgeonPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Zenith I",
+                  "effectId": "SupportZenithPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 4,
+                  "name": "Considered Casting",
+                  "effectId": "SupportConsideredCastingPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Contagion",
+                  "effectId": "ContagionPlayer",
+                  "level": 6,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Profanity I",
+                  "effectId": "SupportProfanityPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Lifetap",
+                  "effectId": "SupportBloodMagicPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Ravenous Swarm",
+                  "effectId": "RavenousSwarmPlayer",
+                  "level": 5,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Corrosion",
+                  "effectId": "SupportCorrosionPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Escalating Poison",
+                  "effectId": "SupportEscalatingPoisonPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Frost Bomb",
+                  "effectId": "FrostBombPlayer",
+                  "level": 7,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 6,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Thunderstorm",
+                  "effectId": "ThunderstormPlayer",
+                  "level": 6,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Rapid Casting I",
+                  "effectId": "SupportRapidCastingPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Living Lightning",
+                  "effectId": "SupportLivingLightningPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Entangle",
+                  "effectId": "EntanglePlayer",
+                  "level": 6,
+                  "quality": 5,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Accelerated Growth",
+                  "effectId": "SupportExplosiveGrowthPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Zenith I",
+                  "effectId": "SupportZenithPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 4,
+                  "name": "Armour Break I",
+                  "effectId": "SupportArmourBreakPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": "Weapon 1",
+              "slotKind": "CORE",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Mana Drain",
+                  "effectId": "ManaDrainPlayer",
+                  "level": 8,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            }
+          ],
+          "equipped": [
+            {
+              "slot": "Weapon 1",
+              "itemId": 5,
+              "base": "Attuned Wand",
+              "type": "Wand",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 0,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Weapon 2",
+              "itemId": 6,
+              "base": "Engraved Focus",
+              "type": "Focus",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 16,
+                "str": 0,
+                "dex": 0,
+                "int": 25
+              }
+            },
+            {
+              "slot": "Weapon 1 Swap",
+              "itemId": 1,
+              "base": "Changeling Talisman",
+              "type": "Talisman",
+              "rarity": "NORMAL",
+              "quality": 0,
+              "requirements": {
+                "level": 0,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Helmet",
+              "itemId": 4,
+              "base": "Hooded Mask",
+              "type": "Helmet",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 16,
+                "str": 0,
+                "dex": 15,
+                "int": 15
+              }
+            },
+            {
+              "slot": "Body Armour",
+              "itemId": 11,
+              "base": "Bone Raiment",
+              "type": "Body Armour",
+              "rarity": "RARE",
+              "quality": 6,
+              "requirements": {
+                "level": 16,
+                "str": 0,
+                "dex": 0,
+                "int": 28
+              }
+            },
+            {
+              "slot": "Gloves",
+              "itemId": 9,
+              "base": "Torn Gloves",
+              "type": "Gloves",
+              "rarity": "MAGIC",
+              "quality": 0,
+              "requirements": {
+                "level": 12,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Boots",
+              "itemId": 7,
+              "base": "Laced Boots",
+              "type": "Boots",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 11,
+                "str": 0,
+                "dex": 17,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Ring 1",
+              "itemId": 8,
+              "base": "Iron Ring",
+              "type": "Ring",
+              "rarity": "MAGIC",
+              "quality": null,
+              "requirements": {
+                "level": 14,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Ring 2",
+              "itemId": 10,
+              "base": "Sapphire Ring",
+              "type": "Ring",
+              "rarity": "RARE",
+              "quality": null,
+              "requirements": {
+                "level": 12,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Belt",
+              "itemId": 3,
+              "base": "Plate Belt",
+              "type": "Belt",
+              "rarity": "MAGIC",
+              "quality": null,
+              "requirements": {
+                "level": 24,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Charm 1",
+              "itemId": 2,
+              "base": "Sapphire Charm",
+              "type": "Charm",
+              "rarity": "NORMAL",
+              "quality": 0,
+              "requirements": {
+                "level": 5,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Flask 1",
+              "itemId": 13,
+              "base": "Giant Life Flask",
+              "type": "Flask",
+              "rarity": "MAGIC",
+              "quality": 0,
+              "requirements": {
+                "level": 23,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Flask 2",
+              "itemId": 12,
+              "base": "Giant Mana Flask",
+              "type": "Flask",
+              "rarity": "MAGIC",
+              "quality": 0,
+              "requirements": {
+                "level": 23,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            }
+          ],
+          "omittedOccupiedSlots": 0,
+          "coverage": "ACTIVE_STRUCTURE_CORE_SLOTS_ONLY"
+        },
+        "declaredActiveStructure": "VERIFIED_NATIVE_ACTIVE_SUBSET",
+        "structuralVerification": "PARTIAL",
+        "game1_0": "UNVERIFIED"
+      },
+      "originalFileUnchanged": true
+    },
+    {
+      "id": "mercenary41",
+      "path": "research/poe2/fixtures/public/mercenary41.pob.txt",
+      "fileSha256": "36e4ae5e54e379e37470f27b2f54762026a5e622c301990ae0931dd4eb7f498a",
+      "codeSha256": "71cbd46192f56a6d17fd1cb4eb816d6d63edc498580317310e07f51203c8c107",
+      "xmlSha256": "ee756d171ead41fdbf26a5e80806c3a6e10e490827b2f026932df9e0b8d38894",
+      "calls": 2,
+      "exactResponseEquality": true,
+      "responseSha256": [
+        "cf5d80d10e01dad5ff4e10f38ec064d85a1ec404f2c5149f32d19ce264581a34",
+        "cf5d80d10e01dad5ff4e10f38ec064d85a1ec404f2c5149f32d19ce264581a34"
+      ],
+      "response": {
+        "game": "poe2",
+        "sourceSha256": "ee756d171ead41fdbf26a5e80806c3a6e10e490827b2f026932df9e0b8d38894",
+        "observation": {
+          "game": "poe2",
+          "schemaVersion": 1,
+          "context": {
+            "version": {
+              "value": "0.23.1",
+              "status": "OBSERVED"
+            },
+            "targetVersion": {
+              "value": "0_1",
+              "status": "OBSERVED"
+            },
+            "tree": {
+              "value": "0_5",
+              "status": "OBSERVED"
+            },
+            "class": {
+              "value": "Mercenary",
+              "status": "OBSERVED"
+            },
+            "primaryAscendancy": {
+              "value": "NONE",
+              "status": "OBSERVED"
+            },
+            "level": {
+              "value": 41,
+              "status": "OBSERVED"
+            },
+            "autoLevel": {
+              "value": false,
+              "status": "OBSERVED"
+            },
+            "activeSpec": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "itemSet": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "configSet": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "weaponSet": {
+              "value": 2,
+              "status": "OBSERVED"
+            },
+            "mainGroup": {
+              "value": 8,
+              "status": "OBSERVED"
+            },
+            "skill": {
+              "value": "Twister",
+              "status": "OBSERVED"
+            },
+            "skillPart": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyLevel": {
+              "value": 82,
+              "status": "OBSERVED"
+            },
+            "boss": {
+              "value": "Pinnacle",
+              "status": "OBSERVED"
+            },
+            "effective": {
+              "value": true,
+              "status": "OBSERVED"
+            },
+            "buffs": {
+              "value": true,
+              "status": "OBSERVED"
+            },
+            "combat": {
+              "value": true,
+              "status": "OBSERVED"
+            },
+            "configuredShock": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "configuredShockEffect": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "effectiveShock": {
+              "value": false,
+              "status": "OBSERVED"
+            },
+            "enemyFireResist": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyColdResist": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyLightningResist": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyChaosResist": {
+              "value": null,
+              "status": "MISSING"
+            }
+          },
+          "stats": {
+            "Life": {
+              "value": 785,
+              "status": "OBSERVED"
+            },
+            "LifeUnreserved": {
+              "value": 785,
+              "status": "OBSERVED"
+            },
+            "Mana": {
+              "value": 313,
+              "status": "OBSERVED"
+            },
+            "ManaUnreserved": {
+              "value": 313,
+              "status": "OBSERVED"
+            },
+            "EnergyShield": {
+              "value": 15,
+              "status": "OBSERVED"
+            },
+            "Spirit": {
+              "value": 196,
+              "status": "OBSERVED"
+            },
+            "SpiritReserved": {
+              "value": 143,
+              "status": "OBSERVED"
+            },
+            "SpiritUnreserved": {
+              "value": 53,
+              "status": "OBSERVED"
+            },
+            "Str": {
+              "value": 61,
+              "status": "OBSERVED"
+            },
+            "Dex": {
+              "value": 88,
+              "status": "OBSERVED"
+            },
+            "Int": {
+              "value": 43,
+              "status": "OBSERVED"
+            },
+            "Armour": {
+              "value": 721,
+              "status": "OBSERVED"
+            },
+            "Evasion": {
+              "value": 127,
+              "status": "OBSERVED"
+            },
+            "EvadeChance": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "BlockChance": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "SpellBlockChance": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "FireResist": {
+              "value": -40,
+              "status": "OBSERVED"
+            },
+            "ColdResist": {
+              "value": 15,
+              "status": "OBSERVED"
+            },
+            "LightningResist": {
+              "value": -6,
+              "status": "OBSERVED"
+            },
+            "ChaosResist": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "PhysicalMaximumHitTaken": {
+              "value": 866,
+              "status": "OBSERVED"
+            },
+            "FireMaximumHitTaken": {
+              "value": 571,
+              "status": "OBSERVED"
+            },
+            "ColdMaximumHitTaken": {
+              "value": 909,
+              "status": "OBSERVED"
+            },
+            "LightningMaximumHitTaken": {
+              "value": 755,
+              "status": "OBSERVED"
+            },
+            "ChaosMaximumHitTaken": {
+              "value": 793,
+              "status": "OBSERVED"
+            },
+            "TotalEHP": {
+              "value": 743.1868492125815,
+              "status": "OBSERVED"
+            },
+            "NetLifeRegen": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "NetManaRegen": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "NetEnergyShieldRegen": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "TotalDPS": {
+              "value": 774.3255986988412,
+              "status": "OBSERVED"
+            },
+            "AverageDamage": {
+              "value": 573.8465633328698,
+              "status": "OBSERVED"
+            },
+            "Speed": {
+              "value": 1.336,
+              "status": "OBSERVED"
+            },
+            "HitChance": {
+              "value": 98,
+              "status": "OBSERVED"
+            },
+            "ManaCost": {
+              "value": 21,
+              "status": "OBSERVED"
+            },
+            "ManaPerSecondCost": {
+              "value": 28.056,
+              "status": "OBSERVED"
+            },
+            "LifeCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "LifePerSecondCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "ESCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "ESPerSecondCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "CurrentShock": {
+              "value": 0,
+              "status": "OBSERVED"
+            }
+          }
+        },
+        "structure": {
+          "schemaVersion": 1,
+          "activeSkillSet": 1,
+          "tree": {
+            "counts": {
+              "ordinary": 57,
+              "ascendancy": 0,
+              "secondaryAscendancy": 0,
+              "sockets": 1,
+              "weaponSet1": 7,
+              "weaponSet2": 12
+            },
+            "allocatedNodes": [
+              {
+                "nodeId": 144,
+                "mode": 2,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 2455,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 5704,
+                "mode": 1,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 5988,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 8092,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 9275,
+                "mode": 1,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 9472,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 12611,
+                "mode": 2,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 13081,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 14045,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 14340,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 18882,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 19337,
+                "mode": 1,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 19442,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 21280,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 21746,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 25170,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 26068,
+                "mode": 2,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 26598,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 26786,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 28050,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 28061,
+                "mode": 2,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 29517,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 30047,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 30820,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 32701,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 33848,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 35878,
+                "mode": 2,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 35901,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 37389,
+                "mode": 2,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 38459,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 41210,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 42250,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 43578,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 43877,
+                "mode": 1,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 44605,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 44974,
+                "mode": 2,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 47677,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 48588,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 49657,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 50884,
+                "mode": 2,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 50986,
+                "mode": 0,
+                "type": "ClassStart",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 51522,
+                "mode": 1,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 52501,
+                "mode": 2,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 56493,
+                "mode": 1,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 58109,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 59028,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 59915,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 60505,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 60700,
+                "mode": 2,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 60735,
+                "mode": 0,
+                "type": "Socket",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 61246,
+                "mode": 2,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 61373,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 62166,
+                "mode": 1,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 63888,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 64213,
+                "mode": 2,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 65009,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 65176,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              }
+            ],
+            "masterySelections": []
+          },
+          "skillGroups": [
+            {
+              "index": 1,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Decompose",
+                  "effectId": "CorpseCloudPlayer",
+                  "level": 7,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Spear Throw",
+                  "effectId": "SpearThrowPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Malice",
+                  "effectId": "MalicePlayer",
+                  "level": 10,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Freezing Mark",
+                  "effectId": "FreezingMarkPlayer",
+                  "level": 7,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Prolonged Duration II",
+                  "effectId": "ProlongedDurationSupportPlayerTwo",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Tamed Companion",
+                  "effectId": "SummonBeastPlayer",
+                  "level": 7,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 6,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Whirling Slash",
+                  "effectId": "WhirlingSlashPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Rage I",
+                  "effectId": "SupportRagePlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Rapid Attacks I",
+                  "effectId": "SupportRapidAttacksPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Herald of Ice",
+                  "effectId": "HeraldOfIcePlayer",
+                  "level": 5,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Elemental Armament II",
+                  "effectId": "SupportElementalArmamentPlayerTwo",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Magnified Area I",
+                  "effectId": "SupportMagnifiedAreaPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 4,
+                  "name": "Longshot II",
+                  "effectId": "SupportFarCombatPlayerTwo",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Twister",
+                  "effectId": "TwisterPlayer",
+                  "level": 10,
+                  "quality": 5,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Salvo",
+                  "effectId": "SupportSalvoPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Projectile Acceleration I",
+                  "effectId": "SupportProjectileAccelerationPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 4,
+                  "name": "Elemental Armament II",
+                  "effectId": "SupportElementalArmamentPlayerTwo",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 9,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Thunderous Leap",
+                  "effectId": "ThunderousLeapPlayer",
+                  "level": 9,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Rapid Attacks I",
+                  "effectId": "SupportRapidAttacksPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 10,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "War Banner",
+                  "effectId": "WarBannerReservationPlayer",
+                  "level": 8,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Prolonged Duration I",
+                  "effectId": "ProlongedDurationSupportPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 11,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Ice-Tipped Arrows",
+                  "effectId": "IceTippedArrowsPlayer",
+                  "level": 10,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Retreat II",
+                  "effectId": "SupportRetreatPlayerTwo",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Elemental Armament II",
+                  "effectId": "SupportElementalArmamentPlayerTwo",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 4,
+                  "name": "Cooldown Recovery II",
+                  "effectId": "SupportCooldownRecoveryPlayerTwo",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 12,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Barrage",
+                  "effectId": "BarragePlayer",
+                  "level": 10,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Rapid Casting I",
+                  "effectId": "SupportRapidCastingPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 13,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": "Weapon 1 Swap",
+              "slotKind": "CORE",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Spear Throw",
+                  "effectId": "SpearThrowPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 14,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": "Weapon 2 Swap",
+              "slotKind": "CORE",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Malice",
+                  "effectId": "MalicePlayer",
+                  "level": 10,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 15,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": "Boots",
+              "slotKind": "CORE",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Decompose",
+                  "effectId": "CorpseCloudPlayer",
+                  "level": 7,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 16,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Thorns",
+                  "effectId": "ThornsPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            }
+          ],
+          "equipped": [
+            {
+              "slot": "Weapon 1 Swap",
+              "itemId": 7,
+              "base": "Barbed Spear",
+              "type": "Spear",
+              "rarity": "RARE",
+              "quality": 3,
+              "requirements": {
+                "level": 33,
+                "str": 20,
+                "dex": 47,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Weapon 2 Swap",
+              "itemId": 10,
+              "base": "Omen Sceptre",
+              "type": "Sceptre",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 16,
+                "str": 12,
+                "dex": 0,
+                "int": 25
+              }
+            },
+            {
+              "slot": "Helmet",
+              "itemId": 4,
+              "base": "Cowled Helm",
+              "type": "Helmet",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 30,
+                "str": 22,
+                "dex": 22,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Body Armour",
+              "itemId": 8,
+              "base": "Full Plate",
+              "type": "Body Armour",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 33,
+                "str": 54,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Gloves",
+              "itemId": 12,
+              "base": "Spiral Wraps",
+              "type": "Gloves",
+              "rarity": "MAGIC",
+              "quality": 0,
+              "requirements": {
+                "level": 33,
+                "str": 0,
+                "dex": 24,
+                "int": 24
+              }
+            },
+            {
+              "slot": "Boots",
+              "itemId": 3,
+              "base": "Iron Greaves",
+              "type": "Boots",
+              "rarity": "UNIQUE",
+              "quality": 0,
+              "requirements": {
+                "level": 11,
+                "str": 17,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Amulet",
+              "itemId": 9,
+              "base": "Jade Amulet",
+              "type": "Amulet",
+              "rarity": "MAGIC",
+              "quality": null,
+              "requirements": {
+                "level": 8,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Ring 1",
+              "itemId": 14,
+              "base": "Sapphire Ring",
+              "type": "Ring",
+              "rarity": "RARE",
+              "quality": null,
+              "requirements": {
+                "level": 17,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Ring 2",
+              "itemId": 5,
+              "base": "Prismatic Ring",
+              "type": "Ring",
+              "rarity": "RARE",
+              "quality": null,
+              "requirements": {
+                "level": 35,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Belt",
+              "itemId": 13,
+              "base": "Plate Belt",
+              "type": "Belt",
+              "rarity": "RARE",
+              "quality": null,
+              "requirements": {
+                "level": 24,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Charm 1",
+              "itemId": 2,
+              "base": "Sapphire Charm",
+              "type": "Charm",
+              "rarity": "NORMAL",
+              "quality": 0,
+              "requirements": {
+                "level": 5,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Charm 2",
+              "itemId": 11,
+              "base": "Thawing Charm",
+              "type": "Charm",
+              "rarity": "NORMAL",
+              "quality": 0,
+              "requirements": {
+                "level": 12,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Flask 1",
+              "itemId": 6,
+              "base": "Giant Life Flask",
+              "type": "Flask",
+              "rarity": "MAGIC",
+              "quality": 0,
+              "requirements": {
+                "level": 23,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Flask 2",
+              "itemId": 1,
+              "base": "Greater Mana Flask",
+              "type": "Flask",
+              "rarity": "NORMAL",
+              "quality": 5,
+              "requirements": {
+                "level": 10,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            }
+          ],
+          "omittedOccupiedSlots": 0,
+          "coverage": "ACTIVE_STRUCTURE_CORE_SLOTS_ONLY"
+        },
+        "declaredActiveStructure": "VERIFIED_NATIVE_ACTIVE_SUBSET",
+        "structuralVerification": "PARTIAL",
+        "game1_0": "UNVERIFIED"
+      },
+      "originalFileUnchanged": true
+    },
+    {
+      "id": "oracle25-boots-lightning-12",
+      "parent": "oracle25",
+      "change": {
+        "itemId": 7,
+        "slot": "Boots",
+        "from": "+11% to Lightning Resistance",
+        "to": "+12% to Lightning Resistance",
+        "sourceConstruction": "One exact Item7 text replacement on an in-memory copy; all other XML bytes retained.",
+        "qualification": "CONTROLLED_ORDINARY_ROLL_OBSERVATION_NOT_GENERAL_AFFIX_OR_EXPORT_SUPPORT",
+        "candidateExportStored": false
+      },
+      "codeSha256": "5d189d158fe5f7060ed7ad406e37e56881d43cfb637ed00d23f6afef45bbe3e3",
+      "xmlSha256": "578d262f02a56edd5c70d0c2ef86f4c7daa78e4a6fddc426ff1f196a4845554d",
+      "calls": 2,
+      "exactResponseEquality": true,
+      "responseSha256": [
+        "48ee3ef065e29ec24f0fd68bfcefb54da5be1d7e343415cf9e34aa5cb82b1a0c",
+        "48ee3ef065e29ec24f0fd68bfcefb54da5be1d7e343415cf9e34aa5cb82b1a0c"
+      ],
+      "response": {
+        "game": "poe2",
+        "sourceSha256": "578d262f02a56edd5c70d0c2ef86f4c7daa78e4a6fddc426ff1f196a4845554d",
+        "observation": {
+          "game": "poe2",
+          "schemaVersion": 1,
+          "context": {
+            "version": {
+              "value": "0.23.1",
+              "status": "OBSERVED"
+            },
+            "targetVersion": {
+              "value": "0_1",
+              "status": "OBSERVED"
+            },
+            "tree": {
+              "value": "0_5",
+              "status": "OBSERVED"
+            },
+            "class": {
+              "value": "Druid",
+              "status": "OBSERVED"
+            },
+            "primaryAscendancy": {
+              "value": "Druid1",
+              "status": "OBSERVED"
+            },
+            "level": {
+              "value": 25,
+              "status": "OBSERVED"
+            },
+            "autoLevel": {
+              "value": false,
+              "status": "OBSERVED"
+            },
+            "activeSpec": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "itemSet": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "configSet": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "weaponSet": {
+              "value": 1,
+              "status": "OBSERVED"
+            },
+            "mainGroup": {
+              "value": 2,
+              "status": "OBSERVED"
+            },
+            "skill": {
+              "value": "Bonestorm",
+              "status": "OBSERVED"
+            },
+            "skillPart": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyLevel": {
+              "value": 82,
+              "status": "OBSERVED"
+            },
+            "boss": {
+              "value": "Pinnacle",
+              "status": "OBSERVED"
+            },
+            "effective": {
+              "value": true,
+              "status": "OBSERVED"
+            },
+            "buffs": {
+              "value": true,
+              "status": "OBSERVED"
+            },
+            "combat": {
+              "value": true,
+              "status": "OBSERVED"
+            },
+            "configuredShock": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "configuredShockEffect": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "effectiveShock": {
+              "value": false,
+              "status": "OBSERVED"
+            },
+            "enemyFireResist": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyColdResist": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyLightningResist": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "enemyChaosResist": {
+              "value": null,
+              "status": "MISSING"
+            }
+          },
+          "stats": {
+            "Life": {
+              "value": 472,
+              "status": "OBSERVED"
+            },
+            "LifeUnreserved": {
+              "value": 472,
+              "status": "OBSERVED"
+            },
+            "Mana": {
+              "value": 434,
+              "status": "OBSERVED"
+            },
+            "ManaUnreserved": {
+              "value": 434,
+              "status": "OBSERVED"
+            },
+            "EnergyShield": {
+              "value": 154,
+              "status": "OBSERVED"
+            },
+            "Spirit": {
+              "value": 30,
+              "status": "OBSERVED"
+            },
+            "SpiritReserved": {
+              "value": 30,
+              "status": "OBSERVED"
+            },
+            "SpiritUnreserved": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "Str": {
+              "value": 21,
+              "status": "OBSERVED"
+            },
+            "Dex": {
+              "value": 17,
+              "status": "OBSERVED"
+            },
+            "Int": {
+              "value": 68,
+              "status": "OBSERVED"
+            },
+            "Armour": {
+              "value": 149,
+              "status": "OBSERVED"
+            },
+            "Evasion": {
+              "value": 192,
+              "status": "OBSERVED"
+            },
+            "EvadeChance": {
+              "value": 2,
+              "status": "OBSERVED"
+            },
+            "BlockChance": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "SpellBlockChance": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "FireResist": {
+              "value": -23,
+              "status": "OBSERVED"
+            },
+            "ColdResist": {
+              "value": 9,
+              "status": "OBSERVED"
+            },
+            "LightningResist": {
+              "value": -48,
+              "status": "OBSERVED"
+            },
+            "ChaosResist": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "PhysicalMaximumHitTaken": {
+              "value": 640,
+              "status": "OBSERVED"
+            },
+            "FireMaximumHitTaken": {
+              "value": 509,
+              "status": "OBSERVED"
+            },
+            "ColdMaximumHitTaken": {
+              "value": 666,
+              "status": "OBSERVED"
+            },
+            "LightningMaximumHitTaken": {
+              "value": 423,
+              "status": "OBSERVED"
+            },
+            "ChaosMaximumHitTaken": {
+              "value": 549,
+              "status": "OBSERVED"
+            },
+            "TotalEHP": {
+              "value": 481.98192115264214,
+              "status": "OBSERVED"
+            },
+            "NetLifeRegen": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "NetManaRegen": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "NetEnergyShieldRegen": {
+              "value": null,
+              "status": "MISSING"
+            },
+            "TotalDPS": {
+              "value": 284.89726637756576,
+              "status": "OBSERVED"
+            },
+            "AverageDamage": {
+              "value": 85.46917991326973,
+              "status": "OBSERVED"
+            },
+            "Speed": {
+              "value": 7.759999999999999,
+              "status": "OBSERVED"
+            },
+            "HitChance": {
+              "value": 100,
+              "status": "OBSERVED"
+            },
+            "ManaCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "ManaPerSecondCost": {
+              "value": 31,
+              "status": "OBSERVED"
+            },
+            "LifeCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "LifePerSecondCost": {
+              "value": 3,
+              "status": "OBSERVED"
+            },
+            "ESCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "ESPerSecondCost": {
+              "value": 0,
+              "status": "OBSERVED"
+            },
+            "CurrentShock": {
+              "value": 0,
+              "status": "OBSERVED"
+            }
+          }
+        },
+        "structure": {
+          "schemaVersion": 1,
+          "activeSkillSet": 1,
+          "tree": {
+            "counts": {
+              "ordinary": 31,
+              "ascendancy": 2,
+              "secondaryAscendancy": 0,
+              "sockets": 0,
+              "weaponSet1": 0,
+              "weaponSet2": 0
+            },
+            "allocatedNodes": [
+              {
+                "nodeId": 1433,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 5571,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 6008,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 6898,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 11335,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 12430,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 12462,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 13233,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 14294,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 17517,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 17584,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 17655,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 25429,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 28446,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 29652,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 30979,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 32194,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 34096,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 38103,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 38856,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 39130,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 42761,
+                "mode": 0,
+                "type": "AscendClassStart",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 44733,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 46358,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 48530,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 49357,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 49363,
+                "mode": 0,
+                "type": "Keystone",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 50084,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 50423,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 50558,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 56090,
+                "mode": 0,
+                "type": "Normal",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 58096,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 61444,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 61525,
+                "mode": 0,
+                "type": "ClassStart",
+                "free": false,
+                "granted": false
+              },
+              {
+                "nodeId": 64299,
+                "mode": 0,
+                "type": "Notable",
+                "free": false,
+                "granted": false
+              }
+            ],
+            "masterySelections": []
+          },
+          "skillGroups": [
+            {
+              "index": 1,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Mana Drain",
+                  "effectId": "ManaDrainPlayer",
+                  "level": 8,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Bonestorm",
+                  "effectId": "BonestormPlayer",
+                  "level": 7,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Burgeon I",
+                  "effectId": "SupportBurgeonPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Zenith I",
+                  "effectId": "SupportZenithPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 4,
+                  "name": "Considered Casting",
+                  "effectId": "SupportConsideredCastingPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Contagion",
+                  "effectId": "ContagionPlayer",
+                  "level": 6,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Profanity I",
+                  "effectId": "SupportProfanityPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Lifetap",
+                  "effectId": "SupportBloodMagicPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Ravenous Swarm",
+                  "effectId": "RavenousSwarmPlayer",
+                  "level": 5,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Corrosion",
+                  "effectId": "SupportCorrosionPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Escalating Poison",
+                  "effectId": "SupportEscalatingPoisonPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Frost Bomb",
+                  "effectId": "FrostBombPlayer",
+                  "level": 7,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                }
+              ]
+            },
+            {
+              "index": 6,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Thunderstorm",
+                  "effectId": "ThunderstormPlayer",
+                  "level": 6,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Rapid Casting I",
+                  "effectId": "SupportRapidCastingPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Living Lightning",
+                  "effectId": "SupportLivingLightningPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 7,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": null,
+              "slotKind": "UNBOUND",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Entangle",
+                  "effectId": "EntanglePlayer",
+                  "level": 6,
+                  "quality": 5,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": false
+                },
+                {
+                  "index": 2,
+                  "name": "Accelerated Growth",
+                  "effectId": "SupportExplosiveGrowthPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 3,
+                  "name": "Zenith I",
+                  "effectId": "SupportZenithPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                },
+                {
+                  "index": 4,
+                  "name": "Armour Break I",
+                  "effectId": "SupportArmourBreakPlayer",
+                  "level": 1,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "GEM",
+                  "support": true
+                }
+              ]
+            },
+            {
+              "index": 8,
+              "enabled": true,
+              "mainActiveSkill": 1,
+              "slot": "Weapon 1",
+              "slotKind": "CORE",
+              "gems": [
+                {
+                  "index": 1,
+                  "name": "Mana Drain",
+                  "effectId": "ManaDrainPlayer",
+                  "level": 8,
+                  "quality": 0,
+                  "enabled": true,
+                  "origin": "ITEM",
+                  "support": false
+                }
+              ]
+            }
+          ],
+          "equipped": [
+            {
+              "slot": "Weapon 1",
+              "itemId": 5,
+              "base": "Attuned Wand",
+              "type": "Wand",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 0,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Weapon 2",
+              "itemId": 6,
+              "base": "Engraved Focus",
+              "type": "Focus",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 16,
+                "str": 0,
+                "dex": 0,
+                "int": 25
+              }
+            },
+            {
+              "slot": "Weapon 1 Swap",
+              "itemId": 1,
+              "base": "Changeling Talisman",
+              "type": "Talisman",
+              "rarity": "NORMAL",
+              "quality": 0,
+              "requirements": {
+                "level": 0,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Helmet",
+              "itemId": 4,
+              "base": "Hooded Mask",
+              "type": "Helmet",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 16,
+                "str": 0,
+                "dex": 15,
+                "int": 15
+              }
+            },
+            {
+              "slot": "Body Armour",
+              "itemId": 11,
+              "base": "Bone Raiment",
+              "type": "Body Armour",
+              "rarity": "RARE",
+              "quality": 6,
+              "requirements": {
+                "level": 16,
+                "str": 0,
+                "dex": 0,
+                "int": 28
+              }
+            },
+            {
+              "slot": "Gloves",
+              "itemId": 9,
+              "base": "Torn Gloves",
+              "type": "Gloves",
+              "rarity": "MAGIC",
+              "quality": 0,
+              "requirements": {
+                "level": 12,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Boots",
+              "itemId": 7,
+              "base": "Laced Boots",
+              "type": "Boots",
+              "rarity": "RARE",
+              "quality": 0,
+              "requirements": {
+                "level": 11,
+                "str": 0,
+                "dex": 17,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Ring 1",
+              "itemId": 8,
+              "base": "Iron Ring",
+              "type": "Ring",
+              "rarity": "MAGIC",
+              "quality": null,
+              "requirements": {
+                "level": 14,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Ring 2",
+              "itemId": 10,
+              "base": "Sapphire Ring",
+              "type": "Ring",
+              "rarity": "RARE",
+              "quality": null,
+              "requirements": {
+                "level": 12,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Belt",
+              "itemId": 3,
+              "base": "Plate Belt",
+              "type": "Belt",
+              "rarity": "MAGIC",
+              "quality": null,
+              "requirements": {
+                "level": 24,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Charm 1",
+              "itemId": 2,
+              "base": "Sapphire Charm",
+              "type": "Charm",
+              "rarity": "NORMAL",
+              "quality": 0,
+              "requirements": {
+                "level": 5,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Flask 1",
+              "itemId": 13,
+              "base": "Giant Life Flask",
+              "type": "Flask",
+              "rarity": "MAGIC",
+              "quality": 0,
+              "requirements": {
+                "level": 23,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            },
+            {
+              "slot": "Flask 2",
+              "itemId": 12,
+              "base": "Giant Mana Flask",
+              "type": "Flask",
+              "rarity": "MAGIC",
+              "quality": 0,
+              "requirements": {
+                "level": 23,
+                "str": 0,
+                "dex": 0,
+                "int": 0
+              }
+            }
+          ],
+          "omittedOccupiedSlots": 0,
+          "coverage": "ACTIVE_STRUCTURE_CORE_SLOTS_ONLY"
+        },
+        "declaredActiveStructure": "VERIFIED_NATIVE_ACTIVE_SUBSET",
+        "structuralVerification": "PARTIAL",
+        "game1_0": "UNVERIFIED"
+      },
+      "sameObservedContextAndStructure": true,
+      "changedStats": {
+        "LightningResist": {
+          "before": {
+            "value": -49,
+            "status": "OBSERVED"
+          },
+          "after": {
+            "value": -48,
+            "status": "OBSERVED"
+          }
+        },
+        "LightningMaximumHitTaken": {
+          "before": {
+            "value": 420,
+            "status": "OBSERVED"
+          },
+          "after": {
+            "value": 423,
+            "status": "OBSERVED"
+          }
+        },
+        "TotalEHP": {
+          "before": {
+            "value": 481.0275015067961,
+            "status": "OBSERVED"
+          },
+          "after": {
+            "value": 481.98192115264214,
+            "status": "OBSERVED"
+          }
+        }
+      }
+    }
+  ]
+}

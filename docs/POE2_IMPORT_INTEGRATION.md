@@ -1,6 +1,14 @@
 # PoE2 read-only integration candidate (#44)
 
-Current source contract for the owner-approved A–F preparation. AGENTS.md and PRODUCT_ROADMAP.md retain authority and acceptance. Explicit opt-in startup binding is now prepared in source; it is disabled by default and is not installed. No account/key, guest/controller, installed launcher, production pin or deployment is changed by preparing these sources. Detailed earlier candidate history is preserved at [the previous integration document](https://github.com/telldrasilo/PoB-Lab/blob/43eddeefdb67f68b5ce9a3d52895a21826385c34/docs/POE2_IMPORT_INTEGRATION.md), with actual evidence in [#44](https://github.com/telldrasilo/PoB-Lab/issues/44).
+**11 December 2026 operational observation:** the current connected MCP accepted
+the original public Oracle25 and Mercenary41 inputs twice each on reported
+PoB2 0.23.1 / tree `0_5`. This supersedes the blanket claim that PoE2 imports
+are disabled. The available status does not identify the installed project
+revision; the observation does not certify the full deployment checklist below
+or the separate v0.24.0 Build Lab binding. See the single
+[dated evidence record](POE2_BUILD_LAB_P0.md#11-december--connected-import-and-update-readiness).
+
+Current source contract for the owner-approved A–F preparation. AGENTS.md and PRODUCT_ROADMAP.md retain authority and acceptance. The source startup binding remains opt-in and disabled by default; preparing this package does not deploy it or attest the implementation currently installed. No account/key, guest/controller, installed launcher or production pin is changed by preparing these sources. Detailed earlier candidate history is preserved at [the previous integration document](https://github.com/telldrasilo/PoB-Lab/blob/43eddeefdb67f68b5ce9a3d52895a21826385c34/docs/POE2_IMPORT_INTEGRATION.md), with actual evidence in [#44](https://github.com/telldrasilo/PoB-Lab/issues/44).
 
 ## User-facing contract
 
