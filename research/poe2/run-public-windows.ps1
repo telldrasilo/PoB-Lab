@@ -33,9 +33,9 @@ if($HostedPublic){
         throw 'POB2_WIN_HOSTED_PUBLIC_REQUIRED'
     }
 }
-$git=(Get-Command git.exe -CommandType Application).Source
-$node=(Get-Command node.exe -CommandType Application).Source
-$tar=(Get-Command tar.exe -CommandType Application).Source
+$git=(Get-Command git.exe -CommandType Application | Select-Object -First 1).Source
+$node=(Get-Command node.exe -CommandType Application | Select-Object -First 1).Source
+$tar=(Get-Command tar.exe -CommandType Application | Select-Object -First 1).Source
 function Invoke-Checked([string]$Exe,[string[]]$Arguments){
     & $Exe @Arguments
     if($LASTEXITCODE -ne 0){throw 'POB2_WIN_COMMAND_FAILED'}
@@ -95,7 +95,7 @@ Assert-OrdinaryDirectory $work
 Assert-OrdinaryDirectory $sources
 foreach($pin in $pins){Assert-CleanHead (Join-Path $sources $pin.Name) $pin.Sha}
 if($env:VSCMD_ARG_TGT_ARCH -notin @('x64','amd64')){throw 'POB2_WIN_MSVC_X64_REQUIRED'}
-$cl=(Get-Command cl.exe -CommandType Application).Source
+$cl=(Get-Command cl.exe -CommandType Application | Select-Object -First 1).Source
 $null=Get-Command link.exe -CommandType Application
 # Reuse existing Job Object supervisor; dedicated process exits on error.
 # This controls process lifetime, NOT network or filesystem sandboxing.

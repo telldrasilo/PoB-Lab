@@ -180,7 +180,15 @@ jobs:
           if ($builds -match '\s') { throw 'Unexpected CI path whitespace' }
           $errFile = Join-Path $env:RUNNER_TEMP 'pob-readonly-launch-error.log'
           $outFile = Join-Path $env:RUNNER_TEMP 'pob-readonly-launch-out.log'
-          $arguments = '-NoProfile -ExecutionPolicy Bypass -File .\scripts\start-readonly-mcp.ps1 -BuildsDir ' + $builds + ' -Port ' + $port
+          # Exercise the actual managed product startup with no legacy CI DB.
+          # This is the disposable hosted runner's synthetic state, not owner state.
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP ('pob-product-'+[guid]::NewGuid().ToString('N'))
+          $state = Join-Path $env:LOCALAPPDATA 'PoB-CI-Host'
+          $null = New-Item -ItemType Directory -Path $state
+          [IO.File]::WriteAllText((Join-Path $state 'managed-lifecycle.enabled'),"pob-managed-v1`n",[Text.UTF8Encoding]::new($false))
+          $epoch = node.exe .\scripts\mcp-admission.mjs open
+          if ($LASTEXITCODE -ne 0 -or $epoch -cnotmatch '^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$') { throw 'Product admission failed' }
+          $arguments = '-NoProfile -ExecutionPolicy Bypass -File .\scripts\start-readonly-mcp.ps1 -BuildsDir ' + $builds + ' -Port ' + $port + ' -LifecycleEpoch ' + $epoch
           $serverProcess = Start-Process powershell.exe -ArgumentList $arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $outFile -RedirectStandardError $errFile
           try {
             $ready = $false
@@ -203,6 +211,15 @@ jobs:
             $env:POBLAB_PORT = [string]$port
             node.exe .\scripts\verify-readonly-mcp.mjs --live
             if ($LASTEXITCODE -ne 0) { throw 'Read-only launcher real-engine smoke failed' }
+            $auth=(Get-Content -LiteralPath .\workspace\secrets\mcp-authorization.txt -Raw).Trim()
+            $health=Invoke-RestMethod "http://127.0.0.1:$port/health" -Headers @{Authorization=$auth}
+            if ($health.maintenance.admission -cne 'OPEN') { throw 'Product health not open' }
+            $closed=node.exe .\scripts\mcp-admission.mjs close
+            if ($LASTEXITCODE -ne 0 -or $closed -cne 'POB_MCP_ADMISSION_CLOSED') { throw 'Product close failed' }
+            $health=Invoke-RestMethod "http://127.0.0.1:$port/health" -Headers @{Authorization=$auth}
+            if ($health.maintenance.admission -cne 'CLOSED' -or $health.maintenance.activeRpc -ne 0 -or
+                (Test-Path -LiteralPath (Join-Path $state 'ci.sqlite'))) { throw 'Product drain or CI independence failed' }
+            Write-Host 'RESULT: POWERSHELL51_PRODUCT_WITHOUT_LOCAL_CI_PASSED'
             Write-Host 'RESULT: POWERSHELL51_READONLY_LAUNCHER_PASSED'
           } finally {
             if ($serverProcess -and -not $serverProcess.HasExited) {
