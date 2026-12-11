@@ -68,7 +68,14 @@ Remove-Item Env:\TUNNEL_CLIENT_PROFILE_FILE -ErrorAction SilentlyContinue
 Remove-Item Env:\TUNNEL_CLIENT_CONFIG -ErrorAction SilentlyContinue
 Remove-Item Env:\MCP_SERVER_URL -ErrorAction SilentlyContinue
 Remove-Item Env:\MCP_COMMAND -ErrorAction SilentlyContinue
-$bridge=[IO.Path]::GetFullPath($BridgeScript).Replace('\','/')
+$launchBridge=$BridgeScript
+if(-not $PSBoundParameters.ContainsKey('BridgeScript') -and $names -ccontains 'pob_design_poe2_build'){
+  $launchBridge=Join-Path $project 'scripts\poe2-tunnel-stdio.mjs'
+  if(-not (Test-Path -LiteralPath $launchBridge -PathType Leaf)){
+    throw 'PoE2 Build Lab bridge missing'
+  }
+}
+$bridge=[IO.Path]::GetFullPath($launchBridge).Replace('\','/')
 if($bridge -match '\s' -or $bridge.Contains('"') -or $bridge.Contains("'")){
   throw 'Unsupported Graphite bridge path; must not contain whitespace or quotes'
 }
