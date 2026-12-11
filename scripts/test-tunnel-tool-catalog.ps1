@@ -52,11 +52,44 @@ foreach($names in @($managed,($managed+$poe2[0]),($managed+@($poe2[1],$poe2[0]))
   catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
   if(-not $rejected){throw 'Unsafe Build Lab catalog accepted'}
 }
-function Test-PobBuildLabCatalogBinding { return $false }
-$actual=Assert-PobTunnelToolCatalog -Names $managed -EnableExperiments -EnableImports -EnableLocalCi
-if($actual -cne ($managed -join ',')){throw 'Base catalog rejected without Build Lab'}
-$rejected=$false
-try{Assert-PobTunnelToolCatalog -Names ($managed+$poe2) -EnableExperiments -EnableImports -EnableLocalCi | Out-Null}
-catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
-if(-not $rejected){throw 'Unadmitted Build Lab catalog accepted'}
+$savedLocalAppData=$env:LOCALAPPDATA
+$savedOptIn=$env:POBLAB_ENABLE_POE2_BUILD_LAB
+$fixture=Join-Path ([IO.Path]::GetTempPath()) ('pob-catalog-'+[guid]::NewGuid().ToString('N'))
+$state=Join-Path $fixture 'PoB-CI-Host'
+$binding=Join-Path $state 'poe2-build-lab.json'
+$null=[IO.Directory]::CreateDirectory($fixture)
+try{
+  $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
+  $security=[Security.AccessControl.DirectorySecurity]::new()
+  $security.SetOwner($sid)
+  $security.SetAccessRuleProtection($true,$false)
+  $inherit=[Security.AccessControl.InheritanceFlags]'ContainerInherit,ObjectInherit'
+  $rule=[Security.AccessControl.FileSystemAccessRule]::new($sid,'FullControl',$inherit,'None','Allow')
+  $security.AddAccessRule($rule)
+  $null=[IO.Directory]::CreateDirectory($state,$security)
+  $env:LOCALAPPDATA=$fixture
+  $env:POBLAB_ENABLE_POE2_BUILD_LAB=$null
+  [IO.File]::WriteAllText($binding,'{}')
+  $actual=Assert-PobTunnelToolCatalog -Names ($managed+$poe2) -EnableExperiments -EnableImports -EnableLocalCi
+  if($actual -cne (($managed+$poe2) -join ',')){throw 'Verified Build Lab binding rejected'}
+  if($ErrorActionPreference -cne 'Stop'){throw 'ACL check changed caller error handling'}
+  $acl=[IO.File]::GetAccessControl($binding)
+  $everyone=[Security.Principal.SecurityIdentifier]::new('S-1-1-0')
+  $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($everyone,'Read','Allow'))
+  [IO.File]::SetAccessControl($binding,$acl)
+  if(Test-PobBuildLabCatalogBinding){throw 'Untrusted ACL accepted'}
+  [IO.File]::Delete($binding)
+  $actual=Assert-PobTunnelToolCatalog -Names $managed -EnableExperiments -EnableImports -EnableLocalCi
+  if($actual -cne ($managed -join ',')){throw 'Base catalog rejected without Build Lab'}
+  $rejected=$false
+  try{Assert-PobTunnelToolCatalog -Names ($managed+$poe2) -EnableExperiments -EnableImports -EnableLocalCi | Out-Null}
+  catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
+  if(-not $rejected){throw 'Unadmitted Build Lab catalog accepted'}
+}finally{
+  $env:LOCALAPPDATA=$savedLocalAppData
+  $env:POBLAB_ENABLE_POE2_BUILD_LAB=$savedOptIn
+  if([IO.File]::Exists($binding)){[IO.File]::Delete($binding)}
+  if([IO.Directory]::Exists($state)){[IO.Directory]::Delete($state)}
+  [IO.Directory]::Delete($fixture)
+}
 Write-Host 'WINDOWS_TUNNEL_EXACT_CATALOG_MATRIX_PASSED'
