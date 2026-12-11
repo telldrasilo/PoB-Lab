@@ -1,15 +1,15 @@
-# Exact ordered catalog; the managed PoE2 opt-in comes from the private host binding.
-function Test-PobBuildLabCatalogBinding {
-  if($env:POBLAB_ENABLE_POE2_BUILD_LAB -ceq 'false' -or -not $env:LOCALAPPDATA){return $false}
+# Exact ordered catalog; managed PoE2 opt-ins come from private host bindings.
+function Test-PobPoE2CatalogBinding {
+  param([ValidateSet('poe2-build-lab.json','poe2-experiment.json')][string]$Name)
+  if(-not $env:LOCALAPPDATA){return $false}
   $state=Join-Path $env:LOCALAPPDATA 'PoB-CI-Host'
-  $binding=Join-Path $state 'poe2-build-lab.json'
+  $binding=Join-Path $state $Name
   if(-not (Test-Path -LiteralPath $binding)){return $false}
   $powershell=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
   $aclScript=Join-Path $PSScriptRoot 'private-directory.ps1'
   $checks=@(@{Mode='CheckDirectory';Path=$state},@{Mode='CheckFile';Path=$binding})
-  # Windows PowerShell 5.1 treats the helper's stderr progress as an error
-  # under the launcher's Stop preference, even with stderr redirected.
-  # Keep this preference local and require both exit 0 and the exact receipt.
+  # Handle native stderr correctly under the installed PS 5.1 caller.
+  # Authorization still requires the exact success receipt and exit code.
   $ErrorActionPreference='Continue'
   foreach($check in $checks){
     $result=& $powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $aclScript -Mode $check.Mode -Path $check.Path 2>$null
@@ -17,20 +17,32 @@ function Test-PobBuildLabCatalogBinding {
   }
   return $true
 }
+function Test-PobBuildLabCatalogBinding {
+  if($env:POBLAB_ENABLE_POE2_BUILD_LAB -ceq 'false'){return $false}
+  return (Test-PobPoE2CatalogBinding -Name 'poe2-build-lab.json')
+}
+function Test-PobExperimentCatalogBinding {
+  if($env:POBLAB_ENABLE_POE2_EXPERIMENT -ceq 'false'){return $false}
+  return (Test-PobPoE2CatalogBinding -Name 'poe2-experiment.json')
+}
 function Assert-PobTunnelToolCatalog {
   param([string[]]$Names,[switch]$EnableExperiments,[switch]$EnableImports,[switch]$EnableLocalCi,
-    [switch]$EnablePoe2BuildLab)
+    [switch]$EnablePoe2BuildLab,[switch]$EnablePoe2Experiment)
   $expected=@('pob_status','pob_list_builds','pob_inspect_build')
   if($EnableExperiments){$expected+='pob_simulate'}
   if($EnableImports){$expected+='pob_import_build'}
   if($EnableLocalCi){$expected+=@('get_ci_status','get_ci_result','submit_ci_job')}
   if($EnableExperiments -and $EnableImports -and $EnableLocalCi){
     if(-not $PSBoundParameters.ContainsKey('EnablePoe2BuildLab')){
-      # An unavailable optional profile keeps the authenticated base catalog
-      # usable. The admission check is required before accepting the pair.
       $EnablePoe2BuildLab=$Names.Count -ne $expected.Count -and (Test-PobBuildLabCatalogBinding)
     }
-    if($EnablePoe2BuildLab){$expected+=@('pob_find_mechanics','pob_design_poe2_build')}
+    if($EnablePoe2BuildLab){
+      $expected+=@('pob_find_mechanics','pob_design_poe2_build')
+      if(-not $PSBoundParameters.ContainsKey('EnablePoe2Experiment')){
+        $EnablePoe2Experiment=$Names.Count -ne $expected.Count -and (Test-PobExperimentCatalogBinding)
+      }
+      if($EnablePoe2Experiment){$expected+='pob_experiment_poe2_build'}
+    }
   }
   if($Names.Count -ne $expected.Count){throw 'PoB MCP tool allowlist mismatch'}
   for($i=0;$i -lt $expected.Count;$i++){

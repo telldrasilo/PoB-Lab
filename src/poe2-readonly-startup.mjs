@@ -5,11 +5,13 @@ import {lstatSync,realpathSync,openSync,fstatSync,readSync,closeSync} from 'node
 import {join,resolve,dirname,isAbsolute} from 'node:path';
 import {protectedReadFlags,sameFileSnapshot,sameFileIdentity} from './file-identity.mjs';
 import {assertPrivateDirectory,assertPrivateFile} from './private-directory.mjs';
-import {createWindowsBuildLabTransport,createWindowsReadonlyImport} from '../research/poe2/windows-readonly-transport.mjs';
+import {createWindowsBuildLabTransport,createWindowsExperimentTransport,createWindowsReadonlyImport} from '../research/poe2/windows-readonly-transport.mjs';
 import {createBuildLabService} from '../research/poe2/build-lab-service.mjs';
+import {createBuildExperimentService} from '../research/poe2/build-experiment-result.mjs';
 
 const CONFIG_NAME='poe2-readonly.json',MAX_CONFIG_BYTES=2048;
 const BUILD_LAB_CONFIG_NAME='poe2-build-lab.json';
+const EXPERIMENT_CONFIG_NAME='poe2-experiment.json';
 const reasons=new Set(['POB2_WINDOWS_HOST_REQUIRED','POB2_HOST_CONFIG_MISSING','POB2_HOST_CONFIG_INVALID',
  'POB2_HOST_CONFIG_UNVERIFIED','POB2_HOST_COMPONENT_MISSING']);
 const invalid=()=>{throw Error('POB2_HOST_CONFIG_INVALID');};
@@ -34,6 +36,7 @@ const allowed=stat=>stat.isFile()&&!stat.isSymbolicLink()&&stat.nlink===1n&&
 // Windows ACLs are checked without changing them. POSIX tests establish the
 // bounded ordinary-file contract, not Windows owner/ACL/reparse acceptance.
 export const readPoe2StartupConfiguration=stateRoot=>readStartupConfiguration(stateRoot,CONFIG_NAME);
+export const readPoe2ExperimentStartupConfiguration=stateRoot=>readStartupConfiguration(stateRoot,EXPERIMENT_CONFIG_NAME);
 async function readStartupConfiguration(stateRoot,name){
  let fd;
  try{
@@ -110,6 +113,17 @@ export async function preparePoe2BuildLabStartup({enabled=false,loadTrial}={}){
  }
 }
 
+async function loadBuildLabTransport(env,readConfig,createTransport){
+ if(process.platform!=='win32')throw Error('POB2_WINDOWS_HOST_REQUIRED');
+ if(typeof env.LOCALAPPDATA!=='string'||!isAbsolute(env.LOCALAPPDATA)||
+    typeof env.USERPROFILE!=='string'||!isAbsolute(env.USERPROFILE))invalid();
+ const config=await readConfig(join(env.LOCALAPPDATA,'PoB-CI-Host'));
+ const key=join(env.USERPROFILE,'.ssh','pob2-build-lab-host');
+ parents(dirname(key));ordinary(key,false);
+ await assertPrivateFile(key);
+ return createTransport({config,env});
+}
+
 export function createPoe2BuildLabStartup({enabled=false,env=process.env}={}){
  return preparePoe2BuildLabStartup({enabled,loadTrial:async()=>{
   if(process.platform!=='win32')throw Error('POB2_WINDOWS_HOST_REQUIRED');
@@ -118,6 +132,27 @@ export function createPoe2BuildLabStartup({enabled=false,env=process.env}={}){
   const config=await readStartupConfiguration(join(env.LOCALAPPDATA,'PoB-CI-Host'),BUILD_LAB_CONFIG_NAME);
   return admitPoe2BuildLabTransport(config,env);
  }});
+}
+
+export async function preparePoe2ExperimentStartup({enabled=false,loadTrial}={}){
+ const result=(poe2Experiment,state,reason=null)=>Object.freeze({poe2Experiment,state,reason});
+ if(enabled!==true)return result(null,'DISABLED');
+ try{
+  if(typeof loadTrial!=='function')invalid();
+  const runIsolatedTrial=await loadTrial();
+  return result(createBuildExperimentService({runIsolatedTrial}),'CANDIDATE_BOUND');
+ }catch(error){
+  return result(null,'UNAVAILABLE',reasons.has(error?.message)?error.message:'POB2_STARTUP_UNVERIFIED');
+ }
+}
+
+// Owner-local preflight uses a verified receipt before the binding exists.
+export function admitPoe2ExperimentTransport(config,env=process.env){
+ return loadBuildLabTransport(env,async()=>config,createWindowsExperimentTransport);
+}
+export function createPoe2ExperimentStartup({enabled=false,env=process.env}={}){
+ return preparePoe2ExperimentStartup({enabled,
+  loadTrial:()=>loadBuildLabTransport(env,readPoe2ExperimentStartupConfiguration,createWindowsExperimentTransport)});
 }
 
 // The preactivation qualification uses this same key and host admission.
