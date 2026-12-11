@@ -188,6 +188,8 @@ python research/build-encyclopedia/analyses/tools/native_cycles.py --workspace /
 
 [BirDoT — предел стаков и скорость яда](birdot-poison-parts.md): два поздних снимка Acolyte, восемь контролируемых пар Arrow/Poison Burst, Deadly Poison II, Escalating Poison и Tacati's Ire. [Протокол](evidence/birdot-poison-parts-mcp.json) фиксирует возвращённые поля и повтор Poison Burst. Отдельная карточка; независимое ревью и динамика Rage/стаков открыты. Исторические счётчики четырёх проходов не изменены.
 
+[Cold Werewolf — Oracle/Shaman, отдельная подборка](cold-werewolf-poeninja.md): три публичных страницы (один ladder-персонаж и два опубликованных PoB), шесть дополнительных ladder-кандидатов, разделение Freeze/Payoff, порог Lunar Blessing и расхождения 0.25.0 с патчноутами 1.0. Статус: публичные наблюдения и source audit; исходные коды и нативная квалификация ожидаются, в счётчики исходных XML не включены.
+
 ## Следующая очередь исследования
 
 1. **Разрешённый полный боевой цикл.** Для Xeb и lullaby выяснить одновременно работающие группы, требования, Spirit и снабжение ресурсами. Граница модели Rageforged уже установлена; её нулевой счётчик не заменяет независимый баланс. Для aLilGupee остаётся режим Whirling Slash и расход поддерживаемой атаки.
