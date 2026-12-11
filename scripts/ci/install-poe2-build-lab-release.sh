@@ -128,8 +128,11 @@ cleanup() {
 }
 trap cleanup EXIT
 chmod 755 -- "$scratch"
-cp -R --no-preserve=mode,ownership,timestamps -- "$stage/project" "$scratch/project"
-cp -R --no-preserve=mode,ownership,timestamps -- "$stage/artifact" "$scratch/artifact"
+# Explicit --no-preserve=mode resets regular files to non-executable
+# permissions in GNU cp. Default copy modes retain the qualified execute bits
+# while omitting special bits; the staged copies still receive root ownership.
+cp -R --no-preserve=ownership,timestamps -- "$stage/project" "$scratch/project"
+cp -R --no-preserve=ownership,timestamps -- "$stage/artifact" "$scratch/artifact"
 chmod -R go-w,a-s -- "$scratch/project" "$scratch/artifact"
 # Code from the independently pinned project is executed only as the
 # calculation account. Do not execute anything staged with root privileges.
@@ -176,21 +179,21 @@ if hashlib.sha256(json.dumps(rows, separators=(",",":"), ensure_ascii=False).enc
     raise SystemExit(65)
 PY
 }
-verify_project "$scratch/project"
+verify_project "$scratch/project" || fail PROJECT_DIGEST
 inspect "$scratch/project" "$scratch/artifact" || fail RELEASE_DIGEST
 if [[ ! -e $release && ! -L $release ]]; then mv -T -- "$scratch/project" "$release"; fi
 if [[ ! -e $artifact && ! -L $artifact ]]; then mv -T -- "$scratch/artifact" "$artifact"; fi
 root_directory "$release"
 root_directory "$artifact"
-verify_project "$release"
+verify_project "$release" || fail INSTALLED_PROJECT_DIGEST
 # Unprivileged snapshots are isolated with a private HOME and state.
 inspect "$release" "$artifact" || fail INSTALLED_DIGEST
 if [[ ! -e $controller && ! -L $controller ]]; then
-  cp -R --no-preserve=mode,ownership,timestamps -- "$release" "$scratch/controller"
+  cp -R --no-preserve=ownership,timestamps -- "$release" "$scratch/controller"
   mv -T -- "$scratch/controller" "$controller"
 fi
 root_directory "$controller"
-verify_project "$controller"
+verify_project "$controller" || fail CONTROLLER_PROJECT_DIGEST
 inspect "$controller" "$artifact" || fail CONTROLLER_DIGEST
 
 # Match secure defaults and never replace any other key or config.
