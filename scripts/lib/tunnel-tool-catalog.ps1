@@ -7,9 +7,13 @@ function Test-PobBuildLabCatalogBinding {
   $powershell=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
   $aclScript=Join-Path $PSScriptRoot 'private-directory.ps1'
   $checks=@(@{Mode='CheckDirectory';Path=$state},@{Mode='CheckFile';Path=$binding})
+  # Windows PowerShell 5.1 treats the helper's stderr progress as an error
+  # under the launcher's Stop preference, even with stderr redirected.
+  # Keep this preference local and require both exit 0 and the exact receipt.
+  $ErrorActionPreference='Continue'
   foreach($check in $checks){
     $result=& $powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $aclScript -Mode $check.Mode -Path $check.Path 2>$null
-    if($LASTEXITCODE -ne 0 -or $result -cne 'PRIVATE_ACL_VERIFIED'){return $false}
+    if($LASTEXITCODE -ne 0 -or $result -isnot [string] -or $result -cne 'PRIVATE_ACL_VERIFIED'){return $false}
   }
   return $true
 }
