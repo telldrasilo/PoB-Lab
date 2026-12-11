@@ -36,6 +36,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Canonicalize the Windows test temp path
+        run: node.exe ./scripts/check-windows-test-path.mjs
       - name: Verify exact tunnel catalog opt-in matrix (PowerShell 5.1)
         shell: pwsh
         run: |

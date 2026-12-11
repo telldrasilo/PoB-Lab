@@ -8,11 +8,11 @@ For a saved PoE1 build, [Lab](../src/lab.mjs) validates the selected file in the
 
 In the pinned profile, PoE1 inspection, isolated experiments and independent reimport use the internal [PinnedTransport](../src/pinned-transport.mjs). The transport correlates requests and replies, enforces limits and requires confirmed child exit. If close cannot be confirmed, subsequent measurements are quarantined. The [tool contract](TOOL_CONTRACTS.md) defines supported operations, comparisons and readback. Missing numerical observations remain null. A separate fresh engine must verify candidate XML before [private variant storage](SAFE_EXPORT_330.md). The MCP tool catalog has no variant persistence operation.
 
-This tree provides the PoE1 build operations. The separate [PoE2 research line](https://github.com/telldrasilo/PoB-Lab/issues/44) owns the [read-only import candidate at the reviewed revision](https://github.com/telldrasilo/PoB-Lab/blob/f8d8a9f4153956e603330dcc4c5efa21abe2c6d8/docs/POE2_IMPORT_INTEGRATION.md). Its optional game selector belongs to that candidate only. Reconcile both lines before integration.
+The [read-only PoE2 candidate](POE2_IMPORT_INTEGRATION.md) adds a game selector to the existing import operation only when a trusted adapter is bound. Omitting the selector keeps PoE1. Explicit PoE2 rejects query, changes and paths. There is no fallback to the other game. The profile is disabled by default. Candidate code, fixed test receipts and activation of a production executor are separate milestones.
 
 ## Runtime and verification
 
-The [managed launcher in the reviewed research tree](https://github.com/telldrasilo/PoB-Lab/blob/f8d8a9f4153956e603330dcc4c5efa21abe2c6d8/docs/MCP_MANAGED_LIFECYCLE.md) controls the local process lifecycle. [CI infrastructure](CI_INFRASTRUCTURE.md) defines the enrolled test recipes, execution routes and hosted checks. CI runs on approved test inputs. It cannot calculate an owner's private build or install the product. Consult [operational state](../DEVELOPMENT_STATE.md), the actual catalog, launcher receipt and CI status for deployed availability.
+The [managed launcher](MCP_MANAGED_LIFECYCLE.md) controls the local process lifecycle. [CI infrastructure](CI_INFRASTRUCTURE.md) defines the enrolled test recipes, execution routes and hosted checks. CI runs on approved test inputs. It cannot calculate an owner's private build or install the product. Consult [operational state](../DEVELOPMENT_STATE.md), the actual catalog, launcher receipt and CI status for deployed availability.
 
 The [product roadmap](PRODUCT_ROADMAP.md) defines delivery order. The following design describes target interfaces. Check the source and issue criteria for each implemented subset.
 

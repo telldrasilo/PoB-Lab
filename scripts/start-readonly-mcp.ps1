@@ -9,8 +9,12 @@
   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start-readonly-mcp.ps1
 #>
 [CmdletBinding()]
-param([string]$BuildsDir = '',[int]$Port = 8765,[switch]$EnableExperiments,[switch]$EnableImports)
+param([string]$BuildsDir = '',[int]$Port = 8765,[switch]$EnableExperiments,[switch]$EnableImports,[switch]$EnableLocalCi,[string]$LifecycleEpoch='',[switch]$EnablePoE2Imports)
 $ErrorActionPreference = 'Stop'
+if ($LifecycleEpoch -and (-not $EnableLocalCi -or $LifecycleEpoch -cnotmatch '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$')) { throw 'INVALID_LIFECYCLE_EPOCH' }
+# Only a local launcher can bind its own process generation; no inherited epoch.
+Remove-Item Env:\POBLAB_LIFECYCLE_EPOCH -ErrorAction SilentlyContinue
+if ($LifecycleEpoch) { $env:POBLAB_LIFECYCLE_EPOCH=$LifecycleEpoch }
 $project=Split-Path -Parent $PSScriptRoot
 if($Port -lt 1024 -or $Port -gt 65535){throw 'Invalid local-only port'}
 if(-not $BuildsDir){
@@ -84,6 +88,10 @@ $env:POBLAB_READONLY_MODE='true'
 # Explicit process-local opt-in; normal launcher remains read-only.
 $env:POBLAB_ENABLE_EXPERIMENTS=if($EnableExperiments){'true'}else{'false'}
 $env:POBLAB_ENABLE_IMPORTS=if($EnableImports){'true'}else{'false'}
+$env:POBLAB_ENABLE_LOCAL_CI=if($EnableLocalCi){'true'}else{'false'}
+# Explicit local opt-in only; an inherited flag cannot enable this binding.
+# Node reads the fixed private LOCALAPPDATA configuration without creating it.
+$env:POBLAB_ENABLE_POE2_IMPORTS=if($EnablePoE2Imports){'true'}else{'false'}
 $env:POBLAB_BUILDS_DIR=$BuildsDir
 $env:POBLAB_UPSTREAM_ROOT=$upstream
 $env:POB_PATH=Join-Path $engine 'src'
@@ -102,7 +110,9 @@ Remove-Item Env:\POB_ARGS -ErrorAction SilentlyContinue
 Write-Host '=== PoB Lab secure read-only MCP ==='
 Write-Host "Loopback endpoint: http://127.0.0.1:$Port/mcp"
 Write-Host 'MCP tools: pob_status, pob_list_builds, pob_inspect_build'
+if($EnableLocalCi){Write-Host 'Local PoB CI ENABLED (fixed synthetic recipes, no deployment).'}
 if($EnableImports){Write-Host 'Offline supplied build import ENABLED (pob_import_build); no saving or URLs.'}
+if($EnablePoE2Imports){Write-Host 'PoE2 read-only import requested; local admission is checked separately.'}
 if($EnableExperiments){Write-Host 'Isolated experiments ENABLED; source writes and raw XML export DISABLED.'}else{Write-Host 'Simulations, item mutations and raw XML export are DISABLED.'}
 Write-Host 'Authentication secret remains local in workspace\secrets (ignored by Git).'
 Write-Host 'This is NOT a public tunnel. Keep this window open; stop with Ctrl+C.'

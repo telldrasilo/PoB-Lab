@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node src/server.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "check": "node scripts/check-source.mjs && node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs research/poe2/*.test.mjs",
+    "check": "node scripts/check-source.mjs && npm run test"
   }
 }

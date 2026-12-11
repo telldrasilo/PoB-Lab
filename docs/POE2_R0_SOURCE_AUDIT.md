@@ -1,0 +1,62 @@
+# PoE 2 R0 — source audit and minimal adapter decision
+
+> **Status (2026-12-09):** Historical source/license audit. Pinned Linux engine subsequently passed fixed tests. Current criteria/state in POE2_RESEARCH_ROADMAP.md and DEVELOPMENT_STATE.md; no new dependency approval.
+
+2026-11-30 | Issue #44 | Research only | observed input `09a9b66ec42135d6f5d92ece681e52a10ab255d8`.
+Source review via GitHub connector; external code not executed or copied. These are observed candidate revisions, NOT approved runtime pins. Production main and PR #43 are independent.
+
+## Revision and license inventory
+
+| Repository / observed revision | Latest observed commit date (UTC) | License evidence | Direct runtime dependencies / decision |
+| --- | --- | --- | --- |
+| [Community PoB2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/601768bd105869618c3d6581b883e5d7aeec91b2) | 2026-11-10 | LICENSE.md blob 954c2cf772dfc483a9268633665de538235830c2: MIT-style core notice plus bundled third-party notices; retain all applicable notices | Actual Lua engine, runtime Lua modules, LuaJIT; official test Dockerfile also uses Lua 5.1/Luarocks/busted/luautf8/debugger, not necessarily needed in minimal runtime. Primary candidate. |
+| [zgrummons](https://github.com/zgrummons/pob2-mcp/tree/6442b0b3b5a5d7a30c9a26934d01e30b30a9a8ec) | 2026-07-06 | LICENSE GPL v3 blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7 | Node/TS MCP SDK, bottleneck, chokidar, fast-xml-parser; standalone Lua bootstrap/handlers. Primary architectural reference, no server adoption. |
+| [juddisjudd](https://github.com/juddisjudd/pob-mcp/tree/338354156edd2072fc804c28271557eab18d2e3f) | 2026-08-19 | LICENSE.md MIT-style blob 89c2ab76bcd85dbe4b71305cc008baf4a736313b, includes original PoB notice; pyproject MIT | Python >=3.12, httpx, mcp[cli], LuaJIT FFI/zlib, sibling json.lua. Alternative reference for protocol/compression. |
+| [ndefrance](https://github.com/ndefrance/pob-poe2-mcp/tree/bf64144a6cda0f482912cca7c36eed11c681b1b6) | 2026-11-18 | GPL v3 same license blob; README credits ianderse | Node/TS same direct runtime packages as zgrummons; README documents required engine API/item patches plus separate calculation fixes and trade. Do not adopt patched numerical authority; reference only. |
+| [erylith](https://github.com/erylith/pob2-mcp/tree/80e74f7ee6b1992021de372ed02c0a6901801567) | 2026-06-28 | MIT LICENSE blob 15f0922fe9255665f1a32a3399b511be7c05ce85 | LuaJIT, Python, FastAPI/uvicorn/Pydantic/MCP; REST surface unnecessary. Reserve. |
+| [HivemindOverlord](https://github.com/HivemindOverlord/poe2-mcp/tree/6987cbdbd78de6bfc322e8f9eb5d6a0875a9bde9) | 2026-10-25 | LICENSE blob 03913ce6d049e5687680212b6e266749bc6035d5 uses MIT-like text with contribution restrictions; pyproject MIT label alone insufficient | Python, MCP, FastAPI, SQLAlchemy/SQLite, HTTP clients, Anthropic SDK, parsing/scraping etc. Live addon, external services and raw path interface outside scope; do not adopt. |
+
+The revision list comes from recent-commit lookup on each repository; exact source fetches at those revisions succeeded for listed license/manifests and core files below. Dates indicate observed maintenance, not guaranteed support. License review is preliminary for redistribution: no code/data adoption, no assumption that game assets/data are freely sublicensable. Full dependency closure, all notices and any native libraries must be checked before execution/distribution. Erylith and Hivemind internal bridge implementations not deeply reviewed because their added surface is unnecessary; not selected. No npm/pip package installation proposed.
+
+## Verified upstream source behavior
+
+At Community PoB2 601768b:
+- [src/HeadlessWrapper.lua](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/601768bd105869618c3d6581b883e5d7aeec91b2/src/HeadlessWrapper.lua) blob 5fcf3aee6ac82474b8f3ca08e9f0bfdc0dd6325b: loads _SimpleGraphic.def.lua and Launch.lua, runs OnInit/OnFrame, suppresses lcurl.safe require, exposes newBuild/loadBuildFromXML. CI environment changes continuousIntegrationMode; failure may block on io.read. Must bound startup, detect prompt/errors and never report a failed initialization as ready.
+- [src/_SimpleGraphic.def.lua](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/601768bd105869618c3d6581b883e5d7aeec91b2/src/_SimpleGraphic.def.lua#L401) blob 0ac7ff9740e89a3a08463be0164b66e4b35afbb7: Deflate/Inflate return empty strings; GetScriptPath/GetRuntimePath/GetUserPath/GetWorkDir return empty strings; no-op directory and subscript functions. Official comment specifies zlib/gzip format, not raw deflate. Do not infer share-code or Timeless Jewel compatibility. Avoid reliance on stubs for path containment; no FFI zlib addition until format vectors and library provenance are reviewed.
+- [src/Launch.lua](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/601768bd105869618c3d6581b883e5d7aeec91b2/src/Launch.lua#L23) blob c9b3c31fba7ca07a5ef5f6ae1990775bedbb88b1: first.run can be removed and trigger update; installed.cfg/manifest affect devMode; download/update functions exist. Never use installed user directory or first.run; deny outbound network at execution boundary, no automatic updates. Initial headers #@ and #@ SimpleGraphic require loader compatibility as in PoE1.
+- [src/Modules/Main.lua](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/601768bd105869618c3d6581b883e5d7aeec91b2/src/Modules/Main.lua#L52) blob c02db950ac2b34cbef679097da75119992d38797: arg[1] triggers URI import/download; dev/standalone mode uses GetScriptPath plus slash; settings may restore buildPath; ModCache generation writes to relative Data path. Keep arg[1] nil, do not pass XML/path as engine CLI argument, do not load owner settings, use disposable copy of checkout or validated isolated file mapping; empty path stubs are NOT containment.
+- [src/Modules/Build.lua](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/601768bd105869618c3d6581b883e5d7aeec91b2/src/Modules/Build.lua#L1114) blob 6854f565da8a67f39ec9e5bfa7565a5325cae240: dev auto-save paths exist, export uses Build saver; suppress owner file access, avoid shutdown autosave and assert source/engine tree invariance. Read actual calcsTab.mainOutput, not XML-cached PlayerStat.
+- [src/GameVersions.lua](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/601768bd105869618c3d6581b883e5d7aeec91b2/src/GameVersions.lua) blob 0f9c554acea9a2262cd3fe02c96634ffbc531f94: liveTargetVersion 0_1 (internal format, NOT game patch), treeVersionList ends 0_5. No 1.0 qualification.
+- .busted blob 7c7b78d94f1b7e433d2db7b1695204dfbd6da82b uses src working directory, runtime/lua search paths and HeadlessWrapper as helper. Dockerfile blob 732d5d5a907e95729448e31e92726bbf30c0a6de is a broader upstream test image, not an approved build instruction.
+
+## Bridge comparison from actual source
+
+zgrummons revision above: pob-api/bootstrap.lua blob 76254aa7af8ec061184da231bd6108c0bcc94a72 uses absolute own script location, sets Lua module paths, sends print to stderr and loads vanilla HeadlessWrapper. API/Server.lua blob 530d2a5a6a5705daf49c7e1bd1fd6f05769991b2 uses newline-delimited JSON stdin/stdout and dkjson; API/Handlers.lua blob 7817eb89584fc45659f9316cef354dbc81373c1c loads BuildOps with fallbacks. API/BuildOps.lua blob 4d91d0107f8c324c87593fffd180b6b721050640 uses calcsTab.mainOutput, SaveDB and PoE2 ImportFromNodeList with weaponSets/hashOverrides arguments. Good evidence for feasibility of vanilla wrapper; does not prove bounded input, process isolation, Unicode fidelity, legal tree changes, export parity or runtime compatibility with newer 601768b. Do not copy fallback behavior blindly.
+
+juddisjudd lua/pob_bridge.lua blob 8fbd82c6d63b2d8d9b6869f2c8aed0c25e032dae: forked headless wrapper, line JSON-RPC, own callbacks, direct LuaJIT ffi.load for zlib with POB_MCP_ZLIB_PATH override, mainOutput projections and SaveDB. Its raw-deflate comment differs from official SimpleGraphic contract: validate independent vectors rather than choosing by comment. Bridge is much larger than required for first inspect. Avoid introducing Python, arbitrary library selection or upstream RPC methods.
+
+**Decision:** prototype directly against unmodified official checkout using our own minimal offline adapter; zgrummons as architecture reference and juddisjudd for comparison. Only if direct bootstrap fails on concrete engine dependency, evaluate a narrowly scoped reviewed bridge. No third-party server installation. Candidate R1 runtime pins require owner scope approval; these source refs are research observations.
+
+## Reuse from accepted PoE1 base
+
+Source inspected at 09a9b66 (unchanged from main):
+- src/pinned-transport.mjs e53d29b52e6069d65254a03f2924e54a09a6397d: bounded frames/session, correlated requests and child lifecycle. Reuse design, not protocol assumptions (vanilla-stdio-v2 specific).
+- src/child-env.mjs 293dc49b5804e9497c97010267880e23d900ec1a: isolated child environment pattern; further constrain research HOME/TEMP/runtime/search paths. Environment filtering is not OS sandboxing.
+- src/file-identity.mjs 8204f69d7193a9c3587a11980e34132b378d9358: regular-file identity and source-invariance patterns; do not claim TOCTOU solved.
+- src/xml-budget.mjs 7210ebb96598f210d97719bfe7cb9da344e26e49: tied to pinned PoE1 parser; revalidate against PoE2 runtime XML before sharing.
+- src/adapter.mjs 109d930314b2c9165ec1d2b3d48bb3474d2f965e: PoE1 exact-string patches (e.g. flasks) must not be applied to PoE2.
+- src/read-engine.mjs 427a3f8523e8f03fa93159f71068ed6bda01bdf3: allowlisted projections and baseline model reusable as pattern; game-specific field lists and context must be observed.
+- src/upstream.mjs 7d264e94a7101d3f79a7f30926936e07616eb15b: legacy stdio bounded output pattern, not a public passthrough.
+No production extraction or shared-file edits during the spike.
+
+## R1 implementation contract (pending approval of independent research pins)
+
+1. Use separate research lock (not production lock), exact PoB2 and compatible LuaJIT revisions, runtime files and native dependency closure; verify sources and notices. Start only with synthetic fixture, fresh disposable hosted Linux/Windows environment with no owner mounts, credentials or outbound execution access. Download/build and execution phases distinct; no runtime network. Fail if containment cannot be demonstrated.
+2. Stage disposable engine directory and scratch, explicit Lua paths, controlled in-memory header normalization for exact recognized scripts. Override paths before initialization or use disposable isolated execution root; prove no writes escape. Disable import-by-argv, external network and update path. No arbitrary path/method from MCP.
+3. Minimal one-shot protocol: bounded synthetic XML input; no compressed code, save, export or mutations in first smoke. Load with engine helper, prove observed game/engine and tree/spec, class, active skill/part, effective config, finite nonzero Life and fixture DPS from MAIN calculation. Return numeric whitelist only; unavailable values null. Reject prompt, unknown tree, wrong game or malformed/ambiguous XML; distinguish internal targetVersion from game patch. Test actual file format marker; don't invent a marker from filename or assume targetVersion alone suffices.
+4. Build fixture from known supported engine skill and legal tree; demonstrate same immutable source digest before/after and fresh-process repeat under same scenario. Corrupt XML, wrong-game fixture, timeout/output limits and missing runtime are negative controls. Use separate scratch and process each trial.
+5. Linux and Windows real-engine evidence separately. R2 item/gem/tree mutation and R3 reimport require their own readback. GUI/LIVE not inferred. Keep 1.0 qualification pending until matching data available.
+
+## Evidence status
+
+Source revision/license inventory and core comparison: observed. R0 recommendation recorded; full transitive/native dependency and data rights review outstanding before runtime. R1 engine execution NOT RUN; no production pins changed, no new dependencies installed, no deployed tool, no claim of 1.0 compatibility. Current #43 unchanged. Next action: review exact LuaJIT/runtime dependency and official synthetic fixtures; seek scoped approval for independent research pins before executing real engine. This research audit does not waive #31/#32 or other PoE1 gates.

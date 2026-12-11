@@ -3,11 +3,31 @@
 // Never accepts an arbitrary upstream MCP tool, filesystem path or mutations.
 import http from 'node:http';
 import {fileURLToPath} from 'node:url';
-import {resolve} from 'node:path';
+import {resolve,join,isAbsolute} from 'node:path';
+import {lstatSync} from 'node:fs';
 import {Lab} from './lab.mjs';
 import {MAX_IMPORT_INPUT_BYTES} from './import-build.mjs';
 import {querySchema,validateQuery} from './research.mjs';
 import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
+import {validRevision,validJobId} from './local-ci.mjs';
+import {CI_RECIPES,createCiService} from './local-ci-queue.mjs';
+import {PUBLIC_CAMPAIGN_RECIPE} from './public-ci-receipt.mjs';
+import {PUBLIC_ENDGAME_RECIPE} from './public-endgame-ci-receipt.mjs';
+import {createSshExecutor} from './local-ci-ssh.mjs';
+import {withCiDiagnostics,withVmCiDiagnostics} from './local-ci-diagnostics.mjs';
+import {bindLifecycleAdmission} from './local-ci-admission.mjs';
+import {createRequestDrain} from './request-drain.mjs';
+import {createManagedStatus} from './managed-status.mjs';
+import {createPoe2BuildLabStartup,createPoe2ExperimentStartup,createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
+import {buildLabTools, LOOKUP, DESIGN, validBuildLabArguments} from '../research/poe2/build-lab-service.mjs';
+import {EXPERIMENT,experimentTool as poe2ExperimentTool,validExperimentArguments} from '../research/poe2/build-experiment-contract.mjs';
+import {lookupTechniques,validTechniqueLookup} from '../research/poe2/build-techniques.mjs';
+
+const ciTools=[
+  {name:'get_ci_status',description:'Read PoB CI status. When VM CI is enrolled, includes only PoB workflow attempts and source synchronization; otherwise shows legacy fixed CI. Does not fetch sources or start a VM.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{},additionalProperties:false}},
+  {name:'get_ci_result',description:'Read an exact PoB CI job or enrolled VM workflow run UUID. Historical legacy metadata stays available. Never starts a VM or changes job history.',annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['job_id'],additionalProperties:false}},
+  {name:'submit_ci_job',description:'Legacy fixed recipe submission or confirmed-failure retry. Refused when VM CI is enrolled: published research revisions are watched automatically; manual reruns use the existing VM CI menu. Never deploys or reads owner builds.',annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:true},inputSchema:{type:'object',properties:{recipe:{type:'string',enum:CI_RECIPES},revision:{type:'string',pattern:'^[a-f0-9]{40}$'},retry_job_id:{type:'string',pattern:'^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$'}},required:['recipe','revision'],additionalProperties:false}}
+];
 
 export const tools=[
   {name:'pob_status',description:'Read-only PoB Lab readiness and known limitations (no calculation).',
@@ -31,19 +51,36 @@ export const MAX_ACTIVE_RPC=8;
 export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
-  importsEnabled=false,maxActiveRpc=MAX_ACTIVE_RPC,bodyDeadlineMs=RPC_BODY_DEADLINE_MS}) {
+  importsEnabled=false,localCi=null,localCiDiagnostics=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,
+  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Import=null,poe2BuildLab=null,poe2Experiment=null,managedStatus=null}) {
+  if(poe2Import!==null&&typeof poe2Import!=='function')throw Error('INVALID_POE2_ADAPTER');
+  if(poe2BuildLab!==null&&typeof poe2BuildLab?.call!=='function')throw Error('INVALID_POE2_BUILD_LAB');
+  // Trusted composition for an isolated candidate. Installed startup does
+  // not supply a binding or activate the candidate tool schema.
+  if(poe2Experiment!==null&&typeof poe2Experiment!=='function')throw Error('INVALID_POE2_EXPERIMENT');
+  const dualImport=importsEnabled&&poe2Import!==null;
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
      !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
     throw Error('INVALID_RPC_LIMITS');
   const importTool={name:'pob_import_build',description:'Calculate caller-supplied PoB XML or native compressed share code offline in a disposable isolated engine. No URL fetch, file save or raw payload echo. Use format code for long XML compressed locally. Repeat the same payload to compare experiments.',
     annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{
       input:{type:'string',minLength:1,maxLength:MAX_IMPORT_INPUT_BYTES},format:{enum:['xml','code']},query:querySchema,
+      ...(dualImport?{game:{enum:['poe1','poe2'],description:'Omitted selects PoE1; PoE2 read-only.'}}:{}),
       ...(experimentsEnabled?{changes:experimentTool.inputSchema.properties.changes}:{})
-    },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{})}};
-  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[])];
-  let activeRpc=0;
+    },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{}),...(dualImport?{allOf:[{if:{required:['game'],properties:{game:{const:'poe2'}}},then:{not:{anyOf:[{required:['query']},{required:['changes']}]}}}]}:{})}};
+  const candidateLookup=tool=>{
+    if(!poe2Experiment||tool.name!==LOOKUP)return tool;
+    const legacy=tool.inputSchema;
+    const inputSchema={...legacy,properties:{...legacy.properties,kind:{const:'techniques'}},
+      allOf:[{if:{required:['kind']},then:{not:{required:['relation']},
+        properties:{profileId:poe2ExperimentTool.inputSchema.properties.profileId}}}]};
+    return {...tool,description:tool.description+' Use kind=techniques to search the pinned research corpus.',inputSchema};
+  };
+  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[]),
+    ...(poe2BuildLab?buildLabTools.map(candidateLookup):[]),...(poe2Experiment?[poe2ExperimentTool]:[])];
+  const drain=createRequestDrain({admissionOpen:lifecycleAdmission??(()=>true),maxActive:maxActiveRpc});
   return async(req,res)=>{
-    let admitted=false;
+    let release=null;
     const send=(status,body,headers={})=>{
       if(res.destroyed||res.writableEnded)return;
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8',
@@ -52,7 +89,8 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
     };
     try{
       if(req.method==='GET'&&req.url==='/health')
-        return send(200,{status:'alive',engine:'not_probed',tool_mode:experimentsEnabled?'isolated_experiments':'read_only'});
+        return send(200,{status:'alive',engine:'not_probed',tool_mode:experimentsEnabled?'isolated_experiments':'read_only',
+          ...(lifecycleAdmission&&authorized(req.headers.authorization,token)?{maintenance:drain.status()}:{})});
       if(req.url!=='/mcp')return send(404,{error:'NOT_FOUND'});
       if(req.method!=='POST')return send(405,{error:'METHOD_NOT_ALLOWED'},{Allow:'POST'});
       if(!authorized(req.headers.authorization,token))return send(401,{error:'UNAUTHORIZED'});
@@ -62,8 +100,9 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         return send(403,{error:'ORIGIN_NOT_ALLOWED'});
       // Bound the number of accepted bodies and in-flight operations together.
       // A disconnected client does not release admission until its work ends.
-      if(activeRpc>=maxActiveRpc)return send(503,{error:'RPC_BUSY'},{Connection:'close'});
-      activeRpc++;admitted=true;
+      const entry=drain.enter();
+      if(entry.error)return send(503,{error:entry.error},{Connection:'close'});
+      release=entry.release;
       if(Number(req.headers['content-length'])>MAX_RPC_BYTES)
         return send(413,{error:'BODY_TOO_LARGE'},{Connection:'close'});
       let bytes=0;
@@ -110,10 +149,24 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         return err(-32602,'INVALID_TOOL_PARAMETERS_ENVELOPE');
       const {name}=msg.params, args=msg.params.arguments??{};
       if(!activeTools.some(t=>t.name===name))return err(-32602,'UNKNOWN_TOOL');
-      if(name==='pob_status'||name==='pob_list_builds'){
+      const buildLabCall=name===LOOKUP||name===DESIGN;
+      const techniqueCall=Boolean(poe2Experiment&&name===LOOKUP&&args.kind==='techniques');
+      if(techniqueCall){
+        if(!validTechniqueLookup(args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(buildLabCall){
+        if(!validBuildLabArguments(name,args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name===EXPERIMENT){
+        if(!validExperimentArguments(args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='submit_ci_job'){
+        if(!noExtra(args,['recipe','revision','retry_job_id'])||!CI_RECIPES.includes(args.recipe)||!validRevision(args.revision)||(Object.hasOwn(args,'retry_job_id')&&!validJobId(args.retry_job_id)))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='get_ci_result'){
+        if(!noExtra(args,['job_id'])||!validJobId(args.job_id))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='pob_status'||name==='pob_list_builds'||name==='get_ci_status'){
         if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_import_build'){
-        if(!noExtra(args,experimentsEnabled?['input','format','query','changes']:['input','format','query'])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
+        if(!noExtra(args,['input','format','query',...(experimentsEnabled?['changes']:[]),...(dualImport?['game']:[])])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
+          (Object.hasOwn(args,'game')&&!['poe1','poe2'].includes(args.game))||
+          (args.game==='poe2'&&(Object.hasOwn(args,'query')||Object.hasOwn(args,'changes')))||
           (args.changes!==undefined&&(!Array.isArray(args.changes)||args.query!==undefined)))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else{
         if(!noExtra(args,name==='pob_simulate'?['build_name','changes']:['build_name','query'])||typeof args.build_name!=='string'||(name==='pob_simulate'&&!Array.isArray(args.changes)))
@@ -123,24 +176,46 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       }
       try{
         let result;
-        if(name==='pob_status')result=lab.status();
+        if(techniqueCall)result=lookupTechniques(args);
+        else if(buildLabCall)result=await poe2BuildLab.call(name,args);
+        else if(name===EXPERIMENT)result=await poe2Experiment(args);
+        else if(name==='submit_ci_job')result=localCi.submit(args);
+        else if(name==='get_ci_status')result=localCi.status();
+        else if(name==='get_ci_result'){
+          const stored=localCi.result(args.job_id);
+          if(stored.backend==='vm-ci'){
+            result=await withVmCiDiagnostics(stored,{readDiagnostics:localCiDiagnostics,
+              readStatus:()=>localCi.status()});
+          }else{
+            result=await withCiDiagnostics(stored,{readDiagnostics:localCiDiagnostics,
+              isCurrent:()=>localCi.isLatestAttempt(stored.job)});
+          }
+        }
+        else if(name==='pob_status'){
+          result=lab.status();
+          if(managedStatus)result={...result,managed:managedStatus(),poe2_import:dualImport?'CANDIDATE_BOUND':'NOT_BOUND'};
+        }
         else if(name==='pob_list_builds')result={builds:await lab.list()};
         else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
-        else if(name==='pob_import_build')result=await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
+        else if(name==='pob_import_build')result=args.game==='poe2'?await poe2Import(args.input,args.format):await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
         else {validateQuery(args.query);result=await lab.inspect(args.build_name,args.query);}
         // MCP text content does not include internal paths/secrets/raw item mod
         // text from PoB; inspectPinnedXml already restricts returned fields.
         return ok({content:[{type:'text',text:JSON.stringify(result)}]});
       }catch(error){
         const raw=String(error?.message||'');
-        const safe=/^[A-Z_]+$/.test(raw)?raw:'OPERATION_FAILED';
+        const safe=name===EXPERIMENT?
+          (/^POE2_EXPERIMENT_[A-Z_]{1,50}$/.test(raw)?raw:'OPERATION_FAILED'):
+          name==='pob_import_build'&&args.game==='poe2'?
+          (['INVALID_POB2_IMPORT','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_ENGINE_BUSY','POB2_ENGINE_QUARANTINED','POB2_IMPORT_FAILED'].includes(raw)?raw:'OPERATION_FAILED'):
+          (/^[A-Z_]+$/.test(raw)?raw:'OPERATION_FAILED');
         return ok({isError:true,content:[{type:'text',text:safe}]});
       }
     }catch{
       if(res.destroyed||req.aborted)return;
       if(!res.headersSent)return send(500,{error:'SERVER_ERROR'});
       res.end();
-    }finally{if(admitted)activeRpc--;}
+    }finally{release?.();}
   };
 }
 export function configFromEnv(env=process.env){
@@ -164,13 +239,76 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const port=Number(process.env.POBLAB_PORT||8765);
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
+  let localCi=null,localCiDiagnostics=null,lifecycleAdmission=null,managedStatus=null,vmCiStartup=null;
+  if(process.env.POBLAB_ENABLE_LOCAL_CI==='true'){
+    if(!process.env.LOCALAPPDATA||!isAbsolute(process.env.LOCALAPPDATA))throw Error('CI_STATE_DIR_REQUIRED');
+    const dir=join(process.env.LOCALAPPDATA,'PoB-CI-Host');
+    const state=lstatSync(dir);
+    if(!state.isDirectory()||state.isSymbolicLink())throw Error('CI_STATE_DIR_REVIEW');
+    const path=join(dir,'ci.sqlite');
+    for(const suffix of ['','-journal','-wal','-shm']){
+      try{const f=lstatSync(path+suffix);if(!f.isFile()||f.isSymbolicLink())throw Error('CI_STATE_FILE_REVIEW');}
+      catch(e){if(e.code!=='ENOENT')throw e;}
+    }
+    lifecycleAdmission=bindLifecycleAdmission(dir,process.env.POBLAB_LIFECYCLE_EPOCH);
+    if(process.platform==='win32'&&process.env.POBLAB_LIFECYCLE_EPOCH){
+      try{managedStatus=createManagedStatus({repo:fileURLToPath(new URL('../',import.meta.url)),stateRoot:dir,epoch:process.env.POBLAB_LIFECYCLE_EPOCH});}
+      catch{/* Status metadata must not block the existing gateway. */}
+    }
+    const {createVmCiStartup}=await import('./vm-ci-startup.mjs');
+    vmCiStartup=await createVmCiStartup({stateRoot:dir,runtimeRoot:fileURLToPath(new URL('../',import.meta.url)),admissionOpen:lifecycleAdmission});
+    if(vmCiStartup.mode==='VM_CI'){
+      localCi=vmCiStartup.service;
+      try{
+        const execute=createSshExecutor();
+        if(execute.readDiagnosticsEnabled)localCiDiagnostics=execute.diagnostics;
+      }catch{/* Optional guest diagnostics must not disable receipt reads. */}
+    }else{
+      const execute=createSshExecutor();
+      if(execute.readDiagnosticsEnabled)localCiDiagnostics=execute.diagnostics;
+      const {DatabaseSync}=await import('node:sqlite');
+      localCi=createCiService({db:new DatabaseSync(path),admissionOpen:lifecycleAdmission,adapters:{
+        'linux-offline':revision=>execute(revision,'linux-offline'),
+        'linux-poe2-engine':revision=>execute(revision,'linux-poe2-engine'),
+        ...(execute.publicCampaignEnabled?{[PUBLIC_CAMPAIGN_RECIPE]:revision=>execute(revision,PUBLIC_CAMPAIGN_RECIPE)}:{}),
+        ...(execute.publicEndgameEnabled?{[PUBLIC_ENDGAME_RECIPE]:revision=>execute(revision,PUBLIC_ENDGAME_RECIPE)}:{})
+      }});
+    }
+  }else if(process.env.POBLAB_LIFECYCLE_EPOCH!==undefined){
+    throw Error('CI_LIFECYCLE_PROFILE_REQUIRED');
+  }else if(process.platform==='win32'&&process.env.LOCALAPPDATA&&isAbsolute(process.env.LOCALAPPDATA)){
+    // A new read-only profile must not reopen an already enrolled managed
+    // gateway. First-time enrollment still requires all legacy workers stopped.
+    const dir=join(process.env.LOCALAPPDATA,'PoB-CI-Host');
+    try{lstatSync(dir);lifecycleAdmission=bindLifecycleAdmission(dir);}
+    catch(e){if(e.code!=='ENOENT')throw Error('CI_LIFECYCLE_STATE_REVIEW');}
+  }
   // Bound incomplete headers and bodies at the actual loopback server too.
   // requestTimeout covers reception, not the duration of a PoB calculation.
+  const poe2Requested=process.env.POBLAB_ENABLE_POE2_IMPORTS==='true'||(
+    process.platform==='win32'&&localCi!==null&&process.env.POBLAB_LIFECYCLE_EPOCH!==undefined&&
+    process.env.POBLAB_ENABLE_POE2_IMPORTS!=='false'
+  );
+  const poe2Startup=await createPoe2ReadonlyStartup({enabled:poe2Requested,importsEnabled:config.importsEnabled});
+  if(poe2Requested)console.log('PoE2 read-only binding '+poe2Startup.state+(poe2Startup.reason?': '+poe2Startup.reason:''));
+  const buildLabRequested=process.platform==='win32'&&config.experimentsEnabled&&config.importsEnabled&&
+    localCi!==null&&process.env.POBLAB_ENABLE_POE2_BUILD_LAB!=='false';
+  const buildLabStartup=await createPoe2BuildLabStartup({enabled:buildLabRequested});
+  if(buildLabRequested&&buildLabStartup.reason!=='POB2_HOST_CONFIG_MISSING')
+    console.log('PoE2 Build Lab binding '+buildLabStartup.state+(buildLabStartup.reason?': '+buildLabStartup.reason:''));
+  const experimentRequested=buildLabStartup.state==='CANDIDATE_BOUND'&&
+    process.env.POBLAB_ENABLE_POE2_EXPERIMENT!=='false';
+  const experimentStartup=await createPoe2ExperimentStartup({enabled:experimentRequested});
+  if(experimentRequested&&experimentStartup.reason!=='POB2_HOST_CONFIG_MISSING')
+    console.log('PoE2 experiment binding '+experimentStartup.state+(experimentStartup.reason?': '+experimentStartup.reason:''));
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
-    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled
+    lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,localCiDiagnostics,lifecycleAdmission,managedStatus,
+    poe2Import:poe2Startup.poe2Import,poe2BuildLab:buildLabStartup.poe2BuildLab,poe2Experiment:experimentStartup.poe2Experiment
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
+    vmCiStartup?.start();
   });
+  server.once('close',()=>vmCiStartup?.stop());
 }

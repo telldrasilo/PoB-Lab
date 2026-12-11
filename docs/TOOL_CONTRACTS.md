@@ -1,6 +1,6 @@
 # PoE1 build tools and operation contracts (3.30)
 
-This page describes the build operations in this source tree. Check [operational state](../DEVELOPMENT_STATE.md) and the installed catalog for availability. Follow [the research issue](https://github.com/telldrasilo/PoB-Lab/issues/44) for the separate PoE2 candidate.
+This page describes the build operations in this source tree. Check [operational state](../DEVELOPMENT_STATE.md) and the installed catalog for availability. The optional [PoE2 import profile](POE2_IMPORT_INTEGRATION.md) and [local CI](CI_INFRASTRUCTURE.md) have separate contracts.
 
 Authenticated JSON-RPC POST /mcp; existing Graphite stdio tunnel bridge forwards to loopback bearer-protected endpoint.
 

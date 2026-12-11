@@ -14,7 +14,8 @@ param(
   [string]$BridgeScript = 'D:\Graphite\plot-architect\site\scripts\mcp-local-stdio.mjs',
   [int]$Port = 8765,
   [switch]$EnableExperiments,
-  [switch]$EnableImports
+  [switch]$EnableImports,
+  [switch]$EnableLocalCi
 )
 $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
@@ -53,7 +54,7 @@ try {
   $result=Invoke-RestMethod -Uri $url -Method Post -ContentType 'application/json' -Headers @{Authorization=$tokenLine} -Body $payload -TimeoutSec 10 -ErrorAction Stop
   $names=@($result.result.tools | ForEach-Object {$_.name})
   . (Join-Path $PSScriptRoot 'lib\tunnel-tool-catalog.ps1')
-  $expected=Assert-PobTunnelToolCatalog -Names $names -EnableExperiments:$EnableExperiments -EnableImports:$EnableImports
+  $expected=Assert-PobTunnelToolCatalog -Names $names -EnableExperiments:$EnableExperiments -EnableImports:$EnableImports -EnableLocalCi:$EnableLocalCi
 }catch{
   throw 'PoB loopback MCP preflight failed; confirm read-only server is running'
 }
@@ -67,7 +68,14 @@ Remove-Item Env:\TUNNEL_CLIENT_PROFILE_FILE -ErrorAction SilentlyContinue
 Remove-Item Env:\TUNNEL_CLIENT_CONFIG -ErrorAction SilentlyContinue
 Remove-Item Env:\MCP_SERVER_URL -ErrorAction SilentlyContinue
 Remove-Item Env:\MCP_COMMAND -ErrorAction SilentlyContinue
-$bridge=[IO.Path]::GetFullPath($BridgeScript).Replace('\','/')
+$launchBridge=$BridgeScript
+if(-not $PSBoundParameters.ContainsKey('BridgeScript') -and $names -ccontains 'pob_design_poe2_build'){
+  $launchBridge=Join-Path $project 'scripts\poe2-tunnel-stdio.mjs'
+  if(-not (Test-Path -LiteralPath $launchBridge -PathType Leaf)){
+    throw 'PoE2 Build Lab bridge missing'
+  }
+}
+$bridge=[IO.Path]::GetFullPath($launchBridge).Replace('\','/')
 if($bridge -match '\s' -or $bridge.Contains('"') -or $bridge.Contains("'")){
   throw 'Unsupported Graphite bridge path; must not contain whitespace or quotes'
 }
