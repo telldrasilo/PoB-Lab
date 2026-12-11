@@ -1,0 +1,4674 @@
+{
+  "date": "2026-12-11",
+  "sourceRevision": "6c6db2c2b2c22c2a8fd47f43cbc7df19c881b207",
+  "evidenceClass": "CONNECTED_MCP_STATIC_EXPERIMENT",
+  "scope": "Eight distinct support-off comparisons (two saved public sources, two stat sets, two toggles per state). Selected exact returned fields, not full responses. Source hashes and target/other-gems/passives/config readback verified. Poison Burst CombinedDPS for all four cells matched previous separate calls; both independently returned baselines per stage/stat set match in full retained projection. No variant exported/saved. Not independent review, game 1.0 or full build qualification.",
+  "records": [
+    {
+      "stage": "week-18",
+      "path": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-acolyte-birdot-week-18.pob.txt",
+      "request": {
+        "version": 1,
+        "game": "poe2",
+        "profileId": "poe2-pob2-0240-tree-05",
+        "format": "code",
+        "action": {
+          "sourceGroup": 5,
+          "skillId": "PoisonBurstArrowPlayer",
+          "weaponSet": 1,
+          "statSet": 1
+        },
+        "operations": [
+          {
+            "type": "toggleSupport",
+            "group": 5,
+            "skillId": "SupportEscalatingPoisonPlayer",
+            "enabled": false
+          }
+        ],
+        "scenarios": [
+          {}
+        ]
+      },
+      "sourceSha256": "3889ec3ea920dd5e5c821b8abd20083774374d83bfdef077d75fcc0cd49a0817",
+      "profile": {
+        "id": "poe2-pob2-0240-tree-05",
+        "game": "poe2",
+        "gamePatch": null,
+        "requestedPatch": "0.5.5f",
+        "patchCompatibility": "UNVERIFIED",
+        "engineVersion": "0.24.0",
+        "engineSha": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+        "targetVersion": "0_1",
+        "treeVersion": "0_5",
+        "gemsSha256": "9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a",
+        "treeSha256": "52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52",
+        "scope": "SOURCE_AUDIT"
+      },
+      "baseline": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 93,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 29,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportEscalatingPoisonPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 1,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "48c9cf3100c1fe6a89fdd034689601dda4e4dbb4689a8bb350fe0445a32b108d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 8,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 45
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 157,
+          "int": 66,
+          "level": 93,
+          "requiredDex": 157,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 112
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 8
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 142716.38474091,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 182440.03140788,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 63599.101934453,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 2.244,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1494,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2470,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 698,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 96,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 215.424,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 50.3,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 14,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 119260.4545079,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4294,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18420,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 63623,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "candidate": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 93,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 29,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": false,
+              "id": "SupportEscalatingPoisonPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "DISABLED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 1,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "48c9cf3100c1fe6a89fdd034689601dda4e4dbb4689a8bb350fe0445a32b108d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 8,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 45
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 157,
+          "int": 66,
+          "level": 93,
+          "requiredDex": 157,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 112
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 8
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 142716.38474091,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 190735.90909671,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 63599.101934453,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 2.244,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1494,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2470,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 698,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 96,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 215.424,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 50.3,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 14,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 119260.4545079,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4294,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18420,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 63623,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "readback": {
+        "targetEnabled": true,
+        "targetDisabled": true,
+        "otherGemsEqual": true,
+        "passivesEqual": true,
+        "configDigestEqual": true
+      },
+      "limitations": {
+        "cycleDps": "NOT_SUPPORTED",
+        "uptime": "NOT_SUPPORTED",
+        "sustain": "NOT_SUPPORTED",
+        "legality": "REQUIREMENTS_AND_PASSIVE_BUDGET_ONLY",
+        "ranking": "NOT_PERFORMED",
+        "conditions": "Leeching and Presence are PoB config inputs. Effective values are read independently. False Leeching removes the forced override and can still allow native Leeching."
+      }
+    },
+    {
+      "stage": "week-18",
+      "path": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-acolyte-birdot-week-18.pob.txt",
+      "request": {
+        "version": 1,
+        "game": "poe2",
+        "profileId": "poe2-pob2-0240-tree-05",
+        "format": "code",
+        "action": {
+          "sourceGroup": 5,
+          "skillId": "PoisonBurstArrowPlayer",
+          "weaponSet": 1,
+          "statSet": 1
+        },
+        "operations": [
+          {
+            "type": "toggleSupport",
+            "group": 5,
+            "skillId": "SupportDeadlyPoisonPlayerTwo",
+            "enabled": false
+          }
+        ],
+        "scenarios": [
+          {}
+        ]
+      },
+      "sourceSha256": "3889ec3ea920dd5e5c821b8abd20083774374d83bfdef077d75fcc0cd49a0817",
+      "profile": {
+        "id": "poe2-pob2-0240-tree-05",
+        "game": "poe2",
+        "gamePatch": null,
+        "requestedPatch": "0.5.5f",
+        "patchCompatibility": "UNVERIFIED",
+        "engineVersion": "0.24.0",
+        "engineSha": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+        "targetVersion": "0_1",
+        "treeVersion": "0_5",
+        "gemsSha256": "9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a",
+        "treeSha256": "52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52",
+        "scope": "SOURCE_AUDIT"
+      },
+      "baseline": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 93,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 29,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportEscalatingPoisonPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 1,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "48c9cf3100c1fe6a89fdd034689601dda4e4dbb4689a8bb350fe0445a32b108d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 8,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 45
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 157,
+          "int": 66,
+          "level": 93,
+          "requiredDex": 157,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 112
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 8
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 142716.38474091,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 182440.03140788,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 63599.101934453,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 2.244,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1494,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2470,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 698,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 96,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 215.424,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 50.3,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 14,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 119260.4545079,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4294,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18420,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 63623,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "candidate": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 93,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 29,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportEscalatingPoisonPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": false,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "DISABLED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 1,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "48c9cf3100c1fe6a89fdd034689601dda4e4dbb4689a8bb350fe0445a32b108d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 8,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 45
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 157,
+          "int": 66,
+          "level": 93,
+          "requiredDex": 157,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 112
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 8
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 204449.54719969,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 237860.57033596,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 91109.42388578,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 2.244,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1494,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2470,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 698,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 96,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 215.424,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 50.3,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 14,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 119260.4545079,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4294,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18420,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 63623,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "readback": {
+        "targetEnabled": true,
+        "targetDisabled": true,
+        "otherGemsEqual": true,
+        "passivesEqual": true,
+        "configDigestEqual": true
+      },
+      "limitations": {
+        "cycleDps": "NOT_SUPPORTED",
+        "uptime": "NOT_SUPPORTED",
+        "sustain": "NOT_SUPPORTED",
+        "legality": "REQUIREMENTS_AND_PASSIVE_BUDGET_ONLY",
+        "ranking": "NOT_PERFORMED",
+        "conditions": "Leeching and Presence are PoB config inputs. Effective values are read independently. False Leeching removes the forced override and can still allow native Leeching."
+      }
+    },
+    {
+      "stage": "week-18",
+      "path": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-acolyte-birdot-week-18.pob.txt",
+      "request": {
+        "version": 1,
+        "game": "poe2",
+        "profileId": "poe2-pob2-0240-tree-05",
+        "format": "code",
+        "action": {
+          "sourceGroup": 5,
+          "skillId": "PoisonBurstArrowPlayer",
+          "weaponSet": 1,
+          "statSet": 2
+        },
+        "operations": [
+          {
+            "type": "toggleSupport",
+            "group": 5,
+            "skillId": "SupportEscalatingPoisonPlayer",
+            "enabled": false
+          }
+        ],
+        "scenarios": [
+          {}
+        ]
+      },
+      "sourceSha256": "3889ec3ea920dd5e5c821b8abd20083774374d83bfdef077d75fcc0cd49a0817",
+      "profile": {
+        "id": "poe2-pob2-0240-tree-05",
+        "game": "poe2",
+        "gamePatch": null,
+        "requestedPatch": "0.5.5f",
+        "patchCompatibility": "UNVERIFIED",
+        "engineVersion": "0.24.0",
+        "engineSha": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+        "targetVersion": "0_1",
+        "treeVersion": "0_5",
+        "gemsSha256": "9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a",
+        "treeSha256": "52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52",
+        "scope": "SOURCE_AUDIT"
+      },
+      "baseline": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 93,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 29,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportEscalatingPoisonPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 2,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "48c9cf3100c1fe6a89fdd034689601dda4e4dbb4689a8bb350fe0445a32b108d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 8,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 45
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 157,
+          "int": 66,
+          "level": 93,
+          "requiredDex": 157,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 112
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 8
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 142716.38474091,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 751559.42269154,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 63599.101934453,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 2.244,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1494,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2470,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 698,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 96,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 215.424,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 50.3,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 14,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 119260.4545079,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4294,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18420,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 63623,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "candidate": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 93,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 29,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": false,
+              "id": "SupportEscalatingPoisonPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "DISABLED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 2,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "48c9cf3100c1fe6a89fdd034689601dda4e4dbb4689a8bb350fe0445a32b108d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 8,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 45
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 157,
+          "int": 66,
+          "level": 93,
+          "requiredDex": 157,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 112
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 8
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 142716.38474091,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 799015.92573394,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 63599.101934453,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 2.244,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1494,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2470,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 698,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 96,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 215.424,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 50.3,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 14,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 119260.4545079,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4294,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18420,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 63623,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "readback": {
+        "targetEnabled": true,
+        "targetDisabled": true,
+        "otherGemsEqual": true,
+        "passivesEqual": true,
+        "configDigestEqual": true
+      },
+      "limitations": {
+        "cycleDps": "NOT_SUPPORTED",
+        "uptime": "NOT_SUPPORTED",
+        "sustain": "NOT_SUPPORTED",
+        "legality": "REQUIREMENTS_AND_PASSIVE_BUDGET_ONLY",
+        "ranking": "NOT_PERFORMED",
+        "conditions": "Leeching and Presence are PoB config inputs. Effective values are read independently. False Leeching removes the forced override and can still allow native Leeching."
+      }
+    },
+    {
+      "stage": "week-18",
+      "path": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-acolyte-birdot-week-18.pob.txt",
+      "request": {
+        "version": 1,
+        "game": "poe2",
+        "profileId": "poe2-pob2-0240-tree-05",
+        "format": "code",
+        "action": {
+          "sourceGroup": 5,
+          "skillId": "PoisonBurstArrowPlayer",
+          "weaponSet": 1,
+          "statSet": 2
+        },
+        "operations": [
+          {
+            "type": "toggleSupport",
+            "group": 5,
+            "skillId": "SupportDeadlyPoisonPlayerTwo",
+            "enabled": false
+          }
+        ],
+        "scenarios": [
+          {}
+        ]
+      },
+      "sourceSha256": "3889ec3ea920dd5e5c821b8abd20083774374d83bfdef077d75fcc0cd49a0817",
+      "profile": {
+        "id": "poe2-pob2-0240-tree-05",
+        "game": "poe2",
+        "gamePatch": null,
+        "requestedPatch": "0.5.5f",
+        "patchCompatibility": "UNVERIFIED",
+        "engineVersion": "0.24.0",
+        "engineSha": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+        "targetVersion": "0_1",
+        "treeVersion": "0_5",
+        "gemsSha256": "9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a",
+        "treeSha256": "52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52",
+        "scope": "SOURCE_AUDIT"
+      },
+      "baseline": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 93,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 29,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportEscalatingPoisonPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 2,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "48c9cf3100c1fe6a89fdd034689601dda4e4dbb4689a8bb350fe0445a32b108d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 8,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 45
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 157,
+          "int": 66,
+          "level": 93,
+          "requiredDex": 157,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 112
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 8
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 142716.38474091,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 751559.42269154,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 63599.101934453,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 2.244,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1494,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2470,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 698,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 96,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 215.424,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 50.3,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 14,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 119260.4545079,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4294,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18420,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 63623,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "candidate": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 93,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 29,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportEscalatingPoisonPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": false,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "DISABLED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 2,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "48c9cf3100c1fe6a89fdd034689601dda4e4dbb4689a8bb350fe0445a32b108d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 8,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 45
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 157,
+          "int": 66,
+          "level": 93,
+          "requiredDex": 157,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 112
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 8
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 204449.54719969,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 644358.66216762,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 91109.42388578,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 2.244,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1494,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2470,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 698,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 96,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 215.424,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 50.3,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 14,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 119260.4545079,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4294,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18420,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 63623,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "readback": {
+        "targetEnabled": true,
+        "targetDisabled": true,
+        "otherGemsEqual": true,
+        "passivesEqual": true,
+        "configDigestEqual": true
+      },
+      "limitations": {
+        "cycleDps": "NOT_SUPPORTED",
+        "uptime": "NOT_SUPPORTED",
+        "sustain": "NOT_SUPPORTED",
+        "legality": "REQUIREMENTS_AND_PASSIVE_BUDGET_ONLY",
+        "ranking": "NOT_PERFORMED",
+        "conditions": "Leeching and Presence are PoB config inputs. Effective values are read independently. False Leeching removes the forced override and can still allow native Leeching."
+      }
+    },
+    {
+      "stage": "latest",
+      "path": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-acolyte-birdot-latest.pob.txt",
+      "request": {
+        "version": 1,
+        "game": "poe2",
+        "profileId": "poe2-pob2-0240-tree-05",
+        "format": "code",
+        "action": {
+          "sourceGroup": 5,
+          "skillId": "PoisonBurstArrowPlayer",
+          "weaponSet": 1,
+          "statSet": 1
+        },
+        "operations": [
+          {
+            "type": "toggleSupport",
+            "group": 5,
+            "skillId": "SupportTacatisIrePlayer",
+            "enabled": false
+          }
+        ],
+        "scenarios": [
+          {}
+        ]
+      },
+      "sourceSha256": "6e4916de90ceeadad1048a318d57be5b69bf2dd1dc6bf896e323712ba1b8d76b",
+      "profile": {
+        "id": "poe2-pob2-0240-tree-05",
+        "game": "poe2",
+        "gamePatch": null,
+        "requestedPatch": "0.5.5f",
+        "patchCompatibility": "UNVERIFIED",
+        "engineVersion": "0.24.0",
+        "engineSha": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+        "targetVersion": "0_1",
+        "treeVersion": "0_5",
+        "gemsSha256": "9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a",
+        "treeSha256": "52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52",
+        "scope": "SOURCE_AUDIT"
+      },
+      "baseline": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 96,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 27,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportTacatisIrePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 1,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "886ded55a467989d8e340e2868a71603d5eb8545316a4dbf7f8a6de1d438301d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 0,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 69
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 166,
+          "int": 67,
+          "level": 96,
+          "requiredDex": 163,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 88
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 0
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 182047.69856396,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 261383.6961178,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 92353.743183825,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 1.9712,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1482,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2466,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 713,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 84,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 165.5808,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 47.1,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 15,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 108546.44867861,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4222,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 53262,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "candidate": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 96,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 27,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": false,
+              "id": "SupportTacatisIrePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "DISABLED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 1,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "886ded55a467989d8e340e2868a71603d5eb8545316a4dbf7f8a6de1d438301d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 0,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 69
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 166,
+          "int": 67,
+          "level": 96,
+          "requiredDex": 163,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 88
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 0
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 182047.69856396,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 261383.6961178,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 92353.743183825,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 1.9712,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1482,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2466,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 713,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 84,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 165.5808,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 47.1,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 15,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 108546.44867861,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4222,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 53262,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "readback": {
+        "targetEnabled": true,
+        "targetDisabled": true,
+        "otherGemsEqual": true,
+        "passivesEqual": true,
+        "configDigestEqual": true
+      },
+      "limitations": {
+        "cycleDps": "NOT_SUPPORTED",
+        "uptime": "NOT_SUPPORTED",
+        "sustain": "NOT_SUPPORTED",
+        "legality": "REQUIREMENTS_AND_PASSIVE_BUDGET_ONLY",
+        "ranking": "NOT_PERFORMED",
+        "conditions": "Leeching and Presence are PoB config inputs. Effective values are read independently. False Leeching removes the forced override and can still allow native Leeching."
+      }
+    },
+    {
+      "stage": "latest",
+      "path": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-acolyte-birdot-latest.pob.txt",
+      "request": {
+        "version": 1,
+        "game": "poe2",
+        "profileId": "poe2-pob2-0240-tree-05",
+        "format": "code",
+        "action": {
+          "sourceGroup": 5,
+          "skillId": "PoisonBurstArrowPlayer",
+          "weaponSet": 1,
+          "statSet": 1
+        },
+        "operations": [
+          {
+            "type": "toggleSupport",
+            "group": 5,
+            "skillId": "SupportDeadlyPoisonPlayerTwo",
+            "enabled": false
+          }
+        ],
+        "scenarios": [
+          {}
+        ]
+      },
+      "sourceSha256": "6e4916de90ceeadad1048a318d57be5b69bf2dd1dc6bf896e323712ba1b8d76b",
+      "profile": {
+        "id": "poe2-pob2-0240-tree-05",
+        "game": "poe2",
+        "gamePatch": null,
+        "requestedPatch": "0.5.5f",
+        "patchCompatibility": "UNVERIFIED",
+        "engineVersion": "0.24.0",
+        "engineSha": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+        "targetVersion": "0_1",
+        "treeVersion": "0_5",
+        "gemsSha256": "9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a",
+        "treeSha256": "52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52",
+        "scope": "SOURCE_AUDIT"
+      },
+      "baseline": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 96,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 27,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportTacatisIrePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 1,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "886ded55a467989d8e340e2868a71603d5eb8545316a4dbf7f8a6de1d438301d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 0,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 69
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 166,
+          "int": 67,
+          "level": 96,
+          "requiredDex": 163,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 88
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 0
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 182047.69856396,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 261383.6961178,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 92353.743183825,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 1.9712,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1482,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2466,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 713,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 84,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 165.5808,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 47.1,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 15,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 108546.44867861,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4222,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 53262,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "candidate": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 96,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 27,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportTacatisIrePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": false,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "DISABLED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 1,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "886ded55a467989d8e340e2868a71603d5eb8545316a4dbf7f8a6de1d438301d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 0,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 69
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 166,
+          "int": 67,
+          "level": 96,
+          "requiredDex": 163,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 88
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 0
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 260642.99656179,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 325175.63896679,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 132225.54614539,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 1.9712,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1482,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2466,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 713,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 84,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 165.5808,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 47.1,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 15,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 108546.44867861,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4222,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 53262,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "readback": {
+        "targetEnabled": true,
+        "targetDisabled": true,
+        "otherGemsEqual": true,
+        "passivesEqual": true,
+        "configDigestEqual": true
+      },
+      "limitations": {
+        "cycleDps": "NOT_SUPPORTED",
+        "uptime": "NOT_SUPPORTED",
+        "sustain": "NOT_SUPPORTED",
+        "legality": "REQUIREMENTS_AND_PASSIVE_BUDGET_ONLY",
+        "ranking": "NOT_PERFORMED",
+        "conditions": "Leeching and Presence are PoB config inputs. Effective values are read independently. False Leeching removes the forced override and can still allow native Leeching."
+      }
+    },
+    {
+      "stage": "latest",
+      "path": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-acolyte-birdot-latest.pob.txt",
+      "request": {
+        "version": 1,
+        "game": "poe2",
+        "profileId": "poe2-pob2-0240-tree-05",
+        "format": "code",
+        "action": {
+          "sourceGroup": 5,
+          "skillId": "PoisonBurstArrowPlayer",
+          "weaponSet": 1,
+          "statSet": 2
+        },
+        "operations": [
+          {
+            "type": "toggleSupport",
+            "group": 5,
+            "skillId": "SupportTacatisIrePlayer",
+            "enabled": false
+          }
+        ],
+        "scenarios": [
+          {}
+        ]
+      },
+      "sourceSha256": "6e4916de90ceeadad1048a318d57be5b69bf2dd1dc6bf896e323712ba1b8d76b",
+      "profile": {
+        "id": "poe2-pob2-0240-tree-05",
+        "game": "poe2",
+        "gamePatch": null,
+        "requestedPatch": "0.5.5f",
+        "patchCompatibility": "UNVERIFIED",
+        "engineVersion": "0.24.0",
+        "engineSha": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+        "targetVersion": "0_1",
+        "treeVersion": "0_5",
+        "gemsSha256": "9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a",
+        "treeSha256": "52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52",
+        "scope": "SOURCE_AUDIT"
+      },
+      "baseline": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 96,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 27,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportTacatisIrePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 2,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "886ded55a467989d8e340e2868a71603d5eb8545316a4dbf7f8a6de1d438301d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 0,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 69
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 166,
+          "int": 67,
+          "level": 96,
+          "requiredDex": 163,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 88
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 0
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 182047.69856396,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 1527173.3000564,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 92353.743183825,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 1.9712,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1482,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2466,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 713,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 84,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 165.5808,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 47.1,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 15,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 108546.44867861,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4222,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 53262,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "candidate": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 96,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 27,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": false,
+              "id": "SupportTacatisIrePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "DISABLED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 2,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "886ded55a467989d8e340e2868a71603d5eb8545316a4dbf7f8a6de1d438301d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 0,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 69
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 166,
+          "int": 67,
+          "level": 96,
+          "requiredDex": 163,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 88
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 0
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 182047.69856396,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 1314029.1136521,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 92353.743183825,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 1.9712,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1482,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2466,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 713,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 84,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 165.5808,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 47.1,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 15,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 108546.44867861,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4222,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 53262,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "readback": {
+        "targetEnabled": true,
+        "targetDisabled": true,
+        "otherGemsEqual": true,
+        "passivesEqual": true,
+        "configDigestEqual": true
+      },
+      "limitations": {
+        "cycleDps": "NOT_SUPPORTED",
+        "uptime": "NOT_SUPPORTED",
+        "sustain": "NOT_SUPPORTED",
+        "legality": "REQUIREMENTS_AND_PASSIVE_BUDGET_ONLY",
+        "ranking": "NOT_PERFORMED",
+        "conditions": "Leeching and Presence are PoB config inputs. Effective values are read independently. False Leeching removes the forced override and can still allow native Leeching."
+      }
+    },
+    {
+      "stage": "latest",
+      "path": "research/build-encyclopedia/collections/2026-12-11-league-closeout/captures/root/runes-acolyte-birdot-latest.pob.txt",
+      "request": {
+        "version": 1,
+        "game": "poe2",
+        "profileId": "poe2-pob2-0240-tree-05",
+        "format": "code",
+        "action": {
+          "sourceGroup": 5,
+          "skillId": "PoisonBurstArrowPlayer",
+          "weaponSet": 1,
+          "statSet": 2
+        },
+        "operations": [
+          {
+            "type": "toggleSupport",
+            "group": 5,
+            "skillId": "SupportDeadlyPoisonPlayerTwo",
+            "enabled": false
+          }
+        ],
+        "scenarios": [
+          {}
+        ]
+      },
+      "sourceSha256": "6e4916de90ceeadad1048a318d57be5b69bf2dd1dc6bf896e323712ba1b8d76b",
+      "profile": {
+        "id": "poe2-pob2-0240-tree-05",
+        "game": "poe2",
+        "gamePatch": null,
+        "requestedPatch": "0.5.5f",
+        "patchCompatibility": "UNVERIFIED",
+        "engineVersion": "0.24.0",
+        "engineSha": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+        "targetVersion": "0_1",
+        "treeVersion": "0_5",
+        "gemsSha256": "9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a",
+        "treeSha256": "52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52",
+        "scope": "SOURCE_AUDIT"
+      },
+      "baseline": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 96,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 27,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportTacatisIrePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 2,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "886ded55a467989d8e340e2868a71603d5eb8545316a4dbf7f8a6de1d438301d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 0,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 69
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 166,
+          "int": 67,
+          "level": 96,
+          "requiredDex": 163,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 88
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 0
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 182047.69856396,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 1527173.3000564,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 92353.743183825,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 1.9712,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1482,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2466,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 713,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 84,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 165.5808,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 47.1,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 15,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 108546.44867861,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4222,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 53262,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "candidate": {
+        "identity": {
+          "activeSpec": 1,
+          "autoLevel": false,
+          "className": "Monk",
+          "game": "poe2",
+          "level": 96,
+          "targetVersion": "0_1",
+          "treeVersion": "0_5"
+        },
+        "selection": {
+          "effectiveLevel": 27,
+          "gems": [
+            {
+              "corruptLevel": 1,
+              "corrupted": true,
+              "enabled": true,
+              "id": "PoisonBurstArrowPlayer",
+              "level": 20,
+              "quality": 20,
+              "requiredLevel": 90
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportTacatisIrePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": false,
+              "id": "SupportDeadlyPoisonPlayerTwo",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "DISABLED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportForkPlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBurstingPlaguePlayer",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            },
+            {
+              "corruptLevel": 0,
+              "corrupted": false,
+              "enabled": true,
+              "id": "SupportBleedPlayerThree",
+              "level": 1,
+              "quality": 0,
+              "requiredLevel": 0,
+              "supportStatus": "APPLIED"
+            }
+          ],
+          "groupCount": 14,
+          "nativeGroup": 5,
+          "rawGroupCount": 15,
+          "set1": true,
+          "set2": true,
+          "skillId": "PoisonBurstArrowPlayer",
+          "source": "GEM",
+          "sourceGroup": 5,
+          "statSet": 2,
+          "weaponSet": 1
+        },
+        "context": {
+          "boss": "Pinnacle",
+          "buffs": true,
+          "combat": true,
+          "computedLeeching": false,
+          "configDigest": "886ded55a467989d8e340e2868a71603d5eb8545316a4dbf7f8a6de1d438301d",
+          "configSet": 1,
+          "effective": true,
+          "enemyLevel": 82,
+          "enemyPenetration": {},
+          "enemyResistance": {},
+          "itemSet": 1,
+          "presenceCount": 0,
+          "resistanceModifiers": {},
+          "skillSet": 1
+        },
+        "requirements": {
+          "deficits": {
+            "level": {
+              "status": "MET",
+              "amount": 0
+            },
+            "dex": {
+              "status": "MET",
+              "amount": 0
+            },
+            "str": {
+              "status": "DEFICIT",
+              "amount": 69
+            },
+            "int": {
+              "status": "MET",
+              "amount": 0
+            }
+          },
+          "dex": 166,
+          "int": 67,
+          "level": 96,
+          "requiredDex": 163,
+          "requiredInt": 65,
+          "requiredLevel": 90,
+          "requiredStr": 157,
+          "str": 88
+        },
+        "conditions": {
+          "leeching": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": false
+            }
+          },
+          "minionsInPresence": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET",
+            "effective": {
+              "status": "OBSERVED",
+              "value": 0
+            }
+          },
+          "enemyPenetration": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "resistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          },
+          "maximumResistancePenalty": {
+            "status": "MISSING",
+            "value": null,
+            "source": "UNSET"
+          }
+        },
+        "metrics": {
+          "TotalDPS": {
+            "status": "OBSERVED",
+            "value": 260642.99656179,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "CombinedDPS": {
+            "status": "OBSERVED",
+            "value": 1229297.2145337,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "AverageDamage": {
+            "status": "OBSERVED",
+            "value": 132225.54614539,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Speed": {
+            "status": "OBSERVED",
+            "value": 1.9712,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "HitChance": {
+            "status": "OBSERVED",
+            "value": 100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Life": {
+            "status": "OBSERVED",
+            "value": 1482,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "EnergyShield": {
+            "status": "OBSERVED",
+            "value": 2466,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Mana": {
+            "status": "OBSERVED",
+            "value": 713,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaCost": {
+            "status": "OBSERVED",
+            "value": 84,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaPerSecondCost": {
+            "status": "OBSERVED",
+            "value": 165.5808,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaRegen": {
+            "status": "OBSERVED",
+            "value": 47.1,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaOnKill": {
+            "status": "OBSERVED",
+            "value": 15,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ManaLeechRate": {
+            "status": "OBSERVED",
+            "value": 0,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "SpiritUnreserved": {
+            "status": "OBSERVED",
+            "value": -100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "TotalEHP": {
+            "status": "OBSERVED",
+            "value": 108546.44867861,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "PhysicalMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 4222,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "ChaosMaximumHitTaken": {
+            "status": "OBSERVED",
+            "value": 18100,
+            "source": "PoB 0.24.0 MAIN"
+          },
+          "Evasion": {
+            "status": "OBSERVED",
+            "value": 53262,
+            "source": "PoB 0.24.0 MAIN"
+          }
+        }
+      },
+      "readback": {
+        "targetEnabled": true,
+        "targetDisabled": true,
+        "otherGemsEqual": true,
+        "passivesEqual": true,
+        "configDigestEqual": true
+      },
+      "limitations": {
+        "cycleDps": "NOT_SUPPORTED",
+        "uptime": "NOT_SUPPORTED",
+        "sustain": "NOT_SUPPORTED",
+        "legality": "REQUIREMENTS_AND_PASSIVE_BUDGET_ONLY",
+        "ranking": "NOT_PERFORMED",
+        "conditions": "Leeching and Presence are PoB config inputs. Effective values are read independently. False Leeching removes the forced override and can still allow native Leeching."
+      }
+    }
+  ],
+  "summary": [
+    {
+      "stage": "week-18",
+      "part": 1,
+      "support": "SupportEscalatingPoisonPlayer",
+      "on": 182440.03140788,
+      "off": 190735.90909671,
+      "hitOn": 142716.38474091,
+      "hitOff": 142716.38474091,
+      "mana": 215.424,
+      "regen": 50.3,
+      "ehp": 119260.4545079,
+      "phys": 4294,
+      "speed": 2.244
+    },
+    {
+      "stage": "week-18",
+      "part": 1,
+      "support": "SupportDeadlyPoisonPlayerTwo",
+      "on": 182440.03140788,
+      "off": 237860.57033596,
+      "hitOn": 142716.38474091,
+      "hitOff": 204449.54719969,
+      "mana": 215.424,
+      "regen": 50.3,
+      "ehp": 119260.4545079,
+      "phys": 4294,
+      "speed": 2.244
+    },
+    {
+      "stage": "week-18",
+      "part": 2,
+      "support": "SupportEscalatingPoisonPlayer",
+      "on": 751559.42269154,
+      "off": 799015.92573394,
+      "hitOn": 142716.38474091,
+      "hitOff": 142716.38474091,
+      "mana": 215.424,
+      "regen": 50.3,
+      "ehp": 119260.4545079,
+      "phys": 4294,
+      "speed": 2.244
+    },
+    {
+      "stage": "week-18",
+      "part": 2,
+      "support": "SupportDeadlyPoisonPlayerTwo",
+      "on": 751559.42269154,
+      "off": 644358.66216762,
+      "hitOn": 142716.38474091,
+      "hitOff": 204449.54719969,
+      "mana": 215.424,
+      "regen": 50.3,
+      "ehp": 119260.4545079,
+      "phys": 4294,
+      "speed": 2.244
+    },
+    {
+      "stage": "latest",
+      "part": 1,
+      "support": "SupportTacatisIrePlayer",
+      "on": 261383.6961178,
+      "off": 261383.6961178,
+      "hitOn": 182047.69856396,
+      "hitOff": 182047.69856396,
+      "mana": 165.5808,
+      "regen": 47.1,
+      "ehp": 108546.44867861,
+      "phys": 4222,
+      "speed": 1.9712
+    },
+    {
+      "stage": "latest",
+      "part": 1,
+      "support": "SupportDeadlyPoisonPlayerTwo",
+      "on": 261383.6961178,
+      "off": 325175.63896679,
+      "hitOn": 182047.69856396,
+      "hitOff": 260642.99656179,
+      "mana": 165.5808,
+      "regen": 47.1,
+      "ehp": 108546.44867861,
+      "phys": 4222,
+      "speed": 1.9712
+    },
+    {
+      "stage": "latest",
+      "part": 2,
+      "support": "SupportTacatisIrePlayer",
+      "on": 1527173.3000564,
+      "off": 1314029.1136521,
+      "hitOn": 182047.69856396,
+      "hitOff": 182047.69856396,
+      "mana": 165.5808,
+      "regen": 47.1,
+      "ehp": 108546.44867861,
+      "phys": 4222,
+      "speed": 1.9712
+    },
+    {
+      "stage": "latest",
+      "part": 2,
+      "support": "SupportDeadlyPoisonPlayerTwo",
+      "on": 1527173.3000564,
+      "off": 1229297.2145337,
+      "hitOn": 182047.69856396,
+      "hitOff": 260642.99656179,
+      "mana": 165.5808,
+      "regen": 47.1,
+      "ehp": 108546.44867861,
+      "phys": 4222,
+      "speed": 1.9712
+    }
+  ]
+}
