@@ -132,13 +132,13 @@ export function compareMigrationGemLevel(request,runFresh) {
 export function compareMigrationSupport({input,format,skillId,supportId,enabled},runFresh) {
  return compareMigrationEdit({input,format,skillId},runFresh,{skillId:supportId,enabled});
 }
-async function compareMigrationEdit({input,format,skillId,level},runFresh,support) {
+async function compareMigrationEdit({input,format,skillId,level},runFresh,support,campaign) {
  check(typeof runFresh==='function'&&typeof skillId==='string'&&/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(skillId)&&
   (support?support.skillId==='SupportRapidCastingPlayer'&&typeof support.enabled==='boolean':uint(level,20)),'ARGUMENT');
  const original=source(input,format,skillId);
  async function trial(s,edit=false) {
   const mutation=support?{support:{skillId:support.skillId,enabled:edit?support.enabled:undefined}}:{level:edit?level:undefined};
-  const bytes=Buffer.from(JSON.stringify({xml:s.xml,skillId,...mutation}));
+  const bytes=Buffer.from(JSON.stringify({xml:s.xml,skillId,...mutation,campaign}));
   check(bytes.length<=2*1024*1024,'SOURCE_SIZE');
   return parseTrial(await runFresh(bytes),s,skillId,edit,edit,support?.skillId);
  }
@@ -266,11 +266,13 @@ export async function designMigrationRanger(runFresh) {
  const prepared=source(input,'code',skillId);
  check(prepared.structure.expected.className==='Ranger'&&prepared.structure.expected.level===12&&
   prepared.mainLevel===1&&prepared.equipment.some(s=>s.slot==='Weapon 1'&&s.itemId===weaponId),'DESIGN_IDENTITY');
- const result=await compareMigrationGemLevel({input,format:'code',skillId,level:2},runFresh);
+ const result=await compareMigrationEdit({input,format:'code',skillId,level:2},runFresh,undefined,'act1-unclaimed');
  check(result.status==='REIMPORT_VERIFIED'&&result.delta.TotalDPS>0&&
   Number(result.baseline.stats.ManaCost)>0&&Number(result.candidate.stats.ManaCost)>0&&
   result.baseline.context.enemyLevel===12&&result.baseline.context.boss==='None'&&
-  result.baseline.context.selectedSet===1,'DESIGN_READBACK');
- return {briefId,equipment:[{slot:'Weapon 1',base:'Crude Bow',rarity:'NORMAL',itemId:weaponId}],
+  result.baseline.context.selectedSet===1&&[result.baseline,result.candidate].every(({stats})=>
+   stats.Spirit==='1'&&['FireResist','ColdResist','LightningResist'].every(key=>stats[key]==='0')),'DESIGN_READBACK');
+ return {briefId,campaign:{act:1,resistancePenalty:0,configuredQuestRewardsClaimed:0,passivePointsSpent:0},
+  equipment:[{slot:'Weapon 1',base:'Crude Bow',rarity:'NORMAL',itemId:weaponId}],
   ...result};
 }

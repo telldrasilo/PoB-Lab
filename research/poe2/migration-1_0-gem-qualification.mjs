@@ -67,7 +67,7 @@ export async function qualifyMigrationGem(capture,reimport,files,runFresh) {
   baseline:report.baseline,candidate:report.candidate,delta:report.delta,negative:'MIGRATION_GEM_LEVEL',
   imported:{className:imported.context.className,sourceSha256:imported.sourceSha256,
    exportSha256:imported.exportSha256,context:imported.context,stats:imported.stats},
-  ranger:{briefId:ranger.briefId,source:ranger.sourceSha256,artifact:ranger.artifact.sha256,
+  ranger:{briefId:ranger.briefId,campaign:ranger.campaign,source:ranger.sourceSha256,artifact:ranger.artifact.sha256,
    baseline:ranger.baseline,candidate:ranger.candidate,delta:ranger.delta,equipment:ranger.equipment},
   dot,support,summoner,gui:'NOT_RUN',live:'NOT_RUN'};
 }

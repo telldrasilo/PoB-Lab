@@ -149,6 +149,30 @@ local function supportReadback(b,active,mainGem,group,declared)
   return {skillId=selected.skillId,enabled=selected.enabled,applied=applied}
 end
 
+-- Fixed optional-quest-free Act 1 benchmark. Check every registered choice
+-- against the native configuration on creation and on every fresh load.
+local function verifyActOne(env)
+  local config, output = env.configInput, env.player.output
+  insist(config.resistancePenalty == 0 and env.enemyLevel == 12, "DESIGN_READBACK")
+  local checked = 0
+  for _, quest in ipairs(build.data.questRewards) do
+    if quest.useConfig then
+      local key = "quest" .. quest.Description .. quest.Area .. quest.Info
+      if quest.Stat then
+        insist(config[key] == false, "DESIGN_READBACK")
+      else
+        insist(quest.Options and config[key] == "None", "DESIGN_READBACK")
+      end
+      checked = checked + 1
+    end
+  end
+  -- CalcDefence clamps displayed Life/Mana/Spirit to at least one. Verify
+  -- the underlying Spirit pool as well as that exact native projection.
+  insist(checked == 17 and env.player.modDB:Sum("BASE", nil, "Spirit") == 0
+    and output.Spirit == 1 and output.FireResist == 0
+    and output.ColdResist == 0 and output.LightningResist == 0, "DESIGN_READBACK")
+end
+
 local function observe(request, json, sha)
   local xml, id = request.xml, request.skillId
   insist(type(xml) == "string" and #xml <= 768 * 1024 and type(id) == "string"
@@ -181,6 +205,10 @@ local function observe(request, json, sha)
   local saved = insist(build:SaveDB("PoB Lab 1.0 gem comparison"), "SAVE")
   insist(structuralXml(parse(saved)) == structuralXml(root), "LOSSY_IMPORT")
   local native = build.calcsTab.mainEnv
+  if request.campaign ~= nil then
+    insist(request.campaign == "act1-unclaimed" and id == "LightningArrowPlayer", "DESIGN_READBACK")
+    verifyActOne(native)
+  end
   local out, active = native.player.output, native.player.mainSkill
   local gem = active and active.activeEffect.srcInstance
   local group = build.skillsTab.socketGroupList[build.mainSocketGroup]
@@ -285,6 +313,8 @@ local function designRanger(request, json, sha)
     end
   end
   build.mainSocketGroup = insist(target, "DESIGN_GEM")
+  build.importTab:ImportQuestRewardConfig({})
+  build.configTab.input.resistancePenalty = 0
   build.configTab.input.enemyLevel = 12
   build.configTab.input.enemyIsBoss = "None"
   build.configTab.input.conditionEnemyShocked = false
@@ -292,6 +322,7 @@ local function designRanger(request, json, sha)
   build.modFlag, build.buildFlag = true, true
   runCallback("OnFrame")
   local env = build.calcsTab.mainEnv
+  verifyActOne(env)
   local equipped = env.player.itemList[slot]
   insist(not launch.promptMsg and build.spec.curClassName == "Ranger" and build.characterLevel == 12
     and env.weaponSet == 1 and tab.activeItemSet.weaponSet == 1 and equipped == bow and bow.id
