@@ -5,8 +5,10 @@
 set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 umask 022
-[[ $# == 5 && $EUID == 0 && ${SUDO_USER:-} == pobadmin ]] || exit 64
+[[ ( $# == 5 || ( $# == 6 && $6 == --restore-entry ) ) && $EUID == 0 && ${SUDO_USER:-} == pobadmin ]] || exit 64
 archive=$1 revision=$2 archive_sha=$3 runtime_digest=$4 old_entry_sha=$5
+operation=install
+if [[ $# == 6 ]]; then operation=restore; fi
 [[ $revision =~ ^[a-f0-9]{40}$ && $archive_sha =~ ^[a-f0-9]{64}$ &&
    $runtime_digest =~ ^[a-f0-9]{64}$ && $old_entry_sha =~ ^[a-f0-9]{64}$ ]] || exit 65
 root=/opt/pob-lab-poe2
@@ -49,10 +51,19 @@ archive_dir=$(dirname -- "$archive")
    $(stat -c '%u:%h' -- "$archive") == "$(id -u pobadmin):1" &&
    $(stat -c %s -- "$archive") -le $((65 * 1024**2)) ]] || fail ARCHIVE_PATH
 
+lock=$etc/.experiment-install.lock
+if [[ -e $lock || -L $lock ]]; then matching_file "$lock" || fail LOCK_UNVERIFIED; fi
+exec 9>>"$lock"
+flock -n 9 || fail INSTALL_BUSY
 scratch=$(mktemp -d "$root/.experiment-install.XXXXXXXX")
 chmod 755 -- "$scratch"
-exec 9>"$etc/.experiment-install.lock"
-flock -n 9 || fail INSTALL_BUSY
+cleanup() {
+  if [[ $scratch == "$root"/.experiment-install.* && -d $scratch && ! -L $scratch &&
+        $(realpath -e -- "$scratch") == "$scratch" && $(stat -c %u -- "$scratch") == 0 ]]; then
+    rm -rf --one-file-system -- "$scratch"
+  fi
+}
+trap cleanup EXIT
 # Copy only the ordinary archive to trusted storage, then match the
 # externally qualified checksum before parsing or running any code.
 install -m 0600 -- "$archive" "$scratch/project.tar"
@@ -77,7 +88,46 @@ with tarfile.open(sys.argv[1], 'r:') as archive:
 PY
 mkdir -m 0755 "$scratch/project"
 tar --no-same-owner --same-permissions -xf "$scratch/project.tar" -C "$scratch/project"
-readarray -t checked < <(/usr/bin/node --input-type=module - "$scratch/project" "$artifact" "$old_manifest" <<'JS'
+# Compute the project identity with a root-owned, independent verifier.
+# The Node runtime check below executes staged source only as pobbuildlab.
+project_digest() {
+  python3 -I -B - "$1" <<'PY'
+import hashlib, json, os, stat, sys
+root=os.path.realpath(sys.argv[1])
+if root != sys.argv[1]:
+    raise SystemExit(65)
+entries=[]
+total=0
+def walk(path):
+    global total
+    for name in sorted(os.listdir(path)):
+        item=os.path.join(path,name)
+        path_key=os.path.relpath(item,root)
+        info=os.stat(item,follow_symlinks=False)
+        if (len(entries)>=4096 or len(path_key.encode())>512 or info.st_uid!=0 or
+                info.st_mode & 0o022):
+            raise SystemExit(65)
+        if stat.S_ISDIR(info.st_mode):
+            entries.append(dict(path=path_key,kind='dir'))
+            walk(item)
+        elif stat.S_ISREG(info.st_mode) and info.st_nlink==1 and total+info.st_size<=64*1024**2:
+            with open(item,'rb') as contents:
+                data=contents.read(info.st_size+1)
+            if len(data)!=info.st_size:
+                raise SystemExit(65)
+            total+=len(data)
+            entries.append(dict(path=path_key,kind='file',size=len(data),
+                                sha256=hashlib.sha256(data).hexdigest(),executable=info.st_mode & 0o111))
+        else:
+            raise SystemExit(65)
+walk(root)
+print(hashlib.sha256(json.dumps(entries,separators=(',',':'),ensure_ascii=False).encode()).hexdigest())
+PY
+}
+code_digest=$(project_digest "$scratch/project")
+[[ $code_digest =~ ^[a-f0-9]{64}$ ]] || fail PROJECT_INVENTORY
+verified_runtime=$(/usr/sbin/runuser -u "$account" -- /usr/bin/env -i PATH=/usr/bin:/bin \
+  /usr/bin/timeout --kill-after=5 30 /usr/bin/node --input-type=module - "$scratch/project" "$artifact" "$old_manifest" <<'JS'
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const [project, runtime, oldManifest] = process.argv.slice(2);
@@ -87,31 +137,40 @@ const {readTrustedGuestManifest} = await load('ssh-readonly-entry');
 const saved = await readTrustedGuestManifest(oldManifest);
 const actual = await inspectPreparedArtifact(runtime);
 if(saved.runtimeDigest !== actual.digest) process.exit(65);
-console.log((await inspectPreparedArtifact(project,{profile:'project'})).digest);
 console.log(actual.digest);
 JS
 )
-[[ ${#checked[@]} == 2 && ${checked[0]} =~ ^[a-f0-9]{64}$ && ${checked[1]} == "$runtime_digest" ]] || fail INVENTORY
-code_digest=${checked[0]}
+[[ $verified_runtime == "$runtime_digest" ]] || fail RUNTIME_INVENTORY
 new_entry=$scratch/project/research/poe2/ssh-build-lab-entry.sh
 matching_file "$new_entry" && [[ -x $new_entry ]] || fail ENTRY
 bash -n "$new_entry"
 new_entry_sha=$(sha "$new_entry")
 observed_entry=$(sha "$entry")
 [[ $observed_entry == "$old_entry_sha" || $observed_entry == "$new_entry_sha" ]] || fail PREVIOUS_BINDING
+backup=$(dirname -- "$entry")/ssh-build-lab-entry.before-experiment
+if [[ $observed_entry == "$new_entry_sha" ]]; then
+  matching_file "$backup" && [[ $(sha "$backup") == "$old_entry_sha" ]] || fail BACKUP
+fi
+if [[ $operation == restore ]]; then
+  if [[ $observed_entry == "$new_entry_sha" ]]; then
+    [[ ! -e $state/experiment/state/active && ! -L $state/experiment/state/active ]] || fail ACTIVE_SCOPE
+    legacy=$(/usr/sbin/runuser -u "$account" -- /usr/bin/env -i SSH_ORIGINAL_COMMAND=probe-build-lab-v1 "$backup")
+    [[ $legacy == POB2_BUILD_LAB_CONFIG_V1\ * && $(sha "$entry") == "$new_entry_sha" ]] || fail PROBE
+    replacement=$(mktemp "$(dirname -- "$entry")/.experiment-entry.XXXXXXXX")
+    install -m 0755 -- "$backup" "$replacement"
+    mv -T -- "$replacement" "$entry"
+  fi
+  [[ $(sha "$entry") == "$old_entry_sha" && $(sha "$old_manifest") == "$legacy_digest" ]] || fail READBACK
+  printf '%s\n' 'POE2_EXPERIMENT_GUEST_ENTRY_RESTORED'
+  exit 0
+fi
 for dest in "$release" "$controller"; do
   if [[ ! -e $dest && ! -L $dest ]]; then
     cp -a -- "$scratch/project" "$scratch/copy"
     mv -T -- "$scratch/copy" "$dest"
   fi
   root_dir "$dest" || fail PROTECTED_PATH
-  /usr/bin/node --input-type=module - "$scratch/project" "$dest" "$code_digest" <<'JS'
-import {join} from 'node:path';
-import {pathToFileURL} from 'node:url';
-const [trusted, selected, expected] = process.argv.slice(2);
-const {inspectPreparedArtifact}=await import(pathToFileURL(join(trusted,'research/poe2/readonly-snapshot-supervisor.mjs')));
-if((await inspectPreparedArtifact(selected,{profile:'project'})).digest!==expected)process.exit(65);
-JS
+  [[ $(project_digest "$dest") == "$code_digest" ]] || fail PROJECT_INVENTORY
 done
 if [[ ! -e $state/experiment && ! -L $state/experiment ]]; then
   install -d -m 0755 -- "$state/experiment"
@@ -140,7 +199,6 @@ experiment=$(/usr/sbin/runuser -u "$account" -- /usr/bin/env -i SSH_ORIGINAL_COM
    $experiment == "POB2_EXPERIMENT_CONFIG_V1 $revision $code_digest $runtime_digest" &&
    $(sha "$entry") == "$observed_entry" && $(sha "$old_manifest") == "$legacy_digest" ]] || fail PROBE
 if [[ $observed_entry != "$new_entry_sha" ]]; then
-  backup=$(dirname -- "$entry")/ssh-build-lab-entry.before-experiment
   if [[ ! -e $backup && ! -L $backup ]]; then cp -a -- "$entry" "$backup"; fi
   matching_file "$backup" && [[ $(sha "$backup") == "$old_entry_sha" ]] || fail BACKUP
   replacement=$(mktemp "$(dirname -- "$entry")/.experiment-entry.XXXXXXXX")
@@ -148,8 +206,5 @@ if [[ $observed_entry != "$new_entry_sha" ]]; then
   mv -T -- "$replacement" "$entry"
 fi
 [[ $(sha "$entry") == "$new_entry_sha" ]] || fail READBACK
-# Only installer-owned, bounded temporary data is removed from staging.
-[[ $(realpath -e "$scratch") == "$scratch" && $scratch == "$root"/.experiment-install.* ]] || fail STAGING
-rm -rf --one-file-system -- "$scratch"
 printf '{"result":"POE2_EXPERIMENT_GUEST_INSTALLED","projectRevision":"%s","codeDigest":"%s","runtimeDigest":"%s"}\n' \
   "$revision" "$code_digest" "$runtime_digest"

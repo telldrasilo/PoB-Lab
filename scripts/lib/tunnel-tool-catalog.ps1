@@ -8,9 +8,12 @@ function Test-PobPoE2CatalogBinding {
   $powershell=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
   $aclScript=Join-Path $PSScriptRoot 'private-directory.ps1'
   $checks=@(@{Mode='CheckDirectory';Path=$state},@{Mode='CheckFile';Path=$binding})
+  # Handle native stderr correctly under the installed PS 5.1 caller.
+  # Authorization still requires the exact success receipt and exit code.
+  $ErrorActionPreference='Continue'
   foreach($check in $checks){
     $result=& $powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $aclScript -Mode $check.Mode -Path $check.Path 2>$null
-    if($LASTEXITCODE -ne 0 -or $result -cne 'PRIVATE_ACL_VERIFIED'){throw 'PoB 2 catalog binding unverified'}
+    if($LASTEXITCODE -ne 0 -or $result -isnot [string] -or $result -cne 'PRIVATE_ACL_VERIFIED'){return $false}
   }
   return $true
 }
@@ -31,12 +34,12 @@ function Assert-PobTunnelToolCatalog {
   if($EnableLocalCi){$expected+=@('get_ci_status','get_ci_result','submit_ci_job')}
   if($EnableExperiments -and $EnableImports -and $EnableLocalCi){
     if(-not $PSBoundParameters.ContainsKey('EnablePoe2BuildLab')){
-      $EnablePoe2BuildLab=Test-PobBuildLabCatalogBinding
+      $EnablePoe2BuildLab=$Names.Count -ne $expected.Count -and (Test-PobBuildLabCatalogBinding)
     }
     if($EnablePoe2BuildLab){
       $expected+=@('pob_find_mechanics','pob_design_poe2_build')
       if(-not $PSBoundParameters.ContainsKey('EnablePoe2Experiment')){
-        $EnablePoe2Experiment=Test-PobExperimentCatalogBinding
+        $EnablePoe2Experiment=$Names.Count -ne $expected.Count -and (Test-PobExperimentCatalogBinding)
       }
       if($EnablePoe2Experiment){$expected+='pob_experiment_poe2_build'}
     }
