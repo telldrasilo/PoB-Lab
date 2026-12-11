@@ -15,7 +15,7 @@ qualify_migration_1_0() {
     cp -- "$cli" "$stage/native/luajit"
     cp -- "$work/modules/lua-utf8.so" "$stage/native/lua-utf8.so"
     if [[ $trial == reimport ]]; then
-      for name in witch duelist shadow; do cp -- "$base/migration-$name.xml" "$stage/engine/src/"; done
+      for name in witch duelist shadow weapon-1 weapon-2 weapon-3; do cp -- "$base/migration-$name.xml" "$stage/engine/src/"; done
     fi
     cleanup_allowed=0
     rc=0
@@ -43,7 +43,7 @@ qualify_migration_1_0() {
     "$node" "$root/research/poe2/migration-1_0-evidence.mjs" source "$stage/engine" "$migration_pin"
     cmp -- "$cli" "$stage/native/luajit"
     cmp -- "$work/modules/lua-utf8.so" "$stage/native/lua-utf8.so"
-    for name in witch duelist shadow; do
+    for name in witch duelist shadow weapon-1 weapon-2 weapon-3; do
       [[ -f $stage/engine/src/migration-$name.xml && ! -L $stage/engine/src/migration-$name.xml ]]
       if [[ $trial == capture ]]; then
         cp -- "$stage/engine/src/migration-$name.xml" "$base/"
@@ -56,5 +56,6 @@ qualify_migration_1_0() {
     rm -rf -- "$stage"
   done
   "$node" "$root/research/poe2/migration-1_0-evidence.mjs" compare "$base"
+  "$node" "$root/research/poe2/migration-1_0-weapon-fixture.mjs" "$base"
   rm -rf -- "$base"
 }

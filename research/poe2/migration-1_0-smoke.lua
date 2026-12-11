@@ -142,4 +142,26 @@ for _, case in ipairs(cases) do
   local row = measure(case, xml)
   io.write("POB2_MIGRATION_1_0_CASE_V1\t", assert(json.encode(row)), "\n")
 end
+-- M2 fixed equipment/ordinary mode-3 fixture, separate from M1 cases.
+local fixture = dofile(assert(arg[0]:match("^(.*[/\\])")) .. "migration-1_0-weapon-fixture.lua")
+if trial == "capture" then
+  makeBuild(cases[2])
+  fixture.prepare(build, refresh)
+end
+for set = 1, 3 do
+  local name = "migration-weapon-" .. set .. ".xml"
+  local xml
+  if trial == "capture" then
+    fixture.select(build, set, refresh)
+    xml = assert(build:SaveDB("migration-weapon-" .. set))
+    assert(#xml > 0 and #xml <= 1024 * 1024, "MIGRATION_XML_LIMIT")
+    local existing = io.open(name, "rb")
+    if existing then existing:close(); error("MIGRATION_OUTPUT_EXISTS") end
+    local f = assert(io.open(name, "wb")); assert(f:write(xml)); assert(f:close())
+  else
+    xml = readXml(name)
+    loadBuildFromXML(xml, "migration-weapon-" .. set)
+  end
+  io.write("POB2_MIGRATION_1_0_WEAPON_V1\t", assert(json.encode(fixture.record(build, set, xml))), "\n")
+end
 phase("EVIDENCE")
