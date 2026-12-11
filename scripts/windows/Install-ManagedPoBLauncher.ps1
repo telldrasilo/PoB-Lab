@@ -68,6 +68,60 @@ try{
     $alreadyManaged=$link.Arguments -match $newPattern
     if(-not $alreadyManaged -and $link.Arguments -notmatch $oldPattern){throw 'EXISTING_SHORTCUT_REVIEW'}
     Invoke-Checks
+    if($alreadyManaged){
+        # The existing shortcut and enrollment stay in place. A program
+        # upgrade is allowed only while its own worker and tunnel are stopped.
+        Assert-Ordinary $program $true;Assert-Ordinary $backup
+        $original=$wsh.CreateShortcut($backup)
+        if($original.TargetPath -ine $ps -or $original.Arguments -notmatch $oldPattern){throw 'SHORTCUT_BACKUP_REVIEW'}
+        $unchanged=$true
+        foreach($name in $files){
+            $src=Join-Path $PSScriptRoot $name;$dest=Join-Path $program $name
+            if(-not(Same-File $src $dest)){$unchanged=$false}
+        }
+        if(-not $unchanged){
+            $life=[Threading.Mutex]::new($false,('Local\PoB-Lab-Managed-'+$sid+'-Lifecycle'));$lifeHeld=$false
+            $workerMutex=$null;$workerHeld=$false
+            try{
+                try{$lifeHeld=$life.WaitOne(0)}catch [Threading.AbandonedMutexException]{$lifeHeld=$true}
+                if(-not $lifeHeld){throw 'LAUNCHER_BUSY'}
+                try{
+                    $workerMutex=[Threading.Mutex]::OpenExisting('Local\PoB-Lab-Managed-'+$sid+'-Worker')
+                    try{$workerHeld=$workerMutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$workerHeld=$true}
+                    if(-not $workerHeld){throw 'PROGRAM_WORKER_RUNNING'}
+                }catch [Threading.WaitHandleCannotBeOpenedException]{}
+                if(@(Get-NetTCPConnection -State Listen -ErrorAction Stop | Where-Object {$_.LocalPort -eq 8765}).Count -ne 0){throw 'PROGRAM_LISTENER_RUNNING'}
+                if(@(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object {$_.CommandLine -match $newPattern}).Count -ne 0){throw 'CLOSE_OLD_LAUNCHER'}
+                $state=Join-Path $env:LOCALAPPDATA 'PoB-CI-Host'
+                $marker=Join-Path $state 'managed-lifecycle.enabled'
+                Assert-Ordinary $state $true;Assert-Ordinary $marker
+                if([IO.File]::ReadAllText($marker) -cne ('pob-managed-v1'+[char]10)){throw 'MANAGED_ENROLLMENT_REQUIRED'}
+                if(Test-Path -LiteralPath (Join-Path $state 'mcp-admission.epoch')){throw 'PROGRAM_MCP_EPOCH_REVIEW'}
+                # Only the known PoB tunnel is relevant; do not touch another tunnel.
+                $idPath=Join-Path $root 'pob-tunnel-id.txt';Assert-Ordinary $idPath
+                $id=[IO.File]::ReadAllText($idPath).Trim()
+                if($id -cnotmatch '^tunnel_[A-Za-z0-9_]{20,100}$'){throw 'POB_TUNNEL_ID_REVIEW'}
+                $pattern='(?:^|\s)--control-plane\.tunnel-id(?:\s+|=)"?'+[regex]::Escape($id)+'"?(?:\s|$)'
+                if(@(Get-CimInstance Win32_Process -Filter "Name='tunnel-client.exe'" | Where-Object {$_.CommandLine -cmatch $pattern}).Count -ne 0){throw 'POB_LEGACY_TUNNEL_RUNNING'}
+                . (Join-Path $PSScriptRoot 'ManagedUpdate.ps1')
+                $previous=Install-PobStoppedProgram $PSScriptRoot $program $files {
+                    param($stage)
+                    & $ps -NoProfile -ExecutionPolicy RemoteSigned -File (Join-Path $stage 'ManagedPoBLauncher.ps1') -Action Preflight
+                    if($LASTEXITCODE -ne 0){throw 'PROGRAM_STAGE_PREFLIGHT_FAILED'}
+                }
+                # Keep the shortcut pointing to the same program path.
+                Write-Host ('POB_MANAGED_PROGRAM_UPDATED; previous program retained at '+$previous)
+                return
+            }finally{
+                if($workerHeld){$workerMutex.ReleaseMutex()};if($null -ne $workerMutex){$workerMutex.Dispose()}
+                if($lifeHeld){$life.ReleaseMutex()};$life.Dispose()
+            }
+        }
+        & $ps -NoProfile -ExecutionPolicy RemoteSigned -File $newLauncher -Action Enroll -ApprovedRevision $ApprovedRevision
+        if($LASTEXITCODE -ne 0){throw 'MANAGED_ENROLL_FAILED'}
+        Write-Host 'POB_MANAGED_PROGRAM_ALREADY_CURRENT; runtime not started'
+        return
+    }
     if(-not(Test-Path -LiteralPath $program)){New-Item -ItemType Directory -Path $program | Out-Null}
     Assert-Ordinary $program $true
     foreach($name in $files){
@@ -75,15 +129,6 @@ try{
         Assert-Ordinary $src
         if(-not(Test-Path -LiteralPath $dest)){[IO.File]::Copy($src,$dest,$false)}
         if(-not(Same-File $src $dest)){throw 'PROGRAM_EXISTING_BYTES_REVIEW'}
-    }
-    if($alreadyManaged){
-        Assert-Ordinary $backup
-        $original=$wsh.CreateShortcut($backup)
-        if($original.TargetPath -ine $ps -or $original.Arguments -notmatch $oldPattern){throw 'SHORTCUT_BACKUP_REVIEW'}
-        & $ps -NoProfile -ExecutionPolicy RemoteSigned -File $newLauncher -Action Enroll -ApprovedRevision $ApprovedRevision
-        if($LASTEXITCODE -ne 0){throw 'MANAGED_ENROLL_FAILED'}
-        Write-Host 'POB_MANAGED_LAUNCHER_INSTALLED; exact program already installed; runtime not started'
-        return
     }
     if(-not(Test-Path -LiteralPath $backup)){[IO.File]::Copy($shortcut,$backup,$false)}
     if(-not(Same-File $shortcut $backup)){throw 'SHORTCUT_BACKUP_REVIEW'}

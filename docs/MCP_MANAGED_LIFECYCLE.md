@@ -47,7 +47,9 @@ arbitrary execution capability.
 This is a source candidate, not an installed transition. Do not replace a
 running old launcher; retire its test route and confirm the old gateway
 is stopped before a reviewed one-time program/runtime switch. Keep old
-program and data for rollback. The current installed installer cannot replace
-different program bytes; the transition still needs acceptance and a
-compatible installation procedure. Normal update preparation before Stop and
+program and data for rollback. The source installer now stages and checks the replacement program before a
+stopped-directory switch, retaining the old directory and the same desktop
+shortcut. It requires the approved runtime checkout first. This does not
+mean the installed launcher has been upgraded: native acceptance and a
+reviewed one-time runtime checkout transition are still required. Normal update preparation before Stop and
 the 1.0 production binding remain separate remaining work.

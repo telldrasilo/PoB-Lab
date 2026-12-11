@@ -109,3 +109,30 @@ function Invoke-PobReviewedUpdate([string]$Target) {
     Write-PobUpdateReceipt $r
     Write-Host ('UPDATE '+$r.status+'; rollback='+$r.rollback+'; readiness='+$r.readiness)
 }
+
+
+# Stage and verify the three program files before replacing the stopped
+# program. Keep the complete previous directory; do not touch runtime/state.
+function Install-PobStoppedProgram([string]$Source,[string]$Program,[string[]]$Files,[scriptblock]$VerifyStage){
+    $parent=Split-Path -Parent $Program
+    $suffix=[guid]::NewGuid().ToString('N')
+    $stage=Join-Path $parent ('PoB-Lab-Managed.stage-'+$suffix)
+    $previous=Join-Path $parent ('PoB-Lab-Managed.previous-'+$suffix)
+    [IO.Directory]::CreateDirectory($stage) | Out-Null
+    foreach($name in $Files){
+        $src=Join-Path $Source $name;$dest=Join-Path $stage $name
+        [IO.File]::Copy($src,$dest,$false)
+        if((Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash -cne (Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash){
+            throw 'PROGRAM_STAGE_MISMATCH'
+        }
+    }
+    & $VerifyStage $stage | Out-Host
+    [IO.Directory]::Move($Program,$previous)
+    try{
+        [IO.Directory]::Move($stage,$Program)
+    }catch{
+        [IO.Directory]::Move($previous,$Program)
+        throw
+    }
+    return $previous
+}

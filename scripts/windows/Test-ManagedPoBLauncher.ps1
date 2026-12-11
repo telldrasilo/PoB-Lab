@@ -136,6 +136,29 @@ Reset-Fixture 'WRONG_TARGET'
 Invoke-PobReviewedUpdate $target
 Assert-Equal 'M042' $script:last.status 'FAILED';Assert-Equal 'M043' $script:changes 0;Assert-Equal 'M044' $script:running $true
 Write-Host 'POB_MANAGED_TRANSACTION_FIXTURES_OK; count=9'
+$script:dxPhase='PROGRAM_SWAP'
+# Exercise the real three-file swap on disposable data; no installed launcher.
+$swapRoot=Join-Path ([IO.Path]::GetTempPath()) ('pob-program-swap-'+[guid]::NewGuid().ToString('N'))
+$source=Join-Path $swapRoot 'source'
+$programFixture=Join-Path $swapRoot 'program'
+$programFiles=@('ManagedPoBLauncher.ps1','ManagedUpdate.ps1','PoBWorkerJob.cs')
+New-Item -ItemType Directory -Path $source,$programFixture -Force | Out-Null
+try{
+    foreach($name in $programFiles){
+        [IO.File]::WriteAllText((Join-Path $source $name),'new-'+$name)
+        [IO.File]::WriteAllText((Join-Path $programFixture $name),'old-'+$name)
+    }
+    Assert-DxRefusal 'M045' {Install-PobStoppedProgram $source $programFixture $programFiles {throw 'FIXTURE_PREFLIGHT_FAILED'}} 'FIXTURE_PREFLIGHT_FAILED'
+    foreach($name in $programFiles){
+        Assert-Equal 'M046' ([IO.File]::ReadAllText((Join-Path $programFixture $name))) ('old-'+$name)
+    }
+    $prior=Install-PobStoppedProgram $source $programFixture $programFiles {param($stage) Assert-Equal 'M047' ([IO.File]::ReadAllText((Join-Path $stage $programFiles[0]))) ('new-'+$programFiles[0])}
+    foreach($name in $programFiles){
+        Assert-Equal 'M048' ([IO.File]::ReadAllText((Join-Path $programFixture $name))) ('new-'+$name)
+        Assert-Equal 'M049' ([IO.File]::ReadAllText((Join-Path $prior $name))) ('old-'+$name)
+    }
+    Write-Host 'POB_MANAGED_STOPPED_PROGRAM_SWAP_OK'
+}finally{Remove-Item -LiteralPath $swapRoot -Recurse -Force}
 $script:dxPhase='DESCENDANTS'
 # Actual native child containment (adapted from LF Test-WorkerJob).
 $dir=Join-Path ([IO.Path]::GetTempPath()) ('pob-job-test-'+[guid]::NewGuid().ToString('N'))
