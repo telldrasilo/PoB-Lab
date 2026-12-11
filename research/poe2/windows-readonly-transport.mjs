@@ -11,6 +11,8 @@ import {decodeWorkerRequest,createReadonlyWorkerClient,MAX_WORKER_REPLY} from '.
 import {encodeReadonlyInspection} from './ssh-readonly-protocol.mjs';
 import {decodeRpcBody} from '../../src/guards.mjs';
 import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
+import {decodeExperimentTrial,EXPERIMENT_REPLY_LIMIT} from './build-experiment-contract.mjs';
+import {parseExperimentReply} from './build-experiment-result.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const fields=['vmId','mac','hostKeyAlias','projectRevision','codeDigest','runtimeDigest'];
@@ -94,11 +96,31 @@ function runBounded(spawnProcess,executable,args,{env,input=null,timeoutMs,limit
  });
 }
 
-export const createWindowsReadonlyTransport=options=>createTransport(options,false);
-export const createWindowsBuildLabTransport=options=>createTransport(options,true);
+const readonly={
+ user:'pobreadonly',keyName:'pob2-readonly-host',
+ prefix:'POB2_READONLY_CONFIG_V1 ',probeCommand:'probe-v1',executeCommand:'inspect-v1',
+ decodeRequest:decodeWorkerRequest,replyLimit:MAX_WORKER_REPLY,
+};
+const buildLab={
+ user:'pobbuildlab',keyName:'pob2-build-lab-host',
+ prefix:'POB2_BUILD_LAB_CONFIG_V1 ',probeCommand:'probe-build-lab-v1',executeCommand:'build-lab-v1',
+ decodeRequest:decodeBuildLabTrial,replyLimit:MAX_WORKER_REPLY,
+ checkReply:(text,request)=>parseBuildLabWorkerReply(text,request.trial),
+ unavailable:'BUILD_LAB_EXECUTOR_UNAVAILABLE',
+};
+const experiment={
+ user:buildLab.user,keyName:buildLab.keyName,
+ prefix:'POB2_EXPERIMENT_CONFIG_V1 ',probeCommand:'probe-experiment-v1',executeCommand:'experiment-v1',
+ decodeRequest:decodeExperimentTrial,replyLimit:EXPERIMENT_REPLY_LIMIT,
+ checkReply:parseExperimentReply,unavailable:'POE2_EXPERIMENT_EXECUTOR_UNAVAILABLE',
+};
+
+export const createWindowsReadonlyTransport=options=>createTransport(options,readonly);
+export const createWindowsBuildLabTransport=options=>createTransport(options,buildLab);
+export const createWindowsExperimentTransport=options=>createTransport(options,experiment);
 
 function createTransport({config,platform=process.platform,env=process.env,
- project=root,spawnProcess=spawn,exists=existsSync}={},buildLab){
+ project=root,spawnProcess=spawn,exists=existsSync}={},mode){
  if(platform!=='win32')throw Error('POB2_WINDOWS_HOST_REQUIRED');
  const accepted=validate(config),childEnv=systemEnvironment(env);
  const {SystemRoot,USERPROFILE}=childEnv;
@@ -107,7 +129,7 @@ function createTransport({config,platform=process.platform,env=process.env,
  const psHome=join(SystemRoot,'System32','WindowsPowerShell','v1.0');
  const ps=join(psHome,'powershell.exe'),ssh=join(SystemRoot,'System32','OpenSSH','ssh.exe');
  const resolver=resolve(project,'scripts','ci','resolve-pob-ci.ps1');
- const key=join(USERPROFILE,'.ssh',buildLab?'pob2-build-lab-host':'pob2-readonly-host');
+ const key=join(USERPROFILE,'.ssh',mode.keyName);
  const known=join(USERPROFILE,'.ssh','known_hosts');
  try{if(![ps,ssh,resolver,key,known].every(exists))throw Error();}
  catch{throw Error('POB2_HOST_COMPONENT_MISSING');}
@@ -115,8 +137,7 @@ function createTransport({config,platform=process.platform,env=process.env,
   join(SystemRoot,'System32','OpenSSH')].join(';');
  childEnv.PSModulePath=[...(childEnv.ProgramFiles?[join(childEnv.ProgramFiles,'WindowsPowerShell','Modules')]:[]),
   join(psHome,'Modules')].join(';');
- const prefix=buildLab?'POB2_BUILD_LAB_CONFIG_V1 ':'POB2_READONLY_CONFIG_V1 ';
- const expected=Buffer.from(prefix+accepted.projectRevision+' '+accepted.codeDigest+' '+accepted.runtimeDigest+'\n');
+ const expected=Buffer.from(mode.prefix+accepted.projectRevision+' '+accepted.codeDigest+' '+accepted.runtimeDigest+'\n');
  const identity=Object.freeze({projectRevision:accepted.projectRevision,codeDigest:accepted.codeDigest,runtimeDigest:accepted.runtimeDigest});
  let busy=false,quarantined=false,state='NOT_PROBED',diagnostic=null,phase=null;
  const run=(exe,args,options)=>runBounded(spawnProcess,exe,args,{env:childEnv,...options});
@@ -132,23 +153,23 @@ function createTransport({config,platform=process.platform,env=process.env,
    '-o','ClearAllForwardings=yes','-o','IdentitiesOnly=yes','-o','PasswordAuthentication=no',
    '-o','KbdInteractiveAuthentication=no','-o','PreferredAuthentications=publickey','-o','ConnectTimeout=5',
    '-o','ServerAliveInterval=15','-o','ServerAliveCountMax=2','-o','UserKnownHostsFile=~/.ssh/known_hosts',
-   '-i',key,(buildLab?'pobbuildlab@':'pobreadonly@')+ip];
+   '-i',key,mode.user+'@'+ip];
   phase='PROBE';
-  const probe=await run(ssh,[...sshArgs,buildLab?'probe-build-lab-v1':'probe-v1'],{timeoutMs:15000,limit:16384});
+  const probe=await run(ssh,[...sshArgs,mode.probeCommand],{timeoutMs:15000,limit:16384});
   if(probe.stderr.length||!probe.stdout.equals(expected))throw failure('CONFIG_IDENTITY_MISMATCH');
   return sshArgs;
  };
  const exchange=async bytes=>{
   // Decode and copy before any asynchronous work. Request paths/commands are
   // not part of the existing worker contract and never reach native argv.
-  const decoded=(buildLab?decodeBuildLabTrial:decodeWorkerRequest)(bytes);
+  const decoded=mode.decodeRequest(bytes);
   const request=encodeReadonlyInspection(accepted,bytes);
   if(quarantined){
-   if(buildLab)throw Error('POB2_ENGINE_QUARANTINED');
+   if(mode.checkReply)throw Error('POB2_ENGINE_QUARANTINED');
    return errorReply('POB2_ENGINE_QUARANTINED');
   }
   if(busy){
-   if(buildLab)throw Error('POB2_ENGINE_BUSY');
+   if(mode.checkReply)throw Error('POB2_ENGINE_BUSY');
    return errorReply('POB2_ENGINE_BUSY');
   }
   busy=true;let dispatched=false;
@@ -162,11 +183,11 @@ function createTransport({config,platform=process.platform,env=process.env,
    dispatched=true;state='RUNNING';phase='INSPECT';
    // The guest forced entry is bounded to 180s; leave transport/termination
    // margin while keeping an absolute host deadline and no automatic retry.
-   const reply=await run(ssh,[...sshArgs,buildLab?'build-lab-v1':'inspect-v1'],{input:request,timeoutMs:240000,limit:MAX_WORKER_REPLY});
+   const reply=await run(ssh,[...sshArgs,mode.executeCommand],{input:request,timeoutMs:240000,limit:mode.replyLimit});
    if(reply.stderr.length||!reply.stdout.length)throw failure('REPLY_UNVERIFIED');
-   if(buildLab){
+   if(mode.checkReply){
     const text=new TextDecoder('utf-8',{fatal:true}).decode(reply.stdout);
-    parseBuildLabWorkerReply(text,decoded.trial);
+    mode.checkReply(text,decoded);
     state='IDLE';return text;
    }
    const envelope=replyEnvelope(reply.stdout);
@@ -180,7 +201,7 @@ function createTransport({config,platform=process.platform,env=process.env,
    // Resolver/probe never runs a calculation. A known pre-dispatch failure
    // is an ordinary worker error, so the existing client remains reusable.
    state='UNAVAILABLE';
-   if(buildLab)throw Error('BUILD_LAB_EXECUTOR_UNAVAILABLE');
+   if(mode.unavailable)throw Error(mode.unavailable);
    return errorReply('POB2_IMPORT_FAILED');
   }finally{busy=false;}
  };

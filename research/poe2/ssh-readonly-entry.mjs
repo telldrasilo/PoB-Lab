@@ -10,11 +10,14 @@ import {decodeRpcBody} from '../../src/guards.mjs';
 import {decodeWorkerRequest,MAX_WORKER_REPLY} from './readonly-worker.mjs';
 import {decodeReadonlyInspection,MAX_READONLY_INSPECTION} from './ssh-readonly-protocol.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
-import {createLinuxBuildLabRuntime,createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
+import {createLinuxBuildLabRuntime,createLinuxExperimentRuntime,createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
 import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
+import {decodeExperimentSource,decodeExperimentTrial,EXPERIMENT_REPLY_LIMIT} from './build-experiment-contract.mjs';
+import {parseExperimentReply} from './build-experiment-result.mjs';
 
 const CONFIG='/etc/pob-lab-poe2/runtime.json';
 const BUILD_LAB_CONFIG='/etc/pob-lab-poe2/build-lab-runtime.json';
+const EXPERIMENT_CONFIG='/etc/pob-lab-poe2/experiment-runtime.json';
 const INSTALL='/opt/pob-lab-poe2';
 const STATE='/var/lib/pob-lab-poe2';
 const configError=()=>Error('POB2_GUEST_CONFIG_INVALID');
@@ -119,16 +122,44 @@ export async function invokeBuildLabGuest({command,manifest,input,createRuntime=
  return Buffer.from(reply);
 }
 
+const experimentCommands=['probe-experiment-v1','experiment-v1'];
+
+export async function invokeExperimentGuest({command,manifest,input,createRuntime=createLinuxExperimentRuntime}={}){
+ if(!experimentCommands.includes(command))throw Error('POB2_GUEST_COMMAND_INVALID');
+ const accepted=validateGuestManifest(manifest);
+ if(command==='probe-experiment-v1')
+  return Buffer.from(['POB2_EXPERIMENT_CONFIG_V1',accepted.projectRevision,accepted.codeDigest,accepted.runtimeDigest].join(' ')+'\n');
+ // Bind to the protected digest triple before admitting compressed input.
+ const body=decodeReadonlyInspection(input,accepted);
+ const trial=decodeExperimentTrial(body);
+ decodeExperimentSource(trial.input,trial.format);
+ const run=await createRuntime({
+  codeRoot:INSTALL+'/releases/'+accepted.projectRevision,
+  artifactRoot:INSTALL+'/artifacts/'+accepted.runtimeDigest,
+  scratchRoot:STATE+'/experiment/scratch',stateRoot:STATE+'/experiment/state',
+  expectedCodeDigest:accepted.codeDigest,expectedDigest:accepted.runtimeDigest
+ });
+ const envelope=parseExperimentReply(await run(body));
+ if(envelope.status==='OK'&&(envelope.result.scenarios.length!==trial.scenarios.length||
+    (trial.exportScenario===undefined)!==(envelope.result.xml===undefined)))throw Error('POE2_EXPERIMENT_REPLY');
+ // Forward only the validated record. The engine's startup text is internal.
+ const reply=Buffer.from('POB2_EXPERIMENT_WIRE_V1\t'+JSON.stringify(envelope)+'\n');
+ if(reply.length>EXPERIMENT_REPLY_LIMIT)throw Error('POE2_EXPERIMENT_REPLY');
+ return reply;
+}
+
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  try{
   const [command,...extra]=process.argv.slice(2);
+  const experiment=experimentCommands.includes(command);
   const buildLab=['probe-build-lab-v1','build-lab-v1'].includes(command);
-  if(process.platform!=='linux'||process.getuid()===0||userInfo().username!==(buildLab?'pobbuildlab':'pobreadonly')||
-     extra.length||!['probe-v1','inspect-v1','probe-build-lab-v1','build-lab-v1'].includes(command))
+  if(process.platform!=='linux'||process.getuid()===0||
+     userInfo().username!==(buildLab||experiment?'pobbuildlab':'pobreadonly')||
+     extra.length||!(['probe-v1','inspect-v1'].includes(command)||buildLab||experiment))
     throw Error('POB2_GUEST_COMMAND_INVALID');
-  const manifest=await readTrustedGuestManifest(buildLab?BUILD_LAB_CONFIG:CONFIG);
-  const input=['inspect-v1','build-lab-v1'].includes(command)?await readGuestRequest(process.stdin):undefined;
-  const invoke=buildLab?invokeBuildLabGuest:invokeReadonlyGuest;
+  const manifest=await readTrustedGuestManifest(experiment?EXPERIMENT_CONFIG:buildLab?BUILD_LAB_CONFIG:CONFIG);
+  const input=['inspect-v1','build-lab-v1','experiment-v1'].includes(command)?await readGuestRequest(process.stdin):undefined;
+  const invoke=experiment?invokeExperimentGuest:buildLab?invokeBuildLabGuest:invokeReadonlyGuest;
   const reply=await invoke({command,manifest,input});
   await new Promise((ok,bad)=>process.stdout.write(reply,e=>e?bad(e):ok()));
  }catch{process.stderr.write('POB2_READONLY_FAILED\n');process.exitCode=1;}

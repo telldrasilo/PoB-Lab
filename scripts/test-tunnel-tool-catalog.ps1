@@ -52,4 +52,13 @@ foreach($names in @($managed,($managed+$poe2[0]),($managed+@($poe2[1],$poe2[0]))
   catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
   if(-not $rejected){throw 'Unsafe Build Lab catalog accepted'}
 }
+$full=$managed+$poe2+@('pob_experiment_poe2_build')
+$actual=Assert-PobTunnelToolCatalog -Names $full -EnableExperiments -EnableImports -EnableLocalCi -EnablePoe2BuildLab -EnablePoe2Experiment
+if($actual -cne ($full -join ',')){throw 'PoE2 experiment catalog not accepted'}
+foreach($flags in @(@{EnablePoe2BuildLab=$false;EnablePoe2Experiment=$true},@{EnablePoe2BuildLab=$true;EnablePoe2Experiment=$false})){
+  $rejected=$false
+  try{Assert-PobTunnelToolCatalog -Names $full -EnableExperiments -EnableImports -EnableLocalCi @flags | Out-Null}
+  catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
+  if(-not $rejected){throw 'Unsafe PoE2 experiment catalog accepted'}
+}
 Write-Host 'WINDOWS_TUNNEL_EXACT_CATALOG_MATRIX_PASSED'

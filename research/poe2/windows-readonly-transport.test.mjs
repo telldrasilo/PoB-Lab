@@ -11,8 +11,9 @@ import {EventEmitter} from 'node:events';
 import {PassThrough} from 'node:stream';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {createWindowsBuildLabTransport,createWindowsReadonlyTransport,createWindowsReadonlyImport} from './windows-readonly-transport.mjs';
+import {createWindowsBuildLabTransport,createWindowsExperimentTransport,createWindowsReadonlyTransport,createWindowsReadonlyImport} from './windows-readonly-transport.mjs';
 import {CURRENT_SOURCE_PROFILE,fixedCampaignPlan} from './build-lab-plan.mjs';
+import {experimentTrial} from './build-experiment-contract.mjs';
 import {encodeWorkerRequest} from './readonly-worker.mjs';
 import {encodeReadonlyInspection} from './ssh-readonly-protocol.mjs';
 
@@ -30,8 +31,8 @@ const output=text=>'process.stdout.write('+JSON.stringify(text)+');';
 const inspect=extra=>"let parts=[];process.stdin.on('data',c=>parts.push(c));process.stdin.on('end',()=>{"+
  "if(require('node:crypto').createHash('sha256').update(Buffer.concat(parts)).digest('hex')!=="+JSON.stringify(requestDigest)+")process.exit(23);"+
  (extra??output(reply))+"});";
-const kind=args=>['probe-v1','probe-build-lab-v1'].includes(args.at(-1))?'probe':
- ['inspect-v1','build-lab-v1'].includes(args.at(-1))?'inspect':'vm';
+const kind=args=>['probe-v1','probe-build-lab-v1','probe-experiment-v1'].includes(args.at(-1))?'probe':
+ ['inspect-v1','build-lab-v1','experiment-v1'].includes(args.at(-1))?'inspect':'vm';
 function harness(overrides={}){
  const calls=[];
  const options={config:{...config},platform:'win32',env:{...env},project:process.cwd(),exists:()=>true,
@@ -58,6 +59,52 @@ test('Build Lab transport uses only the fixed commands and requires its distinct
  adapter.overrides.probe=output(probe.replace('POB2_READONLY_CONFIG_V1','POB2_BUILD_LAB_CONFIG_V1'));
  assert.equal(await transport(request),reply);
  assert.equal(adapter.calls.at(-1).args.at(-1),'build-lab-v1');
+});
+
+test('experiment host framing and identity are fixed and distinct from the Build Lab route',async()=>{
+ const plan={version:1,game:'poe2',profileId:CURRENT_SOURCE_PROFILE.id,
+  action:{sourceGroup:1,skillId:'SparkPlayer',weaponSet:1}};
+ const wire=experimentTrial(plan,source.trim(),[],[{}]);
+ const digest=createHash('sha256').update(encodeReadonlyInspection(config,wire)).digest('hex');
+ const rejection='POB2_EXPERIMENT_WIRE_V1\t{"version":1,"status":"REJECTED","reason":"EXPERIMENT_ACTION"}\n';
+ const experimentProbe=probe.replace('POB2_READONLY_CONFIG_V1','POB2_EXPERIMENT_CONFIG_V1');
+ const f=harness({probe:output(probe.replace('POB2_READONLY_CONFIG_V1','POB2_BUILD_LAB_CONFIG_V1')),
+  inspect:inspect(output(rejection)).replace(requestDigest,digest)});
+ const exchange=createWindowsExperimentTransport(f.options);
+ for(const request of [Buffer.from('{}'),Buffer.alloc(65_537),Buffer.from(JSON.stringify({
+  ...JSON.parse(wire),command:'probe-v1',
+ }))]){
+  await assert.rejects(exchange(request),/POE2_EXPERIMENT_WIRE/);
+ }
+ assert.equal(f.calls.length,0);
+ await assert.rejects(exchange(wire),/POE2_EXPERIMENT_EXECUTOR_UNAVAILABLE/);
+ assert.deepEqual(f.calls.map(call=>call.stage),['vm','probe']);
+ assert.equal(exchange.status().diagnostic,'CONFIG_IDENTITY_MISMATCH');
+ f.overrides.probe=output(experimentProbe);
+ assert.deepEqual(await exchange.probe(),{
+  projectRevision:config.projectRevision,codeDigest:config.codeDigest,runtimeDigest:config.runtimeDigest,
+ });
+ const supplied=Buffer.from(wire),pending=exchange(supplied);supplied.fill(32);
+ assert.equal(await pending,rejection);
+ assert.equal(exchange.status().state,'IDLE');
+ assert.deepEqual(f.calls.slice(-3).map(call=>call.stage),['vm','probe','inspect']);
+ for(const call of f.calls.filter(call=>call.stage!=='vm')){
+  assert.equal(call.args.at(-2),'pobbuildlab@172.19.101.65');
+  assert.match(call.args[call.args.indexOf('-i')+1],/[\\/]\.ssh[\\/]pob2-build-lab-host$/);
+  assert.equal(call.args.at(-1),call.stage==='probe'?'probe-experiment-v1':'experiment-v1');
+  assert.equal(call.args.includes(source.trim()),false);
+ }
+ // A well-framed native refusal is a known result, so another trial is allowed.
+ assert.equal(await exchange(wire),rejection);
+ // Plausible output from the old endpoint proves nothing about this trial.
+ f.overrides.inspect=inspect(output('POB2_BUILD_LAB_WIRE_V1\t{"version":1,"trial":"1","files":{}}\n'))
+  .replace(requestDigest,digest);
+ await assert.rejects(exchange(wire),/INSPECT_CLOSE_UNCONFIRMED/);
+ const count=f.calls.length;
+ await assert.rejects(exchange(wire),/POB2_ENGINE_QUARANTINED/);
+ await assert.rejects(exchange.probe(),/POB2_ENGINE_QUARANTINED/);
+ assert.equal(exchange.status().state,'QUARANTINED');
+ assert.equal(f.calls.length,count);
 });
 
 test('transport is lazy and fixes Windows credentials, command and scrubbed environment',async()=>{

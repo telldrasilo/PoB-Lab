@@ -5,8 +5,9 @@ import {PassThrough} from 'node:stream';
 import {mkdtemp,writeFile,readFile,rm,chmod,link,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {validateGuestManifest,readTrustedGuestManifest,readGuestRequest,invokeBuildLabGuest,invokeReadonlyGuest} from './ssh-readonly-entry.mjs';
+import {validateGuestManifest,readTrustedGuestManifest,readGuestRequest,invokeBuildLabGuest,invokeExperimentGuest,invokeReadonlyGuest} from './ssh-readonly-entry.mjs';
 import {CURRENT_SOURCE_PROFILE,fixedCampaignPlan} from './build-lab-plan.mjs';
+import {decodeExperimentSource,experimentProfile,experimentTrial} from './build-experiment-contract.mjs';
 import {encodeWorkerRequest,MAX_WORKER_REQUEST} from './readonly-worker.mjs';
 import {encodeReadonlyInspection,decodeReadonlyInspection,READONLY_INSPECTION_HEADER_BYTES,
  MAX_READONLY_INSPECTION} from './ssh-readonly-protocol.mjs';
@@ -38,6 +39,59 @@ test('Build Lab forced commands bind a separate manifest and the canonical neutr
  }
  assert.equal(calls,0);
  assert.equal((await invokeBuildLabGuest({command:'build-lab-v1',manifest,input,createRuntime})).toString(),reply);
+ assert.equal(calls,1);
+});
+test('experiment guest binds its pinned manifest and fixed roots before admitting input',async()=>{
+ const code=source.trim(),action={sourceGroup:2,skillId:'BonestormPlayer',weaponSet:1};
+ const plan={version:1,game:'poe2',profileId:experimentProfile.id,action};
+ const request=experimentTrial(plan,code,[],[{}]);
+ const frame=body=>encodeReadonlyInspection(manifest,body);
+ const reply='POB2_EXPERIMENT_WIRE_V1\t{"version":1,"status":"REJECTED","reason":"EXPERIMENT_SKILL_READBACK"}\n';
+ let calls=0;
+ const createRuntime=async config=>{
+  calls++;
+  assert.deepEqual(config,{
+   codeRoot:'/opt/pob-lab-poe2/releases/'+manifest.projectRevision,
+   artifactRoot:'/opt/pob-lab-poe2/artifacts/'+manifest.runtimeDigest,
+   scratchRoot:'/var/lib/pob-lab-poe2/experiment/scratch',stateRoot:'/var/lib/pob-lab-poe2/experiment/state',
+   expectedCodeDigest:manifest.codeDigest,expectedDigest:manifest.runtimeDigest,
+  });
+  return async bytes=>{assert.deepEqual(bytes,request);return 'internal engine text\n'+reply;};
+ };
+ assert.equal((await invokeExperimentGuest({command:'probe-experiment-v1',manifest,createRuntime})).toString(),
+  ['POB2_EXPERIMENT_CONFIG_V1',manifest.projectRevision,manifest.codeDigest,manifest.runtimeDigest].join(' ')+'\n');
+ for(const command of ['inspect-v1','build-lab-v1','experiment-v1 extra','experiment-v1\nprobe-experiment-v1'])
+  await assert.rejects(invokeExperimentGuest({command,manifest,input:frame(request),createRuntime}),/GUEST_COMMAND_INVALID/);
+ for(const invoke of [invokeBuildLabGuest,invokeReadonlyGuest])
+  await assert.rejects(invoke({command:'experiment-v1',manifest,input:frame(request),createRuntime}),/GUEST_COMMAND_INVALID/);
+ await assert.rejects(invokeExperimentGuest({command:'experiment-v1',manifest:{...manifest,codeDigest:'d'.repeat(64)},
+  input:frame(Buffer.from('{}')),createRuntime}),/GUEST_IDENTITY_MISMATCH/);
+ await assert.rejects(invokeExperimentGuest({command:'experiment-v1',manifest,input:frame(Buffer.from('{}')),
+  createRuntime}),/POE2_EXPERIMENT_WIRE/);
+ await assert.rejects(invokeExperimentGuest({command:'experiment-v1',manifest,
+  input:frame(experimentTrial(plan,'invalid-build-code',[],[{}])),createRuntime}),/INVALID_POB2_IMPORT/);
+ assert.equal(calls,0);
+ assert.equal((await invokeExperimentGuest({command:'experiment-v1',manifest,input:frame(request),createRuntime})).toString(),reply);
+ assert.equal(calls,1);
+});
+test('experiment guest refuses mismatched or malformed replies and never retries failures',async()=>{
+ const code=source.trim(),action={sourceGroup:2,skillId:'BonestormPlayer',weaponSet:1};
+ const plan={version:1,game:'poe2',profileId:experimentProfile.id,action};
+ const request=experimentTrial(plan,code,[],[{}],undefined,'verify');
+ const input=encodeReadonlyInspection(manifest,request);
+ const {xml,expected}=decodeExperimentSource(code,'code');
+ const observation={identity:expected,selection:{...action,nativeGroup:2},context:{configDigest:'e'.repeat(64)},
+  metrics:{},nonfinite:[],requirements:{},passives:{},supports:[],related:[],fidelity:'f'.repeat(64)};
+ const reply=result=>'POB2_EXPERIMENT_WIRE_V1\t'+JSON.stringify({version:1,status:'OK',result})+'\n';
+ for(const response of [reply({scenarios:[observation],xml}),reply({scenarios:[observation,observation]}),'bad reply']){
+  await assert.rejects(invokeExperimentGuest({command:'experiment-v1',manifest,input,
+   createRuntime:async()=>async()=>response}),/POE2_EXPERIMENT_REPLY/);
+ }
+ assert.equal((await invokeExperimentGuest({command:'experiment-v1',manifest,input,
+  createRuntime:async()=>async()=>reply({scenarios:[observation]})})).toString(),reply({scenarios:[observation]}));
+ let calls=0;
+ await assert.rejects(invokeExperimentGuest({command:'experiment-v1',manifest,input,
+  createRuntime:async()=>async()=>{calls++;throw Error('INSPECT_CLOSE_UNCONFIRMED');}}),/INSPECT_CLOSE_UNCONFIRMED/);
  assert.equal(calls,1);
 });
 test('guest command and protected configuration identity cannot select arbitrary paths or programs',async()=>{

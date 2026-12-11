@@ -11,7 +11,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createPrivateScratch,ensurePrivateDirectory} from '../src/private-directory.mjs';
-import {readPoe2StartupConfiguration,preparePoe2ReadonlyStartup,createPoe2ReadonlyStartup} from '../src/poe2-readonly-startup.mjs';
+import {readPoe2StartupConfiguration,preparePoe2ReadonlyStartup,createPoe2ReadonlyStartup,
+ readPoe2ExperimentStartupConfiguration,preparePoe2ExperimentStartup,createPoe2ExperimentStartup} from '../src/poe2-readonly-startup.mjs';
 import {createHandler} from '../src/server.mjs';
 
 const config={vmId:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',mac:'00155D000001',hostKeyAlias:'pob-ci',
@@ -56,6 +57,45 @@ test('startup publishes only a function from admitted composition and bounded lo
   loadImport:async()=>importer,createImport:()=>importer});
  assert.equal(real.poe2Import,null);assert.equal(real.state,'UNAVAILABLE');
  assert.equal(real.reason,process.platform==='win32'?'POB2_HOST_CONFIG_INVALID':'POB2_WINDOWS_HOST_REQUIRED');
+});
+
+test('experiment startup is independently gated, lazy and reports bounded local failures',async()=>{
+ let loads=0,runs=0;
+ const transport=async()=>{runs++;throw Error('unexpected engine call');};
+ const loadTrial=async()=>{loads++;return transport;};
+ for(const enabled of [undefined,false,'true',1]){
+  assert.deepEqual(await preparePoe2ExperimentStartup({enabled,loadTrial}),
+   {poe2Experiment:null,state:'DISABLED',reason:null});
+ }
+ const env=new Proxy({}, {get(){throw Error('unexpected environment access');}});
+ assert.equal((await createPoe2ExperimentStartup({env})).state,'DISABLED');
+ assert.equal(loads,0);
+ const bound=await preparePoe2ExperimentStartup({enabled:true,loadTrial});
+ assert.equal(bound.state,'CANDIDATE_BOUND');assert.equal(typeof bound.poe2Experiment,'function');
+ assert(Object.isFrozen(bound));assert.equal(loads,1);assert.equal(runs,0);
+ for(const [message,reason] of [['POB2_HOST_CONFIG_MISSING','POB2_HOST_CONFIG_MISSING'],
+  ['private local detail','POB2_STARTUP_UNVERIFIED']]){
+  assert.deepEqual(await preparePoe2ExperimentStartup({enabled:true,loadTrial:async()=>{throw Error(message);}}),
+   {poe2Experiment:null,state:'UNAVAILABLE',reason});
+ }
+ const real=await createPoe2ExperimentStartup({enabled:true,env:{},platform:'win32',loadTrial});
+ assert.equal(real.poe2Experiment,null);assert.equal(real.state,'UNAVAILABLE');
+ assert.equal(real.reason,process.platform==='win32'?'POB2_HOST_CONFIG_INVALID':'POB2_WINDOWS_HOST_REQUIRED');
+ assert.equal(loads,1);assert.equal(runs,0);
+});
+
+test('the experiment reader requires its own ordinary private host configuration',async()=>{
+ const f=await fixture();
+ try{
+  // A Build Lab config with valid identity fields cannot admit experiments.
+  await writeFile(join(f.state,'poe2-build-lab.json'),JSON.stringify(config),{mode:0o600});
+  await assert.rejects(readPoe2ExperimentStartupConfiguration(f.state),/POB2_HOST_CONFIG_MISSING/);
+  const path=join(f.state,'poe2-experiment.json');
+  await writeFile(path,JSON.stringify({...config,projectRevision:'d'.repeat(40)}),{mode:0o600});
+  const result=await readPoe2ExperimentStartupConfiguration(f.state);
+  assert.deepEqual(result,{...config,projectRevision:'d'.repeat(40)});assert(Object.isFrozen(result));
+  assert.deepEqual(await readPoe2StartupConfiguration(f.state),config);
+ }finally{await rm(f.root,{recursive:true,force:true});}
 });
 
 test('configuration read is bounded, stable and immutable without writing private state',async()=>{
