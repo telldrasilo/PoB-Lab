@@ -177,3 +177,69 @@ review evidence. **NO-GO for release or activation.** Both hosted checks
 remain red. Matching game-patch and GUI qualification and LIVE of the new
 MCP contract are outstanding. The installed catalog has not been changed.
 Action sequencing and progression remain Packages 2 and 3.
+
+## Package 1 release qualification
+
+The exact research revision
+[d272fedff15bf11ac63ceba3457b65cd2a6e2188](https://github.com/telldrasilo/PoB-Lab/commit/d272fedff15bf11ac63ceba3457b65cd2a6e2188)
+has tree `034e83133b6363a9b526a4d0033e0b8b4cc2495e`.
+The Windows activation candidate
+[28cd68c61faf89f46683fac031d19d5c42529919](https://github.com/telldrasilo/PoB-Lab/commit/28cd68c61faf89f46683fac031d19d5c42529919)
+has independently reviewed tree `f86e7e3754daff72a70c112af52f6773cf872700`.
+The Ubuntu installer and exact rollback are pinned to
+[f907f32a8db691d97b9d5c0dda47c67230acec33](https://github.com/telldrasilo/PoB-Lab/commit/f907f32a8db691d97b9d5c0dda47c67230acec33).
+The installer revision changes two operator scripts outside the published guest
+project archive. The archive SHA-256 is
+`d493be5b0d9e03fbf06c6c540a0bb9295952daeb92806fd0107c9ec2a5ffa504`.
+Its project inventory digest is
+`6d0f8c0db1f6fc29236936a3643695f910e6d8db443c76ea6e4f677c788e91d2`.
+
+### Hosted regression
+
+- Windows rejected the test fixture path below a noncanonical temporary
+  parent. The harness now resolves the real temporary path before starting
+  the existing tests and leaves runtime path validation intact. The
+  [first repeat](https://github.com/telldrasilo/PoB-Lab/actions/runs/48760927414)
+  reported `WINDOWS_TEST_TEMP NON_CANONICAL_PARENT -> ORDINARY`, 306 passed,
+  6 skipped and 0 failed, and finished the complete engine job.
+- The Linux hosted current-masteries suite reached the 600-second outer
+  timeout after completing the current-tree offline import. The outer
+  suite allowance is now 900 seconds. The per-request limits, assertions
+  and engine pins are unchanged. The
+  [first repeat](https://github.com/telldrasilo/PoB-Lab/actions/runs/48760931796)
+  finished successfully.
+- Exact research **PASS** on all three workflows: [Tests](https://github.com/telldrasilo/PoB-Lab/actions/runs/48762533071),
+  [Windows headless](https://github.com/telldrasilo/PoB-Lab/actions/runs/48762538325),
+  [Linux headless](https://github.com/telldrasilo/PoB-Lab/actions/runs/48762542508).
+- Exact Windows activation candidate **PASS** on all three workflows: [Tests](https://github.com/telldrasilo/PoB-Lab/actions/runs/48763976814),
+  [Windows headless](https://github.com/telldrasilo/PoB-Lab/actions/runs/48763982180),
+  [Linux headless](https://github.com/telldrasilo/PoB-Lab/actions/runs/48763986845).
+
+### Native qualification and review
+
+- VM CI run `389841f1-6380-48b2-bdc9-52201bc2f7e5` returned PASS for the
+  exact research revision, source digest
+  `e9c145bdbeb434e9959af692574cd07fbae7301018a68afa894db2cbbd98787c`.
+  Each task returned `VERIFIED_STAGES`. Campaign
+  `b8c21a9b-3eec-4792-9244-b80fed3859ea`, endgame
+  `70114471-45b0-4ecf-9d71-aa462f5fbd3f`, R1
+  `5dd1713f-8967-4884-a96c-9ddea71057d9`, Windows native
+  `5fdaf360-ada9-4a28-af8f-079244d58f5d`.
+- Windows native reported `POE2_PUBLIC_EXPERIMENT_WINDOWS_HEADLESS_PASS`
+  on the exact research runtime files and pinned PoB 2 v0.24.0 tree,
+  `3e901c580c218554a0db711c33641bf0b2551610`. The 30 public records
+  matched, including 10 repeats. The Oracle25 export passed independent
+  reimport and the seven deliberate export perturbations were refused.
+- An independent review passed the exact Windows activation tree and the
+  separate guest installer and rollback helper. The disposable Windows
+  transaction suite passed all eight checks including read-only Check,
+  post-switch readiness, rollback and archive import schema preservation.
+
+### Activation and LIVE
+
+Release qualification passed for the paired guest and Windows revisions.
+Ubuntu activation awaits the existing `pobadmin` operator receipt
+`POE2_EXPERIMENT_GUEST_INSTALLED`. Before this receipt, the installed
+Windows project remained at `8345a0b10c18eb57e0c59ce191e235c09ae23473`.
+Windows activation and the new tool contract's LIVE checks are pending.
+The pinned PoB profile's game-patch compatibility remains unverified.

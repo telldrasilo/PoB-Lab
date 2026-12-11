@@ -14,13 +14,11 @@
 
 ## Imported-build experiments
 
-Package 1 is an independently reviewed internal candidate on product revision
-`83d027017e8df59f4c992f0adcd1f2e7a754ff45`. The frozen research ref passed
-all four VM CI jobs. The Windows qualification replayed 30 public records
-and refused seven perturbed exports. See the [canonical record](docs/POE2_BUILD_EXPERIMENTS.md#evidence-on-2026-12-11)
-for the exact receipts, hosted failures and release boundary. Activation,
-GUI and LIVE of the new tools remain outstanding. Packages 2 and 3 are
-separate follow-ups.
+Package 1 passed release qualification on the exact research and Windows
+host revisions. The [canonical record](docs/POE2_BUILD_EXPERIMENTS.md#package-1-release-qualification)
+contains GitHub and VM CI receipts, independent review and activation status.
+The operator step and the new tools' LIVE checks are pending. Packages 2
+and 3 are separate follow-ups.
 
 ## Next actions
 
