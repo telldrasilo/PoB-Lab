@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Internal offline Windows qualification runtime. The dedicated external
-// isolation and Job Object setup in the PowerShell supervisor remain mandatory.
+// Windows qualification runtime. Offline entry retains its dedicated external
+// isolation and Job Object requirements. The separate hosted entry exercises
+// the same fixed 1.0 public cases; it does not attest network isolation.
 // No production binding, network changes, request-controlled paths or commands.
 import {readFile,writeFile,mkdir,cp,copyFile,lstat,rm} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {networkInterfaces} from 'node:os';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createPrivateScratch} from '../../src/private-directory.mjs';
 import {PUBLIC_CAMPAIGN_PINS} from '../../src/public-ci-receipt.mjs';
@@ -40,17 +41,33 @@ function verifySource(workTree,work){
 export async function openWindowsQualificationRuntime(revision){
  return openRuntime(revision);
 }
-export async function openWindowsMigrationRuntime(revision){
+async function migrationProfile(){
  const {MIGRATION_1_0_PROFILE}=await import('./migration-1_0-profile.mjs');
  const {MIGRATION_CASES,verifyMigrationSource}=await import('./migration-1_0-evidence.mjs');
- return openRuntime(revision,{pins:MIGRATION_1_0_PROFILE.pins,cases:MIGRATION_CASES,verifySource:verifyMigrationSource});
+ return {pins:MIGRATION_1_0_PROFILE.pins,cases:MIGRATION_CASES,verifySource:verifyMigrationSource};
 }
-async function openRuntime(revision,migration){
+export async function openWindowsMigrationRuntime(revision){
+ return openRuntime(revision,await migrationProfile());
+}
+// Only the fixed public/synthetic CI harness calls this entry. Runner facts
+// are accidental-use guards, not proof of isolation or a production trust gate.
+export async function openWindowsHostedMigrationRuntime(revision){
+ return openRuntime(revision,await migrationProfile(),true);
+}
+async function openRuntime(revision,migration,hostedPublic=false){
  requireMatch(process.platform==='win32'&&process.arch==='x64'&&/^[a-f0-9]{40}$/.test(revision??'')&&
   process.env.POB2_WIN_QUALIFICATION===revision,'POB2_WIN_ENV_INVALID');
- // Secondary observation only: the operator's approved disconnected,
- // disposable environment remains the actual isolation boundary.
- requireMatch(Object.values(networkInterfaces()).flat().every(x=>x.internal),'POB2_WIN_NETWORK_PRESENT');
+ function assertEnvironment(){
+  if(hostedPublic){
+   requireMatch(process.env.GITHUB_ACTIONS==='true'&&process.env.RUNNER_ENVIRONMENT==='github-hosted'&&
+    process.env.GITHUB_REPOSITORY==='telldrasilo/PoB-Lab'&&typeof process.env.GITHUB_WORKSPACE==='string'&&
+    resolve(process.env.GITHUB_WORKSPACE).toLowerCase()===resolve(root).toLowerCase(),'POB2_WIN_HOSTED_PUBLIC_REQUIRED');
+  }else{
+   // Secondary observation only; external isolation is still required.
+   requireMatch(Object.values(networkInterfaces()).flat().every(x=>x.internal),'POB2_WIN_NETWORK_PRESENT');
+  }
+ }
+ assertEnvironment();
  requireMatch(git(['-C',root,'rev-parse','HEAD'])===revision&&
   git(['-C',root,'status','--porcelain'])==='','POB2_WIN_SOURCE_MISMATCH');
  const work=join(root,'workspace',migration?'poe2-win-migration-1_0':'poe2-win-qualification',revision);
@@ -67,7 +84,7 @@ async function openRuntime(revision,migration){
  const runtime=Object.fromEntries(await Promise.all(names.map(async name=>
   [name,sha256(await regularBytes(join(native,name),64*1024*1024))])));
  async function fresh(entry,{trial,prepared,syntheticInputs,migrationTrial,migrationInputs,gemInput}={}){
-  requireMatch(Object.values(networkInterfaces()).flat().every(x=>x.internal),'POB2_WIN_NETWORK_PRESENT');
+  assertEnvironment();
   const scratch=await createPrivateScratch(work,'case-');
   const tree=join(scratch,'inspect'),cwd=join(tree,'src'),bin=join(scratch,'native');
   await cp(template,tree,{recursive:true,force:false,errorOnExist:true});
@@ -150,7 +167,7 @@ async function openRuntime(revision,migration){
  }
  async function verify(){
   if(busy||quarantined)throw Error('POB2_WIN_INVARIANCE');
-  requireMatch(Object.values(networkInterfaces()).flat().every(x=>x.internal),'POB2_WIN_NETWORK_PRESENT');
+  assertEnvironment();
   verifySource(template,work);
   for(const name of names)requireMatch(sha256(await regularBytes(join(native,name),64*1024*1024))===runtime[name]);
   requireMatch(git(['-C',root,'status','--porcelain'])===''&&git(['-C',root,'rev-parse','HEAD'])===revision);

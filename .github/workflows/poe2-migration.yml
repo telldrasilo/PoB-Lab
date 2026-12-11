@@ -1,4 +1,4 @@
-name: PoE2 1.0 native Linux
+name: PoE2 1.0 native
 
 on:
   pull_request:
@@ -46,3 +46,33 @@ jobs:
       - name: Run the existing pinned 1.0 native qualification
         shell: bash
         run: bash research/poe2/run-r1-linux.sh --migration-only
+
+  poe2-migration-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare the fixed public Windows sources
+        shell: powershell
+        run: |
+          $rev=git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Revision unavailable' }
+          powershell.exe -NoProfile -File .\research\poe2\run-public-windows.ps1 -Phase Prepare -ExpectedRevision $rev -HostedPublic -Migration10
+          if ($LASTEXITCODE -ne 0) { throw 'Public Windows preparation failed' }
+      - name: Run the existing pinned 1.0 public Windows qualification
+        shell: powershell
+        run: |
+          $rev=git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Revision unavailable' }
+          $vswhere=Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs=@(& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Where-Object { $_ }) | Select-Object -First 1
+          if (-not $vs) { throw 'MSVC unavailable' }
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll') -ErrorAction Stop
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+          powershell.exe -NoProfile -File .\research\poe2\run-public-windows.ps1 -Phase Qualify -ExpectedRevision $rev -HostedPublic -Migration10
+          if ($LASTEXITCODE -ne 0) { throw 'Public Windows native qualification failed' }

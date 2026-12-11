@@ -6,19 +6,33 @@
   with Node 22.13+, Git, tar and an existing x64 MSVC Developer PowerShell.
   No owner mounts or credentials. Prepare downloads only existing fixed pins;
   Qualify requires external network isolation and does not change networking.
+  HostedPublic is a distinct, fixed 1.0 public-data CI scope on a disposable
+  GitHub-hosted runner; it never asserts the disconnected qualification.
   Run each phase in a dedicated powershell.exe process, not dot-sourced.
 #>
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName='Offline')]
 param(
   [Parameter(Mandatory=$true)][ValidateSet('Prepare','Qualify')][string]$Phase,
   [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedRevision,
-  [Parameter(Mandatory=$true)][switch]$IsolatedEnvironmentConfirmed,
+  [Parameter(Mandatory=$true,ParameterSetName='Offline')][switch]$IsolatedEnvironmentConfirmed,
+  [Parameter(Mandatory=$true,ParameterSetName='HostedPublic')][switch]$HostedPublic,
   [switch]$Migration10
 )
 $ErrorActionPreference='Stop'
-if(-not $IsolatedEnvironmentConfirmed -or $MyInvocation.InvocationName -eq '.'){throw 'POB2_WIN_ISOLATION_REQUIRED'}
+if($MyInvocation.InvocationName -eq '.' -or (-not $HostedPublic -and -not $IsolatedEnvironmentConfirmed)){throw 'POB2_WIN_ISOLATION_REQUIRED'}
 if(-not [Environment]::Is64BitProcess -or $env:OS -ne 'Windows_NT'){throw 'POB2_WIN_X64_REQUIRED'}
 $root=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+# These CI facts prevent accidental use of the hosted-only entry; they are
+# not a sandbox or authorization to run it with owner data.
+if($HostedPublic){
+    if(-not $Migration10 -or $env:GITHUB_ACTIONS -cne 'true' -or
+       $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or
+       $env:GITHUB_REPOSITORY -cne 'telldrasilo/PoB-Lab' -or
+       -not $env:GITHUB_WORKSPACE -or
+       [IO.Path]::GetFullPath($root).TrimEnd('\') -ine [IO.Path]::GetFullPath($env:GITHUB_WORKSPACE).TrimEnd('\')){
+        throw 'POB2_WIN_HOSTED_PUBLIC_REQUIRED'
+    }
+}
 $git=(Get-Command git.exe -CommandType Application).Source
 $node=(Get-Command node.exe -CommandType Application).Source
 $tar=(Get-Command tar.exe -CommandType Application).Source
@@ -72,9 +86,11 @@ if($Phase -eq 'Prepare'){
 }
 # External isolation is the real boundary; refuse an observed active
 # non-loopback adapter as an additional check, never disable host networking.
-$active=@([Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() |
-    Where-Object {$_.OperationalStatus -eq 'Up' -and $_.NetworkInterfaceType -ne 'Loopback'})
-if($active.Count -ne 0){throw 'POB2_WIN_NETWORK_PRESENT'}
+if(-not $HostedPublic){
+    $active=@([Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() |
+        Where-Object {$_.OperationalStatus -eq 'Up' -and $_.NetworkInterfaceType -ne 'Loopback'})
+    if($active.Count -ne 0){throw 'POB2_WIN_NETWORK_PRESENT'}
+}
 Assert-OrdinaryDirectory $work
 Assert-OrdinaryDirectory $sources
 foreach($pin in $pins){Assert-CleanHead (Join-Path $sources $pin.Name) $pin.Sha}
@@ -133,5 +149,7 @@ if(-not (Test-Path -LiteralPath (Join-Path $native 'lua-utf8.dll') -PathType Lea
 # Fixed child entry; proof requires real Windows native observations.
 $env:POB2_WIN_QUALIFICATION=$ExpectedRevision
 try {
-    Invoke-Checked $node @((Join-Path $PSScriptRoot $entry),$ExpectedRevision)
+    $arguments=@((Join-Path $PSScriptRoot $entry),$ExpectedRevision)
+    if($HostedPublic){$arguments+='--hosted-public'}
+    Invoke-Checked $node $arguments
 } finally { Remove-Item Env:\POB2_WIN_QUALIFICATION -ErrorAction SilentlyContinue }
