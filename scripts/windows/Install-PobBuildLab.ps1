@@ -14,8 +14,8 @@ $ErrorActionPreference='Stop'
 $repo='D:\PoB-Lab-Git'
 $archive=$PSBoundParameters.ContainsKey('ArchiveCandidate')
 $externalBuildLab=$PSBoundParameters.ContainsKey('BuildLabCandidate')
-$buildLabRevision='28f81e73b77dc4e10b3b9f4fc0d207365e52857e'
-if($archive -and $Revision -cne '781191d003ed8d260ea431e6472676da16063792'){throw 'ARCHIVE_HOST_REVISION_REVIEW'}
+$buildLabRevision='0d6df92261c0876f3b7a3b642a870d8437c33c65'
+if($archive -and $Revision -cne 'f7003efc5bd1453b01197ab20ca465633ccbdfa8'){throw 'ARCHIVE_HOST_REVISION_REVIEW'}
 if($externalBuildLab -and $Revision -cne $buildLabRevision){throw 'BUILD_LAB_HOST_REVISION_REVIEW'}
 $previous=if($archive){$buildLabRevision}else{'68fa247f92c362bc1220e8de6ec51b3e4e41ff83'}
 $candidate=if($archive){$ArchiveCandidate}elseif($externalBuildLab){$BuildLabCandidate}else{Join-Path $PSScriptRoot '../..'}
@@ -72,7 +72,12 @@ function Git([string]$Root,[string[]]$Arguments){
        '-c','protocol.ext.allow=never','--no-replace-objects','-C',$Root)+$Arguments)
 }
 function Controller([string]$Operation){
-    Run $ps @('-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned','-File',$controller,'-Action',$Operation) 120
+    try{
+        Run $ps @('-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned','-File',$controller,'-Action',$Operation) 120
+    }catch{
+        [Console]::Error.WriteLine('POE2_HOST_CONTROLLER_'+$Operation.ToUpperInvariant())
+        throw
+    }
 }
 function CheckIdle{
     if((Run $node @((Join-Path $source 'scripts/ci/check-pob-ci-diagnostics.mjs'),'--managed-idle')) -cne 'POB_MANAGED_VM_CI_IDLE' -or
