@@ -26,6 +26,8 @@ jobs:
           node-version: '22'
       - name: Verify actual Node to PowerShell ACL lifecycle
         run: node.exe ./scripts/verify-windows-acl-process.mjs
+      - name: Canonicalize the Windows test temp path
+        run: node.exe ./scripts/check-windows-test-path.mjs
       - name: Verify isolated gateway tests
         run: npm.cmd run check
       - name: Prepare pinned PoB and pob-mcp

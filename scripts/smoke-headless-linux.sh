@@ -63,9 +63,9 @@ timeout 240s node "$project/scripts/verify-headless-core.mjs"
 echo LINUX_STAGE_CURRENT_TREE
 timeout 300s node "$project/scripts/verify-current-tree.mjs"
 echo LINUX_STAGE_CURRENT_MASTERIES
-# Expanded synthetic transformations exceed the original 300s suite budget.
-# Keep individual bridge/request limits and all acceptance cases unchanged.
-timeout 600s node "$project/scripts/verify-current-masteries.mjs"
+# Hosted 48757525122 was still producing passing assertions after 579s.
+# Preserve all assertions and individual bridge/request limits.
+timeout 900s node "$project/scripts/verify-current-masteries.mjs"
 echo LINUX_STAGE_ITEMS_AND_BASELINE
 timeout 900s node "$project/scripts/verify-item-simulation.mjs"
 git -C "$root/PoB" diff --exit-code --quiet
