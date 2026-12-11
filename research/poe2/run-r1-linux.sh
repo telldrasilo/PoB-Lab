@@ -308,6 +308,10 @@ rm -rf -- "$work/parallel-reload"
 qualify_archive
 profile_end archive-readonly "$phase_start"
 phase_start=$SECONDS
+source "$root/research/poe2/migration-1_0-qualification.sh"
+qualify_migration_1_0
+profile_end migration-1_0 "$phase_start"
+phase_start=$SECONDS
 qualify_build_lab
 profile_end build-lab-current "$phase_start"
 phase_start=$SECONDS
