@@ -1,0 +1,255 @@
+{
+  "date": "2026-12-11",
+  "evidence": "OBSERVED_PACKAGE_1_CONNECTOR_STATIC_READBACK",
+  "fixture": "ssf_witchhunter_atlas__latest",
+  "corpus": "bc41b402e73e96628c1d13c7618cb6733fe16f0e",
+  "observations": {
+    "sourceSha256": "fd8f72f419488022626190c87d38062b8455d37ebe798555a7c525ee4ecb61ed",
+    "upstream": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+    "profile": "poe2-pob2-0240-tree-05",
+    "rendOn": {
+      "metrics": {
+        "LifeUnreserved": 1412,
+        "ManaUnreserved": 579,
+        "EnergyShield": 26,
+        "LifeRegenRecovery": -14.16,
+        "ManaRegenRecovery": 34.7,
+        "EnergyShieldRegenRecovery": 0,
+        "LifeCost": 0,
+        "ManaCost": 0,
+        "ESCost": 0,
+        "LifePerSecondCost": 0,
+        "ManaPerSecondCost": 0,
+        "ESPerSecondCost": 0,
+        "LifeLeechRate": 157.96567066475,
+        "LifeLeechPerHit": 68.167396244261,
+        "LifeLeechDuration": 2.4138596403775,
+        "ManaLeechRate": 0,
+        "EnergyShieldLeechRate": 0,
+        "LifeOnHitRate": 18.53856,
+        "ManaOnHitRate": 2.31732,
+        "Speed": 2.31732
+      },
+      "selection": {
+        "skillId": "WyvernRendPlayer",
+        "sourceGroup": 3,
+        "nativeGroup": 2,
+        "statSet": 1,
+        "weaponSet": 2
+      },
+      "leeching": false,
+      "contextDigest": "a43a4fbdaaf2208e8b9a02dc2098e8e4582aa7e8f641081d03bf13d9ad43b925",
+      "requirements": {
+        "deficits": {
+          "level": {
+            "status": "MET",
+            "amount": 0
+          },
+          "dex": {
+            "status": "DEFICIT",
+            "amount": 22
+          },
+          "str": {
+            "status": "MET",
+            "amount": 0
+          },
+          "int": {
+            "status": "MET",
+            "amount": 0
+          }
+        },
+        "dex": 125,
+        "int": 81,
+        "level": 87,
+        "requiredDex": 147,
+        "requiredInt": 80,
+        "requiredLevel": 84,
+        "requiredStr": 113,
+        "str": 123
+      }
+    },
+    "rendOff": {
+      "metrics": {
+        "LifeUnreserved": 1412,
+        "ManaUnreserved": 579,
+        "EnergyShield": 26,
+        "LifeRegenRecovery": -14.16,
+        "ManaRegenRecovery": 34.7,
+        "EnergyShieldRegenRecovery": 0,
+        "LifeCost": 0,
+        "ManaCost": 0,
+        "ESCost": 0,
+        "LifePerSecondCost": 0,
+        "ManaPerSecondCost": 0,
+        "ESPerSecondCost": 0,
+        "LifeLeechRate": 0,
+        "LifeLeechPerHit": 0,
+        "LifeLeechDuration": 0,
+        "ManaLeechRate": 0,
+        "EnergyShieldLeechRate": 0,
+        "LifeOnHitRate": 18.53856,
+        "ManaOnHitRate": 2.31732,
+        "Speed": 2.31732
+      },
+      "selection": {
+        "skillId": "WyvernRendPlayer",
+        "sourceGroup": 3,
+        "nativeGroup": 2,
+        "statSet": 1,
+        "weaponSet": 2
+      },
+      "leeching": false,
+      "contextDigest": "a43a4fbdaaf2208e8b9a02dc2098e8e4582aa7e8f641081d03bf13d9ad43b925",
+      "requirements": {
+        "deficits": {
+          "level": {
+            "status": "MET",
+            "amount": 0
+          },
+          "dex": {
+            "status": "DEFICIT",
+            "amount": 22
+          },
+          "str": {
+            "status": "MET",
+            "amount": 0
+          },
+          "int": {
+            "status": "MET",
+            "amount": 0
+          }
+        },
+        "dex": 125,
+        "int": 81,
+        "level": 87,
+        "requiredDex": 147,
+        "requiredInt": 80,
+        "requiredLevel": 84,
+        "requiredStr": 113,
+        "str": 123
+      }
+    },
+    "oilOff": {
+      "metrics": {
+        "LifeUnreserved": 1412,
+        "ManaUnreserved": 579,
+        "EnergyShield": 26,
+        "LifeRegenRecovery": -14.16,
+        "ManaRegenRecovery": 34.7,
+        "EnergyShieldRegenRecovery": 0,
+        "LifeCost": 0,
+        "ManaCost": 45,
+        "ESCost": 0,
+        "LifePerSecondCost": 0,
+        "ManaPerSecondCost": 43,
+        "ESPerSecondCost": 0,
+        "LifeLeechRate": 0,
+        "LifeLeechPerHit": 0,
+        "LifeLeechDuration": 0,
+        "ManaLeechRate": 0,
+        "EnergyShieldLeechRate": 0,
+        "LifeOnHitRate": 81.0816,
+        "ManaOnHitRate": 10.1352,
+        "Speed": 10.1352
+      },
+      "selection": {
+        "skillId": "OilBarragePlayer",
+        "sourceGroup": 7,
+        "nativeGroup": 6,
+        "statSet": 1,
+        "weaponSet": 2
+      },
+      "leeching": false,
+      "contextDigest": "e1a7036d3cfe07e9f4a710a2b3273540c40423fce323523721438a072a59962f",
+      "requirements": {
+        "deficits": {
+          "level": {
+            "status": "MET",
+            "amount": 0
+          },
+          "dex": {
+            "status": "DEFICIT",
+            "amount": 22
+          },
+          "str": {
+            "status": "MET",
+            "amount": 0
+          },
+          "int": {
+            "status": "MET",
+            "amount": 0
+          }
+        },
+        "dex": 125,
+        "int": 81,
+        "level": 87,
+        "requiredDex": 147,
+        "requiredInt": 80,
+        "requiredLevel": 84,
+        "requiredStr": 113,
+        "str": 123
+      }
+    },
+    "oilOn": {
+      "metrics": {
+        "LifeUnreserved": 1412,
+        "ManaUnreserved": 579,
+        "EnergyShield": 26,
+        "LifeRegenRecovery": -14.16,
+        "ManaRegenRecovery": 34.7,
+        "EnergyShieldRegenRecovery": 0,
+        "LifeCost": 0,
+        "ManaCost": 45,
+        "ESCost": 0,
+        "LifePerSecondCost": 0,
+        "ManaPerSecondCost": 43,
+        "ESPerSecondCost": 0,
+        "LifeLeechRate": 0,
+        "LifeLeechPerHit": 0,
+        "LifeLeechDuration": 0,
+        "ManaLeechRate": 0,
+        "EnergyShieldLeechRate": 0,
+        "LifeOnHitRate": 89.3472,
+        "ManaOnHitRate": 11.1684,
+        "Speed": 11.1684
+      },
+      "selection": {
+        "skillId": "OilBarragePlayer",
+        "sourceGroup": 7,
+        "nativeGroup": 6,
+        "statSet": 1,
+        "weaponSet": 2
+      },
+      "leeching": true,
+      "contextDigest": "f7a590e4545a0a5f527ec0bece2057231b87c4c737a819833b74ab23e0d0391b",
+      "requirements": {
+        "deficits": {
+          "level": {
+            "status": "MET",
+            "amount": 0
+          },
+          "dex": {
+            "status": "DEFICIT",
+            "amount": 22
+          },
+          "str": {
+            "status": "MET",
+            "amount": 0
+          },
+          "int": {
+            "status": "MET",
+            "amount": 0
+          }
+        },
+        "dex": 125,
+        "int": 81,
+        "level": 87,
+        "requiredDex": 147,
+        "requiredInt": 80,
+        "requiredLevel": 84,
+        "requiredStr": 113,
+        "str": 123
+      }
+    }
+  }
+}

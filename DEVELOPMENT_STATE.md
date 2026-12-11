@@ -30,11 +30,14 @@ remain unverified. Continue this workstream with Package 2.
 The follow-up implementation briefs are now in the repository:
 [Package 2 — action sequences](docs/POE2_BUILD_PACKAGE_2.md) and
 [Package 3 — combinations and progression](docs/POE2_BUILD_PACKAGE_3.md).
-They are prepared tasks, not implemented capabilities. For continuation in
-this workstream, Codex should read the applicable brief and its prerequisites
-directly; no additional handoff file from chat is required. The
-[package map](docs/POE2_BUILD_EXPERIMENTS.md#follow-up-development-packages)
-keeps their order and dependencies beside Package 1.
+Package 2 now has an internal, bounded action-sequence evaluator and a
+diagnostic Atlas Rend → Oil trace backed by fresh PoB 2 v0.24.0 observations.
+The first real blockers are a specific hit's leech amount and the unverified
+Oil channel payment timing. The separately assumed mean-hit branch also stops
+if the instance reaches full Life or crosses a weapon swap. Finish those
+mechanical qualifications before claiming a complete Atlas rotation. Package
+3 remains a prepared brief. The [package map](docs/POE2_BUILD_EXPERIMENTS.md#follow-up-development-packages)
+records the dependencies.
 
 ## Next actions
 
