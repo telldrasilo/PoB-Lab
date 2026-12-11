@@ -1,0 +1,78 @@
+{
+  "id": "system.vaal-temple-map",
+  "title_ru": "Храм Ваал: карта устройств",
+  "title_en": "Atziri's Temple crafting rooms",
+  "aliases": [
+    "Fate of the Vaal",
+    "Vaal Temple",
+    "Incursion",
+    "храм Атзири"
+  ],
+  "tags": [
+    "vaal",
+    "temple",
+    "bench"
+  ],
+  "summary": "Храм содержит отдельные устройства для разных стадий крафта; конкретный эффект зависит от комнаты и её уровня.",
+  "applicability": "transition",
+  "version_note": "Fate of the Vaal перенесён в core в 0.5. Таблица устройств содержит исторические и текущие записи; актуальную комнату нужно сверять в клиенте.",
+  "requires": [
+    "Доступ к нужной комнате; для некоторых кузниц требуется питание Generator."
+  ],
+  "effect": [
+    "Smithy: качество, сокет либо качество сверх обычного предела.",
+    "Alchemy Lab: изменение Soul Core; Thaumaturge: качество или повторная коррупция gem.",
+    "Corruption Chamber: обычная либо повторная коррупция экипировки/самоцвета.",
+    "Другие устройства: превращение unique, corruption Tablet, извлечение augments и аналоги Alchemy/Regal/Exalted."
+  ],
+  "preserves": [],
+  "risks": [
+    "Некоторые комнаты дестабилизируются после применения; старые схемы удержания комнат не гарантируются."
+  ],
+  "use_cases": [],
+  "avoid_when": [],
+  "sequence": [
+    "Определить именно действие устройства.",
+    "Проверить исходный предмет и смысл вариантов награды до применения."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Поле Take в базе не используется как доказательство цены; полный расход и распределение исходов уточняются отдельно."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "У разных устройств разные риски; общей вероятности успешного храмового крафта нет."
+  },
+  "source_ids": [
+    "systems.temple",
+    "systems.patch-0-5"
+  ],
+  "sources": [
+    {
+      "id": "systems.temple",
+      "title": "Atziri’s Temple: rooms and devices",
+      "url": "https://poe2db.tw/us/Atziris_Temple",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Краткая карта устройств. Take не считается подтверждённой ценой. Смешанные исторические описания и текущие записи требуют проверки конкретной комнаты."
+    },
+    {
+      "id": "systems.patch-0-5",
+      "title": "GGG: Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Исторические правила 0.5: Runeforging, переход Fate of the Vaal в core, отключение Recombinator. Не доказательство доступности всех старых наград в 1.0."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

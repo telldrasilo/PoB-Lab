@@ -1,0 +1,594 @@
+{
+  "checked_at": "2026-12-11",
+  "target_patch": "1.0.0",
+  "families": [
+    {
+      "id": "item-state",
+      "title": "Состояние предмета, аффиксы и ограничения уровня",
+      "status": "covered",
+      "card_ids": [
+        "basic.item-state",
+        "basic.rarity-affixes",
+        "basic.modified-affix-limits",
+        "basic.minimum-modifier-level",
+        "basic.maximum-item-level",
+        "basic.exceptional-items"
+      ],
+      "notes": "Базовые условия маршрута собраны; особые классы и состояния требуют своих карточек."
+    },
+    {
+      "id": "ordinary-currency",
+      "title": "Обычная валюта изменения предмета",
+      "status": "partial",
+      "card_ids": [
+        "currency.scroll-of-wisdom",
+        "currency.orb-of-transmutation",
+        "currency.orb-of-augmentation",
+        "currency.regal-orb",
+        "currency.orb-of-alchemy",
+        "currency.exalted-orb",
+        "currency.chaos-orb",
+        "currency.orb-of-annulment",
+        "currency.divine-orb",
+        "currency.orb-of-chance"
+      ],
+      "notes": "Основные операции описаны. Alchemy имеет переходную оговорку; универсальная совместимость со всеми классами и защищёнными состояниями не заявлена."
+    },
+    {
+      "id": "improved-currency",
+      "title": "Greater и Perfect версии основной валюты",
+      "status": "covered",
+      "card_ids": [
+        "currency.greater-orb-of-transmutation",
+        "currency.perfect-orb-of-transmutation",
+        "currency.greater-orb-of-augmentation",
+        "currency.perfect-orb-of-augmentation",
+        "currency.greater-regal-orb",
+        "currency.perfect-regal-orb",
+        "currency.greater-exalted-orb",
+        "currency.perfect-exalted-orb",
+        "currency.greater-chaos-orb",
+        "currency.perfect-chaos-orb"
+      ],
+      "notes": "Требования и эффекты собраны; название ступени не заменяет проверку входного предмета."
+    },
+    {
+      "id": "quality",
+      "title": "Обычное качество и Vaal Infusers",
+      "status": "partial",
+      "card_ids": [
+        "basic.quality",
+        "currency.blacksmiths-whetstone",
+        "currency.armourers-scrap",
+        "currency.arcanists-etcher",
+        "currency.glassblowers-bauble",
+        "special.vaal-infusers"
+      ],
+      "notes": "Обычный предел, предел 1.0 и специальные повышения разделены. Полная матрица затрат, повторяемости и совместимости не установлена."
+    },
+    {
+      "id": "corruption",
+      "title": "Corrupted и базовый Vaal Orb",
+      "status": "covered",
+      "card_ids": [
+        "basic.corrupted-items",
+        "currency.vaal-orb"
+      ],
+      "notes": "Общее состояние отделено от специальных разрешённых операций; универсальная таблица вероятностей не заявлена."
+    },
+    {
+      "id": "essence-workflow",
+      "title": "Выбор ступени, повышение и замена Essence",
+      "status": "covered",
+      "card_ids": [
+        "essence.workflow",
+        "essence.upgrade",
+        "essence.rare-replacement"
+      ],
+      "notes": "Подтверждённые рецепты повышения не превращаются в универсальную цепочку до Perfect."
+    },
+    {
+      "id": "essence-families",
+      "title": "19 базовых семейств Essence",
+      "status": "partial",
+      "card_ids": [
+        "essence.family.body",
+        "essence.family.mind",
+        "essence.family.enhancement",
+        "essence.family.abrasion",
+        "essence.family.flames",
+        "essence.family.ice",
+        "essence.family.electricity",
+        "essence.family.ruin",
+        "essence.family.battle",
+        "essence.family.sorcery",
+        "essence.family.haste",
+        "essence.family.infinite",
+        "essence.family.seeking",
+        "essence.family.insulation",
+        "essence.family.thawing",
+        "essence.family.grounding",
+        "essence.family.alacrity",
+        "essence.family.opulence",
+        "essence.family.command"
+      ],
+      "notes": "Семейства и ступени сопоставлены; Sorcery сохраняет переходную оговорку."
+    },
+    {
+      "id": "essence-perfect",
+      "title": "19 Perfect Essence",
+      "status": "partial",
+      "card_ids": [
+        "essence.perfect.body",
+        "essence.perfect.mind",
+        "essence.perfect.enhancement",
+        "essence.perfect.abrasion",
+        "essence.perfect.flames",
+        "essence.perfect.ice",
+        "essence.perfect.electricity",
+        "essence.perfect.ruin",
+        "essence.perfect.battle",
+        "essence.perfect.sorcery",
+        "essence.perfect.haste",
+        "essence.perfect.infinite",
+        "essence.perfect.seeking",
+        "essence.perfect.insulation",
+        "essence.perfect.thawing",
+        "essence.perfect.grounding",
+        "essence.perfect.alacrity",
+        "essence.perfect.opulence",
+        "essence.perfect.command"
+      ],
+      "notes": "Эффекты Perfect собраны; Sorcery остаётся переходной областью, совместимость защищённых состояний не предполагается."
+    },
+    {
+      "id": "essence-special",
+      "title": "Шесть особых Essence",
+      "status": "partial",
+      "card_ids": [
+        "essence.special.hysteria",
+        "essence.special.delirium",
+        "essence.special.horror",
+        "essence.special.insanity",
+        "essence.special.abyss",
+        "essence.special.breach"
+      ],
+      "notes": "Включены Hysteria, Delirium, Horror, Insanity, Abyss и Breach; изменение Breach в 1.0 отражено."
+    },
+    {
+      "id": "omens-current",
+      "title": "Omens управления операциями и смежные действия",
+      "status": "covered",
+      "card_ids": [
+        "omen.activation",
+        "omen.whittling",
+        "omen.erasure",
+        "omen.exaltation",
+        "omen.annulment",
+        "omen.greater-exaltation",
+        "omen.blessed",
+        "omen.chaotic-waystones",
+        "omen.chance",
+        "omen.ancients",
+        "omen.crystallisation",
+        "omen.catalysing",
+        "omen.abyssal-echoes",
+        "omen.lich-pool",
+        "omen.necromancy",
+        "omen.light",
+        "omen.economy",
+        "omen.coverage"
+      ],
+      "notes": "Разделены этапы, фильтры и соседние экономические/боевые эффекты. Совместимость произвольного набора Omens и веса не обещаются."
+    },
+    {
+      "id": "omens-historical",
+      "title": "Исторические Omens",
+      "status": "legacy",
+      "card_ids": [
+        "omen.legacy.alchemy",
+        "omen.legacy.coronation",
+        "omen.legacy.greater-annulment",
+        "omen.legacy.homogenising",
+        "omen.legacy.corruption"
+      ],
+      "notes": "Отключение добычи и работа старых экземпляров различаются по карточкам; запись в базе не доказывает доступность новой лиге."
+    },
+    {
+      "id": "sanctification",
+      "title": "Sanctification: триггер и состояние предмета",
+      "status": "covered",
+      "card_ids": [
+        "omen.sanctification",
+        "special.sanctified-items"
+      ],
+      "notes": "Триггер связан с описанием Sanctified. Полное распределение множителей, округления и исключения дальнейшего крафта остаются неизвестными."
+    },
+    {
+      "id": "putrefaction",
+      "title": "Putrefaction и конфликт пределов Desecrated",
+      "status": "unresolved",
+      "card_ids": [
+        "omen.putrefaction"
+      ],
+      "notes": "Противоречие tooltip и общего ограничения сохранено явно; доступность и работоспособность не выводятся из него."
+    },
+    {
+      "id": "abyss",
+      "title": "Desecration, кости, раскрытие и повторные попытки",
+      "status": "covered",
+      "card_ids": [
+        "abyss.desecration",
+        "abyss.well-of-souls",
+        "abyss.bones.gnawed",
+        "abyss.bones.preserved",
+        "abyss.bones.ancient",
+        "abyss.bones.cranium",
+        "abyss.bones.altered-collarbone",
+        "abyss.retry",
+        "abyss.mark-route",
+        "abyss.unstable",
+        "abyss.acquisition"
+      ],
+      "notes": "Базовые правила и исключения собраны; числовые вероятности выбора и разрушения не вычислены."
+    },
+    {
+      "id": "abyss-waystone-historical",
+      "title": "Историческая Desecration Waystone",
+      "status": "legacy",
+      "card_ids": [
+        "abyss.bones.vertebrae"
+      ],
+      "notes": "Карточка распознаёт старый расходник; текущая добыча и применение не предполагаются."
+    },
+    {
+      "id": "forgemaster",
+      "title": "Forgemaster’s Bench и подтверждённые рецепты",
+      "status": "partial",
+      "card_ids": [
+        "bench.forgemaster",
+        "bench.resource-upgrades",
+        "bench.pearlescent-amulet",
+        "bench.diamond"
+      ],
+      "notes": "Отдельные рецепты ресурсов, амулета и самоцветов описаны. Полный текущий контракт обмена экипировки 3:1 не подтверждён."
+    },
+    {
+      "id": "genesis",
+      "title": "Genesis Tree и Grasping Mail",
+      "status": "partial",
+      "card_ids": [
+        "system.genesis-tree",
+        "bench.grasping-mail"
+      ],
+      "notes": "Представлены опубликованные возможности и отдельный рецепт; полная экономика дерева, веса и доступность ресурсов по лигам не приняты."
+    },
+    {
+      "id": "ancient-wombgift",
+      "title": "Ancient Wombgift: граница PoE 1 / PoE 2",
+      "status": "unresolved",
+      "card_ids": [
+        "system.ancient-wombgift-boundary"
+      ],
+      "notes": "Рецепт PoE 2 не подтверждён проверенными источниками; механика PoE 1 автоматически не переносится."
+    },
+    {
+      "id": "runic-runeforging",
+      "title": "Runic Remnants, Verisium и Runeforging",
+      "status": "partial",
+      "card_ids": [
+        "system.runic-remnants",
+        "system.runeforging-armour",
+        "system.runeforging-unique"
+      ],
+      "notes": "Правила и примеры 0.5 отделены от упоминаний 1.0; полный текущий доступ и миграция всех рецептов не подтверждены."
+    },
+    {
+      "id": "recombination",
+      "title": "Recombinator и Omen of Recombination",
+      "status": "legacy",
+      "card_ids": [
+        "system.recombinator-status",
+        "omen.legacy.recombination"
+      ],
+      "notes": "Отключение/удаление в 0.5 зафиксировано. Подтверждения восстановления в 1.0 нет; это не действующий рецепт каталога."
+    },
+    {
+      "id": "rog-expedition",
+      "title": "Rog / Expedition vendor crafting",
+      "status": "unresolved",
+      "card_ids": [
+        "system.rog-crafting"
+      ],
+      "notes": "Опубликованный словарь операций представлен. Актуальная доступность, предложения, оплата и матрица баз 1.0 не установлены; отсутствие механики не утверждается."
+    },
+    {
+      "id": "fracturing",
+      "title": "Fracturing Orb и закреплённые модификаторы",
+      "status": "partial",
+      "card_ids": [
+        "special.fracturing-orb"
+      ],
+      "notes": "Условия 1.0 отражены; универсальное сочетание с каждой специальной операцией не доказано."
+    },
+    {
+      "id": "mirror-lock",
+      "title": "Mirror of Kalandra и Hinekora’s Lock",
+      "status": "covered",
+      "card_ids": [
+        "special.mirror-of-kalandra",
+        "special.hinekoras-lock"
+      ],
+      "notes": "Индивидуальные описания собраны; особое состояние и предпросмотр не разрешают автоматически любые последующие действия."
+    },
+    {
+      "id": "splitting",
+      "title": "Splitting: неподтверждённый маршрут PoE 2",
+      "status": "unresolved",
+      "card_ids": [
+        "special.splitting-boundary"
+      ],
+      "notes": "Рецепт PoE 2 не подтверждён; отсутствие найденного контракта не доказывает отсутствие механики."
+    },
+    {
+      "id": "conquerors",
+      "title": "Conquerors: Reforging, Forgemarks и Bloodmarks",
+      "status": "partial",
+      "card_ids": [
+        "system.conquerors-reforging",
+        "system.forgemarks",
+        "system.bloodmarks",
+        "system.conquerors-material-gaps"
+      ],
+      "notes": "По авторской проверке подробно разобраны 6 материалов из набора 19: три Forgemarks и три Bloodvials. Названия остальных не заменяют правил; полный расход, повторяемость, пулы и совместимость не установлены."
+    },
+    {
+      "id": "temple-special",
+      "title": "Храм Ваал и специальные преобразования",
+      "status": "partial",
+      "card_ids": [
+        "system.vaal-temple-map",
+        "special.architects-orb",
+        "special.crystallised-corruption",
+        "special.ancient-infuser",
+        "special.vaal-cultivation-orb",
+        "special.core-destabiliser",
+        "special.orbs-of-sacrifice",
+        "special.vaal-siphoner"
+      ],
+      "notes": "Индивидуальные валюты отделены от карты устройств. Полная актуальная матрица доступа, стоимости и взаимодействий не подтверждена."
+    },
+    {
+      "id": "alloys",
+      "title": "Alloys: общая операция и 13 разновидностей",
+      "status": "covered",
+      "card_ids": [
+        "alloy.operation",
+        "alloy.runic",
+        "alloy.adaptive",
+        "alloy.protective",
+        "alloy.expansive",
+        "alloy.swift",
+        "alloy.cyclonic",
+        "alloy.prismatic",
+        "alloy.mystic",
+        "alloy.sovereign",
+        "alloy.celestial",
+        "alloy.transcendent",
+        "alloy.runebinder",
+        "alloy.runefather"
+      ],
+      "notes": "Собраны опубликованные эффекты и классы применения; вероятностного оптимизатора это не образует."
+    },
+    {
+      "id": "flux",
+      "title": "Flux и смена сопротивлений",
+      "status": "partial",
+      "card_ids": [
+        "flux.conversion"
+      ],
+      "notes": "Переходное состояние данных и ограничения сохранены в карточке."
+    },
+    {
+      "id": "augments",
+      "title": "Гнёзда, Augments, Socket-bound, Bonded и извлечение",
+      "status": "partial",
+      "card_ids": [
+        "socket.augments",
+        "socket.bound",
+        "socket.special-transformations",
+        "socket.bonded",
+        "currency.artificers-orb",
+        "special.orb-of-extraction"
+      ],
+      "notes": "Основные правила и специальное извлечение представлены. Artificer имеет переходную оговорку; полной матрицы всех баз и вставок нет."
+    },
+    {
+      "id": "catalysts",
+      "title": "Качество Jewellery/Jewels и семейства Catalysts",
+      "status": "covered",
+      "card_ids": [
+        "catalyst.jewellery",
+        "catalyst.refined",
+        "catalyst.families"
+      ],
+      "notes": "Описаны назначение и границы систем; качество не подменяет вероятность получения аффикса."
+    },
+    {
+      "id": "liquid-emotions",
+      "title": "Instilling и Liquid Emotions для амулетов и Jewels",
+      "status": "partial",
+      "card_ids": [
+        "liquid.instill-amulet",
+        "liquid.basic-jewel",
+        "liquid.ancient-jewel"
+      ],
+      "notes": "Направления разделены по классу; Basic Jewel имеет переходную оговорку."
+    },
+    {
+      "id": "liquid-waystone-historical",
+      "title": "Исторический Instilling Waystone",
+      "status": "legacy",
+      "card_ids": [
+        "liquid.waystone-legacy"
+      ],
+      "notes": "Отменённый маршрут оставлен для распознавания старых рекомендаций."
+    },
+    {
+      "id": "gems",
+      "title": "Создание, уровень, поддержки, качество и Reshaping камней",
+      "status": "covered",
+      "card_ids": [
+        "gem.cutting-level",
+        "gem.jewellers",
+        "gem.quality",
+        "gem.reshaping"
+      ],
+      "notes": "Основные операции сгруппированы; специальные Corrupted-преобразования относятся к Temple."
+    },
+    {
+      "id": "jewel-classes",
+      "title": "Маршрутизация семейств Jewels",
+      "status": "partial",
+      "card_ids": [
+        "class.jewels"
+      ],
+      "notes": "Есть разграничение семейств; полный контракт каждой базы и исключений 1.0 не заявлен."
+    },
+    {
+      "id": "flasks-charms",
+      "title": "Flasks и Charms",
+      "status": "partial",
+      "card_ids": [
+        "class.flasks-charms"
+      ],
+      "notes": "Критерии выбора представлены; полной матрицы валюты и допустимой редкости всех вариантов 1.0 нет."
+    },
+    {
+      "id": "waystones",
+      "title": "Подготовка Waystones",
+      "status": "partial",
+      "card_ids": [
+        "class.waystones"
+      ],
+      "notes": "Есть маршрут оценки и связи со специальными операциями; универсальная доходность и полный оптимальный рецепт не определены."
+    },
+    {
+      "id": "tablets",
+      "title": "Tablets и разрешения Атласа",
+      "status": "partial",
+      "card_ids": [
+        "class.tablets"
+      ],
+      "notes": "Отражены переходные разрешения; все сочетания узлов и исключения 1.0 не приняты в игре."
+    },
+    {
+      "id": "relics",
+      "title": "Relics и границы крафта реликвий",
+      "status": "unresolved",
+      "card_ids": [
+        "class.relics"
+      ],
+      "notes": "Роль и ограничения класса описаны; актуальная матрица допустимых валют и результатов 1.0 не установлена."
+    },
+    {
+      "id": "salvage",
+      "title": "Salvage и возврат материалов",
+      "status": "partial",
+      "card_ids": [
+        "resource.salvage"
+      ],
+      "notes": "Частичный возврат Catalysts с 0.5 не является полной таблицей Salvage 1.0; выходы, округления и исключения остаются открытыми."
+    },
+    {
+      "id": "disenchant",
+      "title": "Disenchant и исторические правила обмена",
+      "status": "partial",
+      "card_ids": [
+        "resource.disenchant"
+      ],
+      "notes": "Есть историческое первичное подтверждение отдельного обмена. Полная актуальная матрица входов/выходов 1.0 не установлена; отсутствие механики не утверждается."
+    },
+    {
+      "id": "methodology",
+      "title": "Методика рецептов, источников и вероятностей",
+      "status": "covered",
+      "card_ids": [
+        "method.recipe",
+        "method.probability",
+        "method.tools",
+        "method.poe1-boundary"
+      ],
+      "notes": "Методологические карточки включены в общий счёт 191; они не являются новыми игровыми операциями."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "conquerors-completeness",
+      "title": "Остальная часть набора Conquerors",
+      "card_ids": [
+        "system.conquerors-material-gaps",
+        "system.conquerors-reforging"
+      ],
+      "notes": "По авторской проверке подробно разобраны 6 из 19 материалов. Нужны текущие описания остальных операций, расход, получение и ограничения; число карточек не означает полноту набора."
+    },
+    {
+      "id": "relic-matrix",
+      "title": "Матрица валютного крафта Relics",
+      "card_ids": [
+        "class.relics"
+      ],
+      "notes": "Нужны актуальные условия, допустимые валюты, результаты и исключения по базам и редкости. Обзорная карточка не подтверждает эту матрицу."
+    },
+    {
+      "id": "salvage-matrix",
+      "title": "Полная таблица Salvage 1.0",
+      "card_ids": [
+        "resource.salvage"
+      ],
+      "notes": "Не подтверждены все входные классы, выходы, округления, фрагменты и исключения. Частный возврат ресурсов не обобщается."
+    },
+    {
+      "id": "rog-current-contract",
+      "title": "Действующий контракт Rog / Expedition vendor crafting",
+      "card_ids": [
+        "system.rog-crafting"
+      ],
+      "notes": "Словарь операций опубликован; текущие доступность NPC, предложения, стоимость и полная матрица баз 1.0 не установлены. Это пробел проверки, а не утверждение об отсутствии механики; рецепты PoE 1 не переносятся."
+    },
+    {
+      "id": "disenchant-current-matrix",
+      "title": "Действующая матрица Disenchant",
+      "card_ids": [
+        "resource.disenchant"
+      ],
+      "notes": "Историческое первичное подтверждение отдельного обмена имеется. Полные актуальные входы, выходы и исключения 1.0 не установлены; старая величина не назначается любому предмету."
+    },
+    {
+      "id": "bench-gear-three-to-one",
+      "title": "Обмен экипировки 3:1",
+      "card_ids": [
+        "bench.forgemaster"
+      ],
+      "notes": "Для 1.0 не подтверждён полный контракт допустимых входов и сохранения свойств общего рецепта экипировки. Отдельные описанные рецепты не заполняют этот пробел."
+    },
+    {
+      "id": "runic-current-availability",
+      "title": "Доступ к Runic/Verisium и миграция рецептов",
+      "card_ids": [
+        "system.runic-remnants",
+        "system.runeforging-armour",
+        "system.runeforging-unique"
+      ],
+      "notes": "Нужны актуальные условия получения ресурсов и доступности всех рецептов 1.0. Историческое описание 0.5 и упоминание системы в 1.0 не заменяют эти условия."
+    },
+    {
+      "id": "temple-current-matrix",
+      "title": "Полная матрица Temple 1.0",
+      "card_ids": [
+        "system.vaal-temple-map"
+      ],
+      "notes": "Индивидуальные валюты описаны, но полные ограничения комнат, доступ, стоимости и сочетания специальных состояний не установлены."
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "alloy.operation",
+  "title_ru": "Как применять Alloys",
+  "title_en": "Alloy crafting",
+  "aliases": [
+    "сплавы",
+    "аллой",
+    "алой",
+    "Alloys",
+    "Verisium Alloy"
+  ],
+  "tags": [
+    "crafted",
+    "замена",
+    "редкий",
+    "Runes of Aldur"
+  ],
+  "summary": "Сплав заменяет случайный мод редкого предмета заданным Crafted-модом. Нужный результат зависит от класса экипировки.",
+  "applicability": "documented",
+  "version_note": "Срез 2026-12-11; перед применением сверить патч и tooltip предмета.",
+  "requires": [
+    "Редкий предмет из перечня выбранного сплава.",
+    "Проверить уже имеющийся Crafted-мод: обычный лимит — один; Desecrated учитывается отдельно."
+  ],
+  "effect": [
+    "Удаление случайного модификатора и добавление заданного сплавом."
+  ],
+  "preserves": [
+    "Не обещает сохранения каждого ценного аффикса: его может выбрать удаление."
+  ],
+  "risks": [
+    "Гарантирован добавляемый мод, а не безопасное удаление."
+  ],
+  "use_cases": [
+    "Нужен конкретный специальный мод, недоступный обычному заполнению слотов."
+  ],
+  "avoid_when": [
+    "Потеря любого из текущих ценных модов неприемлема."
+  ],
+  "sequence": [
+    "Сначала выбрать результат по классу; затем проверить слот Crafted и взаимодействие с Omen of Sinistral Crystallisation / Omen of Dextral Crystallisation."
+  ],
+  "interactions": [
+    "Эссенции Perfect и другие источники Crafted конкурируют за соответствующий лимит."
+  ],
+  "unknowns": [
+    "Не установлены вероятности выбора удаляемого мода и получение материалов в каждой лиге."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Нет проверенного распределения удаления для всех состояний предмета."
+  },
+  "source_ids": [
+    "finish.alloy.runic",
+    "finish.patch05"
+  ],
+  "sources": [
+    {
+      "id": "finish.alloy.runic",
+      "title": "Runic Alloy",
+      "url": "https://poe2db.tw/us/Runic_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.patch05",
+      "title": "GGG: Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Общее ограничение Crafted; не копия патчноута."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "04-alloys-flux",
+    "source_file": "research/poe2-crafting/sections/04-alloys-flux.json",
+    "source_sha256": "89c7fad401dd2d855372a914fda5dd816b20bf451704559201b4e9ccef03edba"
+  }
+}

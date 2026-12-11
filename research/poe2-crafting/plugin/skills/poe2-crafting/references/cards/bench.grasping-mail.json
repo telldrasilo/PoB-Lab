@@ -1,0 +1,65 @@
+{
+  "id": "bench.grasping-mail",
+  "title_ru": "Обмен Breach Rings на Grasping Mail",
+  "title_en": "Grasping Mail recipe",
+  "aliases": [],
+  "tags": [
+    "breach",
+    "recipe",
+    "body-armour"
+  ],
+  "summary": "В Genesis Tree указан рецепт: 60 Breach Rings → одна неопознанная rare Grasping Mail.",
+  "applicability": "documented",
+  "version_note": "Рецепт и база опубликованы в текущем срезе PoE 2 DB.",
+  "requires": [
+    "60 Breach Rings; доступ к соответствующему обмену Genesis."
+  ],
+  "effect": [
+    "Grasping Mail допускает модификаторы колец и применение Catalysts."
+  ],
+  "preserves": [],
+  "risks": [
+    "Расходуется весь набор колец."
+  ],
+  "use_cases": [
+    "Получить необычную нагрудную базу под отдельный проект."
+  ],
+  "avoid_when": [
+    "Не считать этот рецепт операцией обычного трёхместного верстака."
+  ],
+  "sequence": [
+    "Отложить ценные кольца.",
+    "Проверить рецепт в Genesis, выполнить обмен, определить пригодность полученной базы."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Распределение аффиксов и правила итогового ilvl здесь не подтверждены."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Гарантирована указанная категория результата, не нужные аффиксы."
+  },
+  "source_ids": [
+    "systems.grasping"
+  ],
+  "sources": [
+    {
+      "id": "systems.grasping",
+      "title": "Grasping Mail: recipe and base properties",
+      "url": "https://poe2db.tw/us/Grasping_Mail",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

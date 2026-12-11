@@ -1,0 +1,73 @@
+{
+  "id": "system.runeforging-unique",
+  "title_ru": "Runeforging: уникальные и Kalguuran предметы",
+  "title_en": "Unique and Kalguuran Runeforging",
+  "aliases": [],
+  "tags": [
+    "aldur",
+    "unique",
+    "base"
+  ],
+  "summary": "Для подходящих uniques Runeforging меняет базу; Kalguuran варианты имеют отдельные рецепты.",
+  "applicability": "transition",
+  "version_note": "Историческое правило 0.5: после открытия unique-рецептов можно повышать базы оружия/брони, выпадающих ниже 55. В 1.0 сверять точный предмет и рецепт.",
+  "requires": [
+    "Поддерживаемый unique и ресурсы конкретной строки рецепта."
+  ],
+  "effect": [
+    "У оружия повышается базовый урон; броня получает другую защитную основу с Ward.",
+    "В каталоге есть отдельные Runeforged/Runemastered варианты с Verisium либо Exceptional Verisium и crest."
+  ],
+  "preserves": [],
+  "risks": [
+    "Нельзя переносить цену или результат одного unique на другой."
+  ],
+  "use_cases": [
+    "Продлить полезность определённого уникального свойства, если новая база подходит билду."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Найти точную пару вход→выход.",
+    "Сравнить требования, встроенные навыки и защиту/урон."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Полные правила сохранения нестандартных модификаторов и доступность всех crest-рецептов в текущей лиге не подтверждены."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Это каталог преобразований, не универсальный шанс улучшения уникального предмета."
+  },
+  "source_ids": [
+    "systems.patch-0-5",
+    "systems.runeforging"
+  ],
+  "sources": [
+    {
+      "id": "systems.patch-0-5",
+      "title": "GGG: Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Исторические правила 0.5: Runeforging, переход Fate of the Vaal в core, отключение Recombinator. Не доказательство доступности всех старых наград в 1.0."
+    },
+    {
+      "id": "systems.runeforging",
+      "title": "Verisium Runeforging: recipe data",
+      "url": "https://poe2db.tw/us/Runeforging",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используются строки рецептов; историческое объяснение сверяется с официальным 0.5. Полный каталог баз не копируется."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

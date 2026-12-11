@@ -1,0 +1,78 @@
+{
+  "id": "special.architects-orb",
+  "title_ru": "Architect’s Orb: повторное изменение осквернённого предмета",
+  "title_en": "Architect's Orb",
+  "aliases": [
+    "Architects Orb",
+    "сфера архитектора",
+    "double corruption"
+  ],
+  "tags": [
+    "vaal",
+    "currency",
+    "corrupted"
+  ],
+  "summary": "Непредсказуемо меняет уже Corrupted экипировку или jewel; предмет может быть уничтожен.",
+  "applicability": "documented",
+  "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+  "requires": [
+    "Corrupted Equipment либо Jewel.",
+    "1 Architect’s Orb."
+  ],
+  "effect": [],
+  "preserves": [],
+  "risks": [
+    "Полная потеря целевого предмета."
+  ],
+  "use_cases": [
+    "Рискованный дополнительный шаг, когда исходный результат уже можно пожертвовать."
+  ],
+  "avoid_when": [
+    "Не применять к единственному рабочему предмету без приемлемой замены."
+  ],
+  "sequence": [
+    "Оценить цену потери предмета.",
+    "Сверить допустимость цели.",
+    "Применить только при принятом риске."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Список исходов, их веса, сохранение отдельных модов и совместимость с Lock не установлены."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+  },
+  "source_ids": [
+    "systems.equipment",
+    "systems.architect"
+  ],
+  "sources": [
+    {
+      "id": "systems.equipment",
+      "title": "Equipment: Architect’s Orb / Orb of Extraction",
+      "url": "https://poe2db.tw/us/Equipment",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используются только два игровых tooltip, без остальных предметов страницы."
+    },
+    {
+      "id": "systems.architect",
+      "title": "Architect’s Orb: individual record",
+      "url": "https://poe2db.tw/us/Architects_Orb",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Идентификатор предмета; tooltip взят из Equipment."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

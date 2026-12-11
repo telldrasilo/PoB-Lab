@@ -1,0 +1,73 @@
+{
+  "id": "omen.coverage",
+  "title_ru": "Что не является крафтом аффиксов",
+  "title_en": "Other Omen families",
+  "aliases": [
+    "Aldur's Saga",
+    "Medved's Saga",
+    "Vorana's Saga",
+    "Uhtred's Saga",
+    "Olroth's Saga",
+    "Omen of Refreshment",
+    "Omen of Resurgence",
+    "Omen of Amelioration",
+    "Omen of Answered Prayers",
+    "Omen of Secret Compartments",
+    "Omen of the Hunt",
+    "Omen of Reinforcements"
+  ],
+  "tags": [
+    "omen",
+    "coverage",
+    "acquisition"
+  ],
+  "summary": "Перечень Omen включает эффекты боя, добычи и экспедиций; они не меняют аффиксы выбранной вещи.",
+  "applicability": "documented",
+  "version_note": "Срез опубликованных игровых описаний 11.12.2026; наличие данных не подтверждает выполнение операции в игре.",
+  "requires": [],
+  "effect": [
+    "Эти названия оставлены для поиска и отделения получения ресурсов от обработки вещи."
+  ],
+  "preserves": [],
+  "risks": [
+    "Наличие категории Omen не доказывает крафтовый эффект."
+  ],
+  "use_cases": [
+    "Выбрать правильный раздел энциклопедии по имени расходника."
+  ],
+  "avoid_when": [],
+  "sequence": [],
+  "interactions": [
+    "Gambling и Bartering разобраны отдельно как экономические действия."
+  ],
+  "unknowns": [
+    "Маршруты добычи и боевые эффекты этих предметов находятся за пределами данной карточки."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Карта покрытия, без расчёта выпадения."
+  },
+  "source_ids": [
+    "advanced.omen.catalog"
+  ],
+  "sources": [
+    {
+      "id": "advanced.omen.catalog",
+      "title": "PoE2DB — Omen",
+      "url": "https://poe2db.tw/us/Omen",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверен перечень 50 записей, включая исторические предметы,5 Sagas и эффекты вне крафта. Наличие в каталоге не означает доступность в текущей лиге."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

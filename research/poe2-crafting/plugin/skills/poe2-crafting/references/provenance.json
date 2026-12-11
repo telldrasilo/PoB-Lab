@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "game": "Path of Exile 2",
+  "knowledge_version": "1.0.0-research.1",
+  "checked_at": "2026-12-11",
+  "target_patch": "1.0.0 transition",
+  "source_repository": "telldrasilo/PoB-Lab",
+  "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+  "source_snapshot_sha256": "66bf9f820c3626153f0c9f0563657f3ca66cc78887cd820564eced822b55c626",
+  "source_snapshot_hash_method": "SHA-256 of UTF-8 JSON.stringify(source_files), sorted by path; each record contains path and sha256.",
+  "source_files": [
+    {
+      "path": "research/poe2-crafting/COVERAGE.md",
+      "sha256": "6ea3748e0f5417e796f83f3be2ad6372f17198604c721a051543382b4d04914e"
+    },
+    {
+      "path": "research/poe2-crafting/GUIDE.md",
+      "sha256": "2438690c6fe21e75acb735c3954e12d66fdfbedbf508ca93a0a875501c07385a"
+    },
+    {
+      "path": "research/poe2-crafting/coverage.json",
+      "sha256": "d9a8f7cb2ff59d8a673db6d2371d4fe3c39c6fcafa3a171f5bfffb0813696446"
+    },
+    {
+      "path": "research/poe2-crafting/index.json",
+      "sha256": "3a43aba13f7ea5c4145a9a4856a724ea016eddb21108de33e65164493f10937e"
+    },
+    {
+      "path": "research/poe2-crafting/sections/01-basics-currency.json",
+      "sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+    },
+    {
+      "path": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+      "sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+    },
+    {
+      "path": "research/poe2-crafting/sections/03-bench-league-systems.json",
+      "sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+    },
+    {
+      "path": "research/poe2-crafting/sections/04-alloys-flux.json",
+      "sha256": "89c7fad401dd2d855372a914fda5dd816b20bf451704559201b4e9ccef03edba"
+    },
+    {
+      "path": "research/poe2-crafting/sections/05-augments-catalysts-liquids.json",
+      "sha256": "73b7e82e3be935ebe0849d425e864b38f027eb3af4f492b0dff0a475339d1193"
+    },
+    {
+      "path": "research/poe2-crafting/sections/06-gems-item-classes.json",
+      "sha256": "d817f1421b461aaa663e5c557b6086a37b7c33bd6332a72f3989000ac8432f7f"
+    },
+    {
+      "path": "research/poe2-crafting/sections/07-methodology.json",
+      "sha256": "600327420bd411c764f1f9a6c0325bf43a965b372c4ac784773adb9c62f6c176"
+    }
+  ],
+  "counts": {
+    "cards": 191,
+    "sources": 230,
+    "unique_source_urls": 218,
+    "documented": 156,
+    "transition": 20,
+    "legacy": 9,
+    "unresolved": 6
+  },
+  "sections": 7,
+  "reference_files": 203,
+  "pin_policy": "Current canonical index and sections must equal the pinned snapshot. Human-readable source text is read from the pinned Git objects."
+}

@@ -1,0 +1,70 @@
+{
+  "id": "catalyst.families",
+  "title_ru": "Семейства катализаторов",
+  "title_en": "Catalyst Families",
+  "aliases": [
+    "Flesh",
+    "Neural",
+    "Carapace",
+    "Uul-Netol",
+    "Xoph",
+    "Tul",
+    "Esh",
+    "Chayula",
+    "Reaver",
+    "Sibilant",
+    "Skittering",
+    "Adaptive",
+    "Necrotic"
+  ],
+  "tags": [
+    "catalyst",
+    "lookup",
+    "quality"
+  ],
+  "summary": "Соответствие названий типам свойств; Refined использует те же семейства для Jewels.",
+  "applicability": "documented",
+  "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+  "requires": [],
+  "effect": [
+    "Flesh — Life; Neural — Mana; Carapace — Armour/Evasion/Energy Shield.",
+    "Uul-Netol — Physical; Xoph — Fire; Tul — Cold; Esh — Lightning; Chayula — Chaos.",
+    "Reaver — Attack; Sibilant — Caster; Skittering — Speed; Adaptive — Attributes; Necrotic — Minion."
+  ],
+  "preserves": [],
+  "risks": [],
+  "use_cases": [
+    "Найти нужное семейство после выбора полезных модов."
+  ],
+  "avoid_when": [],
+  "sequence": [],
+  "interactions": [],
+  "unknowns": [],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+  },
+  "source_ids": [
+    "enhance.catalysts"
+  ],
+  "sources": [
+    {
+      "id": "enhance.catalysts",
+      "title": "Каталог двух категорий Catalysts",
+      "url": "https://poe2db.tw/us/Catalysts",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитано описание игры на PoE2DB; это публикация данных, не проверка в игровом клиенте."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "05-augments-catalysts-liquids",
+    "source_file": "research/poe2-crafting/sections/05-augments-catalysts-liquids.json",
+    "source_sha256": "73b7e82e3be935ebe0849d425e864b38f027eb3af4f492b0dff0a475339d1193"
+  }
+}

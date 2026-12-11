@@ -1,0 +1,64 @@
+{
+  "id": "liquid.waystone-legacy",
+  "title_ru": "Историческая намазка Waystones",
+  "title_en": "Removed Waystone Instilling",
+  "aliases": [
+    "намазать карту",
+    "масла на карту",
+    "делириум карты",
+    "Distilled Emotions Waystones",
+    "Waystone instilling"
+  ],
+  "tags": [
+    "legacy",
+    "waystone",
+    "delirium"
+  ],
+  "summary": "Instilling Waystones с помощью Liquid Emotions отменён в 0.4.",
+  "applicability": "legacy",
+  "version_note": "GGG 0.4 прямо отменяет операцию. Сохранённые строки эффектов карт на валюте не доказывают её возврат.",
+  "requires": [
+    "Для актуального маршрута крафта не использовать."
+  ],
+  "effect": [],
+  "preserves": [],
+  "risks": [
+    "Старые гайды и строки PoE2DB могут предлагать недоступный шаг."
+  ],
+  "use_cases": [
+    "Объяснить, почему старый рецепт не следует повторять в текущем патче."
+  ],
+  "avoid_when": [],
+  "sequence": [],
+  "interactions": [],
+  "unknowns": [
+    "В источниках 1.0 подтверждения возврата не найдено."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+  },
+  "source_ids": [
+    "enhance.patch04"
+  ],
+  "sources": [
+    {
+      "id": "enhance.patch04",
+      "title": "GGG: Content Update 0.4.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3883495",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Отмена Instilling Waystones подтверждена в видимом официальном посте и поисковом извлечении."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "05-augments-catalysts-liquids",
+    "source_file": "research/poe2-crafting/sections/05-augments-catalysts-liquids.json",
+    "source_sha256": "73b7e82e3be935ebe0849d425e864b38f027eb3af4f492b0dff0a475339d1193"
+  }
+}

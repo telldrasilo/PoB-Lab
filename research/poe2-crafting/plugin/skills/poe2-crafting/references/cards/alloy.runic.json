@@ -1,0 +1,63 @@
+{
+  "id": "alloy.runic",
+  "title_ru": "Рунический сплав",
+  "title_en": "Runic Alloy",
+  "aliases": [
+    "Runic Alloy",
+    "Рунический сплав"
+  ],
+  "tags": [
+    "alloy",
+    "crafted",
+    "сплав"
+  ],
+  "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+  "applicability": "documented",
+  "version_note": "Текущая таблица PoE2DB прочитана 2026-12-11. Наличие класса в таблице данных не доказывает доступность самой базы в лиге.",
+  "requires": [
+    "Правила alloy.operation и один из классов, перечисленных ниже."
+  ],
+  "effect": [
+    "кольцо: плоский Runic Ward; амулет: процент максимального Runic Ward; пояс: скорость его восстановления. Все эти моды — префиксы."
+  ],
+  "preserves": [],
+  "risks": [
+    "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+  ],
+  "use_cases": [
+    "Сопоставление результата сплава с задачей билда."
+  ],
+  "avoid_when": [],
+  "sequence": [],
+  "interactions": [],
+  "unknowns": [
+    "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность удачного полного крафта не задана."
+  },
+  "source_ids": [
+    "finish.alloy.runic"
+  ],
+  "sources": [
+    {
+      "id": "finish.alloy.runic",
+      "title": "Runic Alloy",
+      "url": "https://poe2db.tw/us/Runic_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "04-alloys-flux",
+    "source_file": "research/poe2-crafting/sections/04-alloys-flux.json",
+    "source_sha256": "89c7fad401dd2d855372a914fda5dd816b20bf451704559201b4e9ccef03edba"
+  }
+}

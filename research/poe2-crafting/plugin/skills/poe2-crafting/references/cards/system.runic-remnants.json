@@ -1,0 +1,77 @@
+{
+  "id": "system.runic-remnants",
+  "title_ru": "Runic Remnants и рецепты символов",
+  "title_en": "Runic Remnants / Runeshape Combinations",
+  "aliases": [
+    "Runic Recipes",
+    "рунические останки",
+    "рецепты Aldur"
+  ],
+  "tags": [
+    "aldur",
+    "encounter",
+    "generation"
+  ],
+  "summary": "Runeshapes выбирают награду Remnant; предмет получают после успешного боя.",
+  "applicability": "transition",
+  "version_note": "Описанные правила встреч относятся к 0.5. Каталог рецептов проверен 11.12.2026; частота встреч и перенос всех рецептов по лигам не установлены.",
+  "requires": [
+    "Подходящий Remnant, доступные слоты и открытый рецепт."
+  ],
+  "effect": [
+    "Дополнительные символы добавляют волны и свойства противников; монстры могут дать Verisium."
+  ],
+  "preserves": [],
+  "risks": [
+    "Награда зависит от завершения боя, а не только от выбора рецепта."
+  ],
+  "use_cases": [
+    "Выбрать полезный ресурс из реально доступных комбинаций."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Проверить уровень, слоты и доступные результаты.",
+    "Сопоставить награду со сложностью боя.",
+    "Начать и завершить встречу."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Частоты нужных Remnants, шанс победы и численная цена рецепта в ресурсах не установлены."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Каталог комбинаций не является моделью вероятностей добычи."
+  },
+  "source_ids": [
+    "systems.aldur",
+    "systems.runeshapes"
+  ],
+  "sources": [
+    {
+      "id": "systems.aldur",
+      "title": "Runes of Aldur: Remnant descriptions",
+      "url": "https://poe2db.tw/us/Runes_of_Aldur",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Для этого раздела: только Remnant encounter и границы рецептов; не таблица рун или Alloys."
+    },
+    {
+      "id": "systems.runeshapes",
+      "title": "Runeshape Combinations",
+      "url": "https://poe2db.tw/us/Runeshape_Combinations",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Каталог результатов и требований уровня. Неозаглавленные числа рядом с предметами не интерпретируются как цена или вероятность."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

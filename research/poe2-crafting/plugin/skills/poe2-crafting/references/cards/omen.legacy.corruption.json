@@ -1,0 +1,80 @@
+{
+  "id": "omen.legacy.corruption",
+  "title_ru": "Corruption: историческое исключение пустого исхода",
+  "title_en": "Omen of Corruption",
+  "aliases": [
+    "Omen of Corruption"
+  ],
+  "tags": [
+    "omen",
+    "legacy",
+    "vaal",
+    "corruption"
+  ],
+  "summary": "Исторически следующий Vaal Orb обязательно давал изменение.",
+  "applicability": "legacy",
+  "version_note": "С 0.5 больше нельзя получить; обмен отмечен только для Standard.",
+  "requires": [
+    "Существующий исторический экземпляр; применимость отдельно проверить."
+  ],
+  "effect": [
+    "Исключает исход без изменения по старому описанию."
+  ],
+  "preserves": [
+    "Не гарантирует сохранение ценного результата."
+  ],
+  "risks": [
+    "Изменение может быть нежелательным."
+  ],
+  "use_cases": [
+    "Разбор прежних рекомендаций по corruption."
+  ],
+  "avoid_when": [
+    "Текущий маршрут без старого экземпляра."
+  ],
+  "sequence": [
+    "Не включать в обычную корзину новой лиги."
+  ],
+  "interactions": [
+    "Не увеличивает доказанно шанс конкретного желаемого исхода."
+  ],
+  "unknowns": [
+    "Распределение оставшихся исходов не установлено."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность случайных исходов этим источником не установлена."
+  },
+  "source_ids": [
+    "advanced.omen.corruption",
+    "advanced.patch.0-5"
+  ],
+  "sources": [
+    {
+      "id": "advanced.omen.corruption",
+      "title": "Omen of Corruption",
+      "url": "https://poe2db.tw/us/Omen_of_Corruption",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    },
+    {
+      "id": "advanced.patch.0-5",
+      "title": "GGG — Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Исторические ограничения и изменения, не отменённые в проверенных источниках. Доступность предмета проверяется отдельно от присутствия его записи в базе."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

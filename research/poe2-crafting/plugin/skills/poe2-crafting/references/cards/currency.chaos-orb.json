@@ -1,0 +1,74 @@
+{
+  "id": "currency.chaos-orb",
+  "title_ru": "Случайная замена одного мода",
+  "title_en": "Chaos Orb",
+  "aliases": [
+    "chaos",
+    "c",
+    "хаос",
+    "сфера хаоса"
+  ],
+  "tags": [
+    "currency",
+    "rare",
+    "remove-add"
+  ],
+  "summary": "Удаляет случайный модификатор Rare и добавляет новый случайный.",
+  "applicability": "documented",
+  "version_note": "Текущая игровая карточка PoE2DB на 2026-12-11; точная сборка данных не указана. Сервер 1.0 не тестировался.",
+  "requires": [
+    "Допустимый Rare с удаляемым модификатором.",
+    "1 Chaos Orb."
+  ],
+  "effect": [
+    "Одна операция сочетает случайное удаление и случайное добавление."
+  ],
+  "preserves": [
+    "Моды, которые не выбраны для удаления."
+  ],
+  "risks": [
+    "Можно потерять ключевое свойство и получить бесполезную замену."
+  ],
+  "use_cases": [
+    "Пробовать улучшить предмет, если потеря любого доступного удалению мода приемлема или управляется отдельной механикой."
+  ],
+  "avoid_when": [
+    "Недопустима потеря обязательного сопротивления, атрибута или другого критичного мода."
+  ],
+  "sequence": [
+    "Сначала определить, что можно потерять; затем проверить связанные Omens и варианты Greater/Perfect."
+  ],
+  "interactions": [
+    "В PoE2 обычный Chaos не описан как полный переброс всех аффиксов."
+  ],
+  "unknowns": [
+    "Равномерность выбора удаляемого мода и веса добавления tooltip не задаёт."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Источник не задаёт вероятность конкретного результата."
+  },
+  "source_ids": [
+    "basic.chaos"
+  ],
+  "sources": [
+    {
+      "id": "basic.chaos",
+      "title": "Chaos Orb — игровая карточка",
+      "url": "https://poe2db.tw/us/Chaos_Orb",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip прочитан непосредственно в живой странице PoE2DB 2026-12-11; обычный текстовый extractor часто возвращает только метаданные. Точная сборка данных не объявлена; серверный тест не выполнялся."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

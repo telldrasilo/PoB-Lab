@@ -1,0 +1,80 @@
+{
+  "id": "special.sanctified-items",
+  "title_ru": "Освящение и состояние Sanctified",
+  "title_en": "Sanctified Items",
+  "aliases": [
+    "освящение",
+    "санктификация",
+    "sanctify",
+    "sanctification"
+  ],
+  "tags": [
+    "sanctified",
+    "divine",
+    "omen",
+    "finishing"
+  ],
+  "summary": "Sanctify умножает текущее значение каждого модификатора на случайный коэффициент и переводит предмет в состояние Sanctified.",
+  "applicability": "documented",
+  "version_note": "Срез игрового glossary 11.12.2026. Приведено текущее описание; шаг, округление и численные вероятности не выводятся из диапазона.",
+  "requires": [
+    "Для описанного пути нужен Rare, активный Omen of Sanctification и Divine Orb; см. omen.sanctification."
+  ],
+  "effect": [
+    "Опубликованный диапазон множителя — 78–122% для каждого модификатора.",
+    "Большинство способов крафта и модификации после этого недоступны."
+  ],
+  "preserves": [
+    "Описана операция над текущими значениями, а не получение нового набора аффиксов."
+  ],
+  "risks": [
+    "Важное значение может уменьшиться.",
+    "Из ограниченной применимости последующих действий нельзя вывести универсальный способ исправления."
+  ],
+  "use_cases": [
+    "Оценить завершающее преобразование уже пригодного предмета."
+  ],
+  "avoid_when": [
+    "Предмет ещё требует обычных улучшений.",
+    "Потеря значения обязательной характеристики делает предмет непригодным."
+  ],
+  "sequence": [
+    "Зафиксировать готовый предмет и минимально приемлемые значения.",
+    "Проверить ограничения будущих операций до Sanctify.",
+    "Оценить предмет повторно после результата."
+  ],
+  "interactions": [
+    "Не смешивать Sanctified с Corrupted или Fractured: это разные состояния.",
+    "Триггер Omen of Sanctification описан в omen.sanctification."
+  ],
+  "unknowns": [
+    "Источник не задаёт распределение коэффициентов, независимость выборов, округления и полный список исключений из запрета дальнейших операций."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Диапазон известен; вероятность улучшения конкретного мода или всех модов сразу не установлена."
+  },
+  "source_ids": [
+    "systems.sanctified"
+  ],
+  "sources": [
+    {
+      "id": "systems.sanctified",
+      "title": "Sanctified Items — игровой glossary",
+      "url": "https://poe2db.tw/us/Sanctified_Items",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитан опубликованный glossary: множитель каждого мода и ограничение дальнейших операций; распределение и округления не заданы."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

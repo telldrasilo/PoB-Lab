@@ -1,0 +1,75 @@
+{
+  "id": "special.ancient-infuser",
+  "title_ru": "Ancient Infuser: осквернение Tablet",
+  "title_en": "Ancient Infuser",
+  "aliases": [
+    "древний инфузор",
+    "corrupt tablet"
+  ],
+  "tags": [
+    "vaal",
+    "tablet",
+    "endgame"
+  ],
+  "summary": "Меняет свойства Tablet непредсказуемо и делает его Corrupted.",
+  "applicability": "documented",
+  "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+  "requires": [
+    "Подходящий Tablet; 1 Ancient Infuser."
+  ],
+  "effect": [
+    "Изменённый Tablet получает состояние Corrupted."
+  ],
+  "preserves": [],
+  "risks": [
+    "Результат может оказаться хуже исходного маршрута карт."
+  ],
+  "use_cases": [
+    "Доработать расходуемый endgame-ресурс с принятым риском."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Проверить, для какого контента нужен Tablet.",
+    "Оценить достаточность текущего варианта перед изменением."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Пул результатов, шансы и правила повторного применения не установлены."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+  },
+  "source_ids": [
+    "systems.tablet",
+    "systems.ancient-infuser"
+  ],
+  "sources": [
+    {
+      "id": "systems.tablet",
+      "title": "Tablets: Ancient Infuser",
+      "url": "https://poe2db.tw/us/Tablets",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровой tooltip; модель вероятностей и серверное применение не проверялись."
+    },
+    {
+      "id": "systems.ancient-infuser",
+      "title": "Ancient Infuser: individual record",
+      "url": "https://poe2db.tw/us/Ancient_Infuser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Идентификатор предмета; tooltip взят из Tablets."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

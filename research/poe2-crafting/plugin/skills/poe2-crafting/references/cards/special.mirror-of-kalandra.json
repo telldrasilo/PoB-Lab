@@ -1,0 +1,66 @@
+{
+  "id": "special.mirror-of-kalandra",
+  "title_ru": "Mirror of Kalandra: копия готового предмета",
+  "title_en": "Mirror of Kalandra",
+  "aliases": [
+    "зеркало Каландры",
+    "mirrored"
+  ],
+  "tags": [
+    "currency",
+    "copy",
+    "mirrored"
+  ],
+  "summary": "Mirror создаёт Mirrored-копию предмета. Большинство способов дальнейшей модификации к такой копии неприменимы.",
+  "applicability": "documented",
+  "version_note": "Правило опубликовано в текущем keyword Mirrored Items; все исключения не перечислены.",
+  "requires": [
+    "Допустимый оригинал и 1 Mirror of Kalandra."
+  ],
+  "effect": [
+    "Создаётся копия с состоянием Mirrored."
+  ],
+  "preserves": [],
+  "risks": [],
+  "use_cases": [
+    "Получить копию уже готового результата."
+  ],
+  "avoid_when": [
+    "Не рассматривать зеркало как дешёвую резервную копию промежуточной заготовки."
+  ],
+  "sequence": [
+    "Проверить, что оригинал уже имеет нужные свойства.",
+    "Уточнить совместимость любых планируемых последующих действий с Mirrored."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Полный список допустимых оригиналов и исключений для изменения копии не следует из краткого keyword."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Здесь нет выбора нового набора аффиксов."
+  },
+  "source_ids": [
+    "systems.mirrored"
+  ],
+  "sources": [
+    {
+      "id": "systems.mirrored",
+      "title": "Mirrored Items",
+      "url": "https://poe2db.tw/us/Mirrored_Items",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

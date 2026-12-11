@@ -1,0 +1,6 @@
+interface:
+  display_name: "Крафт PoE 2"
+  short_description: "Правила крафта, условия и риски PoE 2"
+  default_prompt: "Используй $poe2-crafting, чтобы разобрать улучшение моего предмета и объяснить порядок действий и риски."
+policy:
+  allow_implicit_invocation: true

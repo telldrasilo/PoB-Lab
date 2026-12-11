@@ -1,0 +1,82 @@
+{
+  "id": "essence.upgrade",
+  "title_ru": "Повышение ступени через перековку",
+  "title_en": "Three-to-one Essence upgrade",
+  "aliases": [
+    "3:1 Essence",
+    "Reforging Bench",
+    "перековка сущностей",
+    "улучшить сущность"
+  ],
+  "tags": [
+    "essence",
+    "reforge",
+    "cost"
+  ],
+  "summary": "Для Body подтверждены рецепты 3 Lesser → 1 обычная и 3 обычные → 1 Greater.",
+  "applicability": "documented",
+  "version_note": "Срез опубликованных игровых описаний 11.12.2026; наличие данных не подтверждает выполнение операции в игре.",
+  "requires": [
+    "Три одинаковые сущности подходящей ступени; доступ к Three to One Reforge."
+  ],
+  "effect": [
+    "Три расходника превращаются в один следующей подтверждённой ступени."
+  ],
+  "preserves": [],
+  "risks": [
+    "Теряются две отдельные попытки применения; более высокая ступень не всегда нужна для текущей заготовки."
+  ],
+  "use_cases": [
+    "Собрать конкретный гарантированный мод, когда младшей ступени недостаточно."
+  ],
+  "avoid_when": [
+    "Нужны несколько дешёвых предметов для кампании."
+  ],
+  "sequence": [
+    "Сверить рецепт именно своего семейства.",
+    "Сравнить пользу трёх текущих применений с одним улучшенным.",
+    "Выполнить подтверждённую перековку."
+  ],
+  "interactions": [
+    "Рецепт Greater → Perfect этими страницами не подтверждён: автоматически продолжать цепочку нельзя."
+  ],
+  "unknowns": [
+    "Наличие двух рецептов Body не доказывает любое преобразование всех особых сущностей."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Указанные рецепты задают результат; экономическая выгодность зависит от задачи."
+  },
+  "source_ids": [
+    "advanced.essence.body-lesser",
+    "advanced.essence.body-normal"
+  ],
+  "sources": [
+    {
+      "id": "advanced.essence.body-lesser",
+      "title": "Lesser Essence of the Body",
+      "url": "https://poe2db.tw/us/Lesser_Essence_of_the_Body",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    },
+    {
+      "id": "advanced.essence.body-normal",
+      "title": "Essence of the Body",
+      "url": "https://poe2db.tw/us/Essence_of_the_Body",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

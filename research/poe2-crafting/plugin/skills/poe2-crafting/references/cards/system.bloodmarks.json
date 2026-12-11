@@ -1,0 +1,72 @@
+{
+  "id": "system.bloodmarks",
+  "title_ru": "Bloodmarks: три опубликованные Bloodvials",
+  "title_en": "Bloodmark materials",
+  "aliases": [
+    "Bloodvial of Komaki",
+    "Bloodvial of Eldra",
+    "Bloodvial of Rithva"
+  ],
+  "tags": [
+    "conquerors",
+    "league",
+    "suffix"
+  ],
+  "summary": "Komaki — оружие/колчан; Eldra — броня/пояс; Rithva — амулет/кольцо.",
+  "applicability": "transition",
+  "version_note": "Опубликованные tooltips 1.0; ограничение Minimum Modifier Level сверено с игровым словарём.",
+  "requires": [
+    "Rare-предмет нужного класса и выбранный suffix.",
+    "Item level не ниже 65."
+  ],
+  "effect": [
+    "Заменяет выбранный suffix на Bloodmark; указан минимум уровня модификатора 65."
+  ],
+  "preserves": [],
+  "risks": [],
+  "use_cases": [],
+  "avoid_when": [],
+  "sequence": [],
+  "interactions": [
+    "Общее правило Minimum Modifier Level — basic.minimum-modifier-level."
+  ],
+  "unknowns": [
+    "Полный расход, новый пул и правила допустимости предмета."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Вероятности Bloodmark неизвестны."
+  },
+  "source_ids": [
+    "systems.conquerors",
+    "systems.minimum-modifier-level"
+  ],
+  "sources": [
+    {
+      "id": "systems.conquerors",
+      "title": "Conquerors of Wraeclast: published materials",
+      "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Опубликованы подробные свойства шести материалов; у остальных показаны названия без достаточного описания. Stack Size не расход операции."
+    },
+    {
+      "id": "systems.minimum-modifier-level",
+      "title": "Minimum Modifier Level: eligibility rule",
+      "url": "https://poe2db.tw/us/Minimum_Modifier_Level",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровой словарь запрещает валюту на предмете ниже её Minimum Modifier Level; здесь же перечислены три Bloodvials с порогом 65."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

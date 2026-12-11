@@ -1,0 +1,68 @@
+{
+  "id": "currency.scroll-of-wisdom",
+  "title_ru": "Опознание предмета",
+  "title_en": "Scroll of Wisdom",
+  "aliases": [
+    "wisdom",
+    "свиток мудрости",
+    "опознание"
+  ],
+  "tags": [
+    "currency",
+    "identification"
+  ],
+  "summary": "Раскрывает неопознанный предмет перед оценкой его свойств.",
+  "applicability": "documented",
+  "version_note": "Текущая игровая карточка PoE2DB на 2026-12-11; точная сборка данных не указана. Сервер 1.0 не тестировался.",
+  "requires": [
+    "Неопознанный предмет.",
+    "1 Scroll of Wisdom."
+  ],
+  "effect": [
+    "Предмет становится опознанным."
+  ],
+  "preserves": [
+    "Действие не является рецептом добавления или замены аффиксов."
+  ],
+  "risks": [
+    "Свиток расходуется."
+  ],
+  "use_cases": [
+    "Получить фактические свойства для решения о следующей операции."
+  ],
+  "avoid_when": [
+    "Предмет уже опознан."
+  ],
+  "sequence": [
+    "Опознать, затем прочитать моды и особые состояния."
+  ],
+  "interactions": [],
+  "unknowns": [],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Эффект — опознание, без обещания качества раскрытых свойств."
+  },
+  "source_ids": [
+    "basic.wisdom"
+  ],
+  "sources": [
+    {
+      "id": "basic.wisdom",
+      "title": "Scroll of Wisdom — игровая карточка",
+      "url": "https://poe2db.tw/us/Scroll_of_Wisdom",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip прочитан непосредственно в живой странице PoE2DB 2026-12-11; обычный текстовый extractor часто возвращает только метаданные. Точная сборка данных не объявлена; серверный тест не выполнялся."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

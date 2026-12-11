@@ -1,0 +1,71 @@
+{
+  "id": "currency.orb-of-chance",
+  "title_ru": "Попытка получить Unique с риском потери базы",
+  "title_en": "Orb of Chance",
+  "aliases": [
+    "chance",
+    "шанс",
+    "сфера удачи"
+  ],
+  "tags": [
+    "currency",
+    "unique",
+    "destruction"
+  ],
+  "summary": "Normal непредсказуемо превращается в Unique либо уничтожается.",
+  "applicability": "documented",
+  "version_note": "Текущая игровая карточка PoE2DB на 2026-12-11; точная сборка данных не указана. Сервер 1.0 не тестировался.",
+  "requires": [
+    "Допустимый Normal предмет.",
+    "1 Orb of Chance."
+  ],
+  "effect": [
+    "Один из описанных исходов — Unique; другой — уничтожение предмета."
+  ],
+  "preserves": [],
+  "risks": [
+    "Можно безвозвратно потерять базу, включая её особые преимущества."
+  ],
+  "use_cases": [
+    "Осознанная попытка получить доступный Unique на заменяемой базе."
+  ],
+  "avoid_when": [
+    "Нельзя потерять исходную базу или требуется гарантированное получение определённого Unique."
+  ],
+  "sequence": [
+    "Проверить допустимость целевого Unique и связанные Omens; только затем оценивать попытку."
+  ],
+  "interactions": [
+    "Omens могут менять исходную операцию; их нельзя подразумевать без отдельной карточки."
+  ],
+  "unknowns": [
+    "Пул доступных Unique, исключения и шанс конкретного результата не раскрыты общей карточкой."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Источник не задаёт вероятность конкретного результата."
+  },
+  "source_ids": [
+    "basic.chance"
+  ],
+  "sources": [
+    {
+      "id": "basic.chance",
+      "title": "Orb of Chance — игровая карточка",
+      "url": "https://poe2db.tw/us/Orb_of_Chance",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip прочитан непосредственно в живой странице PoE2DB 2026-12-11; обычный текстовый extractor часто возвращает только метаданные. Точная сборка данных не объявлена; серверный тест не выполнялся."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

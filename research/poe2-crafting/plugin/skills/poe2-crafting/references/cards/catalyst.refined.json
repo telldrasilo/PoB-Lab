@@ -1,0 +1,64 @@
+{
+  "id": "catalyst.refined",
+  "title_ru": "Качество самоцветов",
+  "title_en": "Refined Catalysts",
+  "aliases": [
+    "refined",
+    "рафинированный катализатор",
+    "качество самоцвета"
+  ],
+  "tags": [
+    "quality",
+    "jewel",
+    "catalyst"
+  ],
+  "summary": "Refined Catalyst предназначен для Jewels; обычные катализаторы колец и амулетов не подменяют его.",
+  "applicability": "documented",
+  "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+  "requires": [
+    "Самоцвет, принимающий соответствующий Refined Catalyst."
+  ],
+  "effect": [
+    "Качество усиливает указанное семейство модов; иной тип качества заменяется."
+  ],
+  "preserves": [],
+  "risks": [],
+  "use_cases": [
+    "Усилить подходящие моды выбранного самоцвета."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Сначала выбрать сам самоцвет и важные строки, затем семейство качества."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Применимость к отдельным изменённым/уникальным самоцветам требует проверки конкретного предмета."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+  },
+  "source_ids": [
+    "enhance.refined-flesh"
+  ],
+  "sources": [
+    {
+      "id": "enhance.refined-flesh",
+      "title": "Refined Flesh Catalyst",
+      "url": "https://poe2db.tw/us/Refined_Flesh_Catalyst",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Текст живой карточки прочитан в браузере; web-извлечение показывало только metadata."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "05-augments-catalysts-liquids",
+    "source_file": "research/poe2-crafting/sections/05-augments-catalysts-liquids.json",
+    "source_sha256": "73b7e82e3be935ebe0849d425e864b38f027eb3af4f492b0dff0a475339d1193"
+  }
+}

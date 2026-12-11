@@ -1,0 +1,97 @@
+{
+  "id": "abyss.desecration",
+  "title_ru": "Desecration: нанести скрытое свойство",
+  "title_en": "Desecration and Unrevealed modifiers",
+  "aliases": [
+    "Desecrate",
+    "Desecration",
+    "Desecrated modifier",
+    "осквернение Бездной",
+    "нераскрытое свойство",
+    "Unrevealed"
+  ],
+  "tags": [
+    "abyss",
+    "desecration",
+    "unrevealed",
+    "state"
+  ],
+  "summary": "Кость добавляет Unrevealed Desecrated-модификатор; при заполненном предмете также удаляется случайный мод.",
+  "applicability": "documented",
+  "version_note": "Общее правило 0.5/1.0 и свежий игровой glossary; серверная проверка не выполнялась.",
+  "requires": [
+    "Редкая база, подходящая кость и отсутствие уже имеющегося Desecrated."
+  ],
+  "effect": [
+    "Создаёт скрытый мод, который раскрывается в Well of Souls."
+  ],
+  "preserves": [
+    "Свободное место предотвращает предусмотренную общим описанием замену из-за заполненности; ограничения сторон проверяются отдельно."
+  ],
+  "risks": [
+    "На заполненной вещи возможна потеря полезного модификатора."
+  ],
+  "use_cases": [
+    "Добавить специальное звено к недозаполненному предмету."
+  ],
+  "avoid_when": [
+    "Есть Desecrated либо недопустима случайная потеря на заполненной вещи."
+  ],
+  "sequence": [
+    "Проверить состояние, число и стороны модов.",
+    "Выбрать кость и Omens нанесения.",
+    "Нанести скрытый мод; затем перейти к reveal."
+  ],
+  "interactions": [
+    "Лимит Desecrated — один; с 0.5 он отделён от Crafted.",
+    "Desecrated нельзя Fracture по уточнению 1.0."
+  ],
+  "unknowns": [
+    "Исключения специальных предметов и Putrefaction рассматриваются отдельно."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность случайных исходов этим источником не установлена."
+  },
+  "source_ids": [
+    "advanced.abyss.desecrated",
+    "advanced.patch.0-5",
+    "advanced.patch.1-0"
+  ],
+  "sources": [
+    {
+      "id": "advanced.abyss.desecrated",
+      "title": "PoE2DB — Desecrated Modifiers",
+      "url": "https://poe2db.tw/us/Desecrated_Modifiers",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Использовано игровое определение Desecration, а не Community Wiki предположения о пулах. Таблицы всех модов не копируются."
+    },
+    {
+      "id": "advanced.patch.0-5",
+      "title": "GGG — Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Исторические ограничения и изменения, не отменённые в проверенных источниках. Доступность предмета проверяется отдельно от присутствия его записи в базе."
+    },
+    {
+      "id": "advanced.patch.1-0",
+      "title": "GGG — Content Update 1.0.0",
+      "url": "https://pathofexile2.com/community/post/683",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Канонический пост проверен root в Browser; поиском доступен также /comment/1831. Использованы только краткие дельты раздела."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

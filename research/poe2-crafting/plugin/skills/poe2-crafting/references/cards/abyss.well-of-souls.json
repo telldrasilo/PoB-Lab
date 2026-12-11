@@ -1,0 +1,86 @@
+{
+  "id": "abyss.well-of-souls",
+  "title_ru": "Well of Souls: выбрать результат раскрытия",
+  "title_en": "Well of Souls reveal",
+  "aliases": [
+    "Well of Souls",
+    "Колодец душ",
+    "reveal",
+    "unveil",
+    "раскрытие Бездны"
+  ],
+  "tags": [
+    "abyss",
+    "reveal",
+    "choice"
+  ],
+  "summary": "В колодце душ выбирается один из трёх предложенных вариантов скрытого свойства.",
+  "applicability": "documented",
+  "version_note": "Срез опубликованных игровых описаний 11.12.2026; наличие данных не подтверждает выполнение операции в игре.",
+  "requires": [
+    "Предмет с Unrevealed Desecrated и доступ к Well of Souls."
+  ],
+  "effect": [
+    "Скрытое свойство превращается в выбранное из предложенного набора."
+  ],
+  "preserves": [
+    "Выбор производится внутри показанного набора, а не из всего каталога."
+  ],
+  "risks": [
+    "Все варианты могут оказаться неподходящими."
+  ],
+  "use_cases": [
+    "Заранее ранжировать несколько приемлемых свойств по пользе билду."
+  ],
+  "avoid_when": [
+    "План рассчитывает на выбор любого мода базы."
+  ],
+  "sequence": [
+    "Проверить нужные Omens до соответствующего шага.",
+    "Открыть reveal.",
+    "Оценить набор; при подготовленном Echoes возможен один переброс.",
+    "Подтвердить приемлемый вариант."
+  ],
+  "interactions": [
+    "Echoes срабатывает на reveal, а направление Necromancy задаётся при нанесении."
+  ],
+  "unknowns": [
+    "Веса, независимость предложений и исключения выборки не выводятся из правила трёх вариантов."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Три варианта не означают вероятность 1/3 получить заранее названный мод из общего пула."
+  },
+  "source_ids": [
+    "advanced.patch.0-3",
+    "advanced.omen.abyssal-echoes"
+  ],
+  "sources": [
+    {
+      "id": "advanced.patch.0-3",
+      "title": "GGG — Content Update 0.3.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3826682",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "История переработки сущностей, открытия Well of Souls и прекращения получения пяти Omens. Исторический патч не заменяет текущие описания."
+    },
+    {
+      "id": "advanced.omen.abyssal-echoes",
+      "title": "Omen of Abyssal Echoes",
+      "url": "https://poe2db.tw/us/Omen_of_Abyssal_Echoes",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

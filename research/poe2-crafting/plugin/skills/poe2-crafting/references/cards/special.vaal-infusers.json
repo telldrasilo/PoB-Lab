@@ -1,0 +1,109 @@
+{
+  "id": "special.vaal-infusers",
+  "title_ru": "Vaal Infusers: качество сверх обычного предела",
+  "title_en": "Vaal quality Infusers",
+  "aliases": [
+    "Vaal Armourer’s Infuser",
+    "Vaal Blacksmith’s Infuser",
+    "Vaal Arcanist’s Infuser",
+    "Vaal Catalysing Infuser",
+    "ваал качество",
+    "Vaal Armourer's Infuser",
+    "Vaal Blacksmith's Infuser",
+    "Vaal Arcanist's Infuser"
+  ],
+  "tags": [
+    "vaal",
+    "quality",
+    "currency"
+  ],
+  "summary": "Повышают качество с возможностью выйти за обычный максимум на величину до 10 процентных пунктов; могут осквернить предмет.",
+  "applicability": "documented",
+  "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+  "requires": [
+    "1 Infuser подходящего вида на применение."
+  ],
+  "effect": [
+    "Armourer’s — броня; Blacksmith’s — Martial Weapon; Arcanist’s — wand/staff/sceptre; Catalysing — кольцо/амулет."
+  ],
+  "preserves": [],
+  "risks": [
+    "Corrupted ограничит многие последующие операции."
+  ],
+  "use_cases": [
+    "Финальная доработка качества, если дальнейшая обычная обработка уже не обязательна."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Проверить текущий максимум качества именно этой вещи.",
+    "Завершить необходимые шаги, несовместимые с Corrupted.",
+    "Применить подходящий Infuser."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Шанс corruption, распределение прибавки, повторяемость и доступность для исходно Corrupted требуют отдельного подтверждения."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+  },
+  "source_ids": [
+    "systems.fate-items",
+    "systems.vaal-armourer",
+    "systems.vaal-blacksmith",
+    "systems.vaal-arcanist",
+    "systems.vaal-catalysing"
+  ],
+  "sources": [
+    {
+      "id": "systems.fate-items",
+      "title": "Fate of the Vaal: currency tooltips",
+      "url": "https://poe2db.tw/us/Fate_of_the_Vaal_items",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Краткие правила Infusers, Crystallised Corruption и Vaal Cultivation Orb. Заголовок 0.4 указывает происхождение семейства, не доказательство отмены текущего tooltip."
+    },
+    {
+      "id": "systems.vaal-armourer",
+      "title": "Vaal Armourer’s Infuser: individual record",
+      "url": "https://poe2db.tw/us/Vaal_Armourers_Infuser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальный ID; tooltip семейства приведён в Fate of the Vaal items."
+    },
+    {
+      "id": "systems.vaal-blacksmith",
+      "title": "Vaal Blacksmith’s Infuser: individual record",
+      "url": "https://poe2db.tw/us/Vaal_Blacksmiths_Infuser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальный ID; tooltip семейства приведён в Fate of the Vaal items."
+    },
+    {
+      "id": "systems.vaal-arcanist",
+      "title": "Vaal Arcanist’s Infuser: individual record",
+      "url": "https://poe2db.tw/us/Vaal_Arcanists_Infuser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальный ID; tooltip семейства приведён в Fate of the Vaal items."
+    },
+    {
+      "id": "systems.vaal-catalysing",
+      "title": "Vaal Catalysing Infuser: individual record",
+      "url": "https://poe2db.tw/us/Vaal_Catalysing_Infuser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальный ID; tooltip семейства приведён в Fate of the Vaal items."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

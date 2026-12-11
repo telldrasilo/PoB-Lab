@@ -1,0 +1,66 @@
+{
+  "id": "gem.reshaping",
+  "title_ru": "Возврат огранённого камня в Uncut",
+  "title_en": "Gem Reshaping",
+  "aliases": [
+    "перековать камень",
+    "вернуть uncut",
+    "reshape",
+    "Hooded One",
+    "Человек в капюшоне"
+  ],
+  "tags": [
+    "gem",
+    "1.0",
+    "conversion"
+  ],
+  "summary": "В 1.0 Hooded One за золото возвращает Skill/Support Gem в соответствующий Uncut того же уровня. Камни, не создаваемые из Uncut, исключены.",
+  "applicability": "documented",
+  "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+  "requires": [
+    "Подходящий камень и оплата золотом."
+  ],
+  "effect": [],
+  "preserves": [],
+  "risks": [
+    "Не считать качество, сокеты и любые улучшения переносимыми без проверки окна подтверждения."
+  ],
+  "use_cases": [
+    "Смена навыка при сохранении уровня доступного Uncut."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Проверить результат и цену в интерфейсе до подтверждения."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Не квалифицированы стоимость и судьба качества/сокетов во всех случаях."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+  },
+  "source_ids": [
+    "classes.patch10"
+  ],
+  "sources": [
+    {
+      "id": "classes.patch10",
+      "title": "GGG: Content Update 1.0.0",
+      "url": "https://pathofexile2.com/community/post/683",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Корневой исследователь прочитал раздел Gem Reshaping в живом официальном посте."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "06-gems-item-classes",
+    "source_file": "research/poe2-crafting/sections/06-gems-item-classes.json",
+    "source_sha256": "d817f1421b461aaa663e5c557b6086a37b7c33bd6332a72f3989000ac8432f7f"
+  }
+}

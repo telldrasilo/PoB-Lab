@@ -1,0 +1,72 @@
+{
+  "id": "currency.orb-of-transmutation",
+  "title_ru": "Начало магического предмета",
+  "title_en": "Orb of Transmutation",
+  "aliases": [
+    "transmute",
+    "transmutation",
+    "трансмут",
+    "сфера превращения"
+  ],
+  "tags": [
+    "currency",
+    "rarity",
+    "add-mod"
+  ],
+  "summary": "Превращает Normal в Magic с одним модификатором.",
+  "applicability": "documented",
+  "version_note": "Текущая игровая карточка PoE2DB на 2026-12-11; точная сборка данных не указана. Сервер 1.0 не тестировался.",
+  "requires": [
+    "Допустимый Normal предмет.",
+    "1 Orb of Transmutation."
+  ],
+  "effect": [
+    "Normal → Magic; появляется 1 модификатор."
+  ],
+  "preserves": [
+    "Действие работает с выбранной базой, а не выбирает новую базу."
+  ],
+  "risks": [
+    "Первый мод может не подходить; автоматического возврата в исходное состояние действие не предоставляет."
+  ],
+  "use_cases": [
+    "Начать пошаговое улучшение базы с возможностью оценить первый результат."
+  ],
+  "avoid_when": [
+    "Уже требуется сохранить существующие моды Magic или Rare: это другая операция."
+  ],
+  "sequence": [
+    "Выбрать базу → Transmutation → оценить результат → при необходимости Augmentation или Regal."
+  ],
+  "interactions": [
+    "Greater/Perfect-варианты имеют отдельные пороги, см. соответствующие карточки."
+  ],
+  "unknowns": [],
+  "probability": {
+    "status": "unknown",
+    "note": "Источник не задаёт вероятность конкретного результата."
+  },
+  "source_ids": [
+    "basic.transmutation"
+  ],
+  "sources": [
+    {
+      "id": "basic.transmutation",
+      "title": "Orb of Transmutation — игровая карточка",
+      "url": "https://poe2db.tw/us/Orb_of_Transmutation",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip прочитан непосредственно в живой странице PoE2DB 2026-12-11; обычный текстовый extractor часто возвращает только метаданные. Точная сборка данных не объявлена; серверный тест не выполнялся."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

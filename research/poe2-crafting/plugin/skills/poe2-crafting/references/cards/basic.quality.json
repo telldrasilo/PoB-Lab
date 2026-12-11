@@ -1,0 +1,82 @@
+{
+  "id": "basic.quality",
+  "title_ru": "Качество: эффект, обычный предел и предел 1.0",
+  "title_en": "Quality",
+  "aliases": [
+    "quality",
+    "качество",
+    "maximum quality"
+  ],
+  "tags": [
+    "basics",
+    "quality",
+    "version-transition"
+  ],
+  "summary": "Качество усиливает свойства по типу предмета; обычный максимум и абсолютный предел — разные ограничения.",
+  "applicability": "transition",
+  "version_note": "Игровой словарь проверен 2026-12-11. В 1.0 абсолютный предел качества предмета повышен с 40% до 50%; качество от других источников сюда не входит.",
+  "requires": [],
+  "effect": [
+    "Обычный максимум — 20%.",
+    "Каждый пункт качества даёт martial weapon 1% more физического урона; armour — 1% more Armour, Evasion, Energy Shield и Runic Ward.",
+    "Flask получает 1% more восстановления за пункт; charm — 1% increased длительности.",
+    "Для колец/амулетов важен тип качества; для предмета с навыком — собственный quality-бонус этого навыка."
+  ],
+  "preserves": [],
+  "risks": [
+    "50% не становится доступным всем предметам от обычной quality-валюты.",
+    "Рост характеристики предмета не равен такому же росту итогового DPS или защиты персонажа."
+  ],
+  "use_cases": [
+    "Улучшать реально используемую характеристику после проверки базы и доступного максимума."
+  ],
+  "avoid_when": [
+    "Ожидается одинаковый эффект качества на любом классе предметов."
+  ],
+  "sequence": [
+    "Определить тип качества, доступный максимум, подходящий ресурс и риск специальных превышающих лимит операций."
+  ],
+  "interactions": [
+    "Обычные ресурсы описаны в currency.blacksmiths-whetstone, currency.armourers-scrap, currency.arcanists-etcher, currency.glassblowers-bauble.",
+    "Catalysts, Infusers и особые повышения максимума требуют собственных правил."
+  ],
+  "unknowns": [
+    "Размер прироста от одной обычной currency и зависимость затрат от редкости/уровня не подтверждены выбранными текущими карточками."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Обычное качество отделено от случайных рисков специальных Infusers."
+  },
+  "source_ids": [
+    "basic.quality",
+    "basic.patch-1-0"
+  ],
+  "sources": [
+    {
+      "id": "basic.quality",
+      "title": "Quality — игровой словарь",
+      "url": "https://poe2db.tw/us/Quality#QualityRef",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверен игровой glossary, а не таблица качеств всех навыков. Совокупный пересказ этого источника в разделе ограничен 150 словами."
+    },
+    {
+      "id": "basic.patch-1-0",
+      "title": "GGG — Content Update 1.0.0",
+      "url": "https://pathofexile2.com/community/post/683",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Официальный пост Stacey_GGG от 8 декабря 2026 прочитан в живом браузере основным исследователем. Здесь используется только изменение предела качества; менее 30 производных слов, общий бюджет страницы координируется между разделами."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

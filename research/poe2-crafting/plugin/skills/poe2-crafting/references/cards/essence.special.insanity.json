@@ -1,0 +1,75 @@
+{
+  "id": "essence.special.insanity",
+  "title_ru": "Insanity: два enchantments при corruption",
+  "title_en": "Essence of Insanity",
+  "aliases": [
+    "Essence of Insanity"
+  ],
+  "tags": [
+    "essence",
+    "corrupted-essence",
+    "belt",
+    "corruption",
+    "enchantment"
+  ],
+  "summary": "Даёт поясу свойство, срабатывающее при последующей corruption и добавляющее два Enchantments.",
+  "applicability": "documented",
+  "version_note": "Срез опубликованных игровых описаний 11.12.2026; наличие данных не подтверждает выполнение операции в игре.",
+  "requires": [
+    "Редкий пояс; одна Essence of Insanity."
+  ],
+  "effect": [
+    "Случайное удаление и подготовительный мод для будущей corruption."
+  ],
+  "preserves": [
+    "Неудалённые свойства на этапе Essence."
+  ],
+  "risks": [
+    "Само применение сущности ещё не выдаёт два enchantments.",
+    "Последующий шаг corruption имеет собственные риски и ограничения."
+  ],
+  "use_cases": [
+    "Финальная специализация пояса после завершения обычных изменений."
+  ],
+  "avoid_when": [
+    "Поясу ещё нужны операции, несовместимые с его будущим состоянием."
+  ],
+  "sequence": [
+    "Подготовить пояс.",
+    "Применить Insanity и проверить результат.",
+    "Отдельно выбрать и оценить допустимый способ corruption."
+  ],
+  "interactions": [
+    "Не считать слово Corrupted в категории сущности автоматической corruption предмета."
+  ],
+  "unknowns": [
+    "Пул и веса двух enchantments, а также все сочетания со специальными способами corruption здесь не установлены."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность случайных исходов этим источником не установлена."
+  },
+  "source_ids": [
+    "advanced.essence.special-insanity"
+  ],
+  "sources": [
+    {
+      "id": "advanced.essence.special-insanity",
+      "title": "Essence of Insanity",
+      "url": "https://poe2db.tw/us/Essence_of_Insanity",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

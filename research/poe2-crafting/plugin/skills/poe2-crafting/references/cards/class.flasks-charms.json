@@ -1,0 +1,79 @@
+{
+  "id": "class.flasks-charms",
+  "title_ru": "Флаконы и обереги",
+  "title_en": "Flask and Charm Crafting",
+  "aliases": [
+    "фласки",
+    "банки",
+    "чармы",
+    "обереги",
+    "flask crafting",
+    "charm crafting"
+  ],
+  "tags": [
+    "flask",
+    "charm",
+    "recovery",
+    "charges"
+  ],
+  "summary": "Улучшение этих предметов нужно оценивать по восстановлению, длительности, расходу и поступлению зарядов.",
+  "applicability": "documented",
+  "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+  "requires": [
+    "Подходящая база и допустимая для её редкости операция."
+  ],
+  "effect": [
+    "Flasks восстанавливают Life/Mana, Charms автоматически срабатывают по своему условию; обе системы расходуют заряды."
+  ],
+  "preserves": [],
+  "risks": [
+    "Бонус восстановления без устойчивых зарядов может не решать проблему билда."
+  ],
+  "use_cases": [
+    "Выбрать полезный префикс/суффикс и качество под фактический режим игры."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Сначала проверить базу и условие работы; затем подходящие обычные валюты; оценить заряды и восстановление вместе."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Полная матрица допустимой валюты и предельной редкости для всех вариантов1.0 не проверена; Rare не предполагается автоматически."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+  },
+  "source_ids": [
+    "classes.flasks",
+    "classes.charms"
+  ],
+  "sources": [
+    {
+      "id": "classes.flasks",
+      "title": "Flasks: игровой glossary",
+      "url": "https://poe2db.tw/us/Flasks",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверено по опубликованному игровому тексту; без выполнения операции в игре."
+    },
+    {
+      "id": "classes.charms",
+      "title": "Charms: игровой glossary",
+      "url": "https://poe2db.tw/us/Charms",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверено по опубликованному игровому тексту; без выполнения операции в игре."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "06-gems-item-classes",
+    "source_file": "research/poe2-crafting/sections/06-gems-item-classes.json",
+    "source_sha256": "d817f1421b461aaa663e5c557b6086a37b7c33bd6332a72f3989000ac8432f7f"
+  }
+}

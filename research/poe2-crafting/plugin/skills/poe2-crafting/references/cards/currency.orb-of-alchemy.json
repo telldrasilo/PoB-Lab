@@ -1,0 +1,72 @@
+{
+  "id": "currency.orb-of-alchemy",
+  "title_ru": "Получить четыре новых мода через Alchemy",
+  "title_en": "Orb of Alchemy",
+  "aliases": [
+    "alchemy",
+    "alch",
+    "алхимка",
+    "сфера алхимии"
+  ],
+  "tags": [
+    "currency",
+    "rarity",
+    "replace-mods"
+  ],
+  "summary": "Из Normal или Magic создаёт Rare с четырьмя случайными модификаторами; старые моды Magic теряются.",
+  "applicability": "transition",
+  "version_note": "Живая карточка на 2026-12-11 явно допускает Normal или Magic и сообщает, что прежние моды не сохраняются. Старые Normal-only таблицы не применять к этому тексту.",
+  "requires": [
+    "Допустимый Normal или Magic предмет.",
+    "1 Orb of Alchemy."
+  ],
+  "effect": [
+    "Получается Rare с 4 случайными модификаторами."
+  ],
+  "preserves": [
+    "Выбранная база; сохранение прежних Magic-модов не обещается."
+  ],
+  "risks": [
+    "Ценные старые моды Magic не сохраняются."
+  ],
+  "use_cases": [
+    "Создать стартовый Rare, когда имеющиеся магические свойства не нужно удерживать."
+  ],
+  "avoid_when": [
+    "Нужно сохранить удачную пару Magic-модов: рассмотреть Regal."
+  ],
+  "sequence": [
+    "Сначала решить, допустима ли потеря текущих модов; затем применить и оценить новые четыре."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Исключительные состояния с защищёнными модификаторами требуют отдельной проверки, а не предположения о полном стирании."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Источник не задаёт вероятность конкретного результата."
+  },
+  "source_ids": [
+    "basic.alchemy"
+  ],
+  "sources": [
+    {
+      "id": "basic.alchemy",
+      "title": "Orb of Alchemy — игровая карточка",
+      "url": "https://poe2db.tw/us/Orb_of_Alchemy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip прочитан непосредственно в живой странице PoE2DB 2026-12-11; обычный текстовый extractor часто возвращает только метаданные. Точная сборка данных не объявлена; серверный тест не выполнялся."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

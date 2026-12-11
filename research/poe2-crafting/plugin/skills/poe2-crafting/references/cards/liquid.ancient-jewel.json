@@ -1,0 +1,76 @@
+{
+  "id": "liquid.ancient-jewel",
+  "title_ru": "Ancient Liquid Emotions для Time-Lost Jewels",
+  "title_en": "Ancient Liquid Emotions",
+  "aliases": [
+    "древние эмоции",
+    "Ancient Potent Liquid Contempt",
+    "Time-Lost Jewel",
+    "таймлост",
+    "Ancient Liquid Contempt"
+  ],
+  "tags": [
+    "jewel",
+    "crafted",
+    "fractured",
+    "delirium"
+  ],
+  "summary": "Древние эмоции предназначены для Time-Lost Jewels. Это отдельная ветвь от обычных Basic Jewels.",
+  "applicability": "documented",
+  "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+  "requires": [
+    "Подходящий редкий Time-Lost Jewel; проверить требования конкретной эмоции."
+  ],
+  "effect": [
+    "Ancient Potent Liquid Contempt заменяет случайный мод Crafted Fractured-модом: префикс разрешает дополнительный суффикс, суффикс — дополнительный префикс."
+  ],
+  "preserves": [],
+  "risks": [
+    "Полученный мод уже Fractured; его нельзя рассматривать как свободно удаляемый временный этап."
+  ],
+  "use_cases": [],
+  "avoid_when": [],
+  "sequence": [
+    "Заранее пересчитать лимиты обеих сторон и полезность пожертвованного слота."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Не составлена полная таблица вероятностей всех Ancient-вариантов."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Подтверждён текст операции, не распределение полного результата."
+  },
+  "source_ids": [
+    "enhance.ancient",
+    "enhance.ancient-contempt"
+  ],
+  "sources": [
+    {
+      "id": "enhance.ancient",
+      "title": "Ancient Liquid Emotions",
+      "url": "https://poe2db.tw/us/Ancient_Liquid_Emotions",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитано описание игры на PoE2DB; это публикация данных, не проверка в игровом клиенте."
+    },
+    {
+      "id": "enhance.ancient-contempt",
+      "title": "Ancient Potent Liquid Contempt",
+      "url": "https://poe2db.tw/us/Ancient_Potent_Liquid_Contempt",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Живое описание в браузере: Rare Time-Lost Jewel, Crafted Fractured, +1 к противоположному типу аффикса."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "05-augments-catalysts-liquids",
+    "source_file": "research/poe2-crafting/sections/05-augments-catalysts-liquids.json",
+    "source_sha256": "73b7e82e3be935ebe0849d425e864b38f027eb3af4f492b0dff0a475339d1193"
+  }
+}

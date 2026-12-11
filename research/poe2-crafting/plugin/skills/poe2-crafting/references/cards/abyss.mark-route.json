@@ -1,0 +1,73 @@
+{
+  "id": "abyss.mark-route",
+  "title_ru": "Метка Бездны: гарантированная цель замены",
+  "title_en": "Mark of the Abyssal Lord route",
+  "aliases": [
+    "Mark of the Abyssal Lord route"
+  ],
+  "tags": [
+    "abyss",
+    "mark",
+    "essence",
+    "higher-tier"
+  ],
+  "summary": "При Desecration Mark of the Abyssal Lord всегда удаляется и заменяется скрытым Desecrated более высокой ступени.",
+  "applicability": "documented",
+  "version_note": "Срез опубликованных игровых описаний 11.12.2026; наличие данных не подтверждает выполнение операции в игре.",
+  "requires": [
+    "Уже нанесённая метка и допустимость следующей Desecration."
+  ],
+  "effect": [
+    "Метка становится определённой целью следующей замены."
+  ],
+  "preserves": [
+    "Нельзя переносить эту гарантию назад на случайное удаление при нанесении Essence of the Abyss."
+  ],
+  "risks": [
+    "Выше ступень не означает гарантированный нужный тип свойства."
+  ],
+  "use_cases": [
+    "Специальная подготовка перед целевым раскрытием при приемлемой цене первого шага."
+  ],
+  "avoid_when": [
+    "Улучшенная ступень не меняет полезность возможных результатов."
+  ],
+  "sequence": [
+    "Сначала essence.special.abyss.",
+    "Проверить метку на предмете.",
+    "Нанести подходящую кость и раскрыть."
+  ],
+  "interactions": [
+    "Эффект относится к метке, а не к любому уже имеющемуся Desecrated."
+  ],
+  "unknowns": [
+    "Точное преобразование tier и совместимость всех фильтров не заданы кратким glossary."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность случайных исходов этим источником не установлена."
+  },
+  "source_ids": [
+    "advanced.abyss.mark"
+  ],
+  "sources": [
+    {
+      "id": "advanced.abyss.mark",
+      "title": "PoE2DB — Mark of the Abyssal Lord",
+      "url": "https://poe2db.tw/us/Mark_of_the_Abyssal_Lord",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое определение метки и связь с Essence of the Abyss; прочитано 11.12.2026."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

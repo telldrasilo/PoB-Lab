@@ -1,0 +1,87 @@
+{
+  "id": "system.runeforging-armour",
+  "title_ru": "Runeforging: защитные базы",
+  "title_en": "Verisium Runeforging — armour",
+  "aliases": [
+    "Verisium Anvil",
+    "руническая ковка"
+  ],
+  "tags": [
+    "aldur",
+    "base",
+    "armour",
+    "runic-ward"
+  ],
+  "summary": "Runeforging превращает подходящую броню в базу с Runic Ward за Verisium.",
+  "applicability": "transition",
+  "version_note": "Основные правила введены в 0.5; для применения в 1.0 проверять точный рецепт и его доступность.",
+  "requires": [
+    "Разблокированный рецепт и подходящая база.",
+    "Пример из данных: Rusted Cuirass + 20 Verisium → Runeforged Rusted Cuirass."
+  ],
+  "effect": [
+    "Для баз ниже уровня 55 описано добавление Ward без потери исходной защиты; более высокие базы обменивают часть защиты на Ward."
+  ],
+  "preserves": [],
+  "risks": [
+    "Большая цифра Ward сама по себе не доказывает прирост выживаемости билда."
+  ],
+  "use_cases": [
+    "Сравнить новую защитную базу с исходной до дорогой доработки."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Проверить итоговую базу, требования и цену.",
+    "Сравнить Armour/Evasion/ES и Ward.",
+    "Применять только после проверки предпросмотра."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Сохранение всех конкретных роллов, сокетов, качества и нестандартных состояний необходимо сверять в операции."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Пример задаёт конкретную базу; случайные дополнительные эффекты не предполагаются."
+  },
+  "source_ids": [
+    "systems.patch-0-5",
+    "systems.rusted-cuirass",
+    "systems.runeforging"
+  ],
+  "sources": [
+    {
+      "id": "systems.patch-0-5",
+      "title": "GGG: Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Исторические правила 0.5: Runeforging, переход Fate of the Vaal в core, отключение Recombinator. Не доказательство доступности всех старых наград в 1.0."
+    },
+    {
+      "id": "systems.rusted-cuirass",
+      "title": "Runeforged Rusted Cuirass",
+      "url": "https://poe2db.tw/us/Runeforged_Rusted_Cuirass",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    },
+    {
+      "id": "systems.runeforging",
+      "title": "Verisium Runeforging: recipe data",
+      "url": "https://poe2db.tw/us/Runeforging",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используются строки рецептов; историческое объяснение сверяется с официальным 0.5. Полный каталог баз не копируется."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

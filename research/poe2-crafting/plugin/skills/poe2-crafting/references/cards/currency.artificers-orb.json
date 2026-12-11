@@ -1,0 +1,79 @@
+{
+  "id": "currency.artificers-orb",
+  "title_ru": "Добавление гнезда усиления",
+  "title_en": "Artificer’s Orb",
+  "aliases": [
+    "Artificer's Orb",
+    "artificer",
+    "rune socket",
+    "augment socket",
+    "сфера ремесленника",
+    "гнездо усиления"
+  ],
+  "tags": [
+    "currency",
+    "sockets",
+    "augments",
+    "version-transition"
+  ],
+  "summary": "Добавляет Augment Socket подходящему предмету экипировки.",
+  "applicability": "transition",
+  "version_note": "Живой tooltip 2026-12-11 перечисляет martial weapon, wand, staff и armour. Встроенный glossary на той же странице ещё сокращён до martial weapon/armour; caster-совместимость сохранена как переходная область проверки.",
+  "requires": [
+    "Подходящий martial weapon, wand, staff или armour, которому разрешено добавить гнездо.",
+    "1 Artificer’s Orb."
+  ],
+  "effect": [
+    "Добавляется 1 Augment Socket."
+  ],
+  "preserves": [
+    "Существующие аффиксы не описаны как заменяемые этой операцией."
+  ],
+  "risks": [
+    "Ресурс расходуется; само пустое гнездо не даёт бонус вставляемого Augment."
+  ],
+  "use_cases": [
+    "Подготовить место под совместимый Augment для нужного свойства предмета."
+  ],
+  "avoid_when": [
+    "Нет разрешённого дополнительного гнезда либо класс не указан в текущей карточке."
+  ],
+  "sequence": [
+    "Проверить класс и фактический лимит → добавить гнездо → отдельно выбрать и проверить Augment."
+  ],
+  "interactions": [
+    "Гнёзда экипировки не являются Support Gem Sockets: Jeweller’s Orbs относятся к другой механике.",
+    "Правила вставки, замены и Socket-bound Augments задаются отдельными карточками."
+  ],
+  "unknowns": [
+    "Числовые пределы гнёзд по всем классам в 1.0 не подтверждены этой карточкой.",
+    "Особые базы, Corrupted и дополнительные гнёзда требуют проверки отдельных правил."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Добавление разрешённого гнезда не описано как случайный бросок."
+  },
+  "source_ids": [
+    "basic.artificer"
+  ],
+  "sources": [
+    {
+      "id": "basic.artificer",
+      "title": "Artificer's Orb — игровая карточка",
+      "url": "https://poe2db.tw/us/Artificers_Orb",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip прочитан непосредственно в живой странице PoE2DB 2026-12-11; обычный текстовый extractor часто возвращает только метаданные. Точная сборка данных не объявлена; серверный тест не выполнялся."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

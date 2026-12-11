@@ -1,0 +1,72 @@
+{
+  "id": "alloy.celestial",
+  "title_ru": "Небесный сплав",
+  "title_en": "Celestial Alloy",
+  "aliases": [
+    "Celestial Alloy",
+    "Небесный сплав"
+  ],
+  "tags": [
+    "alloy",
+    "crafted",
+    "сплав"
+  ],
+  "summary": "Назначение сплава по типу экипировки; общую операцию см. alloy.operation.",
+  "applicability": "documented",
+  "version_note": "В текущей таблице 1.0 Martial Weapon получает Critical Hit Chance; старые материалы об Attack Speed устарели.",
+  "requires": [
+    "Правила alloy.operation и один из классов, перечисленных ниже."
+  ],
+  "effect": [
+    "Посох/жезл: мана и +1 к Spell Skills. Martial Weapon: Accuracy и 5–8% increased Critical Hit Chance. Это гибридные префиксы; две строки не означают два слота."
+  ],
+  "preserves": [],
+  "risks": [
+    "Перед расходом сверить текущую строку модификатора на валюте для конкретной базы."
+  ],
+  "use_cases": [
+    "Сопоставление результата сплава с задачей билда."
+  ],
+  "avoid_when": [],
+  "sequence": [],
+  "interactions": [],
+  "unknowns": [
+    "Распределение ролла и доступность выпадения в выбранной лиге не установлены."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность удачного полного крафта не задана."
+  },
+  "source_ids": [
+    "finish.alloy.celestial",
+    "finish.patch10"
+  ],
+  "sources": [
+    {
+      "id": "finish.alloy.celestial",
+      "title": "Celestial Alloy",
+      "url": "https://poe2db.tw/us/Celestial_Alloy",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.patch10",
+      "title": "GGG: Content Update 1.0.0",
+      "url": "https://pathofexile2.com/community/post/683",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитан видимый официальный пост GGG в браузере 11 декабря 2026; web-извлечение возвращало оболочку."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "04-alloys-flux",
+    "source_file": "research/poe2-crafting/sections/04-alloys-flux.json",
+    "source_sha256": "89c7fad401dd2d855372a914fda5dd816b20bf451704559201b4e9ccef03edba"
+  }
+}

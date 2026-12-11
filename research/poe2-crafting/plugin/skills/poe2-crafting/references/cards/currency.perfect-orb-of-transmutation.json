@@ -1,0 +1,75 @@
+{
+  "id": "currency.perfect-orb-of-transmutation",
+  "title_ru": "Совершенная версия сферы превращения",
+  "title_en": "Perfect Orb of Transmutation",
+  "aliases": [
+    "Perfect Orb of Transmutation",
+    "perfect orb of transmutation",
+    "perfect orb-of-transmutation"
+  ],
+  "tags": [
+    "currency",
+    "perfect",
+    "modifier-level"
+  ],
+  "summary": "Та же базовая операция; Minimum Modifier Level = 70.",
+  "applicability": "documented",
+  "version_note": "Текущая игровая карточка PoE2DB на 2026-12-11; точная сборка данных не указана. Сервер 1.0 не тестировался.",
+  "requires": [
+    "Normal.",
+    "1 Perfect Orb of Transmutation.",
+    "Порог 70 и исключения проверяются по basic.minimum-modifier-level."
+  ],
+  "effect": [
+    "Normal → Magic с 1 новым модификатором.",
+    "Указанный минимум нового мода: 70."
+  ],
+  "preserves": [
+    "Выбранная база."
+  ],
+  "risks": [
+    "Нужный тип свойства и максимальный ролл не гарантируются."
+  ],
+  "use_cases": [
+    "Начать Magic на подходящем item level."
+  ],
+  "avoid_when": [
+    "Предмет не проходит порог или правила базовой операции."
+  ],
+  "sequence": [
+    "Проверить currency.orb-of-transmutation → basic.minimum-modifier-level → текущий предмет."
+  ],
+  "interactions": [
+    "Это самостоятельный вариант валюты; обычную валюту перед ним применять не требуется."
+  ],
+  "unknowns": [
+    "Полный пул и числовые веса конкретного исхода этой карточкой не устанавливаются."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Источник не задаёт вероятность конкретного результата."
+  },
+  "source_ids": [
+    "basic.perfect-orb-of-transmutation"
+  ],
+  "sources": [
+    {
+      "id": "basic.perfect-orb-of-transmutation",
+      "title": "Perfect Orb of Transmutation — игровая карточка",
+      "url": "https://poe2db.tw/us/Perfect_Orb_of_Transmutation",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip и Minimum Modifier Level прочитаны в живой странице 2026-12-11. Значение относится к создаваемому модификатору; drop level валюты не используется."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

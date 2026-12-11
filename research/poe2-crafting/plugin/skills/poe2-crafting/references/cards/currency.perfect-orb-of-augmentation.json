@@ -1,0 +1,75 @@
+{
+  "id": "currency.perfect-orb-of-augmentation",
+  "title_ru": "Совершенная версия сферы усиления",
+  "title_en": "Perfect Orb of Augmentation",
+  "aliases": [
+    "Perfect Orb of Augmentation",
+    "perfect orb of augmentation",
+    "perfect orb-of-augmentation"
+  ],
+  "tags": [
+    "currency",
+    "perfect",
+    "modifier-level"
+  ],
+  "summary": "Та же базовая операция; Minimum Modifier Level = 70.",
+  "applicability": "documented",
+  "version_note": "Текущая игровая карточка PoE2DB на 2026-12-11; точная сборка данных не указана. Сервер 1.0 не тестировался.",
+  "requires": [
+    "Magic со свободной позицией.",
+    "1 Perfect Orb of Augmentation.",
+    "Порог 70 и исключения проверяются по basic.minimum-modifier-level."
+  ],
+  "effect": [
+    "Добавляет 1 случайный модификатор.",
+    "Указанный минимум нового мода: 70."
+  ],
+  "preserves": [
+    "Имеющиеся модификаторы."
+  ],
+  "risks": [
+    "Нужный тип свойства и максимальный ролл не гарантируются."
+  ],
+  "use_cases": [
+    "Продолжить полезный Magic, ограничив уровень нового мода."
+  ],
+  "avoid_when": [
+    "Предмет не проходит порог или правила базовой операции."
+  ],
+  "sequence": [
+    "Проверить currency.orb-of-augmentation → basic.minimum-modifier-level → текущий предмет."
+  ],
+  "interactions": [
+    "Это самостоятельный вариант валюты; обычную валюту перед ним применять не требуется."
+  ],
+  "unknowns": [
+    "Полный пул и числовые веса конкретного исхода этой карточкой не устанавливаются."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Источник не задаёт вероятность конкретного результата."
+  },
+  "source_ids": [
+    "basic.perfect-orb-of-augmentation"
+  ],
+  "sources": [
+    {
+      "id": "basic.perfect-orb-of-augmentation",
+      "title": "Perfect Orb of Augmentation — игровая карточка",
+      "url": "https://poe2db.tw/us/Perfect_Orb_of_Augmentation",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip и Minimum Modifier Level прочитаны в живой странице 2026-12-11. Значение относится к создаваемому модификатору; drop level валюты не используется."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

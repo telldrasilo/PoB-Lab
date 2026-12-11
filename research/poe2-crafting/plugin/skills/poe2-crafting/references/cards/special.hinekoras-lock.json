@@ -1,0 +1,78 @@
+{
+  "id": "special.hinekoras-lock",
+  "title_ru": "Hinekora’s Lock: просмотр следующего результата",
+  "title_en": "Hinekora's Lock",
+  "aliases": [
+    "Hinekoras Lock",
+    "лок",
+    "лок Хинекоры",
+    "предсказание"
+  ],
+  "tags": [
+    "currency",
+    "preview",
+    "risk"
+  ],
+  "summary": "Lock позволяет заранее увидеть результат следующей валютной операции над предметом; любое изменение снимает предсказание.",
+  "applicability": "documented",
+  "version_note": "Правило опубликовано в актуальном игровом tooltip; совместимость с конкретными новыми устройствами отдельно не подтверждена.",
+  "requires": [
+    "Подходящий предмет и 1 Hinekora’s Lock."
+  ],
+  "effect": [
+    "Открывает предварительный результат следующего применения валюты."
+  ],
+  "preserves": [],
+  "risks": [
+    "Промежуточное изменение тратит возможность использовать увиденное предсказание."
+  ],
+  "use_cases": [
+    "Оценить риск дорогого необратимого валютного шага."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Завершить необходимые подготовительные изменения.",
+    "Применить Lock и проверить нужное валютное действие.",
+    "Сохранить предмет неизменным до выбранного действия."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Предсказание не означает, что любой станок, Omen или новый лиговый шаг поддерживается."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Предварительный просмотр не является опубликованной вероятностной моделью."
+  },
+  "source_ids": [
+    "systems.currency-tab-lock",
+    "systems.lock"
+  ],
+  "sources": [
+    {
+      "id": "systems.currency-tab-lock",
+      "title": "Hinekora tooltip in Currency Tab",
+      "url": "https://poe2db.tw/us/Currency_Tab",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используется только tooltip Hinekora’s Lock: просмотр следующей валютной операции и потеря предсказания после изменения."
+    },
+    {
+      "id": "systems.lock",
+      "title": "Hinekora’s Lock: item identity",
+      "url": "https://poe2db.tw/us/Hinekoras_Lock",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Индивидуальная страница подтверждает предмет и ID; правило взято из игрового tooltip в Currency Tab. Gold в Currency Exchange не цена применения."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "currency.divine-orb",
+  "title_ru": "Переброс числовых значений",
+  "title_en": "Divine Orb",
+  "aliases": [
+    "divine",
+    "div",
+    "диван",
+    "божественная сфера"
+  ],
+  "tags": [
+    "currency",
+    "numeric-values"
+  ],
+  "summary": "Случайно меняет числовые значения модификаторов предмета.",
+  "applicability": "documented",
+  "version_note": "Текущая игровая карточка PoE2DB на 2026-12-11; точная сборка данных не указана. Сервер 1.0 не тестировался.",
+  "requires": [
+    "Предмет, допускающий изменение значений своих модификаторов.",
+    "1 Divine Orb."
+  ],
+  "effect": [
+    "Перебрасываются числовые значения модификаторов."
+  ],
+  "preserves": [
+    "Это не операция добавления выбранного отсутствующего свойства."
+  ],
+  "risks": [
+    "Удачные значения тоже могут ухудшиться."
+  ],
+  "use_cases": [
+    "Пытаться улучшить роллы уже нужного набора свойств."
+  ],
+  "avoid_when": [
+    "Требуется гарантированный максимум или новый тип модификатора."
+  ],
+  "sequence": [
+    "Сверить диапазоны именно этого предмета и его версии → оценить риск ухудшения → применять."
+  ],
+  "interactions": [
+    "Переход старого Unique к новым значениям после патча проверять в заметке об этом конкретном Unique."
+  ],
+  "unknowns": [
+    "Из общего tooltip нельзя вывести универсальное правило миграции legacy-предметов, изменения имплиситов или тиров."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Источник не задаёт вероятность конкретного результата."
+  },
+  "source_ids": [
+    "basic.divine"
+  ],
+  "sources": [
+    {
+      "id": "basic.divine",
+      "title": "Divine Orb — игровая карточка",
+      "url": "https://poe2db.tw/us/Divine_Orb",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip прочитан непосредственно в живой странице PoE2DB 2026-12-11; обычный текстовый extractor часто возвращает только метаданные. Точная сборка данных не объявлена; серверный тест не выполнялся."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

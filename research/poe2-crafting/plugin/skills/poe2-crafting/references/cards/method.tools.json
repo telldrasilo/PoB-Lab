@@ -1,0 +1,75 @@
+{
+  "id": "method.tools",
+  "title_ru": "Что дают PoE2DB, Craft of Exile и PoB",
+  "title_en": "Roles of Research Tools",
+  "aliases": [
+    "PoEDB",
+    "PoE2DB",
+    "Craft of Exile",
+    "CoE",
+    "PoB",
+    "симулятор крафта"
+  ],
+  "tags": [
+    "methodology",
+    "tool",
+    "version"
+  ],
+  "summary": "Используем источник правил, модель крафта и оценку силы предмета для разных вопросов.",
+  "applicability": "documented",
+  "version_note": "Методика нашей лаборатории; не новая игровая механика.",
+  "requires": [],
+  "effect": [
+    "В выбранной странице CoE проверена версия0.5.5.5; это не подтверждение поддержки1.0."
+  ],
+  "preserves": [],
+  "risks": [
+    "Ручное создание предмета в редакторе не доказывает достижимость такого крафта.",
+    "Поддержка части операций не делает численную модель полной."
+  ],
+  "use_cases": [
+    "PoE2DB: проверить описание/моды/класс; CoE: изучать сценарий в явно выбранной версии; квалифицированный PoB: оценивать влияние полученного предмета."
+  ],
+  "avoid_when": [],
+  "sequence": [],
+  "interactions": [],
+  "unknowns": [
+    "Доступность и численная корректность1.0в установленном PoB-Lab этим материалом не проверяются."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Правило анализа, а не численная модель."
+  },
+  "source_ids": [
+    "method.coe",
+    "method.weights"
+  ],
+  "sources": [
+    {
+      "id": "method.coe",
+      "title": "Craft of Exile — справка и выбранная версия",
+      "url": "https://beta.craftofexile.com/help?game=poe2",
+      "kind": "author_documentation",
+      "checked_at": "2026-12-11",
+      "notes": "На момент чтения выбран PoE2 0.5.5.5. Использовано только подтверждение версии и различия инструмента/игры; не правила нового патча."
+    },
+    {
+      "id": "method.weights",
+      "title": "PoE2DB — происхождение опубликованных весов",
+      "url": "https://poe2db.tw/us/weightings",
+      "kind": "author_documentation",
+      "checked_at": "2026-12-11",
+      "notes": "Это собственное описание PoE2DB происхождения оценок: экспериментальные/торговые данные, а не доступные в клиентских файлах серверные веса."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "07-methodology",
+    "source_file": "research/poe2-crafting/sections/07-methodology.json",
+    "source_sha256": "600327420bd411c764f1f9a6c0325bf43a965b372c4ac784773adb9c62f6c176"
+  }
+}

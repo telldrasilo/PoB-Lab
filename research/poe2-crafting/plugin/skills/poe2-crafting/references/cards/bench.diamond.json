@@ -1,0 +1,78 @@
+{
+  "id": "bench.diamond",
+  "title_ru": "Получение Diamond и Time-Lost Diamond",
+  "title_en": "Diamond jewel recipes",
+  "aliases": [
+    "алмаз",
+    "самоцвет",
+    "Time-Lost Diamond"
+  ],
+  "tags": [
+    "bench",
+    "jewel",
+    "base"
+  ],
+  "summary": "Ruby + Emerald + Sapphire дают Diamond; для Time-Lost Diamond нужны соответствующие три Time-Lost базы.",
+  "applicability": "documented",
+  "version_note": "Рецепты опубликованы в данных; это обмен баз, а не гарантированное объединение аффиксов входных самоцветов.",
+  "requires": [
+    "По одному Ruby, Emerald и Sapphire либо по одному Time-Lost Ruby, Time-Lost Emerald и Time-Lost Sapphire."
+  ],
+  "effect": [
+    "Создаётся Diamond соответствующего семейства."
+  ],
+  "preserves": [],
+  "risks": [
+    "Все три исходника расходуются."
+  ],
+  "use_cases": [
+    "Подготовить другую базу самоцвета."
+  ],
+  "avoid_when": [
+    "Не жертвовать хорошими самоцветами в надежде автоматически скопировать их свойства."
+  ],
+  "sequence": [
+    "Сверить обычное или Time-Lost семейство.",
+    "Проверить рецепт перед подтверждением."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Сохранение уровня/рарности и шансы модификаторов требуют отдельного подтверждения."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Известен результат по базе, но не распределение его аффиксов."
+  },
+  "source_ids": [
+    "systems.diamond",
+    "systems.bench-recipes"
+  ],
+  "sources": [
+    {
+      "id": "systems.diamond",
+      "title": "Diamond: recipe",
+      "url": "https://poe2db.tw/us/Diamond",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    },
+    {
+      "id": "systems.bench-recipes",
+      "title": "Forge recipes / Reforging Bench",
+      "url": "https://poe2db.tw/us/Reforging_Bench",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Таблица содержит также рецепты других устройств. Место операции проверяется отдельно; название страницы отстаёт от переименования в 1.0."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

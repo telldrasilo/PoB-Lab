@@ -1,0 +1,72 @@
+{
+  "id": "currency.armourers-scrap",
+  "title_ru": "Качество доспеха",
+  "title_en": "Armourer's Scrap",
+  "aliases": [
+    "Armourer's Scrap",
+    "armourer's scrap",
+    "Качество доспеха"
+  ],
+  "tags": [
+    "currency",
+    "quality"
+  ],
+  "summary": "Увеличивает качество подходящего предмета.",
+  "applicability": "documented",
+  "version_note": "Текущая игровая карточка PoE2DB на 2026-12-11; точная сборка данных не указана. Сервер 1.0 не тестировался.",
+  "requires": [
+    "Допустимый armour с возможностью увеличить качество.",
+    "1 Armourer's Scrap на применение."
+  ],
+  "effect": [
+    "Улучшает качество целевого armour."
+  ],
+  "preserves": [
+    "Операция не описана как случайная замена аффиксов."
+  ],
+  "risks": [
+    "Ресурс расходуется; полезность зависит от самого предмета."
+  ],
+  "use_cases": [
+    "Усилить реально используемую защитную базу."
+  ],
+  "avoid_when": [
+    "Неверный класс предмета, недоступное изменение либо достигнутый доступный максимум."
+  ],
+  "sequence": [
+    "Проверить basic.quality и класс предмета → применить → проверить новый процент."
+  ],
+  "interactions": [
+    "Специальное превышение максимума и риск порчи не подразумеваются: это отдельные ресурсы."
+  ],
+  "unknowns": [
+    "Tooltip не задаёт точный прирост процента за одно применение и не подтверждает фиксированную общую цену достижения максимума."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Обычный quality-эффект; случайные риски специальных валют сюда не включены."
+  },
+  "source_ids": [
+    "basic.scrap"
+  ],
+  "sources": [
+    {
+      "id": "basic.scrap",
+      "title": "Armourer's Scrap — игровая карточка",
+      "url": "https://poe2db.tw/us/Armourers_Scrap",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip прочитан непосредственно в живой странице PoE2DB 2026-12-11; обычный текстовый extractor часто возвращает только метаданные. Точная сборка данных не объявлена; серверный тест не выполнялся."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

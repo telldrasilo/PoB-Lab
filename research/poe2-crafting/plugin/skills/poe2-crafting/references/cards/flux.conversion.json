@@ -1,0 +1,116 @@
+{
+  "id": "flux.conversion",
+  "title_ru": "Flux: смена типа сопротивления",
+  "title_en": "Resistance Fluxes",
+  "aliases": [
+    "флюкс",
+    "флакс",
+    "перекрасить резист",
+    "сменить сопротивление",
+    "Blazing Flux",
+    "Chilling Flux",
+    "Crackling Flux",
+    "Void Flux"
+  ],
+  "tags": [
+    "resistance",
+    "conversion",
+    "1.0",
+    "сопротивления"
+  ],
+  "summary": "Blazing, Chilling, Crackling и Void Flux переводят подходящий мод в огонь, холод, молнию или хаос соответственно.",
+  "applicability": "transition",
+  "version_note": "В 1.0 меняется один случайный мод; создание нескольких модов одного типа исключено. Некоторые категории PoE2DB ещё показывают старое «all».",
+  "requires": [
+    "Magic или Rare; один соответствующий Flux на применение.",
+    "Blazing: Cold/Lightning→Fire; Chilling: Fire/Lightning→Cold; Crackling: Fire/Cold→Lightning; Void: Fire/Cold/Lightning→Chaos.",
+    "Подходящий мод с эквивалентом в таблице выбранного Flux; таблица не разрешает обратное Chaos→стихия."
+  ],
+  "effect": [
+    "Применяется новая операция одного случайного мода; таблицы Mod Equivalencies задают соответствующие семейства и диапазоны."
+  ],
+  "preserves": [
+    "Не следует считать проценты сопротивлений неизменными: эквивалент Chaos может иметь другой диапазон."
+  ],
+  "risks": [
+    "Нельзя строить маршрут на старом одновременном преобразовании всех сопротивлений."
+  ],
+  "use_cases": [
+    "Перебалансировка сопротивлений на подходящем предмете."
+  ],
+  "avoid_when": [
+    "Нельзя потерять конкретное сопротивление, а выбрать мод вручную операция не позволяет."
+  ],
+  "sequence": [
+    "Сверить 1.0 tooltip, подходящие исходные моды и конечный диапазон."
+  ],
+  "interactions": [
+    "Aldur Augments, меняющие моды оружия при вставке, — отдельная операция."
+  ],
+  "unknowns": [
+    "Не подтверждены веса выбора и все взаимодействия с Fractured/особенными модами."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Случайный выбор не означает доказанную равновероятность."
+  },
+  "source_ids": [
+    "finish.patch10",
+    "finish.flux.blazing",
+    "finish.flux.chilling",
+    "finish.flux.crackling",
+    "finish.flux.void"
+  ],
+  "sources": [
+    {
+      "id": "finish.patch10",
+      "title": "GGG: Content Update 1.0.0",
+      "url": "https://pathofexile2.com/community/post/683",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитан видимый официальный пост GGG в браузере 11 декабря 2026; web-извлечение возвращало оболочку."
+    },
+    {
+      "id": "finish.flux.blazing",
+      "title": "Blazing Flux",
+      "url": "https://poe2db.tw/us/Blazing_Flux",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.flux.chilling",
+      "title": "Chilling Flux",
+      "url": "https://poe2db.tw/us/Chilling_Flux",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.flux.crackling",
+      "title": "Crackling Flux",
+      "url": "https://poe2db.tw/us/Crackling_Flux",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    },
+    {
+      "id": "finish.flux.void",
+      "title": "Void Flux",
+      "url": "https://poe2db.tw/us/Void_Flux",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровое описание и таблица модификаторов PoE2DB; проверено чтением страницы. Не игровой эксперимент."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "04-alloys-flux",
+    "source_file": "research/poe2-crafting/sections/04-alloys-flux.json",
+    "source_sha256": "89c7fad401dd2d855372a914fda5dd816b20bf451704559201b4e9ccef03edba"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "currency.perfect-regal-orb",
+  "title_ru": "Совершенная версия царственной сферы",
+  "title_en": "Perfect Regal Orb",
+  "aliases": [
+    "Perfect Regal Orb",
+    "perfect regal orb",
+    "perfect regal-orb"
+  ],
+  "tags": [
+    "currency",
+    "perfect",
+    "modifier-level"
+  ],
+  "summary": "Та же базовая операция; Minimum Modifier Level = 50.",
+  "applicability": "documented",
+  "version_note": "Текущая игровая карточка PoE2DB на 2026-12-11; точная сборка данных не указана. Сервер 1.0 не тестировался.",
+  "requires": [
+    "Magic.",
+    "1 Perfect Regal Orb.",
+    "Порог 50 и исключения проверяются по basic.minimum-modifier-level."
+  ],
+  "effect": [
+    "Magic → Rare; добавляет 1 модификатор.",
+    "Указанный минимум нового мода: 50."
+  ],
+  "preserves": [
+    "Имеющиеся модификаторы."
+  ],
+  "risks": [
+    "Нужный тип свойства и максимальный ролл не гарантируются."
+  ],
+  "use_cases": [
+    "Сохранить полезные Magic-моды при повышении редкости."
+  ],
+  "avoid_when": [
+    "Предмет не проходит порог или правила базовой операции."
+  ],
+  "sequence": [
+    "Проверить currency.regal-orb → basic.minimum-modifier-level → текущий предмет."
+  ],
+  "interactions": [
+    "Это самостоятельный вариант валюты; обычную валюту перед ним применять не требуется."
+  ],
+  "unknowns": [
+    "Полный пул и числовые веса конкретного исхода этой карточкой не устанавливаются."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Источник не задаёт вероятность конкретного результата."
+  },
+  "source_ids": [
+    "basic.perfect-regal-orb"
+  ],
+  "sources": [
+    {
+      "id": "basic.perfect-regal-orb",
+      "title": "Perfect Regal Orb — игровая карточка",
+      "url": "https://poe2db.tw/us/Perfect_Regal_Orb",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный tooltip и Minimum Modifier Level прочитаны в живой странице 2026-12-11. Значение относится к создаваемому модификатору; drop level валюты не используется."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

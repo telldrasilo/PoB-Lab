@@ -1,0 +1,97 @@
+{
+  "id": "omen.legacy.homogenising",
+  "title_ru": "Homogenising: исторический выбор типа",
+  "title_en": "Omen of Homogenising Exaltation / Coronation",
+  "aliases": [
+    "Omen of Homogenising Exaltation",
+    "Omen of Homogenising Coronation",
+    "гомогенизирующий омен"
+  ],
+  "tags": [
+    "omen",
+    "legacy",
+    "modifier-type"
+  ],
+  "summary": "Старые Omens заставляют Exalted/Regal добавить мод того же типа, что один из уже имеющихся.",
+  "applicability": "legacy",
+  "version_note": "Добыча отключена в 0.4, старые экземпляры сохранены рабочими; с 0.5 обмен указан только для Standard.",
+  "requires": [
+    "Исторический экземпляр и отдельная проверка конкретной лиги."
+  ],
+  "effect": [
+    "Exaltation относится к Exalted, Coronation — к Regal."
+  ],
+  "preserves": [],
+  "risks": [
+    "Тип не следует автоматически трактовать как префикс/суффикс либо точный мод."
+  ],
+  "use_cases": [
+    "Объяснение старых целевых рецептов."
+  ],
+  "avoid_when": [
+    "Маршрут новой лиги."
+  ],
+  "sequence": [
+    "Проверить статус расходника и точную трактовку типа."
+  ],
+  "interactions": [
+    "Список тегов и взаимодействие с другими Omens не восстановлены из одной фразы."
+  ],
+  "unknowns": [
+    "Алгоритм выбора исходного модификатора и его типа здесь не установлен."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность случайных исходов этим источником не установлена."
+  },
+  "source_ids": [
+    "advanced.omen.homogenising-exaltation",
+    "advanced.omen.homogenising-coronation",
+    "advanced.patch.0-4",
+    "advanced.patch.0-5"
+  ],
+  "sources": [
+    {
+      "id": "advanced.omen.homogenising-exaltation",
+      "title": "Omen of Homogenising Exaltation",
+      "url": "https://poe2db.tw/us/Omen_of_Homogenising_Exaltation",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    },
+    {
+      "id": "advanced.omen.homogenising-coronation",
+      "title": "Omen of Homogenising Coronation",
+      "url": "https://poe2db.tw/us/Omen_of_Homogenising_Coronation",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    },
+    {
+      "id": "advanced.patch.0-4",
+      "title": "GGG — Content Update 0.4.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3883495",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Первичный патч: Homogenising больше не выпадают, старые экземпляры работают; Preserved Vertebrae больше не выпадают."
+    },
+    {
+      "id": "advanced.patch.0-5",
+      "title": "GGG — Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Исторические ограничения и изменения, не отменённые в проверенных источниках. Доступность предмета проверяется отдельно от присутствия его записи в базе."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

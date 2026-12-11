@@ -1,0 +1,112 @@
+{
+  "id": "omen.chaotic-waystones",
+  "title_ru": "Chaotic Omens: исключить семейства модов Waystone",
+  "title_en": "Omen of Chaotic Rarity / Quantity / Monsters / Effectiveness",
+  "aliases": [
+    "Omen of Chaotic Rarity",
+    "Omen of Chaotic Quantity",
+    "Omen of Chaotic Monsters",
+    "Omen of Chaotic Effectiveness"
+  ],
+  "tags": [
+    "omen",
+    "chaos",
+    "waystone",
+    "reroll-all"
+  ],
+  "summary": "Следующий Chaos заменяет все модификаторы Waystone и исключает указанный вид бонуса.",
+  "applicability": "documented",
+  "version_note": "В 0.5 действие прежних Chaotic Omens инвертировано; текущие item pages подтверждают исключение, а не гарантию семейства.",
+  "requires": [
+    "Совместимый Waystone, Chaos Orb и выбранные активные Omens."
+  ],
+  "effect": [
+    "Rarity исключает Item Rarity; Quantity — Pack Size; Monsters — Monster Rarity; Effectiveness — Monster Effectiveness."
+  ],
+  "preserves": [
+    "Старые модификаторы не сохраняются этим полным перебросом."
+  ],
+  "risks": [
+    "Название Omen не означает, что он гарантирует одноимённый бонус."
+  ],
+  "use_cases": [
+    "Сужать пул под нужную стратегию карт, оценивая оставшиеся опасные моды."
+  ],
+  "avoid_when": [
+    "Нужно сохранить конкретное удачное свойство исходного Waystone."
+  ],
+  "sequence": [
+    "Определить ненужные семейства.",
+    "Выбрать допустимое сочетание Omens.",
+    "Применить Chaos и проверить все новые моды."
+  ],
+  "interactions": [
+    "Официальный 0.5 разрешает одновременно до трёх Omens этой группы."
+  ],
+  "unknowns": [
+    "Точные веса после исключений и пригодность карты для билда не определяются только этим фильтром."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность случайных исходов этим источником не установлена."
+  },
+  "source_ids": [
+    "advanced.omen.chaotic-rarity",
+    "advanced.omen.chaotic-quantity",
+    "advanced.omen.chaotic-monsters",
+    "advanced.omen.chaotic-effectiveness",
+    "advanced.patch.0-5"
+  ],
+  "sources": [
+    {
+      "id": "advanced.omen.chaotic-rarity",
+      "title": "Omen of Chaotic Rarity",
+      "url": "https://poe2db.tw/us/Omen_of_Chaotic_Rarity",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    },
+    {
+      "id": "advanced.omen.chaotic-quantity",
+      "title": "Omen of Chaotic Quantity",
+      "url": "https://poe2db.tw/us/Omen_of_Chaotic_Quantity",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    },
+    {
+      "id": "advanced.omen.chaotic-monsters",
+      "title": "Omen of Chaotic Monsters",
+      "url": "https://poe2db.tw/us/Omen_of_Chaotic_Monsters",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    },
+    {
+      "id": "advanced.omen.chaotic-effectiveness",
+      "title": "Omen of Chaotic Effectiveness",
+      "url": "https://poe2db.tw/us/Omen_of_Chaotic_Effectiveness",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    },
+    {
+      "id": "advanced.patch.0-5",
+      "title": "GGG — Content Update 0.5.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3932540",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Исторические ограничения и изменения, не отменённые в проверенных источниках. Доступность предмета проверяется отдельно от присутствия его записи в базе."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

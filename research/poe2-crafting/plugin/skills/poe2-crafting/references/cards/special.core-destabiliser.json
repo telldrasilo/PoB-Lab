@@ -1,0 +1,72 @@
+{
+  "id": "special.core-destabiliser",
+  "title_ru": "Core Destabiliser: изменение Soul Core",
+  "title_en": "Core Destabiliser",
+  "aliases": [
+    "дестабилизатор ядра",
+    "Soul Core Infuser"
+  ],
+  "tags": [
+    "vaal",
+    "soul-core",
+    "currency"
+  ],
+  "summary": "Непредсказуемо меняет Soul Core; возможна потеря ядра.",
+  "applicability": "documented",
+  "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+  "requires": [
+    "Подходящий Soul Core; 1 Core Destabiliser."
+  ],
+  "effect": [],
+  "preserves": [],
+  "risks": [
+    "Исходное ядро может быть уничтожено."
+  ],
+  "use_cases": [
+    "Эксперимент с лишним ядром, если его текущая функция не нужна."
+  ],
+  "avoid_when": [
+    "Не включать будущий результат в обязательный баланс характеристик билда."
+  ],
+  "sequence": [],
+  "interactions": [],
+  "unknowns": [
+    "Полный серверный пул исходов и вероятности не подтверждены игровым tooltip."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+  },
+  "source_ids": [
+    "systems.soulcore",
+    "systems.core-destabiliser"
+  ],
+  "sources": [
+    {
+      "id": "systems.soulcore",
+      "title": "Soul Core: Core Destabiliser",
+      "url": "https://poe2db.tw/us/Soul_Core",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используется только tooltip Core Destabiliser, не каталог Soul Cores."
+    },
+    {
+      "id": "systems.core-destabiliser",
+      "title": "Core Destabiliser: individual record",
+      "url": "https://poe2db.tw/us/Core_Destabiliser",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Идентификатор; неподтверждённые вероятности из Community Wiki не используются."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

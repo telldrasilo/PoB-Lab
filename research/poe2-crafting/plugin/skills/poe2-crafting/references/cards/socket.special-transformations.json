@@ -1,0 +1,74 @@
+{
+  "id": "socket.special-transformations",
+  "title_ru": "Вставки, меняющие правила крафта",
+  "title_en": "Craft-altering Augments",
+  "aliases": [
+    "Serle's Triumph",
+    "Cadigan's Epiphany",
+    "Passion of Aldur",
+    "Breath of Aldur",
+    "Ire of Aldur",
+    "Betrayal of Aldur",
+    "Uhtred's Sidereus",
+    "Kolr's Hunt",
+    "Vorana's Carnage",
+    "Thrud's Might",
+    "Medved's Tending",
+    "Katla's Gloom"
+  ],
+  "tags": [
+    "socket",
+    "modifier pool",
+    "conversion",
+    "affix limit"
+  ],
+  "summary": "Некоторые Augments меняют саму базу или доступные моды. Это нужно учитывать до дальнейшего ролла.",
+  "applicability": "documented",
+  "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+  "requires": [],
+  "effect": [
+    "Serle: дополнительный суффикс. Cadigan: сокеты Augments перчаток заменяются сокетом самоцвета.",
+    "Passion/Breath/Ire/Betrayal of Aldur: преобразование типов модов оружия в Fire/Cold/Lightning/Chaos.",
+    "Uhtred — Chronomancy на ботинках; Kolr — Marksman на перчатках; Vorana — Berserking на шлеме; Thrud — Destruction на оружии; Medved — Soul на нагруднике; Katla — Decay на перчатках."
+  ],
+  "preserves": [],
+  "risks": [
+    "Эти вставки Socket-bound; расширенный пул не гарантирует выпадения нужного мода."
+  ],
+  "use_cases": [],
+  "avoid_when": [],
+  "sequence": [
+    "Проверить описание именно своей вставки до ролла предмета."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Вероятности новых модов и совместимость всех специальных преобразований не установлены."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Добавление в пул не задаёт вероятность выбора."
+  },
+  "source_ids": [
+    "enhance.socket-bound"
+  ],
+  "sources": [
+    {
+      "id": "enhance.socket-bound",
+      "title": "Socket-bound Augments: необратимость и специальные эффекты",
+      "url": "https://poe2db.tw/us/Socket-bound_Augments",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Прочитано описание игры на PoE2DB; это публикация данных, не проверка в игровом клиенте."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "05-augments-catalysts-liquids",
+    "source_file": "research/poe2-crafting/sections/05-augments-catalysts-liquids.json",
+    "source_sha256": "73b7e82e3be935ebe0849d425e864b38f027eb3af4f492b0dff0a475339d1193"
+  }
+}

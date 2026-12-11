@@ -1,0 +1,75 @@
+{
+  "id": "essence.family.ruin",
+  "title_ru": "Разрушение — сопротивление хаосу",
+  "title_en": "Essence of Ruin",
+  "aliases": [
+    "Lesser Essence of Ruin",
+    "Essence of Ruin",
+    "Greater Essence of Ruin"
+  ],
+  "tags": [
+    "essence",
+    "lesser",
+    "normal",
+    "greater",
+    "chaos"
+  ],
+  "summary": "Сопротивление хаосу на броне, поясе или украшении.",
+  "applicability": "documented",
+  "version_note": "Функциональное семейство и текущий Greater проверены 11.12.2026; допустимые слоты младших ступеней требуют своего описания.",
+  "requires": [
+    "Магическая база из перечня выбранной ступени; расход — одна сущность."
+  ],
+  "effect": [
+    "Magic → Rare с гарантированным свойством этой семьи."
+  ],
+  "preserves": [
+    "Описание повышения редкости не содержит удаления старых модификаторов."
+  ],
+  "risks": [
+    "Perfect Ruin меняет тип получаемого урона и не является следующей порцией сопротивления."
+  ],
+  "use_cases": [
+    "Закрытие конкретного пробела сопротивления."
+  ],
+  "avoid_when": [
+    "Гарантированное свойство не решает задачу билда или конфликтует с заготовкой."
+  ],
+  "sequence": [
+    "Выбрать семейство, затем ступень и допустимый класс.",
+    "Применить к подходящему Magic-предмету."
+  ],
+  "interactions": [
+    "Perfect этой семьи описана отдельной карточкой."
+  ],
+  "unknowns": [
+    "Точные диапазоны Lesser/обычной/Greater сверять по текущему описанию; таблица всех чисел здесь не дублируется."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность случайных исходов этим источником не установлена."
+  },
+  "source_ids": [
+    "advanced.essence.greater-ruin"
+  ],
+  "sources": [
+    {
+      "id": "advanced.essence.greater-ruin",
+      "title": "Greater Essence of Ruin",
+      "url": "https://poe2db.tw/us/Greater_Essence_of_Ruin",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "essence.special.delirium",
+  "title_ru": "Delirium: случайный notable на броне",
+  "title_en": "Essence of Delirium",
+  "aliases": [
+    "Essence of Delirium"
+  ],
+  "tags": [
+    "essence",
+    "corrupted-essence",
+    "notable"
+  ],
+  "summary": "Добавляет Body Armour свойство, выделяющее случайный Notable Passive Skill.",
+  "applicability": "documented",
+  "version_note": "Срез опубликованных игровых описаний 11.12.2026; наличие данных не подтверждает выполнение операции в игре.",
+  "requires": [
+    "Редкий нагрудник; одна Essence of Delirium."
+  ],
+  "effect": [
+    "Случайный мод удаляется; добавляется выделение случайного notable."
+  ],
+  "preserves": [
+    "Неудалённые свойства."
+  ],
+  "risks": [
+    "Конкретный notable не выбирается описанием сущности."
+  ],
+  "use_cases": [
+    "Когда приемлемо несколько разных notable и известен предел расходов."
+  ],
+  "avoid_when": [
+    "Нужен единственный точный notable без запаса попыток."
+  ],
+  "sequence": [
+    "Определить набор приемлемых эффектов.",
+    "Применить сущность и прочитать реально выделенный notable."
+  ],
+  "interactions": [
+    "Не подменяет правила anoint амулета; это самостоятельный мод нагрудника."
+  ],
+  "unknowns": [
+    "Полный доступный пул, веса и возможные исключения не установлены этой страницей."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность случайных исходов этим источником не установлена."
+  },
+  "source_ids": [
+    "advanced.essence.special-delirium"
+  ],
+  "sources": [
+    {
+      "id": "advanced.essence.special-delirium",
+      "title": "Essence of Delirium",
+      "url": "https://poe2db.tw/us/Essence_of_Delirium",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

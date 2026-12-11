@@ -1,0 +1,87 @@
+{
+  "id": "omen.legacy.coronation",
+  "title_ru": "Исторические Coronation",
+  "title_en": "Omen of Sinistral Coronation / Dextral Coronation",
+  "aliases": [
+    "Omen of Sinistral Coronation",
+    "Omen of Dextral Coronation"
+  ],
+  "tags": [
+    "omen",
+    "legacy",
+    "coronation"
+  ],
+  "summary": "Историческое действие Sinistral / Dextral: добавление только префикса / суффикса.",
+  "applicability": "legacy",
+  "version_note": "С 0.3.0 обе версии больше нельзя получить. Запись базы не доказывает возвращение в 1.0.",
+  "requires": [
+    "Рассматривать только существующий исторический экземпляр и подтвердить допустимость его применения."
+  ],
+  "effect": [
+    "Меняет следующий Regal Orb описанным способом."
+  ],
+  "preserves": [],
+  "risks": [
+    "Старый Crafting guide ошибочно называет Dextral Coronation префиксом; живое описание говорит suffix."
+  ],
+  "use_cases": [
+    "Разбор старого рецепта или предмета."
+  ],
+  "avoid_when": [
+    "Обычный маршрут текущей лиги без существующего подтверждённого экземпляра."
+  ],
+  "sequence": [
+    "Сначала установить исторический статус и наличие расходника."
+  ],
+  "interactions": [
+    "Это не действующая замена общему правилу Regal/Alchemy."
+  ],
+  "unknowns": [
+    "Современная работа конкретного старого экземпляра не проверялась."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Численная вероятность случайных исходов этим источником не установлена."
+  },
+  "source_ids": [
+    "advanced.omen.sinistral-coronation",
+    "advanced.omen.dextral-coronation",
+    "advanced.patch.0-3"
+  ],
+  "sources": [
+    {
+      "id": "advanced.omen.sinistral-coronation",
+      "title": "Omen of Sinistral Coronation",
+      "url": "https://poe2db.tw/us/Omen_of_Sinistral_Coronation",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    },
+    {
+      "id": "advanced.omen.dextral-coronation",
+      "title": "Omen of Dextral Coronation",
+      "url": "https://poe2db.tw/us/Omen_of_Dextral_Coronation",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Отдельная страница предмета; описание прочитано в живом Browser 11.12.2026. Это опубликованные игровые данные, без проверки операции на сервере."
+    },
+    {
+      "id": "advanced.patch.0-3",
+      "title": "GGG — Content Update 0.3.0",
+      "url": "https://www.pathofexile.com/forum/view-thread/3826682",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "История переработки сущностей, открытия Well of Souls и прекращения получения пяти Omens. Исторический патч не заменяет текущие описания."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "02-essence-omens-abyss",
+    "source_file": "research/poe2-crafting/sections/02-essence-omens-abyss.json",
+    "source_sha256": "525e5c8f31875b9ae1379a0e591fed753faa7adbb49b3b9207077171750e949a"
+  }
+}

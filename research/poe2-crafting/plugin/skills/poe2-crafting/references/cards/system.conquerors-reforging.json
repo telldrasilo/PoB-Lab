@@ -1,0 +1,84 @@
+{
+  "id": "system.conquerors-reforging",
+  "title_ru": "Conquerors: новый Reforging и закреплённая замена",
+  "title_en": "Conquerors of Wraeclast Reforging",
+  "aliases": [
+    "Reforging 1.0",
+    "Forgemark",
+    "Bloodmark",
+    "перековка Conquerors"
+  ],
+  "tags": [
+    "conquerors",
+    "league",
+    "fractured"
+  ],
+  "summary": "Материалы Conquerors предназначены для замены выбранного ненужного свойства; новый результат закрепляется.",
+  "applicability": "transition",
+  "version_note": "Документация запуска 1.0. Наличие и получение материалов в Standard/старых Early Access-лигах не предполагается.",
+  "requires": [
+    "Доступ к системе Conquerors и материал подходящего класса."
+  ],
+  "effect": [],
+  "preserves": [],
+  "risks": [
+    "Замена может закрепить невыгодный результат и ухудшить дальнейшую заготовку."
+  ],
+  "use_cases": [
+    "Рассмотреть замену конкретного лишнего свойства после проверки полного предпросмотра."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Определить класс предмета и допустимое свойство.",
+    "Сверить полный расход и результат в интерфейсе."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Точная стоимость, число одновременных замен, повторяемость на предмете, пулы и веса, совместимость с особыми состояниями."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Выбор удаляемого свойства не гарантирует нужное новое свойство."
+  },
+  "source_ids": [
+    "systems.conquerors",
+    "systems.fractured",
+    "systems.patch-1-0"
+  ],
+  "sources": [
+    {
+      "id": "systems.conquerors",
+      "title": "Conquerors of Wraeclast: published materials",
+      "url": "https://poe2db.tw/us/Conquerors_of_Wraeclast",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Опубликованы подробные свойства шести материалов; у остальных показаны названия без достаточного описания. Stack Size не расход операции."
+    },
+    {
+      "id": "systems.fractured",
+      "title": "Fractured Modifiers",
+      "url": "https://poe2db.tw/us/Fractured_Modifiers",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Общий принцип закрепления. Старое условие ≥4 modifiers уточнено официальным 1.0 до ≥4 fracturable modifiers."
+    },
+    {
+      "id": "systems.patch-1-0",
+      "title": "GGG: Content Update 1.0.0",
+      "url": "https://pathofexile2.com/community/post/683",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Полный официальный текст проверен. Здесь только короткие уточнения имени верстака, fracture, закреплённой замены Conquerors и упоминания Genesis; бюджет страницы общий для всех разделов."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

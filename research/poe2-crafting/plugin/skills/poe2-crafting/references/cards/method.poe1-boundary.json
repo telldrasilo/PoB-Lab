@@ -1,0 +1,76 @@
+{
+  "id": "method.poe1-boundary",
+  "title_ru": "Не переносить рецепты PoE 1 автоматически",
+  "title_en": "PoE 1 Recipe Boundary",
+  "aliases": [
+    "PoE 1",
+    "Harvest",
+    "харвест",
+    "фоссил",
+    "fossil",
+    "resonator",
+    "метакрафт",
+    "bench craft",
+    "beastcraft",
+    "импринт",
+    "imprint",
+    "Scouring",
+    "Alteration",
+    "Chromatic",
+    "Fusing",
+    "Grafts",
+    "Foulborn"
+  ],
+  "tags": [
+    "methodology",
+    "cross-game",
+    "legacy"
+  ],
+  "summary": "Сходные названия двух игр не доказывают одинаковые правила. Рецепт проверяется по первоисточнику именно PoE2.",
+  "applicability": "documented",
+  "version_note": "Методика нашей лаборатории; не новая игровая механика.",
+  "requires": [],
+  "effect": [
+    "В каталоге PoE2 отдельно помечены удалённые Alteration, Scouring и Chromatic."
+  ],
+  "preserves": [],
+  "risks": [
+    "Нельзя дописывать в маршрут Harvest, fossils, meta-crafts, beast imprint или шестилинк экипировки только по памяти PoE1."
+  ],
+  "use_cases": [],
+  "avoid_when": [],
+  "sequence": [
+    "Если для требуемой операции нет действующего источника PoE2, не включать её в рабочий рецепт."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Это правило проверки, не заявление о вечном отсутствии каждой перечисленной системы."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Правило анализа, а не численная модель."
+  },
+  "source_ids": [
+    "method.currency-catalog"
+  ],
+  "sources": [
+    {
+      "id": "method.currency-catalog",
+      "title": "PoE2DB — каталог валюты PoE 2",
+      "url": "https://poe2db.tw/us/Currency",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Сверены категории и отдельный список Removed. Каталог не доказывает исчерпывающее отсутствие всех механик PoE1 в будущих патчах."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "07-methodology",
+    "source_file": "research/poe2-crafting/sections/07-methodology.json",
+    "source_sha256": "600327420bd411c764f1f9a6c0325bf43a965b372c4ac784773adb9c62f6c176"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "special.orbs-of-sacrifice",
+  "title_ru": "Orbs of Sacrifice: усиление corruption enchantment",
+  "title_en": "Orbs of Sacrifice",
+  "aliases": [
+    "Yaomac’s Orb of Sacrifice",
+    "Kopec’s Orb of Sacrifice",
+    "Kamasa’s Orb of Sacrifice",
+    "Yugul’s Orb of Sacrifice",
+    "сферы жертвоприношения",
+    "Yaomac's Orb of Sacrifice",
+    "Kopec's Orb of Sacrifice",
+    "Kamasa's Orb of Sacrifice",
+    "Yugul's Orb of Sacrifice"
+  ],
+  "tags": [
+    "vaal",
+    "rare",
+    "enchantment"
+  ],
+  "summary": "Усиливают Corruption Enchantment на rare-предмете и удаляют один случайный модификатор.",
+  "applicability": "documented",
+  "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+  "requires": [
+    "Rare-предмет с подходящим Corruption Enchantment.",
+    "1 Orb нужного семейства: Yaomac — оружие/колчан; Kopec — броня; Kamasa — амулет/кольцо/пояс; Yugul — jewel."
+  ],
+  "effect": [],
+  "preserves": [],
+  "risks": [
+    "Утрата обычного ценного свойства может перевесить выгоду от enchantment."
+  ],
+  "use_cases": [
+    "Сопоставить полезность усиленного enchantment с потерей каждого возможного удаляемого свойства."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Найти соответствующий усиленный enchantment для целевого предмета.",
+    "Проверить допустимость цели и принять риск удаления."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Веса выбора удаляемого мода, взаимодействие с fracture и возможность повторения не установлены."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+  },
+  "source_ids": [
+    "systems.corrupted-sacrifice"
+  ],
+  "sources": [
+    {
+      "id": "systems.corrupted-sacrifice",
+      "title": "Corrupted Items: sacrifice tooltips",
+      "url": "https://poe2db.tw/us/Corrupted_Items",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используются только четыре Orbs of Sacrifice. Общий keyword Corrupted описан в базовом разделе; суммарный бюджет страницы согласован."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

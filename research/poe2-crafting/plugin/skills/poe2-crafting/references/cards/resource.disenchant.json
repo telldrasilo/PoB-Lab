@@ -1,0 +1,74 @@
+{
+  "id": "resource.disenchant",
+  "title_ru": "Распыление предметов у торговца",
+  "title_en": "Disenchanting",
+  "aliases": [
+    "дизэнчант",
+    "дизенчант",
+    "распыление",
+    "disenchant",
+    "currency shards"
+  ],
+  "tags": [
+    "resource",
+    "vendor",
+    "shards"
+  ],
+  "summary": "Disenchant превращает принимаемый предмет в материалы; текущую таблицу следует проверять по конкретному входу, не подменяя её старой сводкой.",
+  "applicability": "transition",
+  "version_note": "Первичное подтверждение 0.1.0c историческое: Rare с шестью модами давал два Regal Shards. Полная актуальная матрица 1.0 не подтверждена.",
+  "requires": [
+    "Предмет должен приниматься действующим интерфейсом Disenchant; точный выход проверяется перед обменом."
+  ],
+  "effect": [
+    "Исторический пример установлен официальным патчноутом; перенос этого количества на произвольную редкость или число модов не обоснован."
+  ],
+  "preserves": [],
+  "risks": [
+    "При выборе переработки учитывать потерю самой базы и её ценность для другого использования."
+  ],
+  "use_cases": [
+    "Сравнить переработку ненужной вещи с её дальнейшим развитием, Forge-рецептом или Salvage."
+  ],
+  "avoid_when": [
+    "Предмет может закрыть потребность нашего билда или является полезной исходной базой."
+  ],
+  "sequence": [
+    "Сначала оценить предмет как базу и возможный ингредиент.",
+    "Проверить конкретный результат интерфейса и актуальное описание.",
+    "Только затем решать об обмене."
+  ],
+  "interactions": [
+    "Disenchant и Salvage — отдельные способы переработки, таблицы результатов нельзя смешивать."
+  ],
+  "unknowns": [
+    "Не подтверждены полные актуальные выходы Magic/Rare/Unique, исключения, переработка валюты и поведение специальных камней."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Это обмен; неизвестная таблица выходов не превращается в случайную модель."
+  },
+  "source_ids": [
+    "classes.patch010c"
+  ],
+  "sources": [
+    {
+      "id": "classes.patch010c",
+      "title": "GGG: 0.1.0c Patch Notes",
+      "url": "https://www.pathofexile.com/forum/view-thread/3611708",
+      "kind": "official",
+      "checked_at": "2026-12-11",
+      "notes": "Историческое первичное подтверждение Disenchant Rare с шестью модами. Нельзя считать его полной актуальной таблицей выходов 1.0."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "06-gems-item-classes",
+    "source_file": "research/poe2-crafting/sections/06-gems-item-classes.json",
+    "source_sha256": "d817f1421b461aaa663e5c557b6086a37b7c33bd6332a72f3989000ac8432f7f"
+  }
+}

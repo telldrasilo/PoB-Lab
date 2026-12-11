@@ -1,0 +1,83 @@
+{
+  "id": "liquid.instill-amulet",
+  "title_ru": "Instilling амулета",
+  "title_en": "Amulet Instilling",
+  "aliases": [
+    "анойнт",
+    "анноинт",
+    "масла",
+    "намазка",
+    "Distilled Emotions",
+    "Liquid Emotions",
+    "Withered Willow",
+    "жидкие эмоции"
+  ],
+  "tags": [
+    "amulet",
+    "instill",
+    "passive",
+    "delirium"
+  ],
+  "summary": "Liquid Emotions позволяют добавить амулету Notable с дерева. Уже взятый на дереве тот же Notable не удваивается.",
+  "applicability": "documented",
+  "version_note": "Срез 2026-12-11; значения конкретной вставки сверять с текущим tooltip.",
+  "requires": [
+    "Амулет и рецепт нужного Notable; интерфейс Withered Willow."
+  ],
+  "effect": [
+    "Добавляется Instilled-модификатор с выбранным Notable."
+  ],
+  "preserves": [],
+  "risks": [
+    "Проверять рецепт актуального дерева; название из старого билда может соответствовать старой версии узла."
+  ],
+  "use_cases": [
+    "Получить важный Notable без прокладки пути по дереву."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Оценить эффект узла для билда; проверить, не выделен ли он; сопоставить рецепт с текущими Liquid Emotions."
+  ],
+  "interactions": [
+    "Особые амулеты могут явно разрешать дополнительные Instilled-моды."
+  ],
+  "unknowns": [
+    "Стоимость, сохранение при каждом специальном преобразовании и полный набор 1.0 рецептов не квалифицированы."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Сведения об операции; численная вероятность полного крафта не вычисляется."
+  },
+  "source_ids": [
+    "enhance.liquids",
+    "enhance.paranoia"
+  ],
+  "sources": [
+    {
+      "id": "enhance.liquids",
+      "title": "Liquid Emotions: Instilling и каталог",
+      "url": "https://poe2db.tw/us/Liquid_Emotions",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровой glossary Instilling; старые строки эффектов Waystones не считаются действующими."
+    },
+    {
+      "id": "enhance.paranoia",
+      "title": "Liquid Paranoia",
+      "url": "https://poe2db.tw/us/Liquid_Paranoia",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Живая карточка в браузере подтверждает Rare Basic Jewel, Crafted и Withered Willow; значения отличаются от кэша категории."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "05-augments-catalysts-liquids",
+    "source_file": "research/poe2-crafting/sections/05-augments-catalysts-liquids.json",
+    "source_sha256": "73b7e82e3be935ebe0849d425e864b38f027eb3af4f492b0dff0a475339d1193"
+  }
+}

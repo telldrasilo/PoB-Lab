@@ -1,0 +1,65 @@
+{
+  "id": "bench.pearlescent-amulet",
+  "title_ru": "Получение Pearlescent Amulet",
+  "title_en": "Pearlescent Amulet recipe",
+  "aliases": [
+    "перламутровый амулет"
+  ],
+  "tags": [
+    "bench",
+    "amulet",
+    "base"
+  ],
+  "summary": "Jade Amulet + Amber Amulet + Lapis Amulet дают Pearlescent Amulet.",
+  "applicability": "documented",
+  "version_note": "Рецепт присутствует в текущей записи предмета.",
+  "requires": [
+    "По одному амулету каждой из трёх указанных баз."
+  ],
+  "effect": [
+    "Получается база с implicit сопротивления всем стихиям 7–10%."
+  ],
+  "preserves": [],
+  "risks": [
+    "Три исходных амулета расходуются; их полезные свойства не следует считать перенесёнными."
+  ],
+  "use_cases": [
+    "Подготовить амулетную базу под дальнейший крафт."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Выбрать дешёвые подходящие ингредиенты.",
+    "Проверить, что верстак показывает Pearlescent Amulet."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Рарность входа, итоговый ilvl и распределение новых аффиксов не выводятся из одной строки рецепта."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Тип базы задан; шансы итоговых аффиксов не установлены."
+  },
+  "source_ids": [
+    "systems.pearlescent"
+  ],
+  "sources": [
+    {
+      "id": "systems.pearlescent",
+      "title": "Pearlescent Amulet: recipe",
+      "url": "https://poe2db.tw/us/Pearlescent_Amulet",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Игровые данные на PoE 2 DB; серверное поведение не проверялось."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

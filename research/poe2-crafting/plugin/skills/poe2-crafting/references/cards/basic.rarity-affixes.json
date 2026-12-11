@@ -1,0 +1,76 @@
+{
+  "id": "basic.rarity-affixes",
+  "title_ru": "Редкость, префиксы и суффиксы",
+  "title_en": "Item rarity and affixes",
+  "aliases": [
+    "Normal",
+    "Magic",
+    "Rare",
+    "Unique",
+    "prefix",
+    "suffix",
+    "аффикс",
+    "префикс",
+    "суффикс"
+  ],
+  "tags": [
+    "basics",
+    "rarity",
+    "affixes"
+  ],
+  "summary": "Редкость задаёт базовый лимит случайных модификаторов; полезность предмета определяется самими свойствами.",
+  "applicability": "documented",
+  "version_note": "Текущая игровая карточка PoE2DB на 2026-12-11; точная сборка данных не указана. Сервер 1.0 не тестировался.",
+  "requires": [],
+  "effect": [
+    "Основные редкости: Normal — серый, Magic — синий, Rare — жёлтый, Unique — коричневый.",
+    "Обычный Magic допускает до одного префикса и одного суффикса; обычный Rare — до трёх каждого типа."
+  ],
+  "preserves": [],
+  "risks": [
+    "Лимит 2/6 не универсален для особых классов и предметов с изменёнными пределами.",
+    "Число строк на предмете не использовать как надёжный счётчик занятых аффиксов."
+  ],
+  "use_cases": [
+    "Проверять свободное место до Augmentation, Exalted или другого добавления."
+  ],
+  "avoid_when": [
+    "Специальный предмет явно меняет допустимое число префиксов/суффиксов: применять basic.modified-affix-limits."
+  ],
+  "sequence": [
+    "Определить редкость, затем фактические лимиты и занятые позиции каждого типа."
+  ],
+  "interactions": [
+    "Смена редкости меняет базовые лимиты; она сама по себе не гарантирует полезные моды."
+  ],
+  "unknowns": [
+    "Особые лимиты jewels, tablets и нестандартных баз проверять по их собственным правилам."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Карточка описывает состояние или условие, а не случайный бросок."
+  },
+  "source_ids": [
+    "basic.rarity"
+  ],
+  "sources": [
+    {
+      "id": "basic.rarity",
+      "title": "Item Rarity — игровой словарь",
+      "url": "https://poe2db.tw/us/Item_Rarity",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Оригинальный игровой текст в PoE2DB, проверен 2026-12-11. Публикация данных не является выполненным тестом игрового сервера."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "01-basics-currency",
+    "source_file": "research/poe2-crafting/sections/01-basics-currency.json",
+    "source_sha256": "97e0187617240e606cc883372179744aeee3a1fb3075548e69f82d34a1e13821"
+  }
+}

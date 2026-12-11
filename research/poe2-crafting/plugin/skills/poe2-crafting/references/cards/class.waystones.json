@@ -1,0 +1,69 @@
+{
+  "id": "class.waystones",
+  "title_ru": "Подготовка Waystones",
+  "title_en": "Waystone Crafting",
+  "aliases": [
+    "карты",
+    "ролл карт",
+    "waystone",
+    "вейстоун",
+    "камень пути"
+  ],
+  "tags": [
+    "waystone",
+    "endgame",
+    "risk"
+  ],
+  "summary": "Модификация Waystone повышает награды и опасность области; высокий tier повышает уровень содержимого.",
+  "applicability": "documented",
+  "version_note": "Срез источников 2026-12-11. Требования конкретной базы и патча проверяются перед применением.",
+  "requires": [
+    "Камень подходящего уровня и перечень модов, с которыми билд способен справиться."
+  ],
+  "effect": [],
+  "preserves": [],
+  "risks": [
+    "Доходность нельзя оценить без риска потерять заход."
+  ],
+  "use_cases": [
+    "Выбрать карту, которую текущий билд действительно пройдёт."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Проверить все моды после каждого изменения; отдельно решить, допустима ли порча."
+  ],
+  "interactions": [
+    "Instilling Liquid Emotions для Waystones — историческая отменённая операция; см. liquid.waystone-legacy.",
+    "Обмен уровней относится к Forgemaster; Preserved Vertebrae имеет собственный исторический статус."
+  ],
+  "unknowns": [
+    "Не задана универсальная доходность, вероятность выпадения или оптимальное число модов."
+  ],
+  "probability": {
+    "status": "not_applicable",
+    "note": "Это описание правил и выбора действия; расчёт вероятности отсутствует."
+  },
+  "source_ids": [
+    "classes.waystones"
+  ],
+  "sources": [
+    {
+      "id": "classes.waystones",
+      "title": "Waystones: игровой glossary",
+      "url": "https://poe2db.tw/us/Waystones",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Проверено по опубликованному игровому тексту; без выполнения операции в игре."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "06-gems-item-classes",
+    "source_file": "research/poe2-crafting/sections/06-gems-item-classes.json",
+    "source_sha256": "d817f1421b461aaa663e5c557b6086a37b7c33bd6332a72f3989000ac8432f7f"
+  }
+}

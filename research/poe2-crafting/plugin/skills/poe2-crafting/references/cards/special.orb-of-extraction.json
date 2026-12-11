@@ -1,0 +1,74 @@
+{
+  "id": "special.orb-of-extraction",
+  "title_ru": "Orb of Extraction: вернуть augments ценой предмета",
+  "title_en": "Orb of Extraction",
+  "aliases": [
+    "извлечение рун",
+    "Extraction Workbench"
+  ],
+  "tags": [
+    "vaal",
+    "socket",
+    "destruction"
+  ],
+  "summary": "Уничтожает экипировку и возвращает её augments, кроме Socket-Bound.",
+  "applicability": "documented",
+  "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+  "requires": [
+    "Предмет с нужными извлекаемыми augments; 1 Orb of Extraction."
+  ],
+  "effect": [],
+  "preserves": [
+    "Возвращаются только augments, для которых нет Socket-Bound."
+  ],
+  "risks": [
+    "Сам предмет исчезает; Socket-Bound дополнения этим способом не спасаются."
+  ],
+  "use_cases": [
+    "Перенести дорогие извлекаемые дополнения с уже ненужной экипировки."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Прочитать состояние каждого дополнения.",
+    "Сравнить стоимость возвращаемых augments с предметом и валютой.",
+    "Извлекать только после решения пожертвовать экипировкой."
+  ],
+  "interactions": [],
+  "unknowns": [],
+  "probability": {
+    "status": "not_applicable",
+    "note": "В tooltip не заявлена случайность извлечения."
+  },
+  "source_ids": [
+    "systems.equipment",
+    "systems.extraction"
+  ],
+  "sources": [
+    {
+      "id": "systems.equipment",
+      "title": "Equipment: Architect’s Orb / Orb of Extraction",
+      "url": "https://poe2db.tw/us/Equipment",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Используются только два игровых tooltip, без остальных предметов страницы."
+    },
+    {
+      "id": "systems.extraction",
+      "title": "Orb of Extraction: individual record",
+      "url": "https://poe2db.tw/us/Orb_of_Extraction",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Идентификатор предмета; ограничение Socket-Bound взято из игрового tooltip Equipment."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}

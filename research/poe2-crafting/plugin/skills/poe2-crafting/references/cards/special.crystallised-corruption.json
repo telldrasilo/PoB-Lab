@@ -1,0 +1,73 @@
+{
+  "id": "special.crystallised-corruption",
+  "title_ru": "Crystallised Corruption: работа с Corrupted skill gem",
+  "title_en": "Crystallised Corruption",
+  "aliases": [
+    "кристаллизованная порча",
+    "Crystallized Corruption"
+  ],
+  "tags": [
+    "vaal",
+    "gem",
+    "corrupted"
+  ],
+  "summary": "Непредсказуемо меняет осквернённый камень умения или уничтожает его.",
+  "applicability": "documented",
+  "version_note": "Срез игровых описаний 11.12.2026; наличие конкретной валюты в выбранной лиге проверяется отдельно.",
+  "requires": [
+    "Corrupted Skill Gem; 1 Crystallised Corruption."
+  ],
+  "effect": [],
+  "preserves": [],
+  "risks": [
+    "Можно потерять камень целиком."
+  ],
+  "use_cases": [
+    "Дополнительный эксперимент с уже осквернённым камнем."
+  ],
+  "avoid_when": [],
+  "sequence": [
+    "Сначала обеспечить рабочую замену навыка.",
+    "Проверить цель и связанные эффекты Omens."
+  ],
+  "interactions": [],
+  "unknowns": [
+    "Веса исходов, точные изменения уровня/качества/сокетов и все ограничения не следуют из краткого tooltip."
+  ],
+  "probability": {
+    "status": "unknown",
+    "note": "Точные вероятности исходов не опубликованы в использованном tooltip."
+  },
+  "source_ids": [
+    "systems.fate-items",
+    "systems.crystallised"
+  ],
+  "sources": [
+    {
+      "id": "systems.fate-items",
+      "title": "Fate of the Vaal: currency tooltips",
+      "url": "https://poe2db.tw/us/Fate_of_the_Vaal_items",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Краткие правила Infusers, Crystallised Corruption и Vaal Cultivation Orb. Заголовок 0.4 указывает происхождение семейства, не доказательство отмены текущего tooltip."
+    },
+    {
+      "id": "systems.crystallised",
+      "title": "Crystallised Corruption: individual record",
+      "url": "https://poe2db.tw/us/Crystallised_Corruption",
+      "kind": "game_data",
+      "checked_at": "2026-12-11",
+      "notes": "Идентификатор предмета; tooltip взят из Fate of the Vaal items."
+    }
+  ],
+  "provenance": {
+    "knowledge_version": "1.0.0-research.1",
+    "checked_at": "2026-12-11",
+    "target_patch": "1.0.0 transition",
+    "source_git_revision": "d2bd4852c98c1cdcaadaedb8edd0aa3391b7a636",
+    "source_repository": "telldrasilo/PoB-Lab",
+    "section_id": "03-bench-league-systems",
+    "source_file": "research/poe2-crafting/sections/03-bench-league-systems.json",
+    "source_sha256": "e44d06231685d1679f22ee9ad1d8f08a03646c37fe1b7b775f51cc623b51037f"
+  }
+}
