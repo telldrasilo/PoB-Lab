@@ -5,19 +5,20 @@
 import {relative,isAbsolute,sep,join} from 'node:path';
 import {realpath,open,lstat} from 'node:fs/promises';
 import {constants} from 'node:fs';
-import {createBuildLabSnapshotSupervisor,createReadonlySnapshotSupervisor} from './readonly-snapshot-supervisor.mjs';
+import {createBuildLabSnapshotSupervisor,createExperimentSnapshotSupervisor,createReadonlySnapshotSupervisor} from './readonly-snapshot-supervisor.mjs';
 import {createReadonlyCodeGuard} from './readonly-code-release.mjs';
-import {createLinuxBuildLabSandboxExecutor,createLinuxSandboxExecutor} from './linux-sandbox-executor.mjs';
+import {createLinuxBuildLabSandboxExecutor,createLinuxExperimentSandboxExecutor,createLinuxSandboxExecutor} from './linux-sandbox-executor.mjs';
 import {verifyLinuxSystemTool} from './linux-system-tools.mjs';
 import {decodeWorkerRequest} from './readonly-worker.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
 
 const inside=(root,p)=>{const r=relative(root,p);return !r||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));};
-export const createLinuxReadonlyRuntime=configuration=>composeLinuxRuntime(configuration,false);
-export const createLinuxBuildLabRuntime=configuration=>composeLinuxRuntime(configuration,true);
+export const createLinuxReadonlyRuntime=configuration=>composeLinuxRuntime(configuration,'readonly');
+export const createLinuxBuildLabRuntime=configuration=>composeLinuxRuntime(configuration,'build-lab');
+export const createLinuxExperimentRuntime=configuration=>composeLinuxRuntime(configuration,'experiment');
 
 async function composeLinuxRuntime({artifactRoot,scratchRoot,stateRoot,expectedDigest,
- codeRoot,expectedCodeDigest,stageSnapshot,outerUid}={},buildLab){
+ codeRoot,expectedCodeDigest,stageSnapshot,outerUid}={},mode){
  if(process.platform!=='linux'||typeof stateRoot!=='string'||typeof codeRoot!=='string')
   throw Error('POB2_SANDBOX_CONFIG_INVALID');
  // No private durable state or mutable request tree may be exposed through
@@ -34,10 +35,12 @@ async function composeLinuxRuntime({artifactRoot,scratchRoot,stateRoot,expectedD
  let hasUnshare=false;
  try{await lstat('/usr/bin/unshare');hasUnshare=true;}catch(e){if(e.code!=='ENOENT')throw e;}
  if(hasUnshare)await verifyLinuxSystemTool('/usr/bin/unshare');
- const createExecutor=buildLab?createLinuxBuildLabSandboxExecutor:createLinuxSandboxExecutor;
+ const createExecutor={readonly:createLinuxSandboxExecutor,'build-lab':createLinuxBuildLabSandboxExecutor,
+  experiment:createLinuxExperimentSandboxExecutor}[mode];
  const guarded=await createReadonlyCodeGuard({codeRoot,expectedCodeDigest,execute:await createExecutor({codeRoot,outerUid})});
- if(buildLab){
-  const run=await createBuildLabSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expectedDigest,execute:guarded,stageSnapshot});
+ if(mode!=='readonly'){
+  const supervisor=mode==='experiment'?createExperimentSnapshotSupervisor:createBuildLabSnapshotSupervisor;
+  const run=await supervisor({artifactRoot,scratchRoot,stateRoot,expectedDigest,execute:guarded,stageSnapshot});
   return async bytes=>new TextDecoder('utf-8',{fatal:true}).decode(await run(bytes));
  }
  const execute=async(snapshot,bytes)=>{

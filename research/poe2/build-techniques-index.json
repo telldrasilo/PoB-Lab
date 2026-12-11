@@ -1,0 +1,524 @@
+[
+  {
+    "path": "techniques/action-cycle-prerequisites.md",
+    "sha256": "dc52bbbce433ffda319a25311ac9a9405e8f92ceb23b28858f42f84075eb44e4",
+    "title": "Первый запуск, поддержание и запасное действие",
+    "keywords": [
+      "Запуск цикла",
+      "босс без трупов",
+      "Power Charges",
+      "Rend",
+      "leech",
+      "условие Leeching",
+      "запасной ход"
+    ],
+    "aliases": [
+      "Rend leech",
+      "первый заряд",
+      "first action",
+      "жизнь на боссе"
+    ],
+    "task": "Восстановление на Rend и усиление другого действия при Leeching проверяются отдельно.",
+    "prerequisites": [
+      "Rend с Life Leech III для восстановления",
+      "Явное Leeching для условного ускорения Oil Barrage"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Две независимые пары Atlas: восстановление Rend и скорость Oil.",
+    "limits": "Первый заряд, длительность полезного окна, расход зарядов и устойчивость всего цикла неизвестны.",
+    "casePaths": [
+      "analyses/atlas-action-cycle.md",
+      "analyses/benk-ssf-resource-cycle.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/atlas-rend-leech-native.json",
+      "analyses/evidence/atlas-oil-leech-state-native.json"
+    ]
+  },
+  {
+    "path": "techniques/conditional-defence-pair.md",
+    "sha256": "e29f57cf7da2a3cf1d0dd54faddb349ab26c7962558b4dfc482935549688fefe",
+    "title": "Сгладить защиту сочетанием противоположных условий",
+    "keywords": [
+      "Провал защиты",
+      "до и после удара",
+      "Evasion",
+      "стабильность"
+    ],
+    "aliases": [
+      "сгладить защиту",
+      "условное уклонение",
+      "conditional pair"
+    ],
+    "task": "Два условных пассива сглаживают провал уклонения в противоположных состояниях.",
+    "prerequisites": [
+      "Escape Strategy и Careful Consideration",
+      "Сравнение с BeenHitRecently=false и true"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Матрица Evasion, Deflection и доступного барьера на aLilGupee и ElliShouts.",
+    "limits": "Цена очков и остальные средства защиты зависят от персонажа. Поведение в игре неизвестно.",
+    "casePaths": [
+      "analyses/alilgupee-hc-progression.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/alilgupee-conditional-pair-native.json",
+      "analyses/evidence/ellishouts-conditional-pair-native.json"
+    ]
+  },
+  {
+    "path": "techniques/distributed-slot-budgets.md",
+    "sha256": "a968dfdc29351976b63060135f8856f33e5ddc2bbb0653f4682f90536e3a6228",
+    "title": "Перераспределить задачи между предметами и освободить гнёзда",
+    "keywords": [
+      "Legacy на Mageblood",
+      "руны",
+      "сопротивления",
+      "Spirit",
+      "освобождение свойств"
+    ],
+    "aliases": [
+      "перенос требований",
+      "свободный слот",
+      "slot budget"
+    ],
+    "task": "Новый источник требования или защиты позволяет перераспределить свойства нескольких слотов.",
+    "prerequisites": [
+      "Бюджет сопротивлений, атрибутов или Spirit",
+      "Источники, которые исчезают при каждой замене"
+    ],
+    "status": "SNAPSHOTS_AND_PINNED_RULES",
+    "scope": "Одновременные изменения вещей, рун и пассивов Fatbelly и Xeb.",
+    "limits": "Кеш не отделяет вклад каждой замены. Минимальный комплект и порядок приобретений неизвестны.",
+    "casePaths": [
+      "analyses/fatbelly-transition.md",
+      "analyses/xeb-ascendancy-change.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/fatbelly-transition.json",
+      "analyses/evidence/xeb-ascendancy-change.json"
+    ]
+  },
+  {
+    "path": "techniques/effective-passive-properties.md",
+    "sha256": "cdf80187ec74cc21c2e2ed1724aceeee204879e1b4c1974d5d2ac25ebae50658",
+    "title": "Смотреть на эффективные свойства пассива после самоцветов",
+    "keywords": [
+      "Неподходящий узел",
+      "радиус самоцвета",
+      "добавленные свойства",
+      "носитель эффекта"
+    ],
+    "aliases": [
+      "добавленные свойства пассива",
+      "эффективный радиус самоцвета",
+      "жертвенный узел"
+    ],
+    "task": "Оценивайте итоговые свойства пассива с учётом назначенных сокетов и радиусных добавок.",
+    "prerequisites": [
+      "Time-Lost Emerald в назначенном сокете",
+      "Выбранные notable внутри эффективного радиуса"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Xeb: изолирован вклад добавок Glyph Creed у Spellblade и Event Horizon.",
+    "limits": "Другие самоцветы и цена пути требуют отдельной проверки. Намерение игрока неизвестно.",
+    "casePaths": [
+      "analyses/xeb-native-mechanics.md",
+      "analyses/xeb-ascendancy-change.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/xeb-radius-native.json",
+      "analyses/evidence/xeb-ascendancy-change.json"
+    ]
+  },
+  {
+    "path": "techniques/expendable-minion-roles.md",
+    "sha256": "2e48399cc00c1b86c7bd9ccd6504117fd81998965a05bbb17809a3b2516dc139",
+    "title": "Использовать миньона как ресурс и различать события его потери",
+    "keywords": [
+      "Миньон как расходуемый ресурс",
+      "Minion Pact",
+      "Low Life",
+      "смерть",
+      "восстановление",
+      "Cast on Minion Death"
+    ],
+    "aliases": [
+      "Minion Pact",
+      "minion presence",
+      "оплата жизнью миньона"
+    ],
+    "task": "Связку с расходуемым миньоном проверяют по отдельным событиям, начиная с условия Presence.",
+    "prerequisites": [
+      "Minion Pact поддерживает выбранный Lightning Warp",
+      "Условный расчёт с явно заданным Presence=1"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Benk: условный прирост урона с Pact и Presence, отдельный расчёт Life компаньона.",
+    "limits": "Фактическая доступность, отнятие Life, Low Life, смерть, срабатывание и восстановление миньона не измерены.",
+    "casePaths": [
+      "analyses/benk-ssf-resource-cycle.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/benk-minion-pact-native.json",
+      "analyses/evidence/benk-ssf-resource-cycle.json"
+    ]
+  },
+  {
+    "path": "techniques/local-and-global-costs.md",
+    "sha256": "2a6e34a11087513e77d66fa87d27ea935db067040e88b4268d2375ae7868e64b",
+    "title": "Разделить оплату отдельного навыка и всего набора",
+    "keywords": [
+      "Blood Magic",
+      "Atalui",
+      "Life Cost",
+      "локальная и глобальная конверсия",
+      "Glory",
+      "другие кнопки"
+    ],
+    "aliases": [
+      "локальная оплата Life",
+      "Blood Magic Atalui",
+      "оплата жизнью",
+      "local life cost"
+    ],
+    "task": "Сравните оплату отдельного навыка с глобальной конверсией и проверьте остальные действия.",
+    "prerequisites": [
+      "Leap Slam с Blood Rush",
+      "Независимые переключения Atalui и Blood Magic"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Sheriff: стоимость Leap Slam, пул Mana и добавка физического урона от Atalui.",
+    "limits": "Цена других действий, Glory, восстановление и частота применения требуют отдельных проверок.",
+    "casePaths": [
+      "analyses/sheriff-life-cost-cycle.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/sheriff-life-cost-native.json",
+      "analyses/evidence/sheriff-life-cost-cycle.json"
+    ]
+  },
+  {
+    "path": "techniques/loot-budget-tradeoff.md",
+    "sha256": "3a04e60ee46d842f240dae1286b861346f618c619061d3b3487c5eb000b0602f",
+    "title": "Выделить бюджет защиты для экипировки, улучшающей добычу",
+    "keywords": [
+      "Item Rarity",
+      "Andvarius",
+      "цель фарма",
+      "цена добычи",
+      "перекос сопротивлений"
+    ],
+    "aliases": [
+      "цена добычи",
+      "Andvarius resist penalty",
+      "rarity defence"
+    ],
+    "task": "Оцените, какие сопротивления оплачивают усиление добычи и во что обходится занятый слот.",
+    "prerequisites": [
+      "Фактический штраф Andvarius",
+      "Запас сверх предела отдельно для каждого элемента"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Atlas: синтетическое снятие одного штрафа и расчёт сопротивлений и max hit.",
+    "limits": "Изменённое кольцо не является доступным предметом. Доходность и риск в реальном бою неизвестны.",
+    "casePaths": [
+      "analyses/atlas-ssf-progression.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/atlas-andvarius-native.json",
+      "analyses/evidence/atlas-ssf-progression.json"
+    ]
+  },
+  {
+    "path": "techniques/low-level-enabler.md",
+    "sha256": "3b8001ecb6b24768ccc5badda309fd868fe25450df020f16441dd7f1829121af",
+    "title": "Вспомогательный навык: повышать уровень ради нужной функции",
+    "keywords": [
+      "Первый уровень",
+      "вспомогательный навык",
+      "подготовка",
+      "дешёвая кнопка"
+    ],
+    "aliases": [
+      "низкий уровень камня",
+      "Whirling Slash",
+      "cheap setup"
+    ],
+    "task": "Повышайте уровень вспомогательного навыка с учётом его функции, цены и порогов.",
+    "prerequisites": [
+      "Whirling Slash создаёт Whirlwind",
+      "Twister должен поглотить его при соприкосновении"
+    ],
+    "status": "SNAPSHOTS_AND_PINNED_RULES",
+    "scope": "Пять снимков aLilGupee и базовая цена Whirling Slash по закреплённым определениям.",
+    "limits": "Фактическое попадание, частота взаимодействий и стоимость полного цикла неизвестны.",
+    "casePaths": [
+      "analyses/alilgupee-hc-progression.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/alilgupee-hc-progression.json"
+    ]
+  },
+  {
+    "path": "techniques/minion-role-allocation.md",
+    "sha256": "dda56fe0a10f6a341f76fc5fecd1b0b692289934697d54473396bd020309adb7",
+    "title": "Распределить миньонам роли и учитывать цену поддержания каждой функции",
+    "keywords": [
+      "Разные миньоны",
+      "обеспечивающие юниты",
+      "Muster",
+      "Last Gasp",
+      "Hulking",
+      "нулевая база резерва"
+    ],
+    "aliases": [
+      "разделение ролей миньонов",
+      "Hulking Spirit",
+      "minion roles"
+    ],
+    "task": "Проверяйте, какую функцию выполняет каждый тип миньона и кто оплачивает его резерв.",
+    "prerequisites": [
+      "Выбрать конкретное действие миньона и его часть",
+      "Удержать остальные связки и исходный резерв"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Kelari: проверка локального эффекта Hulking и Spirit в неизменной конфигурации.",
+    "limits": "Эффект относится к выбранной части. Урон всей армии и её работа во времени неизвестны.",
+    "casePaths": [
+      "analyses/ctx-minion-roles.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/ctx-hulking-native.json",
+      "analyses/evidence/ctx-minion-roles.json"
+    ]
+  },
+  {
+    "path": "techniques/reservation-carrier.md",
+    "sha256": "ef6fb6c27b815d59dafb90c6daa33c679c8b44f7fa8df808de813d237f46f6c9",
+    "title": "Носитель поддержек меняет цену резервирования",
+    "keywords": [
+      "Перенос поддержек",
+      "резервирование Life",
+      "Atziri's Communion",
+      "сохранение Low Life"
+    ],
+    "aliases": [
+      "носитель резервирования",
+      "Atziri Communion",
+      "life reservation"
+    ],
+    "task": "Смена постоянного навыка-носителя меняет суммарную стоимость группы поддержек.",
+    "prerequisites": [
+      "Совместимая активная группа с Atziri’s Communion",
+      "Учесть её исходный Spirit и порог Low Life"
+    ],
+    "status": "SNAPSHOTS_AND_PINNED_RULES",
+    "scope": "Перенос поддержек у lullaby и расчёт резерва Life, совпадающий с кешем.",
+    "limits": "Активация всех групп не проверена. Отрицательный Spirit сохраняется как ограничение.",
+    "casePaths": [
+      "analyses/lullaby-resource-transition.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/lullaby-resource-transition.json"
+    ]
+  },
+  {
+    "path": "techniques/resource-generators-and-consumers.md",
+    "sha256": "1975f4e7a35aa4e581e258348bed6fab1be0550e5d5c13603d5e3d1f14419afc",
+    "title": "Ресурс: генераторы, преобразователи и конкурирующие потребители",
+    "keywords": [
+      "Заряды",
+      "Rage",
+      "расход за действие",
+      "генерация",
+      "конкуренция за ресурс"
+    ],
+    "aliases": [
+      "конкуренция за ресурс",
+      "Rageforged",
+      "resource consumers"
+    ],
+    "task": "Сопоставьте условия получения ресурса и все действия, которые его расходуют.",
+    "prerequisites": [
+      "Зафиксировать исходный запас, источники и потребителей",
+      "Указать требуемые события и затраты за действие"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Xeb: отдельная матрица условного усиления Rageforged II и обнаруженный пробел по расходу.",
+    "limits": "Расход Rage соответствует описанию механики; нулевое поле модели его не подтверждает. Баланс боя неизвестен.",
+    "casePaths": [
+      "analyses/xeb-native-mechanics.md",
+      "analyses/alilgupee-hc-progression.md",
+      "analyses/fatbelly-transition.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/xeb-rage-native.json"
+    ]
+  },
+  {
+    "path": "techniques/resource-pool-reassignment.md",
+    "sha256": "a2ce0b43e42d1be8c3bb39381c0df2a27523c0870c7f1148840f56c4388fe7d6",
+    "title": "После преобразования ресурса предмет выполняет другую работу",
+    "keywords": [
+      "ES остаётся на вещах",
+      "Eldritch Battery",
+      "мана",
+      "Archmage",
+      "рост затрат"
+    ],
+    "aliases": [
+      "смена ресурса Eldritch Battery",
+      "Eldritch Battery",
+      "конверсия ES в ману"
+    ],
+    "task": "При преобразовании пула проверьте запас, стоимость навыка и потерянную защитную функцию.",
+    "prerequisites": [
+      "Переключить Eldritch Battery в одинаковом контексте",
+      "Сохранить экипировку и учитывать Archmage"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "lullaby: Mana, ES, ManaCost и расчёт выбранного Comet.",
+    "limits": "Непрерывная серия и использование Mana для поглощения урона не установлены. Дефициты персонажа сохраняются.",
+    "casePaths": [
+      "analyses/lullaby-resource-transition.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/lullaby-eb-native.json",
+      "analyses/evidence/lullaby-resource-transition.json"
+    ]
+  },
+  {
+    "path": "techniques/scenario-dependent-defence.md",
+    "sha256": "4f2e1bb1802eccb023ab19e719e5139bfd874d2938d45b3087825f8313d6c89e",
+    "title": "Сравнивать защиту под разными угрозами",
+    "keywords": [
+      "Запас сопротивлений",
+      "снижение резистов",
+      "penetration",
+      "угроза",
+      "смена преимущества защиты"
+    ],
+    "aliases": [
+      "угрозы для защиты",
+      "cold penetration",
+      "снижение сопротивлений",
+      "defensive threat"
+    ],
+    "task": "Сравнивайте защитный обмен отдельно при пробивании и снижении собственного сопротивления.",
+    "prerequisites": [
+      "Удерживать Life, броню и другие условия под контролем",
+      "Различать обычное сопротивление, предел и penetration"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Angormus: cold max hit при разных листах Smith’s Masterwork и диагностических угрозах.",
+    "limits": "Синтетические штрафы не привязаны к модам карт. Max hit не измеряет recovery или избегание.",
+    "casePaths": [
+      "analyses/angormus-threat-scenarios.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/angormus-threats-native.json",
+      "analyses/evidence/angormus-threats.json"
+    ]
+  },
+  {
+    "path": "techniques/secondary-skill-as-carrier.md",
+    "sha256": "7faec60211ce895ff94ff3fe51afa9dc791ecf272539039c74380f67dae4dab1",
+    "title": "Вспомогательное умение как носитель отдельного действия или эффекта",
+    "keywords": [
+      "Wind Dancer",
+      "Gale Force",
+      "Ancestral Cry",
+      "Volcanic Steps",
+      "странные поддержки",
+      "вторичный удар"
+    ],
+    "aliases": [
+      "вторичное действие",
+      "Gale Force",
+      "active effect of buff"
+    ],
+    "task": "Атакующая поддержка может действовать на дополнительную атаку обеспечивающего навыка.",
+    "prerequisites": [
+      "Выбрать фактический эффект Gale Force",
+      "Проверить источник триггера и запреты типа урона"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Sheriff: Gale Force, ограничения Poison с Brutality и отдельный расчёт Bleeding.",
+    "limits": "Частота входящих попаданий и Volcanic Steps отдельно не измерены.",
+    "casePaths": [
+      "analyses/sheriff-ssf-progression.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/sheriff-wind-native.json",
+      "analyses/evidence/sheriff-ssf-progression.json"
+    ]
+  },
+  {
+    "path": "techniques/temporary-resistance-budget.md",
+    "sha256": "d8f775bb50457b7d58db8dbc20126a915db6835940deaea0b428e78a15b6bb6c",
+    "title": "Временно закрыть сопротивления деревом и перераспределить этот бюджет",
+    "keywords": [
+      "Временные сопротивления",
+      "Smith of Kitava",
+      "белая броня",
+      "перераспределение пассивов",
+      "запас сверх предела"
+    ],
+    "aliases": [
+      "временные сопротивления",
+      "временное покрытие сопротивлений",
+      "temporary resistance",
+      "overcap"
+    ],
+    "task": "Временно закройте сопротивления пассивом и проверяйте бюджет повторно при смене экипировки.",
+    "prerequisites": [
+      "Normal Body Armour в исследованном Kitava",
+      "При замене сохранить число подключённых листьев Masterwork"
+    ],
+    "status": "NATIVE_SELECTED_EFFECT",
+    "scope": "Angormus Hour6: Kitavan Engraving против Tantalum Alloy с одинаковой бронёй.",
+    "limits": "Условия перехода и запасы под другие угрозы зависят от полного набора экипировки.",
+    "casePaths": [
+      "analyses/angormus-hcssf-progression.md",
+      "analyses/angormus-threat-scenarios.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/angormus-resistance-native.json",
+      "analyses/evidence/angormus-hcssf-progression.json"
+    ]
+  },
+  {
+    "path": "techniques/weapon-set-roles.md",
+    "sha256": "c654c44cd4b1305f217f9b159587863ea7c415675f9a60aa7508195c809018f4",
+    "title": "Комплекты оружия: разделение функций и значение номера",
+    "keywords": [
+      "Второй комплект",
+      "weapon swap",
+      "щит",
+      "разные специализации",
+      "номер комплекта"
+    ],
+    "aliases": [
+      "weapon set",
+      "смена комплекта",
+      "подготовительный комплект"
+    ],
+    "task": "Разделите подготовительное и основное действие между комплектами и сохраняйте их фактические номера.",
+    "prerequisites": [
+      "Зафиксировать оружие, пассивы и назначения каждого комплекта",
+      "Проверять выбранный набор и судьбу эффекта при смене"
+    ],
+    "status": "SNAPSHOTS_AND_PINNED_RULES",
+    "scope": "Оружейные назначения и эффекты в снимках aLilGupee и Xeb.",
+    "limits": "Снимок не подтверждает последовательность переключений, сохранение усиления и выгоду.",
+    "casePaths": [
+      "analyses/alilgupee-hc-progression.md",
+      "analyses/xeb-ascendancy-change.md"
+    ],
+    "evidencePaths": [
+      "analyses/evidence/alilgupee-hc-progression.json",
+      "analyses/evidence/xeb-ascendancy-change.json"
+    ]
+  }
+]

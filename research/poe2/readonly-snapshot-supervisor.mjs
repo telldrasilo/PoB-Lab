@@ -11,6 +11,8 @@ import {decodeRpcBody} from '../../src/guards.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
 import {decodeWorkerRequest,MAX_WORKER_REPLY} from './readonly-worker.mjs';
 import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
+import {decodeExperimentTrial} from './build-experiment-contract.mjs';
+import {parseExperimentReply} from './build-experiment-result.mjs';
 const LIMIT=768*1024*1024, FILE_LIMIT=64*1024*1024, ENTRIES=8192;
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const fail=()=>{throw Error('POB2_SNAPSHOT_INVALID');};
@@ -149,10 +151,12 @@ const copySnapshot=async(artifact,work)=>{
  // the original and all inventoried content/executable bits stay unchanged.
  await chmod(work,0o700);
 };
-export const createReadonlySnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,false);
-export const createBuildLabSnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,true);
+export const createReadonlySnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,'readonly');
+export const createBuildLabSnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,'build-lab');
+export const createExperimentSnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,'experiment');
 
-async function createSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expectedDigest,execute,stageSnapshot=copySnapshot}={},buildLab){
+async function createSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expectedDigest,execute,stageSnapshot=copySnapshot}={},mode){
+ const decode={readonly:decodeWorkerRequest,'build-lab':decodeBuildLabTrial,experiment:decodeExperimentTrial}[mode];
  if(typeof execute!=='function'||typeof stageSnapshot!=='function'||typeof expectedDigest!=='string'||!digestPattern.test(expectedDigest))fail();
  const artifact=await canonicalDir(artifactRoot),scratch=await canonicalDir(scratchRoot);
  if(isInside(artifact,scratch))fail();
@@ -165,8 +169,8 @@ async function createSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expe
  let busy=false,quarantined=false;
  return async bytes=>{
   if(quarantined||busy)throw uncertain();
-  const request=buildLab?decodeBuildLabTrial(bytes):decodeWorkerRequest(bytes);
-  const inputBytes=buildLab?null:Buffer.from(decodeNativeDeclarations(request.input,request.format).xml,'utf8');
+  const request=decode(bytes);
+  const inputBytes=mode==='readonly'?Buffer.from(decodeNativeDeclarations(request.input,request.format).xml,'utf8'):null;
   const requestBytes=Buffer.from(bytes);
   busy=true;let dir,release,started=false,phase='ADMISSION';
   try{
@@ -182,8 +186,12 @@ async function createSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expe
    phase='REPLY';
    if(!Buffer.isBuffer(reply)||reply.length<1||reply.length>MAX_WORKER_REPLY)throw uncertain();
    let inspectSucceeded=false;
-   if(buildLab){
-    try{parseBuildLabWorkerReply(new TextDecoder('utf-8',{fatal:true}).decode(reply),request.trial);}
+   if(mode!=='readonly'){
+    try{
+     const stdout=new TextDecoder('utf-8',{fatal:true}).decode(reply);
+     if(mode==='experiment')parseExperimentReply(stdout);
+     else parseBuildLabWorkerReply(stdout,request.trial);
+    }
     catch{throw uncertain();}
    }else{
     let envelope;
@@ -211,7 +219,7 @@ async function createSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expe
      ['INSPECT_TIMEOUT','INSPECT_OUTPUT_LIMIT','INSPECT_CLOSE_UNCONFIRMED'].includes(e?.message)?e.message:
      {REPLY:'INVALID_REPLY',INVARIANCE:'SOURCE_CHANGED',INPUT:'INPUT_CHANGED',CLEANUP:'CLEANUP_FAILED'}[phase]??'EXECUTION_FAILED';
     const failure=uncertain(phase,cause);
-    if(buildLab&&/^(?:BUILD_LAB|INSPECT)_[A-Z0-9_]{1,42}$/.test(e?.workerDiagnostic??''))
+    if(mode!=='readonly'&&/^(?:BUILD_LAB|INSPECT)_[A-Z0-9_]{1,42}$/.test(e?.workerDiagnostic??''))
      failure.workerDiagnostic=e.workerDiagnostic;
     throw failure;
    }

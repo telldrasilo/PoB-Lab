@@ -7,7 +7,9 @@ import { isAbsolute, join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { CURRENT_SOURCE_PROFILE, fixedCampaignPlan } from './build-lab-plan.mjs';
 import { createBuildLabService, DESIGN, decodeBuildLabTrial } from './build-lab-service.mjs';
-import { createLinuxBuildLabRuntime } from './linux-readonly-runtime.mjs';
+import { createLinuxBuildLabRuntime, createLinuxExperimentRuntime } from './linux-readonly-runtime.mjs';
+import { createBuildExperimentService } from './build-experiment-result.mjs';
+import { decodeExperimentTrial } from './build-experiment-contract.mjs';
 import { inspectPreparedArtifact } from './readonly-snapshot-supervisor.mjs';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -29,9 +31,8 @@ async function qualify(work, engineSha) {
   const project = { profile: 'project' };
   const expectedDigest = (await inspectPreparedArtifact(artifactRoot)).digest;
   const expectedCodeDigest = (await inspectPreparedArtifact(codeRoot, project)).digest;
-  const run = await createLinuxBuildLabRuntime({
-    artifactRoot, scratchRoot, stateRoot, codeRoot, expectedDigest, expectedCodeDigest,
-  });
+  const runtime = { artifactRoot, scratchRoot, stateRoot, codeRoot, expectedDigest, expectedCodeDigest };
+  const run = await createLinuxBuildLabRuntime(runtime);
   const requests = [];
   const service = createBuildLabService({ runIsolatedTrial: async bytes => {
     const { trial, index } = decodeBuildLabTrial(bytes);
@@ -67,8 +68,28 @@ async function qualify(work, engineSha) {
     base.candidates.length === 1 && base.blocked.length === 2 &&
     base.candidates[0].artifact.code === result.candidates[0].artifact.code &&
     requests.length === 2 && requests[0] === 'capture' && requests[1] === 1, 'BUILD_LAB_LINUX_BASE_REIMPORT');
+  // Same already-enrolled recipe and staging. The experiment executor
+  // gets fixed public Oracle25 only, never an RPC or owner build.
+  const runExperiment = await createLinuxExperimentRuntime(runtime);
+  const phases = [];
+  const experiment = createBuildExperimentService({runIsolatedTrial:async bytes => {
+    phases.push(decodeExperimentTrial(bytes).phase);
+    return runExperiment(bytes);
+  }});
+  const input = (await readFile(join(codeRoot,'research/poe2/fixtures/public/oracle25.pob.txt'),'utf8')).trim();
+  const measured = await experiment({version:1,game:'poe2',profileId:profile.id,input,format:'code',
+    action:{sourceGroup:2,skillId:'BonestormPlayer',weaponSet:1},
+    operations:[{type:'setItemResistance',slot:'Boots',element:'lightning',from:11,to:12}],
+    scenarios:[{}],exportScenario:1});
+  insist(measured.results[0].delta.LightningResist===1 &&
+    measured.artifact.status==='REIMPORT_VERIFIED_EXPERIMENT_SCOPE' &&
+    phases.join(',')==='capture,capture,verify' &&
+    (await readdir(scratchRoot)).length===0 && (await readdir(stateRoot)).length===0,
+    'BUILD_EXPERIMENT_LINUX_REIMPORT');
   insist((await inspectPreparedArtifact(artifactRoot)).digest === expectedDigest &&
     (await inspectPreparedArtifact(codeRoot, project)).digest === expectedCodeDigest, 'BUILD_LAB_LINUX_MUTATION');
+  console.log(JSON.stringify({result:'POE2_BUILD_EXPERIMENT_LINUX_PUBLIC_REIMPORT_PASS',
+    engineSha,sourceSha256:measured.sourceSha256,candidateSha256:measured.artifact.sha256}));
   return { result: 'POE2_BUILD_LAB_LINUX_FIXED_REIMPORT_PASS', engineSha,
     profile: profile.id, candidates: result.candidates.map(({ id, sha256 }) => ({ id, sha256 })) };
 }
