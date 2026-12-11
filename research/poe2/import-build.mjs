@@ -130,7 +130,13 @@ export function decodePob2ImportForIdentity(input,format,policy,visit){
    xml=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(decoded.buffer);
   }catch{fail();}
  }else fail();
- if(typeof xml!=='string'||Buffer.byteLength(xml,'utf8')>MAX_XML_BYTES||
+ return validateDecodedPob2XmlForIdentity(xml,policy,visit);
+}
+// Only for a trusted internal decoded-worker boundary. The public decoder
+// above still enforces the original compressed/pasted input byte limit.
+export function validateDecodedPob2XmlForIdentity(xml,policy,visit){
+ if(typeof xml!=='string'||!xml.length||Buffer.byteLength(xml,'utf8')>MAX_XML_BYTES||
+    Buffer.from(xml,'utf8').toString('utf8')!==xml||
     /[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/u.test(xml)||
     /<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)||
     /http:\/\/www\.w3\.org\/2001\/XInclude/i.test(xml))fail();

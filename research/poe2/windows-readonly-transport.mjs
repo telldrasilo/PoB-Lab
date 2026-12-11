@@ -13,6 +13,7 @@ import {decodeRpcBody} from '../../src/guards.mjs';
 import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
 import {decodeExperimentTrial,EXPERIMENT_REPLY_LIMIT} from './build-experiment-contract.mjs';
 import {parseExperimentReply} from './build-experiment-result.mjs';
+import {decodeMigrationTrial,encodeMigrationFrame,checkMigrationReply,MIGRATION_TRIAL_REPLY_LIMIT} from './migration-1_0-wire.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const fields=['vmId','mac','hostKeyAlias','projectRevision','codeDigest','runtimeDigest'];
@@ -115,6 +116,15 @@ const experiment={
  checkReply:parseExperimentReply,unavailable:'POE2_EXPERIMENT_EXECUTOR_UNAVAILABLE',
 };
 
+// Source-only mode. The existing enrolled guest refuses these new fixed
+// commands until a separately reviewed and authorized binding is installed.
+const migration={
+ user:buildLab.user,keyName:buildLab.keyName,
+ prefix:'POB2_MIGRATION_1_0_CONFIG_V1 ',probeCommand:'probe-migration-1_0-v1',executeCommand:'migration-1_0-v1',
+ decodeRequest:decodeMigrationTrial,encodeRequest:encodeMigrationFrame,replyLimit:MIGRATION_TRIAL_REPLY_LIMIT,
+ checkReply:checkMigrationReply,unavailable:'POE2_EXPERIMENT_EXECUTOR_UNAVAILABLE',
+};
+export const createWindowsMigrationTransport=options=>createTransport(options,migration);
 export const createWindowsReadonlyTransport=options=>createTransport(options,readonly);
 export const createWindowsBuildLabTransport=options=>createTransport(options,buildLab);
 export const createWindowsExperimentTransport=options=>createTransport(options,experiment);
@@ -163,7 +173,7 @@ function createTransport({config,platform=process.platform,env=process.env,
   // Decode and copy before any asynchronous work. Request paths/commands are
   // not part of the existing worker contract and never reach native argv.
   const decoded=mode.decodeRequest(bytes);
-  const request=encodeReadonlyInspection(accepted,bytes);
+  const request=(mode.encodeRequest??encodeReadonlyInspection)(accepted,bytes);
   if(quarantined){
    if(mode.checkReply)throw Error('POB2_ENGINE_QUARANTINED');
    return errorReply('POB2_ENGINE_QUARANTINED');

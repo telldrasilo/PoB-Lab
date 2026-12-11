@@ -5,8 +5,8 @@ import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {deflateSync} from 'node:zlib';
 import {POE2_PROFILE} from './engine-profile.mjs';
-import {decodePob2ImportForIdentity} from './import-build.mjs';
-import {MIGRATION_1_0_PROFILE as profile,decodeMigrationDeclarations,validMigrationNativeReason} from './migration-1_0-profile.mjs';
+import {decodePob2ImportForIdentity,validateDecodedPob2XmlForIdentity} from './import-build.mjs';
+import {MIGRATION_1_0_PROFILE as profile,decodeMigrationDeclarations,decodeMigrationXmlDeclarations,validMigrationNativeReason} from './migration-1_0-profile.mjs';
 
 export const migrationGemMetrics = Object.freeze([
  'Life','Mana','Spirit','EnergyShield','LifeUnreserved','ManaUnreserved','SpiritUnreserved',
@@ -26,8 +26,8 @@ const uint=(n,max)=>Number.isSafeInteger(n)&&n>=1&&n<=max;
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const exact=(o,keys)=>object(o)&&keys.length===Object.keys(o).length&&keys.every(k=>Object.hasOwn(o,k));
 
-function source(input,format,skillId) {
- const structure=decodeMigrationDeclarations(input,format);
+function source(input,format,skillId,decoded=false) {
+ const structure=decoded?decodeMigrationXmlDeclarations(input):decodeMigrationDeclarations(input,format);
  let configSet=null, configCount=0, setId=null, group=0, mainLevel=null;
  let specIndex=0, activeSpec=null, currentItemSet=null;
  const groups=[],equipment=[];
@@ -68,7 +68,8 @@ function source(input,format,skillId) {
    }
   }
  }
- const {xml}=decodePob2ImportForIdentity(input,format,profile,declarations);
+ const {xml}=decoded?validateDecodedPob2XmlForIdentity(input,profile,declarations):
+  decodePob2ImportForIdentity(input,format,profile,declarations);
  check(configCount===1&&activeSpec&&(skillId===undefined||mainLevel!==null),'SELECTION');
  check(Buffer.byteLength(xml)<=768*1024,'SOURCE_SIZE');
  return {xml,structure,configSet,mainLevel,activeSpec,groups,equipment,digest:hash(xml)};
@@ -122,6 +123,29 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
   measurement.companion=companion;
  }
  return {measurement,xml};
+}
+
+// Internal native boundary: validate source before execution, then correlate
+// the bounded native reply with the same decoded XML and operation. The higher
+// adapter still owns repeats, cross-trial comparability and cold reimport.
+export function validateMigrationTrialSource(request){
+ if(request.design===undefined)source(request.xml,'xml',request.skillId,true);
+}
+export function validateMigrationTrialReply(stdout,request){
+ if(request.design!==undefined){
+  try{parseDesignReply(stdout);}catch(error){
+   if(typeof error?.message==='string'&&error.message.startsWith('POB2_')&&
+     validMigrationNativeReason(error.message.slice(5)))return;
+   throw error;
+  }
+  return;
+ }
+ const original=source(request.xml,'xml',request.skillId,true);
+ const edited=request.level!==undefined||request.support?.enabled!==undefined;
+ const reply=parseTrial(stdout,original,request.skillId,edited,edited||request.export===true,request.support?.skillId);
+ if(reply.reason)return;
+ check(request.level===undefined||reply.measurement.gemLevel===request.level,'INCOMPARABLE');
+ check(request.support?.enabled===undefined||reply.measurement.support.enabled===request.support.enabled,'SUPPORT_READBACK');
 }
 
 // Returning an artifact requires matching the complete private structure and
@@ -247,9 +271,7 @@ export function createMigrationImportAdapter({runFresh,historicalImport}={}) {
 
 // A bounded native design brief. The returned code belongs to the measured
 // level-two candidate, after a fresh process reimport.
-export async function designMigrationRanger(runFresh) {
- const briefId='ranger-lightning-arrow-campaign';
- const stdout=await runFresh(Buffer.from(JSON.stringify({design:briefId})));
+function parseDesignReply(stdout) {
  check(typeof stdout==='string'&&Buffer.byteLength(stdout)<=1024*1024,'DESIGN_REPLY');
  const lines=stdout.trimEnd().split(/\r?\n/);
  const frames=lines.filter(l=>l.startsWith(marker));
@@ -266,6 +288,12 @@ export async function designMigrationRanger(runFresh) {
  const prepared=source(input,'code',skillId);
  check(prepared.structure.expected.className==='Ranger'&&prepared.structure.expected.level===12&&
   prepared.mainLevel===1&&prepared.equipment.some(s=>s.slot==='Weapon 1'&&s.itemId===weaponId),'DESIGN_IDENTITY');
+ return {input,skillId,weaponId};
+}
+export async function designMigrationRanger(runFresh) {
+ const briefId='ranger-lightning-arrow-campaign';
+ const stdout=await runFresh(Buffer.from(JSON.stringify({design:briefId})));
+ const {input,skillId,weaponId}=parseDesignReply(stdout);
  const result=await compareMigrationEdit({input,format:'code',skillId,level:2},runFresh,undefined,'act1-unclaimed');
  check(result.status==='REIMPORT_VERIFIED'&&result.delta.TotalDPS>0&&
   Number(result.baseline.stats.ManaCost)>0&&Number(result.candidate.stats.ManaCost)>0&&
