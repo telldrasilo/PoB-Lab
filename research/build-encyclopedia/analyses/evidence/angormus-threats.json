@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "status": "SOURCE_AND_NATIVE_CONDITIONAL_FINDING",
+  "question": "When does the Life versus resistance trade change under Cold resistance loss and Cold penetration?",
+  "dataRevision": "68c564e2f87bc8c8141577ef7d9bb02e05b1e9bc",
+  "engineRevision": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+  "engineVersion": "0.24.0",
+  "treeVersion": "0_5",
+  "historicalGamePatch": "unknown",
+  "sourcePath": "collections/2026-12-11-league-closeout/captures/defence/06-hcssf-smith-angormus/hour-6.pob.txt",
+  "sourceFileSha256": "f39e5a1a0a61a9b7304b71c532f6f3572785435ddc829320b4e8a09b0ae11a2e",
+  "sourceXmlSha256": "80634cca4f6a97f0febc2bb124f8116dac7279e790d3be12fcef33cd14af37bf",
+  "originalHistoryEvidence": {
+    "path": "analyses/evidence/angormus-hcssf-progression.json",
+    "sha256": "bd94076aac83242d5bd70b5f96a775f3b1c6c5193b407ef890c7a18772f02680"
+  },
+  "nativeReport": {
+    "path": "analyses/evidence/angormus-threats-native.json",
+    "sha256": "e1544687122f178e02ec92f1093687fef1f86d63c4ff4ed14d025b0b019815ad",
+    "runs": 10,
+    "fullRepeatPairs": 2
+  },
+  "controls": {
+    "nodeChoice": "Shared terminal leaf 60913 Kitavan versus 61039 Tantalum; both keep two Masterwork connected notables and Armour1850.",
+    "coldLoss": "Synthetic -5 or -20 percentage-point direct Cold Resistance custom modifier; not identified as a particular curse or patch modifier.",
+    "penetration": "Explicit enemyColdPen20 replaces the existing effective3; no Cold Resistance loss.",
+    "unchanged": "Original level56/ShieldWall/statSet1/weaponSet1, all other gear/tree/config and support state."
+  },
+  "sources": [
+    {
+      "path": "src/Modules/CalcDefence.lua",
+      "sha256": "d24b6fa84767aac923d023b948d02c713d7b435c4f61238e2a15fbaf722204ec",
+      "lineRanges": [
+        [
+          930,
+          975
+        ],
+        [
+          2544,
+          2583
+        ],
+        [
+          2654,
+          2654
+        ]
+      ],
+      "role": "Resistance is clamped before enemy penetration is applied; maximum-hit calculations retain the chosen scenario.",
+      "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/CalcDefence.lua"
+    },
+    {
+      "path": "src/Modules/ConfigOptions.lua",
+      "sha256": "0ddf50157dc98a63c11327fc41b989dd7aca713ef7e402037eb79409bffb0467",
+      "lineRanges": [
+        [
+          2287,
+          2292
+        ]
+      ],
+      "role": "Explicit enemy Cold penetration input.",
+      "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/ConfigOptions.lua"
+    },
+    {
+      "path": "src/Classes/ConfigTab.lua",
+      "sha256": "43d6a9188fd47f131a25f2cdd1b8f6d567e0b2aa92395566d5c46c174c34bd6f",
+      "lineRanges": [
+        [
+          946,
+          974
+        ],
+        [
+          1200,
+          1238
+        ]
+      ],
+      "role": "CustomModifierBlock loading and full-line parsing with source identity.",
+      "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Classes/ConfigTab.lua"
+    },
+    {
+      "path": "src/Modules/ModParser.lua",
+      "sha256": "8e08f3229487f5de4344add95676e6ff6c4974ea0dd1b01bdafb7a8a929fa609",
+      "lineRanges": [
+        [
+          274,
+          280
+        ]
+      ],
+      "role": "Cold Resistance maps to ColdResist.",
+      "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/ModParser.lua"
+    },
+    {
+      "path": "src/Modules/CalcSetup.lua",
+      "sha256": "e113593edd02f349a4625791176117b0a7c3f344460699f60dea6d2956900d0a",
+      "lineRanges": [
+        [
+          968,
+          975
+        ]
+      ],
+      "role": "Existing base resistance penalty is retained unchanged.",
+      "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/CalcSetup.lua"
+    }
+  ],
+  "matrixProjection": [
+    {
+      "id": "original-k1",
+      "controls": {
+        "id": "original-k1",
+        "kitavan": true,
+        "coldResistanceLoss": 0,
+        "coldPenetrationOverride": null
+      },
+      "values": {
+        "Life": 1846,
+        "EnergyShield": 34,
+        "Armour": 1850,
+        "SpiritUnreserved": 10,
+        "CombinedDPS": 4504.7406531402,
+        "ColdResistTotal": 74,
+        "ColdResist": 74,
+        "ColdResistOverCap": 0,
+        "ColdEnemyPen": 3,
+        "ColdResistTakenHitMulti": 0.29,
+        "ColdMaximumHitTaken": 6483,
+        "PhysicalMaximumHitTaken": 2498,
+        "FireMaximumHitTaken": 6714,
+        "LightningMaximumHitTaken": 6714,
+        "ChaosMaximumHitTaken": 2166
+      },
+      "connectedNotables": 2
+    },
+    {
+      "id": "original-k0",
+      "controls": {
+        "id": "original-k0",
+        "kitavan": false,
+        "coldResistanceLoss": 0,
+        "coldPenetrationOverride": null
+      },
+      "values": {
+        "Life": 1615,
+        "EnergyShield": 34,
+        "Armour": 1850,
+        "SpiritUnreserved": 10,
+        "CombinedDPS": 4504.7406531402,
+        "ColdResistTotal": 112,
+        "ColdResist": 75,
+        "ColdResistOverCap": 37,
+        "ColdEnemyPen": 3,
+        "ColdResistTakenHitMulti": 0.28,
+        "ColdMaximumHitTaken": 5889,
+        "PhysicalMaximumHitTaken": 2213,
+        "FireMaximumHitTaken": 5889,
+        "LightningMaximumHitTaken": 5889,
+        "ChaosMaximumHitTaken": 1898
+      },
+      "connectedNotables": 2
+    },
+    {
+      "id": "cold-loss-5-k1",
+      "controls": {
+        "id": "cold-loss-5-k1",
+        "kitavan": true,
+        "coldResistanceLoss": 5,
+        "coldPenetrationOverride": null
+      },
+      "values": {
+        "Life": 1846,
+        "EnergyShield": 34,
+        "Armour": 1850,
+        "SpiritUnreserved": 10,
+        "CombinedDPS": 4504.7406531402,
+        "ColdResistTotal": 69,
+        "ColdResist": 69,
+        "ColdResistOverCap": 0,
+        "ColdEnemyPen": 3,
+        "ColdResistTakenHitMulti": 0.34,
+        "ColdMaximumHitTaken": 5529,
+        "PhysicalMaximumHitTaken": 2498,
+        "FireMaximumHitTaken": 6714,
+        "LightningMaximumHitTaken": 6714,
+        "ChaosMaximumHitTaken": 2166
+      },
+      "connectedNotables": 2
+    },
+    {
+      "id": "cold-loss-5-k0",
+      "controls": {
+        "id": "cold-loss-5-k0",
+        "kitavan": false,
+        "coldResistanceLoss": 5,
+        "coldPenetrationOverride": null
+      },
+      "values": {
+        "Life": 1615,
+        "EnergyShield": 34,
+        "Armour": 1850,
+        "SpiritUnreserved": 10,
+        "CombinedDPS": 4504.7406531402,
+        "ColdResistTotal": 107,
+        "ColdResist": 75,
+        "ColdResistOverCap": 32,
+        "ColdEnemyPen": 3,
+        "ColdResistTakenHitMulti": 0.28,
+        "ColdMaximumHitTaken": 5889,
+        "PhysicalMaximumHitTaken": 2213,
+        "FireMaximumHitTaken": 5889,
+        "LightningMaximumHitTaken": 5889,
+        "ChaosMaximumHitTaken": 1898
+      },
+      "connectedNotables": 2
+    },
+    {
+      "id": "cold-loss-20-k1",
+      "controls": {
+        "id": "cold-loss-20-k1",
+        "kitavan": true,
+        "coldResistanceLoss": 20,
+        "coldPenetrationOverride": null
+      },
+      "values": {
+        "Life": 1846,
+        "EnergyShield": 34,
+        "Armour": 1850,
+        "SpiritUnreserved": 10,
+        "CombinedDPS": 4504.7406531402,
+        "ColdResistTotal": 54,
+        "ColdResist": 54,
+        "ColdResistOverCap": 0,
+        "ColdEnemyPen": 3,
+        "ColdResistTakenHitMulti": 0.49,
+        "ColdMaximumHitTaken": 3837,
+        "PhysicalMaximumHitTaken": 2498,
+        "FireMaximumHitTaken": 6714,
+        "LightningMaximumHitTaken": 6714,
+        "ChaosMaximumHitTaken": 2166
+      },
+      "connectedNotables": 2
+    },
+    {
+      "id": "cold-loss-20-k0",
+      "controls": {
+        "id": "cold-loss-20-k0",
+        "kitavan": false,
+        "coldResistanceLoss": 20,
+        "coldPenetrationOverride": null
+      },
+      "values": {
+        "Life": 1615,
+        "EnergyShield": 34,
+        "Armour": 1850,
+        "SpiritUnreserved": 10,
+        "CombinedDPS": 4504.7406531402,
+        "ColdResistTotal": 92,
+        "ColdResist": 75,
+        "ColdResistOverCap": 17,
+        "ColdEnemyPen": 3,
+        "ColdResistTakenHitMulti": 0.28,
+        "ColdMaximumHitTaken": 5889,
+        "PhysicalMaximumHitTaken": 2213,
+        "FireMaximumHitTaken": 5889,
+        "LightningMaximumHitTaken": 5889,
+        "ChaosMaximumHitTaken": 1898
+      },
+      "connectedNotables": 2
+    },
+    {
+      "id": "cold-pen-20-k1",
+      "controls": {
+        "id": "cold-pen-20-k1",
+        "kitavan": true,
+        "coldResistanceLoss": 0,
+        "coldPenetrationOverride": 20
+      },
+      "values": {
+        "Life": 1846,
+        "EnergyShield": 34,
+        "Armour": 1850,
+        "SpiritUnreserved": 10,
+        "CombinedDPS": 4504.7406531402,
+        "ColdResistTotal": 74,
+        "ColdResist": 74,
+        "ColdResistOverCap": 0,
+        "ColdEnemyPen": 20,
+        "ColdResistTakenHitMulti": 0.46,
+        "ColdMaximumHitTaken": 4087,
+        "PhysicalMaximumHitTaken": 2498,
+        "FireMaximumHitTaken": 6714,
+        "LightningMaximumHitTaken": 6714,
+        "ChaosMaximumHitTaken": 2166
+      },
+      "connectedNotables": 2
+    },
+    {
+      "id": "cold-pen-20-k0",
+      "controls": {
+        "id": "cold-pen-20-k0",
+        "kitavan": false,
+        "coldResistanceLoss": 0,
+        "coldPenetrationOverride": 20
+      },
+      "values": {
+        "Life": 1615,
+        "EnergyShield": 34,
+        "Armour": 1850,
+        "SpiritUnreserved": 10,
+        "CombinedDPS": 4504.7406531402,
+        "ColdResistTotal": 112,
+        "ColdResist": 75,
+        "ColdResistOverCap": 37,
+        "ColdEnemyPen": 20,
+        "ColdResistTakenHitMulti": 0.45,
+        "ColdMaximumHitTaken": 3664,
+        "PhysicalMaximumHitTaken": 2213,
+        "FireMaximumHitTaken": 5889,
+        "LightningMaximumHitTaken": 5889,
+        "ChaosMaximumHitTaken": 1898
+      },
+      "connectedNotables": 2
+    }
+  ],
+  "checks": {
+    "originalValuesEqualPriorNative": true,
+    "coldLossAffectsTotalBeforeCap": true,
+    "penetrationLeavesResistanceTotalsUnchanged": true,
+    "otherFourMaximumHitsUnchangedWithinEachNodeChoice": true,
+    "coldRankingChangesUnderLoss": true,
+    "coldRankingRetainsLifeAdvantageUnderPenetration": true,
+    "completeRepeatReadbacksEqual": true
+  },
+  "limits": [
+    "No actual curse, map mod, boss or occurrence probability is claimed.",
+    "No optimal global ranking without a threat distribution.",
+    "No recovery/avoidance/whole-build qualification from maximum hit.",
+    "Unspent passive points are not reallocated; only an equal-price leaf alternative is compared.",
+    "No new character history; continuation of the same Angormus Hour6 snapshot."
+  ]
+}

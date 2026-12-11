@@ -1,0 +1,1892 @@
+{
+  "analysisId": "sheriff-life-cost-cycle",
+  "dateMoscow": "2026-12-11",
+  "researchBaseRevision": "68c564e2f87bc8c8141577ef7d9bb02e05b1e9bc",
+  "immutableRawRevision": "9ed75b79767f4005a4f23b9d210de1ec4e269972",
+  "lineage": "runesofaldurssf--9bbd3381b735",
+  "priorEvidence": {
+    "path": "sheriff-ssf-progression.json",
+    "sha256": "6f86be6707435e69ce683c768fb84863dc77f11c34c72317b1ddab3b4b2d8d08",
+    "scope": "Complete raw projections, assignments, item texts and prior native Wind Dancer experiment remain there."
+  },
+  "sourceModel": {
+    "upstreamRevision": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+    "engineVersion": "0.24.0",
+    "treeVersion": "0_5",
+    "exactHistoricalGamePatch": null,
+    "currentGameCompatibility": "NOT_QUALIFIED",
+    "files": [
+      {
+        "path": "src/TreeData/0_5/tree.json",
+        "sha256": "9839df342fa3a52fa7dd7c8bc790919f606ab85d52d9d6984249ad73e57fa7ec",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/TreeData/0_5/tree.json"
+      },
+      {
+        "path": "src/Data/Gems.lua",
+        "sha256": "9c748de5622b2e52d90f15b13277d7d5440a69b673dd57042ead49c23072765a",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Data/Gems.lua"
+      },
+      {
+        "path": "src/Data/Skills/act_str.lua",
+        "sha256": "2860cae594d0c41cc9b77035011677c2ba02c8109acae230c516a2b74fa1e674",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Data/Skills/act_str.lua"
+      },
+      {
+        "path": "src/Data/Skills/act_int.lua",
+        "sha256": "da6cfd70e6e1335e48653b8a2d6574fe45da98909660cd7582b28dd37b7ae716",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Data/Skills/act_int.lua"
+      },
+      {
+        "path": "src/Data/Skills/sup_str.lua",
+        "sha256": "02f01358216789d1c415d3dc94da6c9cb11d635995b0954d9d5829222840fda6",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Data/Skills/sup_str.lua"
+      },
+      {
+        "path": "src/Data/SkillStatMap.lua",
+        "sha256": "55908efd02cadfb3a5f19252ceb5a375f0d2b2c1cdd83532d212c207643a4336",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Data/SkillStatMap.lua"
+      },
+      {
+        "path": "src/Data/ModCache.lua",
+        "sha256": "f5240ca5d6a43c63294891be0e3dee29e06982c53ac38bce207aed4427210fe3",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Data/ModCache.lua"
+      },
+      {
+        "path": "src/Modules/CalcActiveSkill.lua",
+        "sha256": "cfcd0374a84bcb49055a3757076e99b8e8e860f149cecbc95ed114e5863c513d",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/CalcActiveSkill.lua"
+      },
+      {
+        "path": "src/Modules/CalcSetup.lua",
+        "sha256": "e113593edd02f349a4625791176117b0a7c3f344460699f60dea6d2956900d0a",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/CalcSetup.lua"
+      },
+      {
+        "path": "src/Modules/CalcOffence.lua",
+        "sha256": "90924d824cb72feaa9040ad03d840da5623576315d4b2e1a596979002c98af94",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/CalcOffence.lua"
+      },
+      {
+        "path": "src/Modules/CalcPerform.lua",
+        "sha256": "07ef87f55e7232fde08262dcb465dd201d802c782866f8c2519caa8207b9e96a",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/CalcPerform.lua"
+      },
+      {
+        "path": "src/Modules/CalcTools.lua",
+        "sha256": "83bdbea3790a49ef05fe1050acf1d489cf8cac90865ba31f7bc4a7a5abefcd2c",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/CalcTools.lua"
+      },
+      {
+        "path": "src/Modules/ModParser.lua",
+        "sha256": "8e08f3229487f5de4344add95676e6ff6c4974ea0dd1b01bdafb7a8a929fa609",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/ModParser.lua"
+      },
+      {
+        "path": "src/Modules/ConfigOptions.lua",
+        "sha256": "0ddf50157dc98a63c11327fc41b989dd7aca713ef7e402037eb79409bffb0467",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Modules/ConfigOptions.lua"
+      },
+      {
+        "path": "src/Classes/ModStore.lua",
+        "sha256": "432bcffa24f1f2a232499d0a01b5ba01fe4adc259318f19f16cdddd99afe8c62",
+        "url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/473b801a0c64ab8d735f92077334e49134c4c8c5/src/Classes/ModStore.lua"
+      }
+    ]
+  },
+  "snapshots": [
+    {
+      "stage": "day-1",
+      "sourcePath": "collections/2026-12-11-league-closeout/captures/damage/runes_ssf_titan_sheriff__day-1.pob.txt",
+      "hashes": {
+        "rawFileSha256": "3e975955f6d84c92b276c8484071aaeb38ffc08aad99d755d8d9d48dd11ac53d",
+        "codePayloadSha256": "7532deb00aff9c70d0b5342c4350489a48ab69a39fe5b49571aad7557b0d807d",
+        "decodedXmlSha256": "63e5756bce115f60062af09cdc038c18ff182bc4124711e55f90a8817aefede3",
+        "observationSha256": "559b4480f4ed5aa574c2a5819bb7e6853c548aab7adfe550b5c345e9dfa49172"
+      },
+      "selectedMainGroup": 7,
+      "selectedMainSkillId": "WarBannerReservationPlayer",
+      "weaponSet": 2,
+      "bloodMagicAllocated": true,
+      "bloodRushAllocMode": 1,
+      "allocatedNodeCount": 107,
+      "weaponSetNodes": {
+        "1": [
+          9638,
+          10474,
+          16626,
+          26798,
+          39083,
+          53089,
+          53785,
+          64443
+        ],
+        "2": [
+          6544,
+          18073,
+          18505,
+          36027,
+          45090,
+          51369,
+          53308,
+          56061
+        ]
+      },
+      "cachedValues": {
+        "Life": "1765",
+        "Mana": "0",
+        "LifeCost": "0",
+        "ManaCost": "0",
+        "LifePerSecondCost": "0",
+        "ManaPerSecondCost": "0",
+        "LifeRegenRecovery": "12.7",
+        "LifeLeechGainRate": "0",
+        "ManaRegenRecovery": "0",
+        "ManaLeechGainRate": "0",
+        "Spirit": "39",
+        "SpiritUnreserved": "-86",
+        "Str": "172",
+        "ReqStr": "120",
+        "Dex": "60",
+        "ReqDex": "37",
+        "Int": "12",
+        "ReqInt": "10"
+      },
+      "cachedEvidence": "XML_CACHED_SOURCE_NOT_RECALCULATED"
+    },
+    {
+      "stage": "week-1",
+      "sourcePath": "collections/2026-12-11-league-closeout/captures/damage/runes_ssf_titan_sheriff__week-1.pob.txt",
+      "hashes": {
+        "rawFileSha256": "687f2ef605c2ce91c9491ca731efef2ae64a4a05c55927e2208f44ca779c7266",
+        "codePayloadSha256": "ca7c239808a31074c1b1889df197ca56d0c186afc922f7828d1d856077d5cc30",
+        "decodedXmlSha256": "78207c5c16efefec496e4e7a12d459d814573cc9c2eb2c83fc6594cc4b92d9e5",
+        "observationSha256": "26978161f11b38d231ccbd407e3be90b923117dd771f20aeb46f38e627ed9f9a"
+      },
+      "selectedMainGroup": 9,
+      "selectedMainSkillId": "HammerOfTheGodsPlayer",
+      "weaponSet": 2,
+      "bloodMagicAllocated": false,
+      "bloodRushAllocMode": 1,
+      "allocatedNodeCount": 134,
+      "weaponSetNodes": {
+        "1": [
+          5410,
+          9638,
+          26798,
+          29041,
+          31373,
+          31388,
+          39083,
+          51394
+        ],
+        "2": [
+          6544,
+          18073,
+          18505,
+          36027,
+          45090,
+          51129,
+          51369,
+          56061
+        ]
+      },
+      "cachedValues": {
+        "Life": "2541",
+        "Mana": "796",
+        "LifeCost": "0",
+        "ManaCost": "187",
+        "LifePerSecondCost": "0",
+        "ManaPerSecondCost": "113.135",
+        "LifeRegenRecovery": "77.9",
+        "LifeLeechGainRate": "153.7305",
+        "ManaRegenRecovery": "31.8",
+        "ManaLeechGainRate": "48.158",
+        "Spirit": "100",
+        "SpiritUnreserved": "0",
+        "Str": "163",
+        "ReqStr": "163",
+        "Dex": "78",
+        "ReqDex": "74",
+        "Int": "28",
+        "ReqInt": "10"
+      },
+      "cachedEvidence": "XML_CACHED_SOURCE_NOT_RECALCULATED"
+    },
+    {
+      "stage": "latest",
+      "sourcePath": "collections/2026-12-11-league-closeout/captures/damage/runes_ssf_titan_sheriff__latest.pob.txt",
+      "hashes": {
+        "rawFileSha256": "a374714935be2e1579d7e70374e06bed2eb021c8540a1ae4c5de66eee0a3352a",
+        "codePayloadSha256": "9c53459ed553efc41e1b8a6ae0aa7ada1f719585cd018623667cda31b108d4d1",
+        "decodedXmlSha256": "a10228a59b22a4886442433584646934397b0de212826a47eba3abef9f1adeb0",
+        "observationSha256": "48f697fcccf86702f20631f0bc18898de5e42b6a823744a2e5c32196efe28f57"
+      },
+      "selectedMainGroup": 12,
+      "selectedMainSkillId": "LeapSlamPlayer",
+      "weaponSet": 1,
+      "bloodMagicAllocated": true,
+      "bloodRushAllocMode": 0,
+      "allocatedNodeCount": 157,
+      "weaponSetNodes": {
+        "1": [
+          1087,
+          4331,
+          5410,
+          6923,
+          17112,
+          18073,
+          18207,
+          18505,
+          19674,
+          24630,
+          26092,
+          29041,
+          30123,
+          30780,
+          31388,
+          36027,
+          41493,
+          45090,
+          50253,
+          51394,
+          52298,
+          52392,
+          53261,
+          64900,
+          64939
+        ],
+        "2": [
+          1169,
+          3949,
+          9528,
+          9750,
+          15247,
+          17999,
+          26070,
+          27540,
+          28564,
+          28613,
+          29762,
+          35876,
+          38053,
+          38130,
+          38707,
+          39598,
+          40328,
+          42026,
+          46683,
+          47263,
+          53194,
+          62200,
+          62973,
+          63813,
+          63979
+        ]
+      },
+      "cachedValues": {
+        "Life": "2923",
+        "Mana": "0",
+        "LifeCost": "508",
+        "ManaCost": "0",
+        "LifePerSecondCost": "388.09906940387",
+        "ManaPerSecondCost": "0",
+        "LifeRegenRecovery": "130.7",
+        "LifeLeechGainPerHit": "0",
+        "ManaRegenRecovery": "0",
+        "Spirit": "141",
+        "SpiritUnreserved": "1",
+        "Str": "524",
+        "ReqStr": "489",
+        "Dex": "132",
+        "ReqDex": "80",
+        "Int": "132",
+        "ReqInt": "80"
+      },
+      "cachedEvidence": "XML_CACHED_SOURCE_NOT_RECALCULATED"
+    }
+  ],
+  "latestSelectedRawGroup": {
+    "index": 12,
+    "attributes": {
+      "enabled": "true",
+      "includeInFullDPS": "nil",
+      "label": "",
+      "mainActiveSkill": "1",
+      "mainActiveSkillCalcs": "1"
+    },
+    "gems": [
+      {
+        "corruptLevel": "1",
+        "corrupted": "true",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gems/SkillGemLeapSlam",
+        "level": "20",
+        "nameSpec": "Leap Slam",
+        "quality": "20",
+        "skillId": "LeapSlamPlayer",
+        "variantId": "LeapSlam"
+      },
+      {
+        "corruptLevel": "nil",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gems/SupportGemFistOfWarThree",
+        "level": "1",
+        "nameSpec": "Fist of War III",
+        "quality": "0",
+        "skillId": "FistOfWarSupportPlayerThree",
+        "variantId": "FistOfWarSupportThree"
+      },
+      {
+        "corruptLevel": "nil",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gem/SupportGemHolyDescent",
+        "level": "1",
+        "nameSpec": "Holy Descent",
+        "quality": "0",
+        "skillId": "SupportHolyDescentPlayer",
+        "variantId": "HolyDescentSupport"
+      },
+      {
+        "corruptLevel": "nil",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gems/SupportGemAtaluiBloodletting",
+        "level": "1",
+        "nameSpec": "Atalui's Bloodletting",
+        "quality": "0",
+        "skillId": "SupportAtaluiBloodlettingPlayer",
+        "variantId": "AtaluiBloodlettingSupport"
+      },
+      {
+        "corruptLevel": "nil",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+        "level": "1",
+        "nameSpec": "Elemental Armament II",
+        "quality": "0",
+        "skillId": "SupportElementalArmamentPlayerTwo",
+        "variantId": "ElementalArmamentSupportTwo"
+      },
+      {
+        "corruptLevel": "nil",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gems/SupportGemAftershockTwo",
+        "level": "1",
+        "nameSpec": "Aftershock II",
+        "quality": "0",
+        "skillId": "SupportAftershockChancePlayerTwo",
+        "variantId": "AftershockChanceSupportTwo"
+      }
+    ]
+  },
+  "latestCryRawGroup": {
+    "index": 5,
+    "attributes": {
+      "enabled": "true",
+      "includeInFullDPS": "nil",
+      "label": "",
+      "mainActiveSkill": "1",
+      "mainActiveSkillCalcs": "1"
+    },
+    "gems": [
+      {
+        "corruptLevel": "0",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gem/SkillGemAncestralCry",
+        "level": "19",
+        "nameSpec": "Ancestral Cry",
+        "quality": "20",
+        "skillId": "AncestralCryPlayer",
+        "variantId": "AncestralCry"
+      },
+      {
+        "corruptLevel": "nil",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+        "level": "1",
+        "nameSpec": "Elemental Armament II",
+        "quality": "0",
+        "skillId": "SupportElementalArmamentPlayerTwo",
+        "variantId": "ElementalArmamentSupportTwo"
+      },
+      {
+        "corruptLevel": "nil",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+        "level": "1",
+        "nameSpec": "Prolonged Duration II",
+        "quality": "0",
+        "skillId": "ProlongedDurationSupportPlayerTwo",
+        "variantId": "ProlongedDurationSupportTwo"
+      },
+      {
+        "corruptLevel": "nil",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gems/SupportGemImmolate",
+        "level": "1",
+        "nameSpec": "Immolate",
+        "quality": "0",
+        "skillId": "SupportImmolatePlayer",
+        "variantId": "ImmolateSupport"
+      },
+      {
+        "corruptLevel": "nil",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gem/SupportGemBrambleslam",
+        "level": "1",
+        "nameSpec": "Brambleslam",
+        "quality": "0",
+        "skillId": "SupportBrambleslamPlayer",
+        "variantId": "BrambleslamSupport"
+      },
+      {
+        "corruptLevel": "nil",
+        "corrupted": "nil",
+        "count": "1",
+        "enableGlobal1": "true",
+        "enableGlobal2": "true",
+        "enabled": "true",
+        "gemId": "Metadata/Items/Gem/SupportGemZerphisLegacy",
+        "level": "1",
+        "nameSpec": "Zerphi's Infamy",
+        "quality": "0",
+        "skillId": "SupportZerphisLegacyPlayer",
+        "variantId": "ZerphisLegacySupport"
+      }
+    ]
+  },
+  "latestExplicitConfigInputs": [
+    {
+      "boolean": "true",
+      "name": "DisableEHPGainOnBlock"
+    },
+    {
+      "boolean": "true",
+      "name": "conditionBeenHitRecently"
+    },
+    {
+      "boolean": "true",
+      "name": "conditionCritRecently"
+    },
+    {
+      "boolean": "true",
+      "name": "conditionEnemyBleeding"
+    },
+    {
+      "boolean": "true",
+      "name": "conditionEnemyChilled"
+    },
+    {
+      "boolean": "true",
+      "name": "conditionEnemyFireExposure"
+    },
+    {
+      "boolean": "true",
+      "name": "conditionEnemyIgnited"
+    },
+    {
+      "boolean": "true",
+      "name": "conditionUsedWarcryRecently"
+    },
+    {
+      "name": "multiplierNearbyEnemies",
+      "number": "1"
+    },
+    {
+      "name": "multiplierNearbyRareOrUniqueEnemies",
+      "number": "1"
+    },
+    {
+      "name": "multiplierRage",
+      "number": "30"
+    },
+    {
+      "name": "questAct 2Valley of the TitansMedallion",
+      "string": "30% increased Charm Effect Duration  +1 Charm Slot"
+    },
+    {
+      "name": "questAct 3Venom CryptsVenom Draught",
+      "string": "25% increased Stun Threshold"
+    },
+    {
+      "name": "questAct 4Abandoned PrisonGoddess of Justice",
+      "string": "30% increased Life Recovery from Flasks"
+    },
+    {
+      "name": "questAct 4Eye of HinekoraTribal Medicine",
+      "string": "30% increased Global Armour, Evasion and Energy Shield"
+    },
+    {
+      "name": "questAct 4Halls Of The DeadNgamahu's Test",
+      "string": "+5% to Fire Resistance"
+    },
+    {
+      "name": "questAct 4Halls Of The DeadTasalio's Test",
+      "string": "+5% to Cold Resistance"
+    },
+    {
+      "name": "questAct 4Halls Of The DeadTawhoa's Test",
+      "string": "+5% to Lightning Resistance"
+    },
+    {
+      "name": "questInterlude 2QimahSeven Pillars",
+      "string": "15% increased Global Armour, Evasion and Energy Shield"
+    }
+  ],
+  "staticMechanismChecks": {
+    "bloodMagic": {
+      "nodeId": 51749,
+      "stats": [
+        "You have no Mana",
+        "Skill Mana Costs Converted to Life Costs"
+      ],
+      "allUndirectedNeighbors": [
+        30141
+      ],
+      "allocatedNeighbors": [
+        30141
+      ],
+      "rawAllocatedCountOn": 157,
+      "rawAllocatedCountOff": 156,
+      "terminalRemovalDoesNotDisconnectOtherNodes": true,
+      "sourceFlags": {
+        "isFreeAllocate": false,
+        "isGrantedPassive": false
+      },
+      "control": "Only remove51749 from Spec.nodes; no additional point spent, no WeaponSet list change."
+    },
+    "bloodRush": {
+      "nodeId": 39083,
+      "stats": [
+        "6% increased Skill Speed",
+        "6% of Skill Mana Costs Converted to Life Costs"
+      ],
+      "latestAllocMode": 0,
+      "priorAllocMode": 1,
+      "scope": "Its6% conversion is inactive in selected set2 of Day1/Week1, but common in Latest."
+    },
+    "atalui": {
+      "skillId": "SupportAtaluiBloodlettingPlayer",
+      "lifeConversionBase": 100,
+      "gainAsPhysical": {
+        "mod": "DamageGainAsPhysical",
+        "type": "BASE",
+        "value": 2,
+        "perStat": "LifeCost",
+        "div": 20,
+        "floor": true,
+        "limitTotal": 40
+      },
+      "formula": "min(2*floor(LifeCost/20+0.0001),40)",
+      "thresholdLifeCostForCap": 400,
+      "scope": "Extra physical damage source, not40%more finalDPS."
+    },
+    "conversion": {
+      "mod": "HybridManaAndLifeCost_Life",
+      "capPercent": 100,
+      "expectedRawSumsFromSources": {
+        "b1a1": 206,
+        "b1a0": 106,
+        "b0a1": 106,
+        "b0a0": 6
+      },
+      "status": "SOURCE_EXPECTATION_MATCHED_NATIVE"
+    },
+    "glory": {
+      "crySkill": "AncestralCryPlayer",
+      "cryDeclaredRequirement": 100,
+      "cryIgnitePowerPercent": 100,
+      "zerphiSkill": "SupportZerphisLegacyPlayer",
+      "zerphiDeclaredRequirement": 50,
+      "zerphiLifeSpentPercent": 5,
+      "globalMappingsPresent": false,
+      "declaringLocalMappingsPresent": false,
+      "costResourceIncludesGlory": false,
+      "status": "SOURCE_DEFINITION_WITH_UNMAPPED_RESOURCE_FLOW",
+      "combinedRequirement": "UNKNOWN_NOT_ASSUMED_150",
+      "scope": "No model proof of first use, charge time, consumption order, charge retention or repeat uptime."
+    },
+    "cryEffectCompatibility": {
+      "status": "SOURCE_EXPECTATION_MATCHED_RELATED_ACTIVE_SKILL_READBACK",
+      "primary": {
+        "skillId": "AncestralCryPlayer",
+        "baseDealNoDamage": true,
+        "zerphiCompatible": true,
+        "immolateCompatible": false
+      },
+      "triggered": [
+        {
+          "skillId": "AncestralCryShockwavePlayer",
+          "zerphiCompatible": false,
+          "immolateCompatible": true,
+          "immolateFlag": "CannotIgnite"
+        },
+        {
+          "skillId": "AncestralCryProjectilePlayer",
+          "zerphiCompatible": false,
+          "immolateCompatible": true,
+          "immolateFlag": "CannotIgnite"
+        },
+        {
+          "skillId": "TriggeredBrambleslamPlayer",
+          "zerphiCompatible": false,
+          "immolateCompatible": true,
+          "immolateFlag": "CannotIgnite"
+        }
+      ],
+      "rule": "Zerphi excludes Triggered; no InbuiltTrigger exception in CalcTools.canGrantedEffectSupportActiveSkill.",
+      "readbackScope": "Support membership, skillTypes, source mods and CannotIgnite in nonselected actions; no independent numerical offence or rotation calculation."
+    },
+    "knownMappingLimits": {
+      "holyDescentGroundCreation": "Display-only, not an automatic OnConsecratedGround flag; explicit config field absent. Conditional ground adds5%LifeRegen through CalcPerform2011+ only when asserted.",
+      "timeOfNeedHeal": "skill_time_of_need_gain_x_life lacks mapping; its repeat interval has a CooldownRecovery BASE mapping, not a simulated periodic heal.",
+      "urgentCallRecovery": "Tree1169 recover2%whenWarcry is unparsed in ModCache9088; node only set2.",
+      "thaumaturgicGenerator": "Item17 anoint grants notable56666 in env.grantedPassives; Grants Thaumaturgical Dynamism is unparsed. No effective extra skill asserted."
+    }
+  },
+  "recoveryRoles": [
+    {
+      "carrier": "Body Armour item13 + VitalityI + tree/jewels",
+      "trigger": "Continuous model regeneration while relevant buffs/properties apply",
+      "scope": "May exist before first hit; not a full recovery ledger."
+    },
+    {
+      "carrier": "Holy Descent on Leap Slam",
+      "trigger": "Landing creates ground; character must remain on it",
+      "scope": "Its existence does not establish OnConsecratedGround uptime."
+    },
+    {
+      "carrier": "Time of Need",
+      "trigger": "Periodic recovery and cleanse",
+      "scope": "Not an upfront refund or model-simulated cadence."
+    },
+    {
+      "carrier": "CannibalismII on Charge Regulation",
+      "trigger": "Kill while persistent buff active",
+      "scope": "Not guaranteed against a lone target without kills."
+    },
+    {
+      "carrier": "The Surrender, swap item5",
+      "trigger": "Recover4%Life when blocking in shield context",
+      "scope": "No main dual-mace block recovery."
+    },
+    {
+      "carrier": "Urgent Call node1169, set2",
+      "trigger": "UseWarcry",
+      "scope": "Textual2%Life/Mana; recovery mapping absent."
+    },
+    {
+      "carrier": "Life flask item12 and belt20",
+      "trigger": "Flask use with charges",
+      "scope": "Active flag/instant fraction do not prove indefinite charges."
+    },
+    {
+      "carrier": "Made to Last44952",
+      "trigger": "Physical damage prevented",
+      "scope": "Cannot be treated as automatic recoup of Life cost."
+    }
+  ],
+  "competingInputs": [
+    {
+      "resource": "Life",
+      "consumers": [
+        "LeapSlam cost",
+        "Other nonzero-cost skills under BloodMagic",
+        "Incoming damage"
+      ],
+      "producerNote": "Life spending is not Life recovery."
+    },
+    {
+      "resource": "Endurance charges",
+      "consumers": [
+        "AncestralCry duration extension",
+        "ChargeRegulation periodic consumption"
+      ],
+      "producerNote": "No persistent generation cadence established from raw."
+    },
+    {
+      "resource": "Prepared combat state",
+      "inputs": [
+        "EnemyIgnited",
+        "EnemyFireExposure",
+        "UsedWarcryRecently",
+        "Rage30"
+      ],
+      "producerNote": "Explicit raw assumptions, not a recording of startup."
+    }
+  ],
+  "nativeValidation": {
+    "status": "NATIVE_READBACK_RECORDED_NOT_WHOLE_BUILD_QUALIFICATION",
+    "report": "sheriff-life-cost-native.json",
+    "reportSha256": "6aced1a501e813c73935d9a18fb4d0b71fd4ef1970a41b6d13288906c67fbde5",
+    "nativeRuns": 6,
+    "executor": "Research coordinator",
+    "authorNativeRuns": 0,
+    "pins": {
+      "pob-upstream": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+      "pob-engine-context": "b15c5f4a308d25ef04d4189ac593d054d3ee3464",
+      "luajit": "2460b3ff93a1c955de3d62cfc825de7d68dc272e",
+      "luautf8": "1bb70d45208d4033dcc75efee968be70534dd3ab"
+    },
+    "reproduction": {
+      "driverSha256": "e7ec5c58d16502284c2b62834e2a6de212636a20c086aaff02fe6c88eda3608e",
+      "probeSha256": "cefb27be30db724102b539befb745e10042933f1ec7614a96c97de78e1e192a6",
+      "probeFile": "native_cycles.lua",
+      "decoderSha256": "8fc6cc1e35c395d96cd35a4b868bc8f10058f1499aad03186bc561e4e077b673",
+      "luaJitBinarySha256": "7ae33beff1e53f9f8dfebcbed7d223c1b33bcba3cb795e0b7d949e20b0fd605a",
+      "luaUtf8ModuleSha256": "7ffd70e3535ed8fd726baaa72ba61ac3b9ad1afa076dfc71e955878bb3ea6f00"
+    },
+    "checks": {
+      "allocatedNodesExactEveryRun": true,
+      "weaponSetAllocationsExact": true,
+      "selectedContextExactEveryRun": true,
+      "freshRepeatsExactCompleteReadback": true,
+      "sourceInputUnchanged": true,
+      "trackedDependenciesUnchanged": true
+    },
+    "authorReadOnlyChecks": {
+      "allSixCandidateXmlHashesReconstructed": true,
+      "exactSpecNodesAndAllAllocModes": true,
+      "bothFullNativeRepeatsEqual": true,
+      "exactSelectedGemBundleIncludingCorruption": true,
+      "declaredNormalizationSequenceVerified": true,
+      "mainAndHandNonfiniteEmpty": true,
+      "attributeRequirementsAndSpiritChecked": true,
+      "scope": "Author integration verification; not independent cross-review."
+    },
+    "normalization": {
+      "sourceGroup": 12,
+      "nativeGroup": 11,
+      "sourceGroupCount": 13,
+      "nativeGroupCount": 12,
+      "selectedEffect": "LeapSlamPlayer",
+      "weaponSet": 1,
+      "statSet": 1,
+      "effectiveGemLevel": 31,
+      "sourceCause": "CalcSetup1867–1968 merges legacy/granted groups;2086–2120 removes merged groups and preserves selected object. Exact bundle retained.",
+      "normalizedGroups": [
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 20,
+              "quality": 0,
+              "skillId": "MeleeMaceMacePlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportRapidAttacksPlayerThree"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportPoisonPlayerThree"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportAdmixturePlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportCloseCombatPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportBlindsidePlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportElectrocutePlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportRapidAttacksPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportCullingStrikePlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportBurstingPlaguePlayer"
+            }
+          ],
+          "index": 1,
+          "set1": true,
+          "set2": false,
+          "slot": "Weapon 1",
+          "source": "Default Attack"
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "ShieldBlockPlayer"
+            }
+          ],
+          "index": 2,
+          "set1": false,
+          "set2": true,
+          "slot": "Weapon 2 Swap",
+          "source": "Item:5:The Surrender, Vaal Tower Shield"
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 19,
+              "quality": 20,
+              "skillId": "InfernalCryPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportFireMasteryPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportRagingCryPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportTirelessPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportCooldownRecoveryPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportEchoingCryPlayer"
+            }
+          ],
+          "index": 3,
+          "set1": true,
+          "set2": true
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 19,
+              "quality": 20,
+              "skillId": "AncestralCryPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportElementalArmamentPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "ProlongedDurationSupportPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportImmolatePlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportBrambleslamPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportZerphisLegacyPlayer"
+            }
+          ],
+          "index": 4,
+          "set1": true,
+          "set2": true
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 19,
+              "quality": 20,
+              "skillId": "HeraldOfAshPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "ProlongedDurationSupportPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportFireMasteryPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportSwiftAfflictionPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportMagnifiedAreaPlayerTwo"
+            }
+          ],
+          "index": 5,
+          "set1": true,
+          "set2": true
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 19,
+              "quality": 20,
+              "skillId": "TimeOfNeedPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportVitalityPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportCooldownRecoveryPlayerTwo"
+            }
+          ],
+          "index": 6,
+          "set1": true,
+          "set2": true
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 20,
+              "quality": 20,
+              "skillId": "SunderPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportAftershockChancePlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportKaomsMadnessPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportRapidAttacksPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportAmbrosiaPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "FistOfWarSupportPlayerThree"
+            }
+          ],
+          "index": 7,
+          "set1": true,
+          "set2": true
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 20,
+              "quality": 20,
+              "skillId": "ForgeHammerPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportBranchingFissuresPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportElementalArmamentPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportFireExposurePlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "FistOfWarSupportPlayerThree"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportRageforgedPlayerTwo"
+            }
+          ],
+          "index": 8,
+          "set1": true,
+          "set2": true
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 19,
+              "quality": 20,
+              "skillId": "ChargeRegulationPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportCannibalismPlayerTwo"
+            }
+          ],
+          "index": 9,
+          "set1": true,
+          "set2": true
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 20,
+              "quality": 20,
+              "skillId": "EarthshatterPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportRapidAttacksPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportCloseCombatPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportBranchingFissuresPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "FistOfWarSupportPlayerThree"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportAftershockChancePlayerTwo"
+            }
+          ],
+          "index": 10,
+          "set1": true,
+          "set2": true
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 20,
+              "quality": 20,
+              "skillId": "LeapSlamPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "FistOfWarSupportPlayerThree"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportHolyDescentPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportAtaluiBloodlettingPlayer"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportElementalArmamentPlayerTwo"
+            },
+            {
+              "enabled": true,
+              "level": 1,
+              "quality": 0,
+              "skillId": "SupportAftershockChancePlayerTwo"
+            }
+          ],
+          "index": 11,
+          "set1": true,
+          "set2": true
+        },
+        {
+          "enabled": true,
+          "gems": [
+            {
+              "enabled": true,
+              "level": 20,
+              "quality": 0,
+              "skillId": "Melee2HMacePlayer"
+            }
+          ],
+          "index": 12,
+          "set1": false,
+          "set2": true,
+          "slot": "Weapon 1 Swap",
+          "source": "Default Attack"
+        }
+      ]
+    },
+    "cases": [
+      {
+        "id": "b0a0",
+        "controls": {
+          "id": "b0a0",
+          "bloodMagic": false,
+          "atalui": false
+        },
+        "candidateXmlSha256": "e2617d54eec04969e36c47dc2d0ab155fc4b69ed500209d25444f5bd87fa284e",
+        "selectedValues": {
+          "Life": 2923,
+          "Mana": 741,
+          "LifeCost": 30,
+          "ManaCost": 477,
+          "LifePerSecondCost": 22.919236382118,
+          "ManaPerSecondCost": 364.41585847568,
+          "LifeRegenRecovery": 130.7,
+          "ManaRegenRecovery": 29.6,
+          "Spirit": 141,
+          "SpiritUnreserved": 1,
+          "Str": 524,
+          "ReqStr": 489,
+          "Dex": 132,
+          "ReqDex": 80,
+          "Int": 132,
+          "ReqInt": 80,
+          "GemLevel": 31,
+          "CombinedDPS": 116944.9750748,
+          "LifeLeechGainPerHit": 0,
+          "ManaLeechGainPerHit": 0,
+          "LifeOnKill": 88,
+          "LifeOnBlock": 0
+        },
+        "manaToLifeBaseSum": 6,
+        "physicalGainFromAtalui": 0,
+        "specNodeCount": 156,
+        "calculationGrantedPassiveNodeIds": [
+          56666
+        ],
+        "nonfinite": []
+      },
+      {
+        "id": "b0a1",
+        "controls": {
+          "id": "b0a1",
+          "bloodMagic": false,
+          "atalui": true
+        },
+        "candidateXmlSha256": "ade8454203da37dd6ab2df644770a24a32d39a50fb8f5eb2f92e4572725644cc",
+        "selectedValues": {
+          "Life": 2923,
+          "Mana": 741,
+          "LifeCost": 508,
+          "ManaCost": 0,
+          "LifePerSecondCost": 388.09906940387,
+          "ManaPerSecondCost": 0,
+          "LifeRegenRecovery": 130.7,
+          "ManaRegenRecovery": 29.6,
+          "Spirit": 141,
+          "SpiritUnreserved": 1,
+          "Str": 524,
+          "ReqStr": 489,
+          "Dex": 132,
+          "ReqDex": 80,
+          "Int": 132,
+          "ReqInt": 80,
+          "GemLevel": 31,
+          "CombinedDPS": 133872.51149588,
+          "LifeLeechGainPerHit": 0,
+          "ManaLeechGainPerHit": 0,
+          "LifeOnKill": 88,
+          "LifeOnBlock": 0
+        },
+        "manaToLifeBaseSum": 106,
+        "physicalGainFromAtalui": 40,
+        "specNodeCount": 156,
+        "calculationGrantedPassiveNodeIds": [
+          56666
+        ],
+        "nonfinite": []
+      },
+      {
+        "id": "b1a0",
+        "controls": {
+          "id": "b1a0",
+          "bloodMagic": true,
+          "atalui": false
+        },
+        "candidateXmlSha256": "f2e42f3843ceaa5f4a8be457fc1694cd4683942fb590d7a26dd4e480755e1ab6",
+        "selectedValues": {
+          "Life": 2923,
+          "Mana": 0,
+          "LifeCost": 508,
+          "ManaCost": 0,
+          "LifePerSecondCost": 388.09906940387,
+          "ManaPerSecondCost": 0,
+          "LifeRegenRecovery": 130.7,
+          "ManaRegenRecovery": 0,
+          "Spirit": 141,
+          "SpiritUnreserved": 1,
+          "Str": 524,
+          "ReqStr": 489,
+          "Dex": 132,
+          "ReqDex": 80,
+          "Int": 132,
+          "ReqInt": 80,
+          "GemLevel": 31,
+          "CombinedDPS": 116944.9750748,
+          "LifeLeechGainPerHit": 0,
+          "ManaLeechGainPerHit": 0,
+          "LifeOnKill": 88,
+          "LifeOnBlock": 0
+        },
+        "manaToLifeBaseSum": 106,
+        "physicalGainFromAtalui": 0,
+        "specNodeCount": 157,
+        "calculationGrantedPassiveNodeIds": [
+          56666
+        ],
+        "nonfinite": []
+      },
+      {
+        "id": "b1a1",
+        "controls": {
+          "id": "b1a1",
+          "bloodMagic": true,
+          "atalui": true
+        },
+        "candidateXmlSha256": "4879db179faf13b4dea82b219d85bdec82e3a1e8e1bf3597bd53ee065b70a4f2",
+        "selectedValues": {
+          "Life": 2923,
+          "Mana": 0,
+          "LifeCost": 508,
+          "ManaCost": 0,
+          "LifePerSecondCost": 388.09906940387,
+          "ManaPerSecondCost": 0,
+          "LifeRegenRecovery": 130.7,
+          "ManaRegenRecovery": 0,
+          "Spirit": 141,
+          "SpiritUnreserved": 1,
+          "Str": 524,
+          "ReqStr": 489,
+          "Dex": 132,
+          "ReqDex": 80,
+          "Int": 132,
+          "ReqInt": 80,
+          "GemLevel": 31,
+          "CombinedDPS": 133872.51149588,
+          "LifeLeechGainPerHit": 0,
+          "ManaLeechGainPerHit": 0,
+          "LifeOnKill": 88,
+          "LifeOnBlock": 0
+        },
+        "manaToLifeBaseSum": 206,
+        "physicalGainFromAtalui": 40,
+        "specNodeCount": 157,
+        "calculationGrantedPassiveNodeIds": [
+          56666
+        ],
+        "nonfinite": []
+      },
+      {
+        "id": "repeat-b1a1",
+        "controls": {
+          "id": "repeat-b1a1",
+          "bloodMagic": true,
+          "atalui": true
+        },
+        "candidateXmlSha256": "4879db179faf13b4dea82b219d85bdec82e3a1e8e1bf3597bd53ee065b70a4f2",
+        "selectedValues": {
+          "Life": 2923,
+          "Mana": 0,
+          "LifeCost": 508,
+          "ManaCost": 0,
+          "LifePerSecondCost": 388.09906940387,
+          "ManaPerSecondCost": 0,
+          "LifeRegenRecovery": 130.7,
+          "ManaRegenRecovery": 0,
+          "Spirit": 141,
+          "SpiritUnreserved": 1,
+          "Str": 524,
+          "ReqStr": 489,
+          "Dex": 132,
+          "ReqDex": 80,
+          "Int": 132,
+          "ReqInt": 80,
+          "GemLevel": 31,
+          "CombinedDPS": 133872.51149588,
+          "LifeLeechGainPerHit": 0,
+          "ManaLeechGainPerHit": 0,
+          "LifeOnKill": 88,
+          "LifeOnBlock": 0
+        },
+        "manaToLifeBaseSum": 206,
+        "physicalGainFromAtalui": 40,
+        "specNodeCount": 157,
+        "calculationGrantedPassiveNodeIds": [
+          56666
+        ],
+        "nonfinite": []
+      },
+      {
+        "id": "repeat-b0a1",
+        "controls": {
+          "id": "repeat-b0a1",
+          "bloodMagic": false,
+          "atalui": true
+        },
+        "candidateXmlSha256": "ade8454203da37dd6ab2df644770a24a32d39a50fb8f5eb2f92e4572725644cc",
+        "selectedValues": {
+          "Life": 2923,
+          "Mana": 741,
+          "LifeCost": 508,
+          "ManaCost": 0,
+          "LifePerSecondCost": 388.09906940387,
+          "ManaPerSecondCost": 0,
+          "LifeRegenRecovery": 130.7,
+          "ManaRegenRecovery": 29.6,
+          "Spirit": 141,
+          "SpiritUnreserved": 1,
+          "Str": 524,
+          "ReqStr": 489,
+          "Dex": 132,
+          "ReqDex": 80,
+          "Int": 132,
+          "ReqInt": 80,
+          "GemLevel": 31,
+          "CombinedDPS": 133872.51149588,
+          "LifeLeechGainPerHit": 0,
+          "ManaLeechGainPerHit": 0,
+          "LifeOnKill": 88,
+          "LifeOnBlock": 0
+        },
+        "manaToLifeBaseSum": 106,
+        "physicalGainFromAtalui": 40,
+        "specNodeCount": 156,
+        "calculationGrantedPassiveNodeIds": [
+          56666
+        ],
+        "nonfinite": []
+      }
+    ],
+    "selectedSourceModsBaseline": [
+      {
+        "flags": 0,
+        "keywordFlags": 0,
+        "name": "DamageGainAsPhysical",
+        "source": "Skill:SupportAtaluiBloodlettingPlayer",
+        "tags": [
+          {
+            "div": 20,
+            "limit": 40,
+            "limitTotal": true,
+            "stat": "LifeCost",
+            "type": "PerStat"
+          }
+        ],
+        "type": "BASE",
+        "value": 2
+      },
+      {
+        "flags": 0,
+        "keywordFlags": 0,
+        "name": "HybridManaAndLifeCost_Life",
+        "source": "Skill:SupportAtaluiBloodlettingPlayer",
+        "tags": [],
+        "type": "BASE",
+        "value": 100
+      },
+      {
+        "flags": 0,
+        "keywordFlags": 0,
+        "name": "HybridManaAndLifeCost_Life",
+        "source": "Tree:39083",
+        "tags": [],
+        "type": "BASE",
+        "value": 6
+      },
+      {
+        "flags": 0,
+        "keywordFlags": 0,
+        "name": "HybridManaAndLifeCost_Life",
+        "source": "Tree:51749",
+        "tags": [],
+        "type": "BASE",
+        "value": 100
+      },
+      {
+        "flags": 0,
+        "keywordFlags": 0,
+        "name": "Mana",
+        "source": "Tree:51749",
+        "tags": [],
+        "type": "OVERRIDE",
+        "value": 0
+      },
+      {
+        "flags": 0,
+        "keywordFlags": 0,
+        "name": "Speed",
+        "source": "Tree:39083",
+        "tags": [],
+        "type": "INC",
+        "value": 6
+      },
+      {
+        "flags": 0,
+        "keywordFlags": 0,
+        "name": "TotemPlacementSpeed",
+        "source": "Tree:39083",
+        "tags": [],
+        "type": "INC",
+        "value": 6
+      },
+      {
+        "flags": 0,
+        "keywordFlags": 0,
+        "name": "WarcrySpeed",
+        "source": "Tree:39083",
+        "tags": [],
+        "type": "INC",
+        "value": 6
+      }
+    ],
+    "relatedActionsBaseline": [
+      {
+        "skillId": "AncestralCryPlayer",
+        "statSet": 1,
+        "skillTypes": {
+          "Attack": false,
+          "InbuiltTrigger": false,
+          "Minion": false,
+          "Persistent": false,
+          "Slam": false,
+          "Spell": false,
+          "Triggered": false,
+          "Warcry": true
+        },
+        "cannotIgnite": false,
+        "appliedEffects": [
+          {
+            "id": "AncestralCryPlayer",
+            "level": 29,
+            "name": "Ancestral Cry",
+            "quality": 20,
+            "support": false
+          },
+          {
+            "id": "ProlongedDurationSupportPlayerTwo",
+            "level": 1,
+            "name": "Prolonged Duration II",
+            "quality": 0,
+            "support": true
+          },
+          {
+            "id": "SupportZerphisLegacyPlayer",
+            "level": 1,
+            "name": "Zerphi's Infamy",
+            "quality": 0,
+            "support": true
+          }
+        ],
+        "relevantSourceMods": [
+          {
+            "flags": 0,
+            "keywordFlags": 0,
+            "name": "AreaOfEffect",
+            "source": "Skill:SupportZerphisLegacyPlayer",
+            "tags": [
+              {
+                "skillTypeList": [
+                  63,
+                  8
+                ],
+                "type": "SkillType"
+              }
+            ],
+            "type": "MORE",
+            "value": 50
+          },
+          {
+            "flags": 0,
+            "keywordFlags": 0,
+            "name": "Damage",
+            "source": "Skill:SupportZerphisLegacyPlayer",
+            "tags": [
+              {
+                "skillTypeList": [
+                  63,
+                  8
+                ],
+                "type": "SkillType"
+              }
+            ],
+            "type": "MORE",
+            "value": 50
+          }
+        ]
+      },
+      {
+        "skillId": "AncestralCryProjectilePlayer",
+        "statSet": 1,
+        "skillTypes": {
+          "Attack": true,
+          "InbuiltTrigger": true,
+          "Minion": false,
+          "Persistent": false,
+          "Slam": false,
+          "Spell": false,
+          "Triggered": true,
+          "Warcry": false
+        },
+        "cannotIgnite": true,
+        "appliedEffects": [
+          {
+            "id": "AncestralCryProjectilePlayer",
+            "level": 29,
+            "name": "Volcanic Eruption",
+            "quality": 20,
+            "support": false
+          },
+          {
+            "id": "SupportElementalArmamentPlayerTwo",
+            "level": 1,
+            "name": "Elemental Armament II",
+            "quality": 0,
+            "support": true
+          },
+          {
+            "id": "SupportImmolatePlayer",
+            "level": 1,
+            "name": "Immolate",
+            "quality": 0,
+            "support": true
+          }
+        ],
+        "relevantSourceMods": [
+          {
+            "flags": 0,
+            "keywordFlags": 0,
+            "name": "CannotIgnite",
+            "source": "Skill:SupportImmolatePlayer",
+            "tags": [],
+            "type": "FLAG",
+            "value": 1
+          },
+          {
+            "flags": 0,
+            "keywordFlags": 0,
+            "name": "DamageGainAsFire",
+            "source": "Skill:SupportImmolatePlayer",
+            "tags": [
+              {
+                "actor": "enemy",
+                "type": "ActorCondition",
+                "var": "Burning"
+              }
+            ],
+            "type": "BASE",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "skillId": "AncestralCryShockwavePlayer",
+        "statSet": 1,
+        "skillTypes": {
+          "Attack": true,
+          "InbuiltTrigger": true,
+          "Minion": false,
+          "Persistent": false,
+          "Slam": true,
+          "Spell": false,
+          "Triggered": true,
+          "Warcry": false
+        },
+        "cannotIgnite": true,
+        "appliedEffects": [
+          {
+            "id": "AncestralCryShockwavePlayer",
+            "level": 29,
+            "name": "Volcanic Steps",
+            "quality": 20,
+            "support": false
+          },
+          {
+            "id": "SupportElementalArmamentPlayerTwo",
+            "level": 1,
+            "name": "Elemental Armament II",
+            "quality": 0,
+            "support": true
+          },
+          {
+            "id": "SupportImmolatePlayer",
+            "level": 1,
+            "name": "Immolate",
+            "quality": 0,
+            "support": true
+          },
+          {
+            "id": "SupportBrambleslamPlayer",
+            "level": 1,
+            "name": "Brambleslam",
+            "quality": 0,
+            "support": true
+          }
+        ],
+        "relevantSourceMods": [
+          {
+            "flags": 0,
+            "keywordFlags": 0,
+            "name": "CannotIgnite",
+            "source": "Skill:SupportImmolatePlayer",
+            "tags": [],
+            "type": "FLAG",
+            "value": 1
+          },
+          {
+            "flags": 0,
+            "keywordFlags": 0,
+            "name": "DamageGainAsFire",
+            "source": "Skill:SupportImmolatePlayer",
+            "tags": [
+              {
+                "actor": "enemy",
+                "type": "ActorCondition",
+                "var": "Burning"
+              }
+            ],
+            "type": "BASE",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "skillId": "TriggeredBrambleslamPlayer",
+        "statSet": 1,
+        "skillTypes": {
+          "Attack": true,
+          "InbuiltTrigger": true,
+          "Minion": false,
+          "Persistent": false,
+          "Slam": false,
+          "Spell": false,
+          "Triggered": true,
+          "Warcry": false
+        },
+        "cannotIgnite": true,
+        "appliedEffects": [
+          {
+            "id": "TriggeredBrambleslamPlayer",
+            "level": 1,
+            "name": "Brambles",
+            "quality": 0,
+            "support": false
+          },
+          {
+            "id": "SupportElementalArmamentPlayerTwo",
+            "level": 1,
+            "name": "Elemental Armament II",
+            "quality": 0,
+            "support": true
+          },
+          {
+            "id": "SupportImmolatePlayer",
+            "level": 1,
+            "name": "Immolate",
+            "quality": 0,
+            "support": true
+          }
+        ],
+        "relevantSourceMods": [
+          {
+            "flags": 0,
+            "keywordFlags": 0,
+            "name": "CannotIgnite",
+            "source": "Skill:SupportImmolatePlayer",
+            "tags": [],
+            "type": "FLAG",
+            "value": 1
+          },
+          {
+            "flags": 0,
+            "keywordFlags": 0,
+            "name": "DamageGainAsFire",
+            "source": "Skill:SupportImmolatePlayer",
+            "tags": [
+              {
+                "actor": "enemy",
+                "type": "ActorCondition",
+                "var": "Burning"
+              }
+            ],
+            "type": "BASE",
+            "value": 30
+          }
+        ]
+      }
+    ],
+    "relatedActionsScope": "Readback of nonselected skill composition; no independent numerical offence calculation.",
+    "findings": [
+      {
+        "status": "OBSERVED_NATIVE_MODEL_CONTRAST",
+        "claim": "With Atalui enabled, BM removal preserves Leap LifeCost508, ManaCost0, physicalGainFromAtalui40 and CombinedDPS133872.51149588 while Mana rises0→741. This is a local equivalence, not full-build sustain."
+      },
+      {
+        "status": "OBSERVED_NATIVE_MODEL_CONTRAST",
+        "claim": "With BM retained, Atalui removal preserves LifeCost508 but removes its40-point extra-physical source and reduces selected CombinedDPS to116944.9750748."
+      },
+      {
+        "status": "OBSERVED_NATIVE_MODEL_CONTRAST",
+        "claim": "Without BM and Atalui, common BloodRush remains: raw conversion6, LifeCost30, ManaCost477. Rounding means30+477 need not equal508."
+      },
+      {
+        "status": "OBSERVED_NATIVE_SUPPORT_MEMBERSHIP",
+        "claim": "Zerphi is applied only to primary AncestralCry; Immolate is applied to Steps/Eruption/Brambles, with CannotIgnite=true on each."
+      },
+      {
+        "status": "LIMITATION",
+        "claim": "No Glory flow, whole-cycle recovery, game correctness, author intent or optimality established."
+      }
+    ]
+  },
+  "intent": "UNKNOWN; neither selection nor model effect establishes author motivation.",
+  "limits": [
+    "Historical source model only; no current-game qualification.",
+    "No full rotation, dynamic recovery, first-use Glory or swap buff persistence test.",
+    "Counterfactual BM removal is a functional comparison, not an optimized full alternate build.",
+    "Nonselected action support membership must be distinguished from numerical offence calculation of selected Leap Slam."
+  ]
+}
