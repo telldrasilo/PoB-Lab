@@ -642,7 +642,8 @@ each other in full, retained all three tree jewels and returned XML
 SHA-256 `19ba67bbe8457e9593e0c594fc926899095f46acbb39d293794c815e3da0b69b`.
 G2 is `GO` for this historical import scope through the plugin.
 
-G1 remains `NO-GO` for ChatGPT plugin LIVE. The live tool registry
+Before the catalog update took effect in a fresh chat, G1 was
+`NO-GO` for ChatGPT plugin LIVE. The live tool registry
 still omitted `pob_find_mechanics` and `pob_design_poe2_build`
 after the owner refreshed the plugin and a subsequent request
 reached the same installed host. A fresh read of the installed
@@ -651,3 +652,37 @@ The G1 lookup, direct-only and full calls through ChatGPT are
 `NOT_RUN`. G1 installed gateway and stdio acceptance above stays
 within its recorded scope. Compare the existing plugin's approved
 tool list to the installed catalog. [Tool metadata refresh](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata)
+
+**G1 ChatGPT plugin LIVE — GO on 11 December 2026.** A fresh chat
+with the existing PoB-Lab plugin called the two installed tools directly.
+The preceding Windows readback identified host
+`8345a0b10c18eb57e0c59ce191e235c09ae23473`. In the new chat
+`pob_status` returned `gateway_ready` and adapter
+`330-bounded-import-1`. All three calls used `poe2-pob2-0240-tree-05`
+(PoB2 `0.24.0` at `473b801a0c64ab8d735f92077334e49134c4c8c5`).
+
+- **Lookup.** `pob_find_mechanics` returned 7 Shock entries with
+  prerequisites and source provenance, including Arc and Orb of Storms
+  as applicators and Lightning Conduit as a Shock user. Coverage was
+  `PARTIAL_CATALOG`; the request used no input build.
+- **Base-only direct Arc.** Arc, Rapid Casting I and the three declared
+  Intelligence jewellery items yielded one code after fresh reimport.
+  The blocked variants named the exact missing gems, Orb of Storms
+  and Lightning Conduit. Capture SHA-256
+  `0e98e5ebd5eaad0d44906772fe51f9de687f9c54af463889d1b5e8f0a1f7e0bd`.
+- **Full Witch case.** Declaring both later gems yielded all three
+  variants with `REIMPORT_VERIFIED_FIXED_SCOPE` and zero blockers.
+  Capture SHA-256
+  `a02a9ead9af6621c3fc2b4b7e9dbd0ca0aa83d47218306db91474b77384342e9`.
+  The direct Arc code and XML digest were identical in both calls.
+
+An independent decode of the returned codes matched their XML SHA-256
+values and the earlier fixed native receipts.
+
+- `direct-arc`: `8198b1ef2369a4bb6502be2f7c457f2b11bcacbfe8ab2d9413a300a89fe77378`.
+- `orb-infusion`: `eac68b345f54ab36c56c25ef24a66b8e73f4b9482d73e5967e9f23064452f056`.
+- `conduit-payoff`: `8c1f208e401db62e8a530d6105478017eadbde321fd63fea2ad6ade5b5e6e700`.
+
+These results cover the fixed level-52 Witch scenario. Patch `0.5.5f`
+compatibility remains unverified. Shock uptime, mana sustain and cycle
+DPS remain unmeasured.
