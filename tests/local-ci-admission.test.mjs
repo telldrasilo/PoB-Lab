@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {mkdtempSync,rmSync,writeFileSync,unlinkSync,readFileSync,symlinkSync,linkSync,realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {bindLifecycleAdmission,changeLifecycleAdmission,assertLifecycleQueueIdle} from '../src/local-ci-admission.mjs';
+import {bindLifecycleAdmission,changeLifecycleAdmission,assertLifecycleQueueIdle,bindProductAdmission,changeProductAdmission} from '../src/local-ci-admission.mjs';
 import {createRequestDrain} from '../src/request-drain.mjs';
 import {createCiService} from '../src/local-ci-queue.mjs';
 
@@ -134,4 +134,51 @@ test('bootstrap idle check works before enrollment and is read-only',t=>{
  const busy=readFileSync(join(f.root,'ci.sqlite'));
  assert.throws(()=>assertLifecycleQueueIdle(f.b),/CI_BUSY_OR_RECOVERY/);
  assert.deepEqual(readFileSync(join(f.root,'ci.sqlite')),busy);
+});
+
+test('managed product admission and drain do not depend on a locked CI database or its history',t=>{
+ const f=fixture(t);f.enroll();
+ const legacyEpoch=changeLifecycleAdmission(f.b,f.root,'open');
+ const id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+ f.a.prepare("INSERT INTO pob_ci_jobs(id,recipe,revision,state,submitted) VALUES(?,?,?,'UNVERIFIED',1)").run(id,'linux-offline',sha);
+ const path=join(f.root,'ci.sqlite'),before=readFileSync(path);
+ f.a.exec('BEGIN IMMEDIATE');
+ try{
+  assert.equal(changeProductAdmission(f.root,'check'),'POB_MCP_LIFECYCLE_READY');
+  assert.equal(bindProductAdmission(f.root,legacyEpoch)(),false);
+  const epoch=changeProductAdmission(f.root,'open');
+  const gate=bindProductAdmission(f.root,epoch);
+  const drain=createRequestDrain({admissionOpen:gate});
+  assert.equal(gate(),true);
+  assert.throws(()=>changeProductAdmission(f.root,'open'),/MCP_ADMISSION_ALREADY_OPEN/);
+  const work=drain.enter();
+  assert.equal(changeProductAdmission(f.root,'close'),'POB_MCP_ADMISSION_CLOSED');
+  assert.equal(drain.enter().error,'MCP_DRAINING');
+  assert.deepEqual(drain.status(),{admission:'CLOSED',activeRpc:1});
+  work.release();
+  assert.deepEqual(drain.status(),{admission:'CLOSED',activeRpc:0});
+  const next=changeProductAdmission(f.root,'open');
+  assert.notEqual(next,epoch);assert.equal(gate(),false);
+  assert.equal(bindProductAdmission(f.root,next)(),true);
+  assert.equal(readFileSync(f.epoch,'utf8'),legacyEpoch+'\n');
+  assert.equal(f.a.prepare('SELECT state FROM pob_ci_jobs WHERE id=?').get(id).state,'UNVERIFIED');
+ }finally{f.a.exec('ROLLBACK');}
+ assert.deepEqual(readFileSync(path),before);
+});
+test('managed product requires a valid generation and closes on malformed state',t=>{
+ const f=fixture(t);
+ assert.equal(changeProductAdmission(f.root,'check'),'POB_MCP_LIFECYCLE_READY');
+ assert.equal(bindProductAdmission(f.root,'a'.repeat(36))(),false);
+ assert.throws(()=>changeProductAdmission(f.root,'open'));
+ f.enroll();
+ const epoch=changeProductAdmission(f.root,'open'),gate=bindProductAdmission(f.root,epoch);
+ const p=join(f.root,'mcp-admission.epoch');
+ assert.equal(gate(),true);
+ writeFileSync(p,epoch+'\nEXTRA');
+ assert.equal(gate(),false);assert.throws(()=>changeProductAdmission(f.root,'close'));
+ writeFileSync(p,epoch+'\n');
+ const alias=join(f.root,'product-epoch-alias');
+ linkSync(p,alias);assert.equal(gate(),false);unlinkSync(alias);
+ unlinkSync(f.marker);
+ assert.equal(gate(),false);assert.throws(()=>changeProductAdmission(f.root,'check'));
 });

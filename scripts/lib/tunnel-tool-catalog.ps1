@@ -32,7 +32,7 @@ function Assert-PobTunnelToolCatalog {
   if($EnableExperiments){$expected+='pob_simulate'}
   if($EnableImports){$expected+='pob_import_build'}
   if($EnableLocalCi){$expected+=@('get_ci_status','get_ci_result','submit_ci_job')}
-  if($EnableExperiments -and $EnableImports -and $EnableLocalCi){
+  if($EnableExperiments -and $EnableImports){
     if(-not $PSBoundParameters.ContainsKey('EnablePoe2BuildLab')){
       $EnablePoe2BuildLab=$Names.Count -ne $expected.Count -and (Test-PobBuildLabCatalogBinding)
     }

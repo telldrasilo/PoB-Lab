@@ -11,17 +11,18 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
+# Normal managed starts request both games; worker flags remain explicit.
+if($Action -cne 'Worker' -and -not $PSBoundParameters.ContainsKey('EnablePoE2Imports')){$EnablePoE2Imports=$true}
 $repo='D:\PoB-Lab-Git'
 $program=$PSScriptRoot
 $scriptFile=$PSCommandPath
 $state=Join-Path $env:LOCALAPPDATA 'PoB-CI-Host'
 $legacy=Join-Path $env:LOCALAPPDATA 'McpLaunchers'
 $marker=Join-Path $state 'managed-lifecycle.enabled'
-$epochFile=Join-Path $state 'ci-admission.epoch'
+$epochFile=Join-Path $state 'mcp-admission.epoch'
 $workerFile=Join-Path $state 'managed-worker.json'
 $receiptFile=Join-Path $state 'last-update.json'
 $hooks=Join-Path $state 'managed-no-hooks'
-$db=Join-Path $state 'ci.sqlite'
 $tokenFile=Join-Path $repo 'workspace\secrets\mcp-authorization.txt'
 $configFile=Join-Path $repo 'workspace\secrets\pob-ci-host.json'
 $poe2ConfigFile=Join-Path $state 'poe2-readonly.json'
@@ -29,7 +30,7 @@ $keyFile=Join-Path $legacy 'control-plane-key.dpapi'
 $tunnelIdFile=Join-Path $legacy 'pob-tunnel-id.txt'
 $serverScript=Join-Path $repo 'scripts\start-readonly-mcp.ps1'
 $tunnelScript=Join-Path $repo 'scripts\start-graphite-tunnel.ps1'
-$admissionCli=Join-Path $repo 'scripts\local-ci-admission.mjs'
+$admissionCli=Join-Path $repo 'scripts\mcp-admission.mjs'
 $ps=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $ssh=Join-Path $env:SystemRoot 'System32\OpenSSH\ssh.exe'
 $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
@@ -155,7 +156,7 @@ function Assert-PobUpdateCandidate([string]$Previous,[string]$Target){
     $null=Invoke-PobGit @('merge-base','--is-ancestor',$Previous,$Target)
     # Compatible runtime only. Pins, launcher, guest, transport and admission
     # changes are separate migrations, not routine unattended updates.
-    $paths=@('.gitmodules','.gitattributes','.gitignore','package.json','package-lock.json','docs/UPSTREAM_LOCK.json','scripts/start-readonly-mcp.ps1','scripts/start-graphite-tunnel.ps1','scripts/lib','scripts/ci','scripts/windows','scripts/local-ci-admission.mjs','src/local-ci-admission.mjs','src/request-drain.mjs','workspace','vendor','builds','.env')
+    $paths=@('.gitmodules','.gitattributes','.gitignore','package.json','package-lock.json','docs/UPSTREAM_LOCK.json','scripts/start-readonly-mcp.ps1','scripts/start-graphite-tunnel.ps1','scripts/lib','scripts/ci','scripts/windows','scripts/local-ci-admission.mjs','scripts/mcp-admission.mjs','src/local-ci-admission.mjs','src/request-drain.mjs','workspace','vendor','builds','.env')
     $paths+=@('src/poe2-readonly-startup.mjs','research/poe2/windows-readonly-transport.mjs','research/poe2/readonly-worker.mjs','research/poe2/ssh-readonly-protocol.mjs')
     $changed=Invoke-PobGit (@('diff','--name-only','--no-ext-diff','--no-textconv','--no-renames',$Previous,$Target,'--')+$paths)
     if($changed -ne ''){throw 'UPDATE_SEPARATE_MIGRATION_REQUIRED'}
@@ -169,7 +170,7 @@ function Set-PobRevision([string]$Revision){
     Assert-PobClean
 }
 function Get-PobProtectedSnapshot{
-    $files=@($tokenFile,$configFile,$poe2ConfigFile,$keyFile,$tunnelIdFile,$marker,$db,($db+'-journal'),($db+'-wal'),($db+'-shm'),(Join-Path $repo 'docs\UPSTREAM_LOCK.json'),(Join-Path $repo 'vendor\lua-cli\source-commit.txt'),(Join-Path $repo 'vendor\lua-cli\luajit.exe'),$scriptFile,(Join-Path $program 'ManagedUpdate.ps1'),(Join-Path $program 'PoBWorkerJob.cs'))
+    $files=@($tokenFile,$configFile,$poe2ConfigFile,$keyFile,$tunnelIdFile,$marker,(Join-Path $repo 'docs\UPSTREAM_LOCK.json'),(Join-Path $repo 'vendor\lua-cli\source-commit.txt'),(Join-Path $repo 'vendor\lua-cli\luajit.exe'),$scriptFile,(Join-Path $program 'ManagedUpdate.ps1'),(Join-Path $program 'PoBWorkerJob.cs'))
     $snapshot=@(foreach($f in $files){
         if(Test-Path -LiteralPath $f){Assert-PobOrdinary $f;(Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash}
         else{'ABSENT'}
@@ -275,13 +276,13 @@ function Assert-PobCatalog($Record){
     try{
         $reply=Invoke-RestMethod -Uri 'http://127.0.0.1:8765/mcp' -Method Post -ContentType 'application/json' -Headers @{Authorization=(Get-PobHeader)} -Body '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' -TimeoutSec 10 -MaximumRedirection 0
         . (Join-Path $repo 'scripts\lib\tunnel-tool-catalog.ps1')
-        $null=Assert-PobTunnelToolCatalog -Names @($reply.result.tools | ForEach-Object {$_.name}) -EnableExperiments -EnableImports -EnableLocalCi
+        $null=Assert-PobTunnelToolCatalog -Names @($reply.result.tools | ForEach-Object {$_.name}) -EnableExperiments -EnableImports
     }catch{throw 'POB_CATALOG_UNVERIFIED'}
 }
 function Assert-PobBaseFiles{
     Assert-PobOrdinary $state $true;Assert-PobOrdinary $program $true
     if($program.TrimEnd('\').StartsWith($repo+'\',[StringComparison]::OrdinalIgnoreCase) -or $program -ieq $repo){throw 'PROGRAM_MUST_BE_OUTSIDE_RUNTIME'}
-    foreach($f in @($serverScript,$tunnelScript,$admissionCli,$tokenFile,$configFile,$keyFile,$tunnelIdFile,$db,(Join-Path $program 'PoBWorkerJob.cs'),(Join-Path $program 'ManagedUpdate.ps1'))){Assert-PobOrdinary $f}
+    foreach($f in @($serverScript,$tunnelScript,$admissionCli,$tokenFile,$keyFile,$tunnelIdFile,(Join-Path $program 'PoBWorkerJob.cs'),(Join-Path $program 'ManagedUpdate.ps1'))){Assert-PobOrdinary $f}
     $null=Get-PobHeader;$null=Get-PobTunnelId
     if(-not(Get-Command -Name $serverScript).Parameters.ContainsKey('LifecycleEpoch')){throw 'MANAGED_RUNTIME_REQUIRED'}
     if($EnablePoE2Imports -and -not(Get-Command -Name $serverScript).Parameters.ContainsKey('EnablePoE2Imports')){throw 'POE2_RUNTIME_REQUIRED'}
@@ -294,14 +295,14 @@ function Assert-PobManagedFiles{
 function Invoke-PobAdmission([ValidateSet('check','open','close')][string]$Operation){
     $r=Invoke-PobNative $node @('--no-warnings',$admissionCli,$Operation) 15 $false $true
     if($r.code -ne 0){
-        if($r.err -ceq 'CI_BUSY_OR_RECOVERY'){throw 'CI_BUSY_OR_RECOVERY'}
-        throw 'CI_ADMISSION_UNVERIFIED'
+        if($r.err -ceq 'MCP_ADMISSION_ALREADY_OPEN'){throw 'MCP_ADMISSION_ALREADY_OPEN'}
+        throw 'MCP_ADMISSION_UNVERIFIED'
     }
     if($Operation -ceq 'check'){
-        if($r.out -cne 'POB_CI_QUEUE_IDLE'){throw 'CI_ADMISSION_UNVERIFIED'}
+        if($r.out -cne 'POB_MCP_LIFECYCLE_READY'){throw 'MCP_ADMISSION_UNVERIFIED'}
     }elseif($Operation -ceq 'close'){
-        if($r.out -cne 'POB_CI_ADMISSION_CLOSED'){throw 'CI_ADMISSION_UNVERIFIED'}
-    }elseif($r.out -cnotmatch '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'){throw 'CI_ADMISSION_UNVERIFIED'}
+        if($r.out -cne 'POB_MCP_ADMISSION_CLOSED'){throw 'MCP_ADMISSION_UNVERIFIED'}
+    }elseif($r.out -cnotmatch '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'){throw 'MCP_ADMISSION_UNVERIFIED'}
     return $r.out
 }
 function Assert-PobNoWorker{
@@ -317,7 +318,9 @@ function Stop-PobWorker{
     $record=Get-PobWorkerRecord;$p=Get-PobOwnedProcess $record;$signal=$null
     try{
         if($record.phase -ceq 'STARTING'){throw 'WORKER_START_UNVERIFIED'}
-        $null=Get-PobHealth $record
+        $health=Get-PobHealth $record
+        if($health.admission -ceq 'OPEN' -and (-not(Test-Path -LiteralPath $epochFile) -or
+            (Read-PobSmall $epochFile 37) -cne ($record.epoch+[char]10))){throw 'WORKER_MIGRATION_REQUIRED'}
         $signal=[Threading.EventWaitHandle]::OpenExisting($stopName)
         $null=Invoke-PobAdmission 'close'
         Wait-PobRpcDrain -Observe { Get-PobHealth $record } -PoE2Imports (Get-PobPoE2Profile $record)
@@ -336,6 +339,8 @@ function Start-PobWorker{
         $r=Get-PobWorkerRecord;$p=Get-PobOwnedProcess $r
         try{
             if($r.phase -ceq 'STARTING' -or $r.revision -cne $revision -or (Get-PobHealth $r).admission -cne 'OPEN'){throw 'WORKER_START_UNVERIFIED'}
+            if(-not(Test-Path -LiteralPath $epochFile) -or
+                (Read-PobSmall $epochFile 37) -cne ($r.epoch+[char]10)){throw 'WORKER_MIGRATION_REQUIRED'}
             Assert-PobCatalog $r
             if($r.phase -ceq 'LOCAL_ONLY'){return 'LOCAL_READY'}
             return $r.phase
@@ -391,7 +396,7 @@ function Invoke-PobWorker{
         foreach($n in @('CONTROL_PLANE_API_KEY','POBLAB_TUNNEL_ID','GRAPHITE_LOCAL_MCP_TOKEN','GRAPHITE_LOCAL_MCP_URL','NODE_OPTIONS','NODE_PATH')){
             [Environment]::SetEnvironmentVariable($n,$null,'Process')
         }
-        $arg='-NoProfile -ExecutionPolicy RemoteSigned -File "'+$serverScript+'" -EnableExperiments -EnableImports -EnableLocalCi -LifecycleEpoch '+$Epoch
+        $arg='-NoProfile -ExecutionPolicy RemoteSigned -File "'+$serverScript+'" -EnableExperiments -EnableImports -LifecycleEpoch '+$Epoch
         if($EnablePoE2Imports){$arg+=' -EnablePoE2Imports'}
         $gateway=Start-Process -FilePath $ps -ArgumentList $arg -WorkingDirectory $repo -NoNewWindow -PassThru
         $clock=[Diagnostics.Stopwatch]::StartNew()
@@ -412,7 +417,7 @@ function Invoke-PobWorker{
             $secret=[Net.NetworkCredential]::new('',$secure).Password
             if($secret -cnotmatch '^sk-\S{30,}$'){throw 'CONTROL_KEY_REVIEW'}
             $env:CONTROL_PLANE_API_KEY=$secret;$env:POBLAB_TUNNEL_ID=Get-PobTunnelId
-            $arg='-NoProfile -ExecutionPolicy RemoteSigned -File "'+$tunnelScript+'" -EnableExperiments -EnableImports -EnableLocalCi'
+            $arg='-NoProfile -ExecutionPolicy RemoteSigned -File "'+$tunnelScript+'" -EnableExperiments -EnableImports'
             $transport=Start-Process -FilePath $ps -ArgumentList $arg -WorkingDirectory $repo -NoNewWindow -PassThru
             $r.phase='TRANSPORT_STARTED'
         }catch{$r.phase='LOCAL_ONLY'}

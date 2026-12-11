@@ -101,4 +101,8 @@ foreach($flags in @(@{EnablePoe2BuildLab=$false;EnablePoe2Experiment=$true},@{En
   catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
   if(-not $rejected){throw 'Unsafe PoE2 experiment catalog accepted'}
 }
+$product=@($base+@('pob_simulate','pob_import_build')+$poe2+@('pob_experiment_poe2_build'))
+$actual=Assert-PobTunnelToolCatalog -Names $product -EnableExperiments -EnableImports -EnablePoe2BuildLab -EnablePoe2Experiment
+if($actual -cne ($product -join ',')){throw 'Product catalog without CI rejected'}
+Expect-Rejection ($product+$ci) $true $true
 Write-Host 'WINDOWS_TUNNEL_EXACT_CATALOG_MATRIX_PASSED'

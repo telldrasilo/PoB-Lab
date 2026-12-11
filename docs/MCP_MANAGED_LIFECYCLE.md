@@ -30,3 +30,24 @@ The [PoE2 startup profile](POE2_IMPORT_INTEGRATION.md) is disabled by default. I
 ## Historical evidence
 
 The [original U1–U3 record](https://github.com/telldrasilo/PoB-Lab/blob/f8d8a9f4153956e603330dcc4c5efa21abe2c6d8/docs/MCP_MANAGED_LIFECYCLE.md) preserves exact transaction fixtures, one-time bootstrapping and outstanding acceptance criteria. The [combined activation](https://github.com/telldrasilo/PoB-Lab/blob/f8d8a9f4153956e603330dcc4c5efa21abe2c6d8/docs/MCP_MANAGED_LIFECYCLE.md#L51-L54) and [managed Update receipt](https://github.com/telldrasilo/PoB-Lab/issues/44#issuecomment-7545964469) supersede the earlier plan to recover the legacy launcher source. Neither step needs replay for ordinary use.
+
+## Hosted-CI transition candidate (11 December 2026)
+
+The new launcher source no longer enables local CI or opens its database. It
+reuses the existing managed lifecycle marker, mutex, owned worker, HTTP drain
+and stop event with an independent `mcp-admission.epoch`. The fixed
+`scripts/mcp-admission.mjs` only manages that generation. Historical
+`ci-admission.epoch`, CI queues and records are left untouched. The old
+explicit CI mode remains for historical compatibility until retirement;
+it is not the new product's startup path. Existing PoE2 bindings can load
+without CI. The managed launcher requests PoE2 import by default; actual
+calculation still requires the existing admitted runtime. No new network or
+arbitrary execution capability.
+
+This is a source candidate, not an installed transition. Do not replace a
+running old launcher; retire its test route and confirm the old gateway
+is stopped before a reviewed one-time program/runtime switch. Keep old
+program and data for rollback. The current installed installer cannot replace
+different program bytes; the transition still needs acceptance and a
+compatible installation procedure. Normal update preparation before Stop and
+the 1.0 production binding remain separate remaining work.

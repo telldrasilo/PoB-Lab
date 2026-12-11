@@ -15,7 +15,7 @@ import {PUBLIC_CAMPAIGN_RECIPE} from './public-ci-receipt.mjs';
 import {PUBLIC_ENDGAME_RECIPE} from './public-endgame-ci-receipt.mjs';
 import {createSshExecutor} from './local-ci-ssh.mjs';
 import {withCiDiagnostics,withVmCiDiagnostics} from './local-ci-diagnostics.mjs';
-import {bindLifecycleAdmission} from './local-ci-admission.mjs';
+import {bindLifecycleAdmission,bindProductAdmission} from './local-ci-admission.mjs';
 import {createRequestDrain} from './request-drain.mjs';
 import {createManagedStatus} from './managed-status.mjs';
 import {createPoe2BuildLabStartup,createPoe2ExperimentStartup,createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
@@ -252,6 +252,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('INVALID_LOCAL_PORT');
   const lab=new Lab(config);
   let localCi=null,localCiDiagnostics=null,lifecycleAdmission=null,managedStatus=null,vmCiStartup=null;
+  const productManaged=process.env.POBLAB_ENABLE_LOCAL_CI!=='true'&&process.env.POBLAB_LIFECYCLE_EPOCH!==undefined;
   if(process.env.POBLAB_ENABLE_LOCAL_CI==='true'){
     if(!process.env.LOCALAPPDATA||!isAbsolute(process.env.LOCALAPPDATA))throw Error('CI_STATE_DIR_REQUIRED');
     const dir=join(process.env.LOCALAPPDATA,'PoB-CI-Host');
@@ -286,8 +287,14 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
         ...(execute.publicEndgameEnabled?{[PUBLIC_ENDGAME_RECIPE]:revision=>execute(revision,PUBLIC_ENDGAME_RECIPE)}:{})
       }});
     }
-  }else if(process.env.POBLAB_LIFECYCLE_EPOCH!==undefined){
-    throw Error('CI_LIFECYCLE_PROFILE_REQUIRED');
+  }else if(productManaged){
+    if(process.platform!=='win32'||!process.env.LOCALAPPDATA||!isAbsolute(process.env.LOCALAPPDATA))
+      throw Error('MCP_LIFECYCLE_STATE_REVIEW');
+    const dir=join(process.env.LOCALAPPDATA,'PoB-CI-Host');
+    lifecycleAdmission=bindProductAdmission(dir,process.env.POBLAB_LIFECYCLE_EPOCH);
+    if(!lifecycleAdmission())throw Error('MCP_LIFECYCLE_STATE_REVIEW');
+    try{managedStatus=createManagedStatus({repo:fileURLToPath(new URL('../',import.meta.url)),stateRoot:dir,epoch:process.env.POBLAB_LIFECYCLE_EPOCH});}
+    catch{/* Optional status metadata must not block the product. */}
   }else if(process.platform==='win32'&&process.env.LOCALAPPDATA&&isAbsolute(process.env.LOCALAPPDATA)){
     // A new read-only profile must not reopen an already enrolled managed
     // gateway. First-time enrollment still requires all legacy workers stopped.
@@ -298,13 +305,13 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   // Bound incomplete headers and bodies at the actual loopback server too.
   // requestTimeout covers reception, not the duration of a PoB calculation.
   const poe2Requested=process.env.POBLAB_ENABLE_POE2_IMPORTS==='true'||(
-    process.platform==='win32'&&localCi!==null&&process.env.POBLAB_LIFECYCLE_EPOCH!==undefined&&
+    process.platform==='win32'&&(productManaged||localCi!==null)&&process.env.POBLAB_LIFECYCLE_EPOCH!==undefined&&
     process.env.POBLAB_ENABLE_POE2_IMPORTS!=='false'
   );
   const poe2Startup=await createPoe2ReadonlyStartup({enabled:poe2Requested,importsEnabled:config.importsEnabled});
   if(poe2Requested)console.log('PoE2 read-only binding '+poe2Startup.state+(poe2Startup.reason?': '+poe2Startup.reason:''));
   const buildLabRequested=process.platform==='win32'&&config.experimentsEnabled&&config.importsEnabled&&
-    localCi!==null&&process.env.POBLAB_ENABLE_POE2_BUILD_LAB!=='false';
+    (productManaged||localCi!==null)&&process.env.POBLAB_ENABLE_POE2_BUILD_LAB!=='false';
   const buildLabStartup=await createPoe2BuildLabStartup({enabled:buildLabRequested});
   if(buildLabRequested&&buildLabStartup.reason!=='POB2_HOST_CONFIG_MISSING')
     console.log('PoE2 Build Lab binding '+buildLabStartup.state+(buildLabStartup.reason?': '+buildLabStartup.reason:''));

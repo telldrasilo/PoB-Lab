@@ -8,6 +8,7 @@ import {join,resolve,dirname,isAbsolute} from 'node:path';
 const MARKER='managed-lifecycle.enabled';
 const MARKER_BYTES='pob-managed-v1\n';
 const EPOCH='ci-admission.epoch';
+const PRODUCT_EPOCH='mcp-admission.epoch';
 const validEpoch=x=>typeof x==='string'&&x.length===36&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
 const fail=()=>{throw Error('CI_LIFECYCLE_STATE_REVIEW');};
 function ordinary(path,dir){
@@ -44,8 +45,8 @@ function enrolled(root){
  if(v!==MARKER_BYTES)fail();
  return true;
 }
-function readEpoch(root){
- const v=readFixed(root,EPOCH,37);
+function readEpoch(root,name=EPOCH){
+ const v=readFixed(root,name,37);
  if(v===null)return null;
  if(!v.endsWith('\n')||!validEpoch(v.slice(0,-1)))fail();
  return v.slice(0,-1);
@@ -94,4 +95,32 @@ export function changeLifecycleAdmission(db,root,action){
   db.exec('COMMIT');
   return next??'POB_CI_ADMISSION_CLOSED';
  }catch(e){try{db.exec('ROLLBACK');}catch{}throw e;}
+}
+
+// Product lifecycle uses the existing local marker and its own generation.
+// The launcher serializes lifecycle operations. CI is not consulted.
+export function bindProductAdmission(root,epoch){
+ return ()=>{
+  try{return validEpoch(epoch)&&enrolled(root)&&readEpoch(root,PRODUCT_EPOCH)===epoch;}
+  catch{return false;}
+ };
+}
+export function changeProductAdmission(root,action){
+ if(!['check','open','close'].includes(action))fail();
+ const managed=enrolled(root),current=readEpoch(root,PRODUCT_EPOCH);
+ if(action==='check'){
+  if(!managed&&current!==null)fail();
+  return 'POB_MCP_LIFECYCLE_READY';
+ }
+ if(!managed)fail();
+ const path=join(root,PRODUCT_EPOCH);
+ if(action==='close'){
+  if(current!==null)unlinkSync(path);
+  return 'POB_MCP_ADMISSION_CLOSED';
+ }
+ if(current!==null)throw Error('MCP_ADMISSION_ALREADY_OPEN');
+ const next=randomUUID();
+ writeFileSync(path,next+'\n',{flag:'wx',mode:0o600});
+ if(readEpoch(root,PRODUCT_EPOCH)!==next)fail();
+ return next;
 }
