@@ -120,12 +120,13 @@ if($result.result -cne 'POE2_EXPERIMENT_SSH_REIMPORT_PASS' -or $result.binding.p
    $result.sourceSha256 -cnotmatch '^[a-f0-9]{64}$' -or $result.artifactSha256 -cnotmatch '^[a-f0-9]{64}$'){
     throw 'EXPERIMENT_TRANSPORT_UNVERIFIED'
 }
-if($Action -ceq 'Check'){
+if($Action -eq 'Check'){
     [ordered]@{result=$result.result;hostRevision=$Revision;reviewedTree=$ReviewedTree;guestRevision=$GuestRevision;
         sourceSha256=$result.sourceSha256;artifactSha256=$result.artifactSha256} | ConvertTo-Json -Compress
     return
 }
 
+if($Action -ne 'Apply'){throw 'EXPERIMENT_ACTION_REVIEW'}
 $programMutex=[Threading.Mutex]::new($false,('Local\PoB-Lab-Managed-'+$sid+'-Program'))
 $lifecycleMutex=[Threading.Mutex]::new($false,('Local\PoB-Lab-Managed-'+$sid+'-Lifecycle'))
 $programHeld=$false;$lifecycleHeld=$false;$stopped=$false;$restore=$false;$bindingHash='ABSENT'
@@ -156,6 +157,12 @@ function AssertActivatedCatalog([bool]$WithExperiment){
         $reply=Invoke-RestMethod -Uri 'http://127.0.0.1:8765/mcp' -Method Post -ContentType 'application/json' -Headers @{Authorization=$token} -Body '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' -TimeoutSec 10 -MaximumRedirection 0
         . (Join-Path $source 'scripts/lib/tunnel-tool-catalog.ps1')
         $null=Assert-PobTunnelToolCatalog -Names @($reply.result.tools | ForEach-Object {$_.name}) -EnableExperiments -EnableImports -EnableLocalCi -EnablePoe2BuildLab -EnablePoe2Experiment:$WithExperiment
+        $import=@($reply.result.tools | Where-Object {$_.name -ceq 'pob_import_build'})
+        if($import.Count -ne 1 -or -not $import[0].inputSchema.properties.game -or
+            (@($import[0].inputSchema.properties.game.enum) -join ',') -cne 'poe1,poe2' -or
+            @($import[0].inputSchema.required) -ccontains 'game'){
+            throw 'EXPERIMENT_ARCHIVE_CATALOG_UNVERIFIED'
+        }
     }catch{throw 'EXPERIMENT_CATALOG_UNVERIFIED'}
 }
 function AssertProtected{
