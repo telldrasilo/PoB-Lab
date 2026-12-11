@@ -5,17 +5,20 @@
 import {relative,isAbsolute,sep,join} from 'node:path';
 import {realpath,open,lstat} from 'node:fs/promises';
 import {constants} from 'node:fs';
-import {createBuildLabSnapshotSupervisor,createExperimentSnapshotSupervisor,createReadonlySnapshotSupervisor} from './readonly-snapshot-supervisor.mjs';
+import {createBuildLabSnapshotSupervisor,createExperimentSnapshotSupervisor,createMigrationSnapshotSupervisor,createReadonlySnapshotSupervisor} from './readonly-snapshot-supervisor.mjs';
 import {createReadonlyCodeGuard} from './readonly-code-release.mjs';
-import {createLinuxBuildLabSandboxExecutor,createLinuxExperimentSandboxExecutor,createLinuxSandboxExecutor} from './linux-sandbox-executor.mjs';
+import {createLinuxBuildLabSandboxExecutor,createLinuxExperimentSandboxExecutor,createLinuxMigrationSandboxExecutor,createLinuxSandboxExecutor} from './linux-sandbox-executor.mjs';
 import {verifyLinuxSystemTool} from './linux-system-tools.mjs';
 import {decodeWorkerRequest} from './readonly-worker.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
+import {verifyMigrationSource} from './migration-1_0-evidence.mjs';
+import {MIGRATION_1_0_PROFILE} from './migration-1_0-profile.mjs';
 
 const inside=(root,p)=>{const r=relative(root,p);return !r||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));};
 export const createLinuxReadonlyRuntime=configuration=>composeLinuxRuntime(configuration,'readonly');
 export const createLinuxBuildLabRuntime=configuration=>composeLinuxRuntime(configuration,'build-lab');
 export const createLinuxExperimentRuntime=configuration=>composeLinuxRuntime(configuration,'experiment');
+export const createLinuxMigrationRuntime=configuration=>composeLinuxRuntime(configuration,'migration');
 
 async function composeLinuxRuntime({artifactRoot,scratchRoot,stateRoot,expectedDigest,
  codeRoot,expectedCodeDigest,stageSnapshot,outerUid}={},mode){
@@ -36,10 +39,12 @@ async function composeLinuxRuntime({artifactRoot,scratchRoot,stateRoot,expectedD
  try{await lstat('/usr/bin/unshare');hasUnshare=true;}catch(e){if(e.code!=='ENOENT')throw e;}
  if(hasUnshare)await verifyLinuxSystemTool('/usr/bin/unshare');
  const createExecutor={readonly:createLinuxSandboxExecutor,'build-lab':createLinuxBuildLabSandboxExecutor,
-  experiment:createLinuxExperimentSandboxExecutor}[mode];
+  experiment:createLinuxExperimentSandboxExecutor,migration:createLinuxMigrationSandboxExecutor}[mode];
  const guarded=await createReadonlyCodeGuard({codeRoot,expectedCodeDigest,execute:await createExecutor({codeRoot,outerUid})});
  if(mode!=='readonly'){
-  const supervisor=mode==='experiment'?createExperimentSnapshotSupervisor:createBuildLabSnapshotSupervisor;
+  if(mode==='migration')verifyMigrationSource(join(artifactRoot,'inspect'),MIGRATION_1_0_PROFILE.pins.pob);
+  const supervisor=mode==='migration'?createMigrationSnapshotSupervisor:
+   mode==='experiment'?createExperimentSnapshotSupervisor:createBuildLabSnapshotSupervisor;
   const run=await supervisor({artifactRoot,scratchRoot,stateRoot,expectedDigest,execute:guarded,stageSnapshot});
   return async bytes=>new TextDecoder('utf-8',{fatal:true}).decode(await run(bytes));
  }

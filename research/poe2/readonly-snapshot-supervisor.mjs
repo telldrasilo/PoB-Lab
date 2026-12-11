@@ -13,6 +13,7 @@ import {decodeWorkerRequest,MAX_WORKER_REPLY} from './readonly-worker.mjs';
 import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
 import {decodeExperimentTrial} from './build-experiment-contract.mjs';
 import {parseExperimentReply} from './build-experiment-result.mjs';
+import {decodeMigrationTrial,checkMigrationReply} from './migration-1_0-wire.mjs';
 const LIMIT=768*1024*1024, FILE_LIMIT=64*1024*1024, ENTRIES=8192;
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const fail=()=>{throw Error('POB2_SNAPSHOT_INVALID');};
@@ -154,9 +155,10 @@ const copySnapshot=async(artifact,work)=>{
 export const createReadonlySnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,'readonly');
 export const createBuildLabSnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,'build-lab');
 export const createExperimentSnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,'experiment');
+export const createMigrationSnapshotSupervisor=configuration=>createSnapshotSupervisor(configuration,'migration');
 
 async function createSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expectedDigest,execute,stageSnapshot=copySnapshot}={},mode){
- const decode={readonly:decodeWorkerRequest,'build-lab':decodeBuildLabTrial,experiment:decodeExperimentTrial}[mode];
+ const decode={readonly:decodeWorkerRequest,'build-lab':decodeBuildLabTrial,experiment:decodeExperimentTrial,migration:decodeMigrationTrial}[mode];
  if(typeof execute!=='function'||typeof stageSnapshot!=='function'||typeof expectedDigest!=='string'||!digestPattern.test(expectedDigest))fail();
  const artifact=await canonicalDir(artifactRoot),scratch=await canonicalDir(scratchRoot);
  if(isInside(artifact,scratch))fail();
@@ -189,7 +191,8 @@ async function createSnapshotSupervisor({artifactRoot,scratchRoot,stateRoot,expe
    if(mode!=='readonly'){
     try{
      const stdout=new TextDecoder('utf-8',{fatal:true}).decode(reply);
-     if(mode==='experiment')parseExperimentReply(stdout);
+     if(mode==='migration')checkMigrationReply(stdout,request);
+     else if(mode==='experiment')parseExperimentReply(stdout);
      else parseBuildLabWorkerReply(stdout,request.trial);
     }
     catch{throw uncertain();}

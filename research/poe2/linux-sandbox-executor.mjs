@@ -9,11 +9,13 @@ import {isAbsolute,join,relative,resolve,sep} from 'node:path';
 import {decodeWorkerRequest,MAX_WORKER_REQUEST,MAX_WORKER_REPLY} from './readonly-worker.mjs';
 import {decodeBuildLabTrial} from './build-lab-service.mjs';
 import {decodeExperimentTrial} from './build-experiment-contract.mjs';
+import {decodeMigrationTrial,MIGRATION_TRIAL_REQUEST_LIMIT} from './migration-1_0-wire.mjs';
 
 const tools={deadline:'/usr/bin/timeout',limit:'/usr/bin/prlimit',unshare:'/usr/bin/unshare',sandbox:'/usr/bin/bwrap'};
 const entry='research/poe2/linux-readonly-worker.mjs';
 const buildLabEntry='research/poe2/linux-build-lab-worker.mjs';
 const experimentEntry='research/poe2/linux-build-experiment-worker.mjs';
+const migrationEntry='research/poe2/linux-migration-worker.mjs';
 const CLOSE_MS=5000,STATUS_LIMIT=4096;
 const limits=['--as=4294967296','--cpu=120','--fsize=2097152','--nofile=256','--nproc=64','--core=0','--'];
 // This fixed probe runs before a project or request snapshot is mounted. It
@@ -37,11 +39,11 @@ const networkProbe=`
 const guardianSource=`
  import {spawn} from 'node:child_process';
  const [duration,mode,parentNet,outerUid,...extra]=process.argv.slice(1);
- const timeoutMs=Number(duration),max=${MAX_WORKER_REQUEST};
+ const timeoutMs=Number(duration),max=mode==='migration'?${MIGRATION_TRIAL_REQUEST_LIMIT}:${MAX_WORKER_REQUEST};
  const cancel=()=>process.exit(124);
  if(process.pid!==1||process.ppid!==0||extra.length||
   !Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>120000||
-  !['probe','worker','build-lab','experiment'].includes(mode)||!/^net:\\[\\d+\\]$/.test(parentNet??'')||
+  !['probe','worker','build-lab','experiment','migration'].includes(mode)||!/^net:\\[\\d+\\]$/.test(parentNet??'')||
   (mode!=='probe'&&!/^[1-9][0-9]{0,9}$/.test(outerUid??'')))process.exit(125);
  setTimeout(cancel,timeoutMs);
  const frame=Buffer.alloc(max+4);let used=0,length=null,started=false;
@@ -59,6 +61,8 @@ const guardianSource=`
   started=true;
   const args=mode==='probe'
    ?['--max-old-space-size=64','--input-type=module','-e',${JSON.stringify(networkProbe)},parentNet]
+   :mode==='migration'
+    ?['--max-old-space-size=256','/project/${migrationEntry}']
    :mode==='experiment'
     ?['--max-old-space-size=256','/project/${experimentEntry}']
    :mode==='build-lab'
@@ -271,10 +275,11 @@ async function selectNetworkBackend(environment){
 export const createLinuxSandboxExecutor=configuration=>buildExecutor(configuration,'worker');
 export const createLinuxBuildLabSandboxExecutor=configuration=>buildExecutor(configuration,'build-lab');
 export const createLinuxExperimentSandboxExecutor=configuration=>buildExecutor(configuration,'experiment');
+export const createLinuxMigrationSandboxExecutor=configuration=>buildExecutor(configuration,'migration');
 
 async function buildExecutor({codeRoot,nodeExecutable=process.execPath,timeoutMs=120000,outerUid}={},mode){
- const entrypoint={worker:entry,'build-lab':buildLabEntry,experiment:experimentEntry}[mode];
- const decode={worker:decodeWorkerRequest,'build-lab':decodeBuildLabTrial,experiment:decodeExperimentTrial}[mode];
+ const entrypoint={worker:entry,'build-lab':buildLabEntry,experiment:experimentEntry,migration:migrationEntry}[mode];
+ const decode={worker:decodeWorkerRequest,'build-lab':decodeBuildLabTrial,experiment:decodeExperimentTrial,migration:decodeMigrationTrial}[mode];
  if(process.platform!=='linux'||typeof process.getuid!=='function'||
     !Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>120000)invalid();
  outerUid=await verifiedOuterUid(outerUid);
