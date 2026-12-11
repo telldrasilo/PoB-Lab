@@ -632,10 +632,22 @@ mechanics, direct and full operations passed in 10, 14,623 and
 the original Gemling day-1 digest and its three jewels on both runs,
 completed in 6,869 and 6,533 ms.
 
-The conversation's tool registry still exposed its
-previous eight-tool schema after the owner refreshed the connection
-and mentioned the plugin again during the active conversation.
-Installed gateway acceptance is `PASS` for both scopes. Live calls
-to the new operations from a fresh ChatGPT conversation remain a
-separate pending gate. Use the existing PoB-Lab connection after
-[tool metadata refresh](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata).
+**ChatGPT plugin LIVE.** On 11 December 2026 the installed host was
+`8345a0b10c18eb57e0c59ce191e235c09ae23473`, with plugin status
+`gateway_ready`. The actual plugin accepted two calls to
+`pob_import_build` with explicit `game=poe2` and the same original
+Gemling day-1 code from corpus revision
+`457b2320a7602de1f64fcc63c67c0bb930e542bd`. Both replies matched
+each other in full, retained all three tree jewels and returned XML
+SHA-256 `19ba67bbe8457e9593e0c594fc926899095f46acbb39d293794c815e3da0b69b`.
+G2 is `GO` for this historical import scope through the plugin.
+
+G1 remains `NO-GO` for ChatGPT plugin LIVE. The live tool registry
+still omitted `pob_find_mechanics` and `pob_design_poe2_build`
+after the owner refreshed the plugin and a subsequent request
+reached the same installed host. A fresh read of the installed
+tunnel stdio catalog still returned ten tools, including both.
+The G1 lookup, direct-only and full calls through ChatGPT are
+`NOT_RUN`. G1 installed gateway and stdio acceptance above stays
+within its recorded scope. Compare the existing plugin's approved
+tool list to the installed catalog. [Tool metadata refresh](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata)

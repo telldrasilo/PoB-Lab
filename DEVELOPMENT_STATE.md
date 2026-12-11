@@ -13,8 +13,8 @@
 
 ## Next actions
 
-1. G1 and G2 guest profiles and Windows bindings are installed. Complete the full and direct-only G1 cases from a fresh ChatGPT conversation with the refreshed plugin. [Build Lab acceptance](docs/POE2_BUILD_LAB_P0.md#acceptance-by-exact-revision)
-2. Complete G2 through the same ChatGPT plugin with the explicit PoE 2 selector and a cold repeat of an original historical snapshot. The installed gateway qualified the complete encyclopedia corpus. [Encyclopedia coverage](docs/POE2_BUILD_LAB_P0.md#encyclopedia-snapshot-coverage)
+1. Make the two installed Build Lab operations available in ChatGPT's plugin tool catalog, then complete G1 lookup, direct-only and full cases through the plugin. G2 passed plugin LIVE for the original Gemling day-1 snapshot and an independent repeat. [Build Lab acceptance](docs/POE2_BUILD_LAB_P0.md#acceptance-by-exact-revision)
+2. The installed archive gateway qualified all originals in the encyclopedia corpus. [Encyclopedia coverage](docs/POE2_BUILD_LAB_P0.md#encyclopedia-snapshot-coverage)
 3. Use the installed fixed Ubuntu diagnostic route for bounded CI observations. LF-Performance-Lab remains the standing fixed Windows CI executor. [Diagnostics contract](docs/CI_DIAGNOSTICS.md)
 4. After LIVE acceptance, use the separate [merge assessment and character sync research](https://github.com/telldrasilo/PoB-Lab/blob/ba9ebf4b99e552d6f4dec1549c53349bc34e49a7/docs/POE2_CHARACTER_SYNC_RESEARCH.md).
 
