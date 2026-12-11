@@ -6,7 +6,7 @@ umask 077
 [[ $(id -u) != 0 ]] || { echo 'R1 requires an isolated non-root user' >&2; exit 1; }
 case $# in
   0) ;;
-  1) [[ $1 == --build-lab-only ]] || exit 64 ;;
+  1) [[ $1 == --build-lab-only || $1 == --migration-only ]] || exit 64 ;;
   *) exit 64 ;;
 esac
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
@@ -64,6 +64,14 @@ offline timeout --kill-after=5 60 cc -O2 -shared -fPIC -I"$work/jit/src" "$work/
 cli="$work/jit/src/luajit"
 offline /usr/bin/env "LUA_PATH=$work/pob/runtime/lua/?.lua;$work/pob/runtime/lua/?/init.lua" "LUA_CPATH=$work/modules/?.so" "$cli" -e 'local u=require("lua-utf8");assert(u.len("\195\169x")==2)'
 profile_end runtime-build "$phase_start"
+# Run the existing 1.0 qualification alone on an isolated hosted CI runner.
+# Default R1 and the existing build-lab-only invocation retain their checks.
+if [[ ${1:-} == --migration-only ]]; then
+  source "$root/research/poe2/migration-1_0-qualification.sh"
+  qualify_migration_1_0
+  printf 'POB2_CI_MIGRATION_ONLY_PASS %s\n' "$revision"
+  exit 0
+fi
 qualify_archive() {
   local corpus=457b2320a7602de1f64fcc63c67c0bb930e542bd
   local archive="$work/build-archive"
