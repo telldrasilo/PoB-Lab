@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Isolated source candidate, not an operational profile or native admission.
-import {decodePob2ImportForIdentity} from './import-build.mjs';
+import {decodePob2ImportForIdentity,validateDecodedPob2XmlForIdentity} from './import-build.mjs';
 
 export const MIGRATION_1_0_PROFILE=Object.freeze({
  id:'poe2-pob2-0250-tree-10',game:'poe2',requestedPatch:'1.0',
@@ -65,6 +65,13 @@ function nodeIds(value){
 // effective skill selection, unlock proof, build legality, or calculation.
 // Legacy/mixed formats and removed groups are deliberately outside this subset.
 export function decodeMigrationDeclarations(input,format){
+ return projectMigrationDeclarations(visit=>decodePob2ImportForIdentity(input,format,MIGRATION_1_0_PROFILE,visit));
+}
+// Already decoded XML only, under the separately bounded internal trial wire.
+export function decodeMigrationXmlDeclarations(xml){
+ return projectMigrationDeclarations(visit=>validateDecodedPob2XmlForIdentity(xml,MIGRATION_1_0_PROFILE,visit));
+}
+function projectMigrationDeclarations(decode){
  let mainGroup=null,activeItemSet=null,activeSkillSet=null,selectedWeaponSet=null;
  let spec=null,itemSet=null,skillSet=null,totalNodes=0,totalGroups=0,totalSlots=0;
  const specs=[],items=new Map(),skills=new Map(),inventory=new Set();
@@ -120,7 +127,7 @@ export function decodeMigrationDeclarations(input,format){
     sourceProvided:a.source!==undefined});
   }
  }
- const decoded=decodePob2ImportForIdentity(input,format,MIGRATION_1_0_PROFILE,visit);
+ const decoded=decode(visit);
  insist(items.has(activeItemSet)&&items.get(activeItemSet).weaponSet===selectedWeaponSet);
  insist(skills.has(activeSkillSet)&&skills.get(activeSkillSet).groups[mainGroup-1]);
  for(const s of items.values())for(const n of s.slots.values())insist(n===0||inventory.has(n));
