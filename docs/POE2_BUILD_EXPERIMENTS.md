@@ -278,9 +278,24 @@ matched the reviewed host revision and the protected outcome was
   direct Arc (`8198b1ef2369a4bb6502be2f7c457f2b11bcacbfe8ab2d9413a300a89fe77378`)
   after reimport and named the missing Orb of Storms / Lightning Conduit.
   The existing Shock lookup returned seven mechanics.
-- **Package 1 connector LIVE pending.** The chat still advertised its old
-  search schema and omitted `pob_experiment_poe2_build`. The owner was asked
-  to refresh the existing app catalog. The authenticated gateway result
-  covers the installed Windows and guest calculation path.
+- **Technique search connector LIVE PASS.** After the catalog refresh,
+  `Blood Magic Atalui` returned `PARTIAL_TECHNIQUE_CATALOG` and the leading
+  `techniques/local-and-global-costs.md` entry through the connected app.
+- **Package 1 connector LIVE GO, 11 December 2026.** The connected app
+  called `pob_experiment_poe2_build` directly with the public Oracle25
+  fixture and PoB 2 v0.24.0, tree `0_5` (Bonestorm, source group 2,
+  weapon set 1, scenario 1). Raising the Boots lightning roll from 11% to
+  12% moved LightningResist from -49% to -48% and LightningMaximumHitTaken
+  from 420 to 423. TotalDPS stayed 284.89726637757.
+- **Fresh-process reimport PASS on PoB 2 v0.24.0.** The experiment returned
+  `REIMPORT_VERIFIED_EXPERIMENT_SCOPE` for XML SHA-256
+  `ec217b75ab0ba159d2b13861c77db279345098b5767a5edc7e5452ca8a850138`.
+- **Separate connector reimport PASS on PoB 2 v0.23.1.** The connected
+  `pob_import_build` returned the identical SHA-256 for the exported code.
+  All 15 compared context fields, the selected Bonestorm gem group and
+  all 36 shared observed numeric metrics matched (maximum absolute
+  difference 4.27e-12). The read-only importer reports
+  `VERIFIED_NATIVE_ACTIVE_SUBSET` with partial structural coverage.
+  Matching GUI and PoE 2 1.0 qualification remain unverified.
 
 The pinned PoB profile's game-patch compatibility remains unverified.

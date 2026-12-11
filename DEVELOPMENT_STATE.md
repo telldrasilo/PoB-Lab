@@ -17,7 +17,15 @@
 Package 1 passed release qualification and the exact paired Windows and
 Ubuntu revisions are installed. The [canonical record](docs/POE2_BUILD_EXPERIMENTS.md#package-1-release-qualification)
 contains GitHub and VM CI receipts, independent review, activation and MCP
-checks. The new tool catalog's connector LIVE check awaits its refresh.
+checks. **Package 1 connector LIVE GO on 11 December 2026** for the
+Oracle25 acceptance case. `pob_experiment_poe2_build` on PoB 2 v0.24.0
+raised LightningResist from -49% to -48% and returned
+`REIMPORT_VERIFIED_EXPERIMENT_SCOPE` after a fresh-process reimport.
+A separate `pob_import_build` on PoB 2 v0.23.1 returned the same artifact
+SHA-256 `ec217b75ab0ba159d2b13861c77db279345098b5767a5edc7e5452ca8a850138`.
+All 15 compared context fields, the Bonestorm gem group and all 36 shared
+observed numeric metrics matched within rounding. Game 1.0 and GUI parity
+remain unverified. Continue this workstream with Package 2.
 
 The follow-up implementation briefs are now in the repository:
 [Package 2 — action sequences](docs/POE2_BUILD_PACKAGE_2.md) and
