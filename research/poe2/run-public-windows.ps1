@@ -112,13 +112,16 @@ New-Item -ItemType Directory -Path $build,$template,$native | Out-Null
 # Archive from the verified Git object, not a modified working tree.
 function Expand-Pinned([hashtable]$Pin,[string]$Destination){
     $archive=Join-Path $build ($Pin.Name+'.tar')
-    Invoke-Checked $git @('-C',(Join-Path $sources $Pin.Name),'archive','--format=tar',('--output='+$archive),$Pin.Sha)
+    # git archive applies checkout EOL conversion for text=auto; retain exact blobs.
+    Invoke-Checked $git @('-C',(Join-Path $sources $Pin.Name),'-c','core.autocrlf=false','-c','core.eol=lf','archive','--format=tar',('--output='+$archive),$Pin.Sha)
     Invoke-Checked $tar @('-xf',$archive,'-C',$Destination)
 }
 $jitBuild=Join-Path $build 'jit'
 $utfBuild=Join-Path $build 'utf'
 New-Item -ItemType Directory -Path $jitBuild,$utfBuild | Out-Null
 Expand-Pinned $pins[0] $template
+# Fail before compiling if the fixed migration source bytes differ.
+if($Migration10){Invoke-Checked $node @((Join-Path $PSScriptRoot 'migration-1_0-evidence.mjs'),'source',$template,$pins[0].Sha)}
 Expand-Pinned $pins[1] $jitBuild
 Expand-Pinned $pins[2] $utfBuild
 $jitSrc=Join-Path $jitBuild 'src'
