@@ -19,14 +19,16 @@ const entity=/&(?:amp|lt|gt|apos|quot);/y;
 const tagName=/[A-Za-z][A-Za-z0-9]*/y;
 const spaces=/[\t\r\n ]+/y;
 const attribute=/([A-Za-z][A-Za-z0-9]*)=(["'])/y;
-const classes=new Set(['Ranger','Huntress','Warrior','Mercenary','Druid','Witch','Sorceress','Monk']);
-const classIds={Ranger:2,Huntress:8,Warrior:6,Mercenary:9,Druid:11,Witch:1,Sorceress:7,Monk:10};
+const legacyIdentity=Object.freeze({
+ targetVersion:POE2_PROFILE.targetVersion,treeVersions:POE2_PROFILE.treeVersions,
+ classIds:Object.freeze({Ranger:2,Huntress:8,Warrior:6,Mercenary:9,Druid:11,Witch:1,Sorceress:7,Monk:10})
+});
 function checkText(value){
  for(let i=value.indexOf('&');i!==-1;i=value.indexOf('&',entity.lastIndex)){
   entity.lastIndex=i;if(!entity.test(value))fail();
  }
 }
-function identity(xml,visit){
+function identity(xml,visit,{targetVersion,treeVersions,classIds}){
  const stack=[];let pos=0,root=false,build=null,tree=false,skills=false,declared=false,activeSpec=0;
  const specs=[];
  while(pos<xml.length){
@@ -84,15 +86,15 @@ function identity(xml,visit){
   if(!stack.length){if(root||name!=='PathOfBuilding2')fail();root=true;}
   if(stack.length===1){
    if(name==='Build'){
-    if(build||!/^(?:[1-9]|[1-9][0-9]|100)$/.test(attrs.level??'')||!classes.has(attrs.className))fail();
-    if(attrs.targetVersion!==POE2_PROFILE.targetVersion||!['true','false'].includes(attrs.characterLevelAutoMode))fail();
+    if(build||!/^(?:[1-9]|[1-9][0-9]|100)$/.test(attrs.level??'')||!Object.hasOwn(classIds,attrs.className))fail();
+    if(attrs.targetVersion!==targetVersion||!['true','false'].includes(attrs.characterLevelAutoMode))fail();
     build={game:'poe2',level:Number(attrs.level),className:attrs.className,targetVersion:attrs.targetVersion,autoLevel:attrs.characterLevelAutoMode==='true'};
    }
    if(name==='Tree'){if(tree||!/^(?:[1-9]|[12][0-9]|30)$/.test(attrs.activeSpec??''))fail();tree=true;activeSpec=Number(attrs.activeSpec);}
    if(name==='Skills'){if(skills)fail();skills=true;}
   }
   if(stack.length===2&&stack[1]==='Tree'&&name==='Spec'){
-   if(specs.length>=30||!POE2_PROFILE.treeVersions.includes(attrs.treeVersion)||!/^[1-9][0-9]?$/.test(attrs.classInternalId??''))fail();
+   if(specs.length>=30||!treeVersions.includes(attrs.treeVersion)||!/^[1-9][0-9]?$/.test(attrs.classInternalId??''))fail();
    const classId=Number(attrs.classInternalId);
    if(!Object.values(classIds).includes(classId))fail();
    specs.push({treeVersion:attrs.treeVersion,classId});
@@ -105,7 +107,8 @@ function identity(xml,visit){
  if(selected.classId!==classIds[build.className])fail();
  return {...build,activeSpec,treeVersion:selected.treeVersion};
 }
-export function decodePob2Import(input,format,visit){
+// Internal research helper: trusted modules select the policy, not MCP callers.
+export function decodePob2ImportForIdentity(input,format,policy,visit){
  if(typeof input!=='string'||Buffer.byteLength(input,'utf8')>MAX_IMPORT_INPUT_BYTES||!input.length)fail();
  let xml;
  if(format==='xml'){
@@ -132,7 +135,10 @@ export function decodePob2Import(input,format,visit){
     /<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)||
     /http:\/\/www\.w3\.org\/2001\/XInclude/i.test(xml))fail();
  assertXmlBudget(xml,'INVALID_POB2_IMPORT');
- return {xml,expected:identity(xml,visit)};
+ return {xml,expected:identity(xml,visit,policy)};
+}
+export function decodePob2Import(input,format,visit){
+ return decodePob2ImportForIdentity(input,format,legacyIdentity,visit);
 }
 export function assertPob2Identity(expected,info){
  const keys=['game','level','className','targetVersion','autoLevel','activeSpec','treeVersion'];
