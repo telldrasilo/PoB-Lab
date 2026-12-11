@@ -1,0 +1,317 @@
+{
+  "date": "2026-12-11",
+  "sourceRevision": "bc41b402e73e96628c1d13c7618cb6733fe16f0e",
+  "evidence": "COMPACT_TRANSCRIPTION_OF_SUCCESSFUL_CONNECTED_MCP_RESULTS",
+  "profile": {
+    "id": "poe2-pob2-0240-tree-05",
+    "engineVersion": "0.24.0",
+    "engineSha": "473b801a0c64ab8d735f92077334e49134c4c8c5",
+    "treeVersion": "0_5",
+    "patchCompatibility": "UNVERIFIED"
+  },
+  "commonRequest": {
+    "version": 1,
+    "game": "poe2",
+    "format": "code",
+    "weaponSet": 1,
+    "profileId": "poe2-pob2-0240-tree-05"
+  },
+  "notes": "Projections transcribed from observed replies in chat; not full raw replies. Input is exact trimmed code at path relative to encyclopedia root. Full repeat matrix and independent review not completed; no export or CI. Missing fields not imputed.",
+  "records": [
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/07-hcssf-chronomancer-piio/hour-3.pob.txt",
+      "sourceSha256": "89f81ae15be950da766afa0263bbc536cf4efe59a811aa5e622296f2cf5b8f0a",
+      "group": 6,
+      "skillId": "SparkPlayer",
+      "operations": [],
+      "scenario": {},
+      "baseline": {
+        "TotalDPS": 715.03714285714,
+        "ManaCost": 21,
+        "ManaPerSecondCost": 41.4,
+        "ManaRegen": 11.2,
+        "Life": 546,
+        "EnergyShield": 281,
+        "Mana": 281,
+        "Spirit": 30,
+        "SpiritUnreserved": 0,
+        "FireResist": 36,
+        "FireMaximumHitTaken": 1763,
+        "LightningMaximumHitTaken": 1094,
+        "TotalEHP": 1060.4815182759
+      }
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/07-hcssf-chronomancer-piio/hour-3.pob.txt",
+      "sourceSha256": "89f81ae15be950da766afa0263bbc536cf4efe59a811aa5e622296f2cf5b8f0a",
+      "group": 9,
+      "skillId": "ArcPlayer",
+      "operations": [],
+      "scenario": {},
+      "baseline": {
+        "TotalDPS": 637.46985272727,
+        "ManaCost": 48,
+        "ManaPerSecondCost": 45.818181818182,
+        "ManaRegen": 11.2,
+        "TotalEHP": 1060.4815182759
+      }
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/07-hcssf-chronomancer-piio/hour-6.pob.txt",
+      "sourceSha256": "168cd9834916bb5900f1843e3226bdb99f05c65e43dbe1b3455101417edc6787",
+      "group": 8,
+      "skillId": "SparkPlayer",
+      "operations": [],
+      "scenario": {},
+      "baseline": {
+        "TotalDPS": 1294.9585714286,
+        "ManaCost": 30,
+        "ManaPerSecondCost": 73.285714285714,
+        "ManaRegen": 18,
+        "ManaLeechRate": 0,
+        "Mana": 360,
+        "Life": 788,
+        "EnergyShield": 341,
+        "Spirit": 60,
+        "SpiritUnreserved": 0,
+        "FireResist": 13,
+        "FireMaximumHitTaken": 1792,
+        "LightningMaximumHitTaken": 1613,
+        "TotalEHP": 1473.3817758895
+      },
+      "relatedCosts": {
+        "OrbOfStormsPlayer": 93,
+        "FrostBombPlayer": 48,
+        "ElementalWeaknessPlayer": 198,
+        "FreezingMarkPlayer": 39,
+        "SigilOfPowerPlayer": 0,
+        "ManaTempestPlayer": 0,
+        "ConvalescenceActivePlayer": null
+      },
+      "sigilCostWeaponSet": 2
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/07-hcssf-chronomancer-piio/hour-6.pob.txt",
+      "sourceSha256": "168cd9834916bb5900f1843e3226bdb99f05c65e43dbe1b3455101417edc6787",
+      "group": 12,
+      "skillId": "ArcPlayer",
+      "operations": [
+        {
+          "type": "toggleSupport",
+          "group": 12,
+          "skillId": "SupportUnleashPlayer",
+          "enabled": false
+        }
+      ],
+      "scenario": {},
+      "baseline": {
+        "TotalDPS": 1655.6904,
+        "AverageHit": 1170.4,
+        "Speed": 1.2090909090909,
+        "ManaCost": 75,
+        "ManaPerSecondCost": 90.681818181818,
+        "ManaRegen": 18
+      },
+      "candidate": {
+        "TotalDPS": 1415.12,
+        "AverageHit": 1170.4,
+        "Speed": 1.2090909090909,
+        "ManaCost": 50,
+        "ManaPerSecondCost": 60.454545454545,
+        "ManaRegen": 18
+      },
+      "supportReadback": [
+        "APPLIED",
+        "DISABLED"
+      ]
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/11-runes-hcssf-witchhunter-gssv/week-4.pob.txt",
+      "sourceSha256": "9c2b1ad0e0dd77fe9bb7e9d09b79a0650972be46d8833b10d48afe643349fc62",
+      "group": 3,
+      "skillId": "ShieldWallPlayer",
+      "operations": [],
+      "scenario": {},
+      "baseline": {
+        "TotalDPS": 29217.992616606,
+        "Life": 2208,
+        "EnergyShield": 109,
+        "Armour": 18430,
+        "Evasion": 13104,
+        "PhysicalMaximumHitTaken": 13432,
+        "FireMaximumHitTaken": 44425,
+        "ColdMaximumHitTaken": 44425,
+        "LightningMaximumHitTaken": 44425,
+        "ChaosMaximumHitTaken": 47395,
+        "TotalEHP": 314377.1974263,
+        "ManaCost": 185,
+        "ManaPerSecondCost": 162.8,
+        "Spirit": 100,
+        "SpiritReserved": 100,
+        "SpiritUnreserved": -50,
+        "Int": 62,
+        "ReqInt": 70
+      }
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/11-runes-hcssf-witchhunter-gssv/latest.pob.txt",
+      "sourceSha256": "4abfe8c90654b177a77657f18439b45d3f27544e622f0fc61c327ec115d7e0e6",
+      "group": 4,
+      "skillId": "ShieldWallPlayer",
+      "operations": [
+        {
+          "type": "toggleSupport",
+          "group": 4,
+          "skillId": "SupportRakiatasFlowPlayer",
+          "enabled": false
+        }
+      ],
+      "scenario": {},
+      "baseline": {
+        "TotalDPS": 41310.936214453,
+        "AverageDamage": 49179.685969587,
+        "Life": 2185,
+        "EnergyShield": 109,
+        "Armour": 21387,
+        "Evasion": 16136,
+        "PhysicalMaximumHitTaken": 15463,
+        "FireMaximumHitTaken": 51154,
+        "ColdMaximumHitTaken": 51154,
+        "LightningMaximumHitTaken": 51154,
+        "ChaosMaximumHitTaken": 54546,
+        "TotalEHP": 456230.0724808,
+        "ManaCost": 222,
+        "ManaPerSecondCost": 186.48,
+        "LifeCost": 7,
+        "Speed": 0.84,
+        "Spirit": 100,
+        "SpiritUnreserved": 10,
+        "Int": 63,
+        "ReqInt": 70,
+        "Mana": 567,
+        "ManaRegen": 22.7,
+        "ManaLeechRate": 47.628,
+        "ManaOnKill": 30,
+        "FireResistTotal": 84,
+        "ColdResistTotal": 102,
+        "LightningResistTotal": 156,
+        "ChaosResistTotal": 77
+      },
+      "candidate": {
+        "TotalDPS": 31941.891214453,
+        "AverageDamage": 38026.060969587,
+        "ManaCost": 185,
+        "ManaPerSecondCost": 155.4,
+        "LifeCost": 6,
+        "Speed": 0.84,
+        "PhysicalMaximumHitTaken": 15463,
+        "FireMaximumHitTaken": 51154,
+        "ColdMaximumHitTaken": 51154,
+        "LightningMaximumHitTaken": 51154,
+        "ChaosMaximumHitTaken": 54546,
+        "TotalEHP": 456230.0724808
+      },
+      "supportReadback": [
+        "APPLIED",
+        "DISABLED"
+      ],
+      "computedLeeching": false,
+      "relatedCosts": {
+        "FortifyingCryPlayer": 61,
+        "WolfPouncePlayer": 71,
+        "FerociousRoarMetaPlayer": 54,
+        "InfernalCryPlayer": 109,
+        "WolfCrossSlashPlayer": 72
+      },
+      "relatedCostWeaponSets": {
+        "FortifyingCryPlayer": 1,
+        "WolfPouncePlayer": 2,
+        "FerociousRoarMetaPlayer": 2,
+        "InfernalCryPlayer": 2,
+        "WolfCrossSlashPlayer": 2
+      }
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/11-runes-hcssf-witchhunter-gssv/latest.pob.txt",
+      "sourceSha256": "4abfe8c90654b177a77657f18439b45d3f27544e622f0fc61c327ec115d7e0e6",
+      "group": 4,
+      "skillId": "ShieldWallPlayer",
+      "operations": [],
+      "scenario": {
+        "resistancePenalty": {
+          "element": "chaos",
+          "value": 20
+        }
+      },
+      "baseline": {
+        "ChaosResist": 57,
+        "LightningResist": 75,
+        "ChaosMaximumHitTaken": 31888,
+        "LightningMaximumHitTaken": 51154,
+        "TotalEHP": 430888.94968395,
+        "TotalDPS": 41310.936214453
+      },
+      "modifierReadback": {
+        "ChaosResist": -20
+      }
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/11-runes-hcssf-witchhunter-gssv/latest.pob.txt",
+      "sourceSha256": "4abfe8c90654b177a77657f18439b45d3f27544e622f0fc61c327ec115d7e0e6",
+      "group": 4,
+      "skillId": "ShieldWallPlayer",
+      "operations": [],
+      "scenario": {
+        "resistancePenalty": {
+          "element": "lightning",
+          "value": 20
+        }
+      },
+      "baseline": {
+        "ChaosResist": 75,
+        "LightningResist": 75,
+        "LightningResistTotal": 136,
+        "ChaosMaximumHitTaken": 54546,
+        "LightningMaximumHitTaken": 51154,
+        "TotalEHP": 456230.0724808,
+        "TotalDPS": 41310.936214453
+      },
+      "modifierReadback": {
+        "LightningResist": -20
+      }
+    }
+  ],
+  "errors": [
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/10-runes-hcssf-martialartist-tontoroi/latest.pob.txt",
+      "sourceXmlSha256": "ce6729ad4704d6dac83db83fd82bf198ae94bf91f858214a2e11f1105d59ee59",
+      "tool": "pob_import_build",
+      "error": "POB2_NATIVE_STRUCTURE_UNSUPPORTED"
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/10-runes-hcssf-martialartist-tontoroi/latest.pob.txt",
+      "tool": "pob_experiment_poe2_build",
+      "group": 10,
+      "skillId": "WyvernDevourPlayer",
+      "operations": [],
+      "scenario": {},
+      "error": "POE2_EXPERIMENT_TREE_READBACK"
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/11-runes-hcssf-witchhunter-gssv/week-4.pob.txt",
+      "tool": "pob_import_build",
+      "error": "POB2_NATIVE_STRUCTURE_UNSUPPORTED"
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/11-runes-hcssf-witchhunter-gssv/latest.pob.txt",
+      "tool": "pob_import_build",
+      "error": "POB2_NATIVE_STRUCTURE_UNSUPPORTED"
+    },
+    {
+      "path": "collections/2026-12-11-league-closeout/captures/defence/11-runes-hcssf-witchhunter-gssv/latest.pob.txt",
+      "tool": "pob_experiment_poe2_build",
+      "error": "Local MCP response too large",
+      "note": "4 scenarios, separated requests used; penetration not measured"
+    }
+  ]
+}
