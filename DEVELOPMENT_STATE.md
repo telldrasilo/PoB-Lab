@@ -18,7 +18,15 @@ Package 1 passed release qualification and the exact paired Windows and
 Ubuntu revisions are installed. The [canonical record](docs/POE2_BUILD_EXPERIMENTS.md#package-1-release-qualification)
 contains GitHub and VM CI receipts, independent review, activation and MCP
 checks. The new tool catalog's connector LIVE check awaits its refresh.
-Packages 2 and 3 are separate follow-ups.
+
+The follow-up implementation briefs are now in the repository:
+[Package 2 — action sequences](docs/POE2_BUILD_PACKAGE_2.md) and
+[Package 3 — combinations and progression](docs/POE2_BUILD_PACKAGE_3.md).
+They are prepared tasks, not implemented capabilities. For continuation in
+this workstream, Codex should read the applicable brief and its prerequisites
+directly; no additional handoff file from chat is required. The
+[package map](docs/POE2_BUILD_EXPERIMENTS.md#follow-up-development-packages)
+keeps their order and dependencies beside Package 1.
 
 ## Next actions
 

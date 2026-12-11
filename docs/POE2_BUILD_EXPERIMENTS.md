@@ -7,6 +7,24 @@ experiment profile is poe2-pob2-0240-tree-05, PoB 2 v0.24.0
 The game patch is unverified. The existing read-only v0.23.1 profile and
 fixed Build Lab design retain their own contracts and evidence.
 
+## Follow-up development packages
+
+The next two implementation briefs are stored beside this Package 1 record.
+They are prepared tasks, not implemented or accepted capabilities. Start from
+the current [development state](../DEVELOPMENT_STATE.md) and resolve live refs;
+the repository copies are sufficient without a separate chat attachment.
+
+| Package | Task and acceptance |
+|---|---|
+| 1 — static experiments | This document: controlled edits, comparable scenarios, technique lookup and verified candidate export |
+| [2 — action sequences](POE2_BUILD_PACKAGE_2.md) | Check a bounded sequence over time: conditions, costs, recovery, external events and the first blocked or unknown step |
+| [3 — combinations and progression](POE2_BUILD_PACKAGE_3.md) | Build supported alternatives and checkpoints, determine transition prerequisites and costs, and retain a working fallback |
+
+Package 2 consumes Package 1 observations. Package 3 can prepare static
+checkpoints after Package 1; only its dynamic prerequisites depend on the
+corresponding verified part of Package 2. Current product priorities and
+release/activation requirements remain in the existing project documents.
+
 ## Candidate MCP contract
 
 The authenticated gateway can receive a trusted experiment binding in tests
