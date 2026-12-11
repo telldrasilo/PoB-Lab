@@ -12,6 +12,16 @@
 - Exact source `72204211d6ec95841ae0fd092f2922a908bb886e` passed native campaign, endgame and full revised R1 on the owner VM. The public results matched their complete fixed baselines. The [two-tree schedule](docs/POE2_IMPORT_INTEGRATION.md#public-native-qualification-preparation) is qualified for these runs; Git objects, toolchains, logs and pre-existing directories are outside that bound. Peak storage, remaining quota and old-directory inventory were not measured. Detailed job IDs, durations, source validation and the earlier `6e59cc4` Windows Check are recorded once in [#44](https://github.com/telldrasilo/PoB-Lab/issues/44).
 - Fresh pre-change CI readback for `19669ca0d3c6ed1f17c162f0f4e48934e96c51ae` showed all four enrolled tasks PASS / VERIFIED_STAGES in attempt `7edc298e-0a57-407f-a003-efe4037010ef`; queue idle, no recovery. The full compact attempt is retained with the [connected-import evidence](research/poe2/evidence/connected-import-2026-12-11.json). It qualifies that source, not the unknown installed runtime revision. Earlier UNVERIFIED attempts retain their history.
 
+## Imported-build experiments
+
+Package 1 is an independently reviewed internal candidate on product revision
+`83d027017e8df59f4c992f0adcd1f2e7a754ff45`. The frozen research ref passed
+all four VM CI jobs. The Windows qualification replayed 30 public records
+and refused seven perturbed exports. See the [canonical record](docs/POE2_BUILD_EXPERIMENTS.md#evidence-on-2026-12-11)
+for the exact receipts, hosted failures and release boundary. Activation,
+GUI and LIVE of the new tools remain outstanding. Packages 2 and 3 are
+separate follow-ups.
+
 ## Next actions
 
 1. Prepare matching 1.0 qualification using the [source audit and format boundary](docs/POE2_BUILD_LAB_P0.md#11-december--connected-import-and-update-readiness). Stable PoB2 remains v0.24.0 at the recorded check. The audited dev revision has tree `1_0` and a new weapon-set format, but exact Charged Slash / Ready Stance entries are absent from its gem registry. Static source presence does not admit an engine or change existing pins. Personal website export waits for the owner-reported maintenance to finish; public fixtures support ongoing work.

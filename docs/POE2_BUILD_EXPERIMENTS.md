@@ -75,3 +75,105 @@ configuration values in that representation. The independent control
 replays the historical serialization and preserves literal attribute
 whitespace for a second trial. Keep the original reference numbers and
 report differences when the preserved source produces a different result.
+
+## Evidence on 2026-12-11
+
+Product candidate [83d027017e8df59f4c992f0adcd1f2e7a754ff45](https://github.com/telldrasilo/PoB-Lab/commit/83d027017e8df59f4c992f0adcd1f2e7a754ff45),
+tree 63664d63340c7606793097e7998011ce7f4a322c. Windows qualification used [3e212917b183701929a9d4796cf6e848261cde14](https://github.com/telldrasilo/PoB-Lab/commit/3e212917b183701929a9d4796cf6e848261cde14),
+which changes only two qualification files. The VM CI research ref remained
+frozen on 83d027017e8df59f4c992f0adcd1f2e7a754ff45.
+
+### Windows native and independent reimport
+
+The public qualifier ran with Node 24.19.0, exact PoB engine tree
+3e901c580c218554a0db711c33641bf0b2551610, and the Windows LuaJIT/UTF8 binaries checked by SHA-256.
+It finished with `POE2_PUBLIC_EXPERIMENT_WINDOWS_HEADLESS_PASS`.
+
+- **Angormus** — 10 records, 8 unique. Preserved weapon allocations and
+  the intended terminal ascendancy swap. The historical and corrected
+  controls were independently rerun for all 10 records. For original
+  Kitavan, ColdMaximumHitTaken is 6510 with the original
+  multiline configuration and 6483 after historical
+  normalization. The old values were reproduced and retained. Penetration
+  at 20 and resistance loss at 20 treated as different axes.
+- **Sheriff** — 6 records, 4 unique. The four Life/Mana costs are 30/477,
+  508/0, 508/0 and 508/0 in the documented order. Mana is 741 without
+  Blood Magic and 0 with it. Atalui gives 40% extra Physical from its
+  support, and Blood Rush remains allocated. The source has 25 points
+  in each weapon set against PoB's reported 24-point limit. The edit
+  does not increase the deficit. The raw group 12 corresponds to native
+  group 11 and the selected gem retains 20/20/+1, effective level 31.
+- **Atlas** — 4 Rend and 4 Oil records, 2 unique each. Rend leech reaches
+  157.96567066475/s for 2.4138596403775s. Oil speed changes from 10.1352
+  to 11.1684 with explicit Leeching, and its mana cost remains 45.
+  Group mappings 3→2 and 7→6, weapon set 2 and the 22 Dexterity deficit
+  were verified.
+- **Benk** — 6 records, 4 unique. AverageHit and AverageDamage were
+  checked separately. Pact with Presence assumed at one raises each
+  from 91075.23125 to 118397.800625 in this example. Wolf Life 1759 and
+  WolfLimit 0 were observed, with the source's automatic Presence at 0.
+- The 30 matrix records include 10 repeated requests with equal
+  complete replies. Each candidate was reimported in a fresh process.
+  Separate Oracle25 item/gem qualification used three scenarios and an
+  independently verified artifact `53ca6220228128d92101d66897c0683131f26c80dca3495a871eebb0457f1840`.
+- Wrong weapon set, stat set, allocation mode, corruption, configuration,
+  rune slot and modifier range were all refused. In the four latter
+  cases the numerical fields were identical and fidelity still rejected
+  the artifact. An invalid ascendancy substitution and invalid item and
+  passive requests were also refused.
+
+### Regression and review
+
+- Broad local Windows source and UNIT check during implementation ran
+  540 tests with 500 PASS, 40 platform/privilege skips and 0 failures.
+  The separate-session review reran the 17 exact candidate result,
+  gateway and search tests. All passed. The reviewer verified the
+  subsequent two-file qualification-only correction separately.
+- Six acceptance queries ranked their intended technique first. All 16
+  bundled card blobs matched the pinned source. All 38 unique case and
+  evidence paths resolved in that same tree.
+- The installed plugin still recalculated the known public Oracle25
+  import (source SHA-256 `d168c9b2ea1ce80df3eb3e4ab6c9382727c3602531997680685ee2396e9a2d8f`)
+  and returned direct Arc after reimport with the known SHA-256
+  `8198b1ef2369a4bb6502be2f7c457f2b11bcacbfe8ab2d9413a300a89fe77378`.
+  This is regression evidence for the installed capabilities. The plugin
+  does not attest its installed project SHA, and Package 1 LIVE has not run.
+- [GitHub Windows headless](https://github.com/telldrasilo/PoB-Lab/actions/runs/48757529689)
+  stopped at `npm run check` before launching the engine. It reported
+  273 PASS, 33 FAIL and 6 SKIP in 312 tests. The failed Windows path
+  guards, managed-status/VM CI tests and workflow are unchanged from
+  the base. Some stacks show rejection during parent path validation.
+  The specific rejected path and predicate were not recorded.
+
+- [GitHub Linux headless](https://github.com/telldrasilo/PoB-Lab/actions/runs/48757525122)
+  reached native legacy engine calculations and reimports, then ended with
+  exit 124 during the existing current-masteries suite. The overall hosted
+  check failed. Automatic approval review rejected an additional local
+  PoE 1 Windows smoke as outside the owner-authorized PoE 2 scope.
+
+### VM CI on the frozen product revision
+
+Managed attempt `78f7c858-b239-476b-87c0-5f6d7c2c5e49` returned **PASS**, source digest
+`84d9af9ea87e33aed3e4081f86a19011ce17db3a2d2a2ec075a89f079aca2bb7`. The results below were read through the installed
+PoB-Lab connector.
+
+- campaign — PASS / VERIFIED_STAGES, `8bdf51e7-c7cf-4eb8-9b76-641a4f084fcf`.
+- endgame — PASS / VERIFIED_STAGES, `414f67d1-b452-4c3b-91b8-2f1c93decbcd`.
+- r1 — PASS / VERIFIED_STAGES, `64fb4510-d451-4909-a703-d4301c9e4094`.
+- windows-native — PASS / VERIFIED_STAGES, `23fe914a-9d73-46c7-ab90-34de1ed5ba5e`.
+
+The Linux R1 runner requires the native v0.24.0 Oracle25 item experiment,
+a +1 LightningResist delta and fresh-process reimport before its terminal
+success receipt. It also reruns the fixed Build Lab constructor. The
+managed receipt attests the existing recipe and successful completion.
+It does not expose the experiment's individual console marker or change
+the older R1 envelope's scope.
+
+### Decision
+
+**GO for the reviewed internal Package 1 scope.** Static experiments,
+qualified exports and offline technique search have native and independent
+review evidence. **NO-GO for release or activation.** Both hosted checks
+remain red. Matching game-patch and GUI qualification and LIVE of the new
+MCP contract are outstanding. The installed catalog has not been changed.
+Action sequencing and progression remain Packages 2 and 3.
