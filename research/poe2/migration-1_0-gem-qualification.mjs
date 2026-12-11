@@ -13,6 +13,8 @@ import {EXPERIMENT,rangerRequirements} from './build-experiment-contract.mjs';
 import {DESIGN} from './build-lab-service.mjs';
 import {qualifyMigrationSummoner,summonerPhases} from './migration-1_0-summoner.mjs';
 import {createHandler} from '../../src/server.mjs';
+import {encodeMigrationFrame} from './migration-1_0-wire.mjs';
+import {invokeMigrationGuest} from './ssh-readonly-entry.mjs';
 import {importThroughHandler,callThroughHandler} from './check-import-candidate.mjs';
 
 const rangerPhases=['ranger-design','ranger-baseline','ranger-edit','ranger-repeat','ranger-cold'];
@@ -29,8 +31,16 @@ export async function qualifyMigrationGem(capture,reimport,files,runFresh) {
  const input=deflateSync(files.witch).toString('base64url');
  let count=0,trialError;
  async function run(wire){
-  try{return await runFresh(phases[count++],wire);}
-  catch(error){trialError=error;throw error;}
+  try{
+   const stdout=await runFresh(phases[count++],wire);
+   // Reuse the actual fixed native response to qualify the guest wire.
+   // This does not attest SSH or OS sandbox execution.
+   const identity={version:1,projectRevision:'a'.repeat(40),codeDigest:'b'.repeat(64),runtimeDigest:'c'.repeat(64)};
+   return (await invokeMigrationGuest({command:'migration-1_0-v1',manifest:identity,
+    input:encodeMigrationFrame(identity,wire),createRuntime:async()=>async bytes=>{
+     check(bytes.equals(wire),'WIRE_BYTES');return stdout;
+    }})).toString('utf8');
+  }catch(error){trialError=error;throw error;}
  }
  const wrongProfile=()=>{throw Error('WRONG_PROFILE');};
  const adapter=createMigrationImportAdapter({runFresh:run,historicalImport:wrongProfile});

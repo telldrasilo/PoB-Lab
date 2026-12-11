@@ -2,11 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {PassThrough} from 'node:stream';
+import {invokeMigrationGuest,readGuestRequest} from './ssh-readonly-entry.mjs';
+import {MAX_READONLY_INSPECTION} from './ssh-readonly-protocol.mjs';
 import {decodePob2ImportForIdentity,MAX_IMPORT_INPUT_BYTES} from './import-build.mjs';
 import {MIGRATION_1_0_PROFILE} from './migration-1_0-profile.mjs';
 import {migrationGemMetrics} from './migration-1_0-gem.mjs';
 import {decodeMigrationTrial,encodeMigrationFrame,decodeMigrationFrame,checkMigrationReply,
- MIGRATION_TRIAL_REQUEST_LIMIT,MIGRATION_TRIAL_XML_LIMIT,MIGRATION_TRIAL_REPLY_LIMIT} from './migration-1_0-wire.mjs';
+ MIGRATION_TRIAL_REQUEST_LIMIT,MIGRATION_TRIAL_XML_LIMIT,MIGRATION_TRIAL_REPLY_LIMIT,MIGRATION_FRAME_LIMIT} from './migration-1_0-wire.mjs';
 const xml='<PathOfBuilding2><Build targetVersion="0_1" level="25" className="Witch" characterLevelAutoMode="false" mainSocketGroup="1"/>'+
  '<Tree activeSpec="1"><Spec treeVersion="1_0" classInternalId="1" nodes="99"/></Tree>'+
  '<Config activeConfigSet="2"><ConfigSet id="2"><Input name="enemyLevel" number="25"/></ConfigSet></Config>'+
@@ -81,4 +84,38 @@ test('native trial reply is correlated to actual decoded source, active context 
  assert.throws(()=>checkMigrationReply(reply({status:'OK',record:record()})+'tail',base));
  checkMigrationReply(reply({status:'REJECTED',reason:'MIGRATION_DESIGN'}),{design:'ranger-lightning-arrow-campaign'});
  assert.throws(()=>checkMigrationReply(reply({status:'OK',record:record()}),{design:'ranger-lightning-arrow-campaign'}));
+});
+
+test('1.0 guest keeps fixed identity, roots and refusal semantics without legacy CI',async()=>{
+ const manifest={version:1,...id},frame=encodeMigrationFrame(id,bytes(base));
+ const response=reply({status:'OK',record:record()});
+ let calls=0;
+ const createRuntime=async config=>{
+  calls++;
+  assert.deepEqual(config,{codeRoot:'/opt/pob-lab-poe2/releases/'+id.projectRevision,
+   artifactRoot:'/opt/pob-lab-poe2/artifacts/'+id.runtimeDigest,
+   scratchRoot:'/var/lib/pob-lab-poe2/migration-1_0/scratch',
+   stateRoot:'/var/lib/pob-lab-poe2/migration-1_0/state',
+   expectedCodeDigest:id.codeDigest,expectedDigest:id.runtimeDigest});
+  return async body=>{assert.deepEqual(body,bytes(base));return 'engine startup\n'+response;};
+ };
+ const probe=await invokeMigrationGuest({command:'probe-migration-1_0-v1',manifest,createRuntime});
+ assert.equal(probe.toString(),['POB2_MIGRATION_1_0_CONFIG_V1',id.projectRevision,id.codeDigest,id.runtimeDigest].join(' ')+'\n');
+ for(const command of ['inspect-v1','migration-1_0-v1 extra','run'])
+  await assert.rejects(invokeMigrationGuest({command,manifest,input:frame,createRuntime}),/COMMAND_INVALID/);
+ await assert.rejects(invokeMigrationGuest({command:'migration-1_0-v1',manifest:{...manifest,codeDigest:'d'.repeat(64)},input:frame,createRuntime}),/IDENTITY_MISMATCH/);
+ assert.equal(calls,0);
+ assert.equal((await invokeMigrationGuest({command:'migration-1_0-v1',manifest,input:frame,createRuntime})).toString(),response);
+ assert.equal(calls,1);
+ await assert.rejects(invokeMigrationGuest({command:'migration-1_0-v1',manifest,input:frame,
+  createRuntime:async()=>async()=>reply({status:'OK',record:{...record(),sourceSha256:hash('other')}})}),/IDENTITY/);
+});
+test('only the fixed migration guest route gets the larger internal frame limit',async()=>{
+ const large=Buffer.alloc(MAX_READONLY_INSPECTION+1,32);
+ let stream=new PassThrough();
+ let pending=readGuestRequest(stream);stream.end(large);
+ await assert.rejects(pending,/WORKER_PROTOCOL_INVALID/);
+ stream=new PassThrough();pending=readGuestRequest(stream,{maxBytes:MIGRATION_FRAME_LIMIT});stream.end(large);
+ assert.deepEqual(await pending,large);
+ assert.throws(()=>readGuestRequest(new PassThrough(),{maxBytes:MIGRATION_FRAME_LIMIT+1}),/WORKER_PROTOCOL_INVALID/);
 });

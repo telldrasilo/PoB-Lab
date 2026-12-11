@@ -12,7 +12,8 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createPrivateScratch,ensurePrivateDirectory} from '../src/private-directory.mjs';
 import {readPoe2StartupConfiguration,preparePoe2ReadonlyStartup,createPoe2ReadonlyStartup,
- readPoe2ExperimentStartupConfiguration,preparePoe2ExperimentStartup,createPoe2ExperimentStartup} from '../src/poe2-readonly-startup.mjs';
+ readPoe2ExperimentStartupConfiguration,preparePoe2ExperimentStartup,createPoe2ExperimentStartup,
+ preparePoe2MigrationStartup} from '../src/poe2-readonly-startup.mjs';
 import {createHandler} from '../src/server.mjs';
 
 const config={vmId:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',mac:'00155D000001',hostKeyAlias:'pob-ci',
@@ -222,4 +223,19 @@ test('real server main remains available when optional PoE2 startup is disabled 
    }
   }
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('1.0 startup preserves historical import if the new binding is unavailable',async()=>{
+ const old=async()=>({game:'poe2',profile:'historical'});
+ let loads=0,executions=0;
+ const loadTrial=async()=>{loads++;return async()=>{executions++;throw Error('NOT_EXPECTED');};};
+ const disabled=await preparePoe2MigrationStartup({historicalImport:old,loadTrial});
+ assert.equal(disabled.state,'DISABLED');assert.equal(disabled.poe2Import,old);
+ assert.equal(disabled.poe2Migration,null);assert.equal(loads,0);
+ const missing=await preparePoe2MigrationStartup({enabled:true,historicalImport:old,
+  loadTrial:async()=>{throw Error('POB2_HOST_CONFIG_MISSING');}});
+ assert.equal(missing.state,'UNAVAILABLE');assert.equal(missing.poe2Import,old);assert.equal(missing.poe2Migration,null);
+ const bound=await preparePoe2MigrationStartup({enabled:true,historicalImport:old,loadTrial});
+ assert.equal(bound.state,'CANDIDATE_BOUND');assert.equal(typeof bound.poe2Import,'function');
+ assert.equal(typeof bound.poe2Migration,'function');assert.equal(loads,1);assert.equal(executions,0);
 });
