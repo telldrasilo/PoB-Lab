@@ -30,12 +30,13 @@ remain unverified. Continue this workstream with Package 2.
 The follow-up implementation briefs are now in the repository:
 [Package 2 — action sequences](docs/POE2_BUILD_PACKAGE_2.md) and
 [Package 3 — combinations and progression](docs/POE2_BUILD_PACKAGE_3.md).
-Package 2 now has an internal, bounded action-sequence evaluator and a
-diagnostic Atlas Rend → Oil trace backed by fresh PoB 2 v0.24.0 observations.
-The first real blockers are a specific hit's leech amount and the unverified
-Oil channel payment timing. The separately assumed mean-hit branch also stops
-if the instance reaches full Life or crosses a weapon swap. Finish those
-mechanical qualifications before claiming a complete Atlas rotation. Package
+Package 2 passed the bounded Atlas mana model and the full local Windows
+unit regression (519 PASS / 0 FAIL / 40 SKIP). Fresh PoB 2 v0.24.0
+readback distinguishes Base and Empowered. Empowered has a 45 Mana
+upfront cost and a 43 Mana/s measured rate. The opt-in continuous model
+applies them in that order and stops before the first charge maintenance
+boundary. Actual game debit ticks and charge interaction, separate native
+Windows qualification and independent review remain open. Package
 3 remains a prepared brief. The [package map](docs/POE2_BUILD_EXPERIMENTS.md#follow-up-development-packages)
 records the dependencies.
 

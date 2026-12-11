@@ -38,6 +38,7 @@ function validate(plan, rules) {
     if (!validSet(rule?.weaponSet) || !validAmounts(rule.cost) ||
         (rule.cooldownMs !== undefined && !time(rule.cooldownMs)) ||
         (rule.drain !== undefined && !validAmounts(rule.drain)) ||
+        (rule.channelLimitMs !== undefined && (!time(rule.channelLimitMs) || !rule.channelLimitMs || !rule.drain)) ||
         (rule.hitGain !== undefined && !validAmounts(rule.hitGain)) ||
         (rule.leech && (!finite(rule.leech.rate) || rule.leech.rate <= 0 ||
           !finite(rule.leech.durationMs) || rule.leech.durationMs <= 0 ||
@@ -93,7 +94,8 @@ export function evaluateActionSequence(plan, rules) {
       const cap = leech && leech.atFullLife !== 'persist' && gross.life > 0
         ? (rules.caps.life - pools.life) / gross.life : Infinity;
       const zero = Math.min(...Object.values(zeros));
-      const dt = Math.min(elapsed, expiry, cap, zero);
+      const limit = channel?.limitAt === undefined ? Infinity : (channel.limitAt - now) / 1000;
+      const dt = Math.min(elapsed, expiry, cap, zero, limit);
       pools = amounts(key => Math.min(rules.caps[key], Math.max(0, pools[key] + dt * gross[key])));
       now = atSameTime(dt, elapsed) ? target : now + dt * 1000;
       if (atSameTime(dt, expiry)) {
@@ -101,7 +103,10 @@ export function evaluateActionSequence(plan, rules) {
         leech = undefined;
         entry('leechExpired', {source});
       }
-      if (atSameTime(dt, zero)) {
+      if (atSameTime(dt, limit)) {
+        stop('UNKNOWN', 'CHANNEL_MAINTENANCE_ORDER', {action: channel.action,
+          staticObservation: channel.rule.staticObservation});
+      } else if (atSameTime(dt, zero)) {
         const exhausted = resources.filter(key => atSameTime(zeros[key], dt));
         stop('BLOCKED', 'RESOURCE_EXHAUSTED', {resources: exhausted});
       } else if (leech && atSameTime(dt, cap)) {
@@ -140,20 +145,23 @@ export function evaluateActionSequence(plan, rules) {
     if (pending || channel) return stop('BLOCKED', 'ACTION_IN_PROGRESS', requirements);
     if (weaponSet !== rule.weaponSet) return stop('BLOCKED', 'WEAPON_SET', requirements);
     if ((readyAt.get(action) ?? 0) > now) return stop('BLOCKED', 'COOLDOWN', requirements);
+    if (rule.unknownMode) return stop('UNKNOWN', rule.unknownMode, requirements);
+    if (event === 'startChannel' && rule.singleUse) return stop('BLOCKED', 'BASE_OIL_SINGLE_USE', requirements);
+    if (use && (rule.drain || rule.channelOnly)) return stop('BLOCKED', 'CHANNEL_START_REQUIRED', requirements);
     const deficits = resources.filter(key => pools[key] < rule.cost[key]);
-    if (deficits.length) return stop('BLOCKED', 'UPFRONT_COST', {action, resources: deficits, cost: rule.cost});
+    if (deficits.length) return stop('BLOCKED', 'UPFRONT_COST', {action, resources: deficits, cost: rule.cost, staticObservation: rule.staticObservation});
     if (rule.leeching !== undefined && Boolean(leech) !== rule.leeching) {
       return stop('UNKNOWN', 'EFFECTIVE_LEECHING_MISMATCH', {action, nativeLeeching: rule.leeching});
     }
     if (!use && !rule.drain) return stop('UNKNOWN', 'CHANNEL_PAYMENT_TIMING', {
       action, cost: rule.cost, staticObservation: rule.staticObservation,
     });
-    if (use && (rule.drain || rule.channelOnly)) return stop('UNKNOWN', 'CHANNEL_START_REQUIRED', requirements);
     pools = amounts(key => pools[key] - rule.cost[key]);
     readyAt.set(action, now + (rule.cooldownMs ?? 0));
     if (use && rule.requiresResolution) pending = {action, rule};
-    if (!use) channel = {action, rule};
-    entry(event, {action, cost: rule.cost, source: rule.source});
+    if (!use) channel = {action, rule, limitAt: rule.channelLimitMs === undefined ? undefined : now + rule.channelLimitMs};
+    entry(event, {action, cost: rule.cost, source: rule.source,
+      ...(rule.staticObservation ? {staticObservation: rule.staticObservation} : {})});
   }
 
   entry('initial');

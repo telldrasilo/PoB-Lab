@@ -78,7 +78,7 @@ test('actual Atlas observations separate one-hit uncertainty and explicit mean-h
   const diagnostic = evaluateAtlasSequence(atlasPlan(), atlas);
   assert.equal(diagnostic.firstBlocker.reason, 'SINGLE_HIT_LEECH_AMOUNT');
   assert.equal(diagnostic.firstBlocker.atMs, 400);
-  const conditional = evaluateAtlasSequence(atlasPlan(), atlas, {meanHit: true});
+  const conditional = evaluateAtlasSequence(atlasPlan(), atlas, {meanHit: true, powerChargesAtOil: 1});
   assert.equal(conditional.model, 'CONDITIONAL_MEAN_HIT');
   assert.equal(conditional.requirements.deficits.dex.amount, 22);
   assert.equal(conditional.firstBlocker.reason, 'CHANNEL_PAYMENT_TIMING');
@@ -95,25 +95,25 @@ test('miss, no target, disabled support and expiry select the measured leech-off
     [atlasPlan({oilAt: 3000}), {meanHit: true}],
   ];
   for (const [input, options] of controls) {
-    const report = evaluateAtlasSequence(input, atlas, options);
+    const report = evaluateAtlasSequence(input, atlas, {...options, powerChargesAtOil: 1});
     assert.equal(report.firstBlocker.staticObservation.speed, 10.1352);
     assert.equal(last(report).leeching, false);
   }
 });
 test('Atlas refuses insufficient upfront mana before the channel timing gap', () => {
   const report = evaluateAtlasSequence(atlasPlan({oilAt: 500, current: pool(1300, 20, 26)}),
-    atlas, {meanHit: true});
+    atlas, {meanHit: true, powerChargesAtOil: 1});
   assert.equal(report.firstBlocker.reason, 'UPFRONT_COST');
   assert.deepEqual(report.firstBlocker.resources, ['mana']);
 });
 test('Atlas stops at full life and weapon swap when their leech rules are unknown', () => {
-  const full = evaluateAtlasSequence(atlasPlan({current: pool(1408, 100, 26)}), atlas, {meanHit: true});
+  const full = evaluateAtlasSequence(atlasPlan({current: pool(1408, 100, 26)}), atlas, {meanHit: true, powerChargesAtOil: 1});
   assert.equal(full.firstBlocker.reason, 'LIFE_LEECH_AT_FULL_LIFE');
   assert.equal(last(full).pools.life, 1412);
   assert.ok(full.firstBlocker.atMs > 400 && full.firstBlocker.atMs < 900);
   const swapPlan = atlasPlan();
   swapPlan.steps[2] = {...step(800, 'swap'), weaponSet: 1};
-  assert.equal(evaluateAtlasSequence(swapPlan, atlas, {meanHit: true}).firstBlocker.reason,
+  assert.equal(evaluateAtlasSequence(swapPlan, atlas, {meanHit: true, powerChargesAtOil: 1}).firstBlocker.reason,
     'LEECH_ACROSS_WEAPON_SWAP');
 });
 test('Atlas refuses mixed or changed native context and unqualified repeats', () => {
@@ -123,4 +123,49 @@ test('Atlas refuses mixed or changed native context and unqualified repeats', ()
   const repeated = atlasPlan();
   repeated.steps.splice(2, 0, step(500, 'use', 'rend'));
   assert.throws(() => evaluateAtlasSequence(repeated, atlas), /POE2_ATLAS_SINGLE_USE/);
+});
+
+test('Oil mode requires current Power Charges and Base pays once', () => {
+  const target = atlasPlan({event: 'miss'});
+  const unspecified = evaluateAtlasSequence(target, atlas, {meanHit: true});
+  assert.equal(unspecified.firstBlocker.reason, 'OIL_POWER_CHARGES_AT_START');
+  assert.equal(evaluateAtlasSequence(target, atlas, {powerChargesAtOil: 0}).firstBlocker.reason,
+    'BASE_OIL_SINGLE_USE');
+  target.steps[2].event = 'use';
+  const base = evaluateAtlasSequence(target, atlas, {powerChargesAtOil: 0});
+  assert.equal(base.status, 'COMPLETE_IN_MODEL');
+  const oil = base.trace.find(row => row.action === 'oil');
+  assert.equal(oil.cost.mana, 45);
+  assert.equal(oil.staticObservation.manaPerSecondCost, null);
+  assert.ok(Math.abs(oil.pools.mana - 86.23) < 1e-9);
+  assert.ok(Math.abs(last(base).pools.mana - 193.8) < 1e-9);
+});
+
+test('Empowered continuous model pays 45 at start before applying 43 per second', () => {
+  const target = atlasPlan();
+  target.steps.push(step(1900, 'stopChannel'));
+  const report = evaluateAtlasSequence(target, atlas,
+    {meanHit: true, powerChargesAtOil: 1, assumeContinuousChannel: true});
+  assert.equal(report.status, 'COMPLETE_IN_MODEL');
+  const start = report.trace.find(row => row.event === 'startChannel');
+  const end = report.trace.find(row => row.event === 'stopChannel');
+  assert.equal(start.cost.mana, 45);
+  assert.equal(start.staticObservation.manaPerSecondCost, 43);
+  assert.equal(start.staticObservation.source, 'OilBarragePlayer / Empowered');
+  assert.ok(Math.abs(start.pools.mana - 87.23) < 1e-9);
+  assert.ok(Math.abs(end.pools.mana - 78.93) < 1e-9);
+  assert.equal(report.channelPayment, 'ASSUMED_UPFRONT_THEN_CONTINUOUS');
+  assert.equal(report.cycleDps, null);
+});
+
+test('Empowered continuous model stops on insufficient mana or first maintenance boundary', () => {
+  const options = {meanHit: true, powerChargesAtOil: 1, assumeContinuousChannel: true};
+  const low = evaluateAtlasSequence(atlasPlan({oilAt: 500, current: pool(1300, 28, 26)}), atlas, options);
+  assert.equal(low.firstBlocker.reason, 'RESOURCE_EXHAUSTED');
+  assert.ok(Math.abs(low.firstBlocker.atMs - (500 + 1350 / 8.3)) < 1e-9);
+  assert.equal(last(low).pools.mana, 0);
+
+  const limit = evaluateAtlasSequence(atlasPlan(), atlas, options);
+  assert.equal(limit.firstBlocker.reason, 'CHANNEL_MAINTENANCE_ORDER');
+  assert.equal(limit.firstBlocker.atMs, 2400);
 });

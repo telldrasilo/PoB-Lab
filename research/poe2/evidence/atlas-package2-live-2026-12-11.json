@@ -250,6 +250,129 @@
         "requiredStr": 113,
         "str": 123
       }
+    },
+    "empoweredOff": {
+      "metrics": {
+        "LifeUnreserved": 1412,
+        "ManaUnreserved": 579,
+        "EnergyShield": 26,
+        "LifeRegenRecovery": -14.16,
+        "ManaRegenRecovery": 34.7,
+        "EnergyShieldRegenRecovery": 0,
+        "LifeCost": 0,
+        "ManaCost": 45,
+        "ESCost": 0,
+        "LifePerSecondCost": 0,
+        "ManaPerSecondCost": 43,
+        "ESPerSecondCost": 0,
+        "LifeLeechRate": 0,
+        "LifeLeechPerHit": 0,
+        "LifeLeechDuration": 0,
+        "ManaLeechRate": 0,
+        "EnergyShieldLeechRate": 0,
+        "LifeOnHitRate": 81.0816,
+        "ManaOnHitRate": 10.1352,
+        "Speed": 10.1352
+      },
+      "selection": {
+        "skillId": "OilBarragePlayer",
+        "sourceGroup": 7,
+        "nativeGroup": 6,
+        "statSet": 3,
+        "weaponSet": 2
+      },
+      "leeching": false,
+      "contextDigest": "e1a7036d3cfe07e9f4a710a2b3273540c40423fce323523721438a072a59962f",
+      "requirements": {
+        "deficits": {
+          "level": {
+            "status": "MET",
+            "amount": 0
+          },
+          "dex": {
+            "status": "DEFICIT",
+            "amount": 22
+          },
+          "str": {
+            "status": "MET",
+            "amount": 0
+          },
+          "int": {
+            "status": "MET",
+            "amount": 0
+          }
+        },
+        "dex": 125,
+        "int": 81,
+        "level": 87,
+        "requiredDex": 147,
+        "requiredInt": 80,
+        "requiredLevel": 84,
+        "requiredStr": 113,
+        "str": 123
+      }
+    },
+    "empoweredOn": {
+      "metrics": {
+        "LifeUnreserved": 1412,
+        "ManaUnreserved": 579,
+        "EnergyShield": 26,
+        "LifeRegenRecovery": -14.16,
+        "ManaRegenRecovery": 34.7,
+        "EnergyShieldRegenRecovery": 0,
+        "LifeCost": 0,
+        "ManaCost": 45,
+        "ESCost": 0,
+        "LifePerSecondCost": 0,
+        "ManaPerSecondCost": 43,
+        "ESPerSecondCost": 0,
+        "LifeLeechRate": 0,
+        "LifeLeechPerHit": 0,
+        "LifeLeechDuration": 0,
+        "ManaLeechRate": 0,
+        "EnergyShieldLeechRate": 0,
+        "LifeOnHitRate": 89.3472,
+        "ManaOnHitRate": 11.1684,
+        "Speed": 11.1684
+      },
+      "selection": {
+        "skillId": "OilBarragePlayer",
+        "sourceGroup": 7,
+        "nativeGroup": 6,
+        "statSet": 3,
+        "weaponSet": 2
+      },
+      "leeching": true,
+      "contextDigest": "f7a590e4545a0a5f527ec0bece2057231b87c4c737a819833b74ab23e0d0391b",
+      "requirements": {
+        "deficits": {
+          "level": {
+            "status": "MET",
+            "amount": 0
+          },
+          "dex": {
+            "status": "DEFICIT",
+            "amount": 22
+          },
+          "str": {
+            "status": "MET",
+            "amount": 0
+          },
+          "int": {
+            "status": "MET",
+            "amount": 0
+          }
+        },
+        "dex": 125,
+        "int": 81,
+        "level": 87,
+        "requiredDex": 147,
+        "requiredInt": 80,
+        "requiredLevel": 84,
+        "requiredStr": 113,
+        "str": 123
+      }
     }
-  }
+  },
+  "scope": "Static Base and Empowered observations; timed game debits remain unobserved."
 }
