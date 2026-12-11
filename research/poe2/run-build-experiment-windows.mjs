@@ -54,7 +54,8 @@ try {
  const executable=path('native','luajit.exe');
  const runIsolatedTrial=wire=>runExperimentWorker(wire,{project,cwd,env,executable});
  const runHistoricalReference=await prepareHistoricalControl({project,work,executable,cwd,env});
- const results=await qualifyBuildExperiments({runIsolatedTrial,runHistoricalReference,project,only});
+ const results=await qualifyBuildExperiments({runIsolatedTrial,runHistoricalReference,project,only,
+  onCase:({case:name,records,unique})=>console.log(JSON.stringify({result:'POE2_EXPERIMENT_MATRIX_PASS',case:name,records,unique}))});
  await confirm(cwd,files);
  await confirm(path('native'),native);
  console.log(JSON.stringify({result:'POE2_PUBLIC_EXPERIMENT_WINDOWS_HEADLESS_PASS',

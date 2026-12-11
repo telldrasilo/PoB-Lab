@@ -93,7 +93,7 @@ function matchesHistorical(def,candidate,historical,controls) {
  }
 }
 
-export async function qualifyBuildExperiments({runIsolatedTrial,runHistoricalReference,project,only=''}) {
+export async function qualifyBuildExperiments({runIsolatedTrial,runHistoricalReference,project,only='',onCase=()=>{}}) {
  const run=createBuildExperimentService({runIsolatedTrial});
  const blob=path=>execFileSync('git',['--no-replace-objects','show',corpusRevision+':'+path],{cwd:project,maxBuffer:4*1024*1024});
  const results=[];
@@ -143,7 +143,9 @@ export async function qualifyBuildExperiments({runIsolatedTrial,runHistoricalRef
    artifacts.push({id,sha256:outcome.artifact.sha256});
   }
   assert.ok(blob(file).equals(bytes));
-  results.push({case:def.id,records:reference.cases.length,unique:repeated.size,artifacts,historicalDifferences});
+  const result={case:def.id,records:reference.cases.length,unique:repeated.size,artifacts,historicalDifferences};
+  results.push(result);
+  onCase(result);
  }
  if (!only||only==='ordinary') {
   const input=readFileSync(project+'/research/poe2/fixtures/public/oracle25.pob.txt','utf8').trim();
@@ -171,7 +173,8 @@ async function checkPerturbedArtifacts(blob,runIsolatedTrial) {
  const sheriff=cases.find(c=>c.id==='sheriff-life-cost');
  const atlas=cases.find(c=>c.id==='atlas-rend-leech');
  const requestFor=fixture=>({...baseCase(fixture.sourceGroup,fixture.skillId,fixture.weaponSet,
-  blob(captures+'/'+fixture.path).toString('utf8').trim()), operations:[],scenarios:[{}],exportScenario:1});
+   blob(captures+'/'+fixture.path).toString('utf8').trim()), operations:[],scenarios:[{}],exportScenario:1,
+  ...(fixture===atlas?{action:{sourceGroup:fixture.sourceGroup,skillId:fixture.skillId,weaponSet:fixture.weaponSet,statSet:1}}:{})});
  const input=requestFor(sheriff);
  await assert.rejects(createBuildExperimentService({runIsolatedTrial})({...input,
   operations:[{type:'replaceAscendancy',nodeId:51749,replacementId:61039}]}),/PASSIVE_|ASCENDANCY_/);
