@@ -237,9 +237,32 @@ Its project inventory digest is
 
 ### Activation and LIVE
 
-Release qualification passed for the paired guest and Windows revisions.
-Ubuntu activation awaits the existing `pobadmin` operator receipt
-`POE2_EXPERIMENT_GUEST_INSTALLED`. Before this receipt, the installed
-Windows project remained at `8345a0b10c18eb57e0c59ce191e235c09ae23473`.
-Windows activation and the new tool contract's LIVE checks are pending.
+Both exact revisions are installed. Ubuntu returned
+`POE2_EXPERIMENT_GUEST_INSTALLED` for the exact guest inventory above and
+runtime digest `a92bbbe7ef1b2ad51c7d34e6d9873f55350f16e742c168b554440b3faa7fff27`.
+Windows SSH preflight returned `POE2_EXPERIMENT_SSH_REIMPORT_PASS`.
+Managed Windows activation `bf818e815ea44c41bd1a56ab067acea8` returned
+`POE2_EXPERIMENT_HOST_RESTARTED`; the installed checkout independently
+matched the reviewed host revision and the protected outcome was
+`VERIFIED_RUNNING`.
+
+- **Installed gateway PASS.** The authenticated installed MCP listed both
+  Package 1 capabilities, found `local-and-global-costs` by
+  `Blood Magic Atalui` and measured LightningResist +1 in two Oracle25
+  scenarios. The export returned `REIMPORT_VERIFIED_EXPERIMENT_SCOPE`.
+  Independently decoded XML SHA-256
+  `ec217b75ab0ba159d2b13861c77db279345098b5767a5edc7e5452ca8a850138`
+  also matched the SSH preflight artifact.
+- **Connector regression PASS.** The pre-existing PoB-Lab app called
+  `pob_import_build` for Oracle25
+  (`d168c9b2ea1ce80df3eb3e4ab6c9382727c3602531997680685ee2396e9a2d8f`).
+  With only the starting components, the fixed constructor again returned
+  direct Arc (`8198b1ef2369a4bb6502be2f7c457f2b11bcacbfe8ab2d9413a300a89fe77378`)
+  after reimport and named the missing Orb of Storms / Lightning Conduit.
+  The existing Shock lookup returned seven mechanics.
+- **Package 1 connector LIVE pending.** The chat still advertised its old
+  search schema and omitted `pob_experiment_poe2_build`. The owner was asked
+  to refresh the existing app catalog. The authenticated gateway result
+  covers the installed Windows and guest calculation path.
+
 The pinned PoB profile's game-patch compatibility remains unverified.

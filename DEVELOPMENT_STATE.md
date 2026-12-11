@@ -14,11 +14,11 @@
 
 ## Imported-build experiments
 
-Package 1 passed release qualification on the exact research and Windows
-host revisions. The [canonical record](docs/POE2_BUILD_EXPERIMENTS.md#package-1-release-qualification)
-contains GitHub and VM CI receipts, independent review and activation status.
-The operator step and the new tools' LIVE checks are pending. Packages 2
-and 3 are separate follow-ups.
+Package 1 passed release qualification and the exact paired Windows and
+Ubuntu revisions are installed. The [canonical record](docs/POE2_BUILD_EXPERIMENTS.md#package-1-release-qualification)
+contains GitHub and VM CI receipts, independent review, activation and MCP
+checks. The new tool catalog's connector LIVE check awaits its refresh.
+Packages 2 and 3 are separate follow-ups.
 
 ## Next actions
 
