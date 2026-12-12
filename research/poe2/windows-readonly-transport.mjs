@@ -124,6 +124,9 @@ const migration={
  decodeRequest:decodeMigrationTrial,encodeRequest:encodeMigrationFrame,replyLimit:MIGRATION_TRIAL_REPLY_LIMIT,
  checkReply:checkMigrationReply,unavailable:'POE2_EXPERIMENT_EXECUTOR_UNAVAILABLE',
 };
+export const createWindowsKnightTransport=options=>createTransport(options,{
+ ...migration,prefix:'POB2_KNIGHT_76A451C_CONFIG_V1 ',probeCommand:'probe-knight-76a451c-v1',executeCommand:'knight-76a451c-v1'
+});
 export const createWindowsMigrationTransport=options=>createTransport(options,migration);
 export const createWindowsReadonlyTransport=options=>createTransport(options,readonly);
 export const createWindowsBuildLabTransport=options=>createTransport(options,buildLab);

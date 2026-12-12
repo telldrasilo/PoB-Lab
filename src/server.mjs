@@ -18,7 +18,9 @@ import {withCiDiagnostics,withVmCiDiagnostics} from './local-ci-diagnostics.mjs'
 import {bindLifecycleAdmission,bindProductAdmission} from './local-ci-admission.mjs';
 import {createRequestDrain} from './request-drain.mjs';
 import {createManagedStatus} from './managed-status.mjs';
-import {createPoe2BuildLabStartup,createPoe2ExperimentStartup,createPoe2MigrationStartup,createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
+import {KNIGHT,knightStages} from '../research/poe2/knight-profile.mjs';
+import {lookupKnight} from '../research/poe2/knight-lookup.mjs';
+import {createKnightStartup,createPoe2BuildLabStartup,createPoe2ExperimentStartup,createPoe2MigrationStartup,createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
 import {buildLabTools, LOOKUP, DESIGN, validBuildLabArguments} from '../research/poe2/build-lab-service.mjs';
 import {EXPERIMENT,experimentTool as poe2ExperimentTool,migrationDesignSchema,migrationExperimentTool,
   validExperimentArguments,validMigrationDesignArguments,validMigrationExperimentArguments} from '../research/poe2/build-experiment-contract.mjs';
@@ -54,7 +56,7 @@ export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
   importsEnabled=false,localCi=null,localCiDiagnostics=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,
-  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Import=null,poe2BuildLab=null,poe2Experiment=null,poe2Migration=null,managedStatus=null}) {
+  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Import=null,poe2BuildLab=null,poe2Experiment=null,poe2Migration=null,poe2Knight=null,managedStatus=null}) {
   if(poe2Import!==null&&typeof poe2Import!=='function')throw Error('INVALID_POE2_ADAPTER');
   if(poe2BuildLab!==null&&typeof poe2BuildLab?.call!=='function')throw Error('INVALID_POE2_BUILD_LAB');
   // Trusted composition for an isolated candidate. Installed startup does
@@ -62,6 +64,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
   if(poe2Experiment!==null&&typeof poe2Experiment!=='function')throw Error('INVALID_POE2_EXPERIMENT');
   if(poe2Migration!==null&&(typeof poe2Migration!=='function'||!poe2BuildLab||!poe2Experiment||
     !experimentsEnabled||!importsEnabled||!poe2Import))throw Error('INVALID_POE2_MIGRATION_BINDING');
+  if(poe2Knight!==null&&(!poe2Migration||typeof poe2Knight!=='function'))throw Error('INVALID_KNIGHT_BINDING');
   const dualImport=importsEnabled&&poe2Import!==null;
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
      !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
@@ -72,13 +75,22 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       ...(dualImport?{game:{enum:['poe1','poe2'],description:'Omitted selects PoE1; PoE2 read-only.'}}:{}),
       ...(experimentsEnabled?{changes:experimentTool.inputSchema.properties.changes}:{})
     },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{}),...(dualImport?{allOf:[{if:{required:['game'],properties:{game:{const:'poe2'}}},then:{not:{anyOf:[{required:['query']},{required:['changes']}]}}}]}:{})}};
+  if(poe2Knight){
+    importTool.description+=' For dev sword attacks explicitly use game poe2 and profileId '+KNIGHT.id+'. Optional stageLevel selects a linked Level N in the nine-stage series.';
+    const schema=importTool.inputSchema;
+    schema.properties.profileId={const:KNIGHT.id};
+    schema.properties.stageLevel={enum:[...knightStages]};
+    schema.allOf.push({if:{required:['profileId']},then:{required:['game'],properties:{game:{const:'poe2'}}}},
+      {if:{required:['stageLevel']},then:{required:['profileId']}});
+  }
   const candidateLookup=tool=>{
     if(poe2Migration&&tool.name===DESIGN)return {...tool,
       description:'Compare fixed campaign Witch (0.24.0) or Lightning Arrow Ranger (0.25.0) variants. An empty availability list previews the required components.',
       inputSchema:{type:'object',oneOf:[tool.inputSchema,migrationDesignSchema]}};
     if(!poe2Experiment||tool.name!==LOOKUP)return tool;
     const legacy=tool.inputSchema;
-    const inputSchema={...legacy,properties:{...legacy.properties,kind:{const:'techniques'}},
+    const inputSchema={...legacy,properties:{...legacy.properties,kind:{const:'techniques'},
+      ...(poe2Knight?{profileId:{enum:[...legacy.properties.profileId.enum,KNIGHT.id]}}:{})},
       allOf:[{if:{required:['kind']},then:{not:{required:['relation']},
         properties:{profileId:poe2ExperimentTool.inputSchema.properties.profileId}}}]};
     return {...tool,description:tool.description+' Use kind=techniques to search the pinned research corpus.',inputSchema};
@@ -159,7 +171,10 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       const buildLabCall=name===LOOKUP||name===DESIGN;
       const migrationCall=(name===EXPERIMENT||name===DESIGN)&&args.profileId===MIGRATION_1_0_PROFILE.id;
       const techniqueCall=Boolean(poe2Experiment&&name===LOOKUP&&args.kind==='techniques');
-      if(techniqueCall){
+      const knightLookup=name===LOOKUP&&poe2Knight&&args.profileId===KNIGHT.id;
+      if(knightLookup){
+        if(!validBuildLabArguments(name,{...args,profileId:MIGRATION_1_0_PROFILE.id}))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(techniqueCall){
         if(!validTechniqueLookup(args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(migrationCall){
         if(!poe2Migration||!(name===DESIGN?validMigrationDesignArguments(args):validMigrationExperimentArguments(args)))
@@ -175,7 +190,9 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       }else if(name==='pob_status'||name==='pob_list_builds'||name==='get_ci_status'){
         if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_import_build'){
-        if(!noExtra(args,['input','format','query',...(experimentsEnabled?['changes']:[]),...(dualImport?['game']:[])])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
+        if(!noExtra(args,['input','format','query',...(experimentsEnabled?['changes']:[]),...(dualImport?['game']:[]),...(poe2Knight?['profileId','stageLevel']:[])])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
+          (Object.hasOwn(args,'profileId')&&(args.game!=='poe2'||args.profileId!==KNIGHT.id))||
+          (Object.hasOwn(args,'stageLevel')&&(args.profileId!==KNIGHT.id||!knightStages.includes(args.stageLevel)))||
           (Object.hasOwn(args,'game')&&!['poe1','poe2'].includes(args.game))||
           (args.game==='poe2'&&(Object.hasOwn(args,'query')||Object.hasOwn(args,'changes')))||
           (args.changes!==undefined&&(!Array.isArray(args.changes)||args.query!==undefined)))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
@@ -187,7 +204,9 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       }
       try{
         let result;
-        if(techniqueCall)result=lookupTechniques(args);
+        if(knightLookup)result=lookupKnight(args);
+        else if(name==='pob_import_build'&&args.profileId===KNIGHT.id)result=await poe2Knight(args.input,args.format,args.stageLevel);
+        else if(techniqueCall)result=lookupTechniques(args);
         else if(migrationCall)result=await poe2Migration(name,args);
         else if(buildLabCall)result=await poe2BuildLab.call(name,args);
         else if(name===EXPERIMENT)result=await poe2Experiment(args);
@@ -326,10 +345,11 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   });
   if(migrationStartup.state!=='DISABLED')
     console.log('PoE2 1.0 binding '+migrationStartup.state+(migrationStartup.reason?': '+migrationStartup.reason:''));
+  const poe2Knight=await createKnightStartup(Boolean(productManaged&&migrationStartup.poe2Migration));
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
     lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,localCiDiagnostics,lifecycleAdmission,managedStatus,
-    poe2Import:migrationStartup.poe2Import,poe2BuildLab:buildLabStartup.poe2BuildLab,poe2Experiment:experimentStartup.poe2Experiment,poe2Migration:migrationStartup.poe2Migration
+    poe2Knight,poe2Import:migrationStartup.poe2Import,poe2BuildLab:buildLabStartup.poe2BuildLab,poe2Experiment:experimentStartup.poe2Experiment,poe2Migration:migrationStartup.poe2Migration
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));

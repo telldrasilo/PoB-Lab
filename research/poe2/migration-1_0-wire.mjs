@@ -3,6 +3,7 @@
 // It neither installs an executor nor changes the historical 64 KiB contracts.
 // Both peers must decode before use; identity is equality, never a selector.
 import {validateMigrationTrialSource,validateMigrationTrialReply} from './migration-1_0-gem.mjs';
+import {KNIGHT} from './knight-profile.mjs';
 export const MIGRATION_TRIAL_REQUEST_LIMIT=2*1024*1024;
 export const MIGRATION_TRIAL_XML_LIMIT=768*1024;
 export const MIGRATION_TRIAL_REPLY_LIMIT=1024*1024;
@@ -24,11 +25,12 @@ function body(bytes){
   if(!Buffer.from(JSON.stringify(value),'utf8').equals(bytes))fail();
  }catch{fail();}
  if(exact(value,['design'])&&value.design==='ranger-lightning-arrow-campaign')return value;
- if(!exact(value,['xml','skillId'],['level','support','campaign','export'])||
+ if(!exact(value,['xml','skillId'],['level','support','campaign','export','profileId'])||
   typeof value.xml!=='string'||!value.xml.length||
   Buffer.byteLength(value.xml,'utf8')>MIGRATION_TRIAL_XML_LIMIT||
   Buffer.from(value.xml,'utf8').toString('utf8')!==value.xml||
   typeof value.skillId!=='string'||!/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(value.skillId))fail();
+ if(own(value,'profileId')&&(value.profileId!==KNIGHT.id||!own(value,'export')||own(value,'campaign')))fail();
  if(own(value,'level')&&(!Number.isInteger(value.level)||value.level<1||value.level>20))fail();
  if(own(value,'support')&&(!exact(value.support,['skillId'],['enabled'])||
     value.support.skillId!=='SupportRapidCastingPlayer'||

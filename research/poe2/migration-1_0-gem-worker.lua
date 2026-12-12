@@ -173,6 +173,50 @@ local function verifyActOne(env)
     and output.ColdResist == 0 and output.LightningResist == 0, "DESIGN_READBACK")
 end
 
+-- Only the separately admitted dev executor accepts this read-only trial.
+local function swordReadback(active, gem, group, native, req, json)
+  local sword = native.player.itemList["Weapon 1"]
+  insist(sword and sword.type == "Two Hand Sword" and not native.player.itemList["Weapon 2"], "WEAPON_READBACK")
+  local selected = active.activeEffect.statSet
+  local out = native.player.output
+  local rapid = false
+  for _, linked in ipairs(group.gemList) do
+    if linked ~= gem and linked.enabled then
+      local applied = false
+      for _, effect in ipairs(active.effectList) do
+        if effect.srcInstance == linked and effect.grantedEffect == linked.gemData.grantedEffect
+            and not effect.superseded and effect.isSupporting and effect.isSupporting[gem] then applied = true end
+      end
+      insist(applied, "SUPPORT_NOT_APPLIED")
+      if linked.skillId == "SupportRapidAttacksPlayer" then
+        insist(not rapid and out.Dex >= 5, "SUPPORT_REQUIREMENTS")
+        rapid = true
+      end
+    end
+  end
+  local needs = {level=req}
+  for _, item in pairs(native.player.itemList) do
+    local r = item.requirements
+    if r then
+      insist(math.max(r.level or 0, r.naturalLevel or 0, r.runeLevel or 0) <= build.characterLevel, "GEM_REQUIREMENTS")
+    end
+  end
+  insist(sword.requirements and type(sword.requirements.level)=="number", "WEAPON_READBACK")
+  insist(not (native.itemWarnings and native.itemWarnings.socketLimitWarning), "SUPPORT_BUDGET_UNSUPPORTED")
+  for _, attr in ipairs({"Str", "Dex", "Int"}) do
+    local aggregate = out["Req" .. attr]
+    -- PoB omits attributes without a positive requirement.
+    insist(aggregate == nil or (type(aggregate) == "number" and out[attr] >= aggregate), "GEM_REQUIREMENTS")
+    needs[attr] = calcLib.getGemStatRequirement(req, gem.gemData["req" .. attr], false)
+  end
+  insist(gem.gemData.Tier and gem.level >= gem.gemData.Tier, "GEM_REQUIREMENTS")
+  return {revision="76a451c47424c483ed5efb1e90d8ce1db524119a", weaponId=sword.id,
+    statSet=selected.index, label=selected.statSet.label, rapidAttacks=rapid, requirements=needs,
+    spiritBase=native.player.modDB:Sum("BASE",nil,"Spirit") or json.null,
+    manaPerSecond=out.ManaPerSecondCost or json.null, lifePerSecond=out.LifePerSecondCost or json.null,
+    esPerSecond=out.ESPerSecondCost or json.null}
+end
+
 local function observe(request, json, sha)
   local xml, id = request.xml, request.skillId
   insist(type(xml) == "string" and #xml <= 768 * 1024 and type(id) == "string"
@@ -230,7 +274,10 @@ local function observe(request, json, sha)
   end
   local measured = {}
   local function measure(key)
-    local n = out[key]
+    local metric = key
+    -- Dev CalcOffence publishes the final rates after redirection as *LeechRateTotal.
+    if request.profileId and key:match("LeechRate$") then metric = key .. "Total" end
+    local n = out[metric]
     if type(n) == "number" and n == n and math.abs(n) < math.huge then
       measured[key] = string.format("%.17g", n)
     else
@@ -282,6 +329,7 @@ local function observe(request, json, sha)
     spec = build.treeTab.activeSpec, itemSet = build.itemsTab.activeItemSetId,
     skillSet = build.skillsTab.activeSkillSetId, configSet = build.configTab.activeConfigSetId,
     mainGroup = build.mainSocketGroup, enemyLevel = native.enemyLevel, skillPart = active.skillPart or json.null,
+    sword = request.profileId and swordReadback(active, gem, group, native, req, json) or nil,
     boss = native.configInput.enemyIsBoss or json.null, stats = measured, companion = companion, support = observedSupport, xml = (edited or request.export == true) and saved or nil }
 end
 

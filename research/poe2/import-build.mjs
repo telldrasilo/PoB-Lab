@@ -28,7 +28,7 @@ function checkText(value){
   entity.lastIndex=i;if(!entity.test(value))fail();
  }
 }
-function identity(xml,visit,{targetVersion,treeVersions,classIds}){
+function identity(xml,visit,{targetVersion,treeVersions,classIds},leave){
  const stack=[];let pos=0,root=false,build=null,tree=false,skills=false,declared=false,activeSpec=0;
  const specs=[];
  while(pos<xml.length){
@@ -64,6 +64,7 @@ function identity(xml,visit,{targetVersion,treeVersions,classIds}){
   let cursor=tagName.lastIndex;
   if(closing){
    if(!asciiWhitespace.test(token.slice(cursor,-1))||stack.pop()!==name)fail();
+   if(leave)leave(stack,name,pos);
    continue;
   }
   const empty=token.endsWith('/>'),limit=token.length-(empty?2:1);
@@ -99,7 +100,7 @@ function identity(xml,visit,{targetVersion,treeVersions,classIds}){
    if(!Object.values(classIds).includes(classId))fail();
    specs.push({treeVersion:attrs.treeVersion,classId});
   }
-  if(visit)visit(stack,name,attrs);
+  if(visit)visit(stack,name,attrs,next,pos);
   if(!empty)stack.push(name);
  }
  if(stack.length||!root||!build||!tree||!skills||!specs[activeSpec-1])fail();
@@ -108,7 +109,7 @@ function identity(xml,visit,{targetVersion,treeVersions,classIds}){
  return {...build,activeSpec,treeVersion:selected.treeVersion};
 }
 // Internal research helper: trusted modules select the policy, not MCP callers.
-export function decodePob2ImportForIdentity(input,format,policy,visit){
+export function decodePob2ImportForIdentity(input,format,policy,visit,leave){
  if(typeof input!=='string'||Buffer.byteLength(input,'utf8')>MAX_IMPORT_INPUT_BYTES||!input.length)fail();
  let xml;
  if(format==='xml'){
@@ -130,18 +131,18 @@ export function decodePob2ImportForIdentity(input,format,policy,visit){
    xml=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(decoded.buffer);
   }catch{fail();}
  }else fail();
- return validateDecodedPob2XmlForIdentity(xml,policy,visit);
+ return validateDecodedPob2XmlForIdentity(xml,policy,visit,leave);
 }
 // Only for a trusted internal decoded-worker boundary. The public decoder
 // above still enforces the original compressed/pasted input byte limit.
-export function validateDecodedPob2XmlForIdentity(xml,policy,visit){
+export function validateDecodedPob2XmlForIdentity(xml,policy,visit,leave){
  if(typeof xml!=='string'||!xml.length||Buffer.byteLength(xml,'utf8')>MAX_XML_BYTES||
     Buffer.from(xml,'utf8').toString('utf8')!==xml||
     /[\x00-\x08\x0b\x0c\x0e-\x1f\ufffd]/u.test(xml)||
     /<!\s*(?:DOCTYPE|ENTITY)\b/i.test(xml)||
     /http:\/\/www\.w3\.org\/2001\/XInclude/i.test(xml))fail();
  assertXmlBudget(xml,'INVALID_POB2_IMPORT');
- return {xml,expected:identity(xml,visit,policy)};
+ return {xml,expected:identity(xml,visit,policy,leave)};
 }
 export function decodePob2Import(input,format,visit){
  return decodePob2ImportForIdentity(input,format,legacyIdentity,visit);

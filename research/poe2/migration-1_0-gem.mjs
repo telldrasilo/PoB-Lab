@@ -8,6 +8,7 @@ import {POE2_PROFILE} from './engine-profile.mjs';
 import {decodePob2ImportForIdentity,validateDecodedPob2XmlForIdentity} from './import-build.mjs';
 import {MIGRATION_1_0_PROFILE as profile,decodeMigrationDeclarations,decodeMigrationXmlDeclarations,validMigrationNativeReason} from './migration-1_0-profile.mjs';
 
+import {KNIGHT,swordSets} from './knight-profile.mjs';
 export const migrationGemMetrics = Object.freeze([
  'Life','Mana','Spirit','EnergyShield','LifeUnreserved','ManaUnreserved','SpiritUnreserved',
  'EnergyShieldUnreserved','TotalDPS','AverageDamage','Speed','ManaCost','LifeCost','ESCost',
@@ -26,11 +27,12 @@ const uint=(n,max)=>Number.isSafeInteger(n)&&n>=1&&n<=max;
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const exact=(o,keys)=>object(o)&&keys.length===Object.keys(o).length&&keys.every(k=>Object.hasOwn(o,k));
 
-function source(input,format,skillId,decoded=false) {
+function source(input,format,skillId,decoded=false,knight=false) {
  const structure=decoded?decodeMigrationXmlDeclarations(input):decodeMigrationDeclarations(input,format);
  let configSet=null, configCount=0, setId=null, group=0, mainLevel=null;
  let specIndex=0, activeSpec=null, currentItemSet=null;
  const groups=[],equipment=[];
+ let selectedGem=null,statSet=null,rapid=false,part=null;
  const ordinarySlots=/^(?:Weapon [12](?: Swap| Set 3)?|Helmet|Body Armour|Gloves|Boots|Amulet|Ring [123]|Belt|Flask [12]|Charm [123])$/;
  function declarations(stack,name,a) {
   const path=stack.join('/');
@@ -62,17 +64,32 @@ function source(input,format,skillId,decoded=false) {
    check(gems.length<32&&/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(a.skillId)&&
     /^(?:[1-9]\d?|100)$/.test(a.level)&&/^(?:0|[1-9]\d?|100)$/.test(a.quality??'0'),'GEM_IDENTITY');
    gems.push({skillId:a.skillId,level:Number(a.level),quality:Number(a.quality??0),enabled:a.enabled==='true'});
+   if(knight&&group===structure.mainGroup){
+    selectedGem=a.skillId;
+    if(a.skillId===skillId){
+     check(Object.hasOwn(swordSets,skillId)&&[undefined,'nil'].includes(a.statSetIndex),'GEM_IDENTITY');
+     if(a.skillPart!==undefined){
+      part=Number(a.skillPart);
+      check(uint(part,128)&&String(part)===a.skillPart,'SELECTION');
+     }
+    }else if(a.skillId==='SupportRapidAttacksPlayer'&&a.enabled==='true')rapid=true;
+   }
    if (group===structure.mainGroup&&a.skillId===skillId) {
     check(mainLevel===null&&a.enabled==='true'&&a.gemId&&a.variantId&&uint(Number(a.level),20),'GEM_IDENTITY');
     mainLevel=Number(a.level);
    }
+  } else if(knight&&skillId&&path==='PathOfBuilding2/Skills/SkillSet/Skill/Gem'&&
+    name==='StatSetIndex'&&setId===structure.activeSkillSet&&group===structure.mainGroup&&selectedGem===skillId&&a.grantedEffect===skillId){
+   check(statSet===null&&/^[1-9]$/.test(a.index)&&swordSets[skillId][Number(a.index)-1],'SELECTION');
+   statSet=Number(a.index);
   }
  }
  const {xml}=decoded?validateDecodedPob2XmlForIdentity(input,profile,declarations):
   decodePob2ImportForIdentity(input,format,profile,declarations);
  check(configCount===1&&activeSpec&&(skillId===undefined||mainLevel!==null),'SELECTION');
  check(Buffer.byteLength(xml)<=768*1024,'SOURCE_SIZE');
- return {xml,structure,configSet,mainLevel,activeSpec,groups,equipment,digest:hash(xml)};
+ return {xml,structure,configSet,mainLevel,activeSpec,groups,equipment,digest:hash(xml),
+  knight,statSet:statSet??1,rapid,part};
 }
 function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) {
  check(typeof stdout==='string'&&Buffer.byteLength(stdout)<=1024*1024,'REPLY');
@@ -90,6 +107,7 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
  const keys=['version','tree','target','sourceSha256','structure','skillId','gemLevel','className',
   'characterLevel','selectedSet','effectiveSet','spec','itemSet','skillSet','configSet','mainGroup',
   'enemyLevel','skillPart','boss','stats'];
+ if(requested.knight)keys.push('sword');
  if(skillId==='RaiseZombiePlayer') keys.push('companion');
  if(supportId)keys.push('support');
  check(exact(r,exportXml?[...keys,'xml']:keys),'REPLY');
@@ -102,6 +120,15 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
   r.mainGroup===d.mainGroup&&r.configSet===requested.configSet&&uint(r.enemyLevel,100)&&
   (r.boss===null||['None','Boss','Pinnacle','Uber'].includes(r.boss))&&
   (r.skillPart===null||uint(r.skillPart,128)),'IDENTITY');
+ if(requested.knight){
+  const s=r.sword;
+  check(exact(s,['revision','statSet','label','rapidAttacks','requirements','spiritBase','manaPerSecond','lifePerSecond','esPerSecond','weaponId'])&&
+   s.revision===KNIGHT.pins.pob&&s.statSet===requested.statSet&&s.label===swordSets[skillId][s.statSet-1]&&
+   s.rapidAttacks===requested.rapid&&r.skillPart===requested.part&&uint(s.weaponId,2147483647)&&
+   requested.equipment.some(slot=>slot.slot===(r.selectedSet===1?'Weapon 1':'Weapon 1 Swap')&&slot.itemId===s.weaponId)&&
+   exact(s.requirements,['level','Str','Dex','Int'])&&Object.values(s.requirements).every(n=>Number.isInteger(n)&&n>=0&&n<=1000)&&
+   [s.spiritBase,s.manaPerSecond,s.lifePerSecond,s.esPerSecond].every(n=>n===null||Number.isFinite(n)),'IDENTITY');
+ }
  check(exact(stats,metricsFor(skillId))&&Object.values(stats).every(value=>
   value===null||(typeof value==='string'&&value.length<=32&&
     /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value)&&Number.isFinite(Number(value)))),'METRICS');
@@ -129,7 +156,7 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
 // the bounded native reply with the same decoded XML and operation. The higher
 // adapter still owns repeats, cross-trial comparability and cold reimport.
 export function validateMigrationTrialSource(request){
- if(request.design===undefined)source(request.xml,'xml',request.skillId,true);
+ if(request.design===undefined)source(request.xml,'xml',request.skillId,true,request.profileId===KNIGHT.id);
 }
 export function validateMigrationTrialReply(stdout,request){
  if(request.design!==undefined){
@@ -140,7 +167,7 @@ export function validateMigrationTrialReply(stdout,request){
   }
   return;
  }
- const original=source(request.xml,'xml',request.skillId,true);
+ const original=source(request.xml,'xml',request.skillId,true,request.profileId===KNIGHT.id);
  const edited=request.level!==undefined||request.support?.enabled!==undefined;
  const reply=parseTrial(stdout,original,request.skillId,edited,edited||request.export===true,request.support?.skillId);
  if(reply.reason)return;
@@ -225,7 +252,10 @@ export async function admitMigrationOperation(runFresh,operation) {
   if(executorStates.get(runFresh)==='busy')executorStates.delete(runFresh);
  }
 }
-export function createMigrationImportAdapter({runFresh,historicalImport}={}) {
+export function createKnightImportAdapter(runFresh){
+ return createMigrationImportAdapter({runFresh,knight:true,historicalImport:()=>{throw Error('POB2_MIGRATION_MIXED_PROFILE');}});
+}
+export function createMigrationImportAdapter({runFresh,historicalImport,knight=false}={}) {
  check(typeof runFresh==='function'&&typeof historicalImport==='function','EXECUTOR');
  return async(input,format)=>{
   let current=false,historical=false;
@@ -244,9 +274,9 @@ export function createMigrationImportAdapter({runFresh,historicalImport}={}) {
    // establish that this exact gem drives MAIN, or refuse the operation.
    const skillId=main.gems.find(g=>g.enabled)?.skillId;
    check(skillId,'MAIN_SKILL_UNSUPPORTED');
-   const original=source(input,format,skillId);
+   const original=source(input,format,skillId,false,knight);
    async function inspect(s,save) {
-    const bytes=Buffer.from(JSON.stringify({xml:s.xml,skillId,export:save}));
+    const bytes=Buffer.from(JSON.stringify({xml:s.xml,skillId,export:save,...(knight?{profileId:KNIGHT.id}:{})}));
     check(bytes.length<=2*1024*1024,'SOURCE_SIZE');
     const reply=parseTrial(await runFresh(bytes),s,skillId,false,save);
     if(reply.reason)throw Error('POB2_'+reply.reason);
@@ -256,10 +286,11 @@ export function createMigrationImportAdapter({runFresh,historicalImport}={}) {
    const repeat=await inspect(original,false);
    check(isDeepStrictEqual(first.measurement,repeat.measurement),'BASELINE_REPEAT');
    const code=deflateSync(Buffer.from(first.xml,'utf8')).toString('base64url');
-   const exported=source(code,'code',skillId);
+   const exported=source(code,'code',skillId,false,knight);
    const cold=await inspect(exported,false);
    check(exported.xml===first.xml&&isDeepStrictEqual(first.measurement,cold.measurement),'REIMPORT');
-   return {game:'poe2',profileId:profile.id,pins:profile.pins,scope:'SINGLE_SET_ORDINARY_ACTIVE_GEM',
+   const selected=knight?KNIGHT:profile;
+   return {game:'poe2',profileId:selected.id,pins:selected.pins,scope:'SINGLE_SET_ORDINARY_ACTIVE_GEM',
     sourceSha256:original.digest,exportSha256:exported.digest,independentReimport:'VERIFIED',
     context:first.measurement.context,gemLevel:first.measurement.gemLevel,stats:first.measurement.stats,
     ...(first.measurement.companion?{companion:first.measurement.companion}:{}),

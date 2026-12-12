@@ -11,7 +11,8 @@ import {createLinuxBuildLabSandboxExecutor,createLinuxExperimentSandboxExecutor,
 import {verifyLinuxSystemTool} from './linux-system-tools.mjs';
 import {decodeWorkerRequest} from './readonly-worker.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
-import {verifyMigrationSource} from './migration-1_0-evidence.mjs';
+import {KNIGHT} from './knight-profile.mjs';
+import {verifyKnightSource,verifyMigrationSource} from './migration-1_0-evidence.mjs';
 import {MIGRATION_1_0_PROFILE} from './migration-1_0-profile.mjs';
 
 const inside=(root,p)=>{const r=relative(root,p);return !r||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));};
@@ -20,8 +21,10 @@ export const createLinuxBuildLabRuntime=configuration=>composeLinuxRuntime(confi
 export const createLinuxExperimentRuntime=configuration=>composeLinuxRuntime(configuration,'experiment');
 export const createLinuxMigrationRuntime=configuration=>composeLinuxRuntime(configuration,'migration');
 
+export const createLinuxKnightRuntime=configuration=>composeLinuxRuntime(configuration,'migration',true);
+
 async function composeLinuxRuntime({artifactRoot,scratchRoot,stateRoot,expectedDigest,
- codeRoot,expectedCodeDigest,stageSnapshot,outerUid}={},mode){
+ codeRoot,expectedCodeDigest,stageSnapshot,outerUid}={},mode,knight=false){
  if(process.platform!=='linux'||typeof stateRoot!=='string'||typeof codeRoot!=='string')
   throw Error('POB2_SANDBOX_CONFIG_INVALID');
  // No private durable state or mutable request tree may be exposed through
@@ -42,7 +45,8 @@ async function composeLinuxRuntime({artifactRoot,scratchRoot,stateRoot,expectedD
   experiment:createLinuxExperimentSandboxExecutor,migration:createLinuxMigrationSandboxExecutor}[mode];
  const guarded=await createReadonlyCodeGuard({codeRoot,expectedCodeDigest,execute:await createExecutor({codeRoot,outerUid})});
  if(mode!=='readonly'){
-  if(mode==='migration')verifyMigrationSource(join(artifactRoot,'inspect'),MIGRATION_1_0_PROFILE.pins.pob);
+  if(knight)verifyKnightSource(join(artifactRoot,'inspect'),KNIGHT.pins.pob);
+  else if(mode==='migration')verifyMigrationSource(join(artifactRoot,'inspect'),MIGRATION_1_0_PROFILE.pins.pob);
   const supervisor=mode==='migration'?createMigrationSnapshotSupervisor:
    mode==='experiment'?createExperimentSnapshotSupervisor:createBuildLabSnapshotSupervisor;
   const run=await supervisor({artifactRoot,scratchRoot,stateRoot,expectedDigest,execute:guarded,stageSnapshot});
