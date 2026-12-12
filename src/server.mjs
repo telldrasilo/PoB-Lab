@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Private loopback HTTP MCP endpoint for the owner's read-only Path of Building.
-// Never accepts an arbitrary upstream MCP tool, filesystem path or mutations.
+// Never accepts an arbitrary upstream MCP tool or filesystem path. Draft publication is a separate, locally bound candidate.
 import http from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {resolve,join,isAbsolute} from 'node:path';
 import {lstatSync} from 'node:fs';
 import {Lab} from './lab.mjs';
-import {MAX_IMPORT_INPUT_BYTES} from './import-build.mjs';
+import {MAX_IMPORT_INPUT_BYTES,decodeBuildImport} from './import-build.mjs';
+import {createDraftPublisher,draftPublishTool,validDraftPublish} from './build-publish.mjs';
+import {decodePob2ImportForIdentity} from '../research/poe2/import-build.mjs';
 import {querySchema,validateQuery} from './research.mjs';
 import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
 import {validRevision,validJobId} from './local-ci.mjs';
@@ -56,7 +58,10 @@ export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
   importsEnabled=false,localCi=null,localCiDiagnostics=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,
-  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Import=null,poe2BuildLab=null,poe2Experiment=null,poe2Migration=null,poe2Knight=null,managedStatus=null}) {
+  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Import=null,poe2BuildLab=null,poe2Experiment=null,poe2Migration=null,poe2Knight=null,managedStatus=null,draftPublishRoots=null}) {
+  // Trusted test/installation composition only. Default production startup remains unchanged.
+  const publishDraft=draftPublishRoots===null?null:createDraftPublisher({roots:draftPublishRoots,decode:a=>
+    (a.game==='poe1'?decodeBuildImport(a.input,a.format):decodePob2ImportForIdentity(a.input,a.format,KNIGHT)).xml});
   if(poe2Import!==null&&typeof poe2Import!=='function')throw Error('INVALID_POE2_ADAPTER');
   if(poe2BuildLab!==null&&typeof poe2BuildLab?.call!=='function')throw Error('INVALID_POE2_BUILD_LAB');
   // Trusted composition for an isolated candidate. Installed startup does
@@ -96,7 +101,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
     return {...tool,description:tool.description+' Use kind=techniques to search the pinned research corpus.',inputSchema};
   };
   const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[]),
-    ...(poe2BuildLab?buildLabTools.map(candidateLookup):[]),...(poe2Experiment?[poe2Migration?migrationExperimentTool:poe2ExperimentTool]:[])];
+    ...(poe2BuildLab?buildLabTools.map(candidateLookup):[]),...(poe2Experiment?[poe2Migration?migrationExperimentTool:poe2ExperimentTool]:[]),...(publishDraft?[draftPublishTool]:[])];
   const drain=createRequestDrain({admissionOpen:lifecycleAdmission??(()=>true),maxActive:maxActiveRpc});
   return async(req,res)=>{
     let release=null;
@@ -189,6 +194,8 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         if(!noExtra(args,['job_id'])||!validJobId(args.job_id))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_status'||name==='pob_list_builds'||name==='get_ci_status'){
         if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+      }else if(name==='pob_publish_draft'){
+        if(!validDraftPublish(args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_import_build'){
         if(!noExtra(args,['input','format','query',...(experimentsEnabled?['changes']:[]),...(dualImport?['game']:[]),...(poe2Knight?['profileId','stageLevel']:[])])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
           (Object.hasOwn(args,'profileId')&&(args.game!=='poe2'||args.profileId!==KNIGHT.id))||
@@ -204,7 +211,8 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       }
       try{
         let result;
-        if(knightLookup)result=lookupKnight(args);
+        if(name==='pob_publish_draft')result=await publishDraft(args);
+        else if(knightLookup)result=lookupKnight(args);
         else if(name==='pob_import_build'&&args.profileId===KNIGHT.id)result=await poe2Knight(args.input,args.format,args.stageLevel);
         else if(techniqueCall)result=lookupTechniques(args);
         else if(migrationCall)result=await poe2Migration(name,args);
