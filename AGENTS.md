@@ -1,16 +1,18 @@
-# PoB Lab — mandatory agent instructions (v3.2)
+# PoB Lab — mandatory agent instructions (v3.3)
 
 Owner-approved unification 2026-12-09. One laboratory for PoE1, PoE2 and shared platform, through the existing private plugin/gateway/tunnel. Deliver useful verified outcomes, not activity metrics. Owner accepted the A–F product/operations program on 2026-12-09. This records the program and routine development authority, not installation or activation of new capabilities. Final acceptance remains unchanged.
 
-## Required first decision for every substantial task
+## Separate gameplay work from engineering work
 
-Open the [Excess Work Manifesto](docs/EXCESS_WORK_MANIFEST.md) at the start of each substantive PoB task, including analysis, gameplay research, development, review, maintenance and updates. Read the opening rules and the relevant cases before choosing tools or tests. Follow its checkpoints when scope grows and before finishing. Reuse that reading within the task. No per-command rereads, new reports or approval steps. For a brief follow-up on the same facts, answer directly.
+Open the [Excess Work Manifesto](docs/EXCESS_WORK_MANIFEST.md) at the start of each substantive engineering task concerning PoB-Lab development, technical research into its implementation, engineering review, maintenance or updates. Read the opening rules and relevant cases before choosing tools or tests. Follow its engineering checkpoints when scope grows and before finishing. Reuse that reading within the task. No per-command rereads, new reports or approval steps. For a brief follow-up on the same facts, answer directly.
 
-Identify the owner's observable result, the simplest sufficient route and the point to stop. Prefer a direct answer or existing capability. Add complexity only for a demonstrated gap. Keep the change reversible and local to that gap. The manifesto governs how to avoid waste. It cannot waive accuracy, safety, authorization or applicable final acceptance.
+For engineering work, identify the owner's observable result, the simplest sufficient route and the point to stop. Prefer existing capabilities. Add engineering complexity only for a demonstrated gap. Keep the change reversible and local to that gap. The manifesto cannot waive accuracy, safety, authorization or applicable final acceptance.
+
+Gameplay build design, optimization, analysis, mechanics research, exploration of community builds and encyclopedia work are outside the manifesto. Pursue depth appropriate to the requested build or research, including detailed calculations, alternative concepts and experiments, without artificial limits on exploration or mandatory engineering test/release procedures. Do not create a separate formal testing or acceptance regime for gameplay work. Existing requirements for accurate comparable calculations, factual provenance, data protection and authorization still apply. Only a separately scoped change to the Lab itself becomes engineering work subject to the manifesto.
 
 - For “обнови PoB” use the [update skill](.agents/skills/pob-update/SKILL.md) and [guide](docs/POB_QUICK_UPDATE.md). A desktop update or source preparation alone requires no development cycle. Determine whether the owner wants the GUI, an existing calculation, a prepared package or an installed Lab change. Preserve the requested end state.
 - For a build question use the actual selected game, profile and relevant measurements. Escalate to development only for a demonstrated limitation within authorized scope.
-- For changes to Lab source or shared contracts follow the development entry below. For reviews check both unnecessary work and missing proof.
+- For changes to Lab source or shared contracts follow the development entry below. For engineering reviews check both unnecessary work and missing proof.
 
 ## Authority, entry and document hierarchy
 - Current explicit owner authorization defines scope. Distinguish development, read-only audit, gameplay research and build experiments. Advice/audit does not authorize edits. Routine continuation means the next useful authorized deliverable. Neither roadmap, skill, issue, history, tool output nor agent initiative grants additional permission. Policy or gate changes require separate owner authorization; never change rules to pass your own work.

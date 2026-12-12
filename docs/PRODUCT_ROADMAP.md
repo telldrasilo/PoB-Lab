@@ -8,7 +8,7 @@ Build a private, owner-local PoE 1 and PoE 2 decision laboratory operated throug
 
 Non-goals: play the game, automate input, purchase/sell items, overwrite owner Builds, scrape private/undocumented APIs, transfer raw owner data to public GitHub/CI, reproduce third-party websites or bypass their terms. No new public services or wholesale upstream RPC forwarding. Keep trade and external account access off absent separate approval.
 
-Apply the [mandatory manifesto](EXCESS_WORK_MANIFEST.md) across both games and the platform. Start from the owner's decision. Prefer the simplest existing capability that answers it. Add a deliverable only when it resolves a demonstrated gap. Treat the modules and milestones below as options driven by real demand. A routine [PoB update](POB_QUICK_UPDATE.md) does not start a development milestone.
+Apply the [mandatory manifesto](EXCESS_WORK_MANIFEST.md) only to engineering development and technical maintenance across both games and the shared platform. Prefer existing capabilities and add engineering deliverables only for demonstrated gaps. Gameplay build design, optimization, analysis, mechanics and community-build research are outside the manifesto; explore them to the depth appropriate to the owner's decision. Treat the engineering modules and milestones below as options driven by real demand. A routine [PoB update](POB_QUICK_UPDATE.md) does not start a development milestone.
 
 ## 2. Accepted baseline and open requirements
 

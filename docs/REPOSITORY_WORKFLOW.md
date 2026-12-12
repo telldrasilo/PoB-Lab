@@ -9,7 +9,7 @@ Common files: docs/EXCESS_WORK_MANIFEST.md, docs/POB_QUICK_UPDATE.md, .agents/sk
 
 ## Scope before branching
 
-Use the [manifesto](EXCESS_WORK_MANIFEST.md) before planning work. Existing desktop update, status, local source preparation and a calculation through an already admitted profile do not by themselves require a branch, PR or CI run. For product edits use one scoped branch and the [check selection table](CI_INFRASTRUCTURE.md). Include the cost of maintaining any extra abstraction in the choice of solution. Preserve all applicable final gates.
+Use the [manifesto](EXCESS_WORK_MANIFEST.md) before planning engineering work or technical maintenance, not gameplay build design or research. Existing desktop update, status, local source preparation and a calculation through an already admitted profile do not by themselves require a branch, PR or CI run. For product edits use one scoped branch and the [check selection table](CI_INFRASTRUCTURE.md). Include the cost of maintaining any extra abstraction in the choice of solution. Preserve all applicable final gates.
 
 The [ChatGPT settings text](CHATGPT_PROJECT_INSTRUCTIONS.md) and repository policy have distinct publication paths. A commit cannot demonstrate that an external settings field was updated.
 
