@@ -40,6 +40,8 @@ const allowed=stat=>stat.isFile()&&!stat.isSymbolicLink()&&stat.nlink===1n&&
 // bounded ordinary-file contract, not Windows owner/ACL/reparse acceptance.
 export const readPoe2StartupConfiguration=stateRoot=>readStartupConfiguration(stateRoot,CONFIG_NAME);
 export const readPoe2ExperimentStartupConfiguration=stateRoot=>readStartupConfiguration(stateRoot,EXPERIMENT_CONFIG_NAME);
+// The existing private local file reader also admits the fixed draft publication config.
+export const readDraftPublishStartupConfiguration=stateRoot=>readStartupConfiguration(stateRoot,'draft-publish.json');
 async function readStartupConfiguration(stateRoot,name){
  let fd;
  try{
