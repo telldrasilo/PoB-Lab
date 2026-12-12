@@ -1,5 +1,7 @@
 # Public PoE2 CI recipes • activation record
 
+Historical scope only. The managed product now runs independently of local CI. Follow [current verification rules](CI_INFRASTRUCTURE.md) for product integration. Do not use these enrollment steps for routine updates.
+
 The original campaign and endgame enrollment was a one-time transition. Check the actual enrolled recipes with `get_ci_status`. Use [CI infrastructure](CI_INFRASTRUCTURE.md) for execution and [operational state](../DEVELOPMENT_STATE.md) for current blockers. An already enrolled recipe needs no new activation to run an eligible check.
 
 ## Acceptance and history

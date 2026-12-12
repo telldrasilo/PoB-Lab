@@ -8,17 +8,19 @@ For a saved PoE1 build, [Lab](../src/lab.mjs) validates the selected file in the
 
 In the pinned profile, PoE1 inspection, isolated experiments and independent reimport use the internal [PinnedTransport](../src/pinned-transport.mjs). The transport correlates requests and replies, enforces limits and requires confirmed child exit. If close cannot be confirmed, subsequent measurements are quarantined. The [tool contract](TOOL_CONTRACTS.md) defines supported operations, comparisons and readback. Missing numerical observations remain null. A separate fresh engine must verify candidate XML before [private variant storage](SAFE_EXPORT_330.md). The MCP tool catalog has no variant persistence operation.
 
-The [read-only PoE2 candidate](POE2_IMPORT_INTEGRATION.md) adds a game selector to the existing import operation only when a trusted adapter is bound. Omitting the selector keeps PoE1. Explicit PoE2 rejects query, changes and paths. There is no fallback to the other game. The profile is disabled by default. Candidate code, fixed test receipts and activation of a production executor are separate milestones.
+The [PoE2 import adapter](POE2_IMPORT_INTEGRATION.md) adds a game selector to the existing import operation only when a trusted adapter is bound. Omitting the selector keeps PoE1. Explicit PoE2 rejects query, changes and paths. There is no fallback to the other game. The managed launcher requests imports by default. Direct server startup requires opt-in. Each profile needs an admitted executor.
 
 ## Runtime and verification
 
-The [managed launcher](MCP_MANAGED_LIFECYCLE.md) controls the local process lifecycle. [CI infrastructure](CI_INFRASTRUCTURE.md) defines the enrolled test recipes, execution routes and hosted checks. CI runs on approved test inputs. It cannot calculate an owner's private build or install the product. Consult [operational state](../DEVELOPMENT_STATE.md), the actual catalog, launcher receipt and CI status for deployed availability.
+The [managed launcher](MCP_MANAGED_LIFECYCLE.md) controls the local process lifecycle. [CI infrastructure](CI_INFRASTRUCTURE.md) defines the enrolled test recipes, execution routes and hosted checks. CI runs on approved test inputs. It cannot calculate an owner's private build or install the product. Consult [operational state](../DEVELOPMENT_STATE.md), the actual catalog, worker and real operation for deployed availability. A CI receipt cannot establish LIVE.
 
 The [product roadmap](PRODUCT_ROADMAP.md) defines delivery order. The following design describes target interfaces. Check the source and issue criteria for each implemented subset.
 
 ## Target module boundaries
 
 Use one repository and the existing private plugin, tunnel and gateway for both games. Keep pinned adapters, data, build roots, scratch and process state separate. Choose the game per request or by verified format dispatch. Legacy requests without a game keep PoE1 behavior. Never use cross-game fallback or a mutable global selection.
+
+The following boundaries describe responsibilities. Use the [manifesto](EXCESS_WORK_MANIFEST.md) before introducing a new dependency or component. A row in this table does not require its own service, database or implementation.
 
 Prefer independently testable modules with narrow internal interfaces inside the existing service. Keep pure calculations and data separate from side effects and owner filesystem access. Use the pinned PoB engine for combat calculations where applicable.
 

@@ -2,6 +2,8 @@
 
 Prepared source for the owner's request to read CI failure details without relaying terminal output. This document describes the diagnostic contract and its installation dependencies. AGENTS.md and existing lifecycle/enrollment rules retain authority. Exact source, tests and actual installation evidence belong in [#44](https://github.com/telldrasilo/PoB-Lab/issues/44); current operational state is in [DEVELOPMENT_STATE.md](../DEVELOPMENT_STATE.md).
 
+Historical VM CI diagnostics apply only to an explicitly scoped legacy investigation. The current product uses [hosted actions](CI_INFRASTRUCTURE.md) and [independent MCP admission](MCP_MANAGED_LIFECYCLE.md). Do not use the following queue procedures for a normal update.
+
 ## Owner workstation
 
 Open **VM CI → 1 Status**. Check the branch, full revision and attempt. **5 Show** reads the recorded result. After signing in, the worker starts automatically. Start the managed PoB launcher if the queue reports WAITING_FOR_LAUNCHER. The common worker reserves both legacy project queues while any managed job is active or unresolved. The managed PoB and LF Linux jobs use separate accounts and can overlap. Windows PowerShell Direct is independent of those SSH jobs. Do not duplicate an observed attempt via MCP. The project-specific MCP reads its own queue only.
@@ -40,7 +42,7 @@ The host independently validates exact keys, types, UTF-8, byte limits, numeric 
 
 The owner 515097e campaign passed 410 UNIT tests, compiled LuaJIT, then failed archive preparation with `Disk quota exceeded`. The old public script exited before producing its typed envelope; the dispatcher correctly kept uncertain evidence as UNVERIFIED.
 
-The [two-tree schedule](POE2_IMPORT_INTEGRATION.md#public-native-qualification-preparation) counts the request snapshot and retains all assets and repeated native checks. A confirmed preparation failure emits one existing-schema FAIL and a bounded preparation-stage marker. Timeout, signal, malformed native result and uncertain completion remain distinct. Campaign, endgame and full R1 passed on the owner VM at [the tested revision](../DEVELOPMENT_STATE.md#current-dependency). Peak storage and remaining user quota were not measured.
+The [two-tree schedule](POE2_IMPORT_INTEGRATION.md#public-native-qualification-preparation) counts the request snapshot and retains all assets and repeated native checks. A confirmed preparation failure emits one existing-schema FAIL and a bounded preparation-stage marker. Timeout, signal, malformed native result and uncertain completion remain distinct. Campaign, endgame and full R1 passed on the owner VM at [the tested revision](https://github.com/telldrasilo/PoB-Lab/blob/787a973ad266c2bcd0c820f35cf1cd09ccf600b3/DEVELOPMENT_STATE.md#current-dependency). Peak storage and remaining user quota were not measured.
 
 ## Controlled installation boundary
 
