@@ -29,7 +29,7 @@ function Select-BuildRoot([string]$Game,[string]$Name,[string]$XmlRoot){
     }catch{$root=''}
   }
   $dialog=New-Object System.Windows.Forms.FolderBrowserDialog
-  $dialog.Description="Confirm $Game Build save path in PoB Options. Only its PoB-Lab subfolder will receive new drafts."
+  $dialog.Description="Confirm $Game Build save path in PoB Options. Only its PoB-Lab subfolder will receive new drafts; PoE2 builds there may also be listed and calculated read-only."
   $dialog.ShowNewFolderButton=$false
   if($root -and (Test-Path -LiteralPath $root -PathType Container)){$dialog.SelectedPath=$root}
   try{

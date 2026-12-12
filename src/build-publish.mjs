@@ -3,6 +3,10 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {lstat,realpath,mkdir,open,link,unlink} from 'node:fs/promises';
 import {isAbsolute,join,dirname,resolve} from 'node:path';
+import {deflateSync} from 'node:zlib';
+import {safeBuildName} from './guards.mjs';
+import {listBuildNames,readBoundedBuildFile} from './build-catalog.mjs';
+import {KNIGHT} from '../research/poe2/knight-profile.mjs';
 const games=['poe1','poe2'];
 const maxBytes=5*1024*1024;
 export function validDraftPublish(a){
@@ -96,6 +100,41 @@ export function createDraftPublisher({roots,decode}){
      await unlink(tmp);
     }
    }catch{fail('PUBLISH_CLEANUP_UNCONFIRMED');}finally{busy=false;}
+  }
+ };
+}
+
+// Same configured desktop folder; no new storage or native calculation path.
+export function createPoe2DesktopReader({root,importBuild,knightImport}){
+ const folder=join(root,'PoB-Lab');
+ async function checkedFolder(){
+  await ordinaryDir(root);
+  await ordinaryDir(folder);
+  return realpath(folder);
+ }
+ return {
+  async list(){
+   await ordinaryDir(root);
+   let dir;
+   try{dir=await checkedFolder();}catch(e){if(e.code==='ENOENT')return [];throw e;}
+   return listBuildNames(dir);
+  },
+  async inspect(name,profileId,stageLevel){
+   const filename=safeBuildName(name);
+   const read=async()=>readBoundedBuildFile(join(await checkedFolder(),filename));
+   let original;
+   try{original=await read();}catch(e){if(e.code==='ENOENT')fail('BUILD_NOT_FOUND');throw e;}
+   // The existing native import performs the UTF-8, XML, game/profile and
+   // input-size checks. No saved bytes go to a different game or to the caller.
+   const code=deflateSync(original).toString('base64url');
+   let measured;
+   try{
+    measured=profileId===KNIGHT.id?await knightImport(code,'code',stageLevel):await importBuild(code,'code');
+   }finally{
+    const current=await read();
+    if(!current.equals(original))fail('SOURCE_CHANGED_DURING_INSPECTION');
+   }
+   return {...measured,build_name:filename,source_kind:'saved_build',source_file_sha256:hash(original),source_file_unchanged:true};
   }
  };
 }

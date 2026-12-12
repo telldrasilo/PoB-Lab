@@ -7,7 +7,7 @@ import {resolve,join,isAbsolute} from 'node:path';
 import {lstatSync} from 'node:fs';
 import {Lab} from './lab.mjs';
 import {MAX_IMPORT_INPUT_BYTES,decodeBuildImport} from './import-build.mjs';
-import {createDraftPublisher,draftPublishTool,validDraftPublish,normalizeDraftPublishRoots} from './build-publish.mjs';
+import {createDraftPublisher,draftPublishTool,validDraftPublish,normalizeDraftPublishRoots,createPoe2DesktopReader} from './build-publish.mjs';
 import {decodePob2ImportForIdentity} from '../research/poe2/import-build.mjs';
 import {querySchema,validateQuery} from './research.mjs';
 import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
@@ -71,6 +71,19 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
     !experimentsEnabled||!importsEnabled||!poe2Import))throw Error('INVALID_POE2_MIGRATION_BINDING');
   if(poe2Knight!==null&&(!poe2Migration||typeof poe2Knight!=='function'))throw Error('INVALID_KNIGHT_BINDING');
   const dualImport=importsEnabled&&poe2Import!==null;
+  const poe2Desktop=dualImport&&draftPublishRoots?.poe2?createPoe2DesktopReader({
+    root:normalizeDraftPublishRoots(draftPublishRoots).get('poe2'),importBuild:poe2Import,knightImport:poe2Knight}):null;
+  const desktopTools=poe2Desktop?tools.map(t=>{
+    if(!['pob_list_builds','pob_inspect_build'].includes(t.name))return t;
+    const inspect=t.name==='pob_inspect_build';
+    const properties={...t.inputSchema.properties,game:{enum:['poe1','poe2'],description:'Omitted selects PoE1. PoE2 reads the configured PoB-Lab folder.'},
+      ...(inspect&&poe2Knight?{profileId:{const:KNIGHT.id},stageLevel:{enum:[...knightStages]}}:{})};
+    const inputSchema={...t.inputSchema,properties,...(inspect?{allOf:[
+      {if:{required:['game'],properties:{game:{const:'poe2'}}},then:{not:{required:['query']}}},
+      ...(poe2Knight?[{if:{required:['profileId']},then:{required:['game'],properties:{game:{const:'poe2'}}}},
+        {if:{required:['stageLevel']},then:{required:['profileId']}}]:[])]}:{})};
+    return {...t,description:t.description+' Explicit game poe2 uses the configured desktop PoB-Lab folder and existing import engine.',inputSchema};
+  }):tools;
   if(!Number.isSafeInteger(maxActiveRpc)||maxActiveRpc<1||maxActiveRpc>MAX_ACTIVE_RPC||
      !Number.isSafeInteger(bodyDeadlineMs)||bodyDeadlineMs<1||bodyDeadlineMs>RPC_BODY_DEADLINE_MS)
     throw Error('INVALID_RPC_LIMITS');
@@ -100,7 +113,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         properties:{profileId:poe2ExperimentTool.inputSchema.properties.profileId}}}]};
     return {...tool,description:tool.description+' Use kind=techniques to search the pinned research corpus.',inputSchema};
   };
-  const activeTools=[...tools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[]),
+  const activeTools=[...desktopTools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[]),
     ...(poe2BuildLab?buildLabTools.map(candidateLookup):[]),...(poe2Experiment?[poe2Migration?migrationExperimentTool:poe2ExperimentTool]:[]),...(publishDraft?[draftPublishTool]:[])];
   const drain=createRequestDrain({admissionOpen:lifecycleAdmission??(()=>true),maxActive:maxActiveRpc});
   return async(req,res)=>{
@@ -193,7 +206,8 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       }else if(name==='get_ci_result'){
         if(!noExtra(args,['job_id'])||!validJobId(args.job_id))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_status'||name==='pob_list_builds'||name==='get_ci_status'){
-        if(!noExtra(args,[]))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
+        if(!noExtra(args,name==='pob_list_builds'&&poe2Desktop?['game']:[])||
+          (Object.hasOwn(args,'game')&&!['poe1','poe2'].includes(args.game)))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_publish_draft'){
         if(!validDraftPublish(args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_import_build'){
@@ -204,7 +218,12 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
           (args.game==='poe2'&&(Object.hasOwn(args,'query')||Object.hasOwn(args,'changes')))||
           (args.changes!==undefined&&(!Array.isArray(args.changes)||args.query!==undefined)))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else{
-        if(!noExtra(args,name==='pob_simulate'?['build_name','changes']:['build_name','query'])||typeof args.build_name!=='string'||(name==='pob_simulate'&&!Array.isArray(args.changes)))
+        if(!noExtra(args,name==='pob_simulate'?['build_name','changes']:['build_name','query',...(poe2Desktop?['game']:[]),...(poe2Desktop&&poe2Knight?['profileId','stageLevel']:[])])||
+          typeof args.build_name!=='string'||(name==='pob_simulate'&&!Array.isArray(args.changes))||
+          (Object.hasOwn(args,'game')&&!['poe1','poe2'].includes(args.game))||
+          (args.game==='poe2'&&Object.hasOwn(args,'query'))||
+          (Object.hasOwn(args,'profileId')&&(args.game!=='poe2'||args.profileId!==KNIGHT.id))||
+          (Object.hasOwn(args,'stageLevel')&&(args.profileId!==KNIGHT.id||!knightStages.includes(args.stageLevel))))
           return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
         try{safeBuildName(args.build_name);}
         catch{return err(-32602,'INVALID_BUILD_NAME');}
@@ -234,7 +253,8 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
           result=lab.status();
           if(managedStatus)result={...result,managed:managedStatus(),poe2_import:dualImport?'CANDIDATE_BOUND':'NOT_BOUND'};
         }
-        else if(name==='pob_list_builds')result={builds:await lab.list()};
+        else if(name==='pob_list_builds')result={builds:await (args.game==='poe2'?poe2Desktop.list():lab.list())};
+        else if(name==='pob_inspect_build'&&args.game==='poe2')result=await poe2Desktop.inspect(args.build_name,args.profileId,args.stageLevel);
         else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
         else if(name==='pob_import_build')result=args.game==='poe2'?await poe2Import(args.input,args.format):await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
         else {validateQuery(args.query);result=await lab.inspect(args.build_name,args.query);}
@@ -243,10 +263,10 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         return ok({content:[{type:'text',text:JSON.stringify(result)}]});
       }catch(error){
         const raw=String(error?.message||'');
-        const safe=(migrationCall||(name==='pob_import_build'&&args.game==='poe2'))&&publicMigrationFailure(raw)?raw:name===EXPERIMENT?
+        const safe=(migrationCall||(['pob_import_build','pob_inspect_build'].includes(name)&&args.game==='poe2'))&&publicMigrationFailure(raw)?raw:name===EXPERIMENT?
           (/^POE2_EXPERIMENT_[A-Z_]{1,50}$/.test(raw)?raw:'OPERATION_FAILED'):
-          name==='pob_import_build'&&args.game==='poe2'?
-          (['INVALID_POB2_IMPORT','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_ENGINE_BUSY','POB2_ENGINE_QUARANTINED','POB2_IMPORT_FAILED'].includes(raw)?raw:'OPERATION_FAILED'):
+          ['pob_import_build','pob_inspect_build'].includes(name)&&args.game==='poe2'?
+          (['INVALID_POB2_IMPORT','POB2_NATIVE_STRUCTURE_UNSUPPORTED','POB2_ENGINE_BUSY','POB2_ENGINE_QUARANTINED','POB2_IMPORT_FAILED','BUILD_NOT_ALLOWED','BUILD_CHANGED_DURING_READ','BUILD_OUTSIDE_ROOT','SOURCE_CHANGED_DURING_INSPECTION','PUBLISH_UNSAFE_DIRECTORY','BUILD_NOT_FOUND'].includes(raw)?raw:'OPERATION_FAILED'):
           (/^[A-Z_]+$/.test(raw)?raw:'OPERATION_FAILED');
         return ok({isError:true,content:[{type:'text',text:safe}]});
       }
