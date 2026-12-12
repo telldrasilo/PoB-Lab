@@ -1,6 +1,8 @@
 # PoB-Lab integration handoff
 
-12 December 2026. [#43](https://github.com/telldrasilo/PoB-Lab/pull/43) merged to main at `a93010645ad1e0157f976f0402485c7f01b74437`. The connected gateway reported this exact worker and checkout, MATCH and CANDIDATE_BOUND. [#45](https://github.com/telldrasilo/PoB-Lab/pull/45) is a separate VM CI documentation draft. The current product candidate is the [Duelist/Knight package](docs/POE2_MIGRATION_1_0.md#duelist-and-knight-on-76a451c). The new dev profile is not installed.
+12 December 2026. [#46](https://github.com/telldrasilo/PoB-Lab/pull/46) merged at `00be3630e42fdbe67958483ffc8666fc8b255aec`. Six hosted jobs passed. Installed Windows and the connected gateway matched that SHA. The owner refreshed the existing plugin. LIVE imports on [Knight](docs/POE2_MIGRATION_1_0.md#duelist-and-knight-on-76a451c) selected Charged Slash, Perforate and Cyclone at 1/14/22/90 with verified independent reimport. Stable Lightning Arrow and PoE1 Arc also returned real measurements. These synthetic cases do not establish full gameplay, GUI or character parity. [#45](https://github.com/telldrasilo/PoB-Lab/pull/45) remains a separate VM CI documentation draft.
+
+[Quick updates](docs/POB_QUICK_UPDATE.md) and the [excess work manifesto](docs/EXCESS_WORK_MANIFEST.md) describe the owner-local helper and the #46 timing audit. The helper stages official sources without activating a pin or changing release rules. The desktop PoB1 2.69.0 source was staged against the 2.68.1 lab pin. PoB2 0.25.0 already matched the stable pin.
 
 ## Historical #43 source and pre-merge operation
 
