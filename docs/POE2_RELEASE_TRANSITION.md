@@ -1,4 +1,6 @@
-# Proposed managed release manifest
+# Historical transition for PR #43
+
+This is the pre-installation record of 11 December. The main-only [managed lifecycle](MCP_MANAGED_LIFECYCLE.md), [installed state after #46](../DEVELOPMENT_STATE.md) and [quick update guide](POB_QUICK_UPDATE.md) govern subsequent operations. Preserve these original acceptance cases. Do not replay enrollment or use an old research tip to update the current product.
 
 ## Identities observed on 11 December 2026
 
@@ -20,7 +22,7 @@
 | `pob_design_poe2_build` | With a separately bound 1.0 executor, adds the `ranger-lightning-arrow-campaign` brief and availability IDs for a normal Crude Bow and level 1/2 Lightning Arrow. An empty list shows the missing components. |
 | `pob_experiment_poe2_build` | With that binding, admits one `setGemLevel` for the active gem or `toggleSupport` for an existing Rapid Casting I in its selected group. The active weapon set and imported static scenario must match. Only `exportScenario=1` requests the independently reimported code. |
 
-The installed numerical catalog still names `poe2-pob2-0240-tree-05`. The proposed delta lives in source and qualification only. Record the exact ordered `tools/list` response and compare both profiles before approved catalog activation.
+The pre-transition numerical catalog named `poe2-pob2-0240-tree-05`. The proposed delta lives in source and qualification only. Record the exact ordered `tools/list` response and compare both profiles before approved catalog activation.
 
 ### Managed execution boundary
 
@@ -30,7 +32,7 @@ An installation candidate therefore needs a reviewed fixed guest worker for 0.25
 
 1. Review the exact head, base, merge tree, checks and independent review in [PR #43](https://github.com/telldrasilo/PoB-Lab/pull/43). On acceptance and explicit merge approval, verify the resulting main commit, tree and post-merge jobs. Use that commit as the sole release target.
 2. Before an approved rollout, use the installed controller to check current runtime, worker and idle admission. Verify hashes of previous program files, fixed binding manifests, pins, original Builds and tunnel configuration locally. Keep private state and credentials local. Qualify the complete new code/runtime inventory in isolation, including authenticated discovery, refusal, import, measured comparison and cold reimport. Check startup of every retained profile.
-3. The installed ordinary updater requires the research tip, ancestry and unchanged protected paths. This first transition crosses those boundaries. Its expected result is preflight refusal before Stop. Use the separately reviewed first-transition migration only after exact acceptance and rollout approval. Preserve the previous complete controller, checkout and bindings for rollback. Never point the currently enrolled CI watcher at the release branch as a side effect.
+3. The pre-transition updater required the research tip, ancestry and unchanged protected paths. This first transition crosses those boundaries. Its expected result is preflight refusal before Stop. Use the separately reviewed first-transition migration only after exact acceptance and rollout approval. Preserve the previous complete controller, checkout and bindings for rollback. Never point the currently enrolled CI watcher at the release branch as a side effect.
 4. Use the existing lifecycle transaction for drain, verified stop, switch, readiness and restored state. After a confirmed failure and verified unchanged private state, restore the recorded complete prior configuration and recheck discovery and the Oracle25 control. An uncertain exit, dirty source or changed protected snapshot requires recovery review.
 5. In one owner acceptance session, use the level-12 Act 1 Ranger with a normal Crude Bow, Lightning Arrow level 1, weapon set 1 and an ordinary level-12 enemy. Open its code in the matching PoB2 GUI and through the existing ChatGPT connector. In Configuration, verify the Act 1 resistance penalty (0%) and all 17 configurable quest rewards unclaimed. The passive tree has zero points spent. Native Life is 174, Mana 92 and each elemental resistance 0%. The Spirit base is zero and PoB2 0.25.0 displays 1 because its resource calculation has a minimum of one. Raise Lightning Arrow to level 2 and import the returned code into a fresh GUI build. DPS changes from 5.9631101695 to 6.1679347826 and ManaCost from 6 to 7. Compare class, skill/part, sets, enemy, configuration and displayed metrics. Record per-type max hits and EHP separately where available. Repeat the existing owner-local PoE1 baseline and verify the protected snapshots and other tunnel health. Record only bounded observations and digests.
 

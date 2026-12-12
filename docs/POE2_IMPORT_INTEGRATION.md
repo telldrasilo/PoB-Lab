@@ -1,6 +1,8 @@
-# PoE2 read-only integration candidate (#44)
+# PoE2 import integration (#44)
 
-**11 December 2026 operational observation:** the current connected MCP accepted
+Check [deployed evidence](../DEVELOPMENT_STATE.md) and the actual catalog. The managed product requests PoE2 imports by default, independently of local CI. Direct startup still requires explicit switches. For game 1.0 use the [migration contract](POE2_MIGRATION_1_0.md). Stable import uses `game=poe2` without a dev selector. The separate [Knight profile](POE2_MIGRATION_1_0.md#duelist-and-knight-on-76a451c) requires its explicit identity. Desktop updates and local preparation cannot change these bindings.
+
+**11 December 2026 operational observation:** the then connected MCP accepted
 the original public Oracle25 and Mercenary41 inputs twice each on reported
 PoB2 0.23.1 / tree `0_5`. This supersedes the blanket claim that PoE2 imports
 are disabled. The available status does not identify the installed project
@@ -8,7 +10,7 @@ revision; the observation does not certify the full deployment checklist below
 or the separate v0.24.0 Build Lab binding. See the single
 [dated evidence record](POE2_BUILD_LAB_P0.md#11-december--connected-import-and-update-readiness).
 
-Current source contract for the owner-approved A–F preparation. AGENTS.md and PRODUCT_ROADMAP.md retain authority and acceptance. The source startup binding remains opt-in and disabled by default; preparing this package does not deploy it or attest the implementation currently installed. No account/key, guest/controller, installed launcher or production pin is changed by preparing these sources. Detailed earlier candidate history is preserved at [the previous integration document](https://github.com/telldrasilo/PoB-Lab/blob/43eddeefdb67f68b5ce9a3d52895a21826385c34/docs/POE2_IMPORT_INTEGRATION.md), with actual evidence in [#44](https://github.com/telldrasilo/PoB-Lab/issues/44).
+AGENTS.md and PRODUCT_ROADMAP.md retain authority and acceptance. Source preparation leaves the installed version, profiles and credentials unchanged. Detailed earlier candidate history is preserved at [the previous integration document](https://github.com/telldrasilo/PoB-Lab/blob/43eddeefdb67f68b5ce9a3d52895a21826385c34/docs/POE2_IMPORT_INTEGRATION.md), with actual evidence in [#44](https://github.com/telldrasilo/PoB-Lab/issues/44).
 
 ## User-facing contract
 
@@ -75,6 +77,8 @@ Drain continues to require authenticated maintenance state CLOSED and zero activ
 
 ## Public native qualification preparation
 
+The following VM recipes describe the historical research setup. For product work use [current check selection](CI_INFRASTRUCTURE.md).
+
 Campaign/endgame fetch exact PoB objects and populate the index without making an unused complete working tree. They prepare complete pinned `first` and `second` archives, run both original native trials, compare their full results and preserve a private numerical/structural reference. A validated closed PASS or ordinary FAIL plus source/runtime invariance permits removing those trial directories. After baseline PASS, a new complete worker archive is prepared for the unchanged composed-runtime comparison. Its confirmed completion and verified cleanup precede the next fixture, including on ordinary failure. This schedule holds at most two complete engine working trees, including the composed snapshot. Runtime Lua smoke files are extracted separately and full archives retain all engine assets.
 
 R1 uses the same objects-only source preparation and extracts each complete working tree directly from the pinned Git object. Initial trials run sequentially and the original managed cases keep their independent pairs. R3 runs the original three concurrent attempts against two trees, preserves the actual winning candidate and bounded private evidence, then verifies and removes both trees. A new archive receives that winner for the original cold-reload checks in a separate process. The two native phases share the existing 200-second execution budget. Archive preparation stays outside the native file-size limit. Repeated extraction may change the total run duration, which remains part of native acceptance.
@@ -91,6 +95,6 @@ Before enabling a production binding, independently admit the exact controller, 
 
 Run actual Windows host SSH/ACL/lifecycle and fixed public calculations through the accepted guest, plus applicable combined PoE1 regression, schema compatibility, failure/restart and approved activation/LIVE. Reuse the accepted Windows compiler and old fixed numerical evidence where unchanged; do not reinstall it or silently enroll LF-Performance-Lab. Full game/GUI/REIMPORT/version gates remain as scoped by the canonical roadmap. No saved variants or broader mutations are enabled here.
 
-A–F B1 retry history and E managed revision metadata remain separate prepared source features: same-revision retry requires confirmed prior exit, and its SQLite history is created only on actual retry. Existing idle state remains unchanged. Those candidates and the new runtime are not installed merely because their source is present. Record exact actual CI/revision evidence once in #44 and keep DEVELOPMENT_STATE.md factual.
+The [legacy retry model](https://github.com/telldrasilo/PoB-Lab/blob/00be3630e42fdbe67958483ffc8666fc8b255aec/docs/POE2_IMPORT_INTEGRATION.md) remains separate from current managed revision metadata. See [managed lifecycle](MCP_MANAGED_LIFECYCLE.md).
 
 The owner-VM UNIT timeout at `73d69db` was reconciled after the approved two-process cleanup. MCP independently reported **FAIL / OWNER_RECOVERY_CONFIRMED**, preserving the original UNVERIFIED evidence and timestamps. The [specific recovery procedure](POE2_CI_INCIDENT_RECOVERY.md) preserves that history. The successor a6abd99 attempt exposed a test-only `/proc` ESRCH race; its correction at `515097e` subsequently passed **410/410 UNIT** on the owner VM, then failed full-archive preparation with **Disk quota exceeded** and blocked the queue. The approved storage recovery and subsequent native qualification are recorded in [#44](https://github.com/telldrasilo/PoB-Lab/issues/44). See [DEVELOPMENT_STATE.md](../DEVELOPMENT_STATE.md) for current operational status. Recovery neither activates this runtime nor changes ordinary CI admission or retry policy.

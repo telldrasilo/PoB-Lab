@@ -105,6 +105,12 @@ function proposedLock(original,commit,version){
  return lock;
 }
 const json=(dir,name,obj)=>writeFileSync(join(dir,name),JSON.stringify(obj,null,2)+'\n',{flag:'wx'});
+export function sourceFiles(game,tree){
+ const files={manifest:'manifest.xml',versions:'src/GameVersions.lua',gems:'src/Data/Gems.lua',
+  tree:'src/TreeData/'+tree+'/tree.lua',loader:'src/HeadlessWrapper.lua',build:'src/Modules/Build.lua'};
+ if(game==='poe2')Object.assign(files,{swords:'src/Data/Bases/sword.lua',attacks:'src/Data/Skills/act_str.lua',other:'src/Data/Skills/other.lua'});
+ return files;
+}
 async function pack(dir,app,old,commit){
  const {version,game,remote}=app;
  const ref='refs/tags/v'+version;
@@ -114,9 +120,7 @@ async function pack(dir,app,old,commit){
  check(g('rev-parse','FETCH_HEAD^{commit}')===commit,'Тег изменился во время загрузки');
  check(versionOf(g('show',commit+':manifest.xml'))===version,'Манифест не соответствует тегу');
  const meta=metadata(version,g('show',commit+':src/GameVersions.lua'));
- const files={manifest:'manifest.xml',versions:'src/GameVersions.lua',gems:'src/Data/Gems.lua',
-  tree:'src/TreeData/'+meta.tree+'/tree.lua',loader:'src/HeadlessWrapper.lua',build:'src/Modules/Build.lua'};
- if(game==='poe2')Object.assign(files,{swords:'src/Data/Bases/sword.lua',attacks:'src/Data/Skills/act_str.lua',other:'src/Data/Skills/other.lua'});
+ const files=sourceFiles(game,meta.tree);
  const tree=g('rev-parse',commit+'^{tree}');
  check(sha(tree),'Не удалось прочитать Git-дерево');
  const listing=g('ls-tree','-r',commit);
@@ -135,19 +139,24 @@ async function pack(dir,app,old,commit){
  }
  json(dir,'candidate.json',receipt);
 }
-export async function reusable(dir,game,pin,commit,baseLock){
+export async function reusable(dir,{game,version,remote},pin,commit,baseLock){
  ordinary(dir,true);
  const path=join(dir,'candidate.json');ordinary(path);
  const r=JSON.parse(text(path));
+ if(r?.state!=='PREPARED_ONLY'||r.game!==game||r.base!==pin||r.commit!==commit||
+    r.ref!=='refs/tags/v'+version||r.remote!==remote||!sha(r.tree)||r.meta?.version!==version||
+    !/^\d+_\d+$/.test(r.meta.tree)||!/^\d+_\d+$/.test(r.meta.target))return false;
+ for(const [key,file] of Object.entries(sourceFiles(game,r.meta.tree))){
+  if(r.files?.[key]!==file||!sha(r.blobs?.[key]))return false;
+ }
  if(game==='poe1'){
-  if(!baseLock||!r.meta||!semver.test(r.meta.version))return false;
+  if(!baseLock)return false;
   const lock=proposedLock(baseLock,commit,r.meta.version);
   const proposed=join(dir,'UPSTREAM_LOCK.proposed.json');
   ordinary(proposed);
   if(JSON.stringify(lock)!==JSON.stringify(JSON.parse(text(proposed))))return false;
  }
- return r.state==='PREPARED_ONLY'&&r.game===game&&r.base===pin&&r.commit===commit&&
-  r.archiveSha256===await hashArchive(join(dir,'source.tar'));
+ return r.archiveSha256===await hashArchive(join(dir,'source.tar'));
 }
 async function prepare(game){
  const app=desktop(game),old=baseline(game);
@@ -161,7 +170,7 @@ async function prepare(game){
  }
  const dest=join(base,game+'-'+commit+'-from-'+old.pin);
  if(existsSync(dest)){
-  check(await reusable(dest,game,old.pin,commit,old.lock),'Копия уже есть, но данные не совпадают. Сохранена для разбора.');
+  check(await reusable(dest,app,old.pin,commit,old.lock),'Копия уже есть, но данные не совпадают. Сохранена для разбора.');
   console.log('Архив уже подготовлен и совпал с локальной записью.');console.log(dest);return;
  }
  const tmp=mkdtempSync(join(base,'staging-'));

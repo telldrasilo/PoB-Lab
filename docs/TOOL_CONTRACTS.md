@@ -1,6 +1,6 @@
 # PoE1 build tools and operation contracts (3.30)
 
-This page describes the build operations in this source tree. Check [operational state](../DEVELOPMENT_STATE.md) and the installed catalog for availability. The optional [PoE2 import profile](POE2_IMPORT_INTEGRATION.md) and [local CI](CI_INFRASTRUCTURE.md) have separate contracts.
+This page describes the build operations in this source tree. Check [operational state](../DEVELOPMENT_STATE.md) and the installed catalog for availability. For PoE2 see [import routing](POE2_IMPORT_INTEGRATION.md) and the [Knight profile](POE2_MIGRATION_1_0.md#duelist-and-knight-on-76a451c). [Source preparation](POB_QUICK_UPDATE.md) is local and outside the MCP catalog. Product startup does not depend on [CI](CI_INFRASTRUCTURE.md).
 
 Authenticated JSON-RPC POST /mcp; existing Graphite stdio tunnel bridge forwards to loopback bearer-protected endpoint.
 
@@ -12,7 +12,7 @@ Authenticated JSON-RPC POST /mcp; existing Graphite stdio tunnel bridge forwards
 | pob_simulate (opt-in only) | {build_name, changes: [1–8 allowlisted operations]} | Isolated baseline/candidate metrics, deltas, requirements and readback evidence; no XML save/export |
 | pob_import_build (opt-in only) | XML or native code as defined under Offline import below | Inspect supplied data or run authorized isolated changes without persistence |
 
-The first three build tools are enabled by default. `POBLAB_ENABLE_EXPERIMENTS=true` (launcher `-EnableExperiments`) adds simulation. `POBLAB_ENABLE_IMPORTS=true` (`-EnableImports`) adds import independently. Imported changes require both. The gateway and tunnel must agree on the ordered catalog for the selected profile.
+The first three build tools are enabled by default on direct server startup. `POBLAB_ENABLE_EXPERIMENTS=true` (launcher `-EnableExperiments`) adds simulation. `POBLAB_ENABLE_IMPORTS=true` (`-EnableImports`) adds import independently. Imported changes require both. The gateway and tunnel must agree on the ordered catalog for the selected profile.
 
 [Server schemas](../src/server.mjs), [query validation](../src/research.mjs) and [experiment validation](../src/simulation.mjs) define the accepted combinations. Basic changes include equip_item, set_level, set_flask_active, set_config, set_gem_level, set_gem_quality, set_mastery_effect, select_spec, select_item_set and update_tree_delta. Other operations and their ordering constraints follow below. Queries support stat_fields (up to 100), node_search (up to 50), tree_paths (up to 12), cluster_graphs, ailments, timeless_jewels and stat_weights (up to 8 probes). The gateway exposes no arbitrary upstream call or public Bloodline mutation.
 

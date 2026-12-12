@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {decide,metadata,versionOf,tagCommit,reusable,hashArchive} from '../scripts/windows/quick-update.mjs';
+import {decide,metadata,sourceFiles,versionOf,tagCommit,reusable,hashArchive} from '../scripts/pob-update/quick-update.mjs';
 
 const a='a'.repeat(40),b='b'.repeat(40),current={version:'0.25.0',pin:a};
 test('desktop and remote manifests have distinct contracts',()=>{
@@ -42,12 +42,23 @@ test('a cached archive is scoped to its game, base, target and bytes',async t=>{
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
  const path=join(dir,'source.tar');
  writeFileSync(path,'synthetic');
- writeFileSync(join(dir,'candidate.json'),JSON.stringify({
-  state:'PREPARED_ONLY',game:'poe2',base:a,commit:b,archiveSha256:await hashArchive(path)
- }));
- assert.equal(await reusable(dir,'poe2',a,b),true);
- assert.equal(await reusable(dir,'poe1',a,b),false);
- assert.equal(await reusable(dir,'poe2',b,a),false);
+ const app={game:'poe2',version:'0.25.0',remote:'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git'};
+ const files=sourceFiles(app.game,'1_0');
+ const receipt={state:'PREPARED_ONLY',game:app.game,remote:app.remote,ref:'refs/tags/v0.25.0',
+  meta:{version:app.version,target:'0_1',tree:'1_0'},tree:a,files,
+  blobs:Object.fromEntries(Object.keys(files).map(k=>[k,b])),base:a,commit:b,archiveSha256:await hashArchive(path)};
+ const save=r=>writeFileSync(join(dir,'candidate.json'),JSON.stringify(r));
+ for(const field of ['meta','ref','remote','tree','files','blobs']){
+  save({...receipt,[field]:undefined});
+  assert.equal(await reusable(dir,app,a,b),false,field);
+ }
+ save({...receipt,blobs:{...receipt.blobs,swords:'invalid'}});
+ assert.equal(await reusable(dir,app,a,b),false);
+ save(receipt);
+ assert.equal(await reusable(dir,app,a,b),true);
+ assert.equal(await reusable(dir,{...app,version:'0.26.0'},a,b),false);
+ assert.equal(await reusable(dir,{...app,game:'poe1'},a,b),false);
+ assert.equal(await reusable(dir,app,b,a),false);
  writeFileSync(path,'changed');
- assert.equal(await reusable(dir,'poe2',a,b),false);
+ assert.equal(await reusable(dir,app,a,b),false);
 });

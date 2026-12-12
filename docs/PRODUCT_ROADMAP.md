@@ -8,11 +8,13 @@ Build a private, owner-local PoE 1 and PoE 2 decision laboratory operated throug
 
 Non-goals: play the game, automate input, purchase/sell items, overwrite owner Builds, scrape private/undocumented APIs, transfer raw owner data to public GitHub/CI, reproduce third-party websites or bypass their terms. No new public services or wholesale upstream RPC forwarding. Keep trade and external account access off absent separate approval.
 
+Apply the [mandatory manifesto](EXCESS_WORK_MANIFEST.md) across both games and the platform. Start from the owner's decision. Prefer the simplest existing capability that answers it. Add a deliverable only when it resolves a demonstrated gap. Treat the modules and milestones below as options driven by real demand. A routine [PoB update](POB_QUICK_UPDATE.md) does not start a development milestone.
+
 ## 2. Accepted baseline and open requirements
 
 [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30) established the 0.2.0 code baseline at `70dfa4a9d79333175e63bed28bf2635c0eca0751`. The [risk decision](https://github.com/telldrasilo/PoB-Lab/pull/30#issuecomment-7261050273) and [post-merge checks](https://github.com/telldrasilo/PoB-Lab/pull/30#issuecomment-7261652898) cover that exact code. A release tag, deployment and later candidates each need their own evidence.
 
-Use the [PoE1 criteria index](AUTONOMOUS_ROADMAP_330.md) and [PoE2 issue #44](https://github.com/telldrasilo/PoB-Lab/issues/44) to reach the applicable requirements and evidence. For PoE2, open `docs/POE2_RESEARCH_ROADMAP.md` at the current research HEAD. The [previous status table](https://github.com/telldrasilo/PoB-Lab/blob/f738246a0b2fe454307f94a56d136403dac55e86/docs/PRODUCT_ROADMAP.md#L11-L29) preserves the earlier evidence and remaining scope. Each unresolved requirement remains binding. The priorities below apply across both lines.
+Use the [PoE1 criteria index](AUTONOMOUS_ROADMAP_330.md) and [PoE2 issue #44](https://github.com/telldrasilo/PoB-Lab/issues/44) to reach the applicable requirements and evidence. For PoE2, open `docs/POE2_RESEARCH_ROADMAP.md` at the applicable working revision. The [previous status table](https://github.com/telldrasilo/PoB-Lab/blob/f738246a0b2fe454307f94a56d136403dac55e86/docs/PRODUCT_ROADMAP.md#L11-L29) preserves the earlier evidence and remaining scope. Each unresolved requirement remains binding. The priorities below apply across both lines.
 
 ## 3. Product boundaries
 
@@ -44,7 +46,7 @@ Dependency graph (hard gates vs parallel work):
 
 ## 6. Unified execution order — A–F approved delivery program
 
-Owner accepted the program 2026-12-09. First useful milestone is a supported real PoE2 build imported and analyzed through the existing private MCP, without regressing PoE1. Preserve the prior cross-stream execution order and remaining gates ([previous roadmap](https://github.com/telldrasilo/PoB-Lab/blob/3ac1766260174c20fed6a0969c13b8aa9f320a43/docs/PRODUCT_ROADMAP.md#6-unified-execution-order)); #31/#32 genuine blockers on the affected path retain priority. Authority remains in AGENTS.md; this is a plan, not approval to activate new local execution, change pins, merge or deploy.
+Owner accepted the program 2026-12-09. The first scoped PoE2 import was delivered through the existing private MCP. Check [current evidence](../DEVELOPMENT_STATE.md) for its limits. Preserve the prior cross-stream execution order and remaining gates ([previous roadmap](https://github.com/telldrasilo/PoB-Lab/blob/3ac1766260174c20fed6a0969c13b8aa9f320a43/docs/PRODUCT_ROADMAP.md#6-unified-execution-order)); #31/#32 genuine blockers on the affected path retain priority. Authority remains in AGENTS.md; this is a plan, not approval to activate new local execution, change pins, merge or deploy.
 
 | Package | Deliverable and exit evidence |
 |---|---|
@@ -55,7 +57,7 @@ Owner accepted the program 2026-12-09. First useful milestone is a supported rea
 | E — managed delivery | Extend existing launcher, not another service: automatic candidate resolution, independent acceptance evidence, isolated preflight before stopping the working MCP, bounded activation and known-safe rollback, installed revision and recovery receipt. No mutable candidate self-approval or self-update of trusted controller. |
 | F — Windows acceptance | Reuse existing MSVC/SDK and successful offline qualification, consolidate fixed Windows checks and receipts. Persistent reuse/enrollment of LF-Performance-Lab requires separate owner approval; no other-project CI/network changes. |
 
-Critical path: A, D plus immediate blockers B/C, compatible E/F preparation and one consolidated applicable acceptance, approved activation, actual supported PoE2 LIVE user journey. Run independent preparation in parallel where it does not invalidate evidence. Do not make broad CI refactoring, optional cache, complete optimizer, stash/craft/trade, or all research mutations prerequisites for the first scoped read-only use. Full applicable gates for the delivered scope remain binding; incomplete capabilities remain disabled and tracked. No new server, plugin, generic remote terminal or infrastructure project. Continue independent PoE1 reliability and R2/R3 work when useful; retain all earlier issue criteria and release sequence, one integration draft, no automatic main merge.
+Apply A–F to the next requested journey. Keep accepted capabilities in place. Run independent preparation in parallel where it does not invalidate evidence. Do not make broad CI refactoring, optional cache, complete optimizer, stash/craft/trade, or all research mutations prerequisites for routine use. Full applicable gates for the delivered scope remain binding; incomplete capabilities remain disabled and tracked. No new server, plugin, generic remote terminal or infrastructure project. Continue independent PoE1 reliability and R2/R3 work when useful; retain all earlier issue criteria and release sequence, one integration draft, no automatic main merge.
 
 Success metrics: zero routine owner SHA entry, terminal commands and report transfers after accepted enrollment; zero synthetic commits to retry CI; one existing launcher/plugin; preserve owner Builds and rollback; measure elapsed checks, recovery and actual owner interventions. These are target outcomes, not achieved guarantees. Further optimization only for measured benefit.
 

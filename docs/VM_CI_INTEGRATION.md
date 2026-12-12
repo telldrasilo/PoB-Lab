@@ -1,5 +1,7 @@
 # PoB VM CI integration
 
+Historical scope only. The managed product now runs independently of local CI. Follow [current verification rules](CI_INFRASTRUCTURE.md) for product integration. Do not use these enrollment steps for routine updates.
+
 Implementation candidate for issue [#44](https://github.com/telldrasilo/PoB-Lab/issues/44), prepared on 10 December 2026 from research revision d0ec10d6f7e687fd30a382e21c1382f73097db46. Scope is PoB-Lab only. The already installed shared VM CI is an external dependency. This work does not change its installation, configuration, registrations, scheduled task, guest programs, other project, or acceptance rules.
 
 ## Outcome and current boundary
