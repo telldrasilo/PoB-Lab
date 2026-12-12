@@ -20,7 +20,7 @@ const loader=resolve(here,'../../scripts/lua/headless-compat.lua');
 const windows=process.platform==='win32';
 const binaries=windows?['luajit.exe','lua51.dll','lua-utf8.dll']:['luajit','lua-utf8.so'];
 const digest=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
-const git=(db,...args)=>execFileSync('git',['-c','core.autocrlf=false','-c','core.filemode=false',
+const git=(db,...args)=>execFileSync('git',['-c','core.autocrlf=false','-c','core.eol=lf','-c','core.filemode=false',
  '--git-dir='+db,...args],{encoding:'utf8',timeout:90000,windowsHide:true}).trim();
 
 async function qualify(base,revision){
@@ -53,7 +53,7 @@ async function qualify(base,revision){
   return stdout;
  }
  const fixture=await fresh('knight-fixture.lua');
- const {xml,observations,conditions}=JSON.parse(fixture.trimEnd().split('\n').at(-1).split('KNIGHT_FIXTURES\t')[1]);
+ const {xml,observations,conditions,leech}=JSON.parse(fixture.trimEnd().split('\n').at(-1).split('KNIGHT_FIXTURES\t')[1]);
  const run=createKnightImporter(async bytes=>{
   const request=decodeMigrationTrial(bytes);
   assert.equal(request.profileId,KNIGHT.id);
@@ -87,6 +87,10 @@ async function qualify(base,revision){
    assert.equal(c.sword.rapidAttacks,level===90);
    assert.equal(c.boss,'None');
    assert.equal(c.sword.spiritBase,0);
+   assert.ok(c.sword.manaPerSecond>0);
+   for(const key of ['LifeLeechRate','ManaLeechRate','EnergyShieldLeechRate']){
+    assert.ok(s[key]!==null&&Number(s[key])===0);
+   }
    if(j===1){
     assert.equal(Number(s.Life),obs.life);
     assert.equal(Number(s.Mana),obs.mana);
@@ -100,11 +104,23 @@ async function qualify(base,revision){
   }
  }
  assert.equal(rows.length,19);
+ const positive=await reimport([leech.xml,'xml']);
+ const rate=Number(positive.stats.LifeLeechRate);
+ assert.ok(rate>0&&Math.abs(rate-leech.rate)<1e-10);
+ const [banner,honour,squire]=conditions;
+ assert.ok(banner.active.CulturalBannerVaalPlayer&&banner.active.CulturalBannerVaalBloodPoolPlayer);
+ assert.ok(honour.active.HonourboundBladeEmpowermentPlayer&&honour.active.HonourboundBladeShockwavePlayer);
+ assert.equal(honour.honourboundValour,null);
+ assert.equal(squire.active.SquireCompanionPlayer,true);
+ for(const name of ['CommandSquireLeapSlamPlayer','CommandSquireShieldWallPlayer','CommandSquireWarcryPlayer'])
+  assert.equal(squire.active[name],false);
+ for(const test of conditions)assert.equal(test.uptime,'UNVERIFIED');
  const sample=inflateSync(Buffer.from(projectKnightStage(code,'code',1).code,'base64url')).toString();
  await assert.rejects(run(sample.replace('ChargedSlashPlayer','UnknownPlayer'),'xml'),/GEM_IDENTITY/);
  await assert.rejects(run(sample.replace('variantId="ChargedSlash"','variantId="Unknown"'),'xml'),/GEM_IDENTITY|LOSSY_IMPORT/);
+ await assert.rejects(run(sample.replace('level="1" nameSpec','level="20" nameSpec'),'xml'),/GEM_REQUIREMENTS/);
  assert.equal(code,deflateSync(xml).toString('base64url'));
  console.log('POB2_KNIGHT_COLD_REIMPORT_PASS',JSON.stringify({revision,platform:process.platform,
-  pins:KNIGHT.pins,hashes,trials,stages:knightStages,conditions}));
+  pins:KNIGHT.pins,hashes,trials,stages:knightStages,rate,conditions}));
 }
 await qualify(resolve(process.argv[2]),process.argv[3]);

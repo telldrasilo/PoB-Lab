@@ -117,7 +117,7 @@ local function conditional(nodeId,ids,variant)
   assert(node.ascendancyName=="Knight" and node.path)
   if variant then assert(spec:SwitchVariantNode(nodeId,variant)) end
   spec:AllocNode(node)
-  assert(node.alloc)
+  assert(node.alloc and (not variant or spec.hashOverrides[nodeId].variantEffectId==variant))
   build.modFlag,build.buildFlag=true,true
   runCallback("OnFrame")
   local env=build.calcsTab.mainEnv
@@ -131,11 +131,25 @@ local function conditional(nodeId,ids,variant)
     end
   end
   return {node=nodeId,active=flags,spirit=env.player.output.SpiritUnreserved,
-    valour=env.player.modDB:Sum("BASE",nil,"Multiplier:ValourStacks"),uptime="UNVERIFIED"}
+    bannerValourInput=env.configInput.bannerValour or json.null,
+    honourboundValour=json.null,uptime="UNVERIFIED"}
 end
+-- Positive control from ModItem.LifeLeech2, legal on ilvl 21 gloves.
+make(90,"CyclonePlayer",7,true)
+local tab=build.itemsTab
+local gloves=new("Item"):Item("Rarity: MAGIC\nStocky Mitts of the Locust\nItem Level: 21\nQuality: 0\nImplicits: 0\nLeech 6% of Physical Attack Damage as Life\n")
+assert(gloves.baseName=="Stocky Mitts" and tab:IsItemValidForSlot(gloves,"Gloves"))
+tab:AddItem(gloves,true)
+tab.slots.Gloves:SetSelItemId(gloves.id)
+tab:PopulateSlots()
+build.modFlag,build.buildFlag=true,true
+runCallback("OnFrame")
+local o=build.calcsTab.mainOutput
+assert(o.LifeLeechRateTotal>0)
+local leech={xml=build:SaveDB("Leech"),rate=o.LifeLeechRateTotal}
 local conditions={
  conditional(36189,{"CulturalBannerVaalPlayer","CulturalBannerVaalBloodPoolPlayer"},44073),
  conditional(39210,{"HonourboundBladeEmpowermentPlayer","HonourboundBladeShockwavePlayer"}),
  conditional(52006,{"SquireCompanionPlayer","SquireCompanionSupport","CommandSquireLeapSlamPlayer","CommandSquireShieldWallPlayer","CommandSquireWarcryPlayer"})
 }
-io.write("\nKNIGHT_FIXTURES\t",json.encode({xml=xml,conditions=conditions,observations=observations}),"\n")
+io.write("\nKNIGHT_FIXTURES\t",json.encode({xml=xml,leech=leech,conditions=conditions,observations=observations}),"\n")

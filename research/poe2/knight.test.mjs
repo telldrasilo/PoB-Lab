@@ -33,6 +33,8 @@ test('same version and tree do not alias dev and stable, lookup carries exact ev
   assert.equal(entry.provenance.revision,KNIGHT.pins.pob);
   assert.equal(entry.evidence.measured,false);
  }
+ assert.ok(lookupKnight({query:'Blood Ground'}).entries.some(e=>e.id==='CyclonePlayer'));
+ assert.equal(lookupKnight({query:'Frenzy Charge'}).entries[0].id,'ChannelledBloodiedBladePlayer');
  assert.deepEqual(lookupKnight({query:'Cyclone',relation:'triggers'}).entries,[]);
 });
 test('stage selection checks complete linked sets, class, level and untouched input',()=>{

@@ -195,7 +195,18 @@ local function swordReadback(active, gem, group, native, req, json)
     end
   end
   local needs = {level=req}
+  for _, item in pairs(native.player.itemList) do
+    local r = item.requirements
+    if r then
+      insist(math.max(r.level or 0, r.naturalLevel or 0, r.runeLevel or 0) <= build.characterLevel, "GEM_REQUIREMENTS")
+    end
+  end
+  insist(sword.requirements and type(sword.requirements.level)=="number", "WEAPON_READBACK")
+  insist(not (native.itemWarnings and native.itemWarnings.socketLimitWarning), "SUPPORT_BUDGET_UNSUPPORTED")
   for _, attr in ipairs({"Str", "Dex", "Int"}) do
+    local aggregate = out["Req" .. attr]
+    -- PoB omits attributes without a positive requirement.
+    insist(aggregate == nil or (type(aggregate) == "number" and out[attr] >= aggregate), "GEM_REQUIREMENTS")
     needs[attr] = calcLib.getGemStatRequirement(req, gem.gemData["req" .. attr], false)
   end
   insist(gem.gemData.Tier and gem.level >= gem.gemData.Tier, "GEM_REQUIREMENTS")
@@ -263,7 +274,10 @@ local function observe(request, json, sha)
   end
   local measured = {}
   local function measure(key)
-    local n = out[key]
+    local metric = key
+    -- Dev CalcOffence publishes the final rates after redirection as *LeechRateTotal.
+    if request.profileId and key:match("LeechRate$") then metric = key .. "Total" end
+    local n = out[metric]
     if type(n) == "number" and n == n and math.abs(n) < math.huge then
       measured[key] = string.format("%.17g", n)
     else

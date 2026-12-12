@@ -3,13 +3,13 @@ import {KNIGHT,swordSets} from './knight-profile.mjs';
 
 const rules=[
  ['ChargedSlashPlayer','Charged Slash','uses','Ready Stance','заряженный разрез','Readied spin and projectiles require Ready Stance.'],
- ['ChannelledBloodiedBladePlayer','Bloodied Blade','consumes','Parried','окровавленный клинок','The explosion requires consumption of Parried on a hit.'],
+ ['ChannelledBloodiedBladePlayer','Bloodied Blade','consumes','Parried','окровавленный клинок','Consume Parried on hit or spend a Frenzy Charge for explosions.'],
  ['PerforatePlayer','Perforate','uses','Blood Sand','перфорация пронзание','Drill and stance sets are distinct from the first strikes.'],
- ['CyclonePlayer','Cyclone','uses','Blood Sand','вихрь циклон','Blood and Sand enhancements are conditional. Do not add them to base DPS.'],
+ ['CyclonePlayer','Cyclone','uses','Blood Sand','вихрь циклон','Blood Ground can grant Blood-Enhanced. Stance bonuses are conditional. Do not add them to base DPS.'],
  ['BladeConduitPlayer','Blade Conduit','grants','Shocked Ground','проводник клинок','A lightning nova can leave Shocked Ground. Uptime is unknown.'],
- ['WorldcutterPlayer','Worldcutter','uses','Blood Sand','рассекатель миров','Channel and release with a two-handed sword. Stance variants are separate.'],
+ ['WorldcutterPlayer','Worldcutter','uses','Blood Sand','рассекатель миров','Channel and release with a two-handed sword. Blood Stance creates Blood Ground.'],
  ['CulturalBannerVaalPlayer','Vaal Standard','grants','Blood Ground','знамя ваал кровавая земля','Bannerlord of the Vaal and a placed banner are needed. No assumed overlap.'],
- ['HonourboundBladeEmpowermentPlayer','Honourbound Blade','consumes','Valour','доблесть честь','Trigger at maximum Valour. Strikes spend five Valour for Waves of Justice.'],
+ ['HonourboundBladeEmpowermentPlayer','Honourbound','consumes','Valour','доблесть честь','Trigger at maximum Valour. Strikes spend five Valour for Waves of Justice.'],
  ['SquireCompanionPlayer','Summon Squire','grants','Squire','оруженосец','Esteemed Mentor grants a companion. Equipment, commands and skill use require separate evidence.'],
 ];
 const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
