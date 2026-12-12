@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Fixed synthetic cases in the existing migration qualification. A different
+// fresh source root, native binaries, HOME and Lua process for every trial.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {join,resolve} from 'node:path';
+import {deflateSync,inflateSync} from 'node:zlib';
+import {KNIGHT,knightStages,swordSets} from './knight-profile.mjs';
+import {verifyKnightSource} from './migration-1_0-evidence.mjs';
+import {createKnightImporter,projectKnightStage} from './knight-stages.mjs';
+import {checkMigrationReply,decodeMigrationTrial} from './migration-1_0-wire.mjs';
+import {windowsQualificationEnvironment} from './windows-qualification-config.mjs';
+import {runInspectionChild} from './inspect-process.mjs';
+
+const here=fileURLToPath(new URL('.',import.meta.url));
+const loader=resolve(here,'../../scripts/lua/headless-compat.lua');
+const windows=process.platform==='win32';
+const binaries=windows?['luajit.exe','lua51.dll','lua-utf8.dll']:['luajit','lua-utf8.so'];
+const digest=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
+const git=(db,...args)=>execFileSync('git',['-c','core.autocrlf=false','-c','core.filemode=false',
+ '--git-dir='+db,...args],{encoding:'utf8',timeout:90000,windowsHide:true}).trim();
+
+async function qualify(base,revision){
+ const db=join(base,'pob','.git'),archive=join(base,'dev.tar'),native=join(base,'native');
+ assert.equal(git(db,'rev-parse',KNIGHT.pins.pob+'^{tree}'),KNIGHT.gitTree);
+ git(db,'archive','--format=tar','--output='+archive,KNIGHT.pins.pob);
+ const hashes=binaries.map(name=>digest(join(native,name)));
+ let trials=0;
+ async function fresh(script,input=null){
+  const scratch=mkdtempSync(join(base,'k-')),tree=join(scratch,'inspect'),bin=join(scratch,'native');
+  const cwd=join(tree,'src'),lua=join(tree,'runtime/lua');
+  for(const dir of ['inspect','native','home/AppData/Local','home/AppData/Roaming','tmp'])
+   mkdirSync(join(scratch,dir),{recursive:true});
+  execFileSync(windows?'tar.exe':'tar',['-xf',archive,'-C',tree],{timeout:90000,windowsHide:true});
+  for(const name of binaries)copyFileSync(join(native,name),join(bin,name));
+  const check=()=>{
+   verifyKnightSource(tree,KNIGHT.pins.pob);
+   git(db,'--work-tree='+tree,'diff','--quiet',KNIGHT.pins.pob,'--');
+   assert.deepEqual(binaries.map(name=>digest(join(bin,name))),hashes);
+  };
+  check();
+  const env=windows?windowsQualificationEnvironment({work:scratch,systemRoot:process.env.SystemRoot,compatLoader:loader}):
+   {CI:'true',HOME:join(scratch,'home'),TMPDIR:join(scratch,'tmp'),LC_ALL:'C',PATH:'/usr/bin:/bin',
+    LUA_PATH:[cwd+'/?.lua',cwd+'/?/init.lua',lua+'/?.lua',lua+'/?/init.lua'].join(';'),
+    LUA_INIT:'@'+loader,LUA_CPATH:bin+'/?.so'};
+  const stdout=await runInspectionChild(join(bin,binaries[0]),[join(here,script)],{cwd,env,input,inputLimit:2*1024*1024});
+  check();
+  rmSync(scratch,{recursive:true});
+  trials++;
+  return stdout;
+ }
+ const fixture=await fresh('knight-fixture.lua');
+ const {xml,observations,conditions}=JSON.parse(fixture.trimEnd().split('\n').at(-1).split('KNIGHT_FIXTURES\t')[1]);
+ const run=createKnightImporter(async bytes=>{
+  const request=decodeMigrationTrial(bytes);
+  assert.equal(request.profileId,KNIGHT.id);
+  const result=await fresh('migration-1_0-gem-worker.lua',bytes);
+  checkMigrationReply(result,request);
+  return result;
+ });
+ const code=deflateSync(xml).toString('base64url');
+ const reimport=async args=>{
+  const result=await run(...args);
+  assert.equal(result.independentReimport,'VERIFIED');
+  assert.equal(result.pins.pob,KNIGHT.pins.pob);
+  assert.ok(Number(result.stats.TotalDPS)>0);
+  return result;
+ };
+ const rows=[];
+ for(const [i,level] of knightStages.entries()){
+  const obs=observations[i],id=obs.id;
+  const projected=projectKnightStage(code,'code',level);
+  const single=inflateSync(Buffer.from(projected.code,'base64url')).toString();
+  const count=i<6?swordSets[id].length:1;
+  for(let j=1;j<=count;j++){
+   const changed=single.replace(/(<Gem [^>]+)\/>/,'$1><StatSetIndex grantedEffect="'+id+
+    '" index="'+j+'"/><StatSetCalcsIndex grantedEffect="'+id+'" index="'+j+'"/></Gem>');
+   const result=await reimport(j===1?[code,'code',level]:[changed,'xml']);
+   const {context:c,stats:s}=result;
+   assert.equal(c.characterLevel,level);
+   assert.equal(c.enemyLevel,Math.min(level,85));
+   assert.equal(c.skillId,id);
+   assert.equal(c.sword.statSet,j);
+   assert.equal(c.sword.rapidAttacks,level===90);
+   assert.equal(c.boss,'None');
+   assert.equal(c.sword.spiritBase,0);
+   if(j===1){
+    assert.equal(Number(s.Life),obs.life);
+    assert.equal(Number(s.Mana),obs.mana);
+    assert.equal(Number(s.Spirit),obs.spirit);
+    assert.ok(Math.abs(Number(s.TotalDPS)-obs.dps)<1e-7);
+   }
+   const row={level,id,set:j,dps:s.TotalDPS,life:s.Life,spirit:s.Spirit,leech:s.LifeLeechRate,
+    cost:c.sword.manaPerSecond,sha256:result.sourceSha256};
+   rows.push(row);
+   console.log('KNIGHT_MEASURED',JSON.stringify(row));
+  }
+ }
+ assert.equal(rows.length,19);
+ const sample=inflateSync(Buffer.from(projectKnightStage(code,'code',1).code,'base64url')).toString();
+ await assert.rejects(run(sample.replace('ChargedSlashPlayer','UnknownPlayer'),'xml'),/GEM_IDENTITY/);
+ await assert.rejects(run(sample.replace('variantId="ChargedSlash"','variantId="Unknown"'),'xml'),/GEM_IDENTITY|LOSSY_IMPORT/);
+ assert.equal(code,deflateSync(xml).toString('base64url'));
+ console.log('POB2_KNIGHT_COLD_REIMPORT_PASS',JSON.stringify({revision,platform:process.platform,
+  pins:KNIGHT.pins,hashes,trials,stages:knightStages,conditions}));
+}
+await qualify(resolve(process.argv[2]),process.argv[3]);

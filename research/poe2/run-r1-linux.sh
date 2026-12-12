@@ -69,6 +69,17 @@ profile_end runtime-build "$phase_start"
 if [[ ${1:-} == --migration-only ]]; then
   source "$root/research/poe2/migration-1_0-qualification.sh"
   qualify_migration_1_0
+  # Extend only the existing hosted migration check. Never change enrolled R1 recipes.
+  if [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
+    base="$work/knight"
+    mkdir -p "$base/native"
+    fetch "$base/pob" https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git 76a451c47424c483ed5efb1e90d8ce1db524119a objects
+    cp -- "$cli" "$base/native/luajit"
+    cp -- "$work/modules/lua-utf8.so" "$base/native/lua-utf8.so"
+    cleanup_allowed=0
+    offline timeout --kill-after=5 1000 "$node" "$root/research/poe2/knight-qualification.mjs" "$base" "$revision"
+    cleanup_allowed=1
+  fi
   printf 'POB2_CI_MIGRATION_ONLY_PASS %s\n' "$revision"
   exit 0
 fi

@@ -10,7 +10,8 @@ import {decodeRpcBody} from '../../src/guards.mjs';
 import {decodeWorkerRequest,MAX_WORKER_REPLY} from './readonly-worker.mjs';
 import {decodeReadonlyInspection,MAX_READONLY_INSPECTION} from './ssh-readonly-protocol.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
-import {createLinuxBuildLabRuntime,createLinuxExperimentRuntime,createLinuxMigrationRuntime,createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
+import {KNIGHT} from './knight-profile.mjs';
+import {createLinuxKnightRuntime,createLinuxBuildLabRuntime,createLinuxExperimentRuntime,createLinuxMigrationRuntime,createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
 import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
 import {decodeExperimentSource,decodeExperimentTrial,EXPERIMENT_REPLY_LIMIT} from './build-experiment-contract.mjs';
 import {parseExperimentReply} from './build-experiment-result.mjs';
@@ -19,6 +20,7 @@ import {decodeMigrationFrame,decodeMigrationTrial,checkMigrationReply,MIGRATION_
 const CONFIG='/etc/pob-lab-poe2/runtime.json';
 const BUILD_LAB_CONFIG='/etc/pob-lab-poe2/build-lab-runtime.json';
 const EXPERIMENT_CONFIG='/etc/pob-lab-poe2/experiment-runtime.json';
+const KNIGHT_CONFIG='/etc/pob-lab-poe2/knight-76a451c-runtime.json';
 const MIGRATION_CONFIG='/etc/pob-lab-poe2/migration-1_0-runtime.json';
 const INSTALL='/opt/pob-lab-poe2';
 const STATE='/var/lib/pob-lab-poe2';
@@ -150,17 +152,21 @@ export async function invokeExperimentGuest({command,manifest,input,createRuntim
  return reply;
 }
 
-const migrationCommands=['probe-migration-1_0-v1','migration-1_0-v1'];
-export async function invokeMigrationGuest({command,manifest,input,createRuntime=createLinuxMigrationRuntime}={}){
+const knightCommands=['probe-knight-76a451c-v1','knight-76a451c-v1'];
+const migrationCommands=['probe-migration-1_0-v1','migration-1_0-v1',...knightCommands];
+export async function invokeMigrationGuest({command,manifest,input,createRuntime}={}){
  if(!migrationCommands.includes(command))throw Error('POB2_GUEST_COMMAND_INVALID');
  const accepted=validateGuestManifest(manifest);
- if(command==='probe-migration-1_0-v1')
-  return Buffer.from(['POB2_MIGRATION_1_0_CONFIG_V1',accepted.projectRevision,accepted.codeDigest,accepted.runtimeDigest].join(' ')+'\n');
+ const knight=knightCommands.includes(command);
+ if(command==='probe-migration-1_0-v1'||command===knightCommands[0])
+  return Buffer.from([knight?'POB2_KNIGHT_76A451C_CONFIG_V1':'POB2_MIGRATION_1_0_CONFIG_V1',accepted.projectRevision,accepted.codeDigest,accepted.runtimeDigest].join(' ')+'\n');
  const body=decodeMigrationFrame(input,accepted),request=decodeMigrationTrial(body);
- const run=await createRuntime({
+ if(knight!==(request.profileId===KNIGHT.id))throw Error('POB2_GUEST_IDENTITY_MISMATCH');
+ const dir=STATE+(knight?'/knight-76a451c':'/migration-1_0');
+ const run=await (createRuntime??(knight?createLinuxKnightRuntime:createLinuxMigrationRuntime))({
   codeRoot:INSTALL+'/releases/'+accepted.projectRevision,
   artifactRoot:INSTALL+'/artifacts/'+accepted.runtimeDigest,
-  scratchRoot:STATE+'/migration-1_0/scratch',stateRoot:STATE+'/migration-1_0/state',
+  scratchRoot:dir+'/scratch',stateRoot:dir+'/state',
   expectedCodeDigest:accepted.codeDigest,expectedDigest:accepted.runtimeDigest
  });
  const stdout=await run(body);
@@ -180,8 +186,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
      userInfo().username!==(buildLab||experiment||migration?'pobbuildlab':'pobreadonly')||
      extra.length||!(['probe-v1','inspect-v1'].includes(command)||buildLab||experiment||migration))
     throw Error('POB2_GUEST_COMMAND_INVALID');
-  const manifest=await readTrustedGuestManifest(migration?MIGRATION_CONFIG:experiment?EXPERIMENT_CONFIG:buildLab?BUILD_LAB_CONFIG:CONFIG);
-  const input=['inspect-v1','build-lab-v1','experiment-v1','migration-1_0-v1'].includes(command)?
+  const manifest=await readTrustedGuestManifest(knightCommands.includes(command)?KNIGHT_CONFIG:migration?MIGRATION_CONFIG:experiment?EXPERIMENT_CONFIG:buildLab?BUILD_LAB_CONFIG:CONFIG);
+  const input=['inspect-v1','build-lab-v1','experiment-v1','migration-1_0-v1',knightCommands[1]].includes(command)?
    await readGuestRequest(process.stdin,migration?{maxBytes:MIGRATION_FRAME_LIMIT}:{}):undefined;
   const invoke=migration?invokeMigrationGuest:experiment?invokeExperimentGuest:buildLab?invokeBuildLabGuest:invokeReadonlyGuest;
   const reply=await invoke({command,manifest,input});

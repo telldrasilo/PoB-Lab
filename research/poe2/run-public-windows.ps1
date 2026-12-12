@@ -81,6 +81,13 @@ if($Phase -eq 'Prepare'){
         Invoke-Checked $git @('-C',$dest,'-c','core.autocrlf=false','-c','core.hooksPath=/dev/null','checkout','-q','--detach','FETCH_HEAD')
         Assert-CleanHead $dest $pin.Sha
     }
+    if($HostedPublic){
+        $dest=Join-Path $work 'pob'
+        $knight='76a451c47424c483ed5efb1e90d8ce1db524119a'
+        Invoke-Checked $git @('init','-q',$dest)
+        Invoke-Checked $git @('-C',$dest,'-c','credential.helper=','-c','core.hooksPath=/dev/null','fetch','-q','--depth=1',$pins[0].Url,$knight)
+        Invoke-Checked $git @('-C',$dest,'read-tree',$knight)
+    }
     Write-Output 'POB2_WIN_FIXED_SOURCES_READY; calculations=NOT_RUN'
     return
 }
@@ -155,4 +162,7 @@ try {
     $arguments=@((Join-Path $PSScriptRoot $entry),$ExpectedRevision)
     if($HostedPublic){$arguments+='--hosted-public'}
     Invoke-Checked $node $arguments
+    if($HostedPublic){
+        Invoke-Checked $node @((Join-Path $PSScriptRoot 'knight-qualification.mjs'),$work,$ExpectedRevision)
+    }
 } finally { Remove-Item Env:\POB2_WIN_QUALIFICATION -ErrorAction SilentlyContinue }

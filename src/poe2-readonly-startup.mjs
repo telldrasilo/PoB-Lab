@@ -5,7 +5,8 @@ import {lstatSync,realpathSync,openSync,fstatSync,readSync,closeSync} from 'node
 import {join,resolve,dirname,isAbsolute} from 'node:path';
 import {protectedReadFlags,sameFileSnapshot,sameFileIdentity} from './file-identity.mjs';
 import {assertPrivateDirectory,assertPrivateFile} from './private-directory.mjs';
-import {createWindowsBuildLabTransport,createWindowsExperimentTransport,createWindowsMigrationTransport,createWindowsReadonlyImport} from '../research/poe2/windows-readonly-transport.mjs';
+import {createKnightImporter} from '../research/poe2/knight-stages.mjs';
+import {createWindowsKnightTransport,createWindowsBuildLabTransport,createWindowsExperimentTransport,createWindowsMigrationTransport,createWindowsReadonlyImport} from '../research/poe2/windows-readonly-transport.mjs';
 import {createBuildLabService} from '../research/poe2/build-lab-service.mjs';
 import {createBuildExperimentService} from '../research/poe2/build-experiment-result.mjs';
 import {createMigrationImportAdapter} from '../research/poe2/migration-1_0-gem.mjs';
@@ -155,6 +156,16 @@ export function admitPoe2ExperimentTransport(config,env=process.env){
 export function createPoe2ExperimentStartup({enabled=false,env=process.env}={}){
  return preparePoe2ExperimentStartup({enabled,
   loadTrial:()=>loadBuildLabTransport(env,readPoe2ExperimentStartupConfiguration,createWindowsExperimentTransport)});
+}
+
+// Fixed optional manifest. Missing or rejected dev admission leaves the old catalog intact.
+export async function createKnightStartup(enabled){
+ if(!enabled)return null;
+ try{
+  const run=await loadBuildLabTransport(process.env,root=>readStartupConfiguration(root,'poe2-knight-76a451c.json'),
+   createWindowsKnightTransport);
+  return createKnightImporter(run);
+ }catch{return null;}
 }
 
 // The preactivation qualification uses this same key and host admission.

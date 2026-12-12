@@ -8,7 +8,7 @@ case ${SSH_ORIGINAL_COMMAND:-} in
     controller=/opt/pob-lab-poe2/build-lab-controller/research/poe2/ssh-readonly-entry.mjs ;;
   probe-experiment-v1|experiment-v1)
     controller=/opt/pob-lab-poe2/experiment-controller/research/poe2/ssh-readonly-entry.mjs ;;
-  probe-migration-1_0-v1|migration-1_0-v1)
+  probe-migration-1_0-v1|migration-1_0-v1|probe-knight-76a451c-v1|knight-76a451c-v1)
     controller=/opt/pob-lab-poe2/migration-1_0-controller/research/poe2/ssh-readonly-entry.mjs ;;
   *) exit 64 ;;
 esac

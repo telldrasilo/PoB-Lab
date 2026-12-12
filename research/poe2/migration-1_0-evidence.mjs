@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual,TextDecoder} from 'node:util';
 import {MIGRATION_1_0_PROFILE as P,decodeMigrationDeclarations} from './migration-1_0-profile.mjs';
 
+import {KNIGHT} from './knight-profile.mjs';
 export const MIGRATION_CASES=Object.freeze(['witch','duelist','shadow']);
 const names=Object.freeze(['Witch','Duelist','Shadow']);
 const marker='POB2_MIGRATION_1_0_CASE_V1\t';
@@ -29,10 +30,20 @@ function readBounded(path,max=MAX){
  const bytes=readFileSync(path);insist(bytes.length===st.size,'FILE');return bytes;
 }
 export function verifyMigrationSource(stage,pin){
+ verifyProfile(stage,pin,P);
+}
+export function verifyKnightSource(stage,pin){
+ verifyProfile(stage,pin,KNIGHT);
+}
+function verifyProfile(stage,pin,P){
  insist(pin===P.pins.pob,'SOURCE_PIN');
  for(const [path,expected] of [
   ['manifest.xml',P.sourceBlobs.manifest],['src/GameVersions.lua',P.sourceBlobs.versions],
   ['src/Data/Gems.lua',P.sourceBlobs.gems],['src/TreeData/1_0/tree.lua',P.sourceBlobs.tree],
+  ...(P===KNIGHT?[
+   ['src/Data/Bases/sword.lua',P.sourceBlobs.swords],['src/Data/Skills/act_str.lua',P.sourceBlobs.attacks],
+   ['src/Data/Skills/other.lua',P.sourceBlobs.other],
+  ]:[]),
  ])insist(blob(readBounded(join(stage,path),16*MAX))===expected,'SOURCE_BLOB');
 }
 export function readMigrationRecords(stdout){
