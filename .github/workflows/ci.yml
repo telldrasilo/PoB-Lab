@@ -36,11 +36,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Canonicalize the Windows test temp path
+        run: node.exe ./scripts/check-windows-test-path.mjs
       - name: Verify exact tunnel catalog opt-in matrix (PowerShell 5.1)
         shell: pwsh
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-tunnel-tool-catalog.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Tunnel catalog acceptance failed' }
+      - name: Parse managed launcher and check its existing lifecycle fixtures
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -File .\scripts\windows\Test-ManagedPoBLauncher.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Managed launcher fixture failed' }
       - name: Verify actual Node to PowerShell ACL lifecycle
         run: node.exe ./scripts/verify-windows-acl-process.mjs
       - name: Real Windows junction and ACL storage acceptance

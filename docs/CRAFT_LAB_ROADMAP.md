@@ -1,5 +1,10 @@
 # Craft Lab & Game Data — future extension of PoB-Lab
 
+> **Status (2026-12-09):** Technical requirements/backlog, not competing priorities; PRODUCT_ROADMAP.md controls sequencing. Original requirements remain.
+
+> **Planning update:** see [product roadmap](PRODUCT_ROADMAP.md) for staged R2/R3 priorities and [#42 Stash Lab](https://github.com/telldrasilo/PoB-Lab/issues/42) for inventory snapshots and donor search. Shared Game Data and offline donor identification precede full probability/planning integration. No implementation, network access, data reuse or credential authorization from this update; original criteria remain.
+
+
 Recorded 2026-11-27 at owner's request. Tracking [#38](https://github.com/telldrasilo/PoB-Lab/issues/38). **Concept / backlog, not implementation authorization or release acceptance.** Preserve current P0–P4 priorities, AGENTS.md and existing security boundaries.
 
 ## Goal and practical use case

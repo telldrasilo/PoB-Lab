@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "workflow": "pob-native",
+  "jobs": [
+    { "id": "campaign", "profile": "linux", "recipe": "linux-poe2-public-campaign", "needs": [], "timeoutSeconds": 2600, "cwd": "." },
+    { "id": "endgame", "profile": "linux", "recipe": "linux-poe2-public-endgame", "needs": [], "timeoutSeconds": 2600, "cwd": "." },
+    { "id": "r1", "profile": "linux", "recipe": "linux-poe2-engine", "needs": [], "timeoutSeconds": 2600, "cwd": "." },
+    { "id": "windows-native", "profile": "windows", "recipe": "windows-poe2-fixed", "needs": [], "timeoutSeconds": 900, "cwd": "." }
+  ]
+}

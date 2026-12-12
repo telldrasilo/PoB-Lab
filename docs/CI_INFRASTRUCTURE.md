@@ -1,107 +1,55 @@
-# PoB-Lab — инфраструктура CI и эксплуатация
+# PoB-Lab — current CI and verification strategy
 
-**Переход на hosted CI:** текущая конфигурация ниже — историческая частная VM. Кандидат публичной инфраструктуры использует только GitHub-hosted Ubuntu/Windows. Не переключать видимость, пока проверка истории и удаление всех регистраций self-hosted runner не подтверждены. См. [PUBLICATION_READINESS.md](PUBLICATION_READINESS.md).
+Owner-approved unification 2026-12-09. AGENTS.md and REPOSITORY_WORKFLOW.md retain authority and final gates. This does not authorize new enrollment, guest/config/credential/pin/settings changes or installation.
 
-Состояние на 26.11.2026. Отдельная среда тестирования приватного репозитория `telldrasilo/PoB-Lab`, не развёртывание локального MCP. Активный черновик — [PR #30](https://github.com/telldrasilo/PoB-Lab/pull/30), ветка `feat/330-safe-export-foundation`.
+## Primary local route — VM CI
 
-## 1. Текущая конфигурация
+The owner's **VM CI** menu is the primary entry point for enrolled local checks. The installed shared controller watches the registered local `research/poe2-engine` ref. **1 Status** identifies the branch, exact SHA, attempt and active tasks; **5 Show** reads the attempt and its receipts. Published acceptance at `d0ec10d6f7e687fd30a382e21c1382f73097db46` covers the three Linux jobs and the standing fixed Windows job in [the PoB workflow](https://github.com/telldrasilo/PoB-Lab/blob/d0ec10d6f7e687fd30a382e21c1382f73097db46/ci/project.json). This is recorded acceptance for that revision, not a live status observation or a new product deployment.
 
-| Компонент | Значение |
-|---|---|
-| Хост | Windows 10 Pro, Hyper-V |
-| VM | `PoB-CI`, поколение 2, 6 vCPU, 8 GiB фиксированной RAM, Dynamic Memory выключена |
-| Диск | Динамический VHDX 50 GiB; корневая ФС около 48 GiB |
-| ОС | Ubuntu Server 26.04.1 LTS, amd64, hostname `pob-ci` |
-| Сеть | Hyper-V Default Switch, DHCP, NAT; без публичного проброса портов |
-| Администрирование | `pobadmin`, SSH с Windows или VMConnect |
-| CI | `pobrunner` без sudo; `/home/pobrunner/actions-runner` (закрытый каталог) |
-| Runner | `pob-linux-ci`, 2.338.2 на момент проверки; labels `self-hosted`, `Linux`, `X64`, `pob-lab-ci` |
-| Служба | `actions.runner.telldrasilo-PoB-Lab.pob-linux-ci.service`, enabled, User=pobrunner |
-| VM startup | Start, delay 30 s, stop ShutDown |
-| Зависимости | git, curl, wget, jq, build-essential, ca-certificates, unzip; Node 22 через setup-node |
+| Executor | Enrolled PoB scope | Operation |
+| --- | --- | --- |
+| Ubuntu `PoB-CI` | Campaign, Endgame and full R1, each including UNIT, on the exact published research tip | Existing restricted SSH and separate PoB account; one PoB Linux job at a time |
+| Windows `LF-Performance-Lab` | `windows-poe2-fixed`: MSVC, pinned LuaJIT/luautf8, synthetic native checks and complete Oracle25/Mercenary41/Gemling100 baseline comparisons | PowerShell Direct, separate standard PoB account, fresh temporary workspace; the VM stays disconnected from the network |
 
-Диагностика владельца до перезагрузки: 6.6 GiB available из 7.2 GiB видимой памяти, swap 2.3 GiB не использовался, 38 GiB свободно (18% занято), `systemctl --failed` без ошибок, `dpkg --audit` без вывода. Это снимок, не постоянная гарантия ресурсов. Первоначальный OOM устранён в наблюдавшихся прогонах после перехода на фиксированную RAM; точная первопричина не доказана.
+Linux and Windows jobs are independent and may overlap when resources permit. The shared controller coordinates the enrolled project slots and waits for readiness or memory. A missing Ubuntu connection does not itself prevent an independent Windows job. The [Windows receipt and acceptance scope](https://github.com/telldrasilo/PoB-Lab/blob/8fe755ff5dc5007ff2c27c25b75f76d69a8af63f/docs/POE2_WINDOWS_QUALIFICATION.md#managed-workflow) retain the exact evidence. Standing Windows CI qualification is separate from PoE2 production execution, full Windows regression, GUI and LIVE.
 
-## 2. Как устроено выполнение
+**2 Run** takes the registration ID and selects the current commit. **3 Rerun** takes a completed attempt ID and preserves its original SHA and parent relationship; the selected executor must still admit that revision. **4 Cancel** removes waiting jobs and requests cancellation of active ones. PoB Windows cancellation after native launch waits for the confirmed process outcome. An uncertain result retains its slot and requires reconciliation. Preserve the published research tip until its jobs finish; topic branches and broader revision selection need applicable executor qualification. Duplicate legacy submissions are not a substitute for waiting or reconciliation.
 
-- `.github/workflows/ci.yml`: `npm run check` (синтаксис исходников и все Node-тесты) на Ubuntu runner только для PR из того же репозитория с текущей рабочей веткой. Остальные refs используют hosted Linux. Contents read, checkout persist-credentials false, timeout 15 min.
-- Windows job в `ci.yml` остаётся `windows-latest` (Node 22, PowerShell 5.1/7, vendor recovery, MSVC LuaJIT и другие платформенные проверки).
-- `.github/workflows/engine-smoke.yml` остаётся `windows-latest`, 30 min, реальные pinned PoB/LuaJIT/pob-mcp, тестовые XML, мастерства, Bloodline, экспорт и независимый реимпорт. Не заменять синтетическим Linux UNIT.
-- GitHub передаёт задания через исходящее HTTPS. ChatGPT работает с GitHub API, не получает SSH/root-доступ. Локальный Windows MCP и его существующий туннель работают отдельно; CI не требует их запуска, секретов или доступа к Builds.
+At the recorded installation the watcher observes local Git, not GitHub events: source fetch/publication is separate, and local receipts are not published as GitHub Checks. The current PoB integration work must establish its own source synchronization and result-readback evidence before claiming an unattended GitHub-to-VM-to-chat cycle. The existing shared controller is an external dependency; PoB-side work does not update another project's sources, settings or queues.
 
-Отмена устаревших запусков: concurrency для каждого workflow и номера PR; новый коммит отменяет предыдущий незавершённый прогон в той же группе. Для push и workflow_dispatch используется уникальный run_id, поэтому они не вытесняют друг друга и PR-прогоны. Это не PASS и не исключает ни одного теста; на финальном кандидате обязательны полные проверки. Пути запуска и Windows jobs сохранены. См. [порядок выпуска](REPOSITORY_WORKFLOW.md).
+For `WAITING_FOR_LAUNCHER`, open **8 PoB menu** and start the managed PoB launcher. For `WAITING_FOR_ADDRESS`, inspect the enrolled Ubuntu VM's IPv4; for `WAITING_FOR_NETWORK_POLICY`, check the permitted local-network mode of the active VPN. Preserve the host-key alias and key when DHCP changes the address. Reconcile an uncertain delivery before any repeat. See [owner operation and diagnostics](https://github.com/telldrasilo/PoB-Lab/blob/8fe755ff5dc5007ff2c27c25b75f76d69a8af63f/docs/CI_DIAGNOSTICS.md#owner-workstation).
 
-## 3. Обычная эксплуатация
+## Legacy project queue and installed gateway
 
-Не нужны автозапуск терминала Ubuntu, открытое окно Hyper-V или SSH. При загрузке VM systemd самостоятельно запускает runner. Автозапуск всей VM с Windows настроен, но полный перезапуск хоста ещё не проверен. Компьютер должен оставаться включённым и не уходить в сон на время CI. Не выключать/перезагружать VM во время задания; сначала убедиться, что runner Idle на [странице Runners](https://github.com/telldrasilo/PoB-Lab/settings/actions/runners).
+The existing PoB MCP tools `get_ci_status`, `submit_ci_job` and `get_ci_result` address a separate durable single-slot queue. Its status does not enumerate the shared VM CI queue. Four Linux recipes remain enrolled: `linux-offline` (source and all Node UNIT), `linux-poe2-engine` (same UNIT plus full synthetic native), `linux-poe2-public-campaign` (same UNIT plus two fixed public cases), and `linux-poe2-public-endgame` (same UNIT plus fixed Gemling). The installed dispatcher admits only the exact current `research/poe2-engine` tip; a duplicate recipe/revision returns its existing record. Do not create a synthetic commit just to retry. The shared controller reserves the legacy queues during its work; do not submit independently into that reserved or unresolved work.
 
-Проверка на Windows в PowerShell администратора:
+No arbitrary command, path, URL or owner build input is accepted by fixed CI. Existing admission, recovery and history remain binding. See the [legacy dispatcher](https://github.com/telldrasilo/PoB-Lab/blob/b8e1600d0e80d88568265106ed522b7ae133c684/scripts/ci/pob-ci-ssh.sh), [queue](https://github.com/telldrasilo/PoB-Lab/blob/b8e1600d0e80d88568265106ed522b7ae133c684/src/local-ci-queue.mjs), [host adapter](https://github.com/telldrasilo/PoB-Lab/blob/b8e1600d0e80d88568265106ed522b7ae133c684/src/local-ci-ssh.mjs) and [managed lifecycle](https://github.com/telldrasilo/PoB-Lab/blob/b8e1600d0e80d88568265106ed522b7ae133c684/docs/MCP_MANAGED_LIFECYCLE.md). Establish the installed gateway revision and capabilities from its own receipt/health. Shared CI source or acceptance does not establish that a new gateway is installed. Managed updates retain applicable approval, idle-state checks, protected state and rollback.
 
-```powershell
-Get-VM -Name 'PoB-CI' | Format-List State,Uptime,AutomaticStartAction,AutomaticStartDelay,AutomaticStopAction
-Get-VMMemory -VMName 'PoB-CI' | Format-List DynamicMemoryEnabled,Startup
-Get-VMNetworkAdapter -VMName 'PoB-CI' | Select-Object -ExpandProperty IPAddresses
-```
+Existing hosted workflows on PR/main perform Linux/Windows UNIT and real PoE1 Linux/WIN. Live main's four required hosted contexts unchanged. Local CI primary for routine tasks it actually supports; hosted checks remain applicable for release or where no local coverage. Do not register owner hardware as GitHub self-hosted runner. Historical private runner, old quota and hosted migration are not current instructions: [original runbook](https://github.com/telldrasilo/PoB-Lab/blob/b8e1600d0e80d88568265106ed522b7ae133c684/docs/CI_INFRASTRUCTURE.md).
 
-Если IP не отображается или изменился, открыть `vmconnect.exe localhost PoB-CI` и выполнить `ip -4 addr` или `hostname -I` в Ubuntu. Подключаться по актуальному IPv4: `ssh pobadmin@<current-ip>`. Не отключать проверку SSH host key; при смене IP сверить отпечаток с ключом самой VM. Default Switch DHCP меняет адрес; статический IP не требуется для runner.
+## Intermediate vs final checks
 
-В SSH или VMConnect:
+| Change | Sufficient intermediate checks (by impact) | Final acceptance |
+| --- | --- | --- |
+| Docs/governance only | Consistency, exact common blobs, diff/readback | Required checks on final merge revision still required |
+| Pure parser/projection logic | Focused positive/negative UNIT, complete UNIT for package as needed | Applicable complete UNIT and native if affected |
+| Narrow mechanic/fixed public case | Relevant existing recipe or independently verified focused test | Full applicable regression at functional milestone |
+| Shared engine/IO/dispatch/contract/isolation | Targeted plus complete affected platform/game checks | Both-game/integration and all applicable release gates |
+| Persistence/GUI/LIVE/patch | Actual dedicated matching acceptance | Required REIMPORT/WIN/GUI/LIVE/current patch evidence |
 
-```bash
-free -h
-df -h /
-systemctl --failed --no-pager
-systemctl show actions.runner.telldrasilo-PoB-Lab.pob-linux-ci.service -p User -p ActiveState -p UnitFileState
-sudo systemctl status actions.runner.telldrasilo-PoB-Lab.pob-linux-ci.service --no-pager -l
-sudo journalctl -u actions.runner.telldrasilo-PoB-Lab.pob-linux-ci.service -n 40 --no-pager
-sudo dpkg --audit
-id pobrunner
-```
+Engine recipes already run full UNIT; avoid separate UNIT by default unless early diagnosis materially helps. Never claim unavailable targeted suite executed. Full applicable regression mandatory at significant milestone, shared semantics change, integration/release; no removal of positive/negative cases, source invariance or independent observations. Old evidence remains exact tested SHA; docs-only tree equivalence is not fresh PASS.
 
-Ожидается active/enabled/User=pobrunner; в журнале — Connected to GitHub и Listening for Jobs. Если нужно штатно перезапустить службу, только при Idle: `sudo systemctl restart actions.runner.telldrasilo-PoB-Lab.pob-linux-ci.service`. После рестарта проверять реальное выполнение задания. Не публиковать секреты или полный диагностический дамп без проверки.
+## Performance and remaining measurements
 
-## 4. VPN и диагностика сети
+The shared VM CI has accepted overlapping PoB/Linux and PoB/Windows operation within the enrolled scope. This does not imply concurrent execution of PoB's three Linux jobs or qualification of every failure/stress case. Historical single-slot timing observations remain in the [pre-VM-CI strategy](https://github.com/telldrasilo/PoB-Lab/blob/d0ec10d6f7e687fd30a382e21c1382f73097db46/docs/CI_INFRASTRUCTURE.md#performance-work-pending); they are not current performance guarantees.
 
-Amnezia VLESS: у владельца включено раздельное туннелирование сайтов в режиме «Через VPN», `ssh.exe` добавлен в исключения приложений «Напрямую». С этой конфигурацией SSH и полный Linux CI после reboot прошли. Это не доказывает совместимость любых VPN-настроек или что именно исключение устранило таймаут. Старый DHCP-адрес после перезагрузки стал недействительным; новый обслуживался Default Switch. Постоянные маршруты не добавлялись.
+Batch related checks and measure cold/warm preparation before optional caching. The two-tree native schedule has fixed-case acceptance; peak disk usage, remaining quota and pre-existing directory inventory were not measured. Immutable dependency caches or reusable source archives need provenance, platform/toolchain identity and invariance checks. Preserve isolated mutable roots, all numerical/negative cases and original full-suite semantics; cached PASS never replaces execution. New recipes, cache trust, guest/queue/wire changes or installation require applicable review and authority. Further performance work must address a measured need, not become a prerequisite for an independently ready product slice.
 
-При таймауте сначала выяснить актуальный IPv4 гостя, затем проверить `Find-NetRoute -RemoteIPAddress <current-ip>` и `Test-NetConnection <current-ip> -Port 22` в Windows. Ожидается `vEthernet (Default Switch)`. Не менять маршрут, если он уже правильный. Сравнить VPN on/off при необходимости. В Ubuntu:
+## Operations
+Use exact status/result; CPU load not completion proof. FAIL/UNVERIFIED/recovery distinct; no force recovery/history deletion/blind retry. Prepare independent scoped work during frozen job. Record evidence once and short handoff. Never use fixed CI as production calculation service.
 
-```bash
-curl -sS -o /dev/null -w '%{http_code}\n' --max-time 15 https://github.com
-curl -sS -o /dev/null -w '%{http_code}\n' --max-time 15 https://api.github.com
-```
+## Approved A–F delivery improvement candidate
 
-HTTP 200 проверяет базовую доступность, не все Actions endpoints. Реальный CI — обязательное подтверждение. При проблеме apt проверить VPN и репозитории, не отключать проверку подписей. Не пробрасывать SSH наружу.
+The execution model above supersedes the former single-slot-only operational snapshot. Further A–F improvements remain candidates until separately accepted and installed. FAST: relevant focused syntax/UNIT; ENGINE: affected real native cases; INTEGRATION: applicable complete both-game/shared-contract/Windows and Linux regression; RELEASE: all existing applicable gates, independent review, rollback and exact evidence. Use existing recipes and the shared controller first; no new orchestration platform. Never replace real numerical acceptance with cached PASS.
 
-## 5. Регистрация и безопасность
-
-Runner уже зарегистрирован. Повторная регистрация только при необходимости и по командам из GitHub Settings → Actions → Runners → New self-hosted runner (Linux x64). Проверить SHA-256 официального архива. Не запускать runner от root или `pobadmin`. Для установки службы использовать только доверенный дистрибутив; не исполнять от root изменённые CI-задания или файлы из workspace.
-
-Первоначальные регистрации возвращали HTTP 404. Успех получен со свежим токеном, созданным владельцем через `gh api --method POST repos/telldrasilo/PoB-Lab/actions/runners/registration-token`; первопричина предыдущих 404 не доказана. Ввод токена скрыто, не в истории команд, чатах, Git или CI-логах. Токен, ранее попавший в журнал, не использовать. Не создавать токены без разрешения владельца.
-
-Persistent self-hosted runner исполняет доверенный код репозитория и может сохранять состояние между заданиями. Условие в workflow ограничивает штатное назначение, но не является абсолютной границей безопасности для других изменяемых workflows. Не выполнять непроверенный PR-код, не подключать диски хоста, Docker socket, личные XML, ключи SSH/туннелей и другие секреты. Сетевая изоляция от Windows/LAN не доказана. Отдельная учётная запись и VM уменьшают риск, но не гарантируют sandbox. Следить за свободным диском; не удалять рабочие файлы при активном CI, не применять произвольные рекурсивные очистки. Обновления ОС/runner — штатным способом с последующей регрессией.
-
-## 6. Доказательства и согласованная стратегия
-
-| Проверка | Результат |
-|---|---|
-| Linux UNIT на `17c1685afef737be9a38d133c50e95b9a0184d21` (PR merge dd8bc03) | [87/87 PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/45828101022/job/139937411291) |
-| Linux UNIT после reboot + Amnezia, PR head `d685a7dc314c947eb4cb76be9e814604ef2dca71` (merge 5484162) | [87/87 PASS](https://github.com/telldrasilo/PoB-Lab/actions/runs/45828262594/job/139946644013), Node 22.23.5, 0 fail, 0 skip |
-| Windows UNIT на том же PR head | [FAIL без шагов](https://github.com/telldrasilo/PoB-Lab/actions/runs/45828262594/job/139946646337), облачная квота |
-| Windows real headless | [FAIL без шагов](https://github.com/telldrasilo/PoB-Lab/actions/runs/45828262852/job/139937970158), облачная квота |
-| Последний полностью принятый baseline WIN/REIMPORT | `11566e3`, [run 45628858699](https://github.com/telldrasilo/PoB-Lab/actions/runs/45628858699) |
-| Реальный Linux headless / GUI / owner LIVE | UNVERIFIED |
-
-1. Linux-first: выполнять UNIT и независимые P0/P1 задачи на готовой VM. Следующий крупный технический блок — воспроизводимый pinned LuaJIT/PoB/pob-mcp под Linux. Проверить платформенные предположения, настоящие расчёты, синтетические 3.30 fixtures, мастерства, Bloodline, независимый реимпорт и негативные сценарии. Не считать Linux UNIT доказательством работы движка.
-2. Windows остаётся отдельным обязательным уровнем. По уведомлению аккаунта исчерпаны 2000/2000 включённых минут; сброс ожидается 01.12.2026. При восстановлении квоты выполнить свежие Windows UNIT/WIN/REIMPORT и исправить реальные ошибки. Настройки биллинга не менялись; не утверждать, что квота уже восстановилась, без проверки.
-3. Рассмотреть сокращение избыточных hosted прогонов без ослабления критериев приёмки. Вторая Windows VM только если останется узким местом и владелец отдельно согласует ресурсы/лицензирование. Сейчас её не устанавливаем; runner на основной Windows с личными данными не используем.
-4. Каждый новый результат привязан к конкретной ревизии и run/job ID. Сохранять отдельные статусы Linux UNIT, Windows UNIT, WIN, REIMPORT, GUI, LIVE и в будущем Linux real-engine. Не подменять обязательный WIN Linux-результатами. Не менять upstream pins, правила безопасности, публичный контракт или deployment в рамках настройки CI.
-
-См. [roadmap](AUTONOMOUS_ROADMAP_330.md), [оперативное состояние](../DEVELOPMENT_STATE.md), [правила](../AGENTS.md).
-
-## Real Linux engine (#33)
-Separate workflow `engine-linux.yml` now runs the pinned engine on the dedicated integration-only runner. First and second complete Linux headless successes: 9cf161b/run 45834818225, beb2012/run 45835824542; positive current-tree mastery/Bloodline, independent reimport, baseline and item/flask measurements. See [LINUX_HEADLESS.md](LINUX_HEADLESS.md) and state for exact evidence. This does not waive Windows/GUI/LIVE. No extra VM or privilege required.
-
-## Hosted CI migration — prepared, not accepted
-
-The candidate switches both Linux jobs to standard ubuntu-24.04 and retains windows-latest. All four job names and test steps remain; engine workflows run on pull requests without path filters, main pushes and workflow_dispatch. All checkouts disable credential persistence; jobs have contents:read, no secrets or pull_request_target. The temporary private audit workflow is removed from this candidate, but historical workflows remain in earlier refs: unregister every self-hosted runner before any public switch. Complete the separate private audit first. The new hosted environment and Windows checks remain unverified until fresh runs; no acceptance or settings changes implied. See docs/PUBLICATION_READINESS.md.
+Prioritize safe same-revision retries with preserved attempt history after confirmed exit, bounded useful diagnostics (failed case, stage, expected/actual, timing; no secrets or raw owner data), and explicit differentiation of product/test/environment/version failures from unverified execution. Do not auto-retry unexplained failures indefinitely. Unknown process exit continues to block unsafe changes, but design separation so an unrelated CI failure need not disable a proven healthy calculation adapter. Maintain exact candidate identity and admitted source; allow broader immutable revision selection only after separate executor review/enrollment. Centralize version-specific fixtures/pins/receipt compatibility without weakening numeric or negative tests. Preserve full applicable release coverage and live main checks. Reuse the existing standing fixed Windows CI route; new production execution or broader enrollment has its own boundary. Avoid repeating already accepted tests merely to update documents.

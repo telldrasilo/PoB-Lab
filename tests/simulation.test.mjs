@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateExperiment,runExperiment} from '../src/simulation.mjs';
+import {readIgniteObservation,igniteChangeEvidence} from '../src/research.mjs';
 import {Lab} from '../src/lab.mjs';
 import {createHandler} from '../src/server.mjs';
 import http from 'node:http';
@@ -137,4 +138,42 @@ test('main skill selection is explicit, bounded, and standalone',()=>{
  assert.deepEqual(validateExperiment([op]),[op]);
  for(const bad of [{...op,groupIndex:33},{...op,skillIndex:0},{...op,skillPart:-1},{...op,skillPart:33},{...op,expectedName:''},{...op,expectedName:' Ice Spear'},{...op,extra:true}])assert.throws(()=>validateExperiment([bad]),/CHANGE_NOT_ALLOWED/);
  assert.throws(()=>validateExperiment([op,equip]),/MAIN_SKILL_SELECTION_MUST_BE_STANDALONE/);
+});
+
+test('compound cluster allocation is tied to immediately preceding same-socket install',()=>{
+ const install={type:'equip_cluster',socketNodeId:123,item_text:'Rarity: NORMAL\nSmall Cluster Jewel'};
+ const alloc={type:'allocate_cluster',socketNodeId:123,graph_sha256:'a'.repeat(64),nodeIds:[65536]};
+ const main={type:'replace_gem_group',groupIndex:1,gems:[{name:'Fireball',level:1,quality:0,enabled:true}]};
+ assert.deepEqual(validateExperiment([install,alloc]),[install,alloc]);
+ assert.deepEqual(validateExperiment([equip,install,alloc,main]),[equip,install,alloc,main]);
+ assert.throws(()=>validateExperiment([install,{...alloc,socketNodeId:124}]),/CLUSTER_ALLOCATION_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([alloc,install]),/CLUSTER_ALLOCATION_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([install,alloc,{...alloc,socketNodeId:124}]),/CLUSTER_ALLOCATION_MUST_BE_STANDALONE/);
+ assert.throws(()=>validateExperiment([install,{...alloc,type:'refund_cluster'}]),/CLUSTER_INSTALL_COMBINATION_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([install,main,alloc]),/GEM_GROUP_REPLACEMENT_COMBINATION_NOT_ALLOWED/);
+});
+
+test('Ignite config is an exact boolean standalone operation',()=>{
+ const op=value=>({type:'set_config',key:'conditionEnemyIgnited',value});
+ for(const value of [true,false])assert.deepEqual(validateExperiment([op(value)]),[{type:'set_config',config:{conditionEnemyIgnited:value}}]);
+ for(const value of ['true',1,null,'__unset__'])assert.throws(()=>validateExperiment([op(value)]),/CHANGE_NOT_ALLOWED/);
+ assert.throws(()=>validateExperiment([op(true),equip]),/IGNITE_CONFIG_MUST_BE_STANDALONE/);
+ assert.throws(()=>validateExperiment([{...op(true),extra:1}]),/CHANGE_NOT_ALLOWED/);
+});
+test('Ignite readback distinguishes configured, effective and no-op',async()=>{
+ const names=['Ignite','Chill','Freeze','Shock','Scorch','Brittle','Sap'];
+ const client=(configured,effective)=>({getAilments:async()=>({enemyAilmentState:names.map((name,i)=>i===0?{name,configured,effective}:{name})})});
+ const before=await readIgniteObservation(client(undefined,false),{});
+ assert.deepEqual(before,{configured:null,effective:false});
+ const on=await readIgniteObservation(client(true,true),{conditionEnemyIgnited:true});
+ assert.equal(igniteChangeEvidence(before,on,true).effective_changed,true);
+ const auto=await readIgniteObservation(client(false,true),{conditionEnemyIgnited:false});
+ const evidence=igniteChangeEvidence(on,auto,false);
+ assert.equal(evidence.status,'CONFIG_OFF_EFFECTIVE_ON');assert.equal(evidence.effective_changed,false);
+ assert.equal(evidence.uptime,'UNVERIFIED');
+ assert.equal(igniteChangeEvidence(on,on,true).configured_changed,false);
+ await assert.rejects(()=>readIgniteObservation(client(false,true),{conditionEnemyIgnited:true}),/IGNITE_OBSERVATION_UNVERIFIED/);
+ await assert.rejects(()=>readIgniteObservation(client(false,undefined),{conditionEnemyIgnited:false}),/IGNITE_OBSERVATION_UNVERIFIED/);
+ assert.throws(()=>igniteChangeEvidence(before,{configured:true,effective:false},true),/IGNITE_EFFECTIVE_READBACK_MISMATCH/);
+ assert.throws(()=>igniteChangeEvidence(before,auto,true),/IGNITE_OBSERVATION_UNVERIFIED/);
 });
