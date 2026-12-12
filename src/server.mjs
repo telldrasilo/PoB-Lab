@@ -7,7 +7,7 @@ import {resolve,join,isAbsolute} from 'node:path';
 import {lstatSync} from 'node:fs';
 import {Lab} from './lab.mjs';
 import {MAX_IMPORT_INPUT_BYTES,decodeBuildImport} from './import-build.mjs';
-import {createDraftPublisher,draftPublishTool,validDraftPublish} from './build-publish.mjs';
+import {createDraftPublisher,draftPublishTool,validDraftPublish,normalizeDraftPublishRoots} from './build-publish.mjs';
 import {decodePob2ImportForIdentity} from '../research/poe2/import-build.mjs';
 import {querySchema,validateQuery} from './research.mjs';
 import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
@@ -22,7 +22,7 @@ import {createRequestDrain} from './request-drain.mjs';
 import {createManagedStatus} from './managed-status.mjs';
 import {KNIGHT,knightStages} from '../research/poe2/knight-profile.mjs';
 import {lookupKnight} from '../research/poe2/knight-lookup.mjs';
-import {createKnightStartup,createPoe2BuildLabStartup,createPoe2ExperimentStartup,createPoe2MigrationStartup,createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
+import {readDraftPublishStartupConfiguration,createKnightStartup,createPoe2BuildLabStartup,createPoe2ExperimentStartup,createPoe2MigrationStartup,createPoe2ReadonlyStartup} from './poe2-readonly-startup.mjs';
 import {buildLabTools, LOOKUP, DESIGN, validBuildLabArguments} from '../research/poe2/build-lab-service.mjs';
 import {EXPERIMENT,experimentTool as poe2ExperimentTool,migrationDesignSchema,migrationExperimentTool,
   validExperimentArguments,validMigrationDesignArguments,validMigrationExperimentArguments} from '../research/poe2/build-experiment-contract.mjs';
@@ -59,8 +59,8 @@ export const RPC_BODY_DEADLINE_MS=15000;
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
   importsEnabled=false,localCi=null,localCiDiagnostics=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,
   bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Import=null,poe2BuildLab=null,poe2Experiment=null,poe2Migration=null,poe2Knight=null,managedStatus=null,draftPublishRoots=null}) {
-  // Trusted test/installation composition only. Default production startup remains unchanged.
-  const publishDraft=draftPublishRoots===null?null:createDraftPublisher({roots:draftPublishRoots,decode:a=>
+  // Trusted local composition only. No RPC can select or modify the approved roots.
+  const publishDraft=(!importsEnabled||draftPublishRoots===null)?null:createDraftPublisher({roots:draftPublishRoots,decode:a=>
     (a.game==='poe1'?decodeBuildImport(a.input,a.format):decodePob2ImportForIdentity(a.input,a.format,KNIGHT)).xml});
   if(poe2Import!==null&&typeof poe2Import!=='function')throw Error('INVALID_POE2_ADAPTER');
   if(poe2BuildLab!==null&&typeof poe2BuildLab?.call!=='function')throw Error('INVALID_POE2_BUILD_LAB');
@@ -354,10 +354,21 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   if(migrationStartup.state!=='DISABLED')
     console.log('PoE2 1.0 binding '+migrationStartup.state+(migrationStartup.reason?': '+migrationStartup.reason:''));
   const poe2Knight=await createKnightStartup(Boolean(productManaged&&migrationStartup.poe2Migration));
+  let draftPublishRoots=null;
+  if(productManaged&&process.platform==='win32'&&config.importsEnabled){
+    try{
+      const candidate=await readDraftPublishStartupConfiguration(join(process.env.LOCALAPPDATA,'PoB-CI-Host'));
+      normalizeDraftPublishRoots(candidate);
+      draftPublishRoots=candidate;
+      console.log('Draft publication binding CANDIDATE_BOUND');
+    }catch(error){
+      if(error?.message!=='POB2_HOST_CONFIG_MISSING')console.log('Draft publication binding UNAVAILABLE');
+    }
+  }
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
     lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,localCiDiagnostics,lifecycleAdmission,managedStatus,
-    poe2Knight,poe2Import:migrationStartup.poe2Import,poe2BuildLab:buildLabStartup.poe2BuildLab,poe2Experiment:experimentStartup.poe2Experiment,poe2Migration:migrationStartup.poe2Migration
+    draftPublishRoots,poe2Knight,poe2Import:migrationStartup.poe2Import,poe2BuildLab:buildLabStartup.poe2BuildLab,poe2Experiment:experimentStartup.poe2Experiment,poe2Migration:migrationStartup.poe2Migration
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));

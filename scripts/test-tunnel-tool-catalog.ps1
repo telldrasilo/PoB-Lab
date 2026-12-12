@@ -105,4 +105,13 @@ $product=@($base+@('pob_simulate','pob_import_build')+$poe2+@('pob_experiment_po
 $actual=Assert-PobTunnelToolCatalog -Names $product -EnableExperiments -EnableImports -EnablePoe2BuildLab -EnablePoe2Experiment
 if($actual -cne ($product -join ',')){throw 'Product catalog without CI rejected'}
 Expect-Rejection ($product+$ci) $true $true
+# Draft tool is append-only and separately admitted, never inferred from count alone.
+$withDraft=$product+@('pob_publish_draft')
+$actual=Assert-PobTunnelToolCatalog -Names $withDraft -EnableExperiments -EnableImports -EnablePoe2BuildLab -EnablePoe2Experiment -EnableDraftPublish
+if($actual -cne ($withDraft -join ',')){throw 'Draft catalog not accepted'}
+$rejected=$false
+try{Assert-PobTunnelToolCatalog -Names $withDraft -EnableExperiments -EnableImports -EnablePoe2BuildLab -EnablePoe2Experiment -EnableDraftPublish:$false | Out-Null}
+catch{if($_.Exception.Message -ne 'PoB MCP tool allowlist mismatch'){throw};$rejected=$true}
+if(-not $rejected){throw 'Unadmitted draft catalog accepted'}
+Expect-Rejection ($base+@('pob_publish_draft')) $false $false
 Write-Host 'WINDOWS_TUNNEL_EXACT_CATALOG_MATRIX_PASSED'

@@ -35,10 +35,8 @@ async function sameFile(path,bytes){
   if(read.bytesRead!==bytes.length||!data.subarray(0,bytes.length).equals(bytes)||after.dev!==actual.dev||after.ino!==actual.ino||after.nlink!==1)fail('PUBLISH_NAME_CONFLICT');
  }finally{await f.close();}
 }
-// Roots and decoder are injected by trusted local composition, never by RPC.
-// Do not bind this operation to a production gateway until write scope is approved.
-export function createDraftPublisher({roots,decode}){
- if(!roots||typeof decode!=='function')fail('PUBLISH_CONFIG_INVALID');
+export function normalizeDraftPublishRoots(roots){
+ if(!roots||typeof roots!=='object'||Array.isArray(roots)||Object.keys(roots).some(k=>!games.includes(k)))fail('PUBLISH_CONFIG_INVALID');
  const approved=new Map();
  for(const game of games){
   if(roots[game]===undefined)continue;
@@ -46,6 +44,13 @@ export function createDraftPublisher({roots,decode}){
   approved.set(game,resolve(roots[game]));
  }
  if(!approved.size||approved.size===2&&samePath(approved.get('poe1'),approved.get('poe2')))fail('PUBLISH_CONFIG_INVALID');
+ return approved;
+}
+// Roots and decoder are injected by trusted local composition, never by RPC.
+// Do not bind this operation to a production gateway until write scope is approved.
+export function createDraftPublisher({roots,decode}){
+ if(typeof decode!=='function')fail('PUBLISH_CONFIG_INVALID');
+ const approved=normalizeDraftPublishRoots(roots);
  let busy=false;
  return async args=>{
   if(!validDraftPublish(args))fail('PUBLISH_INVALID_ARGUMENT');
