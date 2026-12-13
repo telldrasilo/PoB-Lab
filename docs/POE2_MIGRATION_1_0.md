@@ -1,12 +1,12 @@
 # PoE 2 — migration to game 1.0 / PoB2 v0.25.0 (#44)
 
-See [current installed evidence](../DEVELOPMENT_STATE.md) for the later deployment of the stable and explicit Knight profiles. The pre-merge records below identify the original test scope. For future updates use [the guide](POB_QUICK_UPDATE.md).
+This document retains dated migration evidence, the pre-#55 continuity audit and implementation brief, and original acceptance requirements. The single primary profile and operation routing are documented in [the integration contract](POE2_IMPORT_INTEGRATION.md); for future updates use [the guide](POB_QUICK_UPDATE.md). Consult [operational handoff](../DEVELOPMENT_STATE.md), live status/catalog and the actual operation for installed scope. Do not select historical profiles from the old routing below.
 
 Owner authorized isolated profile preparation and qualification on 11 December 2026. This is a technical task under [#44](https://github.com/telldrasilo/PoB-Lab/issues/44), not authorization for production pin changes, enrollment, deployment or public schemas. [AGENTS](../AGENTS.md), [product strategy](PRODUCT_ROADMAP.md) and [research criteria](POE2_RESEARCH_ROADMAP.md) remain binding.
 
 ## Преемственность функций при смене движка
 
-**Аудит и единое техническое задание от 13 декабря 2026 года, [#44](https://github.com/telldrasilo/PoB-Lab/issues/44), [программа C–D](PRODUCT_ROADMAP.md#6-unified-execution-order--af-approved-delivery-program).** Предложение к реализации. Правила, полномочия, профили и установка пока без изменений.
+**Исторический аудит и единое техническое задание от 13 декабря 2026 года, [#44](https://github.com/telldrasilo/PoB-Lab/issues/44), [программа C–D](PRODUCT_ROADMAP.md#6-unified-execution-order--af-approved-delivery-program).** Ниже описан срез до [PR #55](https://github.com/telldrasilo/PoB-Lab/pull/55) и исходные критерии; не трактовать их как текущий статус или новое разрешение на реализацию. Сопоставлять относительные ссылки на исходники аудита с его [базой 675e988](https://github.com/telldrasilo/PoB-Lab/tree/675e9888b56030f0c6270f4657649a0cdf06720c) и [точным предшествующим текстом](https://github.com/telldrasilo/PoB-Lab/blob/f50501cbaaf3741d3db4cbfe6d2a099c9e64d278/docs/POE2_MIGRATION_1_0.md). При последующих изменениях соблюдать действующий раздел преемственности в [руководстве обновления](POB_QUICK_UPDATE.md#преемственность-при-смене-движка); непройденные критерии остаются в соответствующей задаче.
 
 **Результат для владельца. Один актуальный PoB 2 для всех классов, включая Knight.** На основном принятом профиле игры можно прочитать билд, выбрать действие, внести допустимые правки в копию, сопоставить варианты, получить проверенный код и снова открыть его на том же движке. Исторический профиль выбирают явно, только для воспроизведения прежнего исследования. Для отката сохраняется предыдущая установка целиком.
 

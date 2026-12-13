@@ -1,6 +1,6 @@
 # Historical transition for PR #43
 
-This is the pre-installation record of 11 December. The main-only [managed lifecycle](MCP_MANAGED_LIFECYCLE.md), [installed state after #46](../DEVELOPMENT_STATE.md) and [quick update guide](POB_QUICK_UPDATE.md) govern subsequent operations. Preserve these original acceptance cases. Do not replay enrollment or use an old research tip to update the current product.
+This is the pre-installation record of 11 December. Use the [managed lifecycle](MCP_MANAGED_LIFECYCLE.md) and [quick update guide](POB_QUICK_UPDATE.md) for subsequent operations; [the dated state after #46](https://github.com/telldrasilo/PoB-Lab/blob/f50501cbaaf3741d3db4cbfe6d2a099c9e64d278/DEVELOPMENT_STATE.md) is historical evidence, not current routing. Preserve these original acceptance cases. Do not replay enrollment or use an old research tip to update the current product.
 
 ## Identities observed on 11 December 2026
 

@@ -1,12 +1,18 @@
 # PoE2 import integration (#44)
 
-## Current engine candidate for #44
+<a name="current-engine-candidate-for-44"></a>
 
-The [continuity specification](POE2_MIGRATION_1_0.md#преемственность-функций-при-смене-движка) is implemented in the existing gateway. This is a source candidate. The [primary pin](../research/poe2/primary-profile.mjs) is the upstream 0.25.0 development commit `76a451c47424c483ed5efb1e90d8ce1db524119a`, tree 1_0. It covers both prior campaign designs and [Package 1 operations](POE2_BUILD_EXPERIMENTS.md). Class names and features do not select a process. Omit profileId for normal use. Shared operations still require game=poe2. The previous identifiers retain their specific operations as explicit replay only. Mixed trees or unavailable primary bindings fail closed. No automatic conversion. Legacy calls without game still use PoE 1.
+## Primary profile and operation contract
+
+The [continuity specification](POE2_MIGRATION_1_0.md#преемственность-функций-при-смене-движка) was implemented in the existing gateway by [#55](https://github.com/telldrasilo/PoB-Lab/pull/55). The [primary profile definition](../research/poe2/primary-profile.mjs) identifies the exact source pin in this source tree; use the installed catalog and `pob_status` for the working binding, and a real call for LIVE evidence. It covers both prior campaign designs and [Package 1 operations](POE2_BUILD_EXPERIMENTS.md). Class names and features do not select a process. Omit profileId for normal use. Shared operations still require game=poe2. The previous identifiers retain their specific operations as explicit replay only. Mixed trees or unavailable primary bindings fail closed. No automatic conversion. Legacy calls without game still use PoE 1.
 
 Use [the existing Windows startup](../src/poe2-readonly-startup.mjs) with the protected six-field poe2-primary.json manifest for this exact accepted deployment. Replace the previous dev manifest during approved activation only. The existing fixed guest command, manifest path and snapshot on this pin retain their historical names for transport compatibility. They must carry the new independently verified project revision and inventories. Reuse the installed dependencies and source only after identity checks. Preserve the old gateway, controller, runtime, manifests, catalog, desktop and shortcuts together for rollback. Do not bind the new host to an older worker.
 
 On rollout, present one matching desktop PoB 2 to the owner using the standard shortcut and existing Builds root. Keep the previous installation recoverable. Do not overwrite credentials or original XML. Require matching GUI open and Save As on different classes, cold readback and [approved release checks](REPOSITORY_WORKFLOW.md), then verify the deployed connector, including the changed catalog. Status BOUND_NOT_PROBED reports registration only. Third-set calculations, arbitrary triggered actions and timed sustain remain outside the qualified scope.
+
+## Historical integration and acceptance record
+
+The sections below preserve the original read-only transport, startup, qualification and activation criteria. They describe their original implementation scope, not the current tool catalog, profile routing or a new rollout task. Resolve old line references and assumptions in the [original document at the pre-reorganization revision](https://github.com/telldrasilo/PoB-Lab/blob/f50501cbaaf3741d3db4cbfe6d2a099c9e64d278/docs/POE2_IMPORT_INTEGRATION.md). Retain still-applicable security, isolation and acceptance requirements via [#44](https://github.com/telldrasilo/PoB-Lab/issues/44) and the [research criteria](POE2_RESEARCH_ROADMAP.md); do not infer missing or completed activation work merely from this historical record.
 
 **11 December 2026 operational observation:** the then connected MCP accepted
 the original public Oracle25 and Mercenary41 inputs twice each on reported

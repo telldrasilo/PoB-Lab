@@ -1,8 +1,12 @@
 # PoE 2 imported-build experiments
 
-## Primary candidate
+<a name="primary-candidate"></a>
 
-Use [the current engine](POE2_IMPORT_INTEGRATION.md) for all supported classes. Omit profileId or specify poe2-pob2-0250-dev-76a451c. Use either input and format or build_name and source_file_sha256 from the previous inspect. The file remains read-only. Omit stageLevel for the full build. Explicit stageLevel exports only the linked Level N slice. The caller must identify the raw skill group, skill and weapon set. Only sets 1 and 2 are supported. Use exportScenario to obtain a verified code and pob_publish_draft to create a separate draft. An identical publication is idempotent. Verify the saved file by reading it back. A draft label alone does not prove measurement.
+## Primary operation contract
+
+Use [the primary engine](POE2_IMPORT_INTEGRATION.md) for all supported classes. Omit profileId for ordinary use; the [source definition](../research/poe2/primary-profile.mjs) and installed catalog identify the accepted profile. Historical profiles require explicit replay. Use either input and format or build_name and source_file_sha256 from the previous inspect. The file remains read-only. Omit stageLevel for the full build. Explicit stageLevel exports only the linked Level N slice. The caller must identify the raw skill group, skill and weapon set. Only sets 1 and 2 are supported. Use exportScenario to obtain a verified code and pob_publish_draft to create a separate draft. An identical publication is idempotent. Verify the saved file by reading it back. A draft label alone does not prove measurement.
+
+The exact bounded [experiment schema](../research/poe2/build-experiment-contract.mjs) and [primary handler](../research/poe2/primary-lab.mjs) define supported edits, scenarios, limits and current readback. The primary contract reuses the five operation families (toggleSupport, setGemLevel, removePassive, replaceAscendancy, setItemResistance) and five scenario fields (leeching, minionsInPresence, enemyPenetration, resistancePenalty, maximumResistancePenalty). They remain bounded operations, not arbitrary build transformations or proof of timed sustain/uptime. Historical restrictions below apply to the archived input/profile, not all primary builds. Use [#44](https://github.com/telldrasilo/PoB-Lab/issues/44) for remaining acceptance scope.
 
 ## Historical Package 1 evidence
 
