@@ -104,6 +104,39 @@ async function qualify(base,revision){
   }
  }
  assert.equal(rows.length,19);
+ // Saved level, tree ordinal and each set ID are independent of the titles.
+ const desktop=xml.replace('level="1" mainSocket','level="22" mainSocket')
+  .replace('activeSpec="1"','activeSpec="4"').replace('activeItemSet="1"','activeItemSet="2"')
+  .replace('activeSkillSet="1"','activeSkillSet="3"').replace('activeConfigSet="1"','activeConfigSet="44"')
+  .replace('<ConfigSet id="4"','<ConfigSet id="44"')
+  .replace(/<Calcs\b[^>]*>[\s\S]*?<\/Calcs>/,'')
+  .replace(/<Gem [^>]*skillId="PerforatePlayer"[^>]*>/,tag=>tag.replace(/ (gemId|skillId|variantId)="[^"]*"/g,''));
+ const packed=text=>deflateSync(text).toString('base64url');
+ const loaded=await reimport([packed(desktop),'code']);
+ const {characterLevel,spec,itemSet,skillSet,configSet,skillId,enemyLevel}=loaded.context;
+ assert.deepEqual([characterLevel,spec,itemSet,skillSet,configSet,skillId,enemyLevel],[22,4,2,3,44,'PerforatePlayer',22]);
+ // Unknown data lost on SaveDB must still fail, even in an inactive config.
+ const lost=desktop.replace('</ConfigSet>','<Unsupported name="unsupported"/></ConfigSet>');
+ await assert.rejects(run(packed(lost),'code'),/LOSSY_IMPORT/);
+ const conflicting=desktop.replace('<ConfigSet id="1" title="Level 1">',
+  '<ConfigSet id="1" title="Level 1"><Input name="enemyLevel" number="22"/>');
+ await assert.rejects(run(packed(conflicting),'code'),/LOSSY_IMPORT/);
+ const rippled=desktop.replace('Corroded Longsword','Rippled Longsword')
+  .replace('Item Level: 1\nQuality: 0\nLevelReq: 0\nImplicits: 0',
+   'Item Level: 16\nQuality: 0\nImplicits: 1\nHits have 12% chance to refresh Bleeding Duration');
+ const hit=await reimport([packed(rippled),'code']);
+ assert.equal(hit.limitations.bleedingRefresh,'NOT_MODELLED');
+ await assert.rejects(run(packed(rippled.replace('12% chance','16% chance')),'code'),/UNPARSED_ITEM_MOD/);
+ const unarmed=desktop.replaceAll('itemId="1" itemPbURL="" name="Weapon 1"','itemId="0" itemPbURL="" name="Weapon 1"');
+ const disabled=await run(packed(unarmed),'code');
+ assert.equal(disabled.independentReimport,'VERIFIED');
+ assert.equal(disabled.limitations.mainSkill,'DISABLED_NO_WEAPON');
+ assert.equal(disabled.context.skillId,'PerforatePlayer');
+ assert.equal(disabled.stats.TotalDPS,null);
+ assert.equal(disabled.stats.AverageDamage,null);
+ const rapid=inflateSync(Buffer.from(projectKnightStage(code,'code',90).code,'base64url')).toString()
+  .replace(/<Gem [^>]*skillId="SupportRapidAttacksPlayer"[^>]*>/,tag=>tag.replace(/ (gemId|skillId|variantId)="[^"]*"/g,''));
+ assert.equal((await reimport([packed(rapid),'code'])).context.sword.rapidAttacks,true);
  const positive=await reimport([leech.xml,'xml']);
  const rate=Number(positive.stats.LifeLeechRate);
  assert.ok(rate>0&&Math.abs(rate-leech.rate)<1e-10);

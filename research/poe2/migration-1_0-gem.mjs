@@ -27,21 +27,35 @@ const uint=(n,max)=>Number.isSafeInteger(n)&&n>=1&&n<=max;
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const exact=(o,keys)=>object(o)&&keys.length===Object.keys(o).length&&keys.every(k=>Object.hasOwn(o,k));
 
+// Exact display names from the pinned gem registry. Only propose a MAIN
+// candidate or correlate Rapid Attacks. Native FindSkillGem resolves all IDs.
+const namedGems=new Map([
+ ['Charged Slash','ChargedSlashPlayer'],['Bloodied Blade','ChannelledBloodiedBladePlayer'],
+ ['Perforate','PerforatePlayer'],['Cyclone','CyclonePlayer'],['Blade Conduit','BladeConduitPlayer'],
+ ['Worldcutter','WorldcutterPlayer'],['Rapid Attacks I','SupportRapidAttacksPlayer']
+]);
 function source(input,format,skillId,decoded=false,knight=false) {
- const structure=decoded?decodeMigrationXmlDeclarations(input):decodeMigrationDeclarations(input,format);
- let configSet=null, configCount=0, setId=null, group=0, mainLevel=null;
+ const structure=decoded?decodeMigrationXmlDeclarations(input,knight):decodeMigrationDeclarations(input,format,knight);
+ const configIds=new Set();
+ let configSet=null, setId=null, group=0, mainLevel=null;
  let specIndex=0, activeSpec=null, currentItemSet=null;
  const groups=[],equipment=[];
  let selectedGem=null,statSet=null,rapid=false,part=null;
  const ordinarySlots=/^(?:Weapon [12](?: Swap| Set 3)?|Helmet|Body Armour|Gloves|Boots|Amulet|Ring [123]|Belt|Flask [12]|Charm [123])$/;
  function declarations(stack,name,a) {
   const path=stack.join('/');
+  if(knight&&path==='PathOfBuilding2/Skills/SkillSet/Skill'&&name==='Gem'&&
+    a.skillId===undefined&&a.gemId===undefined&&a.variantId===undefined){
+   check(typeof a.nameSpec==='string'&&/^[A-Za-z0-9 :'.-]{1,96}$/.test(a.nameSpec),'GEM_IDENTITY');
+  }
   if (path==='PathOfBuilding2'&&name==='Config') {
    check(configSet===null&&/^[1-9]\d{0,9}$/.test(a.activeConfigSet),'CONFIG_SET');
    configSet=Number(a.activeConfigSet);
    check(uint(configSet,2147483647),'CONFIG_SET');
   } else if (path==='PathOfBuilding2/Config'&&name==='ConfigSet') {
-   check(++configCount===1&&String(configSet)===a.id,'CONFIG_SET');
+   check(configIds.size<30&&/^[1-9]\d{0,9}$/.test(a.id)&&uint(Number(a.id),2147483647)&&
+    !configIds.has(a.id),'CONFIG_SET');
+   configIds.add(a.id);
   } else if (path==='PathOfBuilding2/Tree'&&name==='Spec') {
    if (++specIndex===structure.expected.activeSpec) {
     const asc=a.ascendancyInternalId??'';
@@ -61,10 +75,12 @@ function source(input,format,skillId,decoded=false,knight=false) {
    if (setId===structure.activeSkillSet) groups.push({index:group,enabled:a.enabled==='true',gems:[]});
   } else if (path==='PathOfBuilding2/Skills/SkillSet/Skill'&&name==='Gem'&&setId===structure.activeSkillSet) {
    const gems=groups[group-1].gems;
-   check(gems.length<32&&/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(a.skillId)&&
+   const byName=knight&&a.skillId===undefined&&a.gemId===undefined&&a.variantId===undefined&&!!a.nameSpec;
+   if(byName)a.skillId=namedGems.get(a.nameSpec)??null;
+   check(gems.length<32&&(byName||/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(a.skillId))&&
     /^(?:[1-9]\d?|100)$/.test(a.level)&&/^(?:0|[1-9]\d?|100)$/.test(a.quality??'0'),'GEM_IDENTITY');
    gems.push({skillId:a.skillId,level:Number(a.level),quality:Number(a.quality??0),enabled:a.enabled==='true'});
-   if(knight&&group===structure.mainGroup){
+   if(knight&&skillId&&group===structure.mainGroup){
     selectedGem=a.skillId;
     if(a.skillId===skillId){
      check(Object.hasOwn(swordSets,skillId)&&[undefined,'nil'].includes(a.statSetIndex),'GEM_IDENTITY');
@@ -75,7 +91,7 @@ function source(input,format,skillId,decoded=false,knight=false) {
     }else if(a.skillId==='SupportRapidAttacksPlayer'&&a.enabled==='true')rapid=true;
    }
    if (group===structure.mainGroup&&a.skillId===skillId) {
-    check(mainLevel===null&&a.enabled==='true'&&a.gemId&&a.variantId&&uint(Number(a.level),20),'GEM_IDENTITY');
+    check(mainLevel===null&&a.enabled==='true'&&(byName||a.gemId&&a.variantId)&&uint(Number(a.level),20),'GEM_IDENTITY');
     mainLevel=Number(a.level);
    }
   } else if(knight&&skillId&&path==='PathOfBuilding2/Skills/SkillSet/Skill/Gem'&&
@@ -86,7 +102,8 @@ function source(input,format,skillId,decoded=false,knight=false) {
  }
  const {xml}=decoded?validateDecodedPob2XmlForIdentity(input,profile,declarations):
   decodePob2ImportForIdentity(input,format,profile,declarations);
- check(configCount===1&&activeSpec&&(skillId===undefined||mainLevel!==null),'SELECTION');
+ check((knight||configIds.size===1)&&configIds.has(String(configSet)),'CONFIG_SET');
+ check(activeSpec&&(skillId===undefined||mainLevel!==null),'SELECTION');
  check(Buffer.byteLength(xml)<=768*1024,'SOURCE_SIZE');
  return {xml,structure,configSet,mainLevel,activeSpec,groups,equipment,digest:hash(xml),
   knight,statSet:statSet??1,rapid,part};
@@ -107,7 +124,10 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
  const keys=['version','tree','target','sourceSha256','structure','skillId','gemLevel','className',
   'characterLevel','selectedSet','effectiveSet','spec','itemSet','skillSet','configSet','mainGroup',
   'enemyLevel','skillPart','boss','stats'];
- if(requested.knight)keys.push('sword');
+ if(requested.knight){
+  keys.push('sword');
+  if(r?.unmodelledRefresh===true)keys.push('unmodelledRefresh');
+ }
  if(skillId==='RaiseZombiePlayer') keys.push('companion');
  if(supportId)keys.push('support');
  check(exact(r,exportXml?[...keys,'xml']:keys),'REPLY');
@@ -124,8 +144,9 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
   const s=r.sword;
   check(exact(s,['revision','statSet','label','rapidAttacks','requirements','spiritBase','manaPerSecond','lifePerSecond','esPerSecond','weaponId'])&&
    s.revision===KNIGHT.pins.pob&&s.statSet===requested.statSet&&s.label===swordSets[skillId][s.statSet-1]&&
-   s.rapidAttacks===requested.rapid&&r.skillPart===requested.part&&uint(s.weaponId,2147483647)&&
-   requested.equipment.some(slot=>slot.slot===(r.selectedSet===1?'Weapon 1':'Weapon 1 Swap')&&slot.itemId===s.weaponId)&&
+   s.rapidAttacks===requested.rapid&&r.skillPart===requested.part&&
+   (uint(s.weaponId,2147483647)||s.weaponId===null&&stats?.TotalDPS===null&&stats.AverageDamage===null)&&
+   requested.equipment.some(slot=>slot.slot===(r.selectedSet===1?'Weapon 1':'Weapon 1 Swap')&&slot.itemId===(s.weaponId??0))&&
    exact(s.requirements,['level','Str','Dex','Int'])&&Object.values(s.requirements).every(n=>Number.isInteger(n)&&n>=0&&n<=1000)&&
    [s.spiritBase,s.manaPerSecond,s.lifePerSecond,s.esPerSecond].every(n=>n===null||Number.isFinite(n)),'IDENTITY');
  }
@@ -267,7 +288,7 @@ export function createMigrationImportAdapter({runFresh,historicalImport,knight=f
   check(!(current&&historical),'MIXED_PROFILE');
   if(historical)return historicalImport(input,format);
   return admitMigrationOperation(runFresh,async()=>{
-   const preflight=source(input,format);
+   const preflight=source(input,format,undefined,false,knight);
    const main=preflight.groups[preflight.structure.mainGroup-1];
    check(main?.enabled&&main.gems.length>0,'MAIN_SKILL_UNSUPPORTED');
    // The ordinal is only a candidate. Native readback must independently
@@ -290,12 +311,19 @@ export function createMigrationImportAdapter({runFresh,historicalImport,knight=f
    const cold=await inspect(exported,false);
    check(exported.xml===first.xml&&isDeepStrictEqual(first.measurement,cold.measurement),'REIMPORT');
    const selected=knight?KNIGHT:profile;
-   return {game:'poe2',profileId:selected.id,pins:selected.pins,scope:'SINGLE_SET_ORDINARY_ACTIVE_GEM',
+   const disabled=knight&&first.measurement.context.sword.weaponId===null;
+   return {game:'poe2',profileId:selected.id,pins:selected.pins,
+    scope:disabled?'DISABLED_MAIN_SKILL':'SINGLE_SET_ORDINARY_ACTIVE_GEM',
     sourceSha256:original.digest,exportSha256:exported.digest,independentReimport:'VERIFIED',
     context:first.measurement.context,gemLevel:first.measurement.gemLevel,stats:first.measurement.stats,
     ...(first.measurement.companion?{companion:first.measurement.companion}:{}),
-    tree:original.activeSpec,skills:original.groups,equipment:original.equipment,
-    limitations:{gamePatch:'UNVERIFIED',modifierCoverage:'NOT_ESTABLISHED',uptime:'UNVERIFIED',sustain:'UNVERIFIED'}};
+    tree:original.activeSpec,skills:knight?exported.groups:original.groups,equipment:original.equipment,
+    limitations:{...(first.measurement.context.unmodelledRefresh?{bleedingRefresh:'NOT_MODELLED'}:{}),
+     ...(original.structure.staleInactiveWeapons?{inactiveWeaponReferences:'MISSING_ITEMS'}:{}),
+     ...(disabled?{mainSkill:'DISABLED_NO_WEAPON'}:{}),
+     ...(disabled&&first.measurement.context.sword.requirements.level>first.measurement.context.characterLevel?
+      {gemLevelRequirement:'UNMET'}:{}),
+     gamePatch:'UNVERIFIED',modifierCoverage:'NOT_ESTABLISHED',uptime:'UNVERIFIED',sustain:'UNVERIFIED'}};
   });
  };
 }

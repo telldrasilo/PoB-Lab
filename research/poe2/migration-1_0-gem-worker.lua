@@ -26,7 +26,7 @@ end
 local scriptDir = assert(arg[0]:match("^(.*[/\\])"))
 local normalizeDefaults = dofile(scriptDir .. "migration-1_0-defaults.lua")
 local cache = { PlayerStat = true, MinionStat = true, FullDPSSkill = true, Buffs = true }
-local function structuralXml(root)
+local function structuralXml(root, knight)
   -- These four Build children are cached numerical/display outputs of Save,
   -- and can change when a gem level changes. Retain every input section.
   local descriptor = only(root, "Build")
@@ -35,16 +35,35 @@ local function structuralXml(root)
       table.remove(descriptor, i)
     end
   end
-  normalizeDefaults(root)
+  normalizeDefaults(root, nil, knight)
   return insist(common.xml.ComposeXML(root), "XML")
 end
 
-local function findAction(root, skillId)
+-- Tree selection is ordinal. Each other section has its own ID namespace.
+local function selectedChild(root, section, kind, knight)
+  local parent = only(root, section)
+  if not knight then return only(parent, kind) end
+  local wanted = parent.attrib["active" .. kind]
+  local selected, index = nil, 0
+  for _, row in ipairs(parent) do
+    if type(row) == "table" and row.elem == kind then
+      index = index + 1
+      local key = kind == "Spec" and tostring(index) or row.attrib.id
+      if key == wanted then
+        insist(not selected, "MULTIPLE_" .. kind:upper())
+        selected = row
+      end
+    end
+  end
+  return insist(selected, "MISSING_" .. kind:upper())
+end
+
+local function findAction(root, skillId, knight)
   local descriptor = only(root, "Build").attrib
-  local spec = only(only(root, "Tree"), "Spec")
-  local itemSet = only(only(root, "Items"), "ItemSet")
-  local skillSet = only(only(root, "Skills"), "SkillSet")
-  only(only(root, "Config"), "ConfigSet")
+  local spec = selectedChild(root, "Tree", "Spec", knight)
+  local itemSet = selectedChild(root, "Items", "ItemSet", knight)
+  local skillSet = selectedChild(root, "Skills", "SkillSet", knight)
+  selectedChild(root, "Config", "ConfigSet", knight)
   local selectedSet = tonumber(itemSet.attrib.weaponSet)
   insist(spec.attrib.treeVersion == "1_0" and descriptor.targetVersion == "0_1"
     and descriptor.characterLevelAutoMode == "false", "PROFILE")
@@ -70,6 +89,11 @@ local function findAction(root, skillId)
     and not selected.attrib.source, "SELECTED_GROUP")
   local target
   for _, node in ipairs(selected) do
+    if knight and node.elem == "Gem" and not (node.attrib.skillId or node.attrib.gemId or node.attrib.variantId) then
+      local err, data = build.skillsTab:FindSkillGem(node.attrib.nameSpec)
+      insist(not err and data and data.name == node.attrib.nameSpec, "GEM_IDENTITY")
+      node.attrib.skillId, node.attrib.gemId, node.attrib.variantId = data.grantedEffectId, data.gameId, data.variantId
+    end
     if type(node) == "table" and node.elem == "Gem" and node.attrib.skillId == skillId then
       insist(not target and node.attrib.enabled == "true" and node.attrib.gemId and node.attrib.variantId
         and node.attrib.corrupted ~= "true" and (tonumber(node.attrib.corruptLevel) or 0) == 0, "GEM_IDENTITY")
@@ -89,14 +113,23 @@ local fields = {
 }
 -- PoB preserves unparsed modifier text in SaveDB but ignores it in
 -- Item:BuildModListForSlotNum. Refuse before presenting a measurement.
-local function checkItemModifiers(items)
+local function checkItemModifiers(items, knight)
+  local unmodelledRefresh
   for _, item in pairs(items) do
     for _, category in ipairs({"classRequirementModLines","buffModLines","enchantModLines","runeModLines","implicitModLines","explicitModLines"}) do
       for _, line in ipairs(item[category] or {}) do
-        insist(not line.extra, "UNPARSED_ITEM_MOD")
+        if line.extra then
+          -- The pinned sword base declares this implicit, but ModParser
+          -- has no refresh model. Only report native hits with a warning.
+          insist(knight and category=="implicitModLines" and item.base.implicit==
+            "Hits have (10-15)% chance to refresh Bleeding Duration" and
+            line.line:match("^Hits have 1[0-5]%% chance to refresh Bleeding Duration$"), "UNPARSED_ITEM_MOD")
+          unmodelledRefresh=true
+        end
       end
     end
   end
+  return unmodelledRefresh
 end
 
 local function selectSupport(group, request)
@@ -176,7 +209,9 @@ end
 -- Only the separately admitted dev executor accepts this read-only trial.
 local function swordReadback(active, gem, group, native, req, json)
   local sword = native.player.itemList["Weapon 1"]
-  insist(sword and sword.type == "Two Hand Sword" and not native.player.itemList["Weapon 2"], "WEAPON_READBACK")
+  local missing = not sword and active.disableReason == "Main Hand weapon is not usable with this skill"
+    and active.activeEffect.statSet.skillFlags.disable and not native.player.output.TotalDPS and not native.player.output.AverageDamage
+  insist((missing or sword and sword.type == "Two Hand Sword") and not native.player.itemList["Weapon 2"], "WEAPON_READBACK")
   local selected = active.activeEffect.statSet
   local out = native.player.output
   local rapid = false
@@ -201,7 +236,7 @@ local function swordReadback(active, gem, group, native, req, json)
       insist(math.max(r.level or 0, r.naturalLevel or 0, r.runeLevel or 0) <= build.characterLevel, "GEM_REQUIREMENTS")
     end
   end
-  insist(sword.requirements and type(sword.requirements.level)=="number", "WEAPON_READBACK")
+  insist(missing or sword.requirements and type(sword.requirements.level)=="number", "WEAPON_READBACK")
   insist(not (native.itemWarnings and native.itemWarnings.socketLimitWarning), "SUPPORT_BUDGET_UNSUPPORTED")
   for _, attr in ipairs({"Str", "Dex", "Int"}) do
     local aggregate = out["Req" .. attr]
@@ -210,7 +245,7 @@ local function swordReadback(active, gem, group, native, req, json)
     needs[attr] = calcLib.getGemStatRequirement(req, gem.gemData["req" .. attr], false)
   end
   insist(gem.gemData.Tier and gem.level >= gem.gemData.Tier, "GEM_REQUIREMENTS")
-  return {revision="76a451c47424c483ed5efb1e90d8ce1db524119a", weaponId=sword.id,
+  return {revision="76a451c47424c483ed5efb1e90d8ce1db524119a", weaponId=sword and sword.id or json.null,
     statSet=selected.index, label=selected.statSet.label, rapidAttacks=rapid, requirements=needs,
     spiritBase=native.player.modDB:Sum("BASE",nil,"Spirit") or json.null,
     manaPerSecond=out.ManaPerSecondCost or json.null, lifePerSecond=out.LifePerSecondCost or json.null,
@@ -222,7 +257,11 @@ local function observe(request, json, sha)
   insist(type(xml) == "string" and #xml <= 768 * 1024 and type(id) == "string"
     and #id <= 96 and id:match("^[A-Za-z][A-Za-z0-9_]*$"), "ARGUMENT")
   local root = parse(xml)
-  local target, selectedSet, groupXml = findAction(root, id)
+  if request.profileId then
+    insist(not request.level and not request.support, "ARGUMENT")
+    loadBuildFromXML(xml, "PoB Lab 1.0 gem comparison")
+  end
+  local target, selectedSet, groupXml = findAction(root, id, request.profileId)
   local sourceLevel = tonumber(target.attrib.level)
   insist(sourceLevel and sourceLevel >= 1 and sourceLevel <= 20, "GEM_LEVEL")
   local support
@@ -238,16 +277,23 @@ local function observe(request, json, sha)
     target.attrib.level = tostring(level)
   end
   if edited then xml = insist(common.xml.ComposeXML(root), "XML") end
-  loadBuildFromXML(xml, "PoB Lab 1.0 gem comparison")
+  if not request.profileId then loadBuildFromXML(xml, "PoB Lab 1.0 gem comparison") end
   insist(not launch.promptMsg and main.mode == "BUILD" and not build.dbFileName, "IMPORT")
-  checkItemModifiers(build.itemsTab.items)
+  local refresh = checkItemModifiers(build.itemsTab.items, request.profileId)
   local registry = build.data.gemsByGameId[target.attrib.gemId]
   local exact = registry and registry[target.attrib.variantId]
   insist(exact and exact.grantedEffectId == id, "GEM_IDENTITY")
   if exact.tags.meta or exact.tags.trigger then insist(false, "META_TRIGGER_UNSUPPORTED") end
   if exact.tags.minion and id ~= "RaiseZombiePlayer" then insist(false, "MINION_UNSUPPORTED") end
   local saved = insist(build:SaveDB("PoB Lab 1.0 gem comparison"), "SAVE")
-  insist(structuralXml(parse(saved)) == structuralXml(root), "LOSSY_IMPORT")
+  local roundTrip = parse(saved)
+  local canonical = structuralXml(roundTrip, request.profileId)
+  local supplied = structuralXml(root, request.profileId)
+  if canonical ~= supplied then
+    insist(request.profileId, "LOSSY_IMPORT")
+    normalizeDefaults(root, roundTrip)
+    insist(common.xml.ComposeXML(roundTrip) == insist(common.xml.ComposeXML(root), "XML"), "LOSSY_IMPORT")
+  end
   local native = build.calcsTab.mainEnv
   if request.campaign ~= nil then
     insist(request.campaign == "act1-unclaimed" and id == "LightningArrowPlayer", "DESIGN_READBACK")
@@ -262,12 +308,16 @@ local function observe(request, json, sha)
   end
   insist(present and exact and gem.gemData == exact and not exact.grantedEffect.support and
     exact.grantedEffectId == id and gem.enabled and gem.level == tonumber(target.attrib.level)
-    and active.activeEffect.grantedEffect.id == id and not active.disableReason and
-    not active.activeEffect.statSet.skillFlags.disable, "GEM_READBACK")
+    and active.activeEffect.grantedEffect.id == id and
+    ((request.profileId and not native.player.itemList["Weapon 1"]) or
+      (not active.disableReason and not active.activeEffect.statSet.skillFlags.disable)), "GEM_READBACK")
   insist(native.mode == "MAIN" and out == build.calcsTab.mainOutput and native.weaponSet == selectedSet
     and build.itemsTab.activeItemSet.weaponSet == selectedSet, "WEAPON_READBACK")
   local req = insist(exact.grantedEffect.levels[gem.level], "GEM_LEVEL").levelRequirement
-  insist(type(req) == "number" and req <= build.characterLevel, "GEM_REQUIREMENTS")
+  -- A disabled unarmed selection has no attack measurement. Still report
+  -- its actual required level and the character's independent defences.
+  insist(type(req) == "number" and (req <= build.characterLevel or
+    request.profileId and not native.player.itemList["Weapon 1"] and active.disableReason), "GEM_REQUIREMENTS")
   for _, attr in ipairs({"Str", "Dex", "Int"}) do
     local need = calcLib.getGemStatRequirement(req, exact["req" .. attr], false)
     insist(type(need) == "number" and type(out[attr]) == "number" and out[attr] >= need, "GEM_REQUIREMENTS")
@@ -318,11 +368,13 @@ local function observe(request, json, sha)
   if support then
     observedSupport=supportReadback(build,active,gem,group,support)
     support.attrib.enabled="false"
-  else
+  elseif not request.profileId then
     target.attrib.level = "0"
   end
-  local structure = sha(structuralXml(root))
-  return { version = launch.versionNumber, tree = build.spec.treeVersion, target = build.targetVersion,
+  -- Bind the repeat and independent import to the entire native save,
+  -- including generated defaults and grants removed only in the pair above.
+  local structure = sha(request.profileId and canonical or structuralXml(root))
+  return { unmodelledRefresh = refresh, version = launch.versionNumber, tree = build.spec.treeVersion, target = build.targetVersion,
     sourceSha256 = sha(request.xml), structure = structure, skillId = id, gemLevel = gem.level,
     className = build.spec.curClassName, characterLevel = build.characterLevel,
     selectedSet = selectedSet, effectiveSet = native.weaponSet,
