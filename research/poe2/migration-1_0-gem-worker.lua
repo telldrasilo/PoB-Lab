@@ -264,6 +264,7 @@ local function swordReadback(active, gem, group, native, req, json)
     esPerSecond=out.ESPerSecondCost or json.null}
 end
 
+local primaryId = "poe2-pob2-0250-dev-76a451c"
 local function observe(request, json, sha)
   local xml, id = request.xml, request.skillId
   insist(type(xml) == "string" and #xml <= 768 * 1024 and type(id) == "string"
@@ -274,6 +275,7 @@ local function observe(request, json, sha)
     loadBuildFromXML(xml, "PoB Lab 1.0 gem comparison")
     resolveNames(root)
   end
+  local sword = request.profileId and (request.profileId ~= primaryId or request.sword)
   local target, selectedSet, groupXml = findAction(root, id, request.profileId)
   local sourceLevel = tonumber(target.attrib.level)
   insist(sourceLevel and sourceLevel >= 1 and sourceLevel <= 20, "GEM_LEVEL")
@@ -322,7 +324,7 @@ local function observe(request, json, sha)
   insist(present and exact and gem.gemData == exact and not exact.grantedEffect.support and
     exact.grantedEffectId == id and gem.enabled and gem.level == tonumber(target.attrib.level)
     and active.activeEffect.grantedEffect.id == id and
-    ((request.profileId and not native.player.itemList["Weapon 1"]) or
+    ((sword and not native.player.itemList["Weapon 1"]) or
       (not active.disableReason and not active.activeEffect.statSet.skillFlags.disable)), "GEM_READBACK")
   insist(native.mode == "MAIN" and out == build.calcsTab.mainOutput and native.weaponSet == selectedSet
     and build.itemsTab.activeItemSet.weaponSet == selectedSet, "WEAPON_READBACK")
@@ -330,7 +332,7 @@ local function observe(request, json, sha)
   -- A disabled unarmed selection has no attack measurement. Still report
   -- its actual required level and the character's independent defences.
   insist(type(req) == "number" and (req <= build.characterLevel or
-    request.profileId and not native.player.itemList["Weapon 1"] and active.disableReason), "GEM_REQUIREMENTS")
+    sword and not native.player.itemList["Weapon 1"] and active.disableReason), "GEM_REQUIREMENTS")
   for _, attr in ipairs({"Str", "Dex", "Int"}) do
     local need = calcLib.getGemStatRequirement(req, exact["req" .. attr], false)
     insist(type(need) == "number" and type(out[attr]) == "number" and out[attr] >= need, "GEM_REQUIREMENTS")
@@ -394,7 +396,8 @@ local function observe(request, json, sha)
     spec = build.treeTab.activeSpec, itemSet = build.itemsTab.activeItemSetId,
     skillSet = build.skillsTab.activeSkillSetId, configSet = build.configTab.activeConfigSetId,
     mainGroup = build.mainSocketGroup, enemyLevel = native.enemyLevel, skillPart = active.skillPart or json.null,
-    sword = request.profileId and swordReadback(active, gem, group, native, req, json) or nil,
+    statSet = request.profileId and not sword and active.activeEffect.statSet.index or nil,
+    sword = sword and swordReadback(active, gem, group, native, req, json) or nil,
     boss = native.configInput.enemyIsBoss or json.null, stats = measured, companion = companion, support = observedSupport, xml = (edited or request.export == true) and saved or nil }
 end
 
@@ -457,6 +460,45 @@ local bytes = assert(io.stdin:read(2 * 1024 * 1024 + 1))
 assert(#bytes <= 2 * 1024 * 1024)
 local request, pos, err = json.decode(bytes)
 assert(not err and pos == #bytes + 1 and type(request) == "table")
+if request.witch then
+  assert(loadfile(scriptDir .. "build-lab-worker.lua"))(request.witch)
+  return
+end
+if request.design and request.profileId == primaryId then request.profileId = nil end
+if request.plan then
+  local plan = request.plan
+  local module = dofile(scriptDir .. "build-experiment-native.lua")
+  local function validate(xml, b)
+    local root = parse(xml)
+    resolveNames(root)
+    findAction(root, plan.action.skillId, true)
+    local refresh = checkItemModifiers(b.itemsTab.items, true)
+    local saved = parse(insist(b:SaveDB("PoB Lab experiment"), "SAVE"))
+    if structuralXml(root, true) ~= structuralXml(saved, true) then
+      normalizeDefaults(root, saved)
+      insist(common.xml.ComposeXML(root) == common.xml.ComposeXML(saved), "LOSSY_IMPORT")
+    end
+    return refresh and true or nil
+  end
+  local ok, result = pcall(function()
+    local root = parse(plan.input)
+    loadBuildFromXML(plan.input, "PoB Lab experiment")
+    resolveNames(root)
+    plan.xml = plan.phase == 'verify' and plan.input or insist(common.xml.ComposeXML(root), "XML")
+    return module.run(scriptDir, plan, validate)
+  end)
+  local reply
+  if ok then reply = {version=1, status="OK", result=result}
+  else
+    local reason = tostring(result):match("(EXPERIMENT_[A-Z_]+)$")
+      or "EXPERIMENT_" .. (tostring(result):match("^MIGRATION_([A-Z_]+)$") or "ENGINE")
+    reply = {version=1, status="REJECTED", reason=reason}
+  end
+  local encoded = assert(json.encode(reply))
+  assert(#encoded < 1024 * 1024 - 128)
+  io.write("\nPOB2_EXPERIMENT_WIRE_V1\t", encoded, "\n")
+  return
+end
 local ok, record = pcall(request.design and designRanger or observe, request, json, sha)
 local envelope
 if ok then envelope = {status = "OK", record = record}

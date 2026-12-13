@@ -122,3 +122,26 @@ test('existing MCP catalog only advertises dev with separate binding and explici
   }finally{await new Promise(r=>server.close(r));}
  }
 });
+
+import {PRIMARY} from './primary-profile.mjs';
+import {createPrimaryLab} from './primary-lab.mjs';
+test('generic stages use independent links and preserve a different class and main group',async()=>{
+ const other=xml.replaceAll('Duelist','Ranger').replaceAll('classInternalId="3"','classInternalId="2"')
+  .replaceAll('Level 1"','Level 39"').replace('mainSocketGroup="1"','mainSocketGroup="2"')
+  .replaceAll('<Skill enabled','<Skill enabled="true" set1="true" set2="true" set3="true"/><Skill enabled')
+  .replace(/<(Spec|ConfigSet|ItemSet|SkillSet) title="Level 90"[^>]*>[\s\S]*?<\/\1>/g,'');
+ const result=projectKnightStage(other,'xml',39,true);
+ const projected=inflateSync(Buffer.from(result.code,'base64url')).toString();
+ assert.match(projected,/level="39"/);
+ assert.match(projected,/mainSocketGroup="2"/);
+ assert.match(projected,/className="Ranger"/);
+ assert.throws(()=>projectKnightStage(other.replace('Level 39','Level 10'),'xml',39,true),/SELECTION/);
+ const lab=createPrimaryLab(()=>assert.fail('unexpected executor'));
+ await assert.rejects(lab.inspect(single.replace('1_0','0_5'),'xml'),/ARCHIVE_PROFILE_REQUIRED/);
+ const plan={game:'poe2',version:1,profileId:PRIMARY.id,phase:'verify',format:'xml',input:single,
+  action:{sourceGroup:1,weaponSet:1,skillId:'ChargedSlashPlayer'},operations:[],scenarios:[{}]};
+ const wire=p=>Buffer.from(JSON.stringify({profileId:PRIMARY.id,plan:p}));
+ assert.deepEqual(decodeMigrationTrial(wire(plan)).plan,plan);
+ for(const bad of [{profileId:KNIGHT.id},{operations:[{type:'removePassive',nodeId:1}]},{scenarios:[{leeching:true}]},{shell:'no'}])
+  assert.throws(()=>decodeMigrationTrial(wire({...plan,...bad})));
+});

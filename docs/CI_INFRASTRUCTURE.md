@@ -17,7 +17,7 @@
 | Available build/profile | Check the specific selection and measurement needed for the question | No product CI for normal use |
 | Prepare upstream sources with the existing helper | Version, exact tag, archive and manifest checks | Stop at source match or PREPARED_ONLY. No activation |
 | Change the standalone helper | Test its affected native entry and positive and refusal cases | Product merge checks still apply |
-| Lab engine or dependency change | Verify identity and integration on the actual requested import, selected skill and relevant rejection | Applicable acceptance for the changed Lab integration. No new upstream feature suite by default |
+| Lab engine or dependency change | Check identity, the requested action and refusal, then [operation continuity](POB_QUICK_UPDATE.md#преемственность-при-смене-движка) on the target pin | Applicable acceptance for the changed Lab integration. No new upstream feature suite by default |
 | Docs/governance only | Consistency, exact common blobs, diff/readback | Required checks on final merge revision still required |
 | Pure parser/projection logic | Focused positive/negative UNIT, complete UNIT for package as needed | Applicable complete UNIT and native if affected |
 | Narrow mechanic/fixed public case | Relevant existing recipe or independently verified focused test | Full applicable regression at functional milestone |

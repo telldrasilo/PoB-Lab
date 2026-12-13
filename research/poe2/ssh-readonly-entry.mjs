@@ -10,7 +10,7 @@ import {decodeRpcBody} from '../../src/guards.mjs';
 import {decodeWorkerRequest,MAX_WORKER_REPLY} from './readonly-worker.mjs';
 import {decodeReadonlyInspection,MAX_READONLY_INSPECTION} from './ssh-readonly-protocol.mjs';
 import {decodeNativeDeclarations} from './native-declarations.mjs';
-import {KNIGHT} from './knight-profile.mjs';
+import {KNIGHT,PRIMARY} from './knight-profile.mjs';
 import {createLinuxKnightRuntime,createLinuxBuildLabRuntime,createLinuxExperimentRuntime,createLinuxMigrationRuntime,createLinuxReadonlyRuntime} from './linux-readonly-runtime.mjs';
 import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
 import {decodeExperimentSource,decodeExperimentTrial,EXPERIMENT_REPLY_LIMIT} from './build-experiment-contract.mjs';
@@ -161,7 +161,7 @@ export async function invokeMigrationGuest({command,manifest,input,createRuntime
  if(command==='probe-migration-1_0-v1'||command===knightCommands[0])
   return Buffer.from([knight?'POB2_KNIGHT_76A451C_CONFIG_V1':'POB2_MIGRATION_1_0_CONFIG_V1',accepted.projectRevision,accepted.codeDigest,accepted.runtimeDigest].join(' ')+'\n');
  const body=decodeMigrationFrame(input,accepted),request=decodeMigrationTrial(body);
- if(knight!==(request.profileId===KNIGHT.id))throw Error('POB2_GUEST_IDENTITY_MISMATCH');
+ if(knight!==[KNIGHT.id,PRIMARY.id].includes(request.profileId))throw Error('POB2_GUEST_IDENTITY_MISMATCH');
  const dir=STATE+(knight?'/knight-76a451c':'/migration-1_0');
  const run=await (createRuntime??(knight?createLinuxKnightRuntime:createLinuxMigrationRuntime))({
   codeRoot:INSTALL+'/releases/'+accepted.projectRevision,

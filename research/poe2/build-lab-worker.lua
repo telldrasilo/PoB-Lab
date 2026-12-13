@@ -1,15 +1,16 @@
 -- SPDX-License-Identifier: GPL-3.0-only
 -- Internal worker for a supervised, disposable, offline PoB2 0.24.0
 -- process. The only input is a bounded request on stdin.
+local primary = ...
 local phase = "BUILD_LAB_BOOTSTRAP"
 local function main()
   local scriptDir = assert(arg[0]:match("^(.*[/\\])"), "BUILD_LAB_SCRIPT_PATH")
-  assert(loadfile(scriptDir .. "headless-bootstrap.lua"))("0.24.0")
+  if not primary then assert(loadfile(scriptDir .. "headless-bootstrap.lua"))("0.24.0") end
   local json = require("dkjson")
   local sha256 = require("sha2").sha256
   local maxInput, maxOutput = 65536, 1024 * 1024
   phase = "BUILD_LAB_REQUEST"
-  local input = assert(io.stdin:read(maxInput + 1), "BUILD_LAB_WIRE_INVALID")
+  local input = primary and json.encode(primary) or assert(io.stdin:read(maxInput + 1), "BUILD_LAB_WIRE_INVALID")
   assert(#input > 0 and #input <= maxInput, "BUILD_LAB_WIRE_INVALID")
   local request, finish, err = json.decode(input)
   assert(not err and finish == #input + 1 and request.version == 1

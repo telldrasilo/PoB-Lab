@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import {isDeepStrictEqual} from 'node:util';
-import {assertPob2Identity} from './import-build.mjs';
+import {PRIMARY} from './primary-profile.mjs';
+import {decodeMigrationXmlDeclarations} from './migration-1_0-profile.mjs';
+import {assertPob2Identity,decodePob2ImportForIdentity} from './import-build.mjs';
 import {decodeExperimentSource,digest,experimentCode,experimentProfile,experimentTrial,
- EXPERIMENT_REPLY_LIMIT,fail,isDigest,record,validExperimentArguments} from './build-experiment-contract.mjs';
+ EXPERIMENT_REPLY_LIMIT,fail,isDigest,record,validExperimentArguments,validPrimaryExperiment} from './build-experiment-contract.mjs';
 
 const marker = 'POB2_EXPERIMENT_WIRE_V1\t';
 const observedFields = [
- 'AverageHit','AverageDamage','CombinedAvg','CombinedDPS','TotalDPS','HitChance','Speed',
+ 'TotalDot','TotalDotInstance','ChaosDot','Duration','TriggerRateCap','SkillTriggerRate','AverageHit','AverageDamage','CombinedAvg','CombinedDPS','TotalDPS','HitChance','Speed',
  'Life','LifeUnreserved','LifeReserved','Mana','ManaUnreserved','ManaReserved',
  'EnergyShield','EnergyShieldUnreserved','EnergyShieldReserved','Spirit','SpiritUnreserved','SpiritReserved',
  'LifeCost','ManaCost','ESCost','EnergyShieldCost','SpiritCost','LifePerSecondCost','ManaPerSecondCost','ESPerSecondCost',
@@ -87,7 +89,7 @@ const comparisonContext = o => ({
  skillId:o.selection.skillId,skillPart:o.selection.skillPart,statSet:o.selection.statSet,
 });
 const metrics = o => Object.fromEntries(observedFields.map(field=>[
- field,Object.hasOwn(o.metrics,field)?{status:'OBSERVED',value:o.metrics[field],source:'PoB 0.24.0 MAIN'}:
+ field,Object.hasOwn(o.metrics,field)?{status:'OBSERVED',value:o.metrics[field],source:o.identity.treeVersion==='1_0'?'PoB 0.25.0 MAIN':'PoB 0.24.0 MAIN'}:
   {status:o.nonfinite.includes(field)?'INVALID':'MISSING',value:null},
 ]));
 function condition(o, scenario, name) {
@@ -134,9 +136,9 @@ function publicObservation(o, scenario) {
   conditions:Object.fromEntries(['leeching','minionsInPresence','enemyPenetration','resistancePenalty',
    'maximumResistancePenalty'].map(name=>[name,condition(o,scenario,name)]))};
 }
-function excessPassiveBudget(passives) {
+function excessPassiveBudget(passives,modern) {
  const {counts,budget}=passives;
- if (!Array.isArray(counts)||counts.length!==6||!counts.every(Number.isSafeInteger)||
+ if (!Array.isArray(counts)||counts.length!==(modern?7:6)||(modern&&counts[6]!==0)||!counts.every(Number.isSafeInteger)||
      !Number.isSafeInteger(budget?.passiveLimit)||!Number.isSafeInteger(budget.weaponLimit)) fail('BUDGET_READBACK');
  const [total,ascendancy,secondary,,first,second]=counts;
  return [
@@ -165,31 +167,35 @@ function firstActionCheck(observation, excess) {
 }
 function compare(baseline,candidate,scenario) {
  if (!isDeepStrictEqual(comparisonContext(baseline),comparisonContext(candidate))) fail('INCOMPARABLE');
- const previousExcess=excessPassiveBudget(baseline.passives);
- const nextExcess=excessPassiveBudget(candidate.passives);
+ const previousExcess=excessPassiveBudget(baseline.passives,baseline.identity.treeVersion==='1_0');
+ const nextExcess=excessPassiveBudget(candidate.passives,candidate.identity.treeVersion==='1_0');
  if (nextExcess.some((value,index)=>value>previousExcess[index])) fail('TREE_BUDGET');
  const before = publicObservation(baseline,scenario), after = publicObservation(candidate,scenario);
  const delta = {};
  for (const name of observedFields) {
   if (before.metrics[name].status!=='OBSERVED'||after.metrics[name].status!=='OBSERVED') continue;
   const change = after.metrics[name].value-before.metrics[name].value;
-  if (finite(change) && change!==0) delta[name]=change;
+  if (finite(change)&& change!==0) delta[name]=change;
  }
  return {scenario,baseline:before,candidate:after,delta,
   actionReadiness:{baseline:firstActionCheck(before,previousExcess),candidate:firstActionCheck(after,nextExcess)}};
 }
 
-export function createBuildExperimentService({runIsolatedTrial}={}) {
+export function createBuildExperimentService({runIsolatedTrial,primary=false}={}) {
  if (typeof runIsolatedTrial!=='function') fail('EXECUTOR');
  let busy=false;
  async function experiment(request) {
-  if (!validExperimentArguments(request)) fail('ARGUMENTS');
-  const {xml,expected}=decodeExperimentSource(request.input,request.format);
+  if (!(primary?validPrimaryExperiment:validExperimentArguments)(request)) fail('ARGUMENTS');
+  const {xml,expected}=primary?decodePob2ImportForIdentity(request.input,request.format,PRIMARY):decodeExperimentSource(request.input,request.format);
+  if(primary)decodeMigrationXmlDeclarations(xml,true);
   const sourceSha256=digest(xml);
-  const sourceCode=request.format==='code'?request.input.trim():experimentCode(xml);
+  const sourceCode=request.format==='code'?request.input.trim():experimentCode(xml,primary);
   const plan=structuredClone(request);
   async function run(code,operations,scenarios,exportScenario,phase) {
-   const wire = experimentTrial(plan,code,operations,scenarios,exportScenario,phase);
+   const wire = primary ? Buffer.from(JSON.stringify({profileId:PRIMARY.id,plan:{
+    version:1,game:'poe2',profileId:PRIMARY.id,phase:phase??'capture',action:plan.action,
+    operations,scenarios,exportScenario,format:'xml',input:code===sourceCode?xml:decodePob2ImportForIdentity(code,'code',PRIMARY).xml,
+   }})) : experimentTrial(plan,code,operations,scenarios,exportScenario,phase);
    const envelope = parseExperimentReply(await runIsolatedTrial(wire));
    if (envelope.status==='REJECTED') throw Error('POE2_'+envelope.reason);
    const reply = envelope.result;
@@ -201,10 +207,11 @@ export function createBuildExperimentService({runIsolatedTrial}={}) {
 
   const baseline=await run(sourceCode,[],plan.scenarios);
   const candidate=await run(sourceCode,plan.operations,plan.scenarios,plan.exportScenario);
+  if(primary&&!isDeepStrictEqual(baseline,await run(sourceCode,[],plan.scenarios)))fail('BASELINE_REPEAT');
   const results=baseline.scenarios.map((before,index)=>compare(before,candidate.scenarios[index],plan.scenarios[index]));
   let artifact=null;
   if (candidate.xml!==undefined) {
-   const code=experimentCode(candidate.xml);
+   const code=experimentCode(candidate.xml,primary);
    const imported=await run(code,[],[{}],undefined,'verify');
    const measured=candidate.scenarios[plan.exportScenario-1];
    // Compare all native readback, including the private structural fingerprint,
@@ -213,7 +220,7 @@ export function createBuildExperimentService({runIsolatedTrial}={}) {
    artifact={code,sha256:digest(candidate.xml),scenario:plan.exportScenario,
     status:'REIMPORT_VERIFIED_EXPERIMENT_SCOPE'};
   }
-  return {version:1,profile:experimentProfile,sourceSha256,operationPlan:plan.operations,results,artifact,
+  return {version:1,profile:primary?PRIMARY:experimentProfile,...(primary?{profileId:PRIMARY.id,pins:PRIMARY.pins}:{}),sourceSha256,operationPlan:plan.operations,results,artifact,
    limitations:{cycleDps:'NOT_SUPPORTED',uptime:'NOT_SUPPORTED',sustain:'NOT_SUPPORTED',
     legality:'REQUIREMENTS_AND_PASSIVE_BUDGET_ONLY',ranking:'NOT_PERFORMED',
     conditions:'Leeching and Presence are PoB config inputs. Effective values are read independently. False Leeching removes the forced override and can still allow native Leeching.'}};

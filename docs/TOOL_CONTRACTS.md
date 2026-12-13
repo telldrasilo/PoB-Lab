@@ -1,6 +1,6 @@
 # PoE1 build tools and operation contracts (3.30)
 
-This page describes the build operations in this source tree. Check [operational state](../DEVELOPMENT_STATE.md) and the installed catalog for availability. For PoE2 see [import routing](POE2_IMPORT_INTEGRATION.md) and the [Knight profile](POE2_MIGRATION_1_0.md#duelist-and-knight-on-76a451c). [Source preparation](POB_QUICK_UPDATE.md) is local and outside the MCP catalog. Product startup does not depend on [CI](CI_INFRASTRUCTURE.md).
+This page describes the build operations in this source tree. Check [operational state](../DEVELOPMENT_STATE.md) and the installed catalog for availability. For PoE2 see [import routing](POE2_IMPORT_INTEGRATION.md) and the [common operations](POE2_BUILD_EXPERIMENTS.md). [Source preparation](POB_QUICK_UPDATE.md) is local and outside the MCP catalog. Product startup does not depend on [CI](CI_INFRASTRUCTURE.md).
 
 Authenticated JSON-RPC POST /mcp; existing Graphite stdio tunnel bridge forwards to loopback bearer-protected endpoint.
 

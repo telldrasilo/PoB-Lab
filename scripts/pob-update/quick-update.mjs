@@ -43,6 +43,10 @@ export function tagCommit(list,version){
 }
 export function decide(current,version,commit){
  check(sha(current.pin)&&sha(commit)&&semver.test(current.version)&&semver.test(version),'Не удалось сверить версии');
+ if(current.channel==='dev'&&version===current.version){
+  check(commit===current.release,'Изменился официальный тег. Проверьте его происхождение');
+  return 'DISTINCT_CHANNEL';
+ }
  if(current.pin===commit){
   check(current.version===version,'Номер и ревизия расходятся');
   return 'SAME';
@@ -60,6 +64,14 @@ function desktop(game){
  return {game,cwd,exe:join(cwd,exe),version:versionOf(text(file),true),
   remote:'https://github.com/PathOfBuildingCommunity/'+name+'.git'};
 }
+export function poe2Baseline(stable,primary){
+ const pinOf=source=>source.match(/\bpob:\s*'([0-9a-f]{40})'/)?.[1];
+ const version=stable.match(/engineVersion:\s*'([^']+)'/)?.[1];
+ const channel=primary.match(/\bchannel:\s*'([^']+)'/)?.[1];
+ const pin=pinOf(primary),release=pinOf(stable);
+ check(sha(pin)&&sha(release)&&semver.test(version)&&channel==='dev','Неизвестный формат или канал основного профиля PoE 2');
+ return {version,pin,channel,release};
+}
 function baseline(game){
  if(game==='poe1'){
   const lock=JSON.parse(text(join(lab,'docs','UPSTREAM_LOCK.json')));
@@ -68,11 +80,8 @@ function baseline(game){
   check(sha(head)&&head===lock.pob_engine.commit,'Установленная копия движка PoE 1 расходится с закреплённой версией');
   return {version,pin:head,lock};
  }
- const source=text(join(lab,'research','poe2','migration-1_0-profile.mjs'));
- const pin=source.match(/\bpob:\s*'([0-9a-f]{40})'/)?.[1];
- const version=source.match(/engineVersion:\s*'([^']+)'/)?.[1];
- check(sha(pin)&&semver.test(version),'Формат профиля PoE 2 изменился');
- return {version,pin};
+ const dir=join(lab,'research','poe2');
+ return poe2Baseline(text(join(dir,'migration-1_0-profile.mjs')),text(join(dir,'primary-profile.mjs')));
 }
 function git(dir,...args){
  const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!/^GIT_/i.test(key)));
@@ -165,7 +174,11 @@ async function prepare(game){
  const tag='refs/tags/v'+app.version;
  console.log('Сверяю официальный тег v'+app.version+' …');
  const commit=tagCommit(git(base,'ls-remote','--tags',app.remote,tag,tag+'^{}'),app.version);
- if(decide(old,app.version,commit)==='SAME'){
+ const decision=decide(old,app.version,commit);
+ if(decision==='DISTINCT_CHANNEL'){
+  console.log('Официальный тег совпал с проверенным релизом. Основной профиль Lab использует более поздний dev-коммит '+old.pin+'. Релиз его не заменяет.');return;
+ }
+ if(decision==='SAME'){
   console.log('Стабильный источник уже закреплён в PoB-Lab. Загрузка пропущена.');return;
  }
  const dest=join(base,game+'-'+commit+'-from-'+old.pin);
@@ -189,10 +202,10 @@ function status(){
  for(const game of Object.keys(games)){
   try{
    const app=desktop(game),old=baseline(game);
-   console.log(game+'   PoB Windows '+app.version+'   •   стабильный источник Lab '+old.version+'   '+old.pin.slice(0,9));
+   console.log(game+'   PoB Windows '+app.version+'   •   источник Lab '+(old.channel??'stable')+' '+old.version+'   '+old.pin.slice(0,9));
   }catch(err){console.log(game+'   '+err.message);}
  }
- console.log('Версии из файлов. Отдельный профиль Knight и запущенный MCP не меняются.');
+ console.log('Версии из файлов. Для проверки работающего профиля используйте pob_status.');
 }
 async function start(game){
  const app=desktop(game);

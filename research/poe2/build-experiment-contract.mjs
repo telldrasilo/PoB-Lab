@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import {createHash} from 'node:crypto';
 import {deflateSync} from 'node:zlib';
+import {PRIMARY} from './primary-profile.mjs';
 import {CURRENT_SOURCE_PROFILE} from './build-lab-plan.mjs';
-import {decodePob2Import, MAX_IMPORT_INPUT_BYTES} from './import-build.mjs';
+import {decodePob2ImportForIdentity,decodePob2Import, MAX_IMPORT_INPUT_BYTES} from './import-build.mjs';
 import {MIGRATION_1_0_PROFILE} from './migration-1_0-profile.mjs';
 
 export const experimentProfile = CURRENT_SOURCE_PROFILE;
@@ -54,6 +55,8 @@ export const experimentTool = {
  description:'Compare a supported imported PoE 2 build and one edited variant under the same static conditions. An optional private PoB code requires a fresh-process reimport. Does not save or modify the source.',
  inputSchema:toolSchema,
 };
+export const primaryExperimentSchema=shape({...toolSchema.properties,profileId:fixed(PRIMARY.id)},toolSchema.required.filter(k=>k!=="profileId"));
+export const validPrimaryExperiment=args=>admits(args,primaryExperimentSchema);
 const migrationSchema=shape({
  ...toolSchema.properties,profileId:fixed(MIGRATION_1_0_PROFILE.id),
  action:shape({sourceGroup:group,skillId:token,weaponSet:integer(1,2)}),
@@ -117,10 +120,14 @@ export function decodeExperimentTrial(bytes) {
       trial.scenarios.length!==1 || Object.keys(trial.scenarios[0]).length!==0 || trial.exportScenario!==undefined))) fail('WIRE');
  return trial;
 }
-export function experimentCode(xml) {
+export function validPrimaryPlan(plan){
+ const schema=shape({...primaryExperimentSchema.properties,input:{type:'string',minLength:1,maxLength:EXPERIMENT_XML_LIMIT},phase:enumeration("capture","verify")},[...toolSchema.required,"phase"]);
+ return admits(plan,schema)&&plan.format==="xml"&&(plan.phase==="capture"||(!plan.operations.length&&plan.scenarios.length===1&&!Object.keys(plan.scenarios[0]).length&&plan.exportScenario===undefined));
+}
+export function experimentCode(xml,primary=false) {
  const code = deflateSync(Buffer.from(xml,'utf8')).toString('base64url');
  if (Buffer.byteLength(code)>MAX_IMPORT_INPUT_BYTES ||
-     decodeExperimentSource(code,'code').xml!==xml) fail('EXPORT_FORMAT');
+     (primary?decodePob2ImportForIdentity(code,'code',PRIMARY):decodeExperimentSource(code,'code')).xml!==xml) fail('EXPORT_FORMAT');
  return code;
 }
 export function experimentTrial(request, code, operations, scenarios, exportScenario, phase='capture') {

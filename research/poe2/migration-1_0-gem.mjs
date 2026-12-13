@@ -8,7 +8,7 @@ import {POE2_PROFILE} from './engine-profile.mjs';
 import {decodePob2ImportForIdentity,validateDecodedPob2XmlForIdentity} from './import-build.mjs';
 import {MIGRATION_1_0_PROFILE as profile,decodeMigrationDeclarations,decodeMigrationXmlDeclarations,validMigrationNativeReason} from './migration-1_0-profile.mjs';
 
-import {KNIGHT,swordSets} from './knight-profile.mjs';
+import {KNIGHT,PRIMARY,swordSets} from './knight-profile.mjs';
 export const migrationGemMetrics = Object.freeze([
  'Life','Mana','Spirit','EnergyShield','LifeUnreserved','ManaUnreserved','SpiritUnreserved',
  'EnergyShieldUnreserved','TotalDPS','AverageDamage','Speed','ManaCost','LifeCost','ESCost',
@@ -83,7 +83,7 @@ function source(input,format,skillId,decoded=false,knight=false) {
    if(knight&&skillId&&group===structure.mainGroup){
     selectedGem=a.skillId;
     if(a.skillId===skillId){
-     check(Object.hasOwn(swordSets,skillId)&&[undefined,'nil'].includes(a.statSetIndex),'GEM_IDENTITY');
+     check((knight===PRIMARY.id||Object.hasOwn(swordSets,skillId))&&[undefined,'nil'].includes(a.statSetIndex),'GEM_IDENTITY');
      if(a.skillPart!==undefined){
       part=Number(a.skillPart);
       check(uint(part,128)&&String(part)===a.skillPart,'SELECTION');
@@ -96,7 +96,7 @@ function source(input,format,skillId,decoded=false,knight=false) {
    }
   } else if(knight&&skillId&&path==='PathOfBuilding2/Skills/SkillSet/Skill/Gem'&&
     name==='StatSetIndex'&&setId===structure.activeSkillSet&&group===structure.mainGroup&&selectedGem===skillId&&a.grantedEffect===skillId){
-   check(statSet===null&&/^[1-9]$/.test(a.index)&&swordSets[skillId][Number(a.index)-1],'SELECTION');
+   check(statSet===null&&/^[1-9]$/.test(a.index)&&(swordSets[skillId]?.[Number(a.index)-1]||knight===PRIMARY.id&&!Object.hasOwn(swordSets,skillId)),'SELECTION');
    statSet=Number(a.index);
   }
  }
@@ -125,7 +125,7 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
   'characterLevel','selectedSet','effectiveSet','spec','itemSet','skillSet','configSet','mainGroup',
   'enemyLevel','skillPart','boss','stats'];
  if(requested.knight){
-  keys.push('sword');
+  if(Object.hasOwn(swordSets,skillId))keys.push('sword');else keys.push('statSet');
   if(r?.unmodelledRefresh===true)keys.push('unmodelledRefresh');
  }
  if(skillId==='RaiseZombiePlayer') keys.push('companion');
@@ -140,7 +140,9 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
   r.mainGroup===d.mainGroup&&r.configSet===requested.configSet&&uint(r.enemyLevel,100)&&
   (r.boss===null||['None','Boss','Pinnacle','Uber'].includes(r.boss))&&
   (r.skillPart===null||uint(r.skillPart,128)),'IDENTITY');
- if(requested.knight){
+ if(requested.knight&&!Object.hasOwn(swordSets,skillId)){
+  check(r.statSet===requested.statSet&&(!requested.part||r.skillPart===requested.part),'SELECTION');
+ }else if(requested.knight){
   const s=r.sword;
   check(exact(s,['revision','statSet','label','rapidAttacks','requirements','spiritBase','manaPerSecond','lifePerSecond','esPerSecond','weaponId'])&&
    s.revision===KNIGHT.pins.pob&&s.statSet===requested.statSet&&s.label===swordSets[skillId][s.statSet-1]&&
@@ -177,7 +179,7 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
 // the bounded native reply with the same decoded XML and operation. The higher
 // adapter still owns repeats, cross-trial comparability and cold reimport.
 export function validateMigrationTrialSource(request){
- if(request.design===undefined)source(request.xml,'xml',request.skillId,true,request.profileId===KNIGHT.id);
+ if(request.design===undefined)source(request.xml,'xml',request.skillId,true,request.profileId===PRIMARY.id?PRIMARY.id:request.profileId===KNIGHT.id);
 }
 export function validateMigrationTrialReply(stdout,request){
  if(request.design!==undefined){
@@ -188,7 +190,7 @@ export function validateMigrationTrialReply(stdout,request){
   }
   return;
  }
- const original=source(request.xml,'xml',request.skillId,true,request.profileId===KNIGHT.id);
+ const original=source(request.xml,'xml',request.skillId,true,request.profileId===PRIMARY.id?PRIMARY.id:request.profileId===KNIGHT.id);
  const edited=request.level!==undefined||request.support?.enabled!==undefined;
  const reply=parseTrial(stdout,original,request.skillId,edited,edited||request.export===true,request.support?.skillId);
  if(reply.reason)return;
@@ -286,6 +288,7 @@ export function createMigrationImportAdapter({runFresh,historicalImport,knight=f
    }
   });
   check(!(current&&historical),'MIXED_PROFILE');
+  if(historical&&knight===PRIMARY.id)throw Error('POB2_ARCHIVE_PROFILE_REQUIRED');
   if(historical)return historicalImport(input,format);
   return admitMigrationOperation(runFresh,async()=>{
    const preflight=source(input,format,undefined,false,knight);
@@ -297,7 +300,7 @@ export function createMigrationImportAdapter({runFresh,historicalImport,knight=f
    check(skillId,'MAIN_SKILL_UNSUPPORTED');
    const original=source(input,format,skillId,false,knight);
    async function inspect(s,save) {
-    const bytes=Buffer.from(JSON.stringify({xml:s.xml,skillId,export:save,...(knight?{profileId:KNIGHT.id}:{})}));
+    const bytes=Buffer.from(JSON.stringify({xml:s.xml,skillId,export:save,...(knight===PRIMARY.id&&Object.hasOwn(swordSets,skillId)?{sword:true}:{}),...(knight?{profileId:knight===PRIMARY.id?PRIMARY.id:KNIGHT.id}:{})}));
     check(bytes.length<=2*1024*1024,'SOURCE_SIZE');
     const reply=parseTrial(await runFresh(bytes),s,skillId,false,save);
     if(reply.reason)throw Error('POB2_'+reply.reason);
@@ -310,10 +313,10 @@ export function createMigrationImportAdapter({runFresh,historicalImport,knight=f
    const exported=source(code,'code',skillId,false,knight);
    const cold=await inspect(exported,false);
    check(exported.xml===first.xml&&isDeepStrictEqual(first.measurement,cold.measurement),'REIMPORT');
-   const selected=knight?KNIGHT:profile;
-   const disabled=knight&&first.measurement.context.sword.weaponId===null;
+   const selected=knight===PRIMARY.id?PRIMARY:knight?KNIGHT:profile;
+   const disabled=knight&&first.measurement.context.sword?.weaponId===null;
    return {game:'poe2',profileId:selected.id,pins:selected.pins,
-    scope:disabled?'DISABLED_MAIN_SKILL':'SINGLE_SET_ORDINARY_ACTIVE_GEM',
+    scope:disabled?'DISABLED_MAIN_SKILL':knight===PRIMARY.id?'SELECTED_ACTIVE_GEM':'SINGLE_SET_ORDINARY_ACTIVE_GEM',
     sourceSha256:original.digest,exportSha256:exported.digest,independentReimport:'VERIFIED',
     context:first.measurement.context,gemLevel:first.measurement.gemLevel,stats:first.measurement.stats,
     ...(first.measurement.companion?{companion:first.measurement.companion}:{}),
@@ -330,7 +333,7 @@ export function createMigrationImportAdapter({runFresh,historicalImport,knight=f
 
 // A bounded native design brief. The returned code belongs to the measured
 // level-two candidate, after a fresh process reimport.
-function parseDesignReply(stdout) {
+export function parseDesignReply(stdout) {
  check(typeof stdout==='string'&&Buffer.byteLength(stdout)<=1024*1024,'DESIGN_REPLY');
  const lines=stdout.trimEnd().split(/\r?\n/);
  const frames=lines.filter(l=>l.startsWith(marker));

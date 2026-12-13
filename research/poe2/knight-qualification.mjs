@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Fixed synthetic cases in the existing migration qualification. A different
 // fresh source root, native binaries, HOME and Lua process for every trial.
+import {qualifyPrimary} from './primary-qualification.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
@@ -158,6 +159,7 @@ async function qualify(base,revision){
  await assert.rejects(run(sample.replace('variantId="ChargedSlash"','variantId="Unknown"'),'xml'),/GEM_IDENTITY|LOSSY_IMPORT/);
  await assert.rejects(run(sample.replace('level="1" nameSpec','level="20" nameSpec'),'xml'),/GEM_REQUIREMENTS/);
  assert.equal(code,deflateSync(xml).toString('base64url'));
+ await qualifyPrimary(fresh,code,mkdtempSync(join(base,'primary-')));
  console.log('POB2_KNIGHT_COLD_REIMPORT_PASS',JSON.stringify({revision,platform:process.platform,
   pins:KNIGHT.pins,hashes,trials,stages:knightStages,rate,conditions}));
 }

@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: GPL-3.0-only
--- Internal PoB2 0.24.0 experiment. The worker admits the bounded plan and
+-- Internal pinned PoB2 experiment. The worker admits the bounded plan and
 -- runs this module in a disposable engine. XML is kept in memory.
 local M = {}
+local modern = launch.versionNumber == "0.25.0"
+local tree = modern and "1_0" or "0_5"
 local json = require("dkjson")
 local sha256 = require("sha2").sha256
 local null = json.null
@@ -37,6 +39,17 @@ end
 local function attributes(node) return check(node and type(node.attrib) == "table" and node.attrib, "XML_CONTEXT") end
 local function singleton(root, section, child, active)
   local tab = unique(root, section)
+  if modern then
+    local id = tonumber(attributes(tab)[active])
+    local found
+    for i, v in ipairs(children(tab, child)) do
+      if (child == "Spec" and i or tonumber(attributes(v).id)) == id then
+        check(not found, "XML_CONTEXT")
+        found = v
+      end
+    end
+    return check(found, "XML_CONTEXT"), id, tab
+  end
   local set = unique(tab, child)
   local id = tonumber(attributes(set).id or (child == "Spec" and "1"))
   check(integer(id, 1, 64) and tonumber(attributes(tab)[active] or "1") == id, "XML_CONTEXT")
@@ -63,24 +76,24 @@ local function declarations(xml)
   local configSet, configId = singleton(root, "Config", "ConfigSet", "activeConfigSet")
   local spec, specId = singleton(root, "Tree", "Spec", "activeSpec")
   local groups = children(skillSet, "Skill")
-  check(attributes(items).weaponSet == nil and attributes(itemSet).weaponSet == nil
+  check((modern and attributes(items).weaponSet == attributes(itemSet).weaponSet or not modern and attributes(items).weaponSet == nil and attributes(itemSet).weaponSet == nil)
     and #children(spec, "WeaponSet3") == 0 and #children(skills, "Skill") == 0, "XML_WEAPON_FORMAT")
   for _, group in ipairs(groups) do
     local a = attributes(group)
-    check(a.set3 == nil and a.active == nil and not (a.slot or ""):match("^Weapon [12] Set 3$"),
+    check((modern or a.set3 == nil) and a.active == nil and not (a.slot or ""):match("^Weapon [12] Set 3$"),
       "XML_WEAPON_FORMAT")
   end
   for _, section in ipairs({items, itemSet}) do
     for _, value in ipairs(children(section, "Slot")) do
-      check(not (attributes(value).name or ""):match("^Weapon [12] Set 3$"), "XML_WEAPON_FORMAT")
+      check(modern and attributes(value).itemId == "0" or not (attributes(value).name or ""):match("^Weapon [12] Set 3$"), "XML_WEAPON_FORMAT")
     end
   end
-  check(#groups >= 1 and #groups <= 128 and attributes(spec).treeVersion == "0_5", "XML_CONTEXT")
+  check(#groups >= 1 and #groups <= 128 and attributes(spec).treeVersion == tree, "XML_CONTEXT")
   local buildSection = unique(root, "Build")
   check(attributes(buildSection).mainSkillIndex == nil
     and attributes(buildSection).characterLevelAutoMode == "false"
     and attributes(buildSection).targetVersion == "0_1", "XML_CONTEXT")
-  return {root = root, build = buildSection, calcs = unique(root, "Calcs"), spec = spec,
+  return {root = root, build = buildSection, calcs = unique(root, "Calcs", modern), spec = spec,
     groups = groups, itemSet = itemSet, items = items, config = configSet,
     skillId = skillId, itemId = itemId, configId = configId, specId = specId}
 end
@@ -120,9 +133,12 @@ local function selectAction(d, action)
   local gem = rawGem(group, action.skillId)
   check(attributes(gem).enabled ~= "false" and attributes(group).enabled ~= "false", "SKILL_IDENTITY")
   attributes(d.build).mainSocketGroup = tostring(action.sourceGroup)
-  input(d.calcs, "skill_number", "number", action.sourceGroup)
-  attributes(d.itemSet).useSecondWeaponSet = tostring(action.weaponSet == 2)
-  attributes(d.items).useSecondWeaponSet = tostring(action.weaponSet == 2)
+  -- MAIN and the desktop Calcs tab have independent selections on 1.0.
+  if not modern then input(d.calcs, "skill_number", "number", action.sourceGroup) end
+  for _, section in ipairs({d.itemSet, d.items}) do
+    if modern then attributes(section).weaponSet = tostring(action.weaponSet)
+    else attributes(section).useSecondWeaponSet = tostring(action.weaponSet == 2) end
+  end
   if action.skillPart then
     attributes(group).skillPart = nil
     attributes(gem).skillPart = tostring(action.skillPart)
@@ -167,6 +183,7 @@ local function bindGroup(b, raw)
     if #group.gemList == #expected and group.source == a.source
       and group.slot == a.slot and group.enabled == (a.enabled ~= "false")
       and (a.set1 == nil or group.set1 == (a.set1 == "true"))
+      and (not modern or a.set3 == nil or group.set3 == (a.set3 == "true"))
       and (a.set2 == nil or group.set2 == (a.set2 == "true")) then
       local equal = true
       for i, gem in ipairs(group.gemList) do
@@ -215,10 +232,10 @@ local function matchModes(spec, expected)
 end
 local function measureCounts(spec) return { spec:CountAllocNodes() } end
 local function validateBudget(before, after)
-  check(#before == 6 and #after == 6, "TREE_BUDGET")
+  check(#before == (modern and 7 or 6) and #after == #before, "TREE_BUDGET")
   -- These edits exchange or refund one allocated point. An inherited
   -- over-budget snapshot remains inspectable without adding to its budget.
-  for n = 1, 6 do
+  for n = 1, #before do
     check(integer(after[n], 0, 4096) and after[n] <= before[n], "TREE_BUDGET")
   end
 end
@@ -276,8 +293,10 @@ local function itemResistance(d, b, op)
     and not item.variantList and not item.corrupted and not item.doubleCorrupted and not item.mutated
     and type(row[1]) == "string", "ITEM_CONTEXT")
   for index = 2, #row do check(type(row[index]) == "table", "ITEM_CONTEXT") end
-  for _, slot in ipairs(children(d.itemSet, "Slot")) do
-    check(slot == declaration or tonumber(attributes(slot).itemId) ~= id, "ITEM_SHARED")
+  for _, set in ipairs(children(d.items, "ItemSet")) do
+    for _, slot in ipairs(children(set, "Slot")) do
+      check(slot == declaration or tonumber(attributes(slot).itemId) ~= id, "ITEM_SHARED")
+    end
   end
   local previous = string.format("%+d%% to %s Resistance", op.from, element)
   local replacement = string.format("%+d%% to %s Resistance", op.to, element)
@@ -309,11 +328,17 @@ local function mutate(d, b, operations)
       local effect = sourceEffect(gem, b)
       check(not attributes(group).source, "GEM_GRANTED")
       if op.type == "toggleSupport" then
+        if modern then check((attributes(gem).enabled ~= "false") ~= op.enabled, "SUPPORT_NO_CHANGE") end
         check(effect.support, "GEM_NOT_SUPPORT")
         attributes(gem).enabled = tostring(op.enabled)
       else
         check(not effect.support and attributes(gem).gemId
           and effect.levels and effect.levels[op.level], "GEM_LEVEL")
+        if modern then
+          local data = attributes(gem).gemId and b.data.gemsByGameId[attributes(gem).gemId][attributes(gem).variantId]
+          check(data and op.level ~= tonumber(attributes(gem).level) and op.level >= data.Tier
+            and effect.levels[op.level].levelRequirement <= b.characterLevel, "GEM_REQUIREMENTS")
+        end
         attributes(gem).level = tostring(op.level)
       end
       gemGroups[op.group] = group
@@ -409,10 +434,15 @@ for _, element in ipairs({"Fire", "Cold", "Lightning", "Chaos"}) do
     metricFields[#metricFields + 1] = element .. suffix
   end
 end
+if modern then
+  for _, key in ipairs({"TotalDot","TotalDotInstance","ChaosDot","Duration","TriggerRateCap","SkillTriggerRate"}) do
+    metricFields[#metricFields + 1] = key
+  end
+end
 local function metrics(output)
   local result, nonfinite = object(), array()
   for _, key in ipairs(metricFields) do
-    local value = output[key]
+    local value = output[modern and key:match("LeechRate$") and key .. "Total" or key]
     if finite(value) then result[key] = value
     elseif value ~= nil then nonfinite[#nonfinite + 1] = key end
   end
@@ -617,14 +647,15 @@ local function observe(b, d, action, selected, scenario, penalties)
   local spec = b.spec
   check(b.itemsTab.activeItemSetId == d.itemId and b.skillsTab.activeSkillSetId == d.skillId
     and b.configTab.activeConfigSetId == d.configId and b.treeTab.activeSpec == d.specId
-    and spec.treeVersion == "0_5", "NATIVE_CONTEXT")
+    and spec.treeVersion == tree, "NATIVE_CONTEXT")
   local selectedIndex = bindGroup(b, selected)
   local env, output = b.calcsTab.mainEnv, b.calcsTab.mainOutput
   local skill = check(env.player.mainSkill, "SKILL_READBACK")
   local e = skill.activeEffect
   check(b.mainSocketGroup == selectedIndex and e.grantedEffect.id == action.skillId
     and env.weaponSet == action.weaponSet
-    and not not b.itemsTab.activeItemSet.useSecondWeaponSet == (action.weaponSet == 2) and not skill.disableReason
+    and (modern and b.itemsTab.activeItemSet.weaponSet == action.weaponSet or
+      not modern and not not b.itemsTab.activeItemSet.useSecondWeaponSet == (action.weaponSet == 2)) and not skill.disableReason
     and not e.statSet.skillFlags.disable
     and (not action.statSet or action.statSet == e.statSet.index)
     and (not action.skillPart or action.skillPart == skill.skillPart), "SKILL_READBACK")
@@ -668,6 +699,7 @@ local function observe(b, d, action, selected, scenario, penalties)
     deficits.Level = levelRequirement - b.characterLevel
   end
   local counts = measureCounts(spec)
+  if modern then check(#counts == 7 and counts[7] == 0, "TREE_BUDGET") end
   local passiveLimit = 99 + b.maxWeaponSets + (output.ExtraPoints or 0)
   local weaponLimit = b.maxWeaponSets + (output.PassivePointsToWeaponSetPoints or 0)
   return {
@@ -680,7 +712,7 @@ local function observe(b, d, action, selected, scenario, penalties)
       groupCount = #b.skillsTab.socketGroupList, rawGroupCount = #d.groups,
       source = groupSource(selectedGroup), slot = publicSlots[selectedGroup.slot] and selectedGroup.slot or nil,
       set1 = selectedGroup.set1, set2 = selectedGroup.set2},
-    context = {skillSet = d.skillId, itemSet = d.itemId, configSet = d.configId,
+    context = {bleedingRefresh = b.labRefreshNotModelled and "NOT_MODELLED" or nil, skillSet = d.skillId, itemSet = d.itemId, configSet = d.configId,
       leeching = b.configTab.input.conditionLeeching, minionsInPresence = b.configTab.input.multiplierMinionsInPresence,
       computedLeeching = not not leeching, enemyPenetration = pen, resistanceModifiers = actualPenalties,
       boss = bossProfiles[b.configTab.input.enemyIsBoss] and b.configTab.input.enemyIsBoss or nil, enemyLevel = env.enemyLevel,
@@ -699,7 +731,12 @@ local function observe(b, d, action, selected, scenario, penalties)
     related = relatedSkills(env, b), fidelity = nativeFidelity(b, nodes, config),
   }
 end
-function M.run(scriptDir, request)
+function M.run(scriptDir, request, validate)
+  local function checked(xml)
+    local b = loadNative(xml)
+    if modern then b.labRefreshNotModelled = validate(xml, b) end
+    return b
+  end
   local result = { scenarios = array() }
   if request.phase == "verify" then
     -- Reimport the exact emitted artifact. Re-applying the selection or
@@ -708,7 +745,7 @@ function M.run(scriptDir, request)
       and #request.operations == 0 and request.exportScenario == nil, "VERIFY_PLAN")
     local d = declarations(request.xml)
     local selected = check(d.groups[request.action.sourceGroup], "SKILL_IDENTITY")
-    local b = loadNative(request.xml)
+    local b = checked(request.xml)
     sourceEffect(rawGem(selected, request.action.skillId), b)
     result.scenarios[1] = observe(b, d, request.action, selected, {}, {})
     return result
@@ -725,10 +762,25 @@ function M.run(scriptDir, request)
     end
     local penalties = applyScenario(d, scenario)
     local xml = compose(d.root)
-    local b = loadNative(xml)
+    local b = checked(xml)
     sourceEffect(rawGem(selected, request.action.skillId), b)
     for _, group in pairs(gems) do bindGroup(b, group) end
     for _, item in ipairs(items) do verifyItem(b, item) end
+    if modern then
+      for _, op in ipairs(request.operations) do
+        if op.type == "toggleSupport" then
+          local group = b.skillsTab.socketGroupList[bindGroup(b, d.groups[op.group])]
+          local applied = false
+          for _, effect in ipairs(b.calcsTab.mainEnv.player.mainSkill.effectList) do
+            for _, g in ipairs(group.gemList) do
+              if g.skillId == op.skillId and effect.srcInstance == g and not effect.superseded and effect.isSupporting
+                and effect.isSupporting[b.calcsTab.mainEnv.player.mainSkill.activeEffect.srcInstance] then applied = true end
+            end
+          end
+          check(applied == op.enabled and (not op.enabled or not (b.calcsTab.mainEnv.itemWarnings or {}).socketLimitWarning), "SUPPORT_READBACK")
+        end
+      end
+    end
     result.scenarios[index] = observe(b, d, request.action, selected, scenario, penalties)
     if request.exportScenario == index then result.xml = xml end
   end

@@ -5,6 +5,7 @@ import {lstatSync,realpathSync,openSync,fstatSync,readSync,closeSync} from 'node
 import {join,resolve,dirname,isAbsolute} from 'node:path';
 import {protectedReadFlags,sameFileSnapshot,sameFileIdentity} from './file-identity.mjs';
 import {assertPrivateDirectory,assertPrivateFile} from './private-directory.mjs';
+import {createPrimaryLab} from '../research/poe2/primary-lab.mjs';
 import {createKnightImporter} from '../research/poe2/knight-stages.mjs';
 import {createWindowsKnightTransport,createWindowsBuildLabTransport,createWindowsExperimentTransport,createWindowsMigrationTransport,createWindowsReadonlyImport} from '../research/poe2/windows-readonly-transport.mjs';
 import {createBuildLabService} from '../research/poe2/build-lab-service.mjs';
@@ -160,13 +161,13 @@ export function createPoe2ExperimentStartup({enabled=false,env=process.env}={}){
   loadTrial:()=>loadBuildLabTransport(env,readPoe2ExperimentStartupConfiguration,createWindowsExperimentTransport)});
 }
 
-// Fixed optional manifest. Missing or rejected dev admission leaves the old catalog intact.
-export async function createKnightStartup(enabled){
+// One approved manifest for ordinary use and explicit replay on the same pin.
+export async function createPrimaryStartup(enabled){
  if(!enabled)return null;
  try{
-  const run=await loadBuildLabTransport(process.env,root=>readStartupConfiguration(root,'poe2-knight-76a451c.json'),
+  const run=await loadBuildLabTransport(process.env,root=>readStartupConfiguration(root,'poe2-primary.json'),
    createWindowsKnightTransport);
-  return createKnightImporter(run);
+  return {lab:createPrimaryLab(run),replay:createKnightImporter(run)};
  }catch{return null;}
 }
 

@@ -5,6 +5,8 @@ import { readFileSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CURRENT_SOURCE_PROFILE, fixedCampaignPlan } from './build-lab-plan.mjs';
+import {PRIMARY} from './primary-profile.mjs';
+import {decodeMigrationXmlDeclarations} from './migration-1_0-profile.mjs';
 import { prepareNativeFixture } from './native-import-check.mjs';
 
 export const planName = 'build-lab-plan.json';
@@ -24,7 +26,7 @@ export function verifyPilotCapture(files, profileId, indices = candidateFiles.ma
   const candidates = indices.map((index, i) => {
     const candidate = plan.candidates[index - 1];
     const bytes = files[candidateFiles[index - 1]];
-    const { expected } = prepareNativeFixture(bytes);
+    const { expected } = profileId===PRIMARY.id?decodeMigrationXmlDeclarations(bytes.toString('utf8'),true):prepareNativeFixture(bytes);
     insist(expected.className === plan.className && expected.level === plan.level &&
       expected.treeVersion === plan.profile.treeVersion && expected.targetVersion === plan.profile.targetVersion &&
       expected.autoLevel === false, 'BUILD_LAB_EXPORT_IDENTITY');
