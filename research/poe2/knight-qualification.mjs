@@ -63,6 +63,17 @@ async function qualify(base,revision){
   return result;
  });
  const code=deflateSync(xml).toString('base64url');
+ // Independent adapters share only immutable input. Each fresh() owns its
+ // source, binaries, HOME, child and readback. Never overlap a trial with
+ // its baseline or cold reimport. Wait for both suites before reporting.
+ const [rate]=await Promise.all([
+  replay(run,code,xml,observations,conditions,leech),
+  qualifyPrimary(fresh,code,mkdtempSync(join(base,'primary-')))
+ ]);
+ console.log('POB2_KNIGHT_COLD_REIMPORT_PASS',JSON.stringify({revision,platform:process.platform,
+  pins:KNIGHT.pins,hashes,trials,stages:knightStages,rate,conditions}));
+}
+async function replay(run,code,xml,observations,conditions,leech){
  const reimport=async args=>{
   const result=await run(...args);
   assert.equal(result.independentReimport,'VERIFIED');
@@ -159,8 +170,6 @@ async function qualify(base,revision){
  await assert.rejects(run(sample.replace('variantId="ChargedSlash"','variantId="Unknown"'),'xml'),/GEM_IDENTITY|LOSSY_IMPORT/);
  await assert.rejects(run(sample.replace('level="1" nameSpec','level="20" nameSpec'),'xml'),/GEM_REQUIREMENTS/);
  assert.equal(code,deflateSync(xml).toString('base64url'));
- await qualifyPrimary(fresh,code,mkdtempSync(join(base,'primary-')));
- console.log('POB2_KNIGHT_COLD_REIMPORT_PASS',JSON.stringify({revision,platform:process.platform,
-  pins:KNIGHT.pins,hashes,trials,stages:knightStages,rate,conditions}));
+ return rate;
 }
 await qualify(resolve(process.argv[2]),process.argv[3]);
