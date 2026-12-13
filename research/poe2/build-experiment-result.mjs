@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import {isDeepStrictEqual} from 'node:util';
+import {verifyPrimaryArtifact} from './migration-1_0-gem.mjs';
 import {PRIMARY} from './primary-profile.mjs';
 import {decodeMigrationXmlDeclarations} from './migration-1_0-profile.mjs';
 import {assertPob2Identity,decodePob2ImportForIdentity} from './import-build.mjs';
@@ -15,7 +16,7 @@ const observedFields = [
  'LifeRegen','ManaRegen','EnergyShieldRegen','NetLifeRegen','NetManaRegen','NetEnergyShieldRegen',
  'LifeLeech','LifeLeechRate','LifeLeechDuration','LifeLeechInstances','LifeLeechPerHit',
  'ManaLeech','ManaLeechRate','ManaLeechDuration','EnergyShieldLeechRate','EnergyShieldLeechDuration',
- 'ReqStr','ReqDex','ReqInt','ReqLevel','Str','Dex','Int','WolfLimit','MinionLife','Cooldown','StoredUses',
+ 'ReqStr','ReqDex','ReqInt','ReqLevel','Str','Dex','Int','WolfLimit','MinionLife','MinionTotalDPS','Cooldown','StoredUses',
  'PhysicalDamage','LightningDamage','ColdDamage','FireDamage','ChaosDamage',
  'PhysicalMaximumHitTaken','FireMaximumHitTaken','ColdMaximumHitTaken','LightningMaximumHitTaken','ChaosMaximumHitTaken',
  'FireResist','ColdResist','LightningResist','ChaosResist','FireResistOverCap','ColdResistOverCap',
@@ -56,7 +57,7 @@ function validObservation(o) {
   isDigest(o.fidelity) && boundedObservation(o);
 }
 
-export function parseExperimentReply(stdout) {
+export function parseExperimentReply(stdout,wire) {
  if (typeof stdout!=='string' || Buffer.byteLength(stdout)>EXPERIMENT_REPLY_LIMIT) fail('REPLY');
  const lines = stdout.trimEnd().split(/\r?\n/);
  // Pinned PoB can print informational startup lines. Bound and discard them.
@@ -67,7 +68,8 @@ export function parseExperimentReply(stdout) {
  if (!record(body) || body.version!==1) fail('REPLY');
  if (body.status==='REJECTED' && oneOfKeys(body,['version','status','reason']) &&
      /^EXPERIMENT_[A-Z_]{1,50}$/.test(body.reason??'')) return body;
- if (body.status!=='OK' || !oneOfKeys(body,['version','status','result']) ||
+ if (body.status!=='OK' || !oneOfKeys(body,wire?['version','status','result','requestSha256']:['version','status','result']) ||
+     (wire&&body.requestSha256!==digest(wire)) ||
      !oneOfKeys(body.result,['scenarios','xml']) || !Array.isArray(body.result.scenarios) ||
      body.result.scenarios.length<1 || body.result.scenarios.length>4 ||
      !body.result.scenarios.every(validObservation) ||
@@ -85,7 +87,7 @@ function assertScope(o, expected, action) {
 }
 const comparisonContext = o => ({
  skillSet:o.context.skillSet,itemSet:o.context.itemSet,configSet:o.context.configSet,
- configDigest:o.context.configDigest,weaponSet:o.selection.weaponSet,
+ minionSkillId:o.context.minionSkillId,configDigest:o.context.configDigest,weaponSet:o.selection.weaponSet,
  skillId:o.selection.skillId,skillPart:o.selection.skillPart,statSet:o.selection.statSet,
 });
 const metrics = o => Object.fromEntries(observedFields.map(field=>[
@@ -196,7 +198,7 @@ export function createBuildExperimentService({runIsolatedTrial,primary=false}={}
     version:1,game:'poe2',profileId:PRIMARY.id,phase:phase??'capture',action:plan.action,
     operations,scenarios,exportScenario,format:'xml',input:code===sourceCode?xml:decodePob2ImportForIdentity(code,'code',PRIMARY).xml,
    }})) : experimentTrial(plan,code,operations,scenarios,exportScenario,phase);
-   const envelope = parseExperimentReply(await runIsolatedTrial(wire));
+   const envelope = parseExperimentReply(await runIsolatedTrial(wire),primary?wire:undefined);
    if (envelope.status==='REJECTED') throw Error('POE2_'+envelope.reason);
    const reply = envelope.result;
    if (reply.scenarios.length!==scenarios.length ||
@@ -217,6 +219,12 @@ export function createBuildExperimentService({runIsolatedTrial,primary=false}={}
    // Compare all native readback, including the private structural fingerprint,
    // not only totals or the newly created code's checksum.
    if (!isDeepStrictEqual(measured,imported.scenarios[0])) fail('REIMPORT_MISMATCH');
+   if(primary){
+    // The public reader must accept the exact emitted bytes and select the same action.
+    const saved=await verifyPrimaryArtifact(code,runIsolatedTrial);
+    if(saved.skillId!==plan.action.skillId||saved.effectiveSet!==plan.action.weaponSet||
+     (saved.statSet??saved.sword?.statSet)!==measured.selection.statSet||saved.skillPart!==(measured.selection.skillPart??null))fail('REIMPORT_MISMATCH');
+   }
    artifact={code,sha256:digest(candidate.xml),scenario:plan.exportScenario,
     status:'REIMPORT_VERIFIED_EXPERIMENT_SCOPE'};
   }

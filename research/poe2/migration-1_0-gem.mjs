@@ -76,7 +76,7 @@ function source(input,format,skillId,decoded=false,knight=false) {
   } else if (path==='PathOfBuilding2/Skills/SkillSet/Skill'&&name==='Gem'&&setId===structure.activeSkillSet) {
    const gems=groups[group-1].gems;
    const byName=knight&&a.skillId===undefined&&a.gemId===undefined&&a.variantId===undefined&&!!a.nameSpec;
-   if(byName)a.skillId=namedGems.get(a.nameSpec)??null;
+   if(byName)a.skillId=namedGems.get(a.nameSpec)??(knight===PRIMARY.id?'name:'+a.nameSpec:null);
    check(gems.length<32&&(byName||/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(a.skillId))&&
     /^(?:[1-9]\d?|100)$/.test(a.level)&&/^(?:0|[1-9]\d?|100)$/.test(a.quality??'0'),'GEM_IDENTITY');
    gems.push({skillId:a.skillId,level:Number(a.level),quality:Number(a.quality??0),enabled:a.enabled==='true'});
@@ -95,7 +95,7 @@ function source(input,format,skillId,decoded=false,knight=false) {
     mainLevel=Number(a.level);
    }
   } else if(knight&&skillId&&path==='PathOfBuilding2/Skills/SkillSet/Skill/Gem'&&
-    name==='StatSetIndex'&&setId===structure.activeSkillSet&&group===structure.mainGroup&&selectedGem===skillId&&a.grantedEffect===skillId){
+    name==='StatSetIndex'&&setId===structure.activeSkillSet&&group===structure.mainGroup&&selectedGem===skillId&&(a.grantedEffect===skillId||skillId.startsWith('name:'))){
    check(statSet===null&&/^[1-9]$/.test(a.index)&&(swordSets[skillId]?.[Number(a.index)-1]||knight===PRIMARY.id&&!Object.hasOwn(swordSets,skillId)),'SELECTION');
    statSet=Number(a.index);
   }
@@ -124,14 +124,20 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
  const keys=['version','tree','target','sourceSha256','structure','skillId','gemLevel','className',
   'characterLevel','selectedSet','effectiveSet','spec','itemSet','skillSet','configSet','mainGroup',
   'enemyLevel','skillPart','boss','stats'];
+ if(requested.knight===PRIMARY.id&&skillId.startsWith('name:')){
+  check(r?.resolvedName===skillId.slice(5)&&typeof r.skillId==='string'&&/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(r.skillId),'IDENTITY');
+  skillId=r.skillId;
+  keys.push('resolvedName');
+ }
+ const generic=requested.knight===PRIMARY.id&&r?.statSet!==undefined;
  if(requested.knight){
-  if(Object.hasOwn(swordSets,skillId))keys.push('sword');else keys.push('statSet');
+  if(Object.hasOwn(swordSets,skillId)&&!generic)keys.push('sword');else keys.push('statSet');
   if(r?.unmodelledRefresh===true)keys.push('unmodelledRefresh');
  }
  if(skillId==='RaiseZombiePlayer') keys.push('companion');
  if(supportId)keys.push('support');
  check(exact(r,exportXml?[...keys,'xml']:keys),'REPLY');
- const {stats,xml,sourceSha256,gemLevel,companion,support,...context}=r;
+ const {stats,xml,sourceSha256,gemLevel,companion,support,resolvedName,...context}=r;
  check(r.version===profile.engineVersion&&r.tree===identity.treeVersion&&r.target===identity.targetVersion&&
   sourceSha256===requested.digest&&typeof r.structure==='string'&&/^[a-f0-9]{64}$/.test(r.structure)&&
   r.skillId===skillId&&uint(gemLevel,20)&&(edited||gemLevel===requested.mainLevel)&&r.className===identity.className&&r.characterLevel===identity.level&&
@@ -140,7 +146,7 @@ function parseTrial(stdout,requested,skillId,edited,exportXml=edited,supportId) 
   r.mainGroup===d.mainGroup&&r.configSet===requested.configSet&&uint(r.enemyLevel,100)&&
   (r.boss===null||['None','Boss','Pinnacle','Uber'].includes(r.boss))&&
   (r.skillPart===null||uint(r.skillPart,128)),'IDENTITY');
- if(requested.knight&&!Object.hasOwn(swordSets,skillId)){
+ if(requested.knight&&(generic||!Object.hasOwn(swordSets,skillId))){
   check(r.statSet===requested.statSet&&(!requested.part||r.skillPart===requested.part),'SELECTION');
  }else if(requested.knight){
   const s=r.sword;
@@ -291,27 +297,13 @@ export function createMigrationImportAdapter({runFresh,historicalImport,knight=f
   if(historical&&knight===PRIMARY.id)throw Error('POB2_ARCHIVE_PROFILE_REQUIRED');
   if(historical)return historicalImport(input,format);
   return admitMigrationOperation(runFresh,async()=>{
-   const preflight=source(input,format,undefined,false,knight);
-   const main=preflight.groups[preflight.structure.mainGroup-1];
-   check(main?.enabled&&main.gems.length>0,'MAIN_SKILL_UNSUPPORTED');
-   // The ordinal is only a candidate. Native readback must independently
-   // establish that this exact gem drives MAIN, or refuse the operation.
-   const skillId=main.gems.find(g=>g.enabled)?.skillId;
-   check(skillId,'MAIN_SKILL_UNSUPPORTED');
-   const original=source(input,format,skillId,false,knight);
-   async function inspect(s,save) {
-    const bytes=Buffer.from(JSON.stringify({xml:s.xml,skillId,export:save,...(knight===PRIMARY.id&&Object.hasOwn(swordSets,skillId)?{sword:true}:{}),...(knight?{profileId:knight===PRIMARY.id?PRIMARY.id:KNIGHT.id}:{})}));
-    check(bytes.length<=2*1024*1024,'SOURCE_SIZE');
-    const reply=parseTrial(await runFresh(bytes),s,skillId,false,save);
-    if(reply.reason)throw Error('POB2_'+reply.reason);
-    return reply;
-   }
+   const {original,inspect}=prepareInspection(input,format,knight,runFresh);
    const first=await inspect(original,true);
    const repeat=await inspect(original,false);
    check(isDeepStrictEqual(first.measurement,repeat.measurement),'BASELINE_REPEAT');
    const code=deflateSync(Buffer.from(first.xml,'utf8')).toString('base64url');
-   const exported=source(code,'code',skillId,false,knight);
-   const cold=await inspect(exported,false);
+   const {original:exported,inspect:coldInspect}=prepareInspection(code,'code',knight,runFresh);
+   const cold=await coldInspect(exported,false);
    check(exported.xml===first.xml&&isDeepStrictEqual(first.measurement,cold.measurement),'REIMPORT');
    const selected=knight===PRIMARY.id?PRIMARY:knight?KNIGHT:profile;
    const disabled=knight&&first.measurement.context.sword?.weaponId===null;
@@ -365,4 +357,27 @@ export async function designMigrationRanger(runFresh) {
  return {briefId,campaign:{act:1,resistancePenalty:0,configuredQuestRewardsClaimed:0,passivePointsSpent:0},
   equipment:[{slot:'Weapon 1',base:'Crude Bow',rarity:'NORMAL',itemId:weaponId}],
   ...result};
+}
+
+function prepareInspection(input,format,knight,runFresh){
+ const preflight=source(input,format,undefined,false,knight);
+ const main=preflight.groups[preflight.structure.mainGroup-1];
+ check(main?.enabled&&main.gems.length>0,'MAIN_SKILL_UNSUPPORTED');
+ // The ordinal is only a candidate. Native readback must independently
+ // establish that this exact gem drives MAIN, or refuse the operation.
+ const skillId=main.gems.find(g=>g.enabled)?.skillId;
+ check(skillId,'MAIN_SKILL_UNSUPPORTED');
+ const original=source(input,format,skillId,false,knight);
+ async function inspect(s,save) {
+  const bytes=Buffer.from(JSON.stringify({xml:s.xml,skillId,export:save,...(knight===PRIMARY.id&&Object.hasOwn(swordSets,skillId)?{sword:true}:{}),...(knight?{profileId:knight===PRIMARY.id?PRIMARY.id:KNIGHT.id}:{})}));
+  check(bytes.length<=2*1024*1024,'SOURCE_SIZE');
+  const reply=parseTrial(await runFresh(bytes),s,skillId,false,save);
+  if(reply.reason)throw Error('POB2_'+reply.reason);
+  return reply;
+ }
+ return {original,inspect};
+}
+export async function verifyPrimaryArtifact(code,runFresh){
+ const {original,inspect}=prepareInspection(code,'code',PRIMARY.id,runFresh);
+ return (await inspect(original,false)).measurement.context;
 }

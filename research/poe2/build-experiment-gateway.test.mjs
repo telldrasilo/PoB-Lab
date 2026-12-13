@@ -152,7 +152,7 @@ test('explicit replay only, disabling experiments preserves the primary reader',
  let archive=0;
  for(const online of [true,false]){
   const poe2Primary=online?{inspect:()=>({primary:true})}:null;
-  await gateway({poe2BuildLab:null,poe2Primary,poe2Archive:()=>({archive:++archive})},async rpc=>{
+  await gateway({poe2BuildLab:null,experimentsEnabled:true,primaryExperiments:false,poe2Primary,poe2Archive:()=>({archive:++archive})},async rpc=>{
    const input={game:'poe2',input:'x',format:'code'};
    const invoke=args=>rpc(...call('pob_import_build',args));
    assert.ok(!(await rpc('tools/list')).result.tools.some(t=>t.name===EXPERIMENT));

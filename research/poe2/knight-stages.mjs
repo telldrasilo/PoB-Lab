@@ -82,7 +82,7 @@ export function projectKnightStage(input,format,level,primary=false){
  let copy=xml;
  for(const [start,end,value] of edits.sort((a,b)=>b[0]-a[0]))copy=copy.slice(0,start)+value+copy.slice(end);
  const code=deflateSync(copy).toString('base64url');
- const chosen=decodeMigrationDeclarations(code,'code');
+ const chosen=decodeMigrationDeclarations(code,'code',primary);
  requireLink(chosen.expected.level===level&&chosen.expected.activeSpec===1&&chosen.expected.className===original.expected.className&&
   chosen.treeSpecs.length===1&&chosen.itemSets.length===1&&chosen.skillSets.length===1);
  return {code,level,originalSha256:createHash('sha256').update(xml).digest('hex')};

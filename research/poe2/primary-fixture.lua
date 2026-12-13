@@ -37,4 +37,30 @@ build.modFlag, build.buildFlag = true,true
 runCallback("OnFrame")
 assert(build.calcsTab.mainOutput.Int >= build.calcsTab.mainOutput.ReqInt)
 assert(build.calcsTab.mainEnv.player.mainSkill.activeEffect.grantedEffect.id == "ArcPlayer")
-print("PRIMARY_FIXTURE\t" .. require("dkjson").encode({xml=assert(build:SaveDB("Witch")),starts=starts}))
+local xml = assert(build:SaveDB("Witch"))
+local updated, count = xml:gsub('(<Build [^>]-)level="52"', '%1level="53"')
+assert(count == 1)
+loadBuildFromXML(updated, "Witch Level 53")
+local nextXml = assert(build:SaveDB("Witch Level 53"))
+local root, nextRoot = common.xml.ParseXML(xml)[1], common.xml.ParseXML(nextXml)[1]
+local names = {Tree="Spec",Items="ItemSet",Skills="SkillSet",Config="ConfigSet"}
+for i,section in ipairs(root) do
+  local kind = names[section.elem]
+  if kind then
+    for j,row in ipairs(section) do
+      if row.elem == kind then
+        local extra = nextRoot[i][j]
+        row.attrib.title, extra.attrib.title = "Level 52", "Level 53"
+        if kind ~= "Spec" then extra.attrib.id = "2" end
+        table.insert(section, extra)
+        break
+      end
+    end
+  end
+end
+local parts = 0
+for _, data in pairs(build.data.gems) do
+  local effect = data.grantedEffect
+  if effect and effect.parts and #effect.parts > 1 then parts = parts + 1 end
+end
+print("PRIMARY_FIXTURE\t" .. require("dkjson").encode({xml=xml,linked=assert(common.xml.ComposeXML(root)),starts=starts,parts=parts}))

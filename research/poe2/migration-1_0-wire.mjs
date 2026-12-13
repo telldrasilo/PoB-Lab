@@ -36,7 +36,7 @@ function body(bytes){
   typeof value.xml!=='string'||!value.xml.length||
   Buffer.byteLength(value.xml,'utf8')>MIGRATION_TRIAL_XML_LIMIT||
   Buffer.from(value.xml,'utf8').toString('utf8')!==value.xml||
-  typeof value.skillId!=='string'||!/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(value.skillId))fail();
+  typeof value.skillId!=='string'||(!/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(value.skillId)&&!(value.profileId===PRIMARY.id&&/^name:[A-Za-z0-9 :'.-]{1,96}$/.test(value.skillId))))fail();
  if(own(value,'profileId')&&(![PRIMARY.id,KNIGHT.id].includes(value.profileId)||!own(value,'export')||own(value,'campaign')))fail();
  if(own(value,'sword')&&(value.sword!==true||value.profileId!==PRIMARY.id))fail();
  if(value.profileId===PRIMARY.id&&Object.hasOwn(swordSets,value.skillId)!==Boolean(value.sword))fail();
@@ -85,7 +85,7 @@ export function checkMigrationReply(stdout,request){
  if(typeof stdout!=='string'||!stdout.length||Buffer.byteLength(stdout,'utf8')>MIGRATION_TRIAL_REPLY_LIMIT)fail();
  if(request.witch){parseBuildLabWorkerReply(stdout,request.witch.trial);return;}
  if(request.plan){
-  const reply=parseExperimentReply(stdout);
+  const reply=parseExperimentReply(stdout,Buffer.from(JSON.stringify(request)));
   if(reply.status==='OK'&&(reply.result.scenarios.length!==request.plan.scenarios.length||reply.result.scenarios.some(s=>s.identity.treeVersion!=='1_0'||s.selection.skillId!==request.plan.action.skillId||s.selection.weaponSet!==request.plan.action.weaponSet||s.selection.sourceGroup!==request.plan.action.sourceGroup)||Boolean(reply.result.xml)!==Boolean(request.plan.exportScenario)))fail();
   return;
  }

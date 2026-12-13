@@ -265,15 +265,33 @@ local function swordReadback(active, gem, group, native, req, json)
 end
 
 local primaryId = "poe2-pob2-0250-dev-76a451c"
+local function zombieReadback(active, native)
+    local minion = active.minion
+    insist(minion and minion == native.minion and minion.type == "RaisedZombie" and
+      minion.minionData == build.data.minions.RaisedZombie and minion.parent == native.player
+      and minion.mainSkill and minion.mainSkill.activeEffect and minion.output, "MINION_READBACK")
+    local effect = minion.mainSkill.activeEffect.grantedEffect
+    local life, dps = minion.output.Life, minion.output.TotalDPS
+    insist(effect and type(effect.id) == "string" and type(life) == "number" and life > 0
+      and life < math.huge and type(dps) == "number" and dps > 0 and dps < math.huge, "MINION_READBACK")
+    return effect.id, life, dps
+end
 local function observe(request, json, sha)
   local xml, id = request.xml, request.skillId
-  insist(type(xml) == "string" and #xml <= 768 * 1024 and type(id) == "string"
-    and #id <= 96 and id:match("^[A-Za-z][A-Za-z0-9_]*$"), "ARGUMENT")
+  local resolvedName
+  if request.profileId == primaryId and type(id) == "string" then resolvedName = id:match("^name:(.+)$") end
+  insist(type(xml) == "string" and #xml <= 768 * 1024 and type(id) == "string" and (resolvedName
+    or #id <= 96 and id:match("^[A-Za-z][A-Za-z0-9_]*$")), "ARGUMENT")
   local root = parse(xml)
   if request.profileId then
     insist(not request.level and not request.support, "ARGUMENT")
     loadBuildFromXML(xml, "PoB Lab 1.0 gem comparison")
     resolveNames(root)
+    if resolvedName then
+      local err, data = build.skillsTab:FindSkillGem(resolvedName)
+      insist(not err and data and data.name == resolvedName, "GEM_IDENTITY")
+      id = data.grantedEffectId
+    end
   end
   local sword = request.profileId and (request.profileId ~= primaryId or request.sword)
   local target, selectedSet, groupXml = findAction(root, id, request.profileId)
@@ -315,6 +333,10 @@ local function observe(request, json, sha)
     verifyActOne(native)
   end
   local out, active = native.player.output, native.player.mainSkill
+  if sword and request.profileId == primaryId then
+    local weapon = native.player.itemList["Weapon 1"]
+    if (weapon and weapon.type ~= "Two Hand Sword") or native.player.itemList["Weapon 2"] then sword = false end
+  end
   local gem = active and active.activeEffect.srcInstance
   local group = build.skillsTab.socketGroupList[build.mainSocketGroup]
   local present = false
@@ -369,15 +391,8 @@ local function observe(request, json, sha)
   -- passive allocations, input flags, and all scenario selections.
   local companion
   if id == "RaiseZombiePlayer" then
-    local minion = active.minion
-    insist(minion and minion == native.minion and minion.type == "RaisedZombie" and
-      minion.minionData == build.data.minions.RaisedZombie and minion.parent == native.player
-      and minion.mainSkill and minion.mainSkill.activeEffect and minion.output, "MINION_READBACK")
-    local effect = minion.mainSkill.activeEffect.grantedEffect
-    local life, dps = minion.output.Life, minion.output.TotalDPS
-    insist(effect and type(effect.id) == "string" and type(life) == "number" and life > 0
-      and life < math.huge and type(dps) == "number" and dps > 0 and dps < math.huge, "MINION_READBACK")
-    companion = {type=minion.type, skillId=effect.id, life=string.format("%.17g",life), dps=string.format("%.17g",dps)}
+    local effect, life, dps = zombieReadback(active, native)
+    companion = {type="RaisedZombie", skillId=effect, life=string.format("%.17g",life), dps=string.format("%.17g",dps)}
   end
   local observedSupport
   if support then
@@ -390,7 +405,7 @@ local function observe(request, json, sha)
   -- including generated defaults and grants removed only in the pair above.
   local structure = sha(request.profileId and canonical or structuralXml(root))
   return { unmodelledRefresh = refresh, version = launch.versionNumber, tree = build.spec.treeVersion, target = build.targetVersion,
-    sourceSha256 = sha(request.xml), structure = structure, skillId = id, gemLevel = gem.level,
+    sourceSha256 = sha(request.xml), structure = structure, resolvedName = resolvedName, skillId = id, gemLevel = gem.level,
     className = build.spec.curClassName, characterLevel = build.characterLevel,
     selectedSet = selectedSet, effectiveSet = native.weaponSet,
     spec = build.treeTab.activeSpec, itemSet = build.itemsTab.activeItemSetId,
@@ -472,6 +487,7 @@ if request.plan then
     local root = parse(xml)
     resolveNames(root)
     findAction(root, plan.action.skillId, true)
+    b.labZombieReadback = zombieReadback
     local refresh = checkItemModifiers(b.itemsTab.items, true)
     local saved = parse(insist(b:SaveDB("PoB Lab experiment"), "SAVE"))
     if structuralXml(root, true) ~= structuralXml(saved, true) then
@@ -488,7 +504,7 @@ if request.plan then
     return module.run(scriptDir, plan, validate)
   end)
   local reply
-  if ok then reply = {version=1, status="OK", result=result}
+  if ok then reply = {version=1, status="OK", requestSha256=sha(bytes), result=result}
   else
     local reason = tostring(result):match("(EXPERIMENT_[A-Z_]+)$")
       or "EXPERIMENT_" .. (tostring(result):match("^MIGRATION_([A-Z_]+)$") or "ENGINE")

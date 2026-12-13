@@ -17,6 +17,7 @@ export async function qualifyPrimary(fresh,code,root){
   assert.equal(request.profileId,PRIMARY.id);
   const response=await fresh('migration-1_0-gem-worker.lua',bytes);
   checkMigrationReply(response,request);
+  if(request.plan?.operations.length)assert.throws(()=>checkMigrationReply(response,{...request,plan:{...request.plan,operations:[]}}));
   return response;
  });
  const handler=createHandler({token:'synthetic-native-gateway-qualification',importsEnabled:true,
@@ -31,6 +32,18 @@ export async function qualifyPrimary(fresh,code,root){
  assert.equal(witch.profile.engineSha,PRIMARY.pins.pob);
  const fixture=JSON.parse((await fresh('primary-fixture.lua')).trimEnd().split('PRIMARY_FIXTURE\t').at(-1));
  const {starts,xml}=fixture;
+ const alternate=await lab.inspect(fixture.linked,'xml',53);
+ assert.equal(alternate.context.characterLevel,53);
+ assert.equal(alternate.context.mainGroup,2);
+ assert.equal(alternate.context.itemSet,2);
+ const summoner=JSON.parse((await fresh('migration-1_0-minion-fixture.lua')).trimEnd().split('POB2_MIGRATION_SUMMONER_FIXTURES_V1\t').at(-1));
+ const zombie=await rpc(EXPERIMENT,{version:1,game:'poe2',input:summoner.minion,format:'xml',
+  action:{skillId:'RaiseZombiePlayer',sourceGroup:1,weaponSet:1},
+  operations:[{type:'setGemLevel',group:1,skillId:'RaiseZombiePlayer',level:11}],scenarios:[{}],exportScenario:1});
+ assert.ok(zombie.results[0].delta.MinionLife>0&&zombie.results[0].delta.MinionTotalDPS>0);
+ const named=xml.replace(/<Gem [^>]*skillId="ArcPlayer"[^>]*>/,tag=>tag.replace(/ (?:skillId|gemId|variantId)="[^"]*"/g,''));
+ assert.notEqual(named,xml);
+ assert.equal((await lab.inspect(named,'xml')).context.skillId,'ArcPlayer');
  const publish=input=>rpc('pob_publish_draft',{game:'poe2',title:'Synthetic Arc',input,format:'code'});
  const source=await publish(deflateSync(xml).toString('base64url'));
  const inspect=build_name=>rpc('pob_inspect_build',{game:'poe2',build_name});
@@ -65,9 +78,12 @@ export async function qualifyPrimary(fresh,code,root){
  assert.equal(selected.loadout.level,90);
  assert.ok(selected.results[0].delta.Speed<0);
  assert.equal(selected.pins.pob,PRIMARY.pins.pob);
+ const drill=await rpc(EXPERIMENT,{version:1,game:'poe2',format:'code',input:code,stageLevel:65,
+  action:{skillId:'PerforatePlayer',sourceGroup:1,weaponSet:1,statSet:2},operations:[],scenarios:[{}],exportScenario:1});
+ assert.equal(drill.results[0].candidate.selection.statSet,2);
  const all=await rpc(EXPERIMENT,{version:1,game:'poe2',format:'code',input:code,
   action:{skillId:'ChargedSlashPlayer',sourceGroup:1,weaponSet:1,statSet:1},
   operations:[],scenarios:[{}],exportScenario:1});
  assert.equal(inflateSync(Buffer.from(all.artifact.code,'base64url')).toString().match(/<Spec /g).length,9);
- console.log('POB2_PRIMARY_CONTINUITY_PASS',PRIMARY.pins.pob,report.results[0].delta.LightningResist,ranger.delta.TotalDPS);
+ console.log('POB2_PRIMARY_CONTINUITY_PASS',PRIMARY.pins.pob,report.results[0].delta.LightningResist,ranger.delta.TotalDPS,{multipartGems:fixture.parts,minionDpsDelta:zombie.results[0].delta.MinionTotalDPS});
 }

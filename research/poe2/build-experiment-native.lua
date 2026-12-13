@@ -676,6 +676,10 @@ local function observe(b, d, action, selected, scenario, penalties)
   end
   local config = configDigest(b.configTab)
   local metricsMap, nonfinite = metrics(output)
+  local minionSkillId
+  if modern and action.skillId == "RaiseZombiePlayer" then
+    minionSkillId, metricsMap.MinionLife, metricsMap.MinionTotalDPS = b.labZombieReadback(skill, env)
+  end
   local pen = object()
   for key, value in pairs(elements) do pen[key] = b.configTab.input["enemy" .. value .. "Pen"] end
   local levelRequirement
@@ -712,7 +716,7 @@ local function observe(b, d, action, selected, scenario, penalties)
       groupCount = #b.skillsTab.socketGroupList, rawGroupCount = #d.groups,
       source = groupSource(selectedGroup), slot = publicSlots[selectedGroup.slot] and selectedGroup.slot or nil,
       set1 = selectedGroup.set1, set2 = selectedGroup.set2},
-    context = {bleedingRefresh = b.labRefreshNotModelled and "NOT_MODELLED" or nil, skillSet = d.skillId, itemSet = d.itemId, configSet = d.configId,
+    context = {minionSkillId = minionSkillId, bleedingRefresh = b.labRefreshNotModelled and "NOT_MODELLED" or nil, skillSet = d.skillId, itemSet = d.itemId, configSet = d.configId,
       leeching = b.configTab.input.conditionLeeching, minionsInPresence = b.configTab.input.multiplierMinionsInPresence,
       computedLeeching = not not leeching, enemyPenetration = pen, resistanceModifiers = actualPenalties,
       boss = bossProfiles[b.configTab.input.enemyIsBoss] and b.configTab.input.enemyIsBoss or nil, enemyLevel = env.enemyLevel,

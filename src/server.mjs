@@ -60,7 +60,7 @@ export const RPC_BODY_DEADLINE_MS=15000;
 
 export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=false,
   importsEnabled=false,localCi=null,localCiDiagnostics=null,lifecycleAdmission=null,maxActiveRpc=MAX_ACTIVE_RPC,
-  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Primary,poe2Archive=null,poe2Import=null,poe2BuildLab=null,poe2Experiment=null,poe2Migration=null,poe2Knight=null,managedStatus=null,draftPublishRoots=null}) {
+  bodyDeadlineMs=RPC_BODY_DEADLINE_MS,poe2Primary,primaryExperiments=experimentsEnabled,poe2Archive=null,poe2Import=null,poe2BuildLab=null,poe2Experiment=null,poe2Migration=null,poe2Knight=null,managedStatus=null,draftPublishRoots=null}) {
   // Trusted local composition only. No RPC can select or modify the approved roots.
   const publishDraft=(!importsEnabled||draftPublishRoots===null)?null:createDraftPublisher({roots:draftPublishRoots,decode:a=>
     (a.game==='poe1'?decodeBuildImport(a.input,a.format):decodePob2ImportForIdentity(a.input,a.format,KNIGHT)).xml});
@@ -75,6 +75,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
   // Undefined is reserved for the archived standalone qualification harness.
   // Installed startup always supplies a lab or explicit null, never an automatic archive.
   const current=importsEnabled&&poe2Primary;
+  const currentExperiments=experimentsEnabled&&primaryExperiments;
   const product=poe2Primary!==undefined;
   const dualImport=importsEnabled&&Boolean(poe2Import||current||poe2Archive);
   const availableIds=[...(current?[PRIMARY.id]:[]),...(poe2Knight?[KNIGHT.id]:[]),
@@ -141,7 +142,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
   };
   const archives=[...(poe2BuildLab?buildLabTools.map(candidateLookup):[]),...(poe2Experiment?[poe2Migration?migrationExperimentTool:poe2ExperimentTool]:[])];
   const activeTools=[...desktopTools,...(experimentsEnabled?[experimentTool]:[]),...(importsEnabled?[importTool]:[]),...(localCi?ciTools:[]),
-    ...(current?primaryTools({experiments:experimentsEnabled,desktop:poe2Desktop,archives}):archives),...(publishDraft?[draftPublishTool]:[])];
+    ...(current?primaryTools({experiments:currentExperiments,desktop:poe2Desktop,archives}):archives),...(publishDraft?[draftPublishTool]:[])];
   const drain=createRequestDrain({admissionOpen:lifecycleAdmission??(()=>true),maxActive:maxActiveRpc});
   return async(req,res)=>{
     let release=null;
@@ -280,7 +281,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         }
         else if(name==='pob_status'){
           result=lab.status();
-          if(product)result={...result,poe2_primary:current?{id:PRIMARY.id,engine:PRIMARY.pins.pob,tree:PRIMARY.treeVersion,experiments:experimentsEnabled,admission:'BOUND_NOT_PROBED'}:null};
+          if(product)result={...result,poe2_primary:current?{id:PRIMARY.id,engine:PRIMARY.pins.pob,tree:PRIMARY.treeVersion,experiments:currentExperiments,admission:'BOUND_NOT_PROBED'}:null};
           if(managedStatus)result={...result,managed:managedStatus(),poe2_import:dualImport?'CANDIDATE_BOUND':'NOT_BOUND'};
         }
         else if(name==='pob_list_builds')result={builds:await (args.game==='poe2'?poe2Desktop.list():lab.list())};
@@ -418,7 +419,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
   const server=http.createServer({headersTimeout:10000,requestTimeout:30000,
     connectionsCheckingInterval:1000},createHandler({
     lab,token:process.env.POBLAB_API_TOKEN,allowedOrigin:process.env.POBLAB_ALLOWED_ORIGIN||'',experimentsEnabled:config.experimentsEnabled,importsEnabled:config.importsEnabled,localCi,localCiDiagnostics,lifecycleAdmission,managedStatus,
-    draftPublishRoots,poe2Primary:primary?.lab??null,poe2Knight:primary?.replay??null,poe2Archive:poe2Startup.poe2Import,poe2Import:migrationStartup.poe2Import,poe2BuildLab:buildLabStartup.poe2BuildLab,poe2Experiment:experimentStartup.poe2Experiment,poe2Migration:migrationStartup.poe2Migration
+    draftPublishRoots,primaryExperiments:buildLabRequested&&process.env.POBLAB_ENABLE_POE2_EXPERIMENT!=='false',poe2Primary:primary?.lab??null,poe2Knight:primary?.replay??null,poe2Archive:poe2Startup.poe2Import,poe2Import:migrationStartup.poe2Import,poe2BuildLab:buildLabStartup.poe2BuildLab,poe2Experiment:experimentStartup.poe2Experiment,poe2Migration:migrationStartup.poe2Migration
   }));
   server.listen(port,'127.0.0.1',()=>{
     console.log('PoB Lab secure MCP on 127.0.0.1:'+port+'; isolated experiments '+(config.experimentsEnabled?'enabled':'disabled'));
