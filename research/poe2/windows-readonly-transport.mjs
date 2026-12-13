@@ -113,7 +113,7 @@ const experiment={
  user:buildLab.user,keyName:buildLab.keyName,
  prefix:'POB2_EXPERIMENT_CONFIG_V1 ',probeCommand:'probe-experiment-v1',executeCommand:'experiment-v1',
  decodeRequest:decodeExperimentTrial,replyLimit:EXPERIMENT_REPLY_LIMIT,
- checkReply:parseExperimentReply,unavailable:'POE2_EXPERIMENT_EXECUTOR_UNAVAILABLE',
+ checkReply:text=>parseExperimentReply(text),unavailable:'POE2_EXPERIMENT_EXECUTOR_UNAVAILABLE',
 };
 
 // Source-only mode. The existing enrolled guest refuses these new fixed
