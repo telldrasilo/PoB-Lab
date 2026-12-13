@@ -134,8 +134,13 @@ async function qualify(base,revision){
  assert.equal(disabled.context.skillId,'PerforatePlayer');
  assert.equal(disabled.stats.TotalDPS,null);
  assert.equal(disabled.stats.AverageDamage,null);
- const rapid=inflateSync(Buffer.from(projectKnightStage(code,'code',90).code,'base64url')).toString()
+ const unknown=xml.replace(/<Gem [^>]*skillId="PerforatePlayer"[^>]*>/,tag=>
+  tag.replace(/ (gemId|skillId|variantId)="[^"]*"/g,'').replace('Perforate','Definitely Unknown Gem'));
+ await assert.rejects(run(packed(unknown),'code'),/GEM_IDENTITY/);
+ const last=inflateSync(Buffer.from(projectKnightStage(code,'code',90).code,'base64url')).toString();
+ const rapid=last
   .replace(/<Gem [^>]*skillId="SupportRapidAttacksPlayer"[^>]*>/,tag=>tag.replace(/ (gemId|skillId|variantId)="[^"]*"/g,''));
+ assert.notEqual(rapid,last);
  assert.equal((await reimport([packed(rapid),'code'])).context.sword.rapidAttacks,true);
  const positive=await reimport([leech.xml,'xml']);
  const rate=Number(positive.stats.LifeLeechRate);

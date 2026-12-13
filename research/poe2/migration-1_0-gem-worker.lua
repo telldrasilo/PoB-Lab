@@ -58,6 +58,23 @@ local function selectedChild(root, section, kind, knight)
   return insist(selected, "MISSING_" .. kind:upper())
 end
 
+-- SkillsTab may round-trip an unresolved name verbatim. Check every set
+-- before equality, and require exact name resolution rather than a fuzzy hit.
+local function resolveNames(root)
+  for _, set in ipairs(only(root, "Skills")) do
+    for _, group in ipairs(set) do
+      for _, gem in ipairs(group) do
+        local g = gem.attrib
+        if gem.elem == "Gem" and not (g.skillId or g.gemId or g.variantId) then
+          local err, data = build.skillsTab:FindSkillGem(g.nameSpec)
+          insist(not err and data and data.name == g.nameSpec, "GEM_IDENTITY")
+          g.skillId, g.gemId, g.variantId = data.grantedEffectId, data.gameId, data.variantId
+        end
+      end
+    end
+  end
+end
+
 local function findAction(root, skillId, knight)
   local descriptor = only(root, "Build").attrib
   local spec = selectedChild(root, "Tree", "Spec", knight)
@@ -89,11 +106,6 @@ local function findAction(root, skillId, knight)
     and not selected.attrib.source, "SELECTED_GROUP")
   local target
   for _, node in ipairs(selected) do
-    if knight and node.elem == "Gem" and not (node.attrib.skillId or node.attrib.gemId or node.attrib.variantId) then
-      local err, data = build.skillsTab:FindSkillGem(node.attrib.nameSpec)
-      insist(not err and data and data.name == node.attrib.nameSpec, "GEM_IDENTITY")
-      node.attrib.skillId, node.attrib.gemId, node.attrib.variantId = data.grantedEffectId, data.gameId, data.variantId
-    end
     if type(node) == "table" and node.elem == "Gem" and node.attrib.skillId == skillId then
       insist(not target and node.attrib.enabled == "true" and node.attrib.gemId and node.attrib.variantId
         and node.attrib.corrupted ~= "true" and (tonumber(node.attrib.corruptLevel) or 0) == 0, "GEM_IDENTITY")
@@ -260,6 +272,7 @@ local function observe(request, json, sha)
   if request.profileId then
     insist(not request.level and not request.support, "ARGUMENT")
     loadBuildFromXML(xml, "PoB Lab 1.0 gem comparison")
+    resolveNames(root)
   end
   local target, selectedSet, groupXml = findAction(root, id, request.profileId)
   local sourceLevel = tonumber(target.attrib.level)

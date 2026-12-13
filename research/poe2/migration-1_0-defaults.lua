@@ -175,12 +175,6 @@ local function skills(a,b)
     for _,gem in ipairs(group) do
       if gem.elem=="Gem" then
         defaults(gem,{enableGlobal1="true",enableGlobal2="false",corrupted="false",corruptLevel="0"})
-        local g=gem.attrib
-        if not (g.skillId or g.gemId or g.variantId) then
-          local err,data=build.skillsTab:FindSkillGem(g.nameSpec)
-          check(not err and data and data.name==g.nameSpec)
-          g.skillId,g.gemId,g.variantId=data.grantedEffectId,data.gameId,data.variantId
-        end
       end
     end
   end
