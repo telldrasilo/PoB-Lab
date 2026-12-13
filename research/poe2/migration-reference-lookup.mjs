@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { readFileSync } from 'node:fs';
-import { MIGRATION_1_0_PROFILE as profile } from './migration-1_0-profile.mjs';
+import { MIGRATION_1_0_PROFILE as stable } from './migration-1_0-profile.mjs';
 import { lookupTechniques } from './build-techniques.mjs';
 import { CURRENT_SOURCE_PROFILE } from './build-lab-plan.mjs';
 
@@ -29,7 +29,7 @@ function score(query, labels) {
 }
 
 // The public adapter applies the existing bounded query, relation and limit checks.
-export function lookupMigrationReferences({ query, relation, limit = 12 }) {
+export function lookupMigrationReferences({ query, relation, limit = 12 },profile=stable) {
   const key = normalize(query);
   const index = referenceIndex ??= JSON.parse(readFileSync(new URL('./reference-index.json', import.meta.url), 'utf8'));
   const matches = [];

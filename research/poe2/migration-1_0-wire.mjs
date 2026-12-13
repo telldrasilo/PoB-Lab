@@ -2,8 +2,12 @@
 // Private candidate-only wire for the existing 0.25.0 native worker.
 // It neither installs an executor nor changes the historical 64 KiB contracts.
 // Both peers must decode before use; identity is equality, never a selector.
+import {decodeBuildLabTrial,parseBuildLabWorkerReply} from './build-lab-service.mjs';
+import {validPrimaryPlan} from './build-experiment-contract.mjs';
+import {parseExperimentReply} from './build-experiment-result.mjs';
+import {decodeMigrationXmlDeclarations} from './migration-1_0-profile.mjs';
 import {validateMigrationTrialSource,validateMigrationTrialReply} from './migration-1_0-gem.mjs';
-import {KNIGHT} from './knight-profile.mjs';
+import {KNIGHT,PRIMARY,swordSets} from './knight-profile.mjs';
 export const MIGRATION_TRIAL_REQUEST_LIMIT=2*1024*1024;
 export const MIGRATION_TRIAL_XML_LIMIT=768*1024;
 export const MIGRATION_TRIAL_REPLY_LIMIT=1024*1024;
@@ -24,13 +28,18 @@ function body(bytes){
   // alternate encodings and trailing bytes rather than pass them to Lua.
   if(!Buffer.from(JSON.stringify(value),'utf8').equals(bytes))fail();
  }catch{fail();}
+ if(exact(value,['profileId','witch'])&&value.profileId===PRIMARY.id){decodeBuildLabTrial(Buffer.from(JSON.stringify(value.witch)),true);return value;}
+ if(exact(value,['profileId','design'])&&value.profileId===PRIMARY.id&&value.design==='ranger-lightning-arrow-campaign')return value;
+ if(exact(value,['profileId','plan'])&&value.profileId===PRIMARY.id&&validPrimaryPlan(value.plan))return value;
  if(exact(value,['design'])&&value.design==='ranger-lightning-arrow-campaign')return value;
- if(!exact(value,['xml','skillId'],['level','support','campaign','export','profileId'])||
+ if(!exact(value,['xml','skillId'],['level','support','campaign','export','profileId','sword'])||
   typeof value.xml!=='string'||!value.xml.length||
   Buffer.byteLength(value.xml,'utf8')>MIGRATION_TRIAL_XML_LIMIT||
   Buffer.from(value.xml,'utf8').toString('utf8')!==value.xml||
-  typeof value.skillId!=='string'||!/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(value.skillId))fail();
- if(own(value,'profileId')&&(value.profileId!==KNIGHT.id||!own(value,'export')||own(value,'campaign')))fail();
+  typeof value.skillId!=='string'||(!/^[A-Za-z][A-Za-z0-9_]{0,95}$/.test(value.skillId)&&!(value.profileId===PRIMARY.id&&/^name:[A-Za-z0-9 :'.-]{1,96}$/.test(value.skillId))))fail();
+ if(own(value,'profileId')&&(![PRIMARY.id,KNIGHT.id].includes(value.profileId)||!own(value,'export')||own(value,'campaign')))fail();
+ if(own(value,'sword')&&(value.sword!==true||value.profileId!==PRIMARY.id))fail();
+ if(value.profileId===PRIMARY.id&&Object.hasOwn(swordSets,value.skillId)!==Boolean(value.sword))fail();
  if(own(value,'level')&&(!Number.isInteger(value.level)||value.level<1||value.level>20))fail();
  if(own(value,'support')&&(!exact(value.support,['skillId'],['enabled'])||
     value.support.skillId!=='SupportRapidCastingPlayer'||
@@ -44,7 +53,7 @@ function body(bytes){
 export function decodeMigrationTrial(bytes){
  const value=body(bytes);
  // Existing strict native declaration and XML scanner, also on the guest.
- try{validateMigrationTrialSource(value);}catch{fail();}
+ try{if(value.plan)decodeMigrationXmlDeclarations(value.plan.input,true);else if(!value.witch)validateMigrationTrialSource(value);}catch{fail();}
  return value;
 }
 function header(identity){
@@ -74,5 +83,11 @@ export function decodeMigrationFrame(frame,identity){
 // a completed trustworthy trial. Do not expose raw native exceptions.
 export function checkMigrationReply(stdout,request){
  if(typeof stdout!=='string'||!stdout.length||Buffer.byteLength(stdout,'utf8')>MIGRATION_TRIAL_REPLY_LIMIT)fail();
+ if(request.witch){parseBuildLabWorkerReply(stdout,request.witch.trial);return;}
+ if(request.plan){
+  const reply=parseExperimentReply(stdout,Buffer.from(JSON.stringify(request)));
+  if(reply.status==='OK'&&(reply.result.scenarios.length!==request.plan.scenarios.length||reply.result.scenarios.some(s=>s.identity.treeVersion!=='1_0'||s.selection.skillId!==request.plan.action.skillId||s.selection.weaponSet!==request.plan.action.weaponSet||s.selection.sourceGroup!==request.plan.action.sourceGroup)||Boolean(reply.result.xml)!==Boolean(request.plan.exportScenario)))fail();
+  return;
+ }
  validateMigrationTrialReply(stdout,request);
 }

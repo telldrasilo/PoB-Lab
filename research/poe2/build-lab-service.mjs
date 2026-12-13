@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // PoE2 gateway adapter. A trusted deployment supplies the process supervisor;
 // RPC callers supply only a lookup or the fixed campaign brief.
+import {PRIMARY} from './primary-profile.mjs';
+import {decodeMigrationXmlDeclarations} from './migration-1_0-profile.mjs';
 import { deflateSync } from 'node:zlib';
 import { MIGRATION_1_0_PROFILE } from './migration-1_0-profile.mjs';
 import { lookupMigrationReferences } from './migration-reference-lookup.mjs';
@@ -49,6 +51,7 @@ const fail = code => { throw Error(code); };
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const only = (value, keys) => object(value) && Object.keys(value).every(key => keys.includes(key));
 const boundedText = (value, max) => typeof value === 'string' && value.length > 0 && Buffer.byteLength(value) <= max;
+const primaryPlan = JSON.stringify(fixedCampaignPlan(PRIMARY.id));
 const currentPlan = JSON.stringify(fixedCampaignPlan(CURRENT_SOURCE_PROFILE.id));
 const allIndices = Object.freeze(candidateFiles.map((_, i) => i + 1));
 
@@ -57,11 +60,11 @@ function validSelection(indices) {
     indices[0] === 1 && indices.every((index, i) => allIndices.includes(index) && (!i || index > indices[i - 1]));
 }
 
-export function decodeBuildLabTrial(bytes) {
+export function decodeBuildLabTrial(bytes,primary=false) {
   if (!Buffer.isBuffer(bytes) || bytes.length < 1 || bytes.length > MAX_REQUEST_BYTES) fail('BUILD_LAB_WORKER_REQUEST');
   let request;
   try { request = decodeRpcBody(bytes); } catch { fail('BUILD_LAB_WORKER_REQUEST'); }
-  if (!object(request) || request.version !== 1 || request.plan !== currentPlan ||
+  if (!object(request) || request.version !== 1 || request.plan !== (primary?primaryPlan:currentPlan) ||
       !['1', '2'].includes(request.trial) || !only(request, request.trial === '1' ?
         ['version', 'trial', 'plan', 'indices'] : ['version', 'trial', 'plan', 'indices', 'index', 'xml']) ||
       (request.indices !== undefined && !validSelection(request.indices)))
@@ -69,8 +72,8 @@ export function decodeBuildLabTrial(bytes) {
   if (request.trial === '2') {
     if (!(request.indices ?? allIndices).includes(request.index) || typeof request.xml !== 'string')
       fail('BUILD_LAB_WORKER_REQUEST');
-    const { expected } = prepareNativeFixture(Buffer.from(request.xml));
-    if (expected.className !== 'Witch' || expected.level !== 52 || expected.treeVersion !== '0_5')
+    const { expected } = primary?decodeMigrationXmlDeclarations(request.xml,true):prepareNativeFixture(Buffer.from(request.xml));
+    if (expected.className !== 'Witch' || expected.level !== 52 || expected.treeVersion !== (primary?'1_0':'0_5'))
       fail('BUILD_LAB_WORKER_REQUEST');
   }
   return request;
@@ -100,19 +103,19 @@ export function parseBuildLabWorkerReply(stdout, trial) {
   return reply;
 }
 
-export function createBuildLabService({ runIsolatedTrial } = {}) {
+export function createBuildLabService({ runIsolatedTrial,primary=false } = {}) {
   if (typeof runIsolatedTrial !== 'function') throw Error('BUILD_LAB_EXECUTOR_REQUIRED');
   let busy = false, quarantined = false;
   async function run(trial, indices, candidate) {
-    const request = JSON.stringify({ version: 1, trial, plan: currentPlan, indices, ...candidate });
+    const request = JSON.stringify({ version: 1, trial, plan: primary?primaryPlan:currentPlan, indices, ...candidate });
     if (!boundedText(request, MAX_REQUEST_BYTES)) fail('BUILD_LAB_WORKER_REQUEST');
     const bytes = Buffer.from(request);
-    decodeBuildLabTrial(bytes);
-    return parseBuildLabWorkerReply(await runIsolatedTrial(bytes), trial);
+    const witch=decodeBuildLabTrial(bytes,primary);
+    return parseBuildLabWorkerReply(await runIsolatedTrial(primary?Buffer.from(JSON.stringify({profileId:PRIMARY.id,witch})):bytes), trial);
   }
   return Object.freeze({
     async call(name, args) {
-      if (!validBuildLabArguments(name, args)) fail('BUILD_LAB_ARGUMENTS_INVALID');
+      if (!(primary?name===DESIGN&&args.profileId===PRIMARY.id&&validBuildLabArguments(name,{...args,profileId:CURRENT_SOURCE_PROFILE.id}):validBuildLabArguments(name,args))) fail('BUILD_LAB_ARGUMENTS_INVALID');
       if (name === LOOKUP) return args.profileId === MIGRATION_1_0_PROFILE.id
         ? lookupMigrationReferences(args) : lookupMechanics(args);
       const plan = planCampaignShock(args);

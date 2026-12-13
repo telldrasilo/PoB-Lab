@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import {PRIMARY} from './primary-profile.mjs';
 import { POE2_PROFILE } from './engine-profile.mjs';
 
 export const PROFILE = Object.freeze({
@@ -24,7 +25,9 @@ export const CURRENT_SOURCE_PROFILE = Object.freeze({
   treeSha256: '52cc4b3e7900b157c16c4c5ac9d8ffd4d78898a18f8ecce973c84beaab4e7f52',
   scope: 'SOURCE_AUDIT',
 });
-const profiles = new Map([PROFILE, CURRENT_SOURCE_PROFILE].map(profile => [profile.id, profile]));
+const primaryPlan=Object.freeze({...PRIMARY,engineSha:PRIMARY.pins.pob});
+const primaryCounts={active:411,flasksCharms:31,itemGranted:110,itemMods:2672,jewels:8,lineage:87,passives:5422,persistentMeta:175,socketables:318,support:571,weaponSets:24};
+const profiles = new Map([PROFILE, CURRENT_SOURCE_PROFILE, primaryPlan].map(profile => [profile.id, profile]));
 const enrolledCounts = {
   active: 272, persistentMeta: 127, support: 492, lineage: 75, itemGranted: 107,
   itemMods: 2550, passives: 4912, jewels: 8, weaponSets: 24, socketables: 287, flasksCharms: 31,
@@ -90,7 +93,7 @@ function requireProfile(profileId) {
   return profile;
 }
 
-const inventoryFor = profile => profile === PROFILE ? enrolledCounts : currentCounts;
+const inventoryFor = profile => profile === PROFILE ? enrolledCounts : profile===primaryPlan?primaryCounts:currentCounts;
 
 export function lookupMechanics({ profileId, query, relation, limit = 12 } = {}) {
   const profile = requireProfile(profileId);
@@ -114,7 +117,7 @@ export function lookupMechanics({ profileId, query, relation, limit = 12 } = {})
     coverage: Object.entries(families).map(([family, sources]) => {
       const indexed = catalog.filter(entry => entry.family === family).length;
       const upstreamCount = inventoryFor(profile)[family] ?? null;
-      return { family, sources: [...sources], indexed, upstreamCount, countedUnit: inventoryUnits[family] ?? null,
+      return { family, sources: sources.map(p=>p.replace('0_5',profile.treeVersion)), indexed, upstreamCount, countedUnit: inventoryUnits[family] ?? null,
         status: indexed ? 'CURATED_SUBSET' : 'NOT_INDEXED' };
     }),
   };

@@ -1,5 +1,11 @@
 # PoE 2 imported-build experiments
 
+## Primary candidate
+
+Use [the current engine](POE2_IMPORT_INTEGRATION.md) for all supported classes. Omit profileId or specify poe2-pob2-0250-dev-76a451c. Use either input and format or build_name and source_file_sha256 from the previous inspect. The file remains read-only. Omit stageLevel for the full build. Explicit stageLevel exports only the linked Level N slice. The caller must identify the raw skill group, skill and weapon set. Only sets 1 and 2 are supported. Use exportScenario to obtain a verified code and pob_publish_draft to create a separate draft. An identical publication is idempotent. Verify the saved file by reading it back. A draft label alone does not prove measurement.
+
+## Historical Package 1 evidence
+
 Package 1 candidate for [issue #44](https://github.com/telldrasilo/PoB-Lab/issues/44).
 Engineering base is 7e4a76383787b5cb40339e1a160f061f9375d885. The isolated
 experiment profile is poe2-pob2-0240-tree-05, PoB 2 v0.24.0
@@ -29,7 +35,7 @@ release/activation requirements remain in the existing project documents.
 
 The authenticated gateway can receive a trusted experiment binding in tests
 or candidate composition. Deployment requires compatibility review and
-owner approval. The installed startup has no experiment binding.
+owner approval. Historical availability statements below apply only to the recorded revision.
 
 - **pob_experiment_poe2_build**, version 1, requires explicit game, pinned
   profile, caller-provided XML or native share code, action, operations and

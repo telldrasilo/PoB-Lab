@@ -3,6 +3,7 @@
 -- No public dispatch, caller paths, published artifacts or persistent state.
 local M = {}
 local profilePins = {
+  ["0.25.0"] = "76a451c47424c483ed5efb1e90d8ce1db524119a",
   ["0.23.1"] = "7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
   ["0.24.0"] = "473b801a0c64ab8d735f92077334e49134c4c8c5",
 }
@@ -39,7 +40,7 @@ local function verifyItem(key)
     and req.strMod <= out.Str and req.dexMod <= out.Dex and req.intMod <= out.Int,
     "BUILD_LAB_ITEM_REQUIREMENTS")
   local mods = new("ModList")
-  if launch.versionNumber == "0.24.0" then mods = mods:ModList() end
+  if launch.versionNumber == "0.24.0" or launch.versionNumber == "0.25.0" then mods = mods:ModList() end
   local parsed = item.modList or (item.slotModList and item.slotModList[tab.slots[slot].slotNum])
   mods:AddList(assert(parsed, "BUILD_LAB_ITEM_SLOT_MODS"))
   assert(mods:Sum("BASE", nil, "Int") == (key == "lapis-int" and 39 or 24), "BUILD_LAB_ITEM_MOD")
@@ -53,7 +54,7 @@ local function equip(key)
   local raw = "Rarity: MAGIC\n" .. baseName .. " of the Philosopher\n"
     .. "Item Level: 44\nImplicits: 1\n" .. implicit .. "\n" .. suffix .. "\n"
   local item
-  if launch.versionNumber == "0.24.0" then
+  if launch.versionNumber == "0.24.0" or launch.versionNumber == "0.25.0" then
     item = new("Item"):Item(raw)
   else
     item = new("Item", raw)
@@ -92,8 +93,8 @@ local function verifyGems(groups, operations)
     end
   end
   assert(supportInt <= out.Int, "BUILD_LAB_SUPPORT_REQUIREMENTS")
-  local _, _, _, _, ws1, ws2 = build.spec:CountAllocNodes()
-  assert(ws1 == 0 and ws2 == 0 and not build.itemsTab.activeItemSet.useSecondWeaponSet,
+  local _, _, _, _, ws1, ws2, ws3 = build.spec:CountAllocNodes()
+  assert(ws1 == 0 and ws2 == 0 and (ws3 == nil and not build.itemsTab.activeItemSet.useSecondWeaponSet or ws3 == 0 and build.itemsTab.activeItemSet.weaponSet == 1),
     "BUILD_LAB_WEAPON_SET")
 end
 

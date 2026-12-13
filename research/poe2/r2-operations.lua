@@ -115,7 +115,7 @@ end
 local witchStartVariants = {[4739] = 17306, [18845] = 27384}
 local function reviewedWitchStart(spec, node)
   local variantId = node and witchStartVariants[node.id]
-  if not variantId or spec.treeVersion ~= "0_5"
+  if not variantId or (spec.treeVersion ~= "0_5" and not (spec.treeVersion == "1_0" and node.id == 4739))
     or spec.curClassName ~= "Witch" or spec.curClass.startNodeId ~= 54447
     or not node.isSwitchable or node.dn ~= "Spell and Minion Damage" then return false end
   local base = spec.tree.nodes[node.id]

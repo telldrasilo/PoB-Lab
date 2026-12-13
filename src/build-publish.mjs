@@ -119,17 +119,21 @@ export function createPoe2DesktopReader({root,importBuild,knightImport}){
    try{dir=await checkedFolder();}catch(e){if(e.code==='ENOENT')return [];throw e;}
    return listBuildNames(dir);
   },
-  async inspect(name,profileId,stageLevel){
+  inspect(name,profileId,stageLevel){
+   return this.withSource(name,code=>profileId===KNIGHT.id?knightImport(code,'code',stageLevel):importBuild(code,'code',stageLevel,profileId));
+  },
+  async withSource(name,operation,expected){
    const filename=safeBuildName(name);
    const read=async()=>readBoundedBuildFile(join(await checkedFolder(),filename));
    let original;
    try{original=await read();}catch(e){if(e.code==='ENOENT')fail('BUILD_NOT_FOUND');throw e;}
    // The existing native import performs the UTF-8, XML, game/profile and
    // input-size checks. No saved bytes go to a different game or to the caller.
+   if(expected!==undefined&&hash(original)!==expected)fail('SOURCE_CHANGED_DURING_INSPECTION');
    const code=deflateSync(original).toString('base64url');
    let measured;
    try{
-    measured=profileId===KNIGHT.id?await knightImport(code,'code',stageLevel):await importBuild(code,'code');
+    measured=await operation(code);
    }finally{
     const current=await read();
     if(!current.equals(original))fail('SOURCE_CHANGED_DURING_INSPECTION');

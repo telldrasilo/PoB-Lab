@@ -107,3 +107,60 @@ test('authenticated candidate admits the versioned PoE2 experiment and isolated 
   assert.deepEqual(originalImport,[{input:'old',format:'code'}]);
  });
 });
+
+import {PRIMARY} from './primary-profile.mjs';
+import {createPrimaryLab,validPrimaryCall} from './primary-lab.mjs';
+import {PROFILE} from './build-lab-plan.mjs';
+
+test('one current gateway, archives absent, all accepted edits, no implicit PoE1 routing',async()=>{
+ const requests=[];
+ const lab=createPrimaryLab(()=>assert.fail('preview and lookup cannot calculate'));
+ const primary={inspect:(...args)=>({engine:PRIMARY.id,stage:args[2]}),call(name,args){
+  if(name!==EXPERIMENT)return lab.call(name,args);
+  requests.push(args);
+  return {id:PRIMARY.id};
+ }};
+ await gateway({poe2BuildLab:null,experimentsEnabled:true,poe2Primary:primary},async(rpc,old)=>{
+  const list=(await rpc('tools/list')).result.tools;
+  for(const name of [EXPERIMENT,DESIGN,LOOKUP])assert.equal(list.filter(t=>t.name===name).length,1);
+  const {profileId:unused,...common}=experiment;
+  const args={...common,action:{...common.action,statSet:1},scenarios:[{},{leeching:true}],
+   operations:[{type:'setGemLevel',group:1,level:6,skillId:'ArcPlayer'},
+    {type:'toggleSupport',group:1,skillId:'SupportRapidAttacksPlayer',enabled:false},
+    {type:'replaceAscendancy',nodeId:3,replacementId:7},
+    {type:'setItemResistance',element:'cold',slot:'Boots',from:11,to:12}]};
+  for(const payload of [args,{...args,profileId:PRIMARY.id,operations:[{type:'removePassive',nodeId:1}]}])
+   assert.equal(read(await rpc(...call(EXPERIMENT,payload))).id,PRIMARY.id);
+  for(const bad of [{profileId:'unknown'},{profileId},{operations:[...args.operations,...args.operations]},
+   {stageLevel:0},{game:'poe1'},{build_name:'demo.xml'},{scenarios:[{proc:1}]}])
+   assert.equal((await rpc(...call(EXPERIMENT,{...args,...bad}))).error.code,invalid);
+  assert.equal(requests.length,2);
+  for(const briefId of ['witch-campaign-boss-shock','ranger-lightning-arrow-campaign'])
+   assert.equal(read(await rpc(...call(DESIGN,{briefId,available:[]}))).status,'NEEDS_COMPONENTS');
+  for(const query of ['Cyclone','Shock'])
+   assert.equal(read(await rpc(...call(LOOKUP,{query}))).profile.id,PRIMARY.id);
+  assert.equal(read(await rpc(...call(LOOKUP,{query:'Minion Pact',kind:'techniques'}))).currentProfileCalculation,'NOT_RUN');
+  assert.equal(read(await rpc(...call('pob_import_build',{game:'poe2',format:'code',input:'x',stageLevel:39}))).stage,39);
+  assert.equal(old.length,0);
+  assert.equal(read(await rpc(...call('pob_import_build',{format:'code',input:'x'}))).game,'poe1');
+  const {format,input,...saved}=args;
+  assert.equal(validPrimaryCall(EXPERIMENT,{...saved,build_name:'x.xml',source_file_sha256:'a'.repeat(64)},true),true);
+  assert.equal(validPrimaryCall(EXPERIMENT,{...saved,build_name:'x.xml'},true),false);
+ });
+});
+test('explicit replay only, disabling experiments preserves the primary reader',async()=>{
+ let archive=0;
+ for(const online of [true,false]){
+  const poe2Primary=online?{inspect:()=>({primary:true})}:null;
+  await gateway({poe2BuildLab:null,experimentsEnabled:true,primaryExperiments:false,poe2Primary,poe2Archive:()=>({archive:++archive})},async rpc=>{
+   const input={game:'poe2',input:'x',format:'code'};
+   const invoke=args=>rpc(...call('pob_import_build',args));
+   assert.ok(!(await rpc('tools/list')).result.tools.some(t=>t.name===EXPERIMENT));
+   const result=await invoke(input);
+   if(online)assert.equal(read(result).primary,true);
+   else assert.equal(result.result.content[0].text,'POB2_PRIMARY_UNAVAILABLE');
+   assert.equal(archive,online?0:1);
+   assert.equal(read(await invoke({...input,profileId:PROFILE.id})).archive,online?1:2);
+  });
+ }
+});

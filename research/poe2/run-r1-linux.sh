@@ -77,7 +77,8 @@ if [[ ${1:-} == --migration-only ]]; then
     cp -- "$cli" "$base/native/luajit"
     cp -- "$work/modules/lua-utf8.so" "$base/native/lua-utf8.so"
     cleanup_allowed=0
-    offline timeout --kill-after=5 1000 "$node" "$root/research/poe2/knight-qualification.mjs" "$base" "$revision"
+    # Combined replay and primary suites. Preserve the per-child 90 s ceiling.
+    offline timeout --kill-after=5 1300 "$node" "$root/research/poe2/knight-qualification.mjs" "$base" "$revision"
     cleanup_allowed=1
   fi
   printf 'POB2_CI_MIGRATION_ONLY_PASS %s\n' "$revision"

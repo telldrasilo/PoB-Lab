@@ -234,7 +234,8 @@ return function(root,saved,knight)
                 local source,slot = group.attrib.source or "",group.attrib.slot or ""
                 local weaponGrant = source:match("^Item:[1-9]%d*:[^%c]+$")
                   and (slot:match("^Weapon [12]$") or slot:match("^Weapon [12] Swap$"))
-                if (source == "Default Attack" or weaponGrant or knight and source:match("^Tree:[1-9]%d*$")) and group.attrib.mainActiveSkillCalcs == "nil" then
+                -- SkillsTab:LoadSocketGroup (76a451c:324) uses tonumber(mainActiveSkillCalcs) or 1.
+                if (source == "Default Attack" or weaponGrant or knight and source == "" or knight and source:match("^Tree:[1-9]%d*$")) and group.attrib.mainActiveSkillCalcs == "nil" then
                   group.attrib.mainActiveSkillCalcs = "1"
                 end
                 for _, gem in ipairs(group) do

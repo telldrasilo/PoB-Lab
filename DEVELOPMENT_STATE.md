@@ -1,5 +1,7 @@
 # PoB-Lab integration handoff
 
+13 December 2026. [Common PoE 2 candidate](docs/POE2_IMPORT_INTEGRATION.md) after #53, for #44. Base 675e988. Hosted evidence belongs to the exact PR head. Installation, matching desktop acceptance and connector rollout remain separate. The earlier Knight-only routing below describes previous revisions.
+
 13 December 2026. [Desktop import candidate](docs/POE2_MIGRATION_1_0.md#desktop-loadouts) for #44. Existing Knight profile only. Installation and connector acceptance remain separate.
 
 12 December 2026. [#46](https://github.com/telldrasilo/PoB-Lab/pull/46) merged at `00be3630e42fdbe67958483ffc8666fc8b255aec`. Six hosted jobs passed. Installed Windows and the connected gateway matched that SHA. The owner refreshed the existing plugin. LIVE imports on [Knight](docs/POE2_MIGRATION_1_0.md#duelist-and-knight-on-76a451c) selected Charged Slash, Perforate and Cyclone at 1/14/22/90 with verified independent reimport. Stable Lightning Arrow and PoE1 Arc also returned real measurements. These synthetic cases do not establish full gameplay, GUI or character parity. [#45](https://github.com/telldrasilo/PoB-Lab/pull/45) remains a separate VM CI documentation draft.

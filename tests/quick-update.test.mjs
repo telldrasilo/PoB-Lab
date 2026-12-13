@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {decide,metadata,sourceFiles,versionOf,tagCommit,reusable,hashArchive} from '../scripts/pob-update/quick-update.mjs';
+import {poe2Baseline,decide,metadata,sourceFiles,versionOf,tagCommit,reusable,hashArchive} from '../scripts/pob-update/quick-update.mjs';
 
 const a='a'.repeat(40),b='b'.repeat(40),current={version:'0.25.0',pin:a};
 test('desktop and remote manifests have distinct contracts',()=>{
@@ -61,4 +61,12 @@ test('a cached archive is scoped to its game, base, target and bytes',async t=>{
  assert.equal(await reusable(dir,app,b,a),false);
  writeFileSync(path,'changed');
  assert.equal(await reusable(dir,app,a,b),false);
+});
+
+test('official 0.25 and the primary dev pin are distinct, retagging still fails',()=>{
+ const profile=poe2Baseline(readFileSync(new URL('../research/poe2/migration-1_0-profile.mjs',import.meta.url),'utf8'),readFileSync(new URL('../research/poe2/primary-profile.mjs',import.meta.url),'utf8'));
+ assert.notEqual(profile.pin,profile.release);
+ assert.equal(decide(profile,profile.version,profile.release),'DISTINCT_CHANNEL');
+ assert.throws(()=>decide(profile,profile.version,b));
+ assert.equal(decide(profile,'0.26.0',b),'PREPARE');
 });
