@@ -49,6 +49,30 @@ test('stage selection checks complete linked sets, class, level and untouched in
  assert.throws(()=>projectKnightStage(xml,'xml',13));
  assert.match(xml,/level="1"/);
 });
+test('ordinary Knight reads independent selections and validates every config ID before dispatch',()=>{
+ const desktop=xml.replace('activeSpec="1"','activeSpec="2"')
+  .replace('activeItemSet="1"','activeItemSet="3"').replace('activeSkillSet="1"','activeSkillSet="4"')
+  .replace('activeConfigSet="1"','activeConfigSet="5"');
+ const trialFor=xml=>decodeMigrationTrial(bytes({...trial,xml}));
+ assert.equal(trialFor(desktop).xml,desktop);
+ for(const id of ['0','01','-1','1.0','2147483648','2']){
+  assert.throws(()=>trialFor(desktop.replace('Level 1" id="1"','Level 1" id="'+id+'"')),/WIRE/);
+ }
+ assert.throws(()=>trialFor(desktop.replace('activeConfigSet="5"','activeConfigSet="55"')),/WIRE/);
+ assert.throws(()=>decodeMigrationTrial(bytes({...trial,xml:desktop,profileId:undefined})),/WIRE/);
+ const stale=desktop.replace('weaponSet="1"></ItemSet>','weaponSet="1"><Slot name="Weapon 1" itemId="77"/></ItemSet>');
+ assert.equal(trialFor(stale).xml,stale);
+ assert.throws(()=>trialFor(stale.replace('activeItemSet="3"','activeItemSet="1"')),/WIRE/);
+ assert.throws(()=>projectKnightStage(stale,'xml',1),/DECLARATION/);
+});
+test('explicit level uses titles, section-local IDs and the chosen weapon selection',()=>{
+ const other=xml.replace('ConfigSet title="Level 14" id="3"','ConfigSet title="Level 14" id="33"')
+  .replace('ItemSet title="Level 14" id="3" weaponSet="1"','ItemSet title="Level 14" id="22" weaponSet="2"');
+ const projected=inflateSync(Buffer.from(projectKnightStage(other,'xml',14).code,'base64url')).toString();
+ assert.match(projected,/<Items weaponSet="2" activeItemSet="22"/);
+ assert.match(projected,/activeConfigSet="33"/);
+ assert.match(projected,/activeSkillSet="3"/);
+});
 test('explicit dev identity cannot request an edit or hit the stable guest',async()=>{
  const manifest={version:1,projectRevision:'a'.repeat(40),codeDigest:'b'.repeat(64),runtimeDigest:'c'.repeat(64)};
  const input=encodeMigrationFrame(manifest,bytes(trial));

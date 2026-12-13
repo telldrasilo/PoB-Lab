@@ -64,14 +64,14 @@ function nodeIds(value){
 // Independent weapon-set declaration projection, NOT complete XML admission,
 // effective skill selection, unlock proof, build legality, or calculation.
 // Legacy/mixed formats and removed groups are deliberately outside this subset.
-export function decodeMigrationDeclarations(input,format){
- return projectMigrationDeclarations(visit=>decodePob2ImportForIdentity(input,format,MIGRATION_1_0_PROFILE,visit));
+export function decodeMigrationDeclarations(input,format,knight=false){
+ return projectMigrationDeclarations(visit=>decodePob2ImportForIdentity(input,format,MIGRATION_1_0_PROFILE,visit),knight);
 }
 // Already decoded XML only, under the separately bounded internal trial wire.
-export function decodeMigrationXmlDeclarations(xml){
- return projectMigrationDeclarations(visit=>validateDecodedPob2XmlForIdentity(xml,MIGRATION_1_0_PROFILE,visit));
+export function decodeMigrationXmlDeclarations(xml,knight=false){
+ return projectMigrationDeclarations(visit=>validateDecodedPob2XmlForIdentity(xml,MIGRATION_1_0_PROFILE,visit),knight);
 }
-function projectMigrationDeclarations(decode){
+function projectMigrationDeclarations(decode,knight){
  let mainGroup=null,activeItemSet=null,activeSkillSet=null,selectedWeaponSet=null;
  let spec=null,itemSet=null,skillSet=null,totalNodes=0,totalGroups=0,totalSlots=0;
  const specs=[],items=new Map(),skills=new Map(),inventory=new Set();
@@ -130,13 +130,20 @@ function projectMigrationDeclarations(decode){
  const decoded=decode(visit);
  insist(items.has(activeItemSet)&&items.get(activeItemSet).weaponSet===selectedWeaponSet);
  insist(skills.has(activeSkillSet)&&skills.get(activeSkillSet).groups[mainGroup-1]);
- for(const s of items.values())for(const n of s.slots.values())insist(n===0||inventory.has(n));
+ // ItemsTab.Load preserves stale slot IDs in inactive sets. Never resolve
+ // them to a different item or allow activation of a dangling reference.
+ let staleInactiveWeapons=false;
+ for(const s of items.values())for(const n of s.slots.values()){
+  if(n===0||inventory.has(n))continue;
+  insist(knight&&s.id!==activeItemSet);
+  staleInactiveWeapons=true;
+ }
  const itemSets=[...items.values()].map(s=>({id:s.id,weaponSet:s.weaponSet,
   slots:Object.fromEntries(slots.map(slot=>[slot,s.slots.get(slot)??null]))}));
  const treeSpecs=specs.map(s=>({nodeCount:s.nodes.size,
   weaponNodes:[...s.modes].sort((a,b)=>a[0]-b[0])}));
  return {expected:decoded.expected,profileId:MIGRATION_1_0_PROFILE.id,
   scope:'WEAPON_SET_DECLARATIONS_ONLY',native:'NOT_RUN',thirdSetLegality:'NOT_VERIFIED',
-  activeItemSet,activeSkillSet,mainGroup,selectedWeaponSet,
+  activeItemSet,activeSkillSet,mainGroup,selectedWeaponSet,staleInactiveWeapons,
   itemSets,treeSpecs,skillSets:[...skills.values()]};
 }

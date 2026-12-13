@@ -14,7 +14,7 @@ const sections={Tree:['Spec','activeSpec'],Items:['ItemSet','activeItemSet'],
 
 export function projectKnightStage(input,format,level){
  requireLink(knightStages.includes(level));
- const original=decodeMigrationDeclarations(input,format);
+ const original=decodeMigrationDeclarations(input,format,true);
  const sets=new Map(), edits=[];
  let build,ascendancy;
  const title='Level '+level;
@@ -60,7 +60,9 @@ export function projectKnightStage(input,format,level){
   const chosen=s.rows.get(title);
   const active=key==='Tree'?'1':chosen.a.id;
   requireLink(/^[1-9]\d{0,9}$/.test(active));
-  edits.push([s.start,s.end,editTag(s,field,active)]);
+  let tag=editTag(s,field,active);
+  if(key==='Items')tag=tag.replace(/ weaponSet="[123]"/,' weaponSet="'+chosen.a.weaponSet+'"');
+  edits.push([s.start,s.end,tag]);
   if(key==='Tree'){
    requireLink(chosen.a.classInternalId==='3'&&['','Duelist2'].includes(chosen.a.ascendancyInternalId));
    ascendancy=chosen.a.ascendancyInternalId?'Knight':'None';
