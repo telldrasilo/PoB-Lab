@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'research/poe2/**'
+      - '!research/poe2/README.md'
       - 'scripts/lua/**'
       - 'src/**'
       - 'package.json'
@@ -12,6 +13,7 @@ on:
     branches: [main]
     paths:
       - 'research/poe2/**'
+      - '!research/poe2/README.md'
       - 'scripts/lua/**'
       - 'src/**'
       - 'package.json'
