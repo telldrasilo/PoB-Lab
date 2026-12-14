@@ -10,6 +10,8 @@ Use [the existing Windows startup](../src/poe2-readonly-startup.mjs) with the pr
 
 On rollout, present one matching desktop PoB 2 to the owner using the standard shortcut and existing Builds root. Keep the previous installation recoverable. Do not overwrite credentials or original XML. Require matching GUI open and Save As on different classes, cold readback and [approved release checks](REPOSITORY_WORKFLOW.md), then verify the deployed connector, including the changed catalog. Status BOUND_NOT_PROBED reports registration only. Third-set calculations, arbitrary triggered actions and timed sustain remain outside the qualified scope.
 
+For a supplied public XML or share code, use the [structure and calculation contract](TOOL_CONTRACTS.md#supplied-poe2-structure-versus-calculation). A structure-only result or `IMPORTED_NOT_CALCULATED` receipt is not a damage, defense or independent reimport measurement. Check the installed tool catalog before relying on these options.
+
 ## Historical integration and acceptance record
 
 The sections below preserve the original read-only transport, startup, qualification and activation criteria. They describe their original implementation scope, not the current tool catalog, profile routing or a new rollout task. Resolve old line references and assumptions in the [original document at the pre-reorganization revision](https://github.com/telldrasilo/PoB-Lab/blob/f50501cbaaf3741d3db4cbfe6d2a099c9e64d278/docs/POE2_IMPORT_INTEGRATION.md). Retain still-applicable security, isolation and acceptance requirements via [#44](https://github.com/telldrasilo/PoB-Lab/issues/44) and the [research criteria](POE2_RESEARCH_ROADMAP.md); do not infer missing or completed activation work merely from this historical record.

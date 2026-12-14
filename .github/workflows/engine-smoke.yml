@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  headless-windows:
+  headless-windows-bridge:
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
@@ -58,18 +58,6 @@ jobs:
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\smoke-headless.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Real PoB bridge smoke failed' }
-      - name: Verify two real allocated masteries on current tree
-        if: ${{ !cancelled() && steps.build_luajit.conclusion == 'success' }}
-        shell: pwsh
-        run: |
-          $env:POB_PATH = (Resolve-Path .\vendor\PathOfBuilding\src).Path
-          $env:POB_CMD = (Resolve-Path .\vendor\lua-cli\luajit.exe).Path
-          $env:POBLAB_UPSTREAM_ROOT = (Resolve-Path .\vendor\pob-mcp).Path
-          $env:POE_TRADE_ENABLED = 'false'
-          $env:LUA_INIT = '@' + (Resolve-Path .\scripts\lua\headless-compat.lua).Path
-          $env:Path = (Resolve-Path .\vendor\lua-cli).Path + ';' + (Resolve-Path .\vendor\PathOfBuilding\runtime).Path + ';' + $env:Path
-          node.exe .\scripts\verify-current-masteries.mjs
-          if ($LASTEXITCODE -ne 0) { throw 'Current tree mastery smoke failed' }
       - name: Capture read-only parity baseline from upstream test XML
         shell: pwsh
         run: |
@@ -226,3 +214,58 @@ jobs:
               & taskkill.exe /T /F /PID $serverProcess.Id | Out-Null
             }
           }
+
+  headless-windows-current-tree:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Canonicalize the Windows test temp path
+        run: node.exe ./scripts/check-windows-test-path.mjs
+      - name: Prepare pinned PoB and pob-mcp
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-upstream.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Upstream preparation failed' }
+      - name: Build pinned LuaJIT on Windows (PowerShell 5.1)
+        id: build_luajit
+        shell: pwsh
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-luajit.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'LuaJIT build/PoB syntax check failed' }
+      - name: Verify two real allocated masteries on current tree
+        if: ${{ !cancelled() && steps.build_luajit.conclusion == 'success' }}
+        shell: pwsh
+        run: |
+          $env:POB_PATH = (Resolve-Path .\vendor\PathOfBuilding\src).Path
+          $env:POB_CMD = (Resolve-Path .\vendor\lua-cli\luajit.exe).Path
+          $env:POBLAB_UPSTREAM_ROOT = (Resolve-Path .\vendor\pob-mcp).Path
+          $env:POE_TRADE_ENABLED = 'false'
+          $env:LUA_INIT = '@' + (Resolve-Path .\scripts\lua\headless-compat.lua).Path
+          $env:Path = (Resolve-Path .\vendor\lua-cli).Path + ';' + (Resolve-Path .\vendor\PathOfBuilding\runtime).Path + ';' + $env:Path
+          node.exe .\scripts\verify-current-masteries.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Current tree mastery smoke failed' }
+
+  # Keep the existing required check name; a skipped or cancelled shard is not a pass.
+  headless-windows:
+    if: ${{ always() }}
+    needs: [headless-windows-bridge, headless-windows-current-tree]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require both Windows suites to pass
+        shell: bash
+        env:
+          BRIDGE_RESULT: ${{ needs.headless-windows-bridge.result }}
+          TREE_RESULT: ${{ needs.headless-windows-current-tree.result }}
+        run: |
+          printf 'Windows bridge: %s\nWindows current tree: %s\n' "$BRIDGE_RESULT" "$TREE_RESULT"
+          [[ "$BRIDGE_RESULT" == success && "$TREE_RESULT" == success ]]
