@@ -103,3 +103,25 @@ For the exact selected 3.30 effect 6216 and matching canonical description, `mas
 
 ### Allocate newly installed outer cluster in the same compound (draft #40)
 The immediately following `allocate_cluster` may target the same outer socket only. The caller supplies the exact graph token and node IDs from an independently observed matching installed jewel/graph; no guessed IDs or implicit allocation. Recheck the actual stage token and membership, exact requested flags/allocated IDs/point budget, untouched gear/config/groups, final token and reimport. Installation evidence describes the empty graph at its operation boundary, with `final_graph_sha256` separately reported. Base-tree evidence records base-stage points and `finalPointBudget` separately. Refund, nested and removal/replacement remain standalone. Same count/payload/session bounds. The standalone Ignite guard is unchanged.
+
+### Supplied PoE2 structure versus calculation
+
+On the current PoE2 route use `{game:"poe2",format:"code",input,mode:"structure"}`
+to inspect an unchanged source without starting PoB. A source receipt reports
+the original XML SHA-256, trees, equipment headers and references, skill groups,
+and selected sets. It never returns the raw XML, stores a build, or establishes
+in-game legality. Reuse the original code for a later comparison.
+
+The default current route still attempts the existing strict calculation.
+For a known build-content refusal it can return `IMPORTED_NOT_CALCULATED` with
+a fixed reason and `calculation.metrics:null` instead. Never treat that status
+as a DPS, defense, or independent reimport result. Invalid inputs and
+operational/transport errors are still errors. Explicit archived profiles,
+linked-level requests, saved desktop builds and PoE1 retain their old behavior.
+
+To try a different enabled group or weapon set, pass
+`selection:{group,weaponSet}` instead of `mode`. Only the selected group and
+weapon-set declarations are changed on a disposable copy; the original hash
+is returned separately. The calculation still must pass the same native mod,
+effective-selection and independent-reimport checks. Unsupported third-set
+calculation or unmodeled item stats are not bypassed.

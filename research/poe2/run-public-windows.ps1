@@ -16,10 +16,12 @@ param(
   [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedRevision,
   [Parameter(Mandatory=$true,ParameterSetName='Offline')][switch]$IsolatedEnvironmentConfirmed,
   [Parameter(Mandatory=$true,ParameterSetName='HostedPublic')][switch]$HostedPublic,
-  [switch]$Migration10
+  [switch]$Migration10,
+  [ValidateSet('all','early','late')][string]$Shard='all'
 )
 $ErrorActionPreference='Stop'
 if($MyInvocation.InvocationName -eq '.' -or (-not $HostedPublic -and -not $IsolatedEnvironmentConfirmed)){throw 'POB2_WIN_ISOLATION_REQUIRED'}
+if($Shard -ne 'all' -and (-not $HostedPublic -or -not $Migration10)){throw 'POB2_WIN_SHARD_HOSTED_ONLY'}
 if(-not [Environment]::Is64BitProcess -or $env:OS -ne 'Windows_NT'){throw 'POB2_WIN_X64_REQUIRED'}
 $root=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 # These CI facts prevent accidental use of the hosted-only entry; they are
@@ -161,8 +163,8 @@ $env:POB2_WIN_QUALIFICATION=$ExpectedRevision
 try {
     $arguments=@((Join-Path $PSScriptRoot $entry),$ExpectedRevision)
     if($HostedPublic){$arguments+='--hosted-public'}
-    Invoke-Checked $node $arguments
+    if($Shard -ne 'late'){Invoke-Checked $node $arguments}
     if($HostedPublic){
-        Invoke-Checked $node @((Join-Path $PSScriptRoot 'knight-qualification.mjs'),$work,$ExpectedRevision)
+        Invoke-Checked $node @((Join-Path $PSScriptRoot 'knight-qualification.mjs'),$work,$ExpectedRevision,$Shard)
     }
 } finally { Remove-Item Env:\POB2_WIN_QUALIFICATION -ErrorAction SilentlyContinue }

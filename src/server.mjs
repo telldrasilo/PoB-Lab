@@ -9,6 +9,8 @@ import {Lab} from './lab.mjs';
 import {MAX_IMPORT_INPUT_BYTES,decodeBuildImport} from './import-build.mjs';
 import {createDraftPublisher,draftPublishTool,validDraftPublish,normalizeDraftPublishRoots,createPoe2DesktopReader} from './build-publish.mjs';
 import {decodePob2ImportForIdentity} from '../research/poe2/import-build.mjs';
+import {deflateSync} from 'node:zlib';
+import {importPreviewOnRefusal,readPublicImport,selectPublicImport} from '../research/poe2/public-import-preview.mjs';
 import {querySchema,validateQuery} from './research.mjs';
 import {authorized,safeBuildName,decodeRpcBody,validRpcId} from './guards.mjs';
 import {validRevision,validJobId} from './local-ci.mjs';
@@ -91,6 +93,25 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       !current||(args.profileId!==undefined&&args.profileId!==PRIMARY.id)||!Number.isInteger(args.stageLevel)||args.stageLevel<1||args.stageLevel>100);
     return false;
   }
+  const publicImport=Boolean(current);
+  async function readSuppliedPoE2(args){
+    const {input,format,stageLevel,profileId,mode,selection}=args;
+    if(!publicImport||stageLevel!==undefined||(profileId!==undefined&&profileId!==PRIMARY.id))
+      return readPoE2(input,format,stageLevel,profileId);
+    if(mode==='structure')return {...readPublicImport(input,format).preview,status:'IMPORTED_NOT_CALCULATED',
+      calculation:{status:'NOT_REQUESTED',metrics:null},nativeReimport:'NOT_RUN',sourceSaved:false};
+    const copy=selection&&selectPublicImport(input,format,selection);
+    const source=copy?deflateSync(copy.candidate).toString('base64url'):input;
+    const kind=copy?'code':format;
+    try{
+      const result=await readPoE2(source,kind);
+      return copy?{...result,explicitSelection:{...selection,originalSha256:copy.originalSha256}}:result;
+    }catch(error){
+      const preview=importPreviewOnRefusal(input,format,error?.message);
+      if(!preview)throw error;
+      return copy?{...preview,explicitSelection:{...selection,originalSha256:copy.originalSha256}}:preview;
+    }
+  }
   function readPoE2(input,format,level,id){
     if(id===KNIGHT.id)return poe2Knight(input,format,level);
     if(id===PROFILE.id)return poe2Archive(input,format);
@@ -120,13 +141,24 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
   const importTool={name:'pob_import_build',description:'Calculate caller-supplied PoB XML or native compressed share code offline in a disposable isolated engine. No URL fetch, file save or raw payload echo. Use format code for long XML compressed locally. Repeat the same payload to compare experiments.',
     annotations:{readOnlyHint:true,destructiveHint:false},inputSchema:{type:'object',properties:{
       input:{type:'string',minLength:1,maxLength:MAX_IMPORT_INPUT_BYTES},format:{enum:['xml','code']},query:querySchema,
-      ...(dualImport?{game:{enum:['poe1','poe2'],description:'Omitted selects PoE1; PoE2 read-only.'}}:{}),
+      ...(dualImport||publicImport?{game:{enum:['poe1','poe2'],description:'Omitted selects PoE1; PoE2 read-only.'}}:{}),
+      ...(publicImport?{mode:{const:'structure',description:'Read source structure only; never run PoB.'},
+        selection:{type:'object',properties:{group:{type:'integer',minimum:1,maximum:128},weaponSet:{type:'integer',minimum:1,maximum:3}},
+         required:['group','weaponSet'],additionalProperties:false}}:{}),
       ...(experimentsEnabled?{changes:experimentTool.inputSchema.properties.changes}:{})
     },required:['input','format'],additionalProperties:false,...(experimentsEnabled?{not:{required:['query','changes']}}:{}),...(dualImport?{allOf:[{if:{required:['game'],properties:{game:{const:'poe2'}}},then:{not:{anyOf:[{required:['query']},{required:['changes']}]}}}]}:{})}};
   if(dualImport&&availableIds.length){
     importTool.description+=' Use game poe2 for the current engine. Optional stageLevel selects a linked Level N.';
     Object.assign(importTool.inputSchema.properties,profileFields);
     importTool.inputSchema.allOf.push(...selectionRules);
+  }
+  if(publicImport){
+    importTool.description+=' PoE2 can return a structure-only receipt without metrics. Use mode structure to skip calculation; select group and weaponSet explicitly for a disposable calculation.';
+    importTool.inputSchema.allOf??=[];
+    importTool.inputSchema.allOf.push({if:{anyOf:[{required:['mode']},{required:['selection']}]},then:{
+      required:['game'],properties:{game:{const:'poe2'},profileId:{const:PRIMARY.id}},
+      not:{anyOf:[{required:['stageLevel']},{required:['query']},{required:['changes']},{required:['mode','selection']}]}
+    }});
   }
   const candidateLookup=tool=>{
     if(poe2Migration&&tool.name===DESIGN)return {...tool,
@@ -242,8 +274,13 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
       }else if(name==='pob_publish_draft'){
         if(!validDraftPublish(args))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
       }else if(name==='pob_import_build'){
-        if(!noExtra(args,['input','format','query',...(experimentsEnabled?['changes']:[]),...(dualImport?['game']:[]),...Object.keys(profileFields)])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
+        if(!noExtra(args,['input','format','query',...(experimentsEnabled?['changes']:[]),...(dualImport||publicImport?['game']:[]),...(publicImport?['mode','selection']:[]),...Object.keys(profileFields)])||typeof args.input!=='string'||!['xml','code'].includes(args.format)||
           invalidSelection(args)||
+          (('mode' in args||'selection' in args)&&(args.game!=='poe2'||('profileId' in args&&args.profileId!==PRIMARY.id)||
+            'stageLevel' in args||('mode' in args&&(args.mode!=='structure'||'selection' in args))||
+            ('selection' in args&&(!noExtra(args.selection,['group','weaponSet'])||
+              !Number.isInteger(args.selection.group)||args.selection.group<1||args.selection.group>128||
+              ![1,2,3].includes(args.selection.weaponSet)))))||
           (Object.hasOwn(args,'game')&&!['poe1','poe2'].includes(args.game))||
           (args.game==='poe2'&&(Object.hasOwn(args,'query')||Object.hasOwn(args,'changes')))||
           (args.changes!==undefined&&(!Array.isArray(args.changes)||args.query!==undefined)))return err(-32602,'INVALID_TOOL_PARAMETERS_ARGUMENTS');
@@ -287,7 +324,7 @@ export function createHandler({lab,token,allowedOrigin='',experimentsEnabled=fal
         else if(name==='pob_list_builds')result={builds:await (args.game==='poe2'?poe2Desktop.list():lab.list())};
         else if(name==='pob_inspect_build'&&args.game==='poe2')result=await poe2Desktop.inspect(args.build_name,args.profileId,args.stageLevel);
         else if(name==='pob_simulate')result=await lab.simulateCandidate(args.build_name,args.changes);
-        else if(name==='pob_import_build')result=args.game==='poe2'?await readPoE2(args.input,args.format,args.stageLevel,args.profileId):await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
+        else if(name==='pob_import_build')result=args.game==='poe2'?await readSuppliedPoE2(args):await lab.importBuild(args.input,args.format,{query:args.query,changes:args.changes});
         else {validateQuery(args.query);result=await lab.inspect(args.build_name,args.query);}
         // MCP text content does not include internal paths/secrets/raw item mod
         // text from PoB; inspectPinnedXml already restricts returned fields.
