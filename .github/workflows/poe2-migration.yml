@@ -26,7 +26,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  poe2-migration-linux:
+  poe2-migration-linux-shard:
+    name: PoE2 native Linux (${{ matrix.shard }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [early, late]
+    outputs:
+      early: ${{ steps.native.outputs.early }}
+      late: ${{ steps.native.outputs.late }}
     # Standard public GitHub-hosted runner, not the owner's machine.
     # Existing offline namespace checks must pass; no sandbox-policy changes.
     runs-on: ubuntu-22.04
@@ -44,10 +52,23 @@ jobs:
           bash -n research/poe2/run-r1-linux.sh
           bash -n research/poe2/migration-1_0-qualification.sh
       - name: Run the existing pinned 1.0 native qualification
+        id: native
         shell: bash
-        run: bash research/poe2/run-r1-linux.sh --migration-only
+        env:
+          POB2_CI_SHARD: ${{ matrix.shard }}
+        run: |
+          bash research/poe2/run-r1-linux.sh --migration-only "$POB2_CI_SHARD"
+          printf '%s=%s\n' "$POB2_CI_SHARD" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
-  poe2-migration-windows:
+  poe2-migration-windows-shard:
+    name: PoE2 native Windows (${{ matrix.shard }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [early, late]
+    outputs:
+      early: ${{ steps.native.outputs.early }}
+      late: ${{ steps.native.outputs.late }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -59,13 +80,18 @@ jobs:
           node-version: '22'
       - name: Prepare the fixed public Windows sources
         shell: powershell
+        env:
+          POB2_CI_SHARD: ${{ matrix.shard }}
         run: |
           $rev=git rev-parse HEAD
           if ($LASTEXITCODE -ne 0) { throw 'Revision unavailable' }
-          powershell.exe -NoProfile -File .\research\poe2\run-public-windows.ps1 -Phase Prepare -ExpectedRevision $rev -HostedPublic -Migration10
+          powershell.exe -NoProfile -File .\research\poe2\run-public-windows.ps1 -Phase Prepare -ExpectedRevision $rev -HostedPublic -Migration10 -Shard $env:POB2_CI_SHARD
           if ($LASTEXITCODE -ne 0) { throw 'Public Windows preparation failed' }
       - name: Run the existing pinned 1.0 public Windows qualification
+        id: native
         shell: powershell
+        env:
+          POB2_CI_SHARD: ${{ matrix.shard }}
         run: |
           $rev=git rev-parse HEAD
           if ($LASTEXITCODE -ne 0) { throw 'Revision unavailable' }
@@ -74,5 +100,33 @@ jobs:
           if (-not $vs) { throw 'MSVC unavailable' }
           Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll') -ErrorAction Stop
           Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
-          powershell.exe -NoProfile -File .\research\poe2\run-public-windows.ps1 -Phase Qualify -ExpectedRevision $rev -HostedPublic -Migration10
+          powershell.exe -NoProfile -File .\research\poe2\run-public-windows.ps1 -Phase Qualify -ExpectedRevision $rev -HostedPublic -Migration10 -Shard $env:POB2_CI_SHARD
           if ($LASTEXITCODE -ne 0) { throw 'Public Windows native qualification failed' }
+          Add-Content -Path $env:GITHUB_OUTPUT -Value ("{0}={1}" -f $env:POB2_CI_SHARD,$rev) -Encoding UTF8
+
+  # A failed, cancelled or skipped matrix instance must not yield a PASS.
+  poe2-migration-linux:
+    if: ${{ always() }}
+    needs: poe2-migration-linux-shard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require both Linux results on this run
+        env:
+          SHARDS: ${{ needs.poe2-migration-linux-shard.result }}
+          EARLY_SHA: ${{ needs.poe2-migration-linux-shard.outputs.early }}
+          LATE_SHA: ${{ needs.poe2-migration-linux-shard.outputs.late }}
+        run: test "$SHARDS" = success && test "$EARLY_SHA" = "$GITHUB_SHA" && test "$LATE_SHA" = "$GITHUB_SHA"
+
+  poe2-migration-windows:
+    if: ${{ always() }}
+    needs: poe2-migration-windows-shard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require both Windows results on this run
+        env:
+          SHARDS: ${{ needs.poe2-migration-windows-shard.result }}
+          EARLY_SHA: ${{ needs.poe2-migration-windows-shard.outputs.early }}
+          LATE_SHA: ${{ needs.poe2-migration-windows-shard.outputs.late }}
+        run: test "$SHARDS" = success && test "$EARLY_SHA" = "$GITHUB_SHA" && test "$LATE_SHA" = "$GITHUB_SHA"
