@@ -15,6 +15,7 @@ import {createKnightImporter,projectKnightStage} from './knight-stages.mjs';
 import {checkMigrationReply,decodeMigrationTrial} from './migration-1_0-wire.mjs';
 import {windowsQualificationEnvironment} from './windows-qualification-config.mjs';
 import {runInspectionChild} from './inspect-process.mjs';
+import {knightQualificationPlan} from './knight-qualification-plan.mjs';
 
 const here=fileURLToPath(new URL('.',import.meta.url));
 const loader=resolve(here,'../../scripts/lua/headless-compat.lua');
@@ -24,7 +25,7 @@ const digest=file=>createHash('sha256').update(readFileSync(file)).digest('hex')
 const git=(db,...args)=>execFileSync('git',['-c','core.autocrlf=false','-c','core.eol=lf','-c','core.filemode=false',
  '--git-dir='+db,...args],{encoding:'utf8',timeout:90000,windowsHide:true}).trim();
 
-async function qualify(base,revision){
+async function qualify(base,revision,plan){
  const db=join(base,'pob','.git'),archive=join(base,'dev.tar'),native=join(base,'native');
  assert.equal(git(db,'rev-parse',KNIGHT.pins.pob+'^{tree}'),KNIGHT.gitTree);
  git(db,'archive','--format=tar','--output='+archive,KNIGHT.pins.pob);
@@ -67,13 +68,19 @@ async function qualify(base,revision){
  // source, binaries, HOME, child and readback. Never overlap a trial with
  // its baseline or cold reimport. Wait for both suites before reporting.
  const [rate]=await Promise.all([
-  replay(run,code,xml,observations,conditions,leech),
-  qualifyPrimary(fresh,code,mkdtempSync(join(base,'primary-')))
+  replay(run,code,xml,observations,conditions,leech,plan),
+  plan.primary?qualifyPrimary(fresh,code,mkdtempSync(join(base,'primary-'))):null
  ]);
- console.log('POB2_KNIGHT_COLD_REIMPORT_PASS',JSON.stringify({revision,platform:process.platform,
-  pins:KNIGHT.pins,hashes,trials,stages:knightStages,rate,conditions}));
+ if(plan.name==='all'){
+  console.log('POB2_KNIGHT_COLD_REIMPORT_PASS',JSON.stringify({revision,platform:process.platform,
+   pins:KNIGHT.pins,hashes,trials,stages:knightStages,rate,conditions}));
+ }else{
+  console.log('POB2_KNIGHT_SHARD_PASS',JSON.stringify({revision,platform:process.platform,
+   pins:KNIGHT.pins,hashes,trials,shard:plan.name,stages:plan.stages,rows:plan.rows,
+   controls:plan.controls,primary:plan.primary,rate}));
+ }
 }
-async function replay(run,code,xml,observations,conditions,leech){
+async function replay(run,code,xml,observations,conditions,leech,plan){
  const reimport=async args=>{
   const result=await run(...args);
   assert.equal(result.independentReimport,'VERIFIED');
@@ -83,6 +90,7 @@ async function replay(run,code,xml,observations,conditions,leech){
  };
  const rows=[];
  for(const [i,level] of knightStages.entries()){
+  if(!plan.stages.includes(level))continue;
   const obs=observations[i],id=obs.id;
   const projected=projectKnightStage(code,'code',level);
   const single=inflateSync(Buffer.from(projected.code,'base64url')).toString();
@@ -115,7 +123,8 @@ async function replay(run,code,xml,observations,conditions,leech){
    console.log('KNIGHT_MEASURED',JSON.stringify(row));
   }
  }
- assert.equal(rows.length,19);
+ assert.equal(rows.length,plan.rows);
+ if(!plan.controls)return null;
  // Saved level, tree ordinal and each set ID are independent of the titles.
  const desktop=xml.replace('level="1" mainSocket','level="22" mainSocket')
   .replace('activeSpec="1"','activeSpec="4"').replace('activeItemSet="1"','activeItemSet="2"')
@@ -172,4 +181,6 @@ async function replay(run,code,xml,observations,conditions,leech){
  assert.equal(code,deflateSync(xml).toString('base64url'));
  return rate;
 }
-await qualify(resolve(process.argv[2]),process.argv[3]);
+const [, , base, revision, shard='all', ...extra]=process.argv;
+assert.ok(base&&/^[a-f0-9]{40}$/.test(revision)&&!extra.length,'INVALID_KNIGHT_QUALIFICATION_ARGUMENTS');
+await qualify(resolve(base),revision,knightQualificationPlan(shard));
