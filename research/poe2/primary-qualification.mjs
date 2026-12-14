@@ -12,6 +12,7 @@ import {fixedCampaignPlan} from './build-lab-plan.mjs';
 import {EXPERIMENT,rangerRequirements} from './build-experiment-contract.mjs';
 
 export async function qualifyPrimary(fresh,code,root){
+ assert.match(await fresh('migration-1_0-defaults-test.lua'),/POB2_MIGRATION_DEFAULTS_UNIT_PASS/);
  const lab=createPrimaryLab(async bytes=>{
   const request=decodeMigrationTrial(bytes);
   assert.equal(request.profileId,PRIMARY.id);

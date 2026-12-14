@@ -60,4 +60,32 @@ default.attrib.mainActiveSkillCalcs="nil"
 default.attrib.slot="Helmet"
 normalize(z)
 assert(default.attrib.mainActiveSkillCalcs=="nil")
+-- The native loader writes explicit defaults for these public export sentinels.
+local function desktopFixture(stat, calcs, corrupted, corruptLevel)
+  return node("PathOfBuilding2",{},node("Build"),node("Tree"),node("Items"),node("Config"),
+    node("Skills",{},node("SkillSet",{},node("Skill",{
+      mainActiveSkill=stat,mainActiveSkillCalcs=calcs
+    },node("Gem",{corrupted=corrupted,corruptLevel=corruptLevel})))))
+end
+local function socketGroup(root)
+  for _, section in ipairs(root) do
+    if section.elem=="Skills" then return section[1][1] end
+  end
+end
+local compact=desktopFixture("nil","nil","nil","nil")
+local saved=desktopFixture("1","1","false","0")
+normalize(compact,saved)
+local group=socketGroup(compact)
+assert(group.attrib.mainActiveSkill=="1" and group.attrib.mainActiveSkillCalcs=="1")
+assert(group[1].attrib.corrupted=="false" and group[1].attrib.corruptLevel=="0")
+local nonDefault=desktopFixture("2","3","true","1")
+normalize(nonDefault,desktopFixture("1","1","false","0"))
+group=socketGroup(nonDefault)
+assert(group.attrib.mainActiveSkill=="2" and group.attrib.mainActiveSkillCalcs=="3")
+assert(group[1].attrib.corrupted=="true" and group[1].attrib.corruptLevel=="1")
+local mismatch=desktopFixture("nil","nil","nil","nil")
+normalize(mismatch,desktopFixture("2","2","true","1"))
+group=socketGroup(mismatch)
+assert(group.attrib.mainActiveSkill=="nil" and group.attrib.mainActiveSkillCalcs=="nil")
+assert(group[1].attrib.corrupted=="nil" and group[1].attrib.corruptLevel=="nil")
 io.write("POB2_MIGRATION_DEFAULTS_UNIT_PASS\n")
