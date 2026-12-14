@@ -1,5 +1,7 @@
 # Changelog
 
+Historical release-candidate notes, retained as written for their original scope. For later implementation changes use [merged pull requests](https://github.com/telldrasilo/PoB-Lab/pulls?q=is%3Apr+is%3Amerged) and Git history; for current availability use [the handoff](DEVELOPMENT_STATE.md) and live MCP. The "Unreleased" wording below belongs to the original 0.2.0 candidate, not present-day operational status. Code acceptance of that candidate is recorded in [release stabilization](docs/RELEASE_STABILIZATION.md). This file is not a second status register.
+
 ## 0.2.0 — Unreleased (release stabilization)
 
 Candidate changes relative to the previous main baseline:

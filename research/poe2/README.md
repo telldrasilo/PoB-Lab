@@ -1,6 +1,6 @@
 # PoE 2 independent local MCP research process
 
-> **Status (2026-12-09):** Original status-only stdio prototype, not complete current engine capabilities. Current native evidence: ../../DEVELOPMENT_STATE.md and ../../docs/POE2_RESEARCH_ROADMAP.md. Production PoE2 calculation tool remains unavailable.
+> **Historical prototype (2026-12-09):** This records the original status-only stdio research process. The prototype itself cannot calculate builds; this is not a statement about deployed PoE2 capabilities. For ordinary work start at the [project README](../../README.md), [primary integration contract](../../docs/POE2_IMPORT_INTEGRATION.md) and [research criteria](../../docs/POE2_RESEARCH_ROADMAP.md). Do not restart or enroll the historical prototype for normal product calculations.
 
 Issue #44, branch research/poe2-engine. Owner approved independent local servers with eventual unified Gateway and plugin. No changes to PoE 1 server, launcher, tunnel or existing tool contracts.
 

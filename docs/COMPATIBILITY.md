@@ -1,5 +1,7 @@
 # Compatibility: PoE 3.29 → 3.30
 
+The sections below retain revision-specific compatibility and qualification evidence. "Current" in a dated heading refers to that checkpoint. For present scope consult the [pinned source](UPSTREAM_LOCK.json), [tool contracts](TOOL_CONTRACTS.md), [handoff](../DEVELOPMENT_STATE.md) and real installed evidence; do not promote earlier PASS or outstanding status to a different revision.
+
 ## Current verified evidence (2026-11-30)
 
 Accepted stable main 70dfa4a retains the four post-merge checks. Draft d2f9a2035d985148eec8fa824190551971a663d8 passed Linux/Windows UNIT 178/178 and real Linux/Windows plus independent reimport ([Linux job](https://github.com/telldrasilo/PoB-Lab/actions/runs/46366894504/job/141674558607), [Windows job](https://github.com/telldrasilo/PoB-Lab/actions/runs/46366894393/job/141674609528)). Both logs confirm standalone effective Ignite config and reimport, baseline comparisons, external source snapshot, and the following current-pin item results:
