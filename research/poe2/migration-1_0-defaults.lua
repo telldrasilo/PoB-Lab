@@ -171,10 +171,28 @@ local function skills(a,b)
       and not r.attrib.removed and #r==1 and r[1].elem=="Gem")
     table.remove(b,i)
   end
-  for _,group in ipairs(a) do
-    for _,gem in ipairs(group) do
+  local function explicitDefault(original, saved, key, value)
+    if original.attrib[key]=="nil" and saved.attrib[key]==value then
+      original.attrib[key]=value
+    end
+  end
+  for i,group in ipairs(a) do
+    local savedGroup=b[i]
+    if group.elem=="Skill" and savedGroup and savedGroup.elem=="Skill" then
+      -- The pinned SkillsTab loader defaults both active indices to 1.
+      explicitDefault(group,savedGroup,"mainActiveSkill","1")
+      explicitDefault(group,savedGroup,"mainActiveSkillCalcs","1")
+    end
+    for j,gem in ipairs(group) do
       if gem.elem=="Gem" then
         defaults(gem,{enableGlobal1="true",enableGlobal2="false",corrupted="false",corruptLevel="0"})
+        local savedGem=savedGroup and savedGroup[j]
+        if savedGem and savedGem.elem=="Gem" then
+          -- Public export may serialize nil; the native loader resolves these
+          -- to false/0. Accept only when SaveDB emitted that exact default.
+          explicitDefault(gem,savedGem,"corrupted","false")
+          explicitDefault(gem,savedGem,"corruptLevel","0")
+        end
       end
     end
   end
