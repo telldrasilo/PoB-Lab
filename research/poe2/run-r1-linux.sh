@@ -7,8 +7,11 @@ umask 077
 case $# in
   0) ;;
   1) [[ $1 == --build-lab-only || $1 == --migration-only ]] || exit 64 ;;
+  2) [[ $1 == --migration-only && ($2 == early || $2 == late) &&
+        ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]] || exit 64 ;;
   *) exit 64 ;;
 esac
+shard=${2:-all}
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 node=$(command -v node)
 revision=$(git -C "$root" rev-parse HEAD)
@@ -68,7 +71,7 @@ profile_end runtime-build "$phase_start"
 # Default R1 and the existing build-lab-only invocation retain their checks.
 if [[ ${1:-} == --migration-only ]]; then
   source "$root/research/poe2/migration-1_0-qualification.sh"
-  qualify_migration_1_0
+  if [[ $shard != late ]]; then qualify_migration_1_0; fi
   # Extend only the existing hosted migration check. Never change enrolled R1 recipes.
   if [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
     base="$work/knight"
@@ -77,11 +80,15 @@ if [[ ${1:-} == --migration-only ]]; then
     cp -- "$cli" "$base/native/luajit"
     cp -- "$work/modules/lua-utf8.so" "$base/native/lua-utf8.so"
     cleanup_allowed=0
-    # Combined replay and primary suites. Preserve the per-child 90 s ceiling.
-    offline timeout --kill-after=5 1300 "$node" "$root/research/poe2/knight-qualification.mjs" "$base" "$revision"
+    # Full replay by default; hosted shards preserve the same child and outer ceilings.
+    offline timeout --kill-after=5 1300 "$node" "$root/research/poe2/knight-qualification.mjs" "$base" "$revision" "$shard"
     cleanup_allowed=1
   fi
-  printf 'POB2_CI_MIGRATION_ONLY_PASS %s\n' "$revision"
+  if [[ $shard == all ]]; then
+    printf 'POB2_CI_MIGRATION_ONLY_PASS %s\n' "$revision"
+  else
+    printf 'POB2_CI_MIGRATION_SHARD_PASS %s %s\n' "$revision" "$shard"
+  fi
   exit 0
 fi
 qualify_archive() {
